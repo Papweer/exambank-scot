@@ -114,13 +114,15 @@ const level = (m: MG): MG => ({ ...m, c: MIRRORED[m.c]!, dir: 0, x: m.box[0], a0
 export function readFormulas(input: ReadInput): FormulaRead[] {
   const { pg, fonts, body, codeFaces } = input;
   let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0 || mirrored(pg, k, input.dirs))
-    .map((k) => { const m = glyphOf(pg, k, fonts, body, codeFaces); return m.dir ? level(m) : m; }));   // (level glyphs only, a mirrored
-                                                           //  bracket as its mirror: a turned label stays text and keeps its turn,
-                                                           //  its scripts read on its own baseline; a formula is set level)
+    // level glyphs only, a mirrored bracket as its mirror: a turned label stays text and keeps its turn, its scripts
+    // read on its own baseline; a formula is set level, 
+    .map((k) => { const m = glyphOf(pg, k, fonts, body, codeFaces); return m.dir ? level(m) : m; }));
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
-  const read = new Set<number>();                          // (the drawings a glyph was read from are that glyph: never a root's
-  for (const k of input.glyphs) {                          //  sign, a slash, a bar; 2019 AH Q1's outlined 5 read as a √; but a
-    if (pg.glyphs.c[k] === "√") continue;                  //  √'s, which may hold its vinculum)
+  // the drawings a glyph was read from are that glyph: never a root's sign, a slash, a bar; 2019 AH Q1's outlined 5
+  // read as a √; but a √'s, which may hold its vinculum
+  const read = new Set<number>();
+  for (const k of input.glyphs) {
+    if (pg.glyphs.c[k] === "√") continue;
     if (pg.glyphs.outline[k]! >= 0) read.add(pg.glyphs.outline[k]!);
     for (const d of pg.glyphs.parts?.get(k) ?? []) read.add(d);
   }
@@ -132,11 +134,14 @@ export function readFormulas(input: ReadInput): FormulaRead[] {
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
   const { drawn, lone } = drawnCharacters(horiz, sh, input.ss);
-  const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));   // (pictures read: their bars)
+  // pictures read: their bars
+  const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));
   const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss, lone: new Set(lone) };
-  const byLine = new Map<number, MG[]>();                  // (typed spaces on every page line, before the Builder drops the
-  for (const g of glyphs) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);   //  space glyphs: a fraction's
-  for (const ln of byLine.values()) markSpaces(ln);        //  parts keep their word spaces, Higher Chemistry 2019 Q4's "mass of")
+  // typed spaces on every page line, before the Builder drops the space glyphs: a fraction's parts keep their word
+  // spaces, Higher Chemistry 2019 Q4's "mass of"
+  const byLine = new Map<number, MG[]>();
+  for (const g of glyphs) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);
+  for (const ln of byLine.values()) markSpaces(ln);
   const builder = new Builder([...glyphs.filter((g) => !examinerMark(g.c, g.color)), ...drawn], ctx), top = builder.build();
   const consumed = new Set<MG>(top.flatMap((c) => [...conGlyphs(c)]));
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));
@@ -166,14 +171,16 @@ function record(members: Item[], input: ReadInput): FormulaRead {
   const box: Box = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
   const a0 = Math.min(...onLine.map((t) => along(t)[0])), a1 = Math.max(...onLine.map((t) => along(t)[1]));
   const lineGlyphs = onLine.filter((t): t is MG => !isCon(t));
-  const sizedOn = sized(lineGlyphs).filter((g) => !BIG_OPS.includes(g.c)), level0 = sizedOn.filter((g) => lvOf(g) === 0);   // (a big operator never
-  const largest = (gs: MG[]) => gs.reduce((a, b) => (b.size > a.size ? b : a));                                            //  sets the size; a
-  let lead: Item | undefined = level0.length ? largest(level0) : onLine.find(isCon) ?? (sizedOn.length ? largest(sizedOn) : undefined);   //  bracket pair
-                                    // with a power on it, "(tan 2x)⁻¹", is its line, not the power, the line's only glyphs)
+  // a big operator never sets the size; a bracket pair with a power on it, "(tan 2x)⁻¹", is its line, not the power,
+  // the line's only glyphs
+  const sizedOn = sized(lineGlyphs).filter((g) => !BIG_OPS.includes(g.c)), level0 = sizedOn.filter((g) => lvOf(g) === 0);
+  const largest = (gs: MG[]) => gs.reduce((a, b) => (b.size > a.size ? b : a));
+  let lead: Item | undefined = level0.length ? largest(level0) : onLine.find(isCon) ?? (sizedOn.length ? largest(sizedOn) : undefined);
   if (!lead) lead = onLine[0]!;
   const base = onLine.filter((t) => lvOf(t) === lvOf(lead!));
-  const level = base.filter((t) => (isCon(t) ? !t.small : !BIG_OPS.includes(t.c)));   // (a big operator set lower than its row: not its baseline, nor a
-                                                      //  small construct, a power: Mechanics 2026 scheme Q15's […]^{√6})
+  // a big operator set lower than its row: not its baseline, nor a small construct, a power: Mechanics 2026 scheme
+  // Q15's […]^{√6}
+  const level = base.filter((t) => (isCon(t) ? !t.small : !BIG_OPS.includes(t.c)));
   const baseline = median((level.length ? level : base.length ? base : onLine).map((t) => t.y));
   const size = formulaSize(base.length ? base : onLine, input);
   const line = mostCommon(onLine.map((t) => t.line).filter((l) => l >= 0));
@@ -192,23 +199,26 @@ function formulaSize(base: Item[], input: ReadInput): number {
   let inner = base.filter(isCon).flatMap((c) => sized([...conGlyphs(c)]));
   if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= scriptShare(input.ss) * Math.max(...inner.map((k) => k.size)) / DISPLAY)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
   const top = Math.max(0, ...inner.map((h) => h.size)), full = inner.filter((h) => h.size >= scriptShare(input.ss) * top);
-  const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c) && !POINTS.includes(g.c) && g.c !== "/");   // (a point or a slash no measure: N5 Applications
-                                                      //  2018 scheme Q8's ⋅ at 15 pt in digits at 11 set its fractions small)
+  // a point or a slash no measure: N5 Applications 2018 scheme Q8's ⋅ at 15 pt in digits at 11 set its fractions small
+  const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c) && !POINTS.includes(g.c) && g.c !== "/");
   let lead: MG | null = null;
   for (const g of letters) if (!lead || g.size > lead.size) lead = g;
   const maths = lead ? letters.filter((g) => g.size >= scriptShare(input.ss) * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
   const own = plain.filter(numberGlyph), numbers = (own.length ? own : full.filter(numberGlyph)).map((g) => g.size);
-  const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
-  let sz = maths.length ? median(maths) : fences.length ? Math.max(median(fences.map((g) => g.size)), top)      //  the formula's size: "(1)",
-    : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)
-  if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;   // (a big operator alone at full size, its limits small: the text's size
-                                                                //  it is set larger than, as its limits are read: old AH 2007 scheme
-                                                                //  Q4's 18 pt ∫ over its own line, 12 pt)
+  // a stretched bracket keeps the formula's size: "(1)", its digits full size
+  const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));
+  let sz = maths.length ? median(maths) : fences.length ? Math.max(median(fences.map((g) => g.size)), top)
+    : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));
+  // a big operator alone at full size, its limits small: the text's size it is set larger than, as its limits are read:
+  // old AH 2007 scheme Q4's 18 pt ∫ over its own line, 12 pt
+  if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;
   const fractions = base.filter(isCon).every((c) => c.node.k === "frac" || c.node.k === "case");   // (an integral's small limits no case)
   if (!plain.length && inner.length && fractions && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && inner.every((h) => h.role === "text"))
-    sz = (top < TINY * input.ss * input.size ? top / input.ss : input.size) / NUMBER;   // (a case fraction: numbers of the text's face set small in a line of
-  return sz;                                          //  text, "½N₂(g)", at its size, as the "½" of "1½" is: Times digits in an
-}                                                     //  old paper set in Times too, MathType's in a modern one not)
+    // a case fraction: numbers of the text's face set small in a line of text, "½N₂(g)", at its size, as the "½" of
+    // "1½" is: Times digits in an old paper set in Times too, MathType's in a modern one not
+    sz = (top < TINY * input.ss * input.size ? top / input.ss : input.size) / NUMBER;
+  return sz;
+}
 
 function mostCommon(xs: readonly number[]): number {
   if (!xs.length) return -1;

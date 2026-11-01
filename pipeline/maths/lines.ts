@@ -21,13 +21,16 @@ const SAME_BASE = 0.1;              // em: lines whose baselines lie this close 
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
  *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13) */
 export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): void {
-  for (const p of cons) {                             // (a row a construct homed on that a wider one took after: 2023 Higher scheme Q1's x^{5/3},
-    if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line))   //  its exponent on the "10" over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it)
+  // a row a construct homed on that a wider one took after: 2023 Higher scheme Q1's x^{5/3}, its exponent on the "10"
+  // over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it
+  for (const p of cons) {
+    if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line))
       [p.y, p.line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
     if (p.line >= 0) continue;
     const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
-    const gap = (q: Con) => Math.min(off(q), ...rest.filter((g) => g.line === q.line && !sp(g)).map(off));   // (its row by its axis, as axis.ts homes it; to what stands on that line,
-                                                      //  not past a power of the construct: 2023 AH scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket)
+    // its row by its axis, as axis.ts homes it; to what stands on that line, not past a power of the construct: 2023 AH
+    // scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket
+    const gap = (q: Con) => Math.min(off(q), ...rest.filter((g) => g.line === q.line && !sp(g)).map(off));
     const em = (q: Con) => Math.max(p.size, q.size);   // (the larger's: a fraction of scripts by its binomial, old AH 2014 scheme Q2)
     const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * em(q) <= q.y && q.y <= p.axis + HOME[1] * em(q) && gap(q) <= (ctx.widest + 0.5) * em(q));
     if (!by.length) continue;
@@ -45,8 +48,9 @@ export function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
   const place = (t: Item, line: number) => {
     if (line >= 0) { (byLine.get(line) ?? byLine.set(line, []).get(line)!).push(t); return; }
     const near = glyphs.filter((g) => g.line >= 0 && Math.abs(g.y - t.y) <= BASELINE && Math.min(Math.abs(g.box[0] - t.box[2]), Math.abs(g.box[2] - t.box[0])) <= 3 * t.size);
-    if (near.length) {                                // (a drawn character on a glyph's row is at its level: a slash on its
-      let best = near[0]!;                            //  "½"'s 2, a subscript's row, stacks with the 1)
+    // a drawn character on a glyph's row is at its level: a slash on its "½"'s 2, a subscript's row, stacks with the 1
+    if (near.length) {
+      let best = near[0]!;
       for (const g of near) if (Math.abs(g.y - t.y) < Math.abs(best.y - t.y)) best = g;
       if (!isCon(t)) t.lv = best.lv;
       byLine.get(best.line)!.push(t);
@@ -56,8 +60,8 @@ export function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
     if (own) own.push(t); else alone.push([t]);
   };
   for (const c of cons) place(c, c.line);
-  for (const g of glyphs) if (g.line < 0 && g.k < 0) place(g, -1);   // (drawn characters; a space the rows dropped as lying
-                                                                        //  on a letter stays out: "0 ·11", its space over the 0)
+  // drawn characters; a space the rows dropped as lying on a letter stays out: "0 ·11", its space over the 0
+  for (const g of glyphs) if (g.line < 0 && g.k < 0) place(g, -1);
   const lines = operatorsJoined(reattached([...[...byLine.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l), ...alone]));
   return bridged(lines).map((l) => l.map((t, i) => ({ t, i })).sort((a, b) => along(a.t)[0] - along(b.t)[0] || a.i - b.i).map((e) => e.t));
 }
@@ -68,7 +72,8 @@ export function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
 function operatorsJoined(lines: Item[][]): Item[][] {
   const out = lines.map((l) => [...l]);
   for (const l of out) {
-    const printed = l.filter((t) => !sp(t)), op = printed[0];   // (a big operator, with its limits or without: old AH 2014 scheme Q12's ∫, 2009's)
+    // a big operator, with its limits or without: old AH 2014 scheme Q12's ∫, 2009's
+    const printed = l.filter((t) => !sp(t)), op = printed[0];
     if (printed.length !== 1 || !op || !(isCon(op) ? op.node.k === "bigop" : BIG_OPS.includes(op.c))) continue;
     const em = isCon(op) && op.node.k === "bigop" ? op.node.op.size : op.size;
     let best: { line: Item[]; gap: number } | null = null;
@@ -95,7 +100,9 @@ function operatorsJoined(lines: Item[][]): Item[][] {
 function scriptRuns(l: Item[], lines: readonly Item[][]): Item[][] {
   const op = l.find((t): t is MG => !isCon(t) && BIG_OPS.includes(t.c)), others = l.filter((t) => t !== op && !sp(t));
   if (op && others.length && others.every((t) => !isCon(t) && t.box[0] >= op.box[2] - 0.5 && t.size < SCRIPT_SIZE * op.size / DISPLAY)) {
-    const first = others.reduce((a, b) => (a.box[0] < b.box[0] ? a : b));   // (a sign on the baseline of the scripts of what stands against it, a line above: AH Engineering 2024 scheme Q4's ΣF_V)
+    // a sign on the baseline of the scripts of what stands against it, a line above: AH Engineering 2024 scheme Q4's
+    // ΣF_V
+    const first = others.reduce((a, b) => (a.box[0] < b.box[0] ? a : b));
     if (lines.some((m) => m !== l && m.some((g) => !isCon(g) && !sp(g) && g.size > first.size && along(g)[0] >= along(op)[1] - 0.5 && along(g)[0] < along(first)[0] && op.box[1] <= g.y && g.y <= op.box[3]))) return [[op], others];
   }
   const runs: Item[][] = [[]];
@@ -132,30 +139,34 @@ function reattached(lines: Item[][]): Item[][] {
   for (const l of out) {
     const printed = l.filter((t) => !sp(t));
     const words = (m: readonly Item[]) => m.some(isCon) && m.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;
-    if (!printed.length || printed.some((t) => isCon(t) && !t.small) || words(printed) || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) continue;   // (a
-                                                      //  line with small constructs is a script too: an exponent or a limit with a fraction, e^{−⅔x}, […]^{π/4}: 2023 Mechanics
-                                                      //  scheme Q14; none with words, a small line's "dy/dt and": 2025 Mechanics scheme Q6)
-    const b = median(printed.map((t) => (isCon(t) ? t.ink?.[3] ?? t.box[3] : t.y))), sz = Math.max(...printed.map((t) => t.size)), own = Math.min(...printed.map(ink));   // (a
-                                                      //  raised fraction stands on its foot, its row well under its axis: 2023 Higher scheme Q1's x^{5/3})
-    const feet = printed.filter(isCon).map((t) => t.ink?.[3] ?? t.box[3]), foot2 = feet.length ? Math.max(...feet) : null;   // (or what stands beside it on its axis does: 2023 Mechanics scheme Q14's e^{−⅔x})
+    // a line with small constructs is a script too: an exponent or a limit with a fraction, e^{−⅔x}, […]^{π/4}: 2023
+    // Mechanics scheme Q14; none with words, a small line's "dy/dt and": 2025 Mechanics scheme Q6
+    if (!printed.length || printed.some((t) => isCon(t) && !t.small) || words(printed) || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) continue;
+    // a raised fraction stands on its foot, its row well under its axis: 2023 Higher scheme Q1's x^{5/3}
+    const b = median(printed.map((t) => (isCon(t) ? t.ink?.[3] ?? t.box[3] : t.y))), sz = Math.max(...printed.map((t) => t.size)), own = Math.min(...printed.map(ink));
+    // or what stands beside it on its axis does: 2023 Mechanics scheme Q14's e^{−⅔x}
+    const feet = printed.filter(isCon).map((t) => t.ink?.[3] ?? t.box[3]), foot2 = feet.length ? Math.max(...feet) : null;
     const a0 = Math.min(...printed.map((t) => along(t)[0])), a1 = Math.max(...printed.map((t) => along(t)[1]));
-    if (printed.some(isCon) && out.some((m) => m.some((t) => !isCon(t) && BIG_OPS.includes(t.c) && t.box[1] <= b && b <= t.box[3] && 0 <= a0 - t.box[2] && a0 - t.box[2] <= OP_NEAR * t.size))) continue;   // (what a
-                                                      //  big operator takes, no script: Mechanics 2026 scheme Q17's small ∫ −1/(x − 1) dx)
+    // what a big operator takes, no script: Mechanics 2026 scheme Q17's small ∫ −1/(x − 1) dx
+    if (printed.some(isCon) && out.some((m) => m.some((t) => !isCon(t) && BIG_OPS.includes(t.c) && t.box[1] <= b && b <= t.box[3] && 0 <= a0 - t.box[2] && a0 - t.box[2] <= OP_NEAR * t.size))) continue;
     let best: { line: Item[]; level: number; up: number; gap: number } | null = null;
     for (const m of out) {
       if (m === l) continue;
       for (const t of m) {
         if (sp(t) || lvOf(t) !== 0 || ink(t) !== own || sz > SCRIPT_SIZE * (isCon(t) && FENCES.includes(t.node.k) ? among(m, t) : t.size) || (!isCon(t) && !isAlnum(t.c))) continue;
-        const under = printed.length <= PRESCRIPT && m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], a1) - Math.max(along(h)[0], a0) > 0);   // (under a raised
-        const deep = under ? STACKED_SUB : SUB[1];   //  script of that line: a prescript stack's lower half, set deeper, ⁰₋₁e)
-        const tall = isCon(t) && FENCES.includes(t.node.k);   // (a tall bracket's scripts at its top and foot: an evaluation's "0"
-        const foot = tall ? Math.max(0, t.box[3] - t.y) : 0;   //  under its "]", 2017 AH scheme Q6; an exponent at its top: its baseline by
-        const high = tall ? t.y - t.box[1] + TALL_TOP * t.size : SUP[1] * t.size;   //  the bracket's top, N5 Mathematics 2023 Q9's (90/40)³)
+        // under a raised script of that line: a prescript stack's lower half, set deeper, ⁰₋₁e
+        const under = printed.length <= PRESCRIPT && m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], a1) - Math.max(along(h)[0], a0) > 0);
+        const deep = under ? STACKED_SUB : SUB[1];
+        // a tall bracket's scripts at its top and foot: an evaluation's "0" under its "]", 2017 AH scheme Q6, never a
+        // fraction's, the small line under it, old AH Physics 2013 Q3; an exponent at its top: its baseline by the bracket's
+        // top, N5 Mathematics 2023 Q9's (90/40)³
+        const tall = isCon(t) && FENCES.includes(t.node.k);
+        const foot = tall ? Math.max(0, t.box[3] - t.y) : 0;
+        const high = tall ? t.y - t.box[1] + TALL_TOP * t.size : SUP[1] * t.size;
         let up = t.y - b, level = SUP[0] * t.size <= up && up <= high ? 1 : SUB[0] * t.size <= -up && -up <= deep * t.size + foot ? -1 : 0;
         if (!level && foot2 !== null && SUP[0] * t.size <= t.y - foot2 && t.y - foot2 <= high) { up = t.y - foot2; level = 1; }
-                                                      //  Q6; never a fraction's: the small line under it, old AH Physics 2013 Q3)
-        if (!level || a0 > along(t)[1] + NEAR * t.size || a1 < along(t)[0] - NEAR * t.size || (tall && a1 <= along(t)[0])) continue;   // (a bracket's scripts follow it: ⅜ before a brace down
-                                                      //  four lines, old AH 2011 scheme Q5)
+        // a bracket's scripts follow it: ⅜ before a brace down four lines, old AH 2011 scheme Q5
+        if (!level || a0 > along(t)[1] + NEAR * t.size || a1 < along(t)[0] - NEAR * t.size || (tall && a1 <= along(t)[0])) continue;
         const gap = Math.max(0, a0 - along(t)[1], along(t)[0] - a1);
         if (!best || Math.abs(up) < Math.abs(best.up) - TIE * t.size || (Math.abs(Math.abs(up) - Math.abs(best.up)) <= TIE * t.size && gap < best.gap)) best = { line: m, level, up, gap };
       }
@@ -185,8 +196,9 @@ function bridged(lines: Item[][]): Item[][] {
     ls.sort((a, b) => a.base - b.base || a.x0 - b.x0);
     for (let i = 0; i < ls.length && !merged; i++) for (let j = i + 1; j < ls.length && ls[j]!.base - ls[i]!.base <= Math.max(BASELINE, SAME_BASE * ls[i]!.size * 2); j++) {
       const a = ls[i]!, b = ls[j]!, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1);
-      if ((!a.con && !b.con && !(gap < 0 && (brackets(a.items) || brackets(b.items)))) || b.base - a.base > Math.max(BASELINE, SAME_BASE * Math.max(a.size, b.size)) || gap > APART * Math.max(a.size, b.size)) continue;   // (or where
-                                                      //  they run through each other: old AH 2013 scheme Q10's |(x − 1) + iy|², its brackets a point's fraction off its letters)
+      // or where they run through each other: old AH 2013 scheme Q10's |(x − 1) + iy|², its brackets a point's fraction
+      // off its letters
+      if ((!a.con && !b.con && !(gap < 0 && (brackets(a.items) || brackets(b.items)))) || b.base - a.base > Math.max(BASELINE, SAME_BASE * Math.max(a.size, b.size)) || gap > APART * Math.max(a.size, b.size)) continue;
       ls = [...ls.filter((l) => l !== a && l !== b), info([...a.items, ...b.items])];
       merged = true;
       break;

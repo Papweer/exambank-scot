@@ -22,16 +22,19 @@ export function formulasOn(ln: readonly Item[], input: ReadInput): Item[][] {
     const seed = i, s = span(ln, kinds, i, text, input);
     i = s.i;
     let last = s.last;
-    if (last < seed) {                                  // (its brackets settled, the span ends before its seed: a ")" it did not open
-      text.push(...ln.slice(last + 1, seed + 1));       //  dropped from its end. The seed is the text's and the line goes on: without
-      i = seed + 1;                                     //  this the same glyphs came round for ever, AH Mechanics 2024 MS p21)
+    // (its brackets settled, the span ends before its seed: a ")" it did not open dropped from its end. The seed is the
+    // text's and the line goes on: without this the same glyphs came round for ever, AH Mechanics 2024 MS p21)
+    if (last < seed) {
+      text.push(...ln.slice(last + 1, seed + 1));
+      i = seed + 1;
       continue;
     }
     const members = ln.slice(i, last + 1);
     let mathsy = 0, seeded = false;
     for (let m = i; m <= last; m++) { if (kinds[m] === "seed") seeded = true; if ((kinds[m] === "seed" || kinds[m] === "maths") && !sp(ln[m]!)) mathsy++; }
-    const printed = members.filter((t) => !sp(t)), lone = printed.length === 1 && !isCon(printed[0]!) && BIG_OPS.includes(printed[0]!.c);   // (a sign with nothing of
-    if (!lone && (seeded || mathsy >= 2)) {             // MathType: two glyphs or more                                       //  its own is the text's: ∑ heading a table's column)
+    // a sign with nothing of its own is the text's: ∑ heading a table's column
+    const printed = members.filter((t) => !sp(t)), lone = printed.length === 1 && !isCon(printed[0]!) && BIG_OPS.includes(printed[0]!.c);
+    if (!lone && (seeded || mathsy >= 2)) {             // MathType: two glyphs or more
       out.push(members);
     } else text.push(...members);
     if (s.end) { text.push(s.end); last++; }
@@ -42,19 +45,21 @@ export function formulasOn(ln: readonly Item[], input: ReadInput): Item[][] {
 
 /** set in a face only formulas use, or Symbol's (a sign MathType set: not a text face's) */
 const formulaFace = (t: Item) => !isCon(t) && (MATHS_ONLY.includes(t.family) || t.family === "symbol");
-const baseOf = (a: Item, b: Item) => lvOf(a) === 0 && (isCon(b) ? !isCon(a) && b.small && b.axis < a.y - RAISED * a.size : lvOf(b) !== 0) && !sp(a) && touch(a, b);   // (a small
-                                                      //  fraction set raised: an exponent, as rows.ts reads it, old Higher 2011's "log₂ x^{½}")
+// a small fraction set raised: an exponent, as rows.ts reads it, old Higher 2011's "log₂ x^{½}"
+const baseOf = (a: Item, b: Item) => lvOf(a) === 0 && (isCon(b) ? !isCon(a) && b.small && b.axis < a.y - RAISED * a.size : lvOf(b) !== 0) && !sp(a) && touch(a, b);
 const lone = (ln: readonly Item[], k: number) => !isCon(ln[k]!) && isAlpha(ch(ln[k]!)) && lvOf(ln[k]!) === 0 && !(k > 0 && !sp(ln[k - 1]!) && !isCon(ln[k - 1]!) && isAlpha(ch(ln[k - 1]!)) && lvOf(ln[k - 1]!) === 0 && touch(ln[k - 1]!, ln[k]!));
 /** ln[i-1] a letter of its own and ln[i] its script, as near as a script stands (rows.ts), wider than glyphs set against each other: AH Statistics 2017 scheme Q8's σ², old AH Physics 2011's ω² */
 const letterBase = (ln: readonly Item[], i: number) => !isCon(ln[i]!) && lvOf(ln[i]!) !== 0 && lone(ln, i - 1) && along(ln[i]!)[0] - along(ln[i - 1]!)[1] <= NEAR_BASE * ln[i]!.size;
 /** a script's run: never cut in two, old Higher 2011 Q3's u_{n+1}, its n the text's */
-const sameScript = (a: Item, b: Item) => !sp(a) && lvOf(a) !== 0 && lvOf(a) === lvOf(b) && touch(a, b) && !(!isCon(a) && !isCon(b) && isAlpha(a.c) && isAlpha(b.c));   // (a sign or digit between: no word's letters)
+// a sign or digit between: no word's letters
+const sameScript = (a: Item, b: Item) => !sp(a) && lvOf(a) !== 0 && lvOf(a) === lvOf(b) && touch(a, b) && !(!isCon(a) && !isCon(b) && isAlpha(a.c) && isAlpha(b.c));
 /** ln[i-1] a letter of its own against a bracket: what it takes, E(X), V(3X), P(A): AH Statistics 2024 scheme Q7's */
 const nameOf = (ln: readonly Item[], i: number) => !isCon(ln[i]!) && ch(ln[i]!) === "(" && lvOf(ln[i]!) === 0 && lone(ln, i - 1) && touch(ln[i - 1]!, ln[i]!);
 /** ln[i-1] a script set against ln[i] with nothing before it that claims it: its base, the scripts between them its too */
 const prescript = (ln: readonly Item[], i: number) => {
   const a = ln[i - 1]!, b = ln[i]!;
-  if (lvOf(a) === 0 || lvOf(b) !== 0 || sp(a) || !(touch(a, b) || (num(a) && along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size)))) return false;   // (digits stand further off their element: N5 Chemistry 2025 scheme Q7's ₅₄Xe)
+  // digits stand further off their element: N5 Chemistry 2025 scheme Q7's ₅₄Xe
+  if (lvOf(a) === 0 || lvOf(b) !== 0 || sp(a) || !(touch(a, b) || (num(a) && along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size)))) return false;
   let first = a;
   for (let k = i - 2; k >= 0; k--) {
     const t = ln[k]!;
@@ -64,8 +69,8 @@ const prescript = (ln: readonly Item[], i: number) => {
   }
   return true;
 };
-const stackedOn = (a: Item, b: Item) => lvOf(a) * lvOf(b) < 0 && Math.min(along(a)[1], along(b)[1]) - Math.max(along(a)[0], along(b)[0]) > 0;   // (a prescript
-                                                      //  under or over the one taken: ¹₀n's 0 with its 1)
+// a prescript under or over the one taken: ¹₀n's 0 with its 1
+const stackedOn = (a: Item, b: Item) => lvOf(a) * lvOf(b) < 0 && Math.min(along(a)[1], along(b)[1]) - Math.max(along(a)[0], along(b)[0]) > 0;
 
 /** a bold digit or bracket on the line (no script): a mark set in bold beside a formula ("(1)", old AH Mathematics
  *  2011's "1M"), the formula's only where its letters and digits are bold too (old AH Mathematics 2013's schemes
@@ -86,19 +91,23 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     const g = ln[k]!, passed = ln[k - 1]!;
     if (!sp(passed) && (!prev || along(passed)[1] > along(prev)[1])) prev = passed;
     if (!prev) break;
-    const room = widest + (SIGNS_SPACED.has(ch(g)) || SIGNS_SPACED.has(ch(prev)) || (kinds[k] === "name" && kinds[k - 1] !== "name") ? OPERATOR_ROOM : 0);   // (a
-                                    // function name spaced as an operator before it: "i sin θ", 0.37 em in old AH Mathematics' schemes)
+    // a function name spaced as an operator before it: "i sin θ", 0.37 em in old AH Mathematics' schemes
+    const room = widest + (SIGNS_SPACED.has(ch(g)) || SIGNS_SPACED.has(ch(prev)) || (kinds[k] === "name" && kinds[k - 1] !== "name") ? OPERATOR_ROOM : 0);
     const gap = ln.slice(i, k + 1).filter((h) => sp(h) && along(h)[0] >= along(prev!)[1] - 0.01);
     const own = gap.length === 1 && (gap[0] as MG).role === "maths" ? along(gap[0]!)[1] - along(gap[0]!)[0] : 0;
     if (markWeight(g, ln.slice(i, k)) && !inNumber(prev, g)) break;                     // (a mark in bold beside it)
-    if (along(g)[0] - along(prev)[1] > room * Math.max(g.size, prev.size) + own) break;   // (MathType leaves more room round
-    if (sp(g)) { if (!(g as MG).setBack) spaced = true; }                                        //  = in display; one space glyph of its
-    else if (kinds[k] === "seed" || kinds[k] === "maths" || kinds[k] === "object" || (lvOf(g) !== 0 && !isCon(g) && isAlnum(g.c) && ln.slice(last + 1, k).every(sp) && touch(prev, g) && !(k + 1 < ln.length && !sp(ln[k + 1]!) && touch(g, ln[k + 1]!))) || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)) && !(isCon(ln[last]!) && scriptWord(ln, k)))) { last = k; spaced = false; }   // own is inside; a script set against what it follows, a typed space between, no word: old Higher 2010 scheme Q7's 16^{½P})
+    // MathType leaves more room round = in display; one space glyph of its own is inside
+    if (along(g)[0] - along(prev)[1] > room * Math.max(g.size, prev.size) + own) break;
+    if (sp(g)) { if (!(g as MG).setBack) spaced = true; }
+    // a script set against what it follows, a typed space between, no word: old Higher 2010 scheme Q7's 16^{½P}
+    else if (kinds[k] === "seed" || kinds[k] === "maths" || kinds[k] === "object" || (lvOf(g) !== 0 && !isCon(g) && isAlnum(g.c) && ln.slice(last + 1, k).every(sp) && touch(prev, g) && !(k + 1 < ln.length && !sp(ln[k + 1]!) && touch(g, ln[k + 1]!))) || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)) && !(isCon(ln[last]!) && scriptWord(ln, k)))) { last = k; spaced = false; }
     else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced) last = k; }
     else break;
   }
-  if (last + 1 < ln.length && lvOf(ln[last]!) !== 0 && lvOf(ln[last + 1]!) === 0 && !isCon(ln[last + 1]!) && isUpper(ch(ln[last + 1]!)) && prescript(ln, last + 1)) {   // (a prescript at its end takes what it stands on,
-    last++;                                           //  N5 Chemistry 2025 scheme Q7's ₅₄Xe, an element's second letter with it)
+  // a prescript at its end takes what it stands on, N5 Chemistry 2025 scheme Q7's ₅₄Xe, an element's second letter with
+  // it
+  if (last + 1 < ln.length && lvOf(ln[last]!) !== 0 && lvOf(ln[last + 1]!) === 0 && !isCon(ln[last + 1]!) && isUpper(ch(ln[last + 1]!)) && prescript(ln, last + 1)) {
+    last++;
     const next = ln[last + 1];
     if (next && !isCon(next) && lvOf(next) === 0 && isLower(ch(next)) && touch(ln[last]!, next)) last++;
   }
@@ -106,10 +115,12 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && !stepNumber(ln, i - 1) && !stepBullet(ln, i - 1) && (inNumber(ln[i - 1]!, ln[i]!) || (!markWeight(ln[i - 1]!, ln.slice(i, last + 1)) && (baseOf(ln[i - 1]!, ln[i]!) || prescript(ln, i) || stackedOn(ln[i - 1]!, ln[i]!)
       || letterBase(ln, i) || sameScript(ln[i - 1]!, ln[i]!) || nameOf(ln, i)
       || ((kinds[i - 1] === "between" || kinds[i - 1] === "name") && (lvOf(ln[i - 1]!) === 0 || lvOf(ln[i]!) !== 0 || !CLOSING.includes(ch(ln[i - 1]!))) && (!sp(ln[i - 1]!) || (ln[i - 1] as MG).setBack) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
-        || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reachesAcross(ln[i - 1]!, ln[i]!, widest)))))))) {   // (before a construct,
-                                                      //  a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's)
-    i--; text.pop();                                  // (never start inside a number, nor after the base of a script, nor
-  }                                                   //  after a sign or bracket set against it: "−9.8", "(2×")
+        // before a construct, a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's
+        || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reachesAcross(ln[i - 1]!, ln[i]!, widest)))))))) {
+    // never start inside a number, nor after the base of a script, nor after a sign or bracket set against it: "−9.8",
+    // "(2×"
+    i--; text.pop();
+  }
   const n = functionBefore(ln, i, text);
   if (n) { text.splice(text.length - n, n); i -= n; }   // (a function name set against it: "sinθ")
   const b = bracketed(ln, kinds, start, i, last, text, widest);
@@ -146,9 +157,11 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
   if (depth > 0) {                                    // a bracket it cannot close is the text's: "563×10⁻⁹(m)"
     let opened: number[] = [];
     for (let m = i; m <= last; m++) { if (OPENING.includes(ch(ln[m]!))) opened.push(m); else if (CLOSING.includes(ch(ln[m]!)) && opened.length) opened.pop(); }
-    if (opened.length && opened[0]! <= start && opened[0]! < last) {   // (taken going left, or its seed: the formula starts after it, what lies before
-      text.push(...ln.slice(i, opened[0]! + 1));      //  given back; never ending before its seed: 2017 AH Mathematics Q14's "+(9";
-      i = opened[0]! + 1;                             //  2019 Higher Physics scheme Q1's "(a = 32·96 (m s⁻²))", its unit the text's)
+    // taken going left, or its seed: the formula starts after it, what lies before given back; never ending before its
+    // seed: 2017 AH Mathematics Q14's "+(9"; 2019 Higher Physics scheme Q1's "(a = 32·96 (m s⁻²))", its unit the text's
+    if (opened.length && opened[0]! <= start && opened[0]! < last) {
+      text.push(...ln.slice(i, opened[0]! + 1));
+      i = opened[0]! + 1;
       opened = opened.slice(1);
     }
     let cut = opened.length ? opened[0]! - 1 : last;
@@ -156,16 +169,20 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
     if (cut >= i) last = cut;
   }
   depth = depthOf(i, last);
-  while (depth < 0) {                                 // (the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)"; what it holds
-    let j = i;                                        //  the text's digits, signs and spaces: "(16)^{3/2} =", 2016 AH Mechanics scheme Q7; "[(3 – 2x)", old Higher 2013 scheme Q5)
+  // the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)"; what it holds the text's digits, signs and spaces:
+  // "(16)^{3/2} =", 2016 AH Mechanics scheme Q7; "[(3 – 2x)", old Higher 2013 scheme Q5
+  while (depth < 0) {
+    let j = i;
     while (i < last && j > 0 && text[text.length - 1 - (i - j)] === ln[j - 1] && (num(ln[j - 1]!) || sp(ln[j - 1]!) || SIGNS_SPACED.has(ch(ln[j - 1]!))) && reachesAcross(ln[j - 1]!, ln[j]!, widest)) j--;
     if (j === 0 || text[text.length - 1 - (i - j)] !== ln[j - 1] || !OPENING.includes(ch(ln[j - 1]!)) || !reachesAcross(ln[j - 1]!, ln[j]!, widest)) break;
     text.length -= i - j + 1; i = j - 1; depth++;
   }
-  while (depth < 0 && last > start && CLOSING.includes(ch(ln[last]!))) {   // (a bracket it did not open, at its end: the text's,
-    last--; depth++;                                             //  "(or d = v̄t)" giving d=vt), ; never back past its
-    while (last > start && sp(ln[last]!)) last--;                //  seed, where the next formula starts again: Higher
-  }                                                              //  Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"
+  // (a bracket it did not open, at its end: the text's, "(or d = v̄t)" giving d=vt), ; never back past its seed,
+  // where the next formula starts again: Higher Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"
+  while (depth < 0 && last > start && CLOSING.includes(ch(ln[last]!))) {
+    last--; depth++;
+    while (last > start && sp(ln[last]!)) last--;
+  }
   let end: Item | null = null;
   const role = (t: Item) => (isCon(t) ? "text" : t.role);
   if (last > i + 1 && ch(ln[i]!) === "(" && ch(ln[last]!) === ")" && role(ln[i]!) === "text" && role(ln[last]!) === "text") {
@@ -186,8 +203,9 @@ function functionBefore(ln: readonly Item[], i: number, text: readonly Item[]): 
     for (let m = 0; m < n; m++) if (text[text.length - n + m] !== ln[i - n + m]) { ok = false; break; }
     if (!ok) continue;
     const word = ln.slice(i - n, i), apart = i - n === 0 || !isAlpha(ch(ln[i - n - 1]!)) || !touch(ln[i - n - 1]!, ln[i - n]!), level = word.every((t) => lvOf(t) === 0);
-    const named = word.map(ch).join(""), close = WORDS_TOO.has(named) ? touch(word[word.length - 1]!, ln[i]!)   // (min, max: set
-      : along(ln[i]!)[0] - along(word[word.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size;                  //  against it, else words)
+    // min, max: set against it, else words
+    const named = word.map(ch).join(""), close = WORDS_TOO.has(named) ? touch(word[word.length - 1]!, ln[i]!)
+      : along(ln[i]!)[0] - along(word[word.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size;
     if (n > 1 && FUNCTIONS.has(named) && level && apart && close) return n;
     const k = word.findIndex((t) => lvOf(t) !== 0), name = k > 1 ? word.slice(0, k) : [], scripts = k > 1 ? word.slice(k) : [];
     if (name.length && FUNCTIONS.has(name.map(ch).join("")) && !WORDS_TOO.has(name.map(ch).join("")) && name.every((t, m) => m === 0 || touch(name[m - 1]!, t)) && apart && scripts.every((t) => lvOf(t) !== 0)

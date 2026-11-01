@@ -42,20 +42,25 @@ const BUILT = BRACKET_PIECES + INTEGRAL_PIECES, PIECES = BUILT + "()[]{}|";
 
 export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number; bars?: readonly Bar[] }, hasAxis: boolean): [number, number] {
   const [x0, , x1] = con.box, sz = con.size, axis = con.axis;
-  const rows = rowsOf(pool.filter((t): t is MG => !isCon(t) && t.dir === 0 && !BUILT.includes(t.c) && !BIG_OPS.includes(t.c)));   // (a built bracket's pieces stand on no
-                                                      //  baseline: the next pair's ⎜ is no row, 2025 scheme Q2; nor does a big operator, set lower than its row: 2024 AH scheme Q5's
-                                                      //  ∑ under (2x²), cutting its formula at the brackets)
+  // a built bracket's pieces stand on no baseline: the next pair's ⎜ is no row, 2025 scheme Q2; nor does a big
+  // operator, set lower than its row: 2024 AH scheme Q5's ∑ under (2x²), cutting its formula at the brackets
+  const rows = rowsOf(pool.filter((t): t is MG => !isCon(t) && t.dir === 0 && !BUILT.includes(t.c) && !BIG_OPS.includes(t.c)));
   const reachOf = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * sz;
   const near = (r: readonly MG[]) => r.some(reachOf);
   const base = (r: readonly MG[]) => median(r.map((g) => g.y));
   const stepNumber = (r: readonly MG[]) => r.every((g) => pool.some((b) => !isCon(b) && STEP.includes(b.c) && Math.abs(g.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(g.y - b.y) <= b.size));
-  const reachRow = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * (con.small ? Math.max(sz, g.size) : sz);   // (a small fraction by the row's size, a word space off its "=": old AH 2011 scheme Q5's f‴(0) = ⅜)
-  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && r.some(reachRow) && !stepNumber(r));   // (a step's number is no row of
-                                                      //  its: 2018 Mechanics scheme Q2's "•⁵" before a tall ∫, the fractions it takes homed apart)
-  const lineOf = (r: readonly MG[]) => {             // (a row's line: its glyph's nearest the construct, the row may
-    let nearest: MG | null = null;                    //  hold other lines' glyphs on its baseline: a marks column)
+  // a small fraction by the row's size, a word space off its "=": old AH 2011 scheme Q5's f‴(0) = ⅜
+  const reachRow = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * (con.small ? Math.max(sz, g.size) : sz);
+  // a step's number is no row of its: 2018 Mechanics scheme Q2's "•⁵" before a tall ∫, the fractions it takes homed
+  // apart
+  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && r.some(reachRow) && !stepNumber(r));
+  // a row's line: its glyph's nearest the construct, the row may hold other lines' glyphs on its baseline: a marks
+  // column
+  const lineOf = (r: readonly MG[]) => {
+    let nearest: MG | null = null;
     const gap = (g: MG) => Math.max(0, g.box[0] - x1, x0 - g.box[2]);
-    for (const g of r) if (g.line >= 0 && !stepNumber([g]) && (!nearest || gap(g) < gap(nearest))) nearest = g;   // (never a step's number on its bullet's line, at the row's height: 2016 AH scheme Q8's •⁴)
+    // never a step's number on its bullet's line, at the row's height: 2016 AH scheme Q8's •⁴
+    for (const g of r) if (g.line >= 0 && !stepNumber([g]) && (!nearest || gap(g) < gap(nearest))) nearest = g;
     return nearest ? nearest.line : -1;
   };
   const inner = glyphs.filter((g) => g.dir === 0 && !PIECES.includes(g.c) && g.c.trim());
@@ -67,11 +72,15 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     const key = (r: readonly MG[]) => [r.every((g) => "()[]{}".includes(g.c)) ? 1 : 0, Math.max(...r.map((g) => g.size)) < SCRIPT_SIZE * sz ? 1 : 0, Math.abs(base(r) - axis - AXIS * sz)];
     let best = home[0]!;
     for (const r of home) { const a = key(r), b = key(best); if (a[0]! < b[0]! || (a[0] === b[0] && (a[1]! < b[1]! || (a[1] === b[1] && a[2]! < b[2]!)))) best = r; }
-    const mine = key(best)[1] ? own() : [];           // (a row of scripts beside it only where its own row is none: never a
-    if (mine.length) return [base(ownBest(mine)), -1];   //  mark's "•¹" left of a bracket pair, 2025 AH scheme Q2)
-    if (key(best)[1]) {                               // (and no other's scripts: the line they stand on, its construct beside this one or its row they
-      const inWindow = (y: number) => axis + HOME[0] * sz <= y && y <= axis + HOME[1] * sz, start = Math.min(...best.map((g) => g.box[0]));   //  start from: AH 2024 scheme Q5's
-      const off = (c: Con) => Math.max(0, c.box[0] - x1, x0 - c.box[2]);                                                                       //  (2x²)^{16−r}(−1/x³)^r, 2023 Q10's e^{5x² ln x}(…)
+    // a row of scripts beside it only where its own row is none: never a mark's "•¹" left of a bracket pair, 2025 AH
+    // scheme Q2
+    const mine = key(best)[1] ? own() : [];
+    if (mine.length) return [base(ownBest(mine)), -1];
+    // and no other's scripts: the line they stand on, its construct beside this one or its row they start from: AH 2024
+    // scheme Q5's (2x²)^{16−r}(−1/x³)^r, 2023 Q10's e^{5x² ln x}(…)
+    if (key(best)[1]) {
+      const inWindow = (y: number) => axis + HOME[0] * sz <= y && y <= axis + HOME[1] * sz, start = Math.min(...best.map((g) => g.box[0]));
+      const off = (c: Con) => Math.max(0, c.box[0] - x1, x0 - c.box[2]);
       const beside = pool.filter((t): t is Con => isCon(t) && t !== con && !t.small && t.line >= 0 && inWindow(t.y) && off(t) <= (ctx.widest + 0.5) * sz);
       if (beside.length) { let q = beside[0]!; for (const t of beside) if (off(t) < off(q)) q = t; return [q.y, q.line]; }
       const from = rows.find((r) => r !== best && inWindow(base(r)) && Math.max(...r.map((g) => g.size)) >= SCRIPT_SIZE * sz && r.some((g) => Math.abs(g.box[2] - start) <= sz));
@@ -79,9 +88,10 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     }
     return [base(best), lineOf(best)];
   }
-  if (con.node.k === "frac") {                        // (Word's fraction: its numerator typed on the text's line and
-    const num = [...glyphsOf(con.node.num)], top = Math.max(0, ...num.map((g) => g.size));   //  underlined, old Higher
-    const y = median(num.filter((g) => g.size >= SCRIPT_SIZE * top).map((g) => g.y));          //  2013 scheme Q24's R_f/R_i)
+  // Word's fraction: its numerator typed on the text's line and underlined, old Higher 2013 scheme Q24's R_f/R_i
+  if (con.node.k === "frac") {
+    const num = [...glyphsOf(con.node.num)], top = Math.max(0, ...num.map((g) => g.size));
+    const y = median(num.filter((g) => g.size >= SCRIPT_SIZE * top).map((g) => g.y));
     const on = axis - y <= UNDERLINED * sz ? rows.find((r) => Math.abs(base(r) - y) <= WORD_NUMERATOR * sz && near(r)) : undefined;
     if (on) return [base(on), lineOf(on)];
   }
@@ -91,9 +101,9 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
   const big = (r: readonly MG[]) => Math.max(...sized(r).map((g) => g.size));
   const cx = (x0 + x1) / 2, part = ctx.bars?.some((b) => b.x0 - 0.5 <= cx && cx <= b.x1 + 0.5
     && ((b.top - con.box[3] >= -0.25 && b.top - con.box[3] <= PART * sz) || (con.box[1] - b.bottom >= -0.25 && con.box[1] - b.bottom <= PART * sz)));
-  const band = (r: readonly MG[]) => con.box[3] >= base(r) - BAND[0] * big(r) && con.box[1] <= base(r) + BAND[1] * big(r);   // (against the row:
-  const scripted = part ? [] : rows.filter((r) => near(r) && band(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));   //  in its
-                                                      //  text's band, not the line over it: 2017 AH scheme Q6's ∫ limit)
+  // against the row: in its text's band, not the line over it: 2017 AH scheme Q6's ∫ limit
+  const band = (r: readonly MG[]) => con.box[3] >= base(r) - BAND[0] * big(r) && con.box[1] <= base(r) + BAND[1] * big(r);
+  const scripted = part ? [] : rows.filter((r) => near(r) && band(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));
   if (scripted.length) {
     const gap = (r: readonly MG[]) => Math.min(...r.map((g) => Math.max(0, g.box[0] - x1, x0 - g.box[2])));
     let best = scripted[0]!;

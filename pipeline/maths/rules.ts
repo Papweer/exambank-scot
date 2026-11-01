@@ -28,8 +28,9 @@ export interface Bar {
 
 export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes, pics: ReadonlySet<number> = new Set()): Bar[] {
   const ds = pg.drawings, rl = pg.rules(), p = rl.pieces, out: Bar[] = [];
-  const ids: number[] = [], roots = radicals(sh), signs = new Set(roots.flatMap((r) => r.drawings));   // (a root's vinculum drawn
-  for (const d of drawings) {                                                                         //  again as a rule is its)
+  // a root's vinculum drawn again as a rule is its
+  const ids: number[] = [], roots = radicals(sh), signs = new Set(roots.flatMap((r) => r.drawings));
+  for (const d of drawings) {
     if (ds.kind[d] !== DrawKind.H || ds.dash[d] || signs.has(d)) continue;   // (a dashed rule is a diagram's: N5 2025 P2 Q14's)
     for (let i = rl.first[d]!; i < rl.first[d + 1]!; i++) if (p.box[4 * i + 3]! - p.box[4 * i + 1]! <= BAR_MAX) ids.push(i);
   }
@@ -74,10 +75,11 @@ export function joined(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Se
     const b = sh.box(e), x = (b[0] + b[2]) / 2;
     if (sh.kind(e) === DrawKind.V) return bar.x0 - JOIN <= x && x <= bar.x1 + JOIN && b[1] - JOIN <= bar.y && bar.y <= b[3] + JOIN;
     if (sh.kind(e) !== DrawKind.SHAPE || b[3] - b[1] < 4 * JOIN || Math.abs(b[1] - bar.y) > 2 * JOIN) return false;
-    return fill[e]! < 0 && b[2] - b[0] >= b[3] - b[1] ? b[0] - JOIN <= bar.x1 && bar.x0 <= b[2] + JOIN   // (its top at the bar: wider than
-      : [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN);   //  it is tall, unfilled, a diagram's along it; else at an end: a
-                                                      //  letter's outline or a denominator's drawn bracket under it, old AH 2012 Q16; a root's
-                                                      //  sign or a bracket round a fraction holds its bar's end lower down)
+    // its top at the bar: wider than it is tall, unfilled, a diagram's along it; else at an end: a letter's outline or
+    // a denominator's drawn bracket under it, old AH 2012 Q16; a root's sign or a bracket round a fraction holds its
+    // bar's end lower down
+    return fill[e]! < 0 && b[2] - b[0] >= b[3] - b[1] ? b[0] - JOIN <= bar.x1 && bar.x0 <= b[2] + JOIN
+      : [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN);
   });
 }
 const JOIN = 0.5;            // pt: a vertical rule this near a bar's end meets it

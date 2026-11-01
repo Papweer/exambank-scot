@@ -7,7 +7,8 @@ import { BRACKET_OF as BRACKET, EXTENDERS, FEET, TOPS } from "../pdf/symbols.ts"
 import type { Delim, MG } from "./tree.ts";
 
 const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
-export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;   // (its box: the
+// (its box: the
+export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;
                                     // reading set it to its ink where that runs a third past it, MathType's tall variants)
 const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
                                     // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
@@ -22,7 +23,8 @@ export function stacks(pieces: readonly MG[]): MG[][] {
   const out: MG[][] = [];
   for (const g of [...pieces].sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])) {
     const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && -1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size
-      && !((TOPS + "⌠").includes(g.c) && s.some((h) => (FEET + "⌡").includes(h.c))));   // (a new one under a finished one: 2017 AH scheme Q16's two ∫ in a column)
+      // a new one under a finished one: 2017 AH scheme Q16's two ∫ in a column
+      && !((TOPS + "⌠").includes(g.c) && s.some((h) => (FEET + "⌡").includes(h.c))));
     if (st) st.push(g); else out.push([g]);
   }
   return out;
@@ -32,7 +34,8 @@ const opens = (st: readonly MG[]) => ["(", "[", "{", null].includes(bracketOf(st
 
 export function delim(st: MG[]): Delim {
   const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];
-  const bar = st.every((g) => EXTENDERS.includes(g.c));   // (an extender with no top or foot is a bar: old AH Mathematics 2013 Q10's |z − 1|, Symbol's ⎜)
+  // an extender with no top or foot is a bar: old AH Mathematics 2013 Q10's |z − 1|, Symbol's ⎜
+  const bar = st.every((g) => EXTENDERS.includes(g.c));
   return { glyphs: st, drawings: st.flatMap((g) => g.drawn ?? []), char: bar ? "|" : bracketOf(st) ?? st[0]!.c, height: box[3] - box[1], box };
 }
 

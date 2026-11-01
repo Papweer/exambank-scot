@@ -30,9 +30,11 @@ export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> 
     row.forEach((g, k) => {
       let j = k + 1;
       while (j < row.length && MARK_CHARS.includes(row[j]!.c)) j++;
-      if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")" || g.size * (g.sy ?? 1) < scriptShare(ss) * size) return;   // (its height: a mark's brackets may be squeezed, 2024 scheme Q1's)
+      // its height: a mark's brackets may be squeezed, 2024 scheme Q1's
+      if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")" || g.size * (g.sy ?? 1) < scriptShare(ss) * size) return;
       const run = row.slice(k, j + 1);
-      const close = run[run.length - 1]!, power = glyphs.some((h) => startsAfter(h, close) && ("²³".includes(h.c) || (h.size < SCRIPT_SIZE * close.size && h.y < close.y - SUP[0] * close.size)));   // ("²": Word's, N5 Applications 2015)
+      // "²": Word's, N5 Applications 2015
+      const close = run[run.length - 1]!, power = glyphs.some((h) => startsAfter(h, close) && ("²³".includes(h.c) || (h.size < SCRIPT_SIZE * close.size && h.y < close.y - SUP[0] * close.size)));
       if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && apart(g))
         for (const h of run) out.add(h);
     });
@@ -41,7 +43,8 @@ export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> 
     const close = glyphs.filter((g) => g.c === ")" && Math.abs(g.y - open.y) < 0.5 && g.box[0] > open.box[2] && g.box[0] - open.box[2] <= 1.5 * open.size)
       .sort((a, b) => a.box[0] - b.box[0])[0];
     if (!close || !apart(open)) continue;
-    if (glyphs.some((h) => h !== close && !isSpace(h.c) && h.box[0] >= close.box[2] - 0.5 && h.box[0] - close.box[2] < 0.3 * open.size && h.box[1] < close.box[3] && h.box[3] > close.box[1])) continue;   // (set against what follows: a binomial, AH 2025 scheme Q1's (4 over 3)(1/x))
+    // set against what follows: a binomial, AH 2025 scheme Q1's (4 over 3)(1/x)
+    if (glyphs.some((h) => h !== close && !isSpace(h.c) && h.box[0] >= close.box[2] - 0.5 && h.box[0] - close.box[2] < 0.3 * open.size && h.box[1] < close.box[3] && h.box[3] > close.box[1])) continue;
     const inside = glyphs.filter((g) => g !== open && g !== close && !isSpace(g.c) && open.box[2] - 0.5 <= centreX(g) && centreX(g) <= close.box[0] + 0.5
       && open.box[1] - 0.5 <= centreY(g) && centreY(g) <= open.box[3] + 0.5);
     if (inside.length >= 2 && inside.length <= 4 && inside.every((g) => MARK_CHARS.includes(g.c) && g.size < scriptShare(ss) * open.size)

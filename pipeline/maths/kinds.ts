@@ -15,9 +15,9 @@ const GREEK_RUN = 3;                // letters: an italic run this short with a 
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
 
-export type Kind = "seed" | "maths" | "between" | "name" | "object" | null;   // (name: a function name's letters, joining only between, spaced as
-                                    //  an operator is: functionWords; object: joins a formula at either end, of its equation object, and
-                                    //  makes none: inObjects)
+// name: a function name's letters, joining only between, spaced as an operator is: functionWords; object: joins a
+// formula at either end, of its equation object, and makes none: inObjects
+export type Kind = "seed" | "maths" | "between" | "name" | "object" | null;
 const examiners = (g: MG) => examinerMark(g.c, g.color);
 
 /** each glyph of a line: "seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), "name"
@@ -28,9 +28,11 @@ export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
   inObjects(ln, kinds);
-  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
-  ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });   // (a step's number in any face:
-  return kinds;                                       //  Times in 2015 Higher's "•¹⁰ T = 9·8")
+  // a scheme's marks are the text's, "(1)" in stretched brackets too
+  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);
+  // a step's number in any face: Times in 2015 Higher's "•¹⁰ T = 9·8"
+  ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });
+  return kinds;
 }
 
 /** an item's equation object: a construct's, its first glyph's that has one */
@@ -61,7 +63,8 @@ function inObjects(ln: readonly Item[], kinds: Kind[]): void {
   ln.forEach((t, m) => {
     const o = objects[m];
     if (o === undefined || (held.get(o) ?? 0) < 2 || isCon(t) || sp(t) || kinds[m] === "seed" || kinds[m] === "maths") return;
-    if (words.has(m) || examiners(t) || QUOTES.includes(t.c) || '".,;:'.includes(t.c) || onWord(m)) return;   // (a stop keeps its rule: between, never opening one)
+    // a stop keeps its rule: between, never opening one
+    if (words.has(m) || examiners(t) || QUOTES.includes(t.c) || '".,;:'.includes(t.c) || onWord(m)) return;
     kinds[m] = "object";
   });
 }
@@ -91,15 +94,18 @@ function wordsOf(ln: readonly Item[], kinds: readonly Kind[]): Set<number> {
 function kindOf(g: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isCon(g)) return "seed";
   if (examiners(g)) return null;
-  if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";   // (brackets and
-  if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)
-  if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
-  if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
-  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";   // (MT
-                                    // Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's
-                                    // equation's ⇋, AH Chemistry's state "(ℓ)"; MathType's own join the formula they stand in)
-  if ("′″‴ʹ".includes(g.c)) return "maths";             // (a prime marks what it follows, no formula of its own: Higher Biology revised 2013 scheme
-                                                        //  Q1's "3ʹ end", Cambria Math's prime in an Arial line)
+  // brackets and a modulus's bars drawn as shapes
+  if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";
+  if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";
+  // quotation marks are the text's, in whatever font: AH Mathematics 2025 scheme Q14's “P(x) = −2/x”
+  if (QUOTES.includes(g.c)) return null;
+  if (seeds.has(g)) return "seed";
+  // MT Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's equation's ⇋, AH
+  // Chemistry's state "(ℓ)"; MathType's own join the formula they stand in
+  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";
+  // a prime marks what it follows, no formula of its own: Higher Biology revised 2013 scheme Q1's "3ʹ end", Cambria
+  // Math's prime in an Arial line
+  if ("′″‴ʹ".includes(g.c)) return "maths";
   if (g.role === "maths") return g.it || MATHS_ONLY.includes(g.family) ? "seed" : "maths";
   if (isDigit(g.c) || OPERATORS.includes(g.c)) return "between";
   return null;
@@ -120,11 +126,12 @@ function italicSeeds(line: readonly Item[]): Set<Item> {
     const base = run.filter((t) => lvOf(t) === 0), s = base.map(ch).join("");
     if (base.length === 1 && isAlpha(ch(base[0]!))) {
       const i0 = line.indexOf(run[0]!), i1 = line.indexOf(run[run.length - 1]!);
-      if (i0 >= 2 && ch(line[i0 - 1]!) === "(" && ch(line[i1 + 1] ?? line[i1]!) === ")" && isDigit(ch(line[i0 - 2]!)) && lvOf(line[i0 - 2]!) === 0) continue;   // (a part
-                                    // referred to by its question's number, "QUESTION 14(b)": its letter in the labels' italic)
+      // a part referred to by its question's number, "QUESTION 14(b)": its letter in the labels' italic
+      if (i0 >= 2 && ch(line[i0 - 1]!) === "(" && ch(line[i1 + 1] ?? line[i1]!) === ")" && isDigit(ch(line[i0 - 2]!)) && lvOf(line[i0 - 2]!) === 0) continue;
       const near = [...line.slice(0, i0).reverse().filter((t) => !sp(t)).slice(0, 1), ...line.slice(i1 + 1).filter((t) => !sp(t)).slice(0, 1)];
       if (near.some((h) => isCon(h) || !h.it) && !near.some((h) => !isCon(h) && h.it && h.role === "text")) run.forEach((t) => seeds.add(t));
-    } else if ((FORMULA.test(s) && /[=+−\-×/]/.test(s) && !/[A-Za-z]{3,}/.test(s)) || (s.length <= GREEK_RUN && /[α-ω]/.test(s))) run.forEach((t) => seeds.add(t));   // (a Greek letter is no word's: old AH Physics 2011's mω²)
+    // a Greek letter is no word's: old AH Physics 2011's mω²
+    } else if ((FORMULA.test(s) && /[=+−\-×/]/.test(s) && !/[A-Za-z]{3,}/.test(s)) || (s.length <= GREEK_RUN && /[α-ω]/.test(s))) run.forEach((t) => seeds.add(t));
   }
   return seeds;
 }
@@ -136,11 +143,15 @@ function stacked(line: readonly Item[]): Set<Item> {
   for (const a of up) for (const b of down) if (along(a)[0] < along(b)[1] - 0.5 && along(b)[0] < along(a)[1] - 0.5) { out.add(a); out.add(b); }
   if (!out.size) return out;
   const printed = line.filter((t) => !sp(t)), stack = new Set(out);
-  const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);   // (²⁰⁷₈₂Pb's P 2.0 pt on, 10 pt: old Higher Chemistry 2010 Q40)
+  // ²⁰⁷₈₂Pb's P 2.0 pt on, 10 pt: old Higher Chemistry 2010 Q40
+  const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);
   const word = (k: number) => isLower(ch(printed[k]!)) && k + 1 < printed.length && lvOf(printed[k + 1]!) === 0 && isAlpha(ch(printed[k + 1]!))
-    && along(printed[k + 1]!)[0] - along(printed[k]!)[1] < WORD_TOUCH * Math.max(printed[k]!.size, printed[k + 1]!.size);   // (old Higher Chemistry 2008 scheme Q5's ⁰₋₁e, the "or" after it 0.25 em on)
-  printed.forEach((g, k) => {                         // the base beside the stack, touching it: before it (⁴₂He after
-    if (lvOf(g) !== 0) return;                        //  "particle ") or after it, never a word's first letter ("2 ¹₀n")
+    // old Higher Chemistry 2008 scheme Q5's ⁰₋₁e, the "or" after it 0.25 em on
+    && along(printed[k + 1]!)[0] - along(printed[k]!)[1] < WORD_TOUCH * Math.max(printed[k]!.size, printed[k + 1]!.size);
+  // the base beside the stack, touching it: before it (⁴₂He after "particle ") or after it, never a word's first letter
+  // ("2 ¹₀n")
+  printed.forEach((g, k) => {
+    if (lvOf(g) !== 0) return;
     const before = k + 1 < printed.length && stack.has(printed[k + 1]!) && touch(g, printed[k + 1]!);
     const after = k > 0 && stack.has(printed[k - 1]!) && touch(printed[k - 1]!, g) && !word(k);
     if (!before && !after) return;
@@ -207,7 +218,8 @@ export const stepNumber = (ln: readonly Item[], k: number) => {
   const t = ln[k]!;
   if (isCon(t) || !isDigit(t.c)) return false;
   let j = k - 1;
-  for (; j >= 0; j--) { const h = ln[j]!; if (lvOf(h) * lvOf(t) < 0) continue; if (isCon(h) || !isDigit(h.c) || h.size !== t.size) break; }   // (past what stands under it: old Higher 2012 scheme Q21's •¹⁰ over a limit)
+  // past what stands under it: old Higher 2012 scheme Q21's •¹⁰ over a limit
+  for (; j >= 0; j--) { const h = ln[j]!; if (lvOf(h) * lvOf(t) < 0) continue; if (isCon(h) || !isDigit(h.c) || h.size !== t.size) break; }
   while (j >= 0 && sp(ln[j]!)) j--;
   return j >= 0 && !isCon(ln[j]!) && STEP.includes((ln[j] as MG).c) && t.size < SCRIPT_SIZE * ln[j]!.size && stepBullet(ln, j);
 };

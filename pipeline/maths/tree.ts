@@ -77,8 +77,8 @@ export type MathNode =
   | { k: "fence"; open: Delim | null; close: Delim | null; body: Row; rows?: Row[] }   // rows: a pile of working
   | { k: "matrix"; open: Delim | null; close: Delim | null; cells: Row[][]; seps: number[] }
   | { k: "delim"; d: Delim; open: boolean }                                 // a tall bracket with no partner
-  | { k: "bigop"; op: MG; lower?: Row; upper?: Row; height: number; side?: true; pieces?: true }   // height: printed, pt (a stacked ∫'s, pieces);
-                                                                                // side: its limits set beside it
+  // height: printed, pt (a stacked ∫'s, pieces); side: its limits set beside it
+  | { k: "bigop"; op: MG; lower?: Row; upper?: Row; height: number; side?: true; pieces?: true }
   | { k: "arrow"; head: MG; shaft: MG[]; over?: Row; under?: Row; length: number }
   | { k: "vec"; mark: MG[]; body: Row };
 

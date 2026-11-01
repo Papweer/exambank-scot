@@ -42,8 +42,8 @@ const ROLE: Readonly<Record<string, readonly string[]>> = {
 interface Adaptor {
   kind(n: unknown): string; getAttribute(n: unknown, a: string): string | null; childNodes(n: unknown): unknown[];
 }
-let tuned: Tuned | null = null, A: Adaptor | null = null, starting: Promise<void> | null = null, RULE = 60;   // (RULE: the rule
-                                                    //  thickness a line is stroked at, MathJax units: its font's)
+// RULE: the rule thickness a line is stroked at, MathJax units: its font's
+let tuned: Tuned | null = null, A: Adaptor | null = null, starting: Promise<void> | null = null, RULE = 60;
 
 export function startMathJax(): Promise<void> {
   return (starting ??= (async () => {
@@ -51,8 +51,8 @@ export function startMathJax(): Promise<void> {
     const MathJax = ((await import(spec)) as { default: Record<string, any> }).default;
     await MathJax.init(mathjaxConfig({ "mathjax-termes": path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font") }));
     await MathJax.startup.output.font.loadDynamicFiles();   // (a synchronous typeset never waits for a range)
-    const advances = path.join(SHARED, "advances.json");   // (tools/fit-mathjax.ts: each character's printed advance and
-                                                           //  the scripts' shifts on it)
+    // tools/fit-mathjax.ts: each character's printed advance and the scripts' shifts on it
+    const advances = path.join(SHARED, "advances.json");
     tuned = install(MathJax, JSON.parse(fs.readFileSync(path.join(SHARED, "glyphs.json"), "utf8")),
       fs.existsSync(advances) ? JSON.parse(fs.readFileSync(advances, "utf8")) : {});
     A = MathJax.startup.adaptor as Adaptor;
@@ -94,8 +94,8 @@ function walk(node: unknown, m: M, place: string[], out: Typeset, root = false):
   const data = a.getAttribute(node, "data-c");
   if (tag === "path" && data) {
     const c = String.fromCodePoint(parseInt(data, 16));   // (a point's variant: the point it draws)
-    out.glyphs.push({ c: VARIANTS[c]?.[0] ?? c, x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[0]), place: place.join("/") });   // (its size
-                                    // across: a stretched bracket's upright scale is its height's, not its size's)
+    // its size across: a stretched bracket's upright scale is its height's, not its size's
+    out.glyphs.push({ c: VARIANTS[c]?.[0] ?? c, x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[0]), place: place.join("/") });
   } else if (tag === "rect") {
     const n = (k: string) => Number(a.getAttribute(node, k)) || 0, y = n("y"), h = n("height");
     out.rules.push({ x: (m[0] * n("x") + m[4]) / 1000, y: (m[3] * (y + h) + m[5]) / 1000, w: Math.abs(m[0] * n("width")) / 1000,
@@ -146,8 +146,9 @@ export function fills(t: Typeset): { fills: Fill[]; viewBox: [number, number, nu
     else if (tag === "rect") {
       const x = n("x"), y = n("y"), w = n("width"), h = n("height");
       out.push({ d: `M${x} ${y}H${x + w}V${y + h}H${x}Z`, m, clips });
-    } else if (tag === "line") {                      // (an array's column or row line, the page's stroked at the rule's
-      const x1 = n("x1"), y1 = n("y1"), x2 = n("x2"), y2 = n("y2"), t = RULE / 2;   //  thickness: strokedRules)
+    // an array's column or row line, the page's stroked at the rule's thickness: strokedRules
+    } else if (tag === "line") {
+      const x1 = n("x1"), y1 = n("y1"), x2 = n("x2"), y2 = n("y2"), t = RULE / 2;
       const [dx, dy] = Math.abs(x2 - x1) >= Math.abs(y2 - y1) ? [0, t] : [t, 0];
       out.push({ d: `M${x1 - dx} ${y1 - dy}L${x2 - dx} ${y2 - dy}L${x2 + dx} ${y2 + dy}L${x1 + dx} ${y1 + dy}Z`, m, clips });
     }

@@ -9,7 +9,7 @@ const CANON: Readonly<Record<string, string>> = { "\u2219": "·", "\u22c5": "·"
 /** a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike */
 export function canon(c: string): string {
   let t = [...c.normalize("NFKC").normalize("NFC")].map((x) => CANON[x] ?? x).join("");
-  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�").replace(/^ (?=\p{Mn})/u, "");   // (maths alphanumerics are letters already: NFKC; a spacing
-                                                                                     //  accent, ¯ ´, NFKC's space and combining mark: the mark)
+  // maths alphanumerics are letters already: NFKC; a spacing accent, ¯ ´, NFKC's space and combining mark: the mark
+  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�").replace(/^ (?=\p{Mn})/u, "");
   return t.replace(/-/g, "−").replace(/–/g, "−").replace(/⟶/g, "→").replace(/⟹/g, "⇒").replace(/⥮/g, "↿⇂");
 }

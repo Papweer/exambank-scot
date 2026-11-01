@@ -30,9 +30,12 @@ export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "Δ": "\\Delta", "ℏ": "\\hbar", "∘": "\\circ", "⊗": "\\otimes", "⊙": "\\odot", "↑": "\\uparrow", "↓": "\\downarrow",
   "∠": "\\angle", "…": "\\ldots", "≡": "\\equiv", "∂": "\\partial", "∇": "\\nabla", "|": "\\vert", "\\": "\\backslash",
   "⟶": "\\longrightarrow", "⟹": "\\Longrightarrow", "\"": "\\text{\"}",   // (a quote: in maths a double prime)
-  "^": "\\caret", "*": "\\text{*}", "Ɛ": "ε", "Є": "ε",   // (a caret as printed, "^3 → +7": 2017 Higher scheme Q6, TeX's a script's sign; an asterisk as printed, code's "duty = x * 4", TeX's a centred operator; strain's open E, Engineering Science)
-  "↿": "\\upharpoonleft", "⇂": "\\downharpoonright", "⥮": "\\upharpoonleft\\!\\downharpoonright",   // (an orbital
-};                                                    //  box's electrons: old AH Chemistry's, set in Cambria Math)
+  // a caret as printed, "^3 → +7": 2017 Higher scheme Q6, TeX's a script's sign; an asterisk as printed, code's "duty =
+  // x * 4", TeX's a centred operator; strain's open E, Engineering Science
+  "^": "\\caret", "*": "\\text{*}", "Ɛ": "ε", "Є": "ε",
+  // an orbital box's electrons: old AH Chemistry's, set in Cambria Math
+  "↿": "\\upharpoonleft", "⇂": "\\downharpoonright", "⥮": "\\upharpoonleft\\!\\downharpoonright",
+};
 const LONG: Readonly<Record<string, string>> = { "→": "⟶", "⇒": "⟹" };   // an arrow printed long (its head after a shaft)
 const LABELLED: Readonly<Record<string, string>> = { "→": "\\xrightarrow", "⟶": "\\xrightarrow", "←": "\\xleftarrow", "⟵": "\\xleftarrow" };
 const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => !["cosec", "max", "min", "det"].includes(f)));   // MathJax's own; others as \operatorname (cosec;
@@ -81,7 +84,8 @@ export interface PrintCtx { size: number }      // the formula's size (pt)
 const italic = (g: MG) => g.it || (isMathAlphanumeric(g.c) && (mathAlnum(g.c)?.i ?? true));   // (a bold upright 𝐚 no italic)
 const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));
 const greek = (c: string) => c >= "Ͱ" && c <= "Ͽ";
-const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? mathBold(c) : c; };   // (as MathJax names a bold glyph)
+// as MathJax names a bold glyph
+const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? mathBold(c) : c; };
 const asciiAlpha = (c: string) => /^[A-Za-z]$/.test(c);
 const join = (path: string, place: string) => (path ? `${path}/${place}` : place);
 
@@ -130,12 +134,14 @@ function joined(parts: readonly string[]): string {
   return tex;
 }
 
-const strutOf = (em: number) => `\\rule[${(AXIS - em / 2).toFixed(2)}em]{0em}{${em.toFixed(2)}em}`;   // (centred on the axis, as a bracket is)
+// centred on the axis, as a bracket is
+const strutOf = (em: number) => `\\rule[${(AXIS - em / 2).toFixed(2)}em]{0em}{${em.toFixed(2)}em}`;
 
 /** a tall bracket with no partner, or a drawn bar, at TeX's fixed size nearest its printed height h (pt), or plain */
 function sizedDelim(br: string, h: number, size: number, opening: boolean): string {
   const tex = br === "{" ? "\\{" : br === "}" ? "\\}" : br, em = h / size, sizes = Object.entries(drawn().delims[br === "|" ? "|" : "["]);
-  if (em > PAST_BIGG * Math.max(...sizes.map((s) => s[1]))) {   // (taller than TeX's largest, stretched to its height: AH Statistics 2023 scheme Q10's brace down 3 rows)
+  // taller than TeX's largest, stretched to its height: AH Statistics 2023 scheme Q10's brace down 3 rows
+  if (em > PAST_BIGG * Math.max(...sizes.map((s) => s[1]))) {
     const strut = strutOf(em);
     return opening ? `\\left${tex}${strut}\\right.` : `\\left.${strut}\\right${tex}`;
   }
@@ -203,8 +209,9 @@ class Printer {
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
     let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "", typed = false, afterTall = false;
-    const flush = (post = "") => {                    // (an upright word, its prescripts round it: ⁴₂He; typed text's
-      if (!run.length) return;                        //  names as words, unspaced)
+    // an upright word, its prescripts round it: ⁴₂He; typed text's names as words, unspaced
+    const flush = (post = "") => {
+      if (!run.length) return;
       const w = upright(run.join(""), true, typed);
       out.push((runPre ? preWrap(runPre, w) : w) + post);
       run.length = 0; runPre = ""; typed = false;
@@ -212,11 +219,12 @@ class Printer {
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
       && ends[n]![0] - ends[n - 1]![1] < TIGHT * em && ends[n + 1]![0] - ends[n]![1] < TIGHT * em;
-    const tightEnd = (n: number, em: number) => n > 0 && n === atoms.length - 1 && !!ends[n - 1] && !!ends[n]   // (a hyphen
-      && ends[n]![0] - ends[n - 1]![1] < TIGHT * em;                                                           //  ending it: "x-axis")
+    // a hyphen ending it: "x-axis"
+    const tightEnd = (n: number, em: number) => n > 0 && n === atoms.length - 1 && !!ends[n - 1] && !!ends[n]
+      && ends[n]![0] - ends[n - 1]![1] < TIGHT * em;
     atoms.forEach((a, n) => {
-      const b = a.base, start = b ? b.box[0] : null, c = !b ? null : isCon(b) ? conChar(b) : b.c;   // (a construct "": a gap before
-                                                      //  it is a space, as before a glyph; after it none)
+      // a construct "": a gap before it is a space, as before a glyph; after it none
+      const b = a.base, start = b ? b.box[0] : null, c = !b ? null : isCon(b) ? conChar(b) : b.c;
       if (prevEnd !== null && start !== null) {
         const em = isCon(b!) ? this.size : b!.size;   // (a construct's em the formula's)
         let gap = start - prevEnd;
@@ -258,27 +266,30 @@ class Printer {
       const post = this.scripts(a, at);
       if (up) {
         if (pre) { flush(); runPre = pre; }
-        if (post && !isFunction(upright(run.join("") + b.c))) {   // (a unit's letter: "m s⁻¹"; a nuclide's with its prescripts,
-          flush();                                                 //  ⁰₋₁e⁻)
+        // a unit's letter: "m s⁻¹"; a nuclide's with its prescripts, ⁰₋₁e⁻
+        if (post && !isFunction(upright(run.join("") + b.c))) {
+          flush();
           const own = runPre; runPre = "";
           out.push((own ? preWrap(own, `\\mathrm{${b.c}}`) : `\\mathrm{${b.c}}`) + post);
         } else { run.push(b.c); if (post) flush(post); }
       } else if ("·∙⋅".includes(b.c) && !pre && !post) {   // a dot by the face that prints it: MathType's Symbol ⋅ its
-        const next = atoms[n + 1]?.base;                   // operator dot, \cdot; Word's maths dot "·" (each spaced as
-        const between = prevC !== null && isDigit(prevC) && !!next && !isCon(next) && isDigit(next.c);   //  printed, style
-        const point = tight(n, b.size) || (between && !OPERATOR_DOTS.includes(b.family));            //  cdot); a text
-        const symbol = b.family === "symbol" || b.family === "maths-extra";                          //  face's point "·"
-        flush(); out.push(point ? (symbol ? "{\\cdot}" : `{·${this.variant(b, next)}}`) : b.family === "word-maths" ? "·" : "\\cdot");   // (Symbol's
-                                                                                                    //  set tight: its glyph, unspaced)
+        // operator dot, \cdot; Word's maths dot "·" (each spaced as printed, style cdot); a text face's point "·"
+        const next = atoms[n + 1]?.base;
+        const between = prevC !== null && isDigit(prevC) && !!next && !isCon(next) && isDigit(next.c);
+        const point = tight(n, b.size) || (between && !OPERATOR_DOTS.includes(b.family));
+        const symbol = b.family === "symbol" || b.family === "maths-extra";
+        // Symbol's set tight: its glyph, unspaced
+        flush(); out.push(point ? (symbol ? "{\\cdot}" : `{·${this.variant(b, next)}}`) : b.family === "word-maths" ? "·" : "\\cdot");
       } else if (b.c === "." && !pre && !post && !b.acc && b.cancel === undefined && !bold(b)) {
         flush(); out.push("." + this.variant(b, atoms[n + 1]?.base));   // (a full stop: its variant by its step)
       } else if ("-–−".includes(b.c) && !pre && !post && (tight(n, b.size) || tightEnd(n, b.size))) {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
-      } else { flush(); out.push((b.c === "°" && atoms[n - 1]?.sup ? "{}" : "") + (pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }   // (no double exponent: N5 Physics 2018 scheme Q8's kg⁻¹ °C⁻¹)
+      // no double exponent: N5 Physics 2018 scheme Q8's kg⁻¹ °C⁻¹
+      } else { flush(); out.push((b.c === "°" && atoms[n - 1]?.sup ? "{}" : "") + (pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
       prevC = b.c;
-      prevEnd = Math.max(reach(b), ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map(reach));   // (where it ends: its ink past
-                                                      //  its box too, f's 0.19 em past its narrow box no typed space before "("
-                                                      //  where none is printed: MathType's; Word's spaces are characters)
+      // where it ends: its ink past its box too, f's 0.19 em past its narrow box no typed space before "(" where none
+      // is printed: MathType's; Word's spaces are characters
+      prevEnd = Math.max(reach(b), ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map(reach));
     });
     flush();
     return joined(unspaced(out));
@@ -328,7 +339,8 @@ class Printer {
     if (a.sub) out += `_{${this.chars(a.sub, join(at, "sub"))}}`;
     if (a.sup) {                                      // (a degree sign printed small and raised is raised already: no ^{^{\\circ}})
       const sup = this.chars(a.sup, join(at, "sup")), sub = a.sub ? Math.max(...[...glyphsOf(a.sub)].map((g) => g.box[2])) : -Infinity;
-      const after = Math.min(...[...glyphsOf(a.sup)].map((g) => g.box[0])) >= sub - SUP_AFTER * this.size;   // (printed after its subscript, no stack: AH Engineering 2025 scheme Q9's I_ON ²)
+      // printed after its subscript, no stack: AH Engineering 2025 scheme Q9's I_ON ²
+      const after = Math.min(...[...glyphsOf(a.sup)].map((g) => g.box[0])) >= sub - SUP_AFTER * this.size;
       out += sup === SYMBOL_TEX["°"] ? sup : `${a.sub && after ? "{}" : ""}^{${sup}}`;
     }
     return out;
@@ -362,14 +374,15 @@ class Printer {
         const num = this.offCentre(n.num, c, this.line(n.num, join(at, "num"))), den = this.offCentre(n.den, c, this.line(n.den, join(at, "den")));
         if (big) return `\\dfrac{${num}}{${den}}`;
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
-        return `${(script && top >= TFRAC * this.size) || at.includes("row") ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;   // (a pile's rows are set in display style:
-                                                                                                                      //  a \frac would draw full size, old Higher 2009 scheme Q7)
+        // a pile's rows are set in display style: a \frac would draw full size, old Higher 2009 scheme Q7
+        return `${(script && top >= TFRAC * this.size) || at.includes("row") ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;
       }
       case "case": {
         if (n.inline) {
           const sup = this.line(n.num, at), x = (Math.max(...[...glyphsOf(n.num)].map((g) => g.box[0])) + Math.min(...[...glyphsOf(n.den)].map((g) => g.box[0]))) / 2;
-          this.add("/", at, { ...n.slash, box: [x, n.slash.box[1], n.slash.box[2], n.slash.box[3]] }, false, false);   // (between its parts: it leans back
-          return `${sup}/${this.line(n.den, at)}`;                                                                     //  under its numerator)
+          // between its parts: it leans back under its numerator
+          this.add("/", at, { ...n.slash, box: [x, n.slash.box[1], n.slash.box[2], n.slash.box[3]] }, false, false);
+          return `${sup}/${this.line(n.den, at)}`;
         }
         const sup = this.chars(n.num, join(at, "sup")), sub = this.chars(n.den, join(at, "sub"));
         this.add("/", at, n.slash, false, false);
@@ -391,8 +404,9 @@ class Printer {
         this.delimExpect(n.close, at);
         const open = n.open?.char, close = n.close?.char, side = (c: string | undefined) => (c === undefined ? "." : c === "{" || c === "}" ? `\\${c}` : c);
         const env = ({ "()": "pmatrix", "[]": "bmatrix", "{}": "Bmatrix", "||": "vmatrix" } as Record<string, string>)[`${open}${close}`];
-        if (n.seps.length || !env) {                    // (separators, or sides no environment draws: braces escaped, a
-          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");   //  side missing ".")
+        // separators, or sides no environment draws: braces escaped, a side missing "."
+        if (n.seps.length || !env) {
+          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
           return `\\left${side(open)}\\begin{array}{${cols}}${body}\\end{array}\\right${side(close)}`;
         }
         return `\\begin{${env}}${body}\\end{${env}}`;
@@ -403,15 +417,19 @@ class Printer {
       }
       case "bigop": {
         this.add(n.op.c, at, n.op, false, false);
-        const body = this.size, name = BIG[n.op.c] ?? BIG["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;   // (its line's size: the formula's)
+        // its line's size: the formula's
+        const body = this.size, name = BIG[n.op.c] ?? BIG["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;
         const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
-        const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];   // (the nearest
-        const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";   // (Symbol's own at its printed size: Termes's text one is
-                                                    //  another design, near an old scheme's Times-like ∫, far from Symbol's)
-        const level = script ? "\\textstyle" : "";     // (its height the formula's size's, in a script too: its em there would be the script's)
+        // the nearest to its print: an old scheme's ∫ a text one, an em high beside its limits; a stack of pieces its
+        // pieces, its printed height, as a tall bracket
+        const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];
+        // Symbol's own at its printed size: Termes's text one is another design, near an old scheme's Times-like ∫, far
+        // from Symbol's
+        const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";
+        // its height the formula's size's, in a script too: its em there would be the script's
+        const level = script ? "\\textstyle" : "";
         const op = n.pieces ? `\\mathop{${level}\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
-          : symbol ? `\\mathop{${level}\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;   //  its print: an old scheme's ∫ a text one, an em high
-                                                    //  beside its limits; a stack of pieces its pieces, its printed height, as a tall bracket)
+          : symbol ? `\\mathop{${level}\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;
         let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
         if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
         if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;
@@ -452,20 +470,24 @@ class Printer {
     const side = (d: Delim | null, left: boolean) => `\\${left ? "left" : "right"}${!d ? "." : d.char === "{" ? "\\{" : d.char === "}" ? "\\}" : d.char}`;
     this.delimExpect(open, at);
     let inner: string, outer = ["", ""];
-    if (rows && rows.length) {                        // (a pile: lines of working left-aligned, as MathType sets them; a
-      const pile = [body, ...rows], align = alignOf(pile);   //  choice of words centred, "(hydrogen / hydroxide)": as printed)
+    // a pile: lines of working left-aligned, as MathType sets them; a choice of words centred, "(hydrogen /
+    // hydroxide)": as printed
+    if (rows && rows.length) {
+      const pile = [body, ...rows], align = alignOf(pile);
       const col = align === "left" ? 1 : 0;            // (aligned's second column, after its "&"; gathered's only one)
       const lines = pile.map((r, i) => this.line(r, join(at, `row${i}/col${col}`)));
-      const breaks = pitches(pile, this.size).map((d) => (Math.abs(d) >= PITCH_KEEP ? `\\\\[${d.toFixed(2)}em]` : "\\\\"));   // (its
-      const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");                             //  rows as far
-      inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`                                          //  apart as
-        : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;                      //  printed)
+      // its rows as far apart as printed
+      const breaks = pitches(pile, this.size).map((d) => (Math.abs(d) >= PITCH_KEEP ? `\\\\[${d.toFixed(2)}em]` : "\\\\"));
+      const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");
+      inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`
+        : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;
       if (open && close) {
         const [before, lead, rest, after] = this.inRoom(open, close, pile, `${side(open, true)}${this.strut(open, close, pile)}`, inner, side(close, false), at === "" && this.alone);
         inner = `${lead}${inner}${rest}`; outer = [before, after];
       }
-    } else inner = open && close && !body.atoms.length ? `\\kern${((close.box[0] - open.box[2]) / this.size).toFixed(2)}em` : this.line(body, at);   // (empty, as
-    this.delimExpect(close, at);                                                                                                                   //  wide as printed: "( )³")
+    // empty, as wide as printed: "( )³"
+    } else inner = open && close && !body.atoms.length ? `\\kern${((close.box[0] - open.box[2]) / this.size).toFixed(2)}em` : this.line(body, at);
+    this.delimExpect(close, at);
     return `${outer[0]}${side(open, true)}${this.strut(open, close, [body, ...(rows ?? [])])}${inner}${side(close, false)}${outer[1]}`;
   }
 
@@ -481,9 +503,11 @@ class Printer {
     const ink = drawnInk(t, this.size, 1, PILE_SCALE), inked = new Uint8Array(ink.w), runs: [number, number][] = [];
     for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) if (ink.data[y * ink.w + x]) inked[x] = 1;
     for (let x = 0; x < ink.w; x++) { if (!inked[x]) continue; const last = runs[runs.length - 1]; if (last && last[1] === x - 1) last[1] = x; else runs.push([x, x]); }
-    if (runs.length < 3) return ["", "", "", ""];                                   // (a bracket touching what it holds: no telling them apart)
+    // a bracket touching what it holds: no telling them apart
+    if (runs.length < 3) return ["", "", "", ""];
     const px = this.size * PILE_SCALE, first = runs[0]!, end = runs[runs.length - 1]!, drawnLead = (runs[1]![0] - first[0]) / px, drawnSpan = (end[1] - first[0]) / px;
-    const outer = Math.min(...open.glyphs.map((g) => g.ink[0]));         // (what it holds from the bracket's outer edge: MathJax's brace is twice as wide as N5 Chemistry's)
+    // what it holds from the bracket's outer edge: MathJax's brace is twice as wide as N5 Chemistry's
+    const outer = Math.min(...open.glyphs.map((g) => g.ink[0]));
     const printedLead = (Math.min(...gs.map((g) => g.ink[0])) - outer) / this.size, printedSpan = (Math.max(...close.glyphs.map((g) => g.ink[2])) - outer) / this.size;
     const lead = printedLead - drawnLead, rest = printedSpan - drawnSpan - lead;
     if (!alone) return ["", kern(lead), kern(rest), ""];
@@ -563,8 +587,8 @@ function partShare(r: Row, cut: number): number {
 
 /** a construct's character as a line reads it: an arrow's head (a relation: it takes no scripts, nor spaces either
  *  side), a bracket pair's none (no space before it), else "" (a space before it where its gap is one) */
-const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c : c.node.k === "fence" || c.node.k === "delim" ? null : "");   // (a bracket
-                                                      //  pair is spaced by its own gaps, none before it, as tall brackets are)
+// a bracket pair is spaced by its own gaps, none before it, as tall brackets are
+const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c : c.node.k === "fence" || c.node.k === "delim" ? null : "");
 
 /** prescripts with their base: \prescript{sup}{sub}{base} (mathtools: set flush right against it, as the papers print
  *  nuclides); before nothing, an empty base's scripts */
@@ -606,6 +630,7 @@ export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string
   p.baseline = baseline;
   p.alone = tree.atoms.length === 1;
   p.serif = digitsFace(glyphsOf(tree)) === "serif";
-  const tex = p.line(tree, "").trim().replace(/(?:\^\{([^{}]*)\})?([²³])/g, (_, up: string | undefined, n: string) => `^{${up ?? ""}${n === "²" ? 2 : 3}}`);   // (a printed
-  return { tex, expect: p.expect };                  // "²", its minus a script of its own in Higher Engineering Science 2016's m⁻²: one power)
+  // a printed "²", its minus a script of its own in Higher Engineering Science 2016's m⁻²: one power
+  const tex = p.line(tree, "").trim().replace(/(?:\^\{([^{}]*)\})?([²³])/g, (_, up: string | undefined, n: string) => `^{${up ?? ""}${n === "²" ? 2 : 3}}`);
+  return { tex, expect: p.expect };
 }

@@ -13,7 +13,8 @@ import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { BRACKET_PIECES, INTEGRAL_PIECES, RELATIONS } from "../pdf/symbols.ts";
-import { BIG, BIG_OPS, ON_LETTER, SUB } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
+// BIG: a big operator this much larger than its line's text has its limits over and under
+import { BIG, BIG_OPS, ON_LETTER, SUB } from "../text/rows.ts";
 import { boxOfItems, centreX, centreY, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export interface RowCtx {
@@ -89,35 +90,47 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
   const main: { size: number; y: number; box: readonly [number, number, number, number] }[] = [...mg.filter((g) => g.size >= MAIN * top), ...full.filter((c) => c.size >= MAIN * top)];
   let baseY = median(main.map((g) => g.y));
   const ys = main.map((g) => g.y);
-  if (Math.max(...ys) - Math.min(...ys) > RISE * top && !main.some((a) => main.some((b) => a.box[0] < b.box[2] - 1 && b.box[0] < a.box[2] - 1 && Math.abs(a.y - b.y) > RISE * top))) {   // (boxes touching stand side by side: E_{k(max)}, AH Physics 2019 scheme Q11)
-    let first = main[0]!;                             // (its largest glyphs on two baselines, a script's script MathType set as
-    for (const g of main) if (g.box[0] < first.box[0]) first = g;   //  large as the script: its first one's, "e^{x²}"; never
-    const on = (y: number) => main.filter((g) => Math.abs(g.y - y) <= RISE * top).length;   //  glyphs one over the other: "2" over "0" are an ∫'s limits;
-    for (const g of main) if (on(g.y) > on(first.y)) first = g;   //  the most of them first: a nuclide's full-size x, its row after it, old Higher Physics 2008 Q20)
+  // boxes touching stand side by side: E_{k(max)}, AH Physics 2019 scheme Q11
+  if (Math.max(...ys) - Math.min(...ys) > RISE * top && !main.some((a) => main.some((b) => a.box[0] < b.box[2] - 1 && b.box[0] < a.box[2] - 1 && Math.abs(a.y - b.y) > RISE * top))) {
+    // its largest glyphs on two baselines, a script's script MathType set as large as the script: its first one's,
+    // "e^{x²}"; never glyphs one over the other: "2" over "0" are an ∫'s limits; the most of them first: a nuclide's
+    // full-size x, its row after it, old Higher Physics 2008 Q20
+    let first = main[0]!;
+    for (const g of main) if (g.box[0] < first.box[0]) first = g;
+    const on = (y: number) => main.filter((g) => Math.abs(g.y - y) <= RISE * top).length;
+    for (const g of main) if (on(g.y) > on(first.y)) first = g;
     baseY = first.y;
   }
   const subs = levelSubscripts(glyphs);
   for (const g of glyphs) {
     if (subs.has(g)) { out.set(g, -1); continue; }
-    if (g.drawn && g.c === "|" && g.box[1] <= baseY && baseY <= g.box[3]) { out.set(g, 0); continue; }   // (a drawn bar across the line is on it, whatever it stands
-                                                      //  beside: its size is theirs, Mechanics 2024 scheme Q19's |ᵥ r_P|²)
+    // a drawn bar across the line is on it, whatever it stands beside: its size is theirs, Mechanics 2024 scheme Q19's
+    // |ᵥ r_P|²
+    if (g.drawn && g.c === "|" && g.box[1] <= baseY && baseY <= g.box[3]) { out.set(g, 0); continue; }
     const d = baseY - g.y, small = g.size < share * top;
     out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)
-      || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size && !glyphs.some((h) => h.size < share * top && Math.abs(h.y - g.y) < 0.02 * top))) ? 0   // (Symbol's + set high among a
-                                                      //  Word face's: old AH 2015 Q2's x² + 2; never on its scripts' own baseline: AH Engineering 2023 scheme Q5's η_{PV + element})
+      // Symbol's + set high among a Word face's: old AH 2015 Q2's x² + 2; never on its scripts' own baseline: AH
+      // Engineering 2023 scheme Q5's η_{PV + element}
+      || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size && !glyphs.some((h) => h.size < share * top && Math.abs(h.y - g.y) < 0.02 * top))) ? 0
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
   const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]), lead = along[0]!, next = along[1];
-  along.forEach((g, i) => {                           // (a comma a hair under the line, the line going on after it, is on it, in a smaller face; a subscript's runs on in it: t_{11,0·95})
+  // a comma a hair under the line, the line going on after it, is on it, in a smaller face; a subscript's runs on in
+  // it: t_{11,0·95}
+  along.forEach((g, i) => {
     const after = along[i + 1];
     if (",;".includes(g.c) && out.get(g)! < 0 && g.y - baseY < COMMA_DROP * top && (!after || !out.get(after))) out.set(g, 0);
   });
-  if (out.get(lead)! < 0 && lead.y - baseY < SUB[0] * top) out.set(lead, 0);   // (a hair under the line with nothing before it to be the subscript of: 2016 Mechanics scheme Q11's "A ȳ")
-  if (out.get(lead) && SIGNS_SPACED.has(lead.c) && next && !out.get(next) && Math.abs(baseY - lead.y) < RISE_SIGN * top) out.set(lead, 0);   // (a sign leading what stands on the line is
-                                                      //  no script of it: Word's e^{−0·2t}, its − smaller and set high)
-  for (const g of glyphs) if (g.c === "…" && Math.abs(baseY - g.y) < RISE_FULL * top) out.set(g, 0);   // (dots drawn smaller than their line: 2024 scheme Q13's x^{3/2}…)
-  along.forEach((g, i) => {                           // (full size, nearer the line than the smaller script before it: back on the
-    const was = along[i - 1], l = out.get(g)!;        //  line, old Higher 2015 P1 Q16's log_e 6, its 6 0.18 em low)
+  // a hair under the line with nothing before it to be the subscript of: 2016 Mechanics scheme Q11's "A ȳ"
+  if (out.get(lead)! < 0 && lead.y - baseY < SUB[0] * top) out.set(lead, 0);
+  // a sign leading what stands on the line is no script of it: Word's e^{−0·2t}, its − smaller and set high
+  if (out.get(lead) && SIGNS_SPACED.has(lead.c) && next && !out.get(next) && Math.abs(baseY - lead.y) < RISE_SIGN * top) out.set(lead, 0);
+  // dots drawn smaller than their line: 2024 scheme Q13's x^{3/2}…
+  for (const g of glyphs) if (g.c === "…" && Math.abs(baseY - g.y) < RISE_FULL * top) out.set(g, 0);
+  // full size, nearer the line than the smaller script before it: back on the line, old Higher 2015 P1 Q16's log_e 6,
+  // its 6 0.18 em low
+  along.forEach((g, i) => {
+    const was = along[i - 1], l = out.get(g)!;
     if (l && was && g.size >= share * top && was.size < share * top && out.get(was) === l && Math.abs(baseY - g.y) < Math.abs(baseY - was.y)) out.set(g, 0);
   });
   for (const g of glyphs) {                           // (a big operator is at its operand's level: "e^{∫P(x)dx}")
@@ -151,7 +164,8 @@ export function markSpaces(items: readonly Item[]): void {
     const before = Math.max(-Infinity, ...on.filter((t) => t !== next && t.box[2] <= next.box[0] + 0.5).map((t) => t.box[2])), gap = (next.box[0] - before) / next.size;
     const back = (s.box[0] + s.box[2]) / 2 > next.box[0] + ON_LETTER;
     if (back) s.setBack = true;
-    if (!back || (THIN_GAP <= gap && gap <= WORD_GAP && !SIGNS_SPACED.has(next.c))) next.spaced = true;   // (nothing near before it: a construct's, "(555 − 420)/555 × 100")
+    // nothing near before it: a construct's, "(555 − 420)/555 × 100"
+    if (!back || (THIN_GAP <= gap && gap <= WORD_GAP && !SIGNS_SPACED.has(next.c))) next.spaced = true;
   }
 }
 
@@ -164,35 +178,44 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons, scriptShare(ctx.ss));
   const glyphMain = mainOf(glyphs), line = cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
   const plainTop = Math.max(0, ...glyphMain.filter((g) => !scaled(g)).map((g) => g.size)), lineTop = Math.max(0, ...line.map((c) => c.size));
-  const main: readonly Item[] = plainTop >= scriptShare(ctx.ss) * lineTop && plainTop > 0 || !line.length ? glyphMain : line;   // (a ∫ alone among them no measure: old Higher 2012 P1 Q14's ∫(2x − 1)^½;
-                                                      //  nor a script's sign: old Higher 2014 scheme Q5's (…)^{−½}, its − the row's only glyph)
-  const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);   // (a tie by
-                                                      //  middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6)
-  if (main.length) {                                  // (a small fraction set raised after its base is its exponent; a row of
-    const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));   //  constructs alone by its full ones:
-                                                                                             //  2018 AH scheme Q8's "[…]^{π/2}_{π/6}")
+  // a ∫ alone among them no measure: old Higher 2012 P1 Q14's ∫(2x − 1)^½; nor a script's sign: old Higher 2014 scheme
+  // Q5's (…)^{−½}, its − the row's only glyph
+  const main: readonly Item[] = plainTop >= scriptShare(ctx.ss) * lineTop && plainTop > 0 || !line.length ? glyphMain : line;
+  // a tie by middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6
+  const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);
+  // a small fraction set raised after its base is its exponent; a row of constructs alone by its full ones: 2018 AH
+  // scheme Q8's "[…]^{π/2}_{π/6}"
+  if (main.length) {
+    const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));
     order.forEach((t, k) => {
       if (!isCon(t)) return;
       let b = k - 1;
-      while (b >= 0 && (lv.get(order[b] as MG) ?? 0) !== 0) b--;      // (what it follows past the scripts between: […]_1^{√6}, its 1 before it)
-      const was = order[b], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;   // (or any construct set small: a bracketed half; a root small
-      const large = t.node.k === "frac" ? Math.max(...[...glyphsOf(t)].map((g) => g.size)) : t.size;   // (a fraction by its full-size glyphs, its size a median of them and their powers: old AH 2014 scheme Q2's beside its binomial)
-      if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || large < scriptShare(ctx.ss) * em)) return;   //  only against what it follows:
-                                                      //  old Higher 2007 scheme Q6's 5√2/2, a small fraction, its root no script of the 5; Mechanics 2026 scheme Q15's […]^{√6})
+      // what it follows past the scripts between: […]_1^{√6}, its 1 before it
+      while (b >= 0 && (lv.get(order[b] as MG) ?? 0) !== 0) b--;
+      // or any construct set small: a bracketed half; a root small only against what it follows: old Higher 2007 scheme
+      // Q6's 5√2/2, a small fraction, its root no script of the 5; Mechanics 2026 scheme Q15's […]^{√6}
+      const was = order[b], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;
+      // a fraction by its full-size glyphs, its size a median of them and their powers: old AH 2014 scheme Q2's beside
+      // its binomial
+      const large = t.node.k === "frac" ? Math.max(...[...glyphsOf(t)].map((g) => g.size)) : t.size;
+      if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || large < scriptShare(ctx.ss) * em)) return;
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
       const before = order.slice(0, k).reverse().find((b): b is MG => !isCon(b) && !!lv.get(b as MG) && t.box[0] - b.box[2] <= NEAR_BASE * t.size && b.box[1] < t.box[3] && t.box[1] < b.box[3]);
       const up = before ? lv.get(before)! : 0;
-      if (l === 0 && before && (up > 0 ? SIGNS_SPACED.has(before.c) : !before.it && isAlpha(before.c))) l = up;   // (run on from the script's sign set beside it,
-                                                      //  or a lower limit's name: old AH 2009 scheme Q5's […]_{ln 3/2}
-                                                      //  set against it: old Higher 2007 scheme Q10's (…)^{−½}; never after a power, x² dy/dx: old AH 2009 scheme Q1)
+      // run on from the script's sign set beside it, or a lower limit's name: old AH 2009 scheme Q5's […]_{ln 3/2} set
+      // against it: old Higher 2007 scheme Q10's (…)^{−½}; never after a power, x² dy/dx: old AH 2009 scheme Q1
+      if (l === 0 && before && (up > 0 ? SIGNS_SPACED.has(before.c) : !before.it && isAlpha(before.c))) l = up;
       lv.set(t as unknown as MG, l);
     });
   }
-  order.forEach((t, k) => {                           // (a big operator with its limits at its operand's level, as a big
-    if (!isCon(t) || t.node.k !== "bigop") return;    //  operator's glyph is: never a prescript of what it integrates, old
-    const next = order[k + 1], l = next ? lv.get(next as MG) ?? 0 : 0;   //  AH 2012 scheme Q8's small ∫ raised before its √)
-    let e = k + 1;                                    // (but not of a prescript: what it stands before is a letter's, 2016 AH scheme Q6's ∑ ¹³C_r)
+  // a big operator with its limits at its operand's level, as a big operator's glyph is: never a prescript of what it
+  // integrates, old AH 2012 scheme Q8's small ∫ raised before its √
+  order.forEach((t, k) => {
+    if (!isCon(t) || t.node.k !== "bigop") return;
+    const next = order[k + 1], l = next ? lv.get(next as MG) ?? 0 : 0;
+    // but not of a prescript: what it stands before is a letter's, 2016 AH scheme Q6's ∑ ¹³C_r
+    let e = k + 1;
     while (l && e < order.length && (lv.get(order[e] as MG) ?? 0) === l) e++;
     const on = l ? order[e] : undefined, prescript = !!on && !isCon(on) && (lv.get(on) ?? 0) === 0 && isAlpha(on.c) && on.box[0] - order[e - 1]!.box[2] <= NEAR_BASE * on.size;
     lv.set(t as unknown as MG, prescript ? 0 : l);
@@ -218,11 +241,12 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
       atoms.push({ base: t, pre: pending, post: [[], []] }); pending = [[], []]; continue;
     }
     const prev = atoms[atoms.length - 1], at = l > 0 ? 0 : 1;
-    const run = prev?.pre[at], last = run?.[run.length - 1];   // (a prescript running on under its base: ⁰₋₁e's "−1", its 1
-    if (prev?.base && last && t.box[0] - last.box[2] <= RUNS_ON * t.size && t.box[0] < prev.base.box[2]) { run!.push(t); continue; }   //  under the e)
+    // a prescript running on under its base: ⁰₋₁e's "−1", its 1 under the e
+    const run = prev?.pre[at], last = run?.[run.length - 1];
+    if (prev?.base && last && t.box[0] - last.box[2] <= RUNS_ON * t.size && t.box[0] < prev.base.box[2]) { run!.push(t); continue; }
     const pc = prev?.base ? (isCon(prev.base) ? (prev.base.node.k === "arrow" ? prev.base.node.head.c : "") : prev.base.c) : "";
-    if (prev?.base && !SIGNS_SPACED.has(pc) && !UNSCRIPTED.has(pc)) {   // (an operator, an arrow, a slash or a comma takes
-                                                    //  no scripts here: N5 Chemistry 2020's "¹₁p / ¹₁H", the next base's)
+    // an operator, an arrow, a slash or a comma takes no scripts here: N5 Chemistry 2020's "¹₁p / ¹₁H", the next base's
+    if (prev?.base && !SIGNS_SPACED.has(pc) && !UNSCRIPTED.has(pc)) {
       if (t.box[0] - prev.base.box[2] <= NEAR_BASE * t.size || prev.post[0].length || prev.post[1].length) { prev.post[at].push(t); continue; }
     }
     pending[at].push(t);
@@ -255,10 +279,13 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
     let first = reach[0]!;
     for (const t of reach) if (side * t.y < side * first.y) first = t;
     const own = gs.filter((t) => Math.abs(t.y - first.y) <= 0.3 * em), taken = new Set(own);
-    const row = items.filter((t) => t !== op && (isCon(t) || !(BRACKET_PIECES + "()[]{}").includes(t.c)) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)   // (a bracket beside it no limit's: 2017 AH scheme Q10's ∑ with its ⎝ on r = 1's row)
+    // a bracket beside it no limit's: 2017 AH scheme Q10's ∑ with its ⎝ on r = 1's row
+    const row = items.filter((t) => t !== op && (isCon(t) || !(BRACKET_PIECES + "()[]{}").includes(t.c)) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)
       .sort((a, b) => a.box[0] - b.box[0]);
-    runOn(taken, row, (t) => {                        // (a limit wider than its sign, "20·0" over a ∫: the run its middle
-      const box = boxOfItems([...taken, t]);          //  glyphs are in, as long as it stays centred on the sign)
+    // a limit wider than its sign, "20·0" over a ∫: the run its middle glyphs are in, as long as it stays centred on
+    // the sign
+    runOn(taken, row, (t) => {
+      const box = boxOfItems([...taken, t]);
       return Math.abs((box[0] + box[2]) / 2 - (x0 + x1) / 2) <= LIMIT_CENTRED * em;
     });
     out[side < 0 ? "upper" : "lower"] = [...taken];
@@ -286,7 +313,8 @@ function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolea
     grown = false;
     for (const t of cands) {
       if (taken.has(t) || !ok(t)) continue;
-      if (![...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= (!isCon(h) && !h.it && isAlpha(h.c) ? NAME_RUN : LIMIT_RUN) * Math.max(h.size, t.size))) continue;   // (more after a name's letter: old AH 2009 scheme Q5's "ln 3/2")
+      // more after a name's letter: old AH 2009 scheme Q5's "ln 3/2"
+      if (![...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= (!isCon(h) && !h.it && isAlpha(h.c) ? NAME_RUN : LIMIT_RUN) * Math.max(h.size, t.size))) continue;
       taken.add(t); grown = true;
     }
   }
@@ -307,11 +335,13 @@ export function sideLimits(ink: Box, items: readonly Item[], em: number, free: (
   const h = ink[3] - ink[1], out = { upper: [] as Item[], lower: [] as Item[] };
   const after = items.filter((t) => t.box[0] >= ink[2] - 0.2 * em);
   const middle = after.filter((t) => centreY(t) > ink[1] + SIDE_THIRD * h && centreY(t) < ink[3] - SIDE_THIRD * h);
-  const small = after.filter((t) => t.size <= em && free(t) && (isCon(t) || !scaled(t)));   // (never a bracket or its pieces: old 2015
-                                                                                          //  AH scheme Q17's ⎛⎜⎝ after its ∫)
-  for (const side of [-1, 1] as const) {             // (short of the sign's other third: the integrand spans both, old 2013 AH scheme Q6's "(⅓ du)/u";
-    const at = (t: Item) => (side < 0 ? ink[1] - SIDE_PAST * em <= centreY(t) && centreY(t) <= ink[1] + SIDE_THIRD * h && t.box[3] <= ink[3] - SIDE_THIRD * h   //  a limit's
-      : ink[3] - SIDE_THIRD * h <= centreY(t) && centreY(t) <= ink[3] + SIDE_PAST * em && t.box[1] >= ink[1] + SIDE_THIRD * h);       //  fraction past its middle, old Higher 2015 P1 Q19's 3π/4)
+  // never a bracket or its pieces: old 2015 AH scheme Q17's ⎛⎜⎝ after its ∫
+  const small = after.filter((t) => t.size <= em && free(t) && (isCon(t) || !scaled(t)));
+  // short of the sign's other third: the integrand spans both, old 2013 AH scheme Q6's "(⅓ du)/u"; a limit's fraction
+  // past its middle, old Higher 2015 P1 Q19's 3π/4
+  for (const side of [-1, 1] as const) {
+    const at = (t: Item) => (side < 0 ? ink[1] - SIDE_PAST * em <= centreY(t) && centreY(t) <= ink[1] + SIDE_THIRD * h && t.box[3] <= ink[3] - SIDE_THIRD * h
+      : ink[3] - SIDE_THIRD * h <= centreY(t) && centreY(t) <= ink[3] + SIDE_PAST * em && t.box[1] >= ink[1] + SIDE_THIRD * h);
     const starts = small.filter((t) => at(t) && t.box[0] <= ink[2] + SIDE_LIMIT * em && !middle.some((m) => m.box[2] <= t.box[0] + 0.1 * em));
     if (!starts.length) continue;
     const taken = new Set<Item>(starts);
@@ -338,8 +368,9 @@ export function caseParts(sl: MG, items: readonly Item[], top: number, ss: numbe
       grown = false;
       for (const t of items) {
         if (t === sl || out.has(t) || !side(t) || !(holds(t) || (!isCon(t) && ".·⋅".includes(t.c[0]!)))) continue;
-        const along = (h: Item) => Math.abs(t.y - h.y) < PART_LEVEL * h.size || (t.size < scriptShare(ss) * h.size && Math.abs(t.y - h.y) < 0.5 * h.size);   // (its baseline or a script's:
-        if (![...out].some((h) => along(h) && Math.max(t.box[0] - h.box[2], h.box[0] - t.box[2]) <= PART_RUN * Math.max(t.size, h.size))) continue;         //  a mixed number's 41 stays out of ⅔)
+        // its baseline or a script's: a mixed number's 41 stays out of ⅔
+        const along = (h: Item) => Math.abs(t.y - h.y) < PART_LEVEL * h.size || (t.size < scriptShare(ss) * h.size && Math.abs(t.y - h.y) < 0.5 * h.size);
+        if (![...out].some((h) => along(h) && Math.max(t.box[0] - h.box[2], h.box[0] - t.box[2]) <= PART_RUN * Math.max(t.size, h.size))) continue;
         out.add(t); grown = true;
       }
     }
@@ -352,8 +383,9 @@ const PART_RUN = 0.3, PART_LEVEL = 0.15;   // em: a part's items this close alon
 /** a case fraction: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right (the
  *  slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000"), as one atom */
 export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
-  for (;;) {                                          // (ref: the size it is set small against, where the line's own is no
-    const glyphs = items.filter((t): t is MG => !isCon(t));   //  measure: a bracket pair's content)
+  // ref: the size it is set small against, where the line's own is no measure: a bracket pair's content
+  for (;;) {
+    const glyphs = items.filter((t): t is MG => !isCon(t));
     const top = Math.max(ref, ...mainOf(glyphs).map((g) => g.size));
     let made: Con | null = null, used: Item[] = [];
     for (const sl of glyphs.filter((g) => "/⁄".includes(g.c))) {
@@ -364,7 +396,8 @@ export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
       used = [sl, ...up, ...down];
       const box = boxOfItems(used);
       made = { kind: "c", node: { k: "case", num, den, slash: sl }, items: used, drawings: [], box, y: Math.max(...up.map((g) => g.y)), axis: (box[1] + box[3]) / 2,
-        size: top, small: Math.max(...[...up, ...down].map((t) => t.size)) < scriptShare(ctx.ss) * top, alnum: true, line: sl.line, bars: [] };   // (at a script's size, a pile's row never: old Higher 2014 scheme Q5's (3x + 4)^{−³⁄₂})
+        // at a script's size, a pile's row never: old Higher 2014 scheme Q5's (3x + 4)^{−³⁄₂}
+        size: top, small: Math.max(...[...up, ...down].map((t) => t.size)) < scriptShare(ctx.ss) * top, alnum: true, line: sl.line, bars: [] };
       break;
     }
     if (!made) return items;

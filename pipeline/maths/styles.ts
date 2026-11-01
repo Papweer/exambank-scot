@@ -75,8 +75,8 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
   const file = path.join(ctx.course.path.cache, "maths-styles", `${doc}.json`);   // (on disk, a course's workers share it)
   const stampNow = stamp(moduleStamp(import.meta.url), ...["glyphs.json", "advances.json", "style.json"].map((f) => fileStamp(path.join(ROOT, "shared", "mathjax", f))),
     fileStamp(ctx.course.pdf(doc)), fileStamp(path.join(ctx.course.dir, "course.json")), ctx.names().digest, fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
-    ...MATHJAX_PACKAGES.map((p) => fileStamp(path.join(ROOT, "node_modules", ...p.split("/"), "package.json"))));   // (course.json's code
-                                    // faces, the glyphs as named, the measures' inputs, MathJax's and its font's versions)
+    // course.json's code faces, the glyphs as named, the measures' inputs, MathJax's and its font's versions
+    ...MATHJAX_PACKAGES.map((p) => fileStamp(path.join(ROOT, "node_modules", ...p.split("/"), "package.json"))));
   try {
     const kept = JSON.parse(fs.readFileSync(file, "utf8")) as { stamp: string; style: Style };
     if (kept.stamp === stampNow) { styles.set(key, kept.style); return kept.style; }
@@ -157,8 +157,10 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
       if (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP) { b[side][Number(i) as 0 | 1][kind] = round3(median(xs)); moved = true; }
     }
     if (moved) style = { ...style, bracket: b };
-    const { bracket: _, ...boxed } = style;            // (set so where that puts what stands beside them nearer the print than
-    if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {   //  their boxes do: the old schemes' brackets not)
+    // set so where that puts what stands beside them nearer the print than their boxes do: the old schemes' brackets
+    // not
+    const { bracket: _, ...boxed } = style;
+    if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {
       const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed, pr.tex), t = typeset(pr.tex, set.own, boxed);
       return t.ok ? [{ f, pr, set, t }] : [];
     }))) style = boxed;
@@ -183,8 +185,9 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     opSides(pl, f.size, sides);
     matrixSteps(pl, f.size, steps);
   }
-  if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP)   // (its matrices' columns:
-    style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };                          //  its own spacing)
+  // its matrices' columns: its own spacing
+  if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP)
+    style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };
   const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
   for (const [c, xs] of sides) if (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP) shift[c] = round3((shift[c] ?? 0) + median(xs));
   if (Object.keys(shift).length) style = { ...style, op_shift: shift };
@@ -341,11 +344,12 @@ const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
   op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; matrix_gap?: number; surd?: Style["surd"] } {
-  const own = (k: "ink" | "cdot" | "stretch_pad" | "bracket" | "matrix_gap" | "surd") => !sameValue(st[k], STYLE[k]);   // (by value: a
-  return { params: st.params ?? {}, ...(own("ink") ? { ink: st.ink } : {}), ...(own("cdot") ? { cdot: st.cdot } : {}),   //  style read from the
-    ...(st.point ? { point: st.point } : {}), ...(own("stretch_pad") ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),   //  cache is a copy, never
-    ...(own("bracket") ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}),          //  the shared style's own
-    ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}) };       //  objects)
+  // by value: a style read from the cache is a copy, never the shared style's own objects
+  const own = (k: "ink" | "cdot" | "stretch_pad" | "bracket" | "matrix_gap" | "surd") => !sameValue(st[k], STYLE[k]);
+  return { params: st.params ?? {}, ...(own("ink") ? { ink: st.ink } : {}), ...(own("cdot") ? { cdot: st.cdot } : {}),
+    ...(st.point ? { point: st.point } : {}), ...(own("stretch_pad") ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
+    ...(own("bracket") ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}),
+    ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}) };
 }
 const sameValue = (a: unknown, b: unknown) => (a === undefined || b === undefined ? a === b : canonical(a) === canonical(b));
 const POINTS = "·.";
@@ -354,8 +358,9 @@ const POINTS = "·.";
  *  before it and to the digit after, less the drawn ones, in its place's em: Word's operator dot (·), or a text
  *  face's point */
 function pointGaps(glyphs: readonly MG[], expect: readonly Expect[], t: Typeset, size: number, out: Record<"·" | "point", [number[], number[]]>): void {
-  const at = new Map(glyphs.filter((g) => g.k >= 0).map((g) => [g.box[0].toFixed(3), g]));   // (a printed glyph by its place:
-  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);   //  its origin)
+  // a printed glyph by its place: its origin
+  const at = new Map(glyphs.filter((g) => g.k >= 0).map((g) => [g.box[0].toFixed(3), g]));
+  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
   const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
   for (const [p, ws] of want) {
     const gs = got.get(p);

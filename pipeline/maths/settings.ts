@@ -96,8 +96,8 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const ss = one.length ? median(one) : script;
   if (Math.abs(ss - script) > SS_KEEP) own.ss = round(ss);
   const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
-  if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - Math.max((own.ss ?? script) ** 2, SCRIPT_MIN)) > SS_KEEP) own.ss2 = round(ss2); }   // (what
-                                    // MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4)
+  // what MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4
+  if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - Math.max((own.ss ?? script) ** 2, SCRIPT_MIN)) > SS_KEEP) own.ss2 = round(ss2); }
   Object.assign(own, facesOwn(f.glyphs));
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
@@ -110,8 +110,8 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   return { own, sy: Math.abs(sy - 1) >= SY_KEEP ? round(sy) : 1 };
 }
 
-const round = (v: number) => Math.round(v * 100) / 100;   // (to the maths cache key's precision, core/maths.js: two runs
-                                                          //  alike to it are one drawing)
+// to the maths cache key's precision, core/maths.js: two runs alike to it are one drawing
+const round = (v: number) => Math.round(v * 100) / 100;
 
 const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
 const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
@@ -153,8 +153,10 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
   const space = { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
   const spaced = spacedIn(seq, true);
   const runs: { seq: typeof seq; spaced: typeof spaced }[] = [{ seq, spaced }];
-  if (!spaced.rel.length && !spaced.bin.length) {    // (no operator on its baseline: each full-size part's own, a fraction's
-    runs.length = 0;                                  //  typed with word spaces round its ×, old Higher Chemistry schemes')
+  // no operator on its baseline: each full-size part's own, a fraction's typed with word spaces round its ×, old Higher
+  // Chemistry schemes'
+  if (!spaced.rel.length && !spaced.bin.length) {
+    runs.length = 0;
     for (const [p, ws] of want) {
       const gs = got.get(p)!;
       if (!p || ws.some((_, k) => (gs[k]!.s ?? 1) < FULL_SHARE)) continue;
