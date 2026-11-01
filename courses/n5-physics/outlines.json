@@ -493,5 +493,239 @@
    ],
    "when": "2026-10-29 18:40"
   }
+ },
+ "modern_2016_ms": {
+  "18:507,659,508,660": {
+   "em": 11,
+   "baseline": 654.1,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      507.1,
+      659.1,
+      508.3,
+      660.3
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": 654.1
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2017_ms": {
+  "14:502,660,503,661": {
+   "em": 11,
+   "baseline": 654.1,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      501.7,
+      659.6,
+      503.1,
+      660.9
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": 654.1
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "8:178,281,180,282": {
+   "em": 12.1,
+   "baseline": 284.3,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      178.2,
+      281.2,
+      179.6,
+      282.4
+     ],
+     "drawings": [],
+     "size": 12.1,
+     "base": 284.3
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2018_ms": {
+  "21:281,676,283,678": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      281.4,
+      676.3,
+      283,
+      677.9
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2019_ms": {
+  "19:281,685,282,686": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      280.8,
+      684.7,
+      282.4,
+      686.3
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2022_ms": {
+  "24:280,681,281,682": {
+   "em": 13.3,
+   "baseline": 690.6,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      279.8,
+      681.3,
+      281.2,
+      682.3
+     ],
+     "drawings": [],
+     "size": 13.3,
+     "base": 690.6
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2025_ms": {
+  "22:277,701,278,702": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      277,
+      700.9,
+      278,
+      702.1
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "3:166,130,168,133": {
+   "em": 11.8,
+   "baseline": 138.8,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "°",
+     "family": "symbol",
+     "box": [
+      166.2,
+      130.3,
+      168.3,
+      132.5
+     ],
+     "drawings": [],
+     "size": 11.8,
+     "base": 138.8
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "3:407,284,409,286": {
+   "em": 11.8,
+   "baseline": 292,
+   "picture": 1,
+   "chars": [
+    {
+     "c": "°",
+     "family": "symbol",
+     "box": [
+      407,
+      283.8,
+      409.4,
+      286.3
+     ],
+     "drawings": [],
+     "size": 11.8,
+     "base": 292
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2026_ms": {
+  "21:277,684,278,685": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      277,
+      683.8,
+      278.2,
+      685.1
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
  }
 }

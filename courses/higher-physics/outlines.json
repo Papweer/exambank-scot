@@ -1,0 +1,188 @@
+{
+ "modern_2019_ms": {
+  "22:277,546,278,547": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      276.8,
+      546.2,
+      278.1,
+      547.3
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2020_ms": {
+  "18:279,545,280,546": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      278.6,
+      545.3,
+      279.8,
+      546.4
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2022_ms": {
+  "18:176,154,178,156": {
+   "em": 10.9,
+   "baseline": 161.5,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "°",
+     "family": "symbol",
+     "box": [
+      175.8,
+      153.8,
+      178,
+      156.1
+     ],
+     "drawings": [],
+     "size": 10.9,
+     "base": 161.5
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "18:177,287,179,290": {
+   "em": 10.9,
+   "baseline": 295.4,
+   "picture": 2,
+   "chars": [
+    {
+     "c": "°",
+     "family": "symbol",
+     "box": [
+      176.9,
+      287.4,
+      179.2,
+      289.8
+     ],
+     "drawings": [],
+     "size": 10.9,
+     "base": 295.4
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "18:428,198,431,200": {
+   "em": 11.5,
+   "baseline": 205.6,
+   "picture": 1,
+   "chars": [
+    {
+     "c": "°",
+     "family": "symbol",
+     "box": [
+      428.3,
+      197.9,
+      430.7,
+      200.3
+     ],
+     "drawings": [],
+     "size": 11.5,
+     "base": 205.6
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  },
+  "23:277,627,278,628": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      276.7,
+      627,
+      277.8,
+      628.2
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2025_ms": {
+  "26:275,660,276,661": {
+   "em": 11,
+   "baseline": null,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      275.4,
+      659.5,
+      276.3,
+      660.7
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": null
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ },
+ "modern_2026_ms": {
+  "23:273,660,274,661": {
+   "em": 11,
+   "baseline": 668.5,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "˙",
+     "family": "maths-extra",
+     "box": [
+      272.8,
+      660.1,
+      273.8,
+      661.1
+     ],
+     "drawings": [],
+     "size": 11,
+     "base": 668.5
+    }
+   ],
+   "when": "2026-11-01 16:05",
+   "auto": true
+  }
+ }
+}
