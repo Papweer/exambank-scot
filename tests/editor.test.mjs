@@ -524,6 +524,11 @@ async function formulas() {
     await page.keyboard.press("Control+z");
     check(await arrowOf() === ar.arrow, "arrows: undo puts it back", String(await arrowOf()));
   }
+  // every setting a formula's drawing is keyed by is one the editor keeps: a run's `vec`, `word` opened and closed
+  const lost = await page.evaluate(() => { const read = new Set();
+    CORE.maths.mathsOwn(new Proxy({}, { get: (t, k) => { read.add(k); } }));
+    return [...read].filter(k => !FX_SETTINGS.includes(k)); });
+  check(!lost.length, "formula settings: the editor keeps all the drawing's key reads", lost.join(", "));
   await ctx.close();
 }
 

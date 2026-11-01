@@ -160,10 +160,11 @@ keeps both, so it renders exactly as the bank's.
 
 `maths` maps each formula, as drawn, to its typeset: `{"<key>": {w, h, d, svg}}`, `w` its width, `h` its height over
 the baseline and `d` its depth under it, in pt at that size. The key is the size to two places, the formula's own
-settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, `v<vec>` (numbers to two
-places but `eq`), `t` (serif digits), `l` (house upright letters), `y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`,
-`site/js/core/maths.js`). On the site the SVG draws each glyph by `<use href="#g…">` from the course's glyph sheet; in
-the development export and in a question of yours the outlines are in the SVG itself
+settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, `v<vec>`
+(numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths), `y<sy>`, as in
+`12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
+`<use href="#g…">` from the course's glyph sheet; in the development export and in a question of yours the outlines
+are in the SVG itself
 ([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)). A question of yours keeps the entry of
 every formula it draws, and of every one its saved versions draw, and none other ([site/editor.md](site/editor.md#undo-drafts-and-saving));
 its draft carries its own. A file's `maths` keys are taken only in this form.
