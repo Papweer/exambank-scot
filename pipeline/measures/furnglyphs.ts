@@ -10,7 +10,7 @@ import { isBlack, isFallback, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { textOf } from "../text/rows.ts";
-import { allBold, BANDS, codePoints, Furn, HEADER_TOP, inBands, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
+import { allBold, BANDS, codePoints, Furn, HEADER_TOP, inBands, MARGIN_SIDE, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
 
 /** "MARKS" just left of the top of a side-band upright: the title of a margin column that starts part way down */
 function headsMargin(pg: PageModel, wb: Box): boolean {
@@ -40,6 +40,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                     // N5 Modern Studies' "Part A … page 02": its row whole, its words split far apart)
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
+  let begun = false;                    // (a paper's page: a line of its text, or its "(continued)" heading, is above this row)
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
@@ -50,6 +51,9 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     // (a sentence in a scheme's table, or its last line, is that row's, however many questions print it at one place on
     //  their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its titles are not)
     const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
+    // (a row of the top band under them is the page's own, however many pages print it up there, the margin column's and
+    //  side margin's apart: N5 Modern Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)")
+    const underText = () => begun && b[1] < BANDS[0] * pg.h && b[0] < pg.w * MARGIN_SIDE && b[2] >= pg.w * BANDS[2];
     if (row.every((k) => isSpace(g.c[k]!) || doc.fonts[g.font[k]!]!.family === "barcode")) why = Furn.BARCODE;
     else if (paper && c === v.choice.toLowerCase() && allBold(pg, row) && page.rows.some((r) => {
       const d = r.box[1] - b[3];
@@ -71,10 +75,10 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
         && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
       why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
-    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable()) {
+    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !underText()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
-        && !inBody(ws.length, c) && !inTable()) {
+        && !inBody(ws.length, c) && !inTable() && !underText()) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
@@ -85,6 +89,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                                                                                                      //  margin's header
                                                                                                                                      //  between them)
       if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);
+      if (paper && why === Furn.FIXED && compacted.includes(v.continued)) begun = true;
       if (!paper && why === Furn.FIXED && compacted.includes(v.continued)) {   // ("1 (a) (continued)": its rules too, and
         const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);   //  its
         const lead = before.every((o) => o.words.every((w) => labelish.test(textOf(pg, w)))) ? before : [];   //  label set in
@@ -123,6 +128,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
         if (m && Math.abs(boxOf(pg.glyphs.box, w)[2] - edge) <= g.size[w[0]!]!) { set(w, Furn.TOTAL); found.push({ page: p, ids: w, value: Number(m[1]) }); }
       }
     }
+    if (paper && ws.some((w) => !mark[w[0]!])) begun = true;
   }
   // (the margin column's heading, "DO NOT WRITE IN THIS MARGIN", whatever reason its row took, and a "Marks" heading the
   //  column beside it: their words, for its rules, underMargin)

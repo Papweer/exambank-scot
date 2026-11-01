@@ -31,6 +31,7 @@ export const SENTENCE = 6;          // words: a row this long printed in a page'
 export const BANDS = [0.12, 0.90, 0.085, 0.85] as const;   // repeated furniture lives above 12% / below 90% of the
                                                            // height, or in a side margin
 export const HEADER_TOP = 0.09;     // the "MARKS" header sits in the top 9% of a page
+export const MARGIN_SIDE = 0.7;     // of the width: furniture right of this is the margin column's, beside the content
 export const JOIN = 2.0;            // pt: two pieces of a rule this close end to end are one (a crossing rule between)
 export const MARGIN_X = 1.0;        // pt: a margin rule this near another page's place is at it (507.15 against 507.65)
 export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)

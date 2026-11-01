@@ -17,7 +17,7 @@ import type { Course, Series, SourceKind } from "../core/course.ts";
 import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import type { DocMeasures } from "../measures/document.ts";
-import { Furn, footerLine, type FurniturePage } from "../measures/furn.ts";
+import { Furn, footerLine, MARGIN_SIDE, type FurniturePage } from "../measures/furn.ts";
 import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
@@ -151,7 +151,6 @@ function marksHeader(kind: SourceKind, words: IxWord[], pg: PageModel): IxWord |
   return words.find((w) => w.text.toUpperCase() === "MARKS" && w.box[1] < pg.h * 0.1 && w.box[0] > pg.w * 0.7) ?? null;
 }
 
-export const MARGIN_SIDE = 0.7;            // of the width: furniture right of this is the margin column's, beside the content
 
 function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   const pg = ix.doc.page(p), words = readWords(ix.doc, ix.measures.furniture, p), fu = ix.measures.furniture[p]!, head = marksHeader(ix.kind, words, pg);

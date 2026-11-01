@@ -884,7 +884,10 @@ exact halves are common on a 0.01 grid).
     words or more, on `REPEATS` pages for a shorter row (a scheme's "Commonly Observed Responses:" under a continued
     row, its top 0.3 pt inside the band: AH Maths 2026 MS). Nor a scheme's sentence of `SENTENCE` words in its table
     (an upright through its height, not a title run), or the short last line under one: printed in one row of every
-    question, at one place on their pages, it is that row's (Higher History 2025 MS's "Award up to 6 marks …");
+    question, at one place on their pages, it is that row's (Higher History 2025 MS's "Award up to 6 marks …"). Nor, on
+    a paper, a row of the top band under a line of the page's text or its "(continued)" heading, however many pages
+    print it up there, the margin column's and side margin's apart: a running heading stands over the page (N5 Modern
+    Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)");
 11. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
     words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
     capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a

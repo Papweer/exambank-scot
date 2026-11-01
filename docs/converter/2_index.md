@@ -344,8 +344,9 @@ the paper's sections, a line ending in a page reference, a "(continued)" running
 and the margin's and header's words left off) and its rubric (the lines under it before the next question or
 heading); a running head repeating the last heading's number is the same heading (AH History's "1249−1334" against
 "1249–1334"). In a paper with part headings (History's), each question records the titles of the section and the part
-it is printed under, its `context`: the classification's unit by rule, and `left_out.headings`. A paper without part
-headings records none (a science's "SECTION 1 — Answer grid" would title nothing). Lines are a page's words whose
+it is printed under, its `context`: the classification's unit by rule, and `left_out.headings`. A question its
+section's rubric puts in neither part ("Attempt EITHER Part A AND Question 7 OR Part B AND Question 7", N5 Modern
+Studies 2018 on) has its section only, though printed after the last part. A paper without part headings records none (a science's "SECTION 1 — Answer grid" would title nothing). Lines are a page's words whose
 middles lie within 3 pt (a dash set taller than its words is on its line: N5 History 2014).
 
 **Choices (G14).** Where a candidate answers some of the questions, the totals read the choice. A rubric naming its
@@ -385,7 +386,7 @@ the number it serves ("Image for Q2", Art and Design's, the picture between it a
 of the following media texts:", N5 Media's, in its capitals: a question's own "Select one of the following" stays in it).
 
 **Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
-from …", "Source A from Michael Brown, …", old AH's "SOURCE A"; numbered too, N5 Modern Studies' centred "SOURCE 1"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
+from …", "Source A from Michael Brown, …", old AH's "SOURCE A"), at a numbered label centred over it (N5 Modern Studies' "SOURCE 1", "Source 1", "SOURCE 2: Food poverty in the UK": its middle within 5% of the width of the page's, the line's own words, never "MARKS" beside it), or a lead-in naming it ("Sources A and B are about …", "Source C describes
 …": the first named's; a question's own lines are indented past its number), and runs to the next block, a question's
 number or a part's label, a heading (never a running one's "(continued)"), a fixed rubric ("Attempt ALL of the following
 questions", "[Now attempt either …]"), the question's task printed under its sources ("Using Sources 1, 2 and 3, …", "You
@@ -393,8 +394,9 @@ must decide which option to recommend", N5 Modern Studies') or an "OR" line, on 
 regions (N5's sources sit between the question before and the one naming them; Higher's and AH's four come together
 before a part's questions), and goes to the question whose words name it ("How fully does Source D …", "Sources B and
 C"), in its section and part, and in the numbering's part of the next question after the block (or of the paper's
-last: N5 2022's Source D after its Q95's number), the question's own (old AH History 2014's eleven fields, each with
-Sources A-D under no heading the index reads): the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts),
+last: N5 2022's Source D after its Q95's number; or of the one before where a heading stands between them: N5 Modern
+Studies 2014's Q3, its sources under its number and each part numbered afresh), the question's own (old AH History
+2014's eleven fields, each with Sources A-D under no heading the index reads): the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts),
 each with the part naming it where one of its parts does (`part`: N5 2022-23's "(b) How fully does Source E …"; the
 export puts it on the piece). A paper with no source labels has none.
 

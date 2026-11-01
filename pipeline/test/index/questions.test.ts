@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
@@ -10,6 +11,17 @@ import { PICTURE_FOR } from "../../index/studies.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
+
+test("N5 Modern Studies: each source question has Sources 1, 2 and 3, however its labels print; the question all answer is in neither part", { skip: !fs.existsSync(loadCourse("n5-modern-studies").pdf("modern_2025_paper")) }, () => {
+  const course = loadCourse("n5-modern-studies"), names = buildNames(course);
+  const read = (paper: string) => { const doc = loadDoc(course, `${paper}_paper`, names); return findQuestions(ixDoc(doc, docMeasures(doc, names))).questions; };
+  const sources = (qs: ReturnType<typeof read>, part: number, q: number) => qs.find((x) => x.part === part && x.q === q)!.sources?.map((s) => s.n).sort().join("");
+  for (const [paper, part, q] of [["modern_2014", 2, 3], ["modern_2015", 1, 3], ["modern_2015", 1, 15], ["modern_2017", 1, 9], ["modern_2022", 1, 14], ["modern_2025", 1, 7]] as const)
+    assert.equal(sources(read(paper), part, q), "123", `${paper} ${part}_${q}`);   // (each part's own: a numbered source atop a page; "Source 1"; a title after a colon; "MARKS" beside it)
+  const y2025 = read("modern_2025");
+  assert.deepEqual(y2025.find((x) => x.q === 7)!.context, { section: "DEMOCRACY IN SCOTLAND AND THE UNITED KINGDOM" });
+  assert.equal(y2025.find((x) => x.q === 6)!.context?.part, "DEMOCRACY IN THE UNITED KINGDOM");
+});
 
 test("N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region from its number's ink top", () => {
   const course = loadCourse("n5-physics"), names = buildNames(course), doc = loadDoc(course, "modern_2023_paper", names), ix = ixDoc(doc, docMeasures(doc, names));

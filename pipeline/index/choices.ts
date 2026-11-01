@@ -85,7 +85,8 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       if (scopes.has(key)) return;
       scopes.add(key);
       const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
-      const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];   // (N5 Modern Studies': either part, and the question all answer)
+      const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];   // (N5 Modern Studies': either part, and the question all answer,
+      for (const q of questions) if (inSection(q) && String(q.q) === shared) delete q.context?.part;   //  in neither part, though printed after the last)
       const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)) && String(q.q) !== shared);
       const of = groupsBy(qs, "part");
       if (of.length > 1 && new Set(qs.map((q) => q.part)).size === 1) out.push({ part: qs[0]!.part, k: 1, of });   // (within one

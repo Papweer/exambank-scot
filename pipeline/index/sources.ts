@@ -18,7 +18,8 @@ const SOURCE_START = /^(?:Sources?|SOURCES?)\s+([A-Z]|\p{Nd}{1,2})\b/u;   // (it
                                                     // describes …"; old AH History's "SOURCE A")
 const SOURCE_NAMED = /\bSources?\s+((?:[A-Z]|\p{Nd}{1,2})(?:\s*(?:,|and|&)\s*(?:[A-Z]|\p{Nd}{1,2}))*)\b/gu;
 const QUESTION_LINE = /^Question\s+\p{Nd}{1,2}\b/iu;   // (a heading's number: no source runs on past it)
-const SOURCE_ALONE = /^SOURCE\s+\p{Nd}{1,2}$/u;   // (a numbered source's label, centred over it: N5 Modern Studies')
+const SOURCE_ALONE = /^SOURCE\s+\p{Nd}{1,2}(?::.*)?$/iu;   // (a numbered source's label, centred over it, a title after a colon
+const CENTRED = 0.05;                              //  at times: N5 Modern Studies'; of the width: the label's middle off the page's)
 export const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$|Using\s+Sources?\b|You\s+must\s+decide\b)/i;   // (the last two a question's task under its sources: N5 Modern Studies')
 const SOURCE_RUNS_ON = /\(continued\)/i;   // (a page's running heading: the source goes on under it)
 /** r less the band of b */
@@ -32,12 +33,16 @@ export function cutRegion(r: Region, b: Region): Region[] {
 
 export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolean {
   type Block = { letter: string; scope: string; regions: Region[] };
-  const blocks: Block[] = [], scopeAt = (p: number, y: number, part = (questions.find((q) => q.page > p || (q.page === p && q.box[1] > y)) ?? questions.at(-1))?.part ?? 0) => {
-    const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));   // (its headings', and its numbering's: the
+  const partAt = (p: number, y: number) => {        // (its numbering's: the part of the next question, old AH History 2014's eleven
+    const i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y)), next = questions[i];   // fields each its Sources A-D, under
+    if (!next) return questions.at(-1)?.part ?? 0;  //  no heading the index reads; or the last one's, N5 2022's Source D after its last
+    const between = heads.some((h) => (h.page > p || (h.page === p && h.y > y)) && (h.page < next.page || (h.page === next.page && h.y <= next.box[1])));
+    return between && i > 0 ? questions[i - 1]!.part : next.part;   // number, in Q95; the one before where a heading comes first:
+  };                                                //  N5 Modern Studies 2014's Q3, its sources under its number, then the next part)
+  const blocks: Block[] = [], scopeAt = (p: number, y: number, part = partAt(p, y)) => {
+    const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));   // (its headings', and its numbering's)
     return `${before.filter((h) => h.kind === "section").at(-1)?.key ?? ""}/${before.filter((h) => h.kind === "part").at(-1)?.key ?? ""}#${part}`;
-  };                                                // part of the next question, or the last one's, old AH History
-                                                    // 2014's eleven fields each its Sources A-D, under no heading the
-                                                    // index reads; N5 2022's Source D after its last number, in Q95)
+  };
   let open: Block | null = null;
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p))) { open = null; continue; }
@@ -45,8 +50,9 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
     let top: number | null = open ? page.top : null;
     const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };
     for (const line of lines) {
-      const t = line.text.trim(), first = line.words[0]!, left = first.box[0] < W * 0.13;
-      const start = left || SOURCE_ALONE.test(t) ? SOURCE_START.exec(t) : null;
+      const kept = line.words.filter((w) => !w.furn), t = kept.map((w) => w.text).join(" ").trim(), first = kept[0]!, left = first.box[0] < W * 0.13;   // (its words, "MARKS" beside N5 Modern Studies 2022's label not)
+      const centred = Math.abs((first.box[0] + kept.at(-1)!.box[2]) / 2 - W / 2) < W * CENTRED;
+      const start = left || (centred && SOURCE_ALONE.test(t)) ? SOURCE_START.exec(t) : null;
       const stop = !start && ((left && (NUM.test(strip(first.text)) || QUESTION_LINE.test(t))) || (headingOf(t) !== null && !SOURCE_RUNS_ON.test(t)) || SOURCE_STOP.test(t)
         || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")
       if (start) {

@@ -18,6 +18,15 @@ function byReason(pg: PageModel, mark: Uint8Array): Map<number, string> {
   return out;
 }
 
+test("a row in a page's top band under its text is the page's, however many pages print it there; the margin's stay furniture (N5 Applications 2018)", () => {
+  const c = loadCourse("n5-applications-of-mathematics"), doc = loadDoc(c, "modern_2018_paper", buildNames(c)), fu = furniture(doc, profile(doc));
+  for (const p of [4, 11, 15]) {
+    const repeated = byReason(doc.page(p), fu.pages[p]!.glyph).get(Furn.REPEATED) ?? "";
+    assert.ok(!repeated.includes("below."), `page ${p}: ${repeated}`);
+    assert.ok(repeated.includes("MARGIN"), `page ${p}: ${repeated}`);
+  }
+});
+
 test("a scheme's column titles are its header, in a band; Section 2 is a fixed phrase; the footer line is set (N5 Physics 2023 MS)", () => {
   const doc = loadDoc(course, "modern_2023_ms", names), prof = profile(doc), fu = furniture(doc, prof), pg = doc.page(2);
   assert.equal(prof.body.font, "TrebuchetMS");

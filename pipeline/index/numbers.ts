@@ -10,9 +10,9 @@
 
 import { strip } from "../core/chars.ts";
 import { boxOf, midY, type Box } from "../core/geom.ts";
-import { Furn } from "../measures/furn.ts";
+import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
-import { MARGIN_SIDE, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import type { IxDoc, IxPage, IxWord } from "./doc.ts";
 
 export interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string }
 export interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
