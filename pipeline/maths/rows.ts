@@ -233,6 +233,7 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
   }
   return out;
 }
+const NAME_RUN = 0.4;                 // em: after an upright letter, a function's name and what it takes
 const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
 
 /** what stands under a big operator but is the next line's: a script set into a full-size glyph of that line (Mechanics 2026
@@ -253,7 +254,7 @@ function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolea
     grown = false;
     for (const t of cands) {
       if (taken.has(t) || !ok(t)) continue;
-      if (![...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= LIMIT_RUN * Math.max(h.size, t.size))) continue;
+      if (![...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= (!isCon(h) && !h.it && isAlpha(h.c) ? NAME_RUN : LIMIT_RUN) * Math.max(h.size, t.size))) continue;   // (more after a name's letter: old AH 2009 scheme Q5's "ln 3/2")
       taken.add(t); grown = true;
     }
   }

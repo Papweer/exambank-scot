@@ -491,6 +491,19 @@ test("a denominator's power reaching up to the bar keeps its letter (2026 Higher
   assert.deepEqual(texs(gs, [bar(197.6, 207.6, 244.4)], 12), ["\\dfrac{7}{x^{2}}"]);
 });
 
+test("digits stacked in brackets set against what follows are a binomial, no mark (AH 2025 scheme Q1's (4 over 3)(1/x))", () => {
+  const b = (c: string, x: number): G => ({ c, x, y: 157, sz: 10.9, sy: 2.16, f: SYM, w: 3.7, box: [x, 140.6, x + 3.7, 162.1], ink: [x + 0.5, 140.6, x + 3.2, 162.1] });
+  const gs: G[] = [b("(", 346.6), { c: "4", x: 351.2, y: 148.8, sz: 7.4, w: 3.9, f: SANS }, { c: "3", x: 351.3, y: 160, sz: 7.4, w: 3.9, f: SANS }, b(")", 356.1), b("(", 360.8), { c: "x", x: 365.6, y: 154, sz: 8.3, f: IT, w: 3.7 }, b(")", 370)];
+  assert.ok(texs(gs, [], 8.3).some((t) => t.includes("\\begin{aligned}&4\\\\&3")), texs(gs, [], 8.3).join(" | "));
+});
+
+test("a function's name and what it takes run on as one limit (old AH 2009 scheme Q5's ln 3/2)", () => {
+  const gs: G[] = [{ c: "∫", x: 290.4, y: 113.8, sz: 18, f: SYM, w: 4.9, ink: [290.4, 97.3, 295.7, 115.7] }, { c: "l", x: 297.7, y: 98.9, sz: 7.9, f: UP, w: 2.2 }, { c: "n", x: 299.9, y: 98.9, sz: 7.9, f: UP, w: 3.9 }, { c: "2", x: 305.7, y: 98.9, sz: 7.9, f: UP, w: 3.9 },
+    { c: "l", x: 295.7, y: 117.6, sz: 7.9, f: UP, w: 2.2 }, { c: "n", x: 297.9, y: 117.6, sz: 7.9, f: UP, w: 3.9 }, { c: "3", x: 304.5, y: 114.8, sz: 6, f: UP, w: 3 }, { c: "2", x: 304.4, y: 120.1, sz: 6, f: UP, w: 3 }, { c: "e", x: 312.7, y: 110, sz: 12, f: IT, w: 5.3 }];
+  const [tex] = texs(gs, [bar(304.4, 307.4, 115.3)], 12);
+  assert.ok(/\\ln\\frac\{3\}\{2\}/.test(tex!), tex);
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

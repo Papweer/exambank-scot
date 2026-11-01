@@ -262,7 +262,7 @@ it:
 | each arrowhead → ← ⟶ ⟵ | 3 em | `labelled` |
 
 A candidate whose glyphs another construct has taken is skipped. A **scheme's marks** ("(½)", "(1)", "(1½)", a ½
-stacked between brackets: `marks`) are never a construct's part. A bracketed number is no mark with a power on it
+stacked between brackets, set against nothing after them: `marks`, a binomial's (4 over 3)(1/x) none) are never a construct's part. A bracketed number is no mark with a power on it
 ("(1)⁴"), set under the text's size (N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, its exponent Word's, as
 large as it), or set against what is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator). A fraction takes **no
 piece of a tall bracket** unless the whole stack lies in that part: a bar narrower than the bracket is tried first, and
@@ -326,6 +326,7 @@ text's size is `small`.
 
 **Tall brackets** (`delims`, `pairs`, `fence`, `fenced`):
 
+- a pile printed `PILE_ROOM` (0.5 em) or more inside its brackets keeps that room (`\kern`: a choice of words in braces);
 - a tall bracket is a stack of bracket pieces ⎛⎜⎝ ⎡⎢⎣ ⎧⎨⎩ (`stacks`: a piece continues the stack at its x within 1.5
   pt whose foot it starts at, from 1.5 em above to 0.5 em below), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
   its size, a bracket glyph in a maths or Symbol face printed stretched upright `STRETCHED` (1.05) times more than the
@@ -343,8 +344,8 @@ text's size is `small`.
 - MathType sets a big operator at `DISPLAY` (1.5) times its line's text, so the operator's em for its limits is its
   size over 1.5.
 - **Centred limits** are the nearest rows over and under the sign within `LIMIT_REACH` (0.3 em) of its top or foot,
-  centred on it within 0.1 em; a limit wider than its sign runs on (`LIMIT_RUN` 0.3 em) while it stays centred within
-  `LIMIT_CENTRED` (0.3 em). A side holding full-size type is the next line, not a limit.
+  centred on it within 0.1 em; a limit wider than its sign runs on (`LIMIT_RUN` 0.3 em, `NAME_RUN` 0.4 after an upright
+  letter: "ln 3/2") while it stays centred within `LIMIT_CENTRED` (0.3 em). A side holding full-size type is the next line, not a limit.
 - Type at the line's size (`besideSign`, `FULL`) or the text's, running wider than `LINE_RUN` (2) times the sign, is a
   line's (`linesRun`), over or under it or beside it: the next line's "−4cos" under a ∫ set at twice its text, a
   denominator at its foot. One no wider is a limit at any size (a typed 0).
@@ -439,6 +440,8 @@ Each item of a line gets a kind:
   or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
   old papers' labels in italic).
+- **Runs of scripts** (`scriptRuns`): scripts on a line more than `RUNS_APART` (3 em of their size) from all else on it are
+  a line each, so each finds its own base: powers on a step bullet's line, of brackets that different formulas end in.
 - **Stacked scripts** (`stacked`): a superscript over a subscript (text cannot stack) and the base touching them,
   before or after (²³⁸₉₂U, ⁴₂He), within `STACK_TOUCH` (0.25 em), an element's second letter too.
 - **Function names** (`functionWords`): a word of `FUNCTIONS` (sin, cos, tan, sec, cot, csc, cosec, sinh, cosh,

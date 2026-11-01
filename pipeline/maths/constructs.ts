@@ -739,6 +739,7 @@ export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> 
     const close = glyphs.filter((g) => g.c === ")" && Math.abs(g.y - open.y) < 0.5 && g.box[0] > open.box[2] && g.box[0] - open.box[2] <= 1.5 * open.size)
       .sort((a, b) => a.box[0] - b.box[0])[0];
     if (!close || !apart(open)) continue;
+    if (glyphs.some((h) => h !== close && !isSpace(h.c) && h.box[0] >= close.box[2] - 0.5 && h.box[0] - close.box[2] < 0.3 * open.size && h.box[1] < close.box[3] && h.box[3] > close.box[1])) continue;   // (set against what follows: a binomial, AH 2025 scheme Q1's (4 over 3)(1/x))
     const inside = glyphs.filter((g) => g !== open && g !== close && !isSpace(g.c) && open.box[2] - 0.5 <= centreX(g) && centreX(g) <= close.box[0] + 0.5
       && open.box[1] - 0.5 <= centreY(g) && centreY(g) <= open.box[3] + 0.5);
     if (inside.length >= 2 && inside.length <= 4 && inside.every((g) => MARK_CHARS.includes(g.c) && g.size < scriptShare(ss) * open.size)

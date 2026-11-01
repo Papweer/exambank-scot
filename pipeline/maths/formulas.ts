@@ -230,6 +230,23 @@ function operatorsJoined(lines: Item[][]): Item[][] {
   return out.filter((l) => l.length);
 }
 
+/** a line's runs of scripts far from all else on it, each a line of its own: each has its own base (AH 2025 scheme Q1's powers
+ *  of brackets a formula's end parts, on the line of its step's bullet) */
+function scriptRuns(l: Item[]): Item[][] {
+  const runs: Item[][] = [[]];
+  let prev: Item | null = null;
+  for (const t of [...l].sort((a, b) => along(a)[0] - along(b)[0])) {
+    if (!sp(t) && prev && along(t)[0] - along(prev)[1] > RUNS_APART * t.size) runs.push([]);
+    runs[runs.length - 1]!.push(t);
+    if (!sp(t)) prev = t;
+  }
+  const scripts = runs.filter((r) => r.some((t) => !sp(t)) && r.every((t) => sp(t) || lvOf(t) !== 0));
+  if (!scripts.length || runs.length < 2) return [[...l]];
+  const rest = runs.filter((r) => !scripts.includes(r)).flat();
+  return rest.length ? [rest, ...scripts] : scripts;
+}
+
+const RUNS_APART = 3;               // em of a script: more between two on a line and they are scripts of different bases
 const TALL_TOP = 0.1;               // em: how far over a tall bracket's top a script's baseline can stand (MathType's stands under it;
                                     // Higher 2024 scheme Q1's heading's dash, 0.27 em over, is none)
 
@@ -246,7 +263,7 @@ function reattached(lines: Item[][]): Item[][] {
     return sizes.length ? Math.min(t.size, median(sizes)) : t.size;
   };
   const ink = (t: Item) => (isCon(t) ? 0 : t.color ?? 0);
-  const out = lines.map((l) => [...l]);
+  const out = lines.flatMap(scriptRuns);
   for (const l of out) {
     const printed = l.filter((t) => !sp(t));
     const words = (m: readonly Item[]) => m.some(isCon) && m.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;
