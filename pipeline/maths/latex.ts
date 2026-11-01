@@ -18,6 +18,7 @@ import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
 import { drawn, typeset } from "./mathjax.ts";
 import { FUNCTIONS } from "./formulas.ts";
+import { drawnInk, SVG_PAD } from "../look/formula.ts";
 import { facesOwn } from "./settings.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
@@ -158,6 +159,7 @@ class Printer {
   readonly expect: Expect[] = [];
   readonly size: number;
   readonly cut: number;             // a fraction's parts under this size are set small (SMALL_PARTS)
+  alone = false;                    // the formula is one item
   baseline = 0;
   serif = false;                    // its digits in a serif face (settings.ts' digitsFace)
   constructor(ctx: PrintCtx) { this.size = ctx.size; this.cut = SMALL_PARTS * ctx.size; }
@@ -448,7 +450,7 @@ class Printer {
   private fence(open: Delim | null, close: Delim | null, body: Row, rows: Row[] | undefined, at: string): string {
     const side = (d: Delim | null, left: boolean) => `\\${left ? "left" : "right"}${!d ? "." : d.char === "{" ? "\\{" : d.char === "}" ? "\\}" : d.char}`;
     this.delimExpect(open, at);
-    let inner: string;
+    let inner: string, outer = ["", ""];
     if (rows && rows.length) {                        // (a pile: lines of working left-aligned, as MathType sets them; a
       const pile = [body, ...rows], align = alignOf(pile);   //  choice of words centred, "(hydrogen / hydroxide)": as printed)
       const col = align === "left" ? 1 : 0;            // (aligned's second column, after its "&"; gathered's only one)
@@ -457,24 +459,35 @@ class Printer {
       const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");                             //  rows as far
       inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`                                          //  apart as
         : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;                      //  printed)
-      if (open && close) inner = this.inRoom(open, close, pile, `${side(open, true)}${this.strut(open, close, pile)}`, inner, side(close, false));
+      if (open && close) {
+        const [before, lead, rest, after] = this.inRoom(open, close, pile, `${side(open, true)}${this.strut(open, close, pile)}`, inner, side(close, false), at === "" && this.alone);
+        inner = `${lead}${inner}${rest}`; outer = [before, after];
+      }
     } else inner = open && close && !body.atoms.length ? `\\kern${((close.box[0] - open.box[2]) / this.size).toFixed(2)}em` : this.line(body, at);   // (empty, as
     this.delimExpect(close, at);                                                                                                                   //  wide as printed: "( )³")
-    return `${side(open, true)}${this.strut(open, close, [body, ...(rows ?? [])])}${inner}${side(close, false)}`;
+    return `${outer[0]}${side(open, true)}${this.strut(open, close, [body, ...(rows ?? [])])}${inner}${side(close, false)}${outer[1]}`;
   }
 
-  /** a pile with its brackets where they printed: what it starts from its opening bracket and its closing one from that, as
-   *  far as printed, by what MathJax sets without it (a choice of words printed well inside its braces, old Higher Biology
-   *  2012 Q9's; each bracket's own room, wider for a stretched "(" than a "{", is in that) */
-  private inRoom(open: Delim, close: Delim, pile: readonly Row[], left: string, inner: string, right: string): string {
-    const gs = pile.flatMap((r) => [...glyphsOf(r)]), digits = gs.filter((g) => isDigit(g.c)), own = facesOwn(gs);
-    if (digits.length) own.num = median(digits.map((g) => g.size)) / this.size;   // (in its own faces and sizes, as it will draw: house letters are wider than MathJax's serif)
-    const t = typeset(`${left}${inner}${right}`, own), held = t.glyphs.filter((g) => g.place), sides = t.glyphs.filter((g) => !g.place);
-    if (!t.ok || !held.length || !sides.length) return inner;
-    const at = sides.map((g) => g.x), start = Math.min(...at), end = Math.max(...at), first = Math.min(...gs.map((g) => g.box[0]));
-    const lead = (first - open.box[0]) / this.size - (Math.min(...held.map((g) => g.x)) - start), rest = (close.box[0] - open.box[0]) / this.size - (end - start) - lead;
-    const room = (em: number) => (Math.abs(em) >= PILE_ROOM ? `\\kern${em.toFixed(2)}em` : "");
-    return `${room(lead)}${inner}${room(rest)}`;
+  /** a pile with its brackets where they printed, ink to ink: typeset in its own faces and sizes, as it will draw (house letters
+   *  are wider than MathJax's serif), and each bracket moved by what its ink stands off from the print's; a pile alone in its
+   *  formula also without MathJax's bearing outside them, which would push on what follows (old Higher Biology 2012 Q9's words
+   *  printed well inside their braces; N5 Chemistry's) */
+  private inRoom(open: Delim, close: Delim, pile: readonly Row[], left: string, inner: string, right: string, alone: boolean): [string, string, string, string] {
+    const gs = pile.flatMap((r) => [...glyphsOf(r)]), digits = gs.filter((g) => isDigit(g.c)), own = facesOwn(gs), kern = (em: number) => (Math.abs(em) >= PILE_ROOM ? `\\kern${em.toFixed(2)}em` : "");
+    if (digits.length) own.num = median(digits.map((g) => g.size)) / this.size;
+    const t = typeset(`${left}${inner}${right}`, own);
+    if (!t.ok) return ["", "", "", ""];
+    const ink = drawnInk(t, this.size, 1, PILE_SCALE), inked = new Uint8Array(ink.w), runs: [number, number][] = [];
+    for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) if (ink.data[y * ink.w + x]) inked[x] = 1;
+    for (let x = 0; x < ink.w; x++) { if (!inked[x]) continue; const last = runs[runs.length - 1]; if (last && last[1] === x - 1) last[1] = x; else runs.push([x, x]); }
+    if (runs.length < 3) return ["", "", "", ""];                                   // (a bracket touching what it holds: no telling them apart)
+    const px = this.size * PILE_SCALE, first = runs[0]!, end = runs[runs.length - 1]!, drawnLead = (runs[1]![0] - first[1]) / px, drawnSpan = (end[1] - first[0]) / px;
+    const printedLead = (Math.min(...gs.map((g) => g.ink[0])) - Math.max(...open.glyphs.map((g) => g.ink[2]))) / this.size;
+    const printedSpan = (Math.max(...close.glyphs.map((g) => g.ink[2])) - Math.min(...open.glyphs.map((g) => g.ink[0]))) / this.size;
+    const lead = printedLead - drawnLead, rest = printedSpan - drawnSpan - lead;
+    if (!alone) return ["", kern(lead), kern(rest), ""];
+    const outside = (printed: number, drawn: number) => kern(printed / this.size - (drawn / px - SVG_PAD / 1000));
+    return [outside(Math.min(...open.glyphs.map((g) => g.ink[0] - g.box[0])), first[0]), kern(lead), kern(rest), outside(Math.min(...close.glyphs.map((g) => g.box[2] - g.ink[2])), ink.w - 1 - end[1])];
   }
 
   /** a strut as tall as a bracket pair printed TALLER than what it holds, MathJax's stretching only to that: Word sets a
@@ -489,6 +502,7 @@ class Printer {
   }
 }
 
+const PILE_SCALE = 4;               // pixels a point: a pile's ink looked at
 const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
 const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
 const STRUT_MIN = 1.5;              // em: and it is a tall one
@@ -587,6 +601,7 @@ function longArrows(atoms: readonly Atom[]): Atom[] {
 export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string; expect: Expect[] } {
   const p = new Printer(ctx);
   p.baseline = baseline;
+  p.alone = tree.atoms.length === 1;
   p.serif = digitsFace(glyphsOf(tree)) === "serif";
   const tex = p.line(tree, "").trim().replace(/(?:\^\{([^{}]*)\})?([²³])/g, (_, up: string | undefined, n: string) => `^{${up ?? ""}${n === "²" ? 2 : 3}}`);   // (a printed
   return { tex, expect: p.expect };                  // "²", its minus a script of its own in Higher Engineering Science 2016's m⁻²: one power)

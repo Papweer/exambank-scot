@@ -326,8 +326,9 @@ text's size is `small`.
 
 **Tall brackets** (`delims`, `pairs`, `fence`, `fenced`):
 
-- a pile's brackets go where they printed (`inRoom`): the pile is typeset in its own faces (`facesOwn`, house letters wider
-  than MathJax's serif) and each side kerned by what MathJax's own room leaves, from `PILE_ROOM` (0.1 em);
+- a pile's brackets go where they printed, ink to ink (`inRoom`): the pile is typeset in its own faces (`facesOwn`, house
+  letters wider than MathJax's serif), drawn, and each bracket kerned by what its ink stands off from the print's, from
+  `PILE_ROOM` (0.1 em); a pile alone in its formula takes the printed bearing outside its brackets too, so what follows stays;
 - a tall bracket is a stack of bracket pieces ⎛⎜⎝ ⎡⎢⎣ ⎧⎨⎩ (`stacks`: a piece continues the stack at its x within 1.5
   pt whose foot it starts at, from 1.5 em above to 0.5 em below), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
   its size, a bracket glyph in a maths or Symbol face printed stretched upright `STRETCHED` (1.05) times more than the
