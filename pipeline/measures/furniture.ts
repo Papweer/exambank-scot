@@ -333,7 +333,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
     else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
-    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (its letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
+    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (a heading's letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
       why = Furn.FIXED;
       runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {

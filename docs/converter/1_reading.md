@@ -685,7 +685,7 @@ the levels the whole page gave them.
    | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline. | `lines.loose-bracket` |
    | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
 
-   Before them, a segment starting inside another as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits); one starting past its end is another's, text after a formula.
+   Before them, a point between two digits of another segment as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it with the few glyphs after it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits). No other run does: two objects overprinted ("10·0" and "10.0"), a stray stop in a word and a row of spaces each keep their own.
 
 3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
    pair loop). A segment of spaces alone is never a script, and a segment reaches along as far as its printed glyphs,

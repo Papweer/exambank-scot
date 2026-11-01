@@ -340,7 +340,7 @@ text's size is `small`.
 - brackets pair as they nest: each closing one with the nearest open one sharing half its height (a bar closes the
   open bar it faces, else opens);
 - what a pair holds is a **matrix** where its full-size items fall in two or more rows (baselines more than
-  `MATRIX_ROW` 0.5 em apart) and a gap of `COLUMN_GAP` (0.45 em) runs down every row, or upright rules half its height
+  `MATRIX_ROW` 0.5 em apart) and a gap of `COLUMN_GAP` (0.4 em) runs down every row, not a binary sign's in a cell (`joinsCells`: as much room after the sign as `BINARY`, 0.7, of the room before it; a unary one hugs its digit, "0 −1 −1"), or upright rules half its height
   separate columns (an augmented matrix); a **pile of working** (`rows`) where its rows have no such columns, or a bar
   between rows belongs to no item; else one line (a **fence**). A bracket with no partner is a `delim`.
 

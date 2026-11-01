@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildRows } from "../../text/rows.ts";
+import { buildLines, buildRows } from "../../text/rows.ts";
 import { page } from "./glyphs.ts";
 
 const rowsOf = (pg: ReturnType<typeof page>) => {
@@ -60,4 +60,11 @@ test("words split at spaces and at gaps over 0.2 em", () => {
   const r = buildRows(pg);
   assert.deepEqual([...r.word], [0, 0, 1, -1, 2]);   // (b ends at 20: c is 2.1 past it, more than 0.2 em)
   assert.equal(r.wordStart.length, 3);
+});
+
+test("a point between two digits a little off their baseline runs through them; no other run does (2018 Mechanics scheme Q15's −0·2t, old AH 2011 Q14's stray stop in a word)", () => {
+  const pg = (c: string, a: string, b: string) => page([{ c: a, x: 10, y: 100, sz: 8, w: 4 }, { c, x: 14, y: 99.4, sz: 8, w: 3 }, { c: b, x: 17, y: 100, sz: 8, w: 4 }]);
+  const lines = (p: ReturnType<typeof page>) => { const l = buildLines(p), out: string[] = []; for (let i = 0; i < l.n; i++) out.push([...l.order.subarray(l.start[i]!, l.start[i + 1]!)].map((k) => p.glyphs.c[k]).join("")); return out; };
+  assert.deepEqual(lines(pg("·", "0", "2")), ["0·2"]);
+  assert.deepEqual(lines(pg(".", "w", "h")).sort(), [".", "wh"]);
 });

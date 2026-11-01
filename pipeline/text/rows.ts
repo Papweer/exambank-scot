@@ -234,7 +234,8 @@ export const WORDED = 0.55;         // a worded segment smaller than this share 
 const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
                                     // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
                                     // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
-const RUN_OFF = 0.1;                // em: a run this little off the baseline of what it runs on from is on it
+const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it
+const RUN_OFF = 0.1;                // em: a point this little off their baseline is on it
 const AS_LARGE = 1.15;              // of its base's size: a script no larger, set after it, is known by where it stands, not by its size
 const RISE_LARGE = 0.2;             // em: and it stands this far off its base's baseline at least (N5 Physics 2019 Q12's V_s 0.24; Imprint's "d" 0.16 under its "y" no script),
 const DROP_LARGE = 0.7;             // this far under it at most (a full-size subscript drops further than a small one: θ_c's 0.57 em)
@@ -420,18 +421,19 @@ export function buildLines(pg: PageModel): Lines {
     return result;
   }
 
-  /** a segment starting inside another as large as it, its baseline a little off it, runs through it: one row (Word's "−0·2t" exponent, its ·t in
-   *  Cambria Math 0.6 pt over its digits' baseline, 2018 Mechanics scheme Q15; what starts past its end is another's: text after a formula) */
+  /** a point between two digits of another segment as large as it, its baseline a little off theirs, runs through it with what follows it: one row
+   *  (Word's "−0·2t" exponent, its ·t in Cambria Math 0.6 pt over its digits, 2018 Mechanics scheme Q15). No other run: two objects overprinted, a stray
+   *  stop in a word, the line's spaces (revised AH Biology 2014 Q1's "10·0" and "10.0", old AH 2011 Q14's "w.hen", old AH 2013 Q11's "and") */
   function runsOn(list: number[][]): number[][] {
     const gone = new Set<number>();
     list.forEach((sg, i) => {
-      const first = sg[0]!;
-      if (gone.has(i) || space(first) || !levelDir(first) || sg.length > PRESCRIPT) return;   // (a few glyphs: a word by a row of spaces is its own, old Higher Biology 2012 Q9's "hypotonic")
+      const first = sg[0]!, em = g.size[first]!;
+      if (gone.has(i) || !POINTS.includes(ch(first)) || !levelDir(first) || sg.length > PRESCRIPT) return;
       const j = list.findIndex((o, m) => {
-        if (m === i || gone.has(m) || dirOf(o[0]!) !== dirOf(first) || o.every((q) => "()[]{}".includes(ch(q)))) return false;   // (a bracket's own row: looseBrackets)
-        const last = o[o.length - 1]!;
-        return !space(last) && Math.abs(across(last) - across(first)) > BASELINE && Math.abs(across(last) - across(first)) <= RUN_OFF * g.size[first]!
-          && Math.abs(g.size[last]! - g.size[first]!) < 0.1 * g.size[first]! && a0(first) >= a0(o[0]!) && a0(first) < a1(last) && g.color[last] === g.color[first];
+        if (m === i || gone.has(m) || dirOf(o[0]!) !== dirOf(first)) return false;
+        const off = Math.abs(base(o) - across(first));
+        return off > BASELINE && off <= RUN_OFF * em && g.color[o[0]!] === g.color[first] && o.some((q) => isDigit(ch(q)) && Math.abs(g.size[q]! - em) < 0.1 * em && Math.abs(a1(q) - a0(first)) <= POINT_NEAR * em)
+          && o.some((q) => isDigit(ch(q)) && Math.abs(a0(q) - a1(first)) <= POINT_NEAR * em);
       });
       if (j < 0) return;
       list[j]!.push(...sg);

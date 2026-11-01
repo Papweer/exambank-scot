@@ -553,16 +553,12 @@ export class Builder {
     const held = new Set(mid.filter(isCon).flatMap((t) => [...conDrawings(t)]));   // (a root's vinculum in a fraction is held too)
     const between = this.ctx.bars.some((b) => !b.drawings.some((d) => held.has(d))
       && left.box[2] < (b.x0 + b.x1) / 2 && (b.x0 + b.x1) / 2 < right.box[0] && base[0]! < b.y && b.y < base[base.length - 1]!);
-    const parts = (least: number) => {
-      const out: [number, number][] = [];
-      for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
-        const last = out[out.length - 1];
-        if (last && x0 - last[1] < least) last[1] = Math.max(last[1], x1); else out.push([x0, x1]);
-      }
-      return out;
-    };
-    const wide = parts(COLUMN_GAP * sz), widest = Math.max(0, ...wide.slice(1).map((s, k) => s[0] - wide[k]![1]));
-    const spans = parts(Math.max(COLUMN_GAP * sz, COLUMN_SHARE * widest));   // (columns far apart: a sign's wide spacing in a cell parts none, old AH 2007 scheme Q5's "x + 3")
+    const spans: [number, number][] = [];
+    for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+      const last = spans[spans.length - 1];
+      if (last && x0 - last[1] < COLUMN_GAP * sz) last[1] = Math.max(last[1], x1); else spans.push([x0, x1]);
+    }
+    for (let k = spans.length - 2; k >= 0; k--) if (byRow.some((items) => joinsCells(items, spans[k]![1], spans[k + 1]![0]))) spans.splice(k, 2, [spans[k]![0], spans[k + 1]![1]]);   // (a gap of a sign's own no column's)
     if (between || spans.length < 2 && !seps.length) return { k: "fence", open: left, close: right, body: this.row(byRow[0]!), rows: byRow.slice(1).map((r) => this.row(r)) };
     const cells = byRow.map((items) => spans.map(([a, b]) => this.row(items.filter((t) => a <= t.box[0] && t.box[0] <= b))));
     const sepCols = seps.length ? spans.slice(1).map((s, k) => seps.filter((d) => { const b = this.ctx.sh.box(d); return spans[k]![1] - 0.5 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= s[0] + 0.5; }).length ? k + 1 : -1).filter((k) => k > 0) : [];
@@ -717,8 +713,19 @@ const DESCENDER = 0.3;              // em: a descender reaches this far under it
 const CROSSING = 0.3;               // of a glyph's height: clear of a bar each side, it is printed through the bar
 const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
 const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
-export const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (MathType's signs stand 0.29 em off what they join; old AH 2015 Q5's columns 0.42)
-const COLUMN_SHARE = 0.5;           // of the widest such gap: and it is no narrower than this
+export const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (old AH 2015 Q5's, 0.42), but for a binary sign's: joinsCells
+const BINARY = 0.7;                 // of the gap before it: a sign with this much after it is binary, a unary one hugs what it signs
+
+/** a row of a matrix bridges the gap from x0 to x1 with a binary sign: as much room after the sign as before it, so one cell's, a gap down
+ *  every row or not (old AH 2011 scheme Q4's "3α + 2β", old 2007 Q5's "x + 3"; old AH 2015 Q5's "0 −1 −1" hugs its 1s, its columns' gaps as wide) */
+function joinsCells(items: readonly Item[], x0: number, x1: number): boolean {
+  const row = [...items].sort((a, b) => a.box[0] - b.box[0]), sign = (t: Item | undefined) => !!t && !isCon(t) && "+−-–".includes(t.c);
+  const k = row.findIndex((t, i) => t.box[2] <= x0 + 0.5 && !!row[i + 1] && row[i + 1]!.box[0] >= x1 - 0.5);
+  if (k < 0) return false;
+  const l = row[k]!, r = row[k + 1]!, gap = r.box[0] - l.box[2], before = row[k - 1], after = row[k + 2];
+  return (sign(r) && !!after && after.box[0] - r.box[2] >= BINARY * gap) || (sign(l) && !!before && l.box[0] - before.box[2] >= BINARY * gap);
+}
+
 
 function delim(st: MG[]): Delim {
   const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];
