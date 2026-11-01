@@ -541,6 +541,11 @@ test("a full-size sign on its scripts' own baseline is one of them (AH Engineeri
   assert.ok(!texs(gs, [], 11)[0]!.includes("{}_"), texs(gs, [], 11)[0]);
 });
 
+test("a big operator with nothing of its own stays text; with something, it is its formula's", () => {
+  assert.deepEqual(texs([...word("the", 100, { sz: 11, w: 5 }), { c: " ", x: 115, sz: 11, w: 3 }, { c: "∑", x: 118, sz: 11, f: SYM, w: 7 }, { c: " ", x: 125, sz: 11, w: 3 }, ...word("of", 128, { sz: 11, w: 5 })], [], 11), []);
+  assert.equal(texs([{ c: "∑", x: 118, sz: 11, f: SYM, w: 7 }, { c: "x", x: 125.5, sz: 11, f: IT, w: 5 }], [], 11).length, 1);
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

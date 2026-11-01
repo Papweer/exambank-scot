@@ -343,7 +343,8 @@ function extent(ln: Item[], input: ReadInput): FormulaRead[] {
     const members = ln.slice(i, last + 1);
     let mathsy = 0, seeded = false;
     for (let m = i; m <= last; m++) { if (kinds[m] === "seed") seeded = true; if ((kinds[m] === "seed" || kinds[m] === "maths") && !sp(ln[m]!)) mathsy++; }
-    if (seeded || mathsy >= 2) {                        // MathType: two glyphs or more
+    const printed = members.filter((t) => !sp(t)), lone = printed.length === 1 && !isCon(printed[0]!) && BIG_OPS.includes(printed[0]!.c);   // (a sign with nothing of
+    if (!lone && (seeded || mathsy >= 2)) {             // MathType: two glyphs or more                                       //  its own is the text's: ∑ heading a table's column)
       out.push(record(members, input));
     } else text.push(...members);
     if (s.end) { text.push(s.end); last++; }
