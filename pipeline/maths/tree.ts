@@ -14,6 +14,9 @@ import { BINARY } from "../pdf/symbols.ts";
 
 /** the signs MathJax spaces as operators, with an en dash (Word's maths types a minus as one; printed as "-") */
 export const SIGNS_SPACED: ReadonlySet<string> = new Set([...BINARY, "–"]);
+/** upright words that are maths (\\sin), set against a formula */
+export const FUNCTIONS: ReadonlySet<string> = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cosec", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan",
+  "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);
 
 export interface MG {
   kind: "g";

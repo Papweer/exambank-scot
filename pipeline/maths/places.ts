@@ -15,7 +15,7 @@
 import { median } from "../core/stats.ts";
 import { BRACKET_OF } from "../pdf/symbols.ts";
 import { BIG_OPS } from "../text/rows.ts";
-import { canon } from "./latex.ts";
+import { canon } from "./canon.ts";
 import type { Typeset } from "./mathjax.ts";
 import type { Expect } from "./tree.ts";
 

@@ -37,12 +37,12 @@ import { buildSections, EDGE_TOL, lineRecords, workingApart, type Section, type 
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
 import { grids, PAST, type Grid } from "./tables.ts";
-import { readFormulas, type FormulaRead, type ReadInput } from "../maths/formulas.ts";
+import { mathsContext, readFormulas, type FormulaRead, type MathsCtx } from "../maths/formulas.ts";
 import { settle } from "../maths/run.ts";
 import { documentStyle } from "../maths/styles.ts";
 import type { Style as MathsStyle } from "../maths/mathjax.ts";
 import type { Family } from "../pdf/faces.ts";
-import { NUMBER, print } from "../maths/latex.ts";
+import { print } from "../maths/latex.ts";
 import type { Expect } from "../maths/tree.ts";
 
 export interface SlotObj extends Slot { id: number }
@@ -432,12 +432,6 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
     code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], options, mcq, fonts, style, dirs };
 }
 
-type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
-
-/** what the formula reader needs of its document: its body face, size, widest word space and script share */
-export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[], dirs?: readonly number[]): MathsCtx {
-  return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar, ...(dirs ? { dirs } : {}) };
-}
 
 /** the question's sides, claimed: its paper, and its scheme where it prints one (pieces, or a head; withHead false:
  *  pieces only) */

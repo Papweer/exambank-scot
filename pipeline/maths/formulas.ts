@@ -12,7 +12,9 @@
 
 import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper, MIRRORED } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
+import { hasChar } from "../core/site.ts";
 import { median } from "../core/stats.ts";
+import { bodySize, type DocMeasures } from "../measures/document.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { BRACKET_PIECES, LOOKALIKES, STEP, TWINS } from "../pdf/symbols.ts";
@@ -20,10 +22,11 @@ import { BRACKET_PIECES, LOOKALIKES, STEP, TWINS } from "../pdf/symbols.ts";
 import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, type BuildCtx } from "./constructs.ts";
 import { HOME, homeOf } from "./axis.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
+import { NUMBER } from "./latex.ts";
 import { bars } from "./rules.ts";
 import { DISPLAY, levelSubscripts, markSpaces, NEAR_BASE, RAISED, rowOf, scriptShare, sized } from "./rows.ts";
 import { APART, BASELINE, BIG_OPS, NEAR, PRESCRIPT, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
-import { accentOf, isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
+import { accentOf, FUNCTIONS, isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
 export const TOUCH = 0.15;          // em: glyphs this close are set against each other
@@ -41,8 +44,6 @@ export const CASE = 0.85;           // of the text's size: a fraction of numbers
 const OP_NEAR = 0.5;                // em of a big operator: the item after it starts this close
 const STACKED_SUB = 0.8;            // em: a subscript under a superscript stands this far under its base's baseline at most
 const SAME_BASE = 0.1;              // em: lines whose baselines lie this close are one row where a construct joins them
-export const FUNCTIONS = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cosec", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan",
-  "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);   // upright words that are maths (\sin), set against a formula
 const QUOTES = "“”‘";               // double quotation marks and an opening single one: the text's (a ’ may be a prime)
 const OPENING = "([", CLOSING = ")]";
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
@@ -63,6 +64,14 @@ export interface ReadInput {
   number: number;                   // the house digits' share of the maths size (glyphs.json)
   dirs?: readonly number[];         // the document's glyph directions (DocModel.dirs): a mirrored bracket is read as its mirror
   hasChar(c: string): boolean;      // sqa-font has it (one it lacks, in Symbol, is maths)
+}
+
+/** what the reader needs of a region's document */
+export type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
+
+/** a document's body face, size, widest word space and script share, as the reader takes them */
+export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[], dirs?: readonly number[]): MathsCtx {
+  return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar, ...(dirs ? { dirs } : {}) };
 }
 
 export interface FormulaRead {

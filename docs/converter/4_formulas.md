@@ -69,14 +69,15 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 
 | File | What it holds |
 |---|---|
-| `pipeline/maths/tree.ts` | The reader's data: `MG` (a glyph), `Con` (a finished construct), `Row`/`Atom`/`MathNode` (the tree), `Expect`; `glyphsOf`, `drawingsOf`, `faceOf`, `digitsFace`; `SIGNS_SPACED` |
+| `pipeline/maths/tree.ts` | The reader's data: `MG` (a glyph), `Con` (a finished construct), `Row`/`Atom`/`MathNode` (the tree), `Expect`; `glyphsOf`, `drawingsOf`, `faceOf`, `digitsFace`; `FUNCTIONS`, `SIGNS_SPACED` |
 | `pipeline/maths/drawn.ts` | `Shapes` (a region's drawings, indexed); `drawnCharacters` (brackets, modulus bars and slashes drawn as shapes), `cancels`, `accents`, `overArrows`, `radicals` (roots drawn as line art), `drawnSurd` |
 | `pipeline/maths/rules.ts` | `bars` (the candidate bars), `runsOn`, `joined`, `headed` |
 | `pipeline/maths/axis.ts` | `homeOf`: the row a construct sits in; `rowsOf` |
 | `pipeline/maths/constructs.ts` | `Builder`: constructs bottom-up; `marks` (a scheme's marks), `stacks` (bracket pieces), `byRows`, `makeCon` |
 | `pipeline/maths/rows.ts` | `rowOf`: a line as atoms with scripts and prescripts; `scriptShare`, `sized`, `levelSubscripts`, `caseFractions`, `limitsOf`, `sideLimits`, `markSpaces` |
-| `pipeline/maths/formulas.ts` | `readFormulas`: lines, kinds, the extent, the record; `FUNCTIONS`, `roleIn`, `glyphOf` |
-| `pipeline/maths/latex.ts` | `print(tree, baseline, {size})` → `{tex, expect}`; `canon`; `SYMBOL_TEX`, the spacing and size constants |
+| `pipeline/maths/formulas.ts` | `readFormulas`: lines, kinds, the extent, the record; `mathsContext`, `roleIn`, `glyphOf` |
+| `pipeline/maths/latex.ts` | `print(tree, baseline, {size})` → `{tex, expect}`; `SYMBOL_TEX`, the spacing and size constants |
+| `pipeline/maths/canon.ts` | `canon`: a character as reading and drawing are compared |
 | `pipeline/maths/settings.ts` | `settingsOf` (a formula's own settings), `spacingFit` (its operator spaces), `levelOf` |
 | `pipeline/maths/styles.ts` | `documentStyle(ctx, doc)` (a document's equation style, cached), `styleEntry` (as the question carries it) |
 | `pipeline/maths/mathjax.ts` | `startMathJax`, `typeset` (memoised), `sized`, `fills`, the place walk, `STYLE`, `numberShare`, `ROLE` |
@@ -109,7 +110,7 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 | `number` | `glyphs.json` `number` (0.9167) | MathType's numbers' share of the maths size |
 | `hasChar` | `core/site.ts` | a Symbol character sqa-font lacks is maths |
 
-`mathsContext` (`structure/region.ts`) builds all but `pg`, `glyphs` and `drawings` from the document measures. A
+`mathsContext` builds all but `pg`, `glyphs` and `drawings` from the document measures. A
 character the reading stage read from an outline or a bitmap and the maintainer accepted is a glyph like any other
 ([1_reading.md](1_reading.md)); the reader leaves out the drawings it was read from, and a picture's bars read with it
 (`pg.rulesRead`) are candidate bars.

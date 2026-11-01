@@ -36,16 +36,14 @@ import { ROOT } from "../core/root.ts";
 import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { mathsContext } from "../structure/region.ts";
-import { readFormulas } from "./formulas.ts";
-import { print } from "./latex.ts";
-import { mathJaxReady, numberShare, STYLE, typeset, type Style } from "./mathjax.ts";
-import { canon, TIGHT } from "./latex.ts";
+import type { PageModel } from "../pdf/page.ts";
+import { canon } from "./canon.ts";
+import { mathsContext, readFormulas } from "./formulas.ts";
+import { print, TIGHT } from "./latex.ts";
+import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } from "./mathjax.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
-import type { PageModel } from "../pdf/page.ts";
-import type { Typeset } from "./mathjax.ts";
 
 export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
 export const KEEP = 0.01;           // em: a median shift smaller than this moves nothing

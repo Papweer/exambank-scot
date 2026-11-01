@@ -1,7 +1,7 @@
 // A formula's LaTeX (docs/converter/4_formulas.md, "LaTeX"): one walk of its tree, giving the LaTeX
 // and what MathJax must set for it to be right, each printed glyph's character and expected place (the path through the
 // tree, in MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
-//   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared
+//   print(tree, ctx) -> {tex, expect}
 // Lines: italic letters are variables; upright letters \mathrm (units, labels; function names as operators: \sin,
 // \operatorname{cosec}; a word of three letters or more \text); upright Greek \mathrm{λ}; a space character printed
 // between two operands, or a gap of a word space from where the first's ink or box ends, keeps a space, a wider one
@@ -15,12 +15,12 @@ import { isAlpha, isAlnum, isDigit, isMathAlphanumeric, mathAlnum, mathBold } fr
 import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
+import { canon } from "./canon.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
 import { drawn, typeset } from "./mathjax.ts";
-import { FUNCTIONS } from "./formulas.ts";
 import { drawnInk, SVG_PAD } from "../look/formula.ts";
 import { facesOwn } from "./settings.ts";
-import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
+import { digitsFace, FUNCTIONS, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
@@ -77,18 +77,6 @@ const round2 = (x: number) => Math.round(x * 1000) / 1000;
 const BIG: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
 export interface PrintCtx { size: number }      // the formula's size (pt)
-
-const CANON: Readonly<Record<string, string>> = { "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·", "\u2212": "−", "\u2013": "−", "\uf02d": "−",
-  "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ", "\u2018": "'", "\u2019": "'",
-  "\u201c": "\"", "\u201d": "\"", "\ufb01": "fi", "\ufb02": "fl", "\u2223": "|", "\u02b9": "\u2032", "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ", "Ɛ": "ε", "Є": "ε" };
-
-/** a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike */
-export function canon(c: string): string {
-  let t = [...c.normalize("NFKC").normalize("NFC")].map((x) => CANON[x] ?? x).join("");
-  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�").replace(/^ (?=\p{Mn})/u, "");   // (maths alphanumerics are letters already: NFKC; a spacing
-                                                                                     //  accent, ¯ ´, NFKC's space and combining mark: the mark)
-  return t.replace(/-/g, "−").replace(/–/g, "−").replace(/⟶/g, "→").replace(/⟹/g, "⇒").replace(/⥮/g, "↿⇂");
-}
 
 const italic = (g: MG) => g.it || (isMathAlphanumeric(g.c) && (mathAlnum(g.c)?.i ?? true));   // (a bold upright 𝐚 no italic)
 const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));
