@@ -26,6 +26,13 @@ test("question ids come from the index, merged questions left out", () => {
   assert.deepEqual([...ids].sort(), ids);
 });
 
+test("a series leaves out a question by its marks", () => {
+  const c = Object.create(loadCourse("n5-physics"));
+  c.series = () => ({ left_out: { q: [], marks: 20, why: "its essay" } });
+  c.indexQuestions = () => [{ part: 1, q: 4, marks: 19 }, { part: 1, q: 5, marks: 20 }, { part: 1, q: 6, marks: 25 }, { part: 1, q: 7 }];
+  assert.deepEqual([4, 5, 6, 7].map((q) => c.leftOut("modern_2023", 1, q)), [false, true, true, false]);
+});
+
 test("every course loads", () => {
   const ids = allCourses();
   assert.equal(ids.length >= 16, true);

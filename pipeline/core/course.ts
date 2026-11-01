@@ -35,11 +35,12 @@ export interface Series {
   mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
   ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site
-                                                // leaves out, [part, q], every question of parts (old Higher History's
-                                                // Paper 1, essays, bound with Paper 2), or those printed under a heading
-                                                // whose title says one of headings (History's essays, "HISTORICAL
-                                                // ISSUES": the index's context; subjects.md)
+  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; why: string };   // its questions
+                                                // the site leaves out, [part, q], every question of parts (old Higher
+                                                // History's Paper 1, essays, bound with Paper 2), those printed under a
+                                                // heading whose title says one of headings (History's essays, "HISTORICAL
+                                                // ISSUES": the index's context; subjects.md), or those worth marks or
+                                                // more (Higher Sociology's essay, its number and section moving by year)
   [key: string]: unknown;
 }
 
@@ -183,7 +184,8 @@ export class Course {
     return this.merges;
   }
 
-  /** a question its series leaves out (course.json left_out: an essay under a heading, History's), or the index does
+  /** a question its series leaves out (course.json left_out: an essay under a heading, History's, or by its marks,
+   *  Higher Sociology's), or the index does
    *  (one naming a map extract its paper has no file of: old Higher Geography's; one with no marks, its parts lost with
    *  a page its only copy lacks: AH Biology 2020's Section 2 question 10; one printed without its picture, a copyright
    *  notice in its place: index/removed.ts; one its cover says is answered on a computer: index/software.ts): indexed,
@@ -194,6 +196,7 @@ export class Course {
     if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
     if (e?.unmapped || e?.removed || e?.software || e?.marks === 0) return true;
+    if (lo?.marks && (e?.marks ?? 0) >= lo.marks) return true;
     if (!lo?.headings?.length) return false;
     const titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
     return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
