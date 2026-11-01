@@ -326,7 +326,8 @@ text's size is `small`.
 
 **Tall brackets** (`delims`, `pairs`, `fence`, `fenced`):
 
-- a pile printed `PILE_ROOM` (0.5 em) or more inside its brackets keeps that room (`\kern`: a choice of words in braces);
+- a pile's brackets go where they printed (`inRoom`): the pile is typeset and each side kerned by what MathJax's own room
+  leaves, from `PILE_ROOM` (0.1 em), for a stretched `(` wider than a `{`;
 - a tall bracket is a stack of bracket pieces ⎛⎜⎝ ⎡⎢⎣ ⎧⎨⎩ (`stacks`: a piece continues the stack at its x within 1.5
   pt whose foot it starts at, from 1.5 em above to 0.5 em below), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
   its size, a bracket glyph in a maths or Symbol face printed stretched upright `STRETCHED` (1.05) times more than the

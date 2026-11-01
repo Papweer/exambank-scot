@@ -55,6 +55,8 @@ export const isTrebuchetMS = (f: { name: string; family: Family }): boolean => f
 export const isTimesNewRoman = (name: string): boolean => /times ?new ?roman/i.test(name);
 /** Courier New (not the base-14 Courier, a viewer's heavier one) */
 export const isCourierNew = (name: string): boolean => /courier ?new/i.test(name);
+/** Acrobat's fallback for a font a paper's Word equation lacked: its signs and digits are the formula's, no figure's face */
+export const isFallback = (name: string): boolean => /adobefanheiti/i.test(name);
 /** a Black or Heavy cut: a weight sqa-font has not */
 export const isBlack = (name: string): boolean => /black|heavy/i.test(name);
 

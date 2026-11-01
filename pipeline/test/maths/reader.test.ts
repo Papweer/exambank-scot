@@ -347,7 +347,7 @@ test("tall brackets built of pieces each sit on the formula's baseline", () => {
 test("a choice of words in tall brackets keeps its centring and its rows' distance, lines of working their left edge", () => {
   const tall = (c: string, x: number): G => ({ c, x, y: 520, sz: 11, sy: 4, f: SYM, w: 4, box: [x, 490, x + 4, 535] });
   const centred = [tall("(", 230), ...word("hydrogen", 239.2, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
-  assert.deepEqual(texs(centred), ["\\left(\\begin{gathered}\\text{hydrogen}\\\\[1.10em]\\text{hydroxide}\\end{gathered}\\right)"]);   // (2.4 em apart)
+  assert.deepEqual(texs(centred).map((t) => t.replace(/\\kern[\d.-]+em/g, "")), ["\\left(\\begin{gathered}\\text{hydrogen}\\\\[1.10em]\\text{hydroxide}\\end{gathered}\\right)"]);   // (2.4 em apart)
   const left = [tall("(", 230), ...word("hydrogen", 237.6, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
   assert.ok(texs(left)[0]!.includes("\\begin{aligned}&"), String(texs(left)[0]));
 });
@@ -544,6 +544,19 @@ test("a full-size sign on its scripts' own baseline is one of them (AH Engineeri
 test("a big operator with nothing of its own stays text; with something, it is its formula's", () => {
   assert.deepEqual(texs([...word("the", 100, { sz: 11, w: 5 }), { c: " ", x: 115, sz: 11, w: 3 }, { c: "∑", x: 118, sz: 11, f: SYM, w: 7 }, { c: " ", x: 125, sz: 11, w: 3 }, ...word("of", 128, { sz: 11, w: 5 })], [], 11), []);
   assert.equal(texs([{ c: "∑", x: 118, sz: 11, f: SYM, w: 7 }, { c: "x", x: 125.5, sz: 11, f: IT, w: 5 }], [], 11).length, 1);
+});
+
+test("a sign on the baseline of the script of what stands against it takes no script (AH Engineering 2024 scheme Q4's ΣF_V)", () => {
+  const gs: G[] = [{ c: "∑", x: 132.5, y: 133.5, sz: 15.8, f: SYM, w: 11.3, ink: [132.9, 121.7, 143.5, 135.1] }, { c: "F", x: 145.2, y: 131.1, sz: 10.5, f: IT, w: 5.6 }, { c: "V", x: 149.9, y: 134.2, sz: 7, f: IT, w: 4.1 }];
+  assert.ok(texs(gs, [], 10.5).some((t) => t.includes("F_{V}")), texs(gs, [], 10.5).join(" | "));
+});
+
+test("a root over a closing bracket after its subscript is its exponent still (Mechanics 2026 scheme Q15's […]_1^{√6})", () => {
+  const gs: G[] = [{ c: "⎡", x: 121, y: 178.5, sz: 12.1, f: SYM, w: 4.7, ink: [121, 167.4, 125, 179.5] }, { c: "⎣", x: 121, y: 190.1, sz: 12.1, f: SYM, w: 4.7, ink: [121, 178.9, 125, 191] },
+    { c: "x", x: 130, y: 187.1, sz: 12.1, f: IT, w: 5.3 }, { c: "⎤", x: 177.7, y: 178.5, sz: 12.1, f: SYM, w: 4.7, ink: [177.9, 167.4, 182.1, 179.5] }, { c: "⎦", x: 177.7, y: 190.1, sz: 12.1, f: SYM, w: 4.7, ink: [177.9, 178.9, 182.1, 191] },
+    { c: "6", x: 188.2, y: 170.6, sz: 7.4, w: 3.9, f: UP }, { c: "1", x: 183.5, y: 192, sz: 7.4, w: 3.9, f: UP }];
+  const root: D = { box: [183.2, 163.2, 192.7, 171.5], kind: "shape", lines: [[183.4, 168.9, 184.2, 168.5], [184.2, 168.5, 186.2, 171.5], [186.2, 171.5, 188.3, 163.7], [188.3, 163.65, 192.7, 163.65]] };
+  assert.ok(/\^\{\\sqrt\{6\}\}/.test(texs(gs, [root], 11)[0]!), texs(gs, [root], 11)[0]);
 });
 
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {

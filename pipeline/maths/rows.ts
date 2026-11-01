@@ -161,13 +161,17 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
                                                                                              //  2018 AH scheme Q8's "[…]^{π/2}_{π/6}")
     order.forEach((t, k) => {
       if (!isCon(t)) return;
-      const was = order[k - 1], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;   // (or any construct set small: a bracketed half; a root small
+      let b = k - 1;
+      while (b >= 0 && (lv.get(order[b] as MG) ?? 0) !== 0) b--;      // (what it follows past the scripts between: […]_1^{√6}, its 1 before it)
+      const was = order[b], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;   // (or any construct set small: a bracketed half; a root small
       if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || t.size < scriptShare(ctx.ss) * em)) return;   //  only against what it follows:
                                                       //  old Higher 2007 scheme Q6's 5√2/2, a small fraction, its root no script of the 5; Mechanics 2026 scheme Q15's […]^{√6})
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
-      const before = order[k - 1], up = before ? lv.get(before as MG) ?? 0 : 0;
-      if (l === 0 && up > 0 && before && !isCon(before) && SIGNS_SPACED.has(before.c) && t.box[0] - before.box[2] <= NEAR_BASE * t.size) l = up;   // (run on from the script's sign
+      const before = order.slice(0, k).reverse().find((b): b is MG => !isCon(b) && !!lv.get(b as MG) && t.box[0] - b.box[2] <= NEAR_BASE * t.size && b.box[1] < t.box[3] && t.box[1] < b.box[3]);
+      const up = before ? lv.get(before)! : 0;
+      if (l === 0 && before && (up > 0 ? SIGNS_SPACED.has(before.c) : !before.it && isAlpha(before.c))) l = up;   // (run on from the script's sign set beside it,
+                                                      //  or a lower limit's name: old AH 2009 scheme Q5's […]_{ln 3/2}
                                                       //  set against it: old Higher 2007 scheme Q10's (…)^{−½}; never after a power, x² dy/dx: old AH 2009 scheme Q1)
       lv.set(t as unknown as MG, l);
     });

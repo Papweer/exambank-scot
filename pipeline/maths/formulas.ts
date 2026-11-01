@@ -233,7 +233,12 @@ function operatorsJoined(lines: Item[][]): Item[][] {
 
 /** a line's runs of scripts far from all else on it, each a line of its own: each has its own base (AH 2025 scheme Q1's powers
  *  of brackets a formula's end parts, on the line of its step's bullet) */
-function scriptRuns(l: Item[]): Item[][] {
+function scriptRuns(l: Item[], lines: readonly Item[][]): Item[][] {
+  const op = l.find((t): t is MG => !isCon(t) && BIG_OPS.includes(t.c)), others = l.filter((t) => t !== op && !sp(t));
+  if (op && others.length && others.every((t) => !isCon(t) && t.box[0] >= op.box[2] - 0.5 && t.size < SCRIPT_SIZE * op.size / DISPLAY)) {
+    const first = others.reduce((a, b) => (a.box[0] < b.box[0] ? a : b));   // (a sign on the baseline of the scripts of what stands against it, a line above: AH Engineering 2024 scheme Q4's ΣF_V)
+    if (lines.some((m) => m !== l && m.some((g) => !isCon(g) && !sp(g) && g.size > first.size && along(g)[0] >= along(op)[1] - 0.5 && along(g)[0] < along(first)[0] && op.box[1] <= g.y && g.y <= op.box[3]))) return [[op], others];
+  }
   const runs: Item[][] = [[]];
   let prev: Item | null = null;
   for (const t of [...l].sort((a, b) => along(a)[0] - along(b)[0])) {
@@ -264,7 +269,7 @@ function reattached(lines: Item[][]): Item[][] {
     return sizes.length ? Math.min(t.size, median(sizes)) : t.size;
   };
   const ink = (t: Item) => (isCon(t) ? 0 : t.color ?? 0);
-  const out = lines.flatMap(scriptRuns);
+  const out = lines.flatMap((l) => scriptRuns(l, lines));
   for (const l of out) {
     const printed = l.filter((t) => !sp(t));
     const words = (m: readonly Item[]) => m.some(isCon) && m.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;

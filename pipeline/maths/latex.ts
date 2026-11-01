@@ -16,7 +16,7 @@ import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
-import { drawn } from "./mathjax.ts";
+import { drawn, typeset } from "./mathjax.ts";
 import { FUNCTIONS } from "./formulas.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
@@ -456,13 +456,22 @@ class Printer {
       const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");                             //  rows as far
       inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`                                          //  apart as
         : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;                      //  printed)
-      if (open && close) {                            // (a choice of words printed well inside its braces: as far off, old Higher Biology 2012 Q9's)
-        const gs = pile.flatMap((r) => [...glyphsOf(r)]), room = (gap: number) => (gap >= PILE_ROOM * this.size ? `\\kern${(gap / this.size).toFixed(2)}em` : "");
-        inner = `${room(Math.min(...gs.map((g) => g.ink[0])) - open.box[2])}${inner}${room(close.box[0] - Math.max(...gs.map((g) => g.ink[2])))}`;
-      }
+      if (open && close) inner = this.inRoom(open, close, pile, `${side(open, true)}${this.strut(open, close, pile)}`, inner, side(close, false));
     } else inner = open && close && !body.atoms.length ? `\\kern${((close.box[0] - open.box[2]) / this.size).toFixed(2)}em` : this.line(body, at);   // (empty, as
     this.delimExpect(close, at);                                                                                                                   //  wide as printed: "( )³")
     return `${side(open, true)}${this.strut(open, close, [body, ...(rows ?? [])])}${inner}${side(close, false)}`;
+  }
+
+  /** a pile with its brackets where they printed: what it starts from its opening bracket and its closing one from that, as
+   *  far as printed, by what MathJax sets without it (a choice of words printed well inside its braces, old Higher Biology
+   *  2012 Q9's; each bracket's own room, wider for a stretched "(" than a "{", is in that) */
+  private inRoom(open: Delim, close: Delim, pile: readonly Row[], left: string, inner: string, right: string): string {
+    const t = typeset(`${left}${inner}${right}`), held = t.glyphs.filter((g) => g.place), sides = t.glyphs.filter((g) => !g.place);
+    if (!t.ok || !held.length || !sides.length) return inner;
+    const at = sides.map((g) => g.x), start = Math.min(...at), end = Math.max(...at), first = Math.min(...pile.flatMap((r) => [...glyphsOf(r)]).map((g) => g.box[0]));
+    const lead = (first - open.box[0]) / this.size - (Math.min(...held.map((g) => g.x)) - start), rest = (close.box[0] - open.box[0]) / this.size - (end - start) - lead;
+    const room = (em: number) => (Math.abs(em) >= PILE_ROOM ? `\\kern${em.toFixed(2)}em` : "");
+    return `${room(lead)}${inner}${room(rest)}`;
   }
 
   /** a strut as tall as a bracket pair printed TALLER than what it holds, MathJax's stretching only to that: Word sets a
@@ -477,7 +486,7 @@ class Printer {
   }
 }
 
-const PILE_ROOM = 0.5;              // em: a pile this far inside its brackets or more is printed so
+const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
 const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
 const STRUT_MIN = 1.5;              // em: and it is a tall one
 const AXIS = 0.25;                  // em: MathJax's axis over the baseline, where a bracket centres

@@ -20,7 +20,7 @@ import { boxOf, centreIn, type Box } from "../core/geom.ts";
 import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { compact, matchFixed, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
-import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
+import { isBlack, isFallback, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, RULE } from "../pdf/paths.ts";
 import { covers } from "../pdf/covers.ts";
@@ -421,8 +421,8 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
  *  sqa-font's design; a weight it has not, Trebuchet's Black, drawn), and a mock-up's text its clip cuts */
 function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
   const { doc } = f, g = pg.glyphs;
-  const unknown = doc.fonts.map((ft) => ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft) && stem(ft.name) !== f.body)
-    || (lookOf(ft.family) === "sans" && isBlack(ft.name)));
+  const unknown = doc.fonts.map((ft) => !isFallback(ft.name) && (ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft) && stem(ft.name) !== f.body)
+    || (lookOf(ft.family) === "sans" && isBlack(ft.name))));
   for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
   clipped(doc, pg, mark);
 }

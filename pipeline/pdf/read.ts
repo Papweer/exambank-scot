@@ -441,7 +441,8 @@ function seated(gs: G[]): G[] {
   return gs.map((g) => {
     if (!level(g)) return g;
     const ink = g.ink!;
-    return { ...g, dir: [1, 0] as [number, number], x: ink[0], y: g.y - faces.get(g.font)!.rise * g.sz, bb: [ink[0], g.bb[1], ink[2], g.bb[3]] as Rect };
+    return { ...g, dir: [1, 0] as [number, number], x: ink[0], y: g.y - faces.get(g.font)!.rise * g.sz, bb: [ink[0], g.bb[1], ink[2], g.bb[3]] as Rect, b: false, i: g.dir[0] !== 0 };   // (its Bold
+                                                      //  the fallback's only cut; a line short of a quarter turn sheared: italic, AH Biology 2016 Q9's D)
   });
 }
 
