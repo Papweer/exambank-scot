@@ -504,6 +504,16 @@ test("a function's name and what it takes run on as one limit (old AH 2009 schem
   assert.ok(/\\ln\\frac\{3\}\{2\}/.test(tex!), tex);
 });
 
+test("a sign leading a script, smaller and set high, is no prescript (Mechanics 2018 scheme Q15's e^{−0·2t})", () => {
+  const gs: G[] = [{ c: "e", x: 438, y: 164, sz: 12, f: IT, w: 5.3 }, { c: "−", x: 444.9, y: 154.5, sz: 6, f: SYM, w: 3.3 }, { c: "0", x: 448.2, y: 156.5, sz: 8, f: UP, w: 4.2 }, { c: "·", x: 452.4, y: 155.9, sz: 8, f: UP, w: 2.6 }, { c: "2", x: 455, y: 156.5, sz: 8, f: UP, w: 4.2 }, { c: "t", x: 459.2, y: 155.9, sz: 8, f: IT, w: 2.3 }];
+  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]);
+});
+
+test("dots on the line after a power stay on the line (N5 2024 scheme Q13's x^{3/2}…)", () => {
+  const gs: G[] = [{ c: "x", x: 343.1, y: 104.5, sz: 12, f: IT, w: 5.3 }, { c: "3", x: 349.3, y: 91, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 349.3, y: 100.8, sz: 7, f: UP, w: 3.5 }, { c: "…", x: 355.9, y: 104.8, sz: 7, f: SYM, w: 10.3 }];
+  assert.ok(!texs(gs, [bar(349, 353, 93.6)], 12)[0]!.includes("prescript"), texs(gs, [bar(349, 353, 93.6)], 12)[0]);
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

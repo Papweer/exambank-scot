@@ -99,7 +99,10 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
       || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size)) ? 0   // (Symbol's + set high among a Word face's: old AH 2015 Q2's x² + 2)
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
-  const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]);
+  const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]), lead = along[0]!, next = along[1];
+  if (out.get(lead) && SIGNS_SPACED.has(lead.c) && next && !out.get(next) && Math.abs(baseY - lead.y) < RISE_SIGN * top) out.set(lead, 0);   // (a sign leading what stands on the line is
+                                                      //  no script of it: Word's e^{−0·2t}, its − smaller and set high)
+  for (const g of glyphs) if (g.c === "…" && Math.abs(baseY - g.y) < RISE_FULL * top) out.set(g, 0);   // (dots drawn smaller than their line: 2024 scheme Q13's x^{3/2}…)
   along.forEach((g, i) => {                           // (full size, nearer the line than the smaller script before it: back on the
     const was = along[i - 1], l = out.get(g)!;        //  line, old Higher 2015 P1 Q16's log_e 6, its 6 0.18 em low)
     if (l && was && g.size >= share * top && was.size < share * top && out.get(was) === l && Math.abs(baseY - g.y) < Math.abs(baseY - was.y)) out.set(g, 0);

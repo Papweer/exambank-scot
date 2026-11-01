@@ -292,7 +292,7 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
   };
   add.forEach((ch, j) => {
     const k = g.n + j, b = ch.box, info = OUTLINE_FONTS[ch.family] ?? OUTLINE_FONTS.symbol!;
-    const size = ch.size, y = ch.base;
+    const size = ch.size, y = ch.c === "…" ? b[3] : ch.base;   // (on the line their ink stands on: nothing above it to place them by)
     out.c.push(ch.c);
     out.font[k] = fontOf(ch.family); out.size[k] = size; out.sy[k] = 1; out.bold[k] = info.bold ? 1 : 0; out.italic[k] = info.italic ? 1 : 0;
     out.color[k] = 0; out.dir[k] = 0; out.x[k] = b[0] - BEARING * size; out.y[k] = y;

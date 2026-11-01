@@ -67,6 +67,14 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     for (const r of home) { const a = key(r), b = key(best); if (a[0]! < b[0]! || (a[0] === b[0] && (a[1]! < b[1]! || (a[1] === b[1] && a[2]! < b[2]!)))) best = r; }
     const mine = key(best)[1] ? own() : [];           // (a row of scripts beside it only where its own row is none: never a
     if (mine.length) return [base(ownBest(mine)), -1];   //  mark's "•¹" left of a bracket pair, 2025 AH scheme Q2)
+    if (key(best)[1]) {                               // (and no other's scripts: the line they stand on, its construct beside this one or its row they
+      const inWindow = (y: number) => axis + HOME[0] * sz <= y && y <= axis + HOME[1] * sz, start = Math.min(...best.map((g) => g.box[0]));   //  start from: AH 2024 scheme Q5's
+      const off = (c: Con) => Math.max(0, c.box[0] - x1, x0 - c.box[2]);                                                                       //  (2x²)^{16−r}(−1/x³)^r, 2023 Q10's e^{5x² ln x}(…)
+      const beside = pool.filter((t): t is Con => isCon(t) && t !== con && !t.small && t.line >= 0 && inWindow(t.y) && off(t) <= (ctx.widest + 0.5) * sz);
+      if (beside.length) { let q = beside[0]!; for (const t of beside) if (off(t) < off(q)) q = t; return [q.y, q.line]; }
+      const from = rows.find((r) => r !== best && inWindow(base(r)) && Math.max(...r.map((g) => g.size)) >= SCRIPT_SIZE * sz && r.some((g) => Math.abs(g.box[2] - start) <= sz));
+      if (from) return [base(from), lineOf(from)];
+    }
     return [base(best), lineOf(best)];
   }
   if (con.node.k === "frac") {                        // (Word's fraction: its numerator typed on the text's line and

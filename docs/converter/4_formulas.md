@@ -394,7 +394,8 @@ against it.
 - **Levels**: a glyph under the script share of the line's size is raised (1) or lowered (−1) by where it stands; a
   full-size glyph off the baseline by `RISE_FULL` (0.15 em) is too, but a bracket, a "·", a relation, a big operator, or a sign
   less than `RISE_SIGN` (0.3 em) off (Symbol's + set high among a Word face's: old AH 2015 Q2). A full-size glyph nearer
-  the line than the smaller script before it is back on the line (`log_e 6`, its 6 0.18 em low).
+  the line than the smaller script before it is back on the line (`log_e 6`, its 6 0.18 em low), and so is a sign leading
+  what stands on the line (Word's `e^{−0·2t}`, its − smaller and high), and dots within `RISE_FULL` of it.
   Small letters and digits right after a letter on its own baseline, no larger than `LEVEL_SUB` (0.75) of it, are its
   subscript ("T_kelvin": `levelSubscripts`). A small construct whose axis stands `RAISED` (0.45 em) over the baseline is
   an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level.
@@ -440,6 +441,9 @@ Each item of a line gets a kind:
   or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
   old papers' labels in italic).
+- **A construct among scripts** (`homeOf`): with only a row of scripts in reach (its neighbour's own row gone into that
+  construct), it takes the line those scripts stand on: the construct beside it, or the row they start from
+  (`(2x²)^{16−r}(−1/x³)^r`, `e^{5x² ln x}(…)`).
 - **Runs of scripts** (`scriptRuns`): scripts on a line more than `RUNS_APART` (3 em of their size) from all else on it are
   a line each, so each finds its own base: powers on a step bullet's line, of brackets that different formulas end in.
 - **Stacked scripts** (`stacked`): a superscript over a subscript (text cannot stack) and the base touching them,
