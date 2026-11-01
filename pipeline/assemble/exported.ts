@@ -1,6 +1,6 @@
 // The export's two files as their readers see them (docs/format.md): a question and its work file, one definition for
 // the writer, the comparison, the review list and the tools. Types alone: an `import type` reaches no cache's stamp.
-//   ExportQuestion, ExportFrame, ExportObj, ExportRun, Source: a question's JSON
+//   ExportQuestion, ExportFrame, MergedFrame, ExportObj, ExportRun, Source: a question's JSON
 //   Work, WorkObject, WorkFormula: its work file
 
 import type { Finding } from "../reset/overlaps.ts";
@@ -19,10 +19,13 @@ export interface ExportObj extends Obj {
   rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string; _fill?: { s?: string } | null;
 }
 export type Source = RegionIR;
-export interface ExportFrame { w: number; h: number; x0?: number; source: Source[]; objects: ExportObj[]; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[]; marks?: string | null; same?: string; orig?: { objects: ExportObj[] } }
+export interface ExportFrame { w: number; h: number; x0?: number; source: Source[]; objects: ExportObj[]; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[]; marks?: string | null; same?: undefined; orig?: { objects: ExportObj[] } }
+/** a part merged into another piece: the piece holding it, and nothing of its own */
+export interface MergedFrame { same: string; objects?: undefined; source?: undefined; marks?: undefined; spaces?: undefined }
+export type Frames = Record<string, ExportFrame | MergedFrame>;
 export interface ExportQuestion {
   id: string; type?: string; marks?: number; source: { paper: string; ms?: string; q: number }; parts?: { label: string; marks?: number | null }[];
-  pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame;
+  pieces: Frames; ms?: Frames; ms_head?: ExportFrame;
   maths?: Record<string, MathsBox>; style: Style; ms_style?: Style;
 }
 

@@ -24,6 +24,7 @@ import { structureCheck } from "../checks/structure.ts";
 import { resetCheck } from "../checks/reset.ts";
 import { spacingCheck } from "../checks/spacing.ts";
 import { mathsCheck } from "../checks/maths.ts";
+import type { Frames } from "../assemble/exported.ts";
 import type { Failure } from "./worker.ts";
 
 export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[]; entry?: unknown;
@@ -74,7 +75,7 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     for (const f of ctx.files) if (f.bytes) hash.update(crypto.createHash("sha256").update(f.bytes).digest());   // (its figure files)
     ctx.digest = hash.digest("hex").slice(0, 16);
     ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
-    const count = (f: Record<string, { objects: unknown[] }> = {}) => Object.values(f).reduce((n, x) => n + x.objects.length, 0);
+    const count = (f: Frames = {}) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
     const failures = [...(work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a correction matches nothing (stale): ${t.what}` })),   // (corrections.json)
       ...(work.figures ?? []).map((f) => ({ code: "figure", side: f.side, message: `${f.file} ${f.faults.join("; ")}` }))];   // (a figure a browser draws wrong)
     return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces).length, objects: count(question.pieces) + count(question.ms) } };

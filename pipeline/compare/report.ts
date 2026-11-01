@@ -73,7 +73,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     const [sideKey, key] = fm.key.split("/") as [string, string], side = sideKey === "paper" ? "paper" : "ms";
     const frame = side === "paper" ? q.pieces[key] : key === "head" ? q.ms_head : q.ms?.[key];
     const col = columns[fm.column], face = work.face[side], doc = (side === "paper" ? source.paper : source.ms) as SourceName | undefined;
-    if (!frame || !col || !face || !doc) continue;
+    if (!frame || frame.same !== undefined || !col || !face || !doc) continue;
     const style = (side === "paper" ? q.style : q.ms_style)!;
     const clip = fm.clip.map((v) => v * SCALE) as [number, number, number, number], at: [number, number, number, number] = [clip[0], clip[1], clip[0] + clip[2], clip[1] + clip[3] + FOOT * SCALE];   // (as the print: FOOT past its foot)
     const drawn = { graphics: crop(col.graphics, at), text: crop(col.text, at), formulas: crop(col.formulas, at) };

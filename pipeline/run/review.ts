@@ -27,10 +27,11 @@ import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
 import { addMaths } from "../../site/js/core/maths.js";
 import type { Section, Style as LayoutStyle } from "../../site/js/core/layout.js";
-import type { ExportFrame as Frame, ExportObj as Obj, ExportQuestion as Question, ExportRun as Run, Work, WorkObject } from "../assemble/exported.ts";
+import type { ExportFrame, ExportObj as Obj, ExportQuestion as Question, ExportRun as Run, MergedFrame, Work, WorkObject } from "../assemble/exported.ts";
 import type { Report, StageFailure } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
 
+type Frame = ExportFrame | MergedFrame;
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };

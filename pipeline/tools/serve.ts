@@ -160,7 +160,7 @@ function stackOriginal(c: string, id: string, side: "paper" | "ms", mark: { page
   const pieces = q ? (side === "paper" ? q.pieces : q.ms) : null;
   if (!q || !pieces || !Object.keys(pieces).length) return null;
   const order = ["stem", "q", ...(q.parts ?? []).map((p) => p.label)], rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const frames = Object.keys(pieces).filter((k) => !pieces[k]!.same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => ({ key: k, f: pieces[k]! }));   // (merged parts: their piece's)
+  const frames = Object.keys(pieces).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).flatMap((k) => { const f = pieces[k]!; return f.same === undefined ? [{ key: k, f }] : []; });   // (merged parts: their piece's)
   if (side === "ms" && q.ms_head) frames.unshift({ key: "head", f: q.ms_head });
   const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? (readJson(wf) as Work).objects : {});
   const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0;
