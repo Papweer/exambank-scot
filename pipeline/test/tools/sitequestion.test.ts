@@ -73,6 +73,8 @@ test("search words: the stem first, formulas' characters, a sign's second width 
 
 test("a formula in the search text as words and signs: fractions a/b, roots, powers, its characters; no environment or alignment mark (AH Mathematics)", () => {
   assert.equal(texWords("\\dfrac{dy}{dx}=3x^{2}"), "dy/dx=3x^2");
+  assert.equal(texWords("\\mathop{\\tallint{2.01}\\kern0.08em}{}\\kern0.04em x\\left(\\rule[-0.55em]{0em}{1.6em}2\\cdot5\\right)"), "∫ x(2·5)", "what sets a formula is no word");
+  assert.equal(texWords("\\Bigl(a\\Bigr)\\\\[0.34em]\\prescript{4}{2}{\\mathrm{He}}\\xrightarrow{\\mathrm{lo}}"), "(a); 42 He→lo");
   assert.equal(texWords("\\dfrac{3x+3}{\\left(x+4\\right)\\left(6-x\\right)}"), "(3x+3)/((x+4)(6-x))");
   assert.equal(texWords("A=\\begin{pmatrix}2 & 0\\\\ \\lambda & -1\\end{pmatrix}"), "A= 2 0; λ -1");
   assert.equal(texWords("\\sqrt{x^{2}+1}\\times\\pi r^{\\circ}\\sin\\theta"), "√(x^2+1)×π r° sin θ");

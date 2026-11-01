@@ -194,11 +194,12 @@ const GREEK = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda m
 const LETTERS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(GREEK.map((g, k) => [g, String.fromCodePoint(0x3b1 + k + (k >= 17 ? 1 : 0))])),   // (α…ω, skipping final ς)
   ...Object.fromEntries(GREEK.map((g, k) => [g[0]!.toUpperCase() + g.slice(1), String.fromCodePoint(0x391 + k + (k >= 17 ? 1 : 0))])),
-  varepsilon: "ε", vartheta: "θ", varphi: "φ", varrho: "ρ", varsigma: "ς", varpi: "π", ell: "ℓ",
+  varepsilon: "ε", vartheta: "θ", varphi: "φ", varrho: "ρ", varsigma: "ς", varpi: "π", ell: "ℓ", cdot: "·", vert: "|", surd: "√", caret: "^",
   ...Object.fromEntries(Object.entries(SYMBOL_TEX).filter(([, t]) => /^\\[A-Za-z]+$/.test(t)).map(([c, t]) => [t.slice(1), c])),   // (the converter's own
 };                                                                                                            //  table, read backwards)
-const SPACING = new Set(["left", "right", "big", "Big", "bigg", "Bigg", "displaystyle", "textstyle", "scriptstyle", "limits", "nolimits"]);
-const CONTENT = new Set(["mathrm", "mathit", "mathbf", "mathsf", "mathtt", "mathbb", "boldsymbol", "operatorname", "text", "textrm", "textit",
+const SPACING = new Set(["left", "right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "Biggl", "Biggr", "large", "Large", "LARGE", "huge", "Huge",
+  "displaystyle", "textstyle", "scriptstyle", "limits", "nolimits", "quad"]);
+const CONTENT = new Set(["mathrm", "mathit", "mathbf", "mathsf", "mathtt", "mathbb", "mathop", "boldsymbol", "operatorname", "text", "textrm", "textit",
   "bar", "vec", "hat", "dot", "ddot", "tilde", "overline", "underline", "overrightarrow", "widehat", "cancel", "boxed"]);
 
 /** a formula's LaTeX as the words and signs a search finds and a snippet shows: a fraction a/b (a side bracketed unless
@@ -228,7 +229,12 @@ export function texWords(tex: string): string {
     if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") { const a = group(), b = group(); return `${wrap(a)}/${wrap(b)}`; }
     if (name === "sqrt") { if (tex[i] === "[") i = tex.indexOf("]", i) + 1; return `√${wrap(group())}`; }
     if (name === "begin" || name === "end") { group(); if (tex[i] === "{") group(); return " "; }
-    if (name === "\\") return "; ";
+    if (name === "\\") { if (tex[i] === "[") i = tex.indexOf("]", i) + 1; return "; "; }
+    if (name === "xrightarrow") return `→${group()}`;
+    if (name === "kern") { i += /^-?[\d.]+[a-z]*/.exec(tex.slice(i))?.[0].length ?? 0; return ""; }   // (what it sets, no words: the printer's)
+    if (name === "rule") { if (tex[i] === "[") i = tex.indexOf("]", i) + 1; group(); group(); return ""; }
+    if (name === "tallint" || name === "symint") { group(); return "∫"; }
+    if (name === "prescript") { const up = group(), down = group(); return `${up}${down} ${group()}`.trim(); }
     if (SPACING.has(name)) return "";
     if (CONTENT.has(name)) return group();
     if (Object.hasOwn(LETTERS, name)) return LETTERS[name]!;
