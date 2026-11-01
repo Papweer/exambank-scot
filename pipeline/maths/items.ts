@@ -13,6 +13,7 @@ export const FUNCTION_ROOM = 0.3;          // em: a scripted function name stand
 export const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
                                     // Chemistry 2014 Q7): never taken in a formula's stride or with their scripts
 export const STACK_TOUCH = 0.25;           // em: a base stands this close beside a stack of scripts
+export const STOPS = ".,;:", BRACKETS = "()[]{}";
 export const QUOTES = "“”‘";               // double quotation marks and an opening single one: the text's (a ’ may be a prime)
 export const MATHS_ONLY: readonly Family[] = ["word-maths", "maths-extra", "greek", "mathtype"];   // a glyph in these is maths even upright
 

@@ -849,7 +849,8 @@ The comparison checks each formula again as the browser drew it, by the same loo
 - `node pipeline/tools/explain.ts --course C ID claims` shows every item's owner and reason, and what nobody took (a
   formula's glyphs left out of it show there).
 - `node pipeline/tools/explain.ts --course C ID why SELECTOR` shows the rule decisions that touched a glyph, drawing or
-  area: the trace points `constructs.bar` (each bar's parts and tests: `headed`, `runsOn`, `pieced`, `ruled`, `joined`),
+  area: the trace points `constructs.bar` (each bar's parts), `constructs.bar.<test>` (the test that refused it: `partless`,
+  `crossed`, `headed`, `runsOn`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `pastBar`),
   `constructs.fraction` (its length, widest part and slack) and `formulas.formula` (each formula and its size).
 
 See [run_and_tools.md](run_and_tools.md) for these and the rule census.

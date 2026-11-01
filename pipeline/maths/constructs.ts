@@ -26,6 +26,14 @@ import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, 
 const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
 const DEN = 1.5;             // em: a denominator's within this under it
 const BAR_PART = 0.7;               // em: a thing over a bar's span with its nearer edge this near the bar is the bar's, no side limit
+const OVER_REACH = 1.25;            // of the region's largest size: a part's baseline stands no further over its bar
+const UNDER_SLACK = 0.1;            // pt: nor this past a denominator's reach under it
+const BAR_TOUCH = 0.25;             // pt: a part's ink may run this far into its bar's line
+const ON_BAR = 1.2;                 // em: what stands this close over a bar is on it
+const OVERLINE_ON = 0.35;           // em: a baseline this close over an overline stands on it
+const OVERLINE_BOX = 0.5;           // em: or a box's foot this close, if its line stays within the bar
+const BAR_PAST = 1.5;               // em: a fraction's bar runs no further past its widest part; of its width, a fraction of small type's
+const SMALL_BAR_PAST = 0.6;         // em: which may always run this far
 const DEN_GAP = 0.5;                // em: or its row's ink starts this close under it (tall brackets push its baseline down:
                                     // 2024 AH paper Q14's "2(R² + x²)^{3/2}")
 const EXACT = 0.03;                  // em: an underline spans its text's boxes this exactly
@@ -166,7 +174,7 @@ export class Builder {
     if (below.length && before.length) {              // a radical: √ glyph and vinculum, what lies under it down to the
       const index = this.indexOf(before[0]!);         // sign's foot its radicand
       const body = this.radicand(this.toFoot(bar, Math.max(...before.map((g) => g.box[3]))).filter((t) => !before.includes(t as MG) && !index.includes(t as MG)));
-      return this.finish({ k: "sqrt", sign: before[0]!, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...before, ...index, ...body], [...bar.drawings], null);
+      return this.finish(this.root(before[0]!, [...bar.drawings], body, index), [...before, ...index, ...body], [...bar.drawings], null);
     }
     return null;
   }
@@ -214,116 +222,135 @@ export class Builder {
     const under = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
     if (!under.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...under.map((t) => t.size))) return null;
     const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign), body = this.radicand(under);
-    return this.finish({ k: "sqrt", sign, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...body], [...bar.drawings, ...drawn], null);
+    return this.finish(this.root(sign, [...bar.drawings], body, index), [...index, ...body], [...bar.drawings, ...drawn], null);
   }
+
+  /** the drawings the region's constructs hold so far */
+  private held(): Set<number> { return new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)])); }
+
+  /** what stands near enough a bar to be its: within its reach over and under it, or brought in by what is. A construct set
+   *  right against the bar, its baseline far (a root under it), brings its row: the exponent over a denominator's tall
+   *  brackets, and the row in its band, an exponent's fraction on its bracket, the bracket's baseline far under its own: 2026
+   *  Mechanics scheme Q12's (2x − 1)^½. A script is its base's line's, however high: 2026 Mechanics scheme Q6's e^{3x}, its x
+   *  past the reach; 2024 AH scheme Q15's e^{−t/120}, its fraction */
+  private nearBar(bar: Bar): { inside: Item[]; hugs: (t: Item, side: number) => boolean; onHugRow: (t: Item) => boolean; onBaseLine: (t: Item) => boolean } {
+    const size = this.ctx.size, { x0, x1, y } = bar, reach = Math.max(this.big, size);
+    const off = (t: Item, side: number) => (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]);
+    const hugs = (t: Item, side: number) => isCon(t) && off(t, side) >= -BAR_TOUCH && off(t, side) <= HUG * size;
+    const over = this.pool.filter((t) => overSpan(t, x0, x1)), hugUnder = over.filter((t) => hugs(t, 1)).map((t) => t.box);
+    const inBand = (t: Item) => hugUnder.some((b) => inkOf(t)[1] < b[3] - HUG_BAND * t.size && inkOf(t)[3] > b[1]);
+    const hugRows = over.filter((t) => hugs(t, 1) || hugs(t, -1) || inBand(t)).map((t) => t.y);
+    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < BASELINE);
+    const baseLines = new Set(over.filter((t) => !isCon(t) && t.lv === 0 && 0 < y - t.y && y - t.y <= NUM * Math.max(t.size, size)).map((t) => t.line));
+    const onBaseLine = (t: Item) => (isCon(t) ? t.small : t.lv !== 0) && t.line >= 0 && t.y < y && baseLines.has(t.line);
+    const inReach = (t: Item) => t.y >= y - OVER_REACH * reach && (t.y <= y + DEN * reach + UNDER_SLACK || inkOf(t)[1] - bar.bottom <= DEN_GAP * size);
+    const inside = this.pool.filter((t) => (inReach(t) || hugs(t, 1) || hugs(t, -1) || onHugRow(t) || onBaseLine(t)) && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));
+    return { inside, hugs, onHugRow, onBaseLine };
+  }
+
+  /** what stands right on a bar. An overline has nothing on it; a line above running on past it stands on nothing of its:
+   *  N5 2018 scheme Q2's "s = v̄t" */
+  private standingOn(bar: Bar, inside: readonly Item[], under: readonly Item[], own: (t: Item) => boolean): Item[] {
+    const size = this.ctx.size, { x0, x1, y } = bar, overIt = inside.filter((t) => 0 < y - t.y && y - t.y <= ON_BAR * Math.max(t.size, size));
+    if (!under.length || !overIt.length) return overIt;
+    const pad = this.overhang(), within = (row: readonly Item[]) => { const e = this.extent(row, own); return x0 - pad <= e[0] && e[1] <= x1 + pad; };
+    return byRows(overIt).flatMap((row) => row.filter((t) => y - t.y <= OVERLINE_ON * t.size || (y - t.box[3] <= OVERLINE_BOX * t.size && within(row))));
+  }
+
+  /** a part may stand this far past its bar, typed with spaces */
+  private overhang(): number { return Math.max(1.0, OVERHANG * this.ctx.size); }
 
   /** what stands about a bar: over it and under it (a fraction's parts to be), a √ glyph before it, what it overlines,
    *  what stands right on it; own: an item no other bar beside it holds */
   private barParts(bar: Bar): BarParts | null {
     const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar, reach = Math.max(this.big, size);
-    // a construct set right against the bar, its baseline far (a root under it), brings its row: the exponent over a
-    // denominator's tall brackets
-    const hugs = (t: Item, side: number) => isCon(t) && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) >= -0.25
-      && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) <= HUG * size;
-    const over = this.pool.filter((t) => overSpan(t, x0, x1)), hugUnder = over.filter((t) => hugs(t, 1)).map((t) => t.box);
-    const inBand = (t: Item) => hugUnder.some((b) => inkOf(t)[1] < b[3] - HUG_BAND * t.size && inkOf(t)[3] > b[1]);
-    // and the row in its band: an exponent's fraction on its bracket, the bracket's baseline far under its own: 2026
-    // Mechanics scheme Q12's (2x − 1)^½
-    const hugRows = over.filter((t) => hugs(t, 1) || hugs(t, -1) || inBand(t)).map((t) => t.y);
-    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);
-    // a script is its base's line's, however high: 2026 Mechanics scheme Q6's e^{3x}, its x past the reach; 2024 AH
-    // scheme Q15's e^{−t/120}, its fraction
-    const baseLines = new Set(over.filter((t) => !isCon(t) && t.lv === 0 && 0 < y - t.y && y - t.y <= NUM * Math.max(t.size, size)).map((t) => t.line));
-    const onBaseLine = (t: Item) => (isCon(t) ? t.small : t.lv !== 0) && t.line >= 0 && t.y < y && baseLines.has(t.line);
-    const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t) || onBaseLine(t))
-      && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));
+    const { inside, hugs, onHugRow, onBaseLine } = this.nearBar(bar);
     if (!inside.length) return null;
     const em = Math.max(size, ...inside.filter((t) => alnum(t) && Math.abs(t.y - y) <= NUM * reach).map((t) => t.size));
-    // a construct's own bars: its root's, its overline's
-    const held = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
+    const held = this.held();                         // (a construct's own bars: its root's, its overline's)
     const crossed = (t: Item, b: Bar) => b !== bar && !b.drawings.some((d) => held.has(d)) && overSpan(t, b.x0, b.x1)
-      && (t.y < y ? inkOf(t)[3] <= b.top + 0.25 && b.bottom <= bar.top : inkOf(t)[1] >= b.bottom - 0.25 && b.top >= bar.bottom);
-    // a part never reaches over another bar: old Higher 2011 scheme Q7's y over its own bar, over the ½ in the exponent
-    // under it
+      && (t.y < y ? inkOf(t)[3] <= b.top + BAR_TOUCH && b.bottom <= bar.top : inkOf(t)[1] >= b.bottom - BAR_TOUCH && b.top >= bar.bottom);
+    // a part never reaches over another bar: old Higher 2011 scheme Q7's y over its own bar, over the ½ in the exponent under it
     const open = ctx.bars.length > 1 ? inside.filter((t) => !ctx.bars.some((b) => crossed(t, b))) : inside;
-    // a piece of a tall bracket no part's: the foot of old Higher 2008 scheme Q7's "[…]" over the ⅓ of the next line,
-    // its numerator
+    // a piece of a tall bracket no part's: the foot of old Higher 2008 scheme Q7's "[…]" over the ⅓ of the next line, its numerator
     const whole = (part: Item[]) => part.filter((t) => !this.stacked.get(t)?.glyphs.some((g) => !part.includes(g)));
-    // a row beside a tall numerator: 2019 AH scheme Q17's 63(1 − …)
-    const above = whole(open.filter((t) => (0 < y - t.y && (y - t.y <= NUM * Math.max(t.size, em) || onHugRow(t) || onBaseLine(t)) || hugs(t, -1))
-      // a script's descender may cross: old AH Chemistry 2008 scheme Q8's "[I₂]_cyclohexane", its y
-      && inkOf(t)[3] <= bar.bottom + (t.y < bar.top ? DESCENDER * t.size : 0.25)));
-    // a row with its scripts (R₁'s 1 past the reach of its size, N5 Physics 2020 Q7; 11 × 10³ pushed down by its power,
-    // AH Engineering 2021 Q5) or of tall brackets stands lower
+    // a row beside a tall numerator: 2019 AH scheme Q17's 63(1 − …); a script's descender may cross: old AH Chemistry 2008 scheme Q8's "[I₂]_cyclohexane", its y
+    const overBar = (t: Item) => (0 < y - t.y && (y - t.y <= NUM * Math.max(t.size, em) || onHugRow(t) || onBaseLine(t))) || hugs(t, -1);
+    const above = whole(open.filter((t) => overBar(t) && inkOf(t)[3] <= bar.bottom + (t.y < bar.top ? DESCENDER * t.size : BAR_TOUCH)));
+    // a row with its scripts (R₁'s 1 past the reach of its size, N5 Physics 2020 Q7; 11 × 10³ pushed down by its power, AH Engineering 2021 Q5) or of tall brackets stands lower
     const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < BASELINE || (t.line >= 0 && h.line === t.line)).map((h) => inkOf(h)[1]));
-    const below = firstLine(this.share(), whole(open.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))
-      && inkOf(t)[1] >= bar.top - 0.25)), bar.bottom);
+    const underBar = (t: Item) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t))) || hugs(t, 1);
+    const below = firstLine(this.share(), whole(open.filter((t) => underBar(t) && inkOf(t)[1] >= bar.top - BAR_TOUCH)), bar.bottom);
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
-    // another bar's parts beside it: never this one's run-on, "1/y · dy/dx"; a lower one's, the next line's underline,
-    // are its line: old Higher Physics 2013 scheme Q31
+    // another bar's parts beside it: never this one's run-on, "1/y · dy/dx"; a lower one's, the next line's underline, are its line: old Higher Physics 2013 scheme Q31
     const others = ctx.bars.filter((e) => e !== bar && Math.abs(e.y - bar.y) <= SIDE_BY_SIDE * size);
-    const own = (t: Item) => !others.some((e) => overSpan(t, e.x0, e.x1) && Math.abs(centreY(t) - e.y) <= 1.2 * Math.max(t.size, size));
-    let overIt = inside.filter((t) => 0 < y - t.y && y - t.y <= 1.2 * Math.max(t.size, size));
-    // an overline has nothing on it; a line above running on past it stands on nothing of its: N5 2018 scheme Q2's "s =
-    // v̄t"
-    if (under.length && overIt.length) {
-      const pad = Math.max(1.0, OVERHANG * size);
-      overIt = byRows(overIt).flatMap((row) => row.filter((t) => y - t.y <= 0.35 * t.size
-        || (y - t.box[3] <= 0.5 * t.size && ((e) => x0 - pad <= e[0] && e[1] <= x1 + pad)(this.extent(row, own)))));
-    }
-    return { above, below, before, under, overIt, own };
+    const own = (t: Item) => !others.some((e) => overSpan(t, e.x0, e.x1) && Math.abs(centreY(t) - e.y) <= ON_BAR * Math.max(t.size, size));
+    return { above, below, before, under, overIt: this.standingOn(bar, inside, under, own), own };
   }
 
-  /** the bar is a fraction's, its parts over and under it: worded, each within the bar (but OVERHANG), the bar no
-   *  arrow's, underline's or table's rule, and no longer than its widest part by much */
+  /** the rows of what stands over a bar that are its numerator: a line of text over it, running on past the bar, is none;
+   *  its own line, nearest the bar, is kept. Never a line's end over it: old Higher 2013 scheme Q23's 1/√3, its 1 0.82 em
+   *  under "or −2"; Word's m₁ in a numerator drops 0.56, old AH Physics 2013 scheme Q5's */
+  private numerator(bar: Bar, above: Item[]): Item[] {
+    if (!above.length) return above;
+    const { x0, x1 } = bar, over = this.overhang(), rows = byRows(above);
+    const scripts = (row: readonly Item[]) => row.every((g) => above.some((h) => g.size < this.share() * h.size && startsAfter(g, h) && g.y <= h.y + SCRIPT_DROP * h.size));
+    const plain = rows.filter((r) => !scripts(r)), line = plain.length ? Math.max(...plain.map(rowY)) : Math.max(...rows.map(rowY));
+    if (rows.length < 2) return above;
+    const within = (row: readonly Item[]) => { const e = this.extent(row); return x0 - over <= e[0] && e[1] <= x1 + over; };
+    const keep = joinedRows(rows, line, (lo, hi) => this.ctx.bars.some((e) => e !== bar && e.x0 < x1 && e.x1 > x0 && lo < e.y && e.y < hi), within);
+    return rows.filter((r) => keep.has(rowY(r)) || (rowY(r) > line && within(r))).flat();
+  }
+
+  /** the test a bar and its parts fail as a fraction's, null if none: a part missing or wordless, one past the bar's ends
+   *  (ea, eb: their extents), the bar an arrow's, underline's or table's rule */
+  private refused(bar: Bar, above: readonly Item[], below: readonly Item[], own: (t: Item) => boolean, ea: readonly [number, number] | null, eb: readonly [number, number] | null): string | null {
+    const sh = this.ctx.sh, taken = this.held(), over = this.overhang();
+    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || ch(t) === "?");
+    if (!ea || !eb) return "partless";
+    if (this.crossed(bar, [...above, ...below])) return "crossed";
+    if (headed(bar, sh, taken)) return "headed";
+    if (runsOn(bar, sh)) return "runsOn";
+    if (joined(bar, sh, new Set([...taken, ...this.signs]))) return "joined";
+    if (this.pieced(bar, above)) return "pieced";
+    if (!worded(above) || !worded(below)) return "wordless";
+    if (this.ruled(bar, above, below)) return "ruled";
+    if (this.runsPast(bar, below, own)) return "runsPast";
+    return bar.x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > bar.x1 + over ? "pastBar" : null;
+  }
+
+  /** the bar is a fraction's, its parts over and under it, and no longer than its widest part by much */
   private fraction(bar: Bar, parts: BarParts): Con | null {
-    const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar, { below, own } = parts;
-    let above = parts.above;
-    const over = Math.max(1.0, OVERHANG * size);       // (a part typed with spaces may stand a little past its bar)
-    if (above.length) {                               // a line of text over the numerator, running on past the bar, is
-      const rows = byRows(above);                     // no numerator; its own line, nearest the bar, is kept
-      // never a line's end over it: old Higher 2013 scheme Q23's 1/√3, its 1 0.82 em under "or −2"; Word's m₁ in a
-      // numerator drops 0.56, old AH Physics 2013 scheme Q5's
-      const scripts = (row: readonly Item[]) => row.every((g) => above.some((h) => g.size < this.share() * h.size && startsAfter(g, h) && g.y <= h.y + SCRIPT_DROP * h.size));
-      const plain = rows.filter((r) => !scripts(r)), line = plain.length ? Math.max(...plain.map(rowY)) : Math.max(...rows.map(rowY));
-      if (rows.length > 1) {
-        const within = (row: readonly Item[]) => { const e = this.extent(row); return x0 - over <= e[0] && e[1] <= x1 + over; };
-        const keep = joinedRows(rows, line, (lo, hi) => ctx.bars.some((e) => e !== bar && e.x0 < x1 && e.x1 > x0 && lo < e.y && e.y < hi), within);
-        above = rows.filter((r) => keep.has(rowY(r)) || (rowY(r) > line && within(r))).flat();
-      }
-    }
-    above = this.raised(above, bar);
+    const size = this.ctx.size, { x0, x1, y } = bar, { below, own } = parts, above = this.raised(this.numerator(bar, parts.above), bar);
     // a part's scripts may run past its bar: 2026 AH scheme Q6's "3ⁿ over 2", its n past
     const full = (part: readonly Item[]) => { const top = Math.max(...part.map((t) => t.size)); return part.filter((t) => isCon(t) || t.size >= this.share() * top); };
-    const ea = above.length ? this.extent(full(above), (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25) : null;
-    const eb = below.length ? this.extent(full(below), (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25) : null;
-    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || ch(t) === "?"), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
-    if (TRACING) trace("constructs.bar", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { x0, x1, above: above.length, below: below.length,
-      ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}), over, headed: +headed(bar, ctx.sh, taken), runsOn: +runsOn(bar, ctx.sh),
-      pieced: +this.pieced(bar, above), ruled: +(ea !== null && eb !== null && this.ruled(bar, above, below)), joined: +joined(bar, ctx.sh, new Set([...taken, ...this.signs])) });
-    if (!ea || !eb || this.crossed(bar, x0, x1, [...above, ...below]) || headed(bar, ctx.sh, taken) || runsOn(bar, ctx.sh) || joined(bar, ctx.sh, new Set([...taken, ...this.signs])) || this.pieced(bar, above) || !worded(above) || !worded(below) || this.ruled(bar, above, below) || this.runsPast(bar, below, own)
-        || x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > x1 + over) return null;
-    const wa = this.extent(above, (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25), wb = this.extent(below, (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25);
+    const ours = (t: Item) => own(t) && inkOf(t)[3] <= bar.bottom + BAR_TOUCH, oursUnder = (t: Item) => own(t) && inkOf(t)[1] >= bar.top - BAR_TOUCH;
+    const ea = above.length ? this.extent(full(above), ours) : null, eb = below.length ? this.extent(full(below), oursUnder) : null;
+    const why = this.refused(bar, above, below, own, ea, eb);
+    if (TRACING) {
+      const subjects = bar.drawings.map((d) => drawingSubject(this.ctx.sh.pg, d));
+      trace("constructs.bar", subjects, { x0, x1, above: above.length, below: below.length, ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}) }, !why);
+      if (why) trace(`constructs.bar.${why}`, subjects);
+    }
+    if (why) return null;
+    const wa = this.extent(above, ours), wb = this.extent(below, oursUnder);
     // its widest part with its scripts: old 2014 AH scheme Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ"
     const wide = Math.max(wa[1] - wa[0], wb[1] - wb[0]);
-    const slack = [...above, ...below].every((t) => t.size <= this.scriptCut()) ? Math.min(1.5 * size, Math.max(0.6 * size, 1.5 * wide)) : 1.5 * size;
-    if (TRACING) trace("constructs.fraction", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { length: x1 - x0, wide, slack }, x1 - x0 - wide <= slack);
+    const slack = [...above, ...below].every((t) => t.size <= this.scriptCut()) ? Math.min(BAR_PAST * size, Math.max(SMALL_BAR_PAST * size, BAR_PAST * wide)) : BAR_PAST * size;
+    if (TRACING) trace("constructs.fraction", bar.drawings.map((d) => drawingSubject(this.ctx.sh.pg, d)), { length: x1 - x0, wide, slack }, x1 - x0 - wide <= slack);
     // a fraction of small type no wider than its widest part by much: two small labels over and under a long line are a
     // structural formula's carbon numbers, Higher Chemistry 2015 Q13's "HO²₃C"
     if (x1 - x0 - wide > slack) return null;
-    const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1);
-    const all = [...num, ...den];
-    const top = Math.max(...all.map((t) => t.size));
-    const small = top < this.scriptCut();
+    const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1), all = [...num, ...den];
+    const small = Math.max(...all.map((t) => t.size)) < this.scriptCut();
     return this.finish({ k: "frac", bar: [...bar.drawings], num: this.row(num), den: this.row(den), small }, all, [...bar.drawings], y, small, [], [[x0, x1]]);
   }
 
   /** what no bar no construct has taken stands over or under (within 1.2 em): a fraction's part, though its bar is to
    *  be read yet (a side limit never is one: 2016 AH scheme Q16's "(T − T_F)" under its bar, at its ∫'s foot) */
   private unbarred(): (t: Item) => boolean {
-    const taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
-    const open = this.ctx.bars.filter((b) => !b.drawings.some((d) => taken.has(d)));
+    const taken = this.held(), open = this.ctx.bars.filter((b) => !b.drawings.some((d) => taken.has(d)));
     // from its nearer edge: a tall numerator stands on its bar, its middle far off: 2026 Mechanics scheme Q12's "x²/2 −
     // 3x"
     const off = (t: Item, y: number) => Math.max(0, t.box[1] - y, y - t.box[3]);
@@ -340,7 +367,7 @@ export class Builder {
       && sign.sign[3] >= Math.max(...glyphs.map((t) => t.y)) - 0.2 * em;
     if (!snug || !body.some(alnum)) return null;
     const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph), pile = this.radicand(body);
-    return this.finish({ k: "sqrt", sign: glyph, bar: [], body: this.row(pile), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...pile], [...sign.drawings], null);
+    return this.finish(this.root(glyph, [], pile, index), [...index, ...pile], [...sign.drawings], null);
   }
 
   /** a √ drawn as line art, as a glyph for the tree (its drawings with it) */
@@ -586,15 +613,14 @@ export class Builder {
     const sides = beside ? sideLimits(op.ink, this.pool.filter((t) => t !== op), text, this.unbarred()) : centred;
     const lim = { upper: run(sides.upper) ? [] : sides.upper, lower: run(sides.lower) ? [] : sides.lower }, all = [...lim.upper, ...lim.lower];
     if (!all.length) return null;
-    return this.finish({ k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
-      ...(beside ? { side: true as const } : {}) }, [op, ...all], [], null);
+    return this.finish({ k: "bigop", op, height: op.ink[3] - op.ink[1], ...this.limits(lim), ...(beside ? { side: true as const } : {}) }, [op, ...all], [], null);
   }
 
   /** a glyph as large as the parts printed through a bar within its length, CROSSING of its height clear on each side: the bar
    *  is no fraction's (a scale's tick through its own number); a numerator sitting on it, a descender, a denominator's power
    *  reaching up through it (2026 Higher Q2's 7/x²) are none */
-  private crossed(bar: Bar, x0: number, x1: number, parts: readonly Item[]): boolean {
-    const top = Math.max(...parts.map((t) => t.size));
+  private crossed(bar: Bar, parts: readonly Item[]): boolean {
+    const top = Math.max(...parts.map((t) => t.size)), { x0, x1 } = bar;
     return this.pool.some((t) => {
       if (isCon(t) || scaled(t) || !isAlnum(t.c) || t.ink[0] < x0 || t.ink[2] > x1 || t.size < this.share() * top) return false;
       const clear = CROSSING * (t.ink[3] - t.ink[1]);
@@ -650,8 +676,8 @@ export class Builder {
     const beside = !lim.upper.length && !lim.lower.length;
     if (beside) { const sides = sideLimits(box, rest, g.size, this.unbarred()); lim = { upper: run(sides.upper) ? [] : sides.upper, lower: run(sides.lower) ? [] : sides.lower }; }
     const all = [...lim.upper, ...lim.lower];
-    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, pieces: true, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
-      ...(beside && all.length ? { side: true as const } : {}) }, [...st, ...all], [], (box[1] + box[3]) / 2, false, st);
+    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, pieces: true, height: box[3] - box[1], ...this.limits(lim), ...(beside && all.length ? { side: true as const } : {}) },
+      [...st, ...all], [], (box[1] + box[3]) / 2, false, st);
   }
 
   // ── arrows ──
@@ -708,6 +734,15 @@ export class Builder {
   // ── making ──
 
   private row(items: readonly Item[]): Row { return rowOf(items, this.ctx); }
+
+  private root(sign: MG, bar: number[], body: readonly Item[], index: readonly Item[]): MathNode {
+    return { k: "sqrt", sign, bar, body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) };
+  }
+
+  /** a big operator's limits as its node holds them */
+  private limits(lim: { upper: readonly Item[]; lower: readonly Item[] }): { upper?: Row; lower?: Row } {
+    return { ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}) };
+  }
 
   private finish(node: MathNode, items: Item[], drawings: number[], axis: number | null, small = false, extra: MG[] = [], bars: [number, number][] = []): Con {
     const taken = [...new Set([...items, ...extra])];
