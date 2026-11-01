@@ -332,7 +332,7 @@ left out:
 
 **A re-set word** is judged by its place against its line, not the page: re-setting moves whole blocks by design (an
 old paper's lines on the newest paper's leading, its label column on the newest grid, what lies under a text that
-grew). Each line's move is its letters' median offset down (by their baselines) and its first word's along. A word in
+grew). Each line's move is its letters' median offset down (by their baselines, brackets aside where it holds anything else: a stretched one's ink is no measure) and its first word's along. A word in
 its own design fails `POS_DOWN` (1 pt) off its line's move down, `POS_DOWN_OTHER` (1.5 pt) on a line mostly in
 another design than printed, or `POS_ALONG` (2 pt) along off the word before it (a jump, not the drift of widths a
 little apart). Along is judged only on a line with `SAME_SHARE` (0.8) of its letters in their own design, not

@@ -477,16 +477,18 @@ export function buildLines(pg: PageModel): Lines {
     return list.filter((sg) => sg.length);
   }
 
-  /** brackets alone on a baseline of their own belong to the segment they stand against, on its baseline */
+  /** brackets alone on a baseline of their own belong to the segment they stand against, on its baseline; a single glyph only if they hold it (old AH 2008
+   *  scheme Q8's (x²)^{10−r}, its x 0.7 pt under its brackets: left a row of their own they are no base for the power) */
   function looseBrackets(list: number[][]): number[][] {
     const moved = new Set<number>();
     list.forEach((sg, k) => {
       if (!sg.length || sg.some((q) => !"()[]{}".includes(ch(q)))) return;
       const against = (b: number, other: number[]) => Math.abs(base(other) - across(b)) <= BRACKET_DRIFT * g.size[b]!
         && other.some((q) => Math.abs(a0(q) - a1(b)) <= NEAR * g.size[b]! || Math.abs(a1(q) - a0(b)) <= NEAR * g.size[b]!);
+      const holds = (other: number[]) => a0(sg[0]!) <= a0(other[0]!) && a1(other[other.length - 1]!) <= a1(sg[sg.length - 1]!);
       for (let j = 0; j < list.length; j++) {
         const other = list[j]!;
-        if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || other.length < 2 || !sg.every((b) => against(b, other))) continue;
+        if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || (other.length < 2 && !holds(other)) || !sg.every((b) => against(b, other))) continue;
         // (each bracket's y from the baseline with the ones before it in: Python extends from a generator)
         if (TRACING) trace("lines.loose-bracket", sg.map((b) => glyphSubject(pg, b)));
         for (const b of sg) { if (levelDir(b)) y[b] = roundEven(base(other), 2); other.push(b); }

@@ -389,7 +389,7 @@ em, its bar within `UNDERLINED` 0.25 em under the numerator) is Word's (its nume
 underlined) and set in that row. A construct set small against a row beside it, in that row's band, is its script,
 unless it is a bar's part (within `PART` 0.5 em of it). With no such row, its own rows inside it (within `OWN_ROW`, 0.45
 em under a bar) or a line `AXIS` under its axis. `homeless` gives a construct with no row the row of a construct set
-against it.
+against it, measured to what stands on that row: a power between them is no gap ((3x)^{8−r}(−2/x²)^r).
 
 ### Rows and scripts (`rows.ts`)
 

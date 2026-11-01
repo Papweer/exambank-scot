@@ -122,6 +122,11 @@ test("a word a little off the baseline of what it stands between keeps its own (
   assert.equal(ln.length, 2);
 });
 
+test("brackets on a baseline of their own take the one glyph they hold, and its power its base (old AH 2008 scheme Q8's (x²)^{10−r})", () => {
+  const ln = lines([{ c: "(", x: 100, y: 100, sz: 12, w: 4 }, { c: "x", x: 104.2, y: 100.7, sz: 12, w: 5.3 }, { c: ")", x: 109.6, y: 100, sz: 12, w: 4 }, ...word("10", 113.5, { y: 92, sz: 7.9 })]);
+  assert.equal(ln.length, 1);
+});
+
 test("a run laid over another is no one line with it (revised AH Biology 2014 Q1's 10·0 and 10.0)", () => {
   const ln = lines([...word("10·0", 100, { y: 100, sz: 12 }), ...word("10.0", 100.2, { y: 100.7, sz: 12 })]);
   assert.equal(ln.length, 2);

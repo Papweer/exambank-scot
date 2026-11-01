@@ -172,7 +172,9 @@ function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): voi
     if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line))   //  its exponent on the "10" over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it)
       [p.y, p.line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
     if (p.line >= 0) continue;
-    const gap = (q: Con) => Math.min(Math.abs(q.box[0] - p.box[2]), Math.abs(q.box[2] - p.box[0]));   // (its row by its axis, as axis.ts homes it)
+    const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
+    const gap = (q: Con) => Math.min(off(q), ...rest.filter((g) => g.line === q.line && !sp(g)).map(off));   // (its row by its axis, as axis.ts homes it; to what stands on that line,
+                                                      //  not past a power of the construct: 2023 AH scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket)
     const em = (q: Con) => Math.max(p.size, q.size);   // (the larger's: a fraction of scripts by its binomial, old AH 2014 scheme Q2)
     const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * em(q) <= q.y && q.y <= p.axis + HOME[1] * em(q) && gap(q) <= (ctx.widest + 0.5) * em(q));
     if (!by.length) continue;

@@ -699,7 +699,7 @@ the levels the whole page gave them.
    | Pass | Rule | Trace |
    |---|---|---|
    | Raised points | A segment of only "." standing `RAISED` (0.15-0.4 em) above another segment's baseline, with digits against it either side (within 0.2 em), joins that segment as "·" on its baseline. | `lines.raised-point` |
-   | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline. | `lines.loose-bracket` |
+   | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline; a segment of one glyph only if they hold it ((x²)^{10−r}, its x 0.7 pt under its brackets). | `lines.loose-bracket` |
    | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
 
    Before them, a point between two digits of another segment as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it with the few glyphs after it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits), as do a few glyphs with a sign that fit a gap in it (Symbol's "=" a point under a diagram's y = x³, Word's x ≥ 0 in a sentence). No other run does: two objects overprinted ("10·0" and "10.0"), a stray stop in a word and a row of spaces each keep their own.

@@ -134,7 +134,7 @@ const where = (off: [number, number], S: number): string => {
 export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: { line: number; box: number[] }[]; lines: LineMove[] } {
   const S = t.scale, out: WordBad[] = [], carried: { line: number; box: number[] }[] = [];
   type At = { x: number; y: number; base: number; s: number };   // (a re-set letter: its move, px, along less its size's drift)
-  const atLine = new Map<number, { x0: number; wi: number; at: At[]; first: number[]; same: number; ms: boolean; text: string; box: number[]; ends: [number, number]; sz: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
+  const atLine = new Map<number, { x0: number; wi: number; at: At[]; down: number[]; first: number[]; same: number; ms: boolean; text: string; box: number[]; ends: [number, number]; sz: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
   let n = 0, j = 0;
   for (const [l, line] of t.words.entries()) for (const [wi, word] of line.entries()) {
     const js: number[] = [];
@@ -181,9 +181,10 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
       const along = t.lh[k] === "m" ? POS_MS : POS;
       if (t.reset) {                                  // (any face's: down by its baseline, its box's top moving with its size;
-        const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2), ends: [pb[0], pb[2]], sz: [] }).get(l)!;   //  along
+        const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], down: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2), ends: [pb[0], pb[2]], sz: [] }).get(l)!;   //  along
         const a: At = { x: ink.off[0] - carryPx - (sk - 1) * (pb[0] - ln.x0), y: ink.off[1] + (sk - 1) * t.A * psz * S, base: pb[1] + t.A * psz * S, s: sk };   //  from its line's
         ln.at.push(a); ln.ms ||= t.lh[k] === "m"; if (same) ln.same++;
+        if (!"()[]{}".includes(ch.c)) ln.down.push(a.y);   // (a bracket stands on no baseline: printed stretched, its ink no measure of the line's move, N5 Physics 2017 scheme Q1's "(1)")
         ln.ends = [Math.min(ln.ends[0], pb[0]), Math.max(ln.ends[1], pb[2])]; ln.sz.push(psz);   //  first letter, at its size)
         if (ln.wi === wi) ln.first.push(a.x);
         ln.box = [Math.min(ln.box[0]!, box[0]!), Math.min(ln.box[1]!, box[1]!), Math.max(ln.box[2]!, box[2]!), Math.max(ln.box[3]!, box[3]!)].map(r2);
@@ -202,7 +203,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
   }
   const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)
-  for (const [l, { at, first, same, ms, text, box, ends, sz }] of atLine) lines.push({ l, n: at.length, size: median(sz), move: [median(first) / S, median(at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box, ends: [ends[0] / S, ends[1] / S] });
+  for (const [l, { at, down, first, same, ms, text, box, ends, sz }] of atLine) lines.push({ l, n: at.length, size: median(sz), move: [median(first) / S, median(down.length ? down : at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box, ends: [ends[0] / S, ends[1] / S] });
   const before = new Map<number, number>();          // (along: each word against the word before it on its line, a jump; widths
   for (const w of pending) {                          //  drawn a little apart drift, word by word)
     const mv = lines.find((m) => m.l === w.l)!, x = w.x.length && mv.along ? median(w.x) - mv.move[0] * S : null, y = median(w.y) - mv.move[1] * S;

@@ -867,6 +867,16 @@ test("nor after a script (2021 AH scheme Q4's s_Q(3)), though a typed mark there
   assert.deepEqual(texs(typed, [], 12), ["v^{2}"]);
 });
 
+test("a fraction's brackets with no row take the line of what they stand after, past its power (2023 AH scheme Q5's (3x)^{8−r}(−2/x²)^r)", () => {
+  const sc = { y: 595.3, sz: 7, f: UP }, big = { sz: 12, f: SYM, w: 4.6 };
+  const gs: G[] = [{ c: "y", x: 70, y: 602.4, sz: 12, f: IT, w: 5.3 }, { c: "=", x: 78, y: 602.4, sz: 12, f: SYM, w: 6.6 }, { c: "(", x: 89, y: 603.3, sz: 11.9, f: SYM, w: 4, sy: 1.3 }, { c: "3", x: 94, y: 602.4, sz: 11, f: UP, w: 5.5 }, { c: "x", x: 100, y: 602.4, sz: 12, f: IT, w: 5.3 }, { c: ")", x: 105.9, y: 603.3, sz: 11.9, f: SYM, w: 4, sy: 1.3 },
+    { c: "8", x: 110, ...sc, w: 3.6 }, { c: "−", x: 114, ...sc, w: 3.8 }, { c: "r", x: 118.2, ...sc, f: IT, w: 2.7 },
+    { c: "⎛", x: 123.8, y: 595.9, ...big }, { c: "⎜", x: 123.8, y: 605.6, ...big }, { c: "⎝", x: 123.8, y: 613.1, ...big }, { c: "−", x: 131, y: 594.9, sz: 12, f: SYM, w: 6.6 }, { c: "2", x: 137.6, y: 594.9, sz: 11, f: UP, w: 5.8 },
+    { c: "x", x: 132.1, y: 611.8, sz: 12, f: IT, w: 5.3 }, { c: "2", x: 138, y: 606.4, sz: 7, f: UP, w: 3.6 }, { c: "⎞", x: 145.6, y: 595.9, ...big }, { c: "⎟", x: 145.6, y: 605.6, ...big }, { c: "⎠", x: 145.6, y: 613.1, ...big },
+    { c: "r", x: 150.6, y: 587.7, sz: 7, f: IT, w: 2.7 }];
+  assert.deepEqual(texs(gs, [bar(130.5, 144, 600)], 12), ["y=\\left(3x\\right)^{8-r}\\left(\\dfrac{-2}{x^{2}}\\right)^{r}"]);
+});
+
 test("a subscript past its size's reach under a bar is its letter's (N5 Physics 2020 Q7's R₁)", () => {
   const gs: G[] = [{ c: "a", x: 165, y: 93.8, sz: 13.3, f: IT, w: 6 }, { c: "R", x: 152, y: 112.7, sz: 13.3, f: IT, w: 8 }, { c: "1", x: 158, y: 116.2, sz: 7.7, f: UP, w: 4 }, { c: "+", x: 164, y: 112.7, sz: 13.3, f: SYM, w: 7 },
     { c: "R", x: 172, y: 112.7, sz: 13.3, f: IT, w: 6 }, { c: "2", x: 178, y: 116.2, sz: 7.7, f: UP, w: 4 }];
