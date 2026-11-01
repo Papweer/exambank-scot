@@ -13,8 +13,8 @@ import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { BRACKET_PIECES, INTEGRAL_PIECES, RELATIONS } from "../pdf/symbols.ts";
-import { BIG, BIG_OPS, ON_LETTER } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
-import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
+import { BIG, BIG_OPS, ON_LETTER, SUB } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
+import { boxOfItems, centreX, centreY, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export interface RowCtx {
   size: number;                     // the text's size
@@ -29,6 +29,7 @@ export const MAIN = 0.9;            // of a line's largest glyph: its glyphs thi
  *  script share ss, nearer its script's size than its full size in log ratio (0.76-0.85 for the papers' 0.58-0.73) */
 export const scriptShare = (ss: number): number => Math.sqrt(ss);
 export const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
+const COMMA_DROP = 0.1;             // em of the line: a comma this little under it
 const RISE_SIGN = 0.3;              // em of its size: a sign's, full-size: no sign of a line is a script nearer it than this
 export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
                                     // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
@@ -88,10 +89,12 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
   const main: { size: number; y: number; box: readonly [number, number, number, number] }[] = [...mg.filter((g) => g.size >= MAIN * top), ...full.filter((c) => c.size >= MAIN * top)];
   let baseY = median(main.map((g) => g.y));
   const ys = main.map((g) => g.y);
-  if (Math.max(...ys) - Math.min(...ys) > RISE * top && !main.some((a) => main.some((b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && Math.abs(a.y - b.y) > RISE * top))) {
+  if (Math.max(...ys) - Math.min(...ys) > RISE * top && !main.some((a) => main.some((b) => a.box[0] < b.box[2] - 1 && b.box[0] < a.box[2] - 1 && Math.abs(a.y - b.y) > RISE * top))) {   // (boxes touching stand side by side: E_{k(max)}, AH Physics 2019 scheme Q11)
     let first = main[0]!;                             // (its largest glyphs on two baselines, a script's script MathType set as
     for (const g of main) if (g.box[0] < first.box[0]) first = g;   //  large as the script: its first one's, "e^{x²}"; never
-    baseY = first.y;                                  //  glyphs one over the other: "2" over "0" are an ∫'s limits)
+    const on = (y: number) => main.filter((g) => Math.abs(g.y - y) <= RISE * top).length;   //  glyphs one over the other: "2" over "0" are an ∫'s limits;
+    for (const g of main) if (on(g.y) > on(first.y)) first = g;   //  the most of them first: a nuclide's full-size x, its row after it, old Higher Physics 2008 Q20)
+    baseY = first.y;
   }
   const subs = levelSubscripts(glyphs);
   for (const g of glyphs) {
@@ -103,6 +106,11 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
   const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]), lead = along[0]!, next = along[1];
+  along.forEach((g, i) => {                           // (a comma a hair under the line, the line going on after it, is on it, in a smaller face; a subscript's runs on in it: t_{11,0·95})
+    const after = along[i + 1];
+    if (",;".includes(g.c) && out.get(g)! < 0 && g.y - baseY < COMMA_DROP * top && (!after || !out.get(after))) out.set(g, 0);
+  });
+  if (out.get(lead)! < 0 && lead.y - baseY < SUB[0] * top) out.set(lead, 0);   // (a hair under the line with nothing before it to be the subscript of: 2016 Mechanics scheme Q11's "A ȳ")
   if (out.get(lead) && SIGNS_SPACED.has(lead.c) && next && !out.get(next) && Math.abs(baseY - lead.y) < RISE_SIGN * top) out.set(lead, 0);   // (a sign leading what stands on the line is
                                                       //  no script of it: Word's e^{−0·2t}, its − smaller and set high)
   for (const g of glyphs) if (g.c === "…" && Math.abs(baseY - g.y) < RISE_FULL * top) out.set(g, 0);   // (dots drawn smaller than their line: 2024 scheme Q13's x^{3/2}…)
@@ -166,7 +174,8 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
       let b = k - 1;
       while (b >= 0 && (lv.get(order[b] as MG) ?? 0) !== 0) b--;      // (what it follows past the scripts between: […]_1^{√6}, its 1 before it)
       const was = order[b], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;   // (or any construct set small: a bracketed half; a root small
-      if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || t.size < scriptShare(ctx.ss) * em)) return;   //  only against what it follows:
+      const large = t.node.k === "frac" ? Math.max(...[...glyphsOf(t)].map((g) => g.size)) : t.size;   // (a fraction by its full-size glyphs, its size a median of them and their powers: old AH 2014 scheme Q2's beside its binomial)
+      if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || large < scriptShare(ctx.ss) * em)) return;   //  only against what it follows:
                                                       //  old Higher 2007 scheme Q6's 5√2/2, a small fraction, its root no script of the 5; Mechanics 2026 scheme Q15's […]^{√6})
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
@@ -241,7 +250,7 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
     let first = reach[0]!;
     for (const t of reach) if (side * t.y < side * first.y) first = t;
     const own = gs.filter((t) => Math.abs(t.y - first.y) <= 0.3 * em), taken = new Set(own);
-    const row = items.filter((t) => t !== op && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)
+    const row = items.filter((t) => t !== op && (isCon(t) || !(BRACKET_PIECES + "()[]{}").includes(t.c)) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)   // (a bracket beside it no limit's: 2017 AH scheme Q10's ∑ with its ⎝ on r = 1's row)
       .sort((a, b) => a.box[0] - b.box[0]);
     runOn(taken, row, (t) => {                        // (a limit wider than its sign, "20·0" over a ∫: the run its middle
       const box = boxOfItems([...taken, t]);          //  glyphs are in, as long as it stays centred on the sign)

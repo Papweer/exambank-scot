@@ -12,7 +12,7 @@
 
 import { median } from "../core/stats.ts";
 import { BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
-import { BASELINE, SCRIPT_SIZE } from "../text/rows.ts";
+import { BASELINE, BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
@@ -42,18 +42,20 @@ const BUILT = BRACKET_PIECES + INTEGRAL_PIECES, PIECES = BUILT + "()[]{}|";
 
 export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number; bars?: readonly Bar[] }, hasAxis: boolean): [number, number] {
   const [x0, , x1] = con.box, sz = con.size, axis = con.axis;
-  const rows = rowsOf(pool.filter((t): t is MG => !isCon(t) && t.dir === 0 && !BUILT.includes(t.c)));   // (a built bracket's pieces
-                                                      //  stand on no baseline: the next pair's ⎜ is no row, 2025 scheme Q2)
+  const rows = rowsOf(pool.filter((t): t is MG => !isCon(t) && t.dir === 0 && !BUILT.includes(t.c) && !BIG_OPS.includes(t.c)));   // (a built bracket's pieces stand on no
+                                                      //  baseline: the next pair's ⎜ is no row, 2025 scheme Q2; nor does a big operator, set lower than its row: 2024 AH scheme Q5's
+                                                      //  ∑ under (2x²), cutting its formula at the brackets)
   const reachOf = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * sz;
   const near = (r: readonly MG[]) => r.some(reachOf);
   const base = (r: readonly MG[]) => median(r.map((g) => g.y));
   const stepNumber = (r: readonly MG[]) => r.every((g) => pool.some((b) => !isCon(b) && STEP.includes(b.c) && Math.abs(g.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(g.y - b.y) <= b.size));
-  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && near(r) && !stepNumber(r));   // (a step's number is no row of
+  const reachRow = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * (con.small ? Math.max(sz, g.size) : sz);   // (a small fraction by the row's size, a word space off its "=": old AH 2011 scheme Q5's f‴(0) = ⅜)
+  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && r.some(reachRow) && !stepNumber(r));   // (a step's number is no row of
                                                       //  its: 2018 Mechanics scheme Q2's "•⁵" before a tall ∫, the fractions it takes homed apart)
   const lineOf = (r: readonly MG[]) => {             // (a row's line: its glyph's nearest the construct, the row may
     let nearest: MG | null = null;                    //  hold other lines' glyphs on its baseline: a marks column)
     const gap = (g: MG) => Math.max(0, g.box[0] - x1, x0 - g.box[2]);
-    for (const g of r) if (g.line >= 0 && (!nearest || gap(g) < gap(nearest))) nearest = g;
+    for (const g of r) if (g.line >= 0 && !stepNumber([g]) && (!nearest || gap(g) < gap(nearest))) nearest = g;   // (never a step's number on its bullet's line, at the row's height: 2016 AH scheme Q8's •⁴)
     return nearest ? nearest.line : -1;
   };
   const inner = glyphs.filter((g) => g.dir === 0 && !PIECES.includes(g.c) && g.c.trim());

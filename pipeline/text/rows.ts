@@ -109,7 +109,9 @@ export function buildRows(pg: PageModel): Rows {
       if (on.length < 3 * own.length || rise > PRIME_RISE * g.size[own[0]!]!) return false;
       return own.every((k) => {                       // (close between two of its glyphs, as large)
         const reach = FLANK * g.size[k]!, left = on.filter((h) => box(h, 2) <= box(k, 0) + 0.5 && box(k, 0) - box(h, 2) <= reach), right = on.filter((h) => box(h, 0) >= box(k, 2) - 0.5 && box(h, 0) - box(k, 2) <= reach);
-        const sides = g.c[k] === "|" ? +(left.length > 0) + +(right.length > 0) >= 1 : left.length > 0 && right.length > 0;   // (a modulus's closing bar may end its line: old AH 2013 scheme Q13's |f(x)|)
+        const scripted = () => { for (let h = 0; h < n; h++) if (!space[h] && g.dir[h] === 0 && g.size[h]! < FULL_SIZE * g.size[k]! && Math.abs(g.y[h]! - g.y[k]!) <= g.size[k]! && box(h, 0) >= box(k, 2) - 0.5 && box(h, 0) - box(k, 2) <= reach) return true; return false; };
+        const sides = g.c[k] === "|" ? +(left.length > 0) + +(right.length > 0) >= 1 : left.length > 0 && (right.length > 0 || scripted());   // (a modulus's closing bar may end its line:
+                                                      //  old AH 2013 scheme Q13's |f(x)|; a script may follow it: AH Physics revised 2013 scheme Q10's 10⁻¹⁰, its 0 off the line)
         return sides && !on.some((h) => box(h, 0) < box(k, 2) - 0.5 && box(h, 2) > box(k, 0) + 0.5) && [...left, ...right].every((h) => g.size[k]! >= FULL_SIZE * g.size[h]!);
       });
     });
@@ -232,6 +234,13 @@ export const WORDED = 0.55;         // a worded segment smaller than this share 
 const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
                                     // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
                                     // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
+const RUN_OFF = 0.1;                // em: a run this little off the baseline of what it runs on from is on it
+const AS_LARGE = 1.15;              // of its base's size: a script no larger, set after it, is known by where it stands, not by its size
+const RISE_LARGE = 0.2;             // em: and it stands this far off its base's baseline at least (N5 Physics 2019 Q12's V_s 0.24; Imprint's "d" 0.16 under its "y" no script),
+const DROP_LARGE = 0.7;             // this far under it at most (a full-size subscript drops further than a small one: θ_c's 0.57 em)
+const STARTS: [number, number] = [0.15, 0.25];   // em: it starts this close to its base's end, back and on
+const starts = (gap: number, em: number) => -STARTS[0] * em <= gap && gap <= STARTS[1] * em;
+const LARGE = /^[\p{L}\p{N}−-]+$/u, BASES = /^[\p{L}\p{N})\]]$/u;
 const LEVEL = 0.2;                  // of the base's size: that little (a fraction's parts, a matrix's rows, stand further off: scripts of its line)
 const BULLETS = "•●", TICKS = "✓✔✗✘", CLOSING = /^[)\]}.,;:’”]+$/u;
 export const PRESCRIPT = 3;         // glyphs: a script standing before its base has no more (²³⁵₉₂U's four split in two)
@@ -280,7 +289,7 @@ export function buildLines(pg: PageModel): Lines {
     }
     if (cur.length) segs.push(cur);
   }
-  segs = betweenBases(segs);
+  segs = runsOn(betweenBases(segs));
   segs = raisedPoints(segs);
   segs = looseBrackets(segs);
   segs = looseOperators(segs);
@@ -297,13 +306,18 @@ export function buildLines(pg: PageModel): Lines {
     if (segs[i]!.every(space) || CLOSING.test(s.text)) return;   // (spaces alone print nothing to raise or lower: never a script, set
                                                       //  between a line's letters, N5 Chemistry 2017 MS Q11's "7 , t h e"; nor do
                                                       //  a bracket or stop closing what a larger letter ends: N5 Mathematics 2018 Q12's "x)")
-    let best: [number, number, number, number] | null = null;
+    let best: [number, number, number, number, boolean] | null = null;   // ([segment, level, up, how near, it follows a base there])
     for (const j of [...byBase.range(s.b - reach, s.b + reach)].sort((p, q) => p - q)) {
       const t = info[j]!;
-      if (j === i || t.d !== s.d || !t.ok || t.ink !== s.ink || s.sz > SCRIPT_SIZE * t.sz || (s.worded && s.sz < WORDED * t.sz)) continue;   // (an examiner's
-                                                      //  red wavy line under a formula, in small glyphs: 2017 Higher's "/\/\/\"; a segment's
-                                                      //  ink its darkest: old Higher Physics 2013's black "resultant" in red brackets)
+      if (j === i || t.d !== s.d || !t.ok || t.ink !== s.ink) continue;   // (an examiner's red wavy line under a formula, in small glyphs: 2017 Higher's
+                                                      //  "/\/\/\"; a segment's ink its darkest: old Higher Physics 2013's black "resultant" in red brackets)
       const up = t.b - s.b;
+      if (s.sz > SCRIPT_SIZE * t.sz) {
+        const l = asLarge(i, j, up);
+        if (l && (!best || !best[4] || Math.abs(up) < Math.abs(best[2]))) best = [j, l, up, 0, true];
+        continue;
+      }
+      if (s.worded && s.sz < WORDED * t.sz) continue;
       if (noBase(s, t, up)) continue;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;
@@ -313,11 +327,13 @@ export function buildLines(pg: PageModel): Lines {
       const gap = (h: number) => Math.max(0, s.a0 - a1(h), a0(h) - s.a1);
       let nearest = touching[0]!;
       for (const h of touching) if (gap(h) < gap(nearest)) nearest = h;
-      if (s.sz > SCRIPT_SIZE * g.size[nearest]! || TICKS.includes(ch(nearest))) continue;   // (an examiner's tick over a power carries no script of
+      if (s.sz > SCRIPT_SIZE * g.size[nearest]! || TICKS.includes(ch(nearest)) || (l < 0 && BULLETS.includes(ch(nearest)))) continue;   // (and a step's bullet takes a number, no subscript: old Higher 2012 scheme Q21's limit by its •¹⁰)   // (an examiner's tick over a power carries no script of
                                                       //  its own: old Higher Mathematics 2012 MS's "3x²", its 2 read as the ✓'s subscript, lost to the formula)
       const near = Math.min(...touching.map(gap));
+      const follows = touching.some((h) => starts(s.a0 - a1(h), g.size[h]!) && (BASES.test(ch(h)) || BULLETS.includes(ch(h))));   // (what it follows before what it stands before: AH 2023
+      if (best?.[4] && !follows) continue;                                                                                          //  scheme Q7's e⁵ˣ, no script of the comma on the text's baseline; 2019 Higher scheme Q12's •³ of "−1")
       const tie = best ? Math.abs(Math.abs(up) - Math.abs(best[2])) <= TIE * t.sz : false;
-      if (!best || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near];
+      if (!best || (follows && !best[4]) || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near, follows];
     }
     if (best) {
       const t = info[best[0]]!, beside = s.a1 <= t.a0 + 1 || s.a0 >= t.a1 - 1;   // (over or under it along, a mock-up's "Crete" over "25°C": no text beside it)
@@ -356,6 +372,25 @@ export function buildLines(pg: PageModel): Lines {
   out.start[keyed.length] = at;
   return out;
 
+  /** the level of segment i against segment j where it is a script set as large as its base: a few letters or digits, on a line of their
+   *  own, starting at a letter, digit or closing bracket of j as a script does, or a letter ending at one of j's (a nuclide's), raised or
+   *  lowered no further than a script (MathType's objects scaled, Word's typed powers: 2022 Higher scheme Q10's (600 − 210)ᵏ, its k at 13 pt
+   *  over digits at 11.9; 2019 Higher Physics scheme Q11's θ_c; old AH Physics 2013's 10⁵; 2023 AH scheme Q10's e^{5x²}, on a script) */
+  function asLarge(i: number, j: number, up: number): number {
+    const s = info[i]!;
+    if (s.printed > PRESCRIPT || !LARGE.test(s.text)) return 0;
+    const on = segs[j]!.filter((h) => !space(h));
+    const after = on.find((h) => BASES.test(ch(h)) && starts(s.a0 - a1(h), g.size[h]!));
+    const before = s.printed === 1 && /^\p{L}$/u.test(s.text) ? on.find((h) => /^\p{L}$/u.test(ch(h)) && Math.abs(a0(h) - s.a1) <= STARTS[0] * g.size[h]!) : undefined;
+    const h = after ?? before;
+    if (h === undefined || s.sz > AS_LARGE * g.size[h]!) return 0;
+    const em = g.size[h]!;
+    const stacked = info.some((o, m) => m !== j && m !== i && o.d === s.d && (o.b - s.b) * up < 0 && Math.abs(o.b - s.b) <= SUP[1] * em
+      && segs[m]!.some((q) => !space(q) && starts(s.a0 - a1(q), g.size[q]!)));   // (what follows two glyphs one over the other stands on its own line: the x of ½x, after a fraction's parts)
+    if (stacked) return 0;
+    return RISE_LARGE * em <= up && up <= SUP[1] * em ? 1 : RISE_LARGE * em <= -up && -up <= DROP_LARGE * em ? -1 : 0;
+  }
+
   /** a segment of scripts split where a larger letter or digit stands between two of them */
   function betweenBases(list: number[][]): number[][] {
     const big = list.flat().filter((k) => isAlnum(ch(k))).map((k, p) => ({ k, p })).sort((a, b) => a0(a.k) - a0(b.k) || a.p - b.p).map((e) => e.k);
@@ -363,7 +398,8 @@ export function buildLines(pg: PageModel): Lines {
     const lower = (v: number) => { let lo = 0, hi = starts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (starts[m]! < v) lo = m + 1; else hi = m; } return lo; };
     const result: number[][] = [];
     for (const sg of list) {
-      const sz = Math.max(...sg.map((k) => g.size[k]!)), cut = [0], yb = base(sg), d = dirOf(sg[0]!);
+      const sz = Math.max(...sg.map((k) => g.size[k]!)), cut = [0], yb = base(sg), d = dirOf(sg[0]!);   // (sz: what the gap is measured by; a base is larger than
+                                                      //  the two it stands between: 2022 AH scheme Q5's x² and x³, the ³ set as large as the x under it)
       const scripted = (h: number) => (SUP[0] * g.size[h]! <= across(h) - yb && across(h) - yb <= SUP[1] * g.size[h]!)
         || (SUB[0] * g.size[h]! <= yb - across(h) && yb - across(h) <= SUB[1] * g.size[h]!);
       for (let k = 1; k < sg.length; k++) {
@@ -372,7 +408,7 @@ export function buildLines(pg: PageModel): Lines {
         const from = lower(e1 - 0.5), to = lower(b0);
         for (let q = from; q < to; q++) {
           const h = big[q]!;
-          if (SCRIPT_SIZE * g.size[h]! > sz && dirOf(h) === d && a1(h) <= b0 + 0.5 && scripted(h)) {
+          if (SCRIPT_SIZE * g.size[h]! > Math.min(g.size[sg[k - 1]!]!, g.size[sg[k]!]!) && dirOf(h) === d && a1(h) <= b0 + Math.max(0.5, 0.1 * g.size[h]!) && scripted(h)) {
             cut.push(k);
             if (TRACING) trace("lines.between-bases", [glyphSubject(pg, sg[k]!), glyphSubject(pg, h)]);
             break;
@@ -382,6 +418,27 @@ export function buildLines(pg: PageModel): Lines {
       cut.forEach((a, q) => result.push(sg.slice(a, cut[q + 1] ?? sg.length)));
     }
     return result;
+  }
+
+  /** a segment starting inside another as large as it, its baseline a little off it, runs through it: one row (Word's "−0·2t" exponent, its ·t in
+   *  Cambria Math 0.6 pt over its digits' baseline, 2018 Mechanics scheme Q15; what starts past its end is another's: text after a formula) */
+  function runsOn(list: number[][]): number[][] {
+    const gone = new Set<number>();
+    list.forEach((sg, i) => {
+      const first = sg[0]!;
+      if (gone.has(i) || space(first) || !levelDir(first) || sg.length > PRESCRIPT) return;   // (a few glyphs: a word by a row of spaces is its own, old Higher Biology 2012 Q9's "hypotonic")
+      const j = list.findIndex((o, m) => {
+        if (m === i || gone.has(m) || dirOf(o[0]!) !== dirOf(first) || o.every((q) => "()[]{}".includes(ch(q)))) return false;   // (a bracket's own row: looseBrackets)
+        const last = o[o.length - 1]!;
+        return !space(last) && Math.abs(across(last) - across(first)) > BASELINE && Math.abs(across(last) - across(first)) <= RUN_OFF * g.size[first]!
+          && Math.abs(g.size[last]! - g.size[first]!) < 0.1 * g.size[first]! && a0(first) >= a0(o[0]!) && a0(first) < a1(last) && g.color[last] === g.color[first];
+      });
+      if (j < 0) return;
+      list[j]!.push(...sg);
+      sortAlong(list[j]!);
+      gone.add(i);
+    });
+    return list.filter((_, i) => !gone.has(i));
   }
 
   /** a full stop on a raised baseline between two digits of another segment is its decimal point "·", on its baseline */

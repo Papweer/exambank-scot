@@ -676,7 +676,7 @@ the levels the whole page gave them.
 `buildLines(page)` turns rows into lines with their scripts attached:
 
 1. **Segments**: each row split where a glyph starts more than `APART` (3 em) past the segment's end, then where a
-   larger letter or digit standing between two script glyphs is another base (`lines.between-bases`).
+   larger letter or digit, larger than the two either side of it, standing between two script glyphs is another base (`lines.between-bases`).
 2. **Normalisations**, which write only the line's own `y` and `c` overrides (the page model stays as read):
 
    | Pass | Rule | Trace |
@@ -685,14 +685,16 @@ the levels the whole page gave them.
    | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline. | `lines.loose-bracket` |
    | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
 
+   Before them, a segment starting inside another as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits); one starting past its end is another's, text after a formula.
+
 3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
    pair loop). A segment of spaces alone is never a script, and a segment reaches along as far as its printed glyphs,
    not its spaces (Word sets the spaces after a superscript at its size, running on into the next column: N5
    Chemistry 2017 MS Q11's "OH⁻" padding set between the letters of "7, the" beside it). A base must share its direction and ink (a segment's ink is black if any of it is: an examiner's red wavy line under a formula is no script of it) and have a letter or digit, or be a bullet (a scheme's "•¹"); the script must be smaller
    (`SCRIPT_SIZE`: its size at most 0.88 of the base's, and of the base's nearest glyph); its rise must be `SUP`
    (0.12-0.8 base sizes up: a superscript, +1) or `SUB` (0.04-0.55 down: a subscript, −1); it must overlap the base
-   along within `NEAR` (0.6 em) and touch one of its glyphs. The nearest in height wins; within `TIE` (0.1 em) the one
-   whose glyph is nearer along. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), or one of words alone, a word of three letters and no digit or sign, at `WORD_SIZE` (0.75) of the base's size or more, beside it and within `LEVEL` (0.2 base sizes) of its baseline, joins the base's line at level 0
+   along within `NEAR` (0.6 em) and touch one of its glyphs. What it follows goes first: a base whose letter, digit, closing bracket or bullet ends where the segment starts (`STARTS`, 0.15 em back to 0.25 on) beats one it only stands before, however near in height (AH 2023 scheme Q7's e⁵ˣ, no script of the comma after it on the text's baseline). Among the rest the nearest in height wins; within `TIE` (0.1 em) the one
+   whose glyph is nearer along. **A script set as large as its base** (`asLarge`) has no size to go by, and is known by where it stands: at most `PRESCRIPT` (3) letters, digits or signs, no larger than `AS_LARGE` (1.15) of that glyph, starting at its end, `RISE_LARGE` (0.2 em) or more off its baseline and no further than `SUP`'s top or `DROP_LARGE` (0.7 em) under it; or one letter ending at another, a nuclide's (MathType's objects scaled, Word's typed powers: (600 − 210)ᵏ, θ_c, 10⁵, e^{5x²}, ʸ₈₃Bi). A bullet takes a number, no subscript. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), or one of words alone, a word of three letters and no digit or sign, at `WORD_SIZE` (0.75) of the base's size or more, beside it and within `LEVEL` (0.2 base sizes) of its baseline, joins the base's line at level 0
    (`lines.script`): text beside a formula set larger ("Accept", 11 pt, by a 13 pt formula, its baseline half a point off; further off, a fraction's numerator or a matrix's row, a script of its line). An examiner's tick takes no script, a run of more than `PRESCRIPT` (3) glyphs at `RUN_SIZE` (0.7) of the base's size or more, within `LEVEL` of a base with a letter in it, wholly before it, is no prescript, and a closing bracket or stop alone is no script. Under `WORDED` (0.55) of the base's size, below MathType's
    58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
    legends) and stays a line of its own.

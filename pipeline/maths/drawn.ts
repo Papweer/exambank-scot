@@ -114,6 +114,7 @@ const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
 export const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
+const COMBINING_OFF = 0.25;         // em of its letter: a combining mark's baseline may stand this far off it
 const BRACE_ITEMS = 10;             // a drawn bracket of this many pieces or more may be a brace
 const BRACE_BAND = 0.1;             // of its height: its points this near a quarter of the way up or down from its middle
 const BRACE_STEM = 0.35;            // of its width: stand this far in from its point, a brace's stem
@@ -372,8 +373,9 @@ export function accents(glyphs: readonly MG[]): MG[] {
       continue;
     }
     if (a.c in ACCENTS && COMBINING.test(a.c)) {      // (a combining mark: over the glyph its ink stands over, on its baseline)
+      if (long.has(a)) continue;
       const cx = (a.ink[0] + a.ink[2]) / 2;
-      const base = glyphs.find((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && Math.abs(g.y - a.y) < BASELINE);
+      const base = glyphs.find((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && Math.abs(g.y - a.y) < COMBINING_OFF * g.size);   // (Word's stands a little off it: AH Engineering 2018 scheme Q7's 0·3̇)
       if (base) acc.set(base, a);
       continue;
     }

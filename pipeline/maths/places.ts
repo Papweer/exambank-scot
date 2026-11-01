@@ -14,6 +14,7 @@
 
 import { median } from "../core/stats.ts";
 import { BRACKET_OF } from "../pdf/symbols.ts";
+import { BIG_OPS } from "../text/rows.ts";
 import { canon } from "./latex.ts";
 import type { Typeset } from "./mathjax.ts";
 import type { Expect } from "./tree.ts";
@@ -73,7 +74,7 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
   for (const [p, ws] of want) {
     const gs = got.get(p);
     if (!gs || text(want, p) !== text(got, p)) continue;
-    const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);
+    const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null && !BIG_OPS.includes(w.c) ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);   // (a big operator stands where it is scaled to: no measure of its row, old Higher 2012 Q11's ∫ 0.7 em under its line)
     if (ys.length) shifts.push({ place: p, dy: median(ys) });   // (the place's own shift: MathType's parts stand apart from TeX's)
     const part = (y: number | null) => median(ws.flatMap((w, k) => (w.y !== null && gs[k]!.y === y ? [w.y - y!] : [])));   // (each part's: the glyphs MathJax
     ws.forEach((w, k) => {                                                                                                  //  set level, one fraction's denominator, not its neighbour's)

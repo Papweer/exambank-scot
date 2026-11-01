@@ -257,7 +257,9 @@ export class Builder {
     const inBand = (t: Item) => hugUnder.some((b) => inkOf(t)[1] < b[3] - HUG_BAND * t.size && inkOf(t)[3] > b[1]);          //  the bar, its baseline far: a root under it, brings its
     const hugRows = over.filter((t) => hugs(t, 1) || hugs(t, -1) || inBand(t)).map((t) => t.y);   // (and the row in its band: an exponent's fraction on its
     const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);       //  bracket, the bracket's baseline far under its own: 2026 Mechanics scheme Q12's (2x − 1)^½)
-    const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t))
+    const baseLines = new Set(over.filter((t) => !isCon(t) && t.lv === 0 && 0 < y - t.y && y - t.y <= NUM * Math.max(t.size, size)).map((t) => t.line));   // (a script is its base's line's, however high:
+    const onBaseLine = (t: Item) => (isCon(t) ? t.small : t.lv !== 0) && t.line >= 0 && t.y < y && baseLines.has(t.line);                                  //  2026 Mechanics scheme Q6's e^{3x}, its x past the reach; 2024 AH scheme Q15's e^{−t/120}, its fraction)
+    const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t) || onBaseLine(t))
       && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));             //  row: the exponent over a denominator's tall brackets)
     if (!inside.length) return null;
     const em = Math.max(size, ...inside.filter((t) => alnum(t) && Math.abs(t.y - y) <= NUM * reach).map((t) => t.size));
@@ -268,8 +270,9 @@ export class Builder {
                                                       //  Higher 2011 scheme Q7's y over its own bar, over the ½ in the exponent under it)
     const whole = (part: Item[]) => part.filter((t) => !this.stacked.get(t)?.glyphs.some((g) => !part.includes(g)));   // (a piece of a tall bracket no part's: the foot of
                                                       //  old Higher 2008 scheme Q7's "[…]" over the ⅓ of the next line, its numerator)
-    const above = whole(open.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25));
-    const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < BASELINE).map((h) => inkOf(h)[1]));   // (a row of tall
+    const above = whole(open.filter((t) => (0 < y - t.y && (y - t.y <= NUM * Math.max(t.size, em) || onHugRow(t) || onBaseLine(t)) || hugs(t, -1))   // (a row beside a tall numerator: 2019 AH scheme Q17's 63(1 − …))
+      && inkOf(t)[3] <= bar.bottom + (t.y < bar.top ? DESCENDER * t.size : 0.25)));   // (a script's descender may cross: old AH Chemistry 2008 scheme Q8's "[I₂]_cyclohexane", its y)
+    const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < BASELINE || (t.line >= 0 && h.line === t.line)).map((h) => inkOf(h)[1]));   // (a row with its scripts (R₁'s 1 past the reach of its size, N5 Physics 2020 Q7; 11 × 10³ pushed down by its power, AH Engineering 2021 Q5) or of tall
     const below = firstLine(this.share(), whole(open.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
       && inkOf(t)[1] >= bar.top - 0.25)), bar.bottom);                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
@@ -295,7 +298,7 @@ export class Builder {
     const over = Math.max(1.0, OVERHANG * size);       // (a part typed with spaces may stand a little past its bar)
     if (above.length) {                               // a line of text over the numerator, running on past the bar, is
       const rows = byRows(above);                     // no numerator; its own line, nearest the bar, is kept
-      const scripts = (row: readonly Item[]) => row.every((g) => above.some((h) => g.size < this.share() * h.size && startsAfter(g, h)));
+      const scripts = (row: readonly Item[]) => row.every((g) => above.some((h) => g.size < this.share() * h.size && startsAfter(g, h) && g.y <= h.y + SCRIPT_DROP * h.size));   // (never a line's end over it: old Higher 2013 scheme Q23's 1/√3, its 1 0.82 em under "or −2"; Word's m₁ in a numerator drops 0.56, old AH Physics 2013 scheme Q5's)
       const plain = rows.filter((r) => !scripts(r)), line = plain.length ? Math.max(...plain.map(rowY)) : Math.max(...rows.map(rowY));
       if (rows.length > 1) {
         const within = (row: readonly Item[]) => { const e = this.extent(row); return x0 - over <= e[0] && e[1] <= x1 + over; };
@@ -307,11 +310,11 @@ export class Builder {
     const full = (part: readonly Item[]) => { const top = Math.max(...part.map((t) => t.size)); return part.filter((t) => isCon(t) || t.size >= this.share() * top); };   // (a
     const ea = above.length ? this.extent(full(above), (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25) : null;   //  part's scripts may run past its bar: 2026
     const eb = below.length ? this.extent(full(below), (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25) : null;      //  AH scheme Q6's "3ⁿ over 2", its n past)
-    const worded = (part: readonly Item[]) => part.some(alnum), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
+    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || C(t) === "?"), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
     if (TRACING) trace("constructs.bar", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { x0, x1, above: above.length, below: below.length,
       ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}), over, headed: +headed(bar, ctx.sh, taken), runsOn: +runsOn(bar, ctx.sh),
       pieced: +this.pieced(bar, above), ruled: +(ea !== null && eb !== null && this.ruled(bar, above, below)), joined: +joined(bar, ctx.sh, new Set([...taken, ...this.signs])) });
-    if (!ea || !eb || this.crossed(bar, x0, x1, [...above, ...below]) || headed(bar, ctx.sh, taken) || runsOn(bar, ctx.sh) || joined(bar, ctx.sh, new Set([...taken, ...this.signs])) || this.pieced(bar, above) || !worded(above) || !worded(below) || this.ruled(bar, above, below)
+    if (!ea || !eb || this.crossed(bar, x0, x1, [...above, ...below]) || headed(bar, ctx.sh, taken) || runsOn(bar, ctx.sh) || joined(bar, ctx.sh, new Set([...taken, ...this.signs])) || this.pieced(bar, above) || !worded(above) || !worded(below) || this.ruled(bar, above, below) || this.runsPast(bar, below, own)
         || x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > x1 + over) return null;
     const wa = this.extent(above, (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25), wb = this.extent(below, (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25);
     const wide = Math.max(wa[1] - wa[0], wb[1] - wb[0]);   // (its widest part with its scripts: old 2014 AH scheme Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ")
@@ -389,7 +392,8 @@ export class Builder {
       const hi = Math.max(...out.map((g) => g.box[2])), big = Math.max(...out.map((g) => g.size));
       const top = Math.min(...out.map((g) => g.box[1])), bottom = Math.max(...out.map((g) => g.box[3]));
       for (const g of this.pool) {
-        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big)) continue;
+        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big) || (!isCon(g) && ".,;:".includes(g.c))) continue;   // (N5 Applications 2025 scheme Q5's "4/3, this should be")
+        if (this.pool.some((h) => h !== g && !has.has(h) && !isCon(h) && Math.abs(h.y - g.y) < BASELINE && Math.abs(g.box[0] - h.box[2]) <= 0.15 * g.size)) continue;   // (the middle of another's run: old AH 2011 scheme Q7's e^{sin x} under dy/dx)
         const cy = centreY(g);
         if (top - 0.5 * big <= cy && cy <= bottom + 0.3 * big && (side < 0 ? cy < bar : cy > bar)
             && !this.pool.some((h) => g.size < this.share() * h.size && h.box[1] <= cy && cy <= h.box[3] && startsAfter(g, h) && !has.has(h))) { out.push(g); has.add(g); grown = true; }
@@ -444,6 +448,17 @@ export class Builder {
     return false;
   }
 
+  /** the row under the bar runs on past its end over a sign on its own baseline: working under a rule, no denominator (a long division's
+   *  2016 Higher scheme Q3 "2x³ + 2x²" over "−11x² + 3x"; a fraction's sign stands on its axis) */
+  private runsPast(bar: Bar, below: readonly Item[], own: (t: Item) => boolean): boolean {
+    const part = below.filter((t): t is MG => !isCon(t) && t.lv === 0);
+    return part.length > 0 && this.pool.some((t) => {
+      if (isCon(t) || below.includes(t) || !own(t) || !SIGNS_RUN.includes(t.c) || t.box[0] < bar.x1 - 0.5 || !part.some((g) => Math.abs(t.y - g.y) < BASELINE)) return false;
+      const held = (h: MG) => part.includes(h) || (h.lv !== 0 && part.some((g) => startsAfter(h, g)));   // (the part's, or its last power, past the bar's end)
+      return this.pool.some((h) => !isCon(h) && h !== t && h.line === t.line && isAlnum(h.c) && held(h) && h.box[2] <= t.box[0] + 0.5 && t.box[0] - h.box[2] <= RUN_PAST * t.size);
+    });
+  }
+
   /** the bar underlines text or rules a table, so is no fraction's: it cuts through the descenders of the line on it
    *  ("labelled diagram", old Higher 2013 scheme Q31); it spans that line exactly and the next line starts where it
    *  starts, short of its end (lines underlined in a scheme's cell: a fraction's parts stand centred, its bar past the
@@ -496,7 +511,8 @@ export class Builder {
     const ctx = this.ctx, mine = [...left.glyphs, ...(right?.glyphs ?? [])];
     if (!mine.every((g) => this.alive(g))) return null;
     const top = left.box[1], bot = left.box[3], xr = right ? right.box[0] : left.box[2];
-    const within = (t: Item) => !mine.includes(t as MG) && left.box[2] - 0.5 <= centreX(t) && centreX(t) <= (right ? right.box[2] : xr) && top - 1 <= centreY(t) && centreY(t) <= bot + 1
+    const within = (t: Item) => !mine.includes(t as MG) && left.box[2] - 0.5 <= centreX(t) && centreX(t) <= (right ? right.box[2] : xr)
+      && ((top - 1 <= centreY(t) && centreY(t) <= bot + 1) || (!!right && isCon(t) && t.small && t.box[3] > top && t.box[1] < bot))   // (a small fraction may rise past its top, an exponent inside: 2016 Mechanics scheme Q7's t^{3/2})
       && !(t.kind === "g" && t.c in BRACKET);
     const mid = this.pool.filter(within), ys = mid.filter(alnum).map((t) => t.y), oneLine = ys.length > 0 && Math.max(...ys) - Math.min(...ys) <= MATRIX_ROW * Math.max(...mid.map((t) => t.size));
     if (right && oneLine) for (const b of [...ctx.lone].filter(within)) { mid.push(b); ctx.lone.delete(b); }   // (a conditional's bar, P(L | CB), AH Statistics 2019
@@ -537,11 +553,16 @@ export class Builder {
     const held = new Set(mid.filter(isCon).flatMap((t) => [...conDrawings(t)]));   // (a root's vinculum in a fraction is held too)
     const between = this.ctx.bars.some((b) => !b.drawings.some((d) => held.has(d))
       && left.box[2] < (b.x0 + b.x1) / 2 && (b.x0 + b.x1) / 2 < right.box[0] && base[0]! < b.y && b.y < base[base.length - 1]!);
-    const spans: [number, number][] = [];
-    for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
-      const last = spans[spans.length - 1];
-      if (last && x0 - last[1] < COLUMN_GAP * sz) last[1] = Math.max(last[1], x1); else spans.push([x0, x1]);
-    }
+    const parts = (least: number) => {
+      const out: [number, number][] = [];
+      for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+        const last = out[out.length - 1];
+        if (last && x0 - last[1] < least) last[1] = Math.max(last[1], x1); else out.push([x0, x1]);
+      }
+      return out;
+    };
+    const wide = parts(COLUMN_GAP * sz), widest = Math.max(0, ...wide.slice(1).map((s, k) => s[0] - wide[k]![1]));
+    const spans = parts(Math.max(COLUMN_GAP * sz, COLUMN_SHARE * widest));   // (columns far apart: a sign's wide spacing in a cell parts none, old AH 2007 scheme Q5's "x + 3")
     if (between || spans.length < 2 && !seps.length) return { k: "fence", open: left, close: right, body: this.row(byRow[0]!), rows: byRow.slice(1).map((r) => this.row(r)) };
     const cells = byRow.map((items) => spans.map(([a, b]) => this.row(items.filter((t) => a <= t.box[0] && t.box[0] <= b))));
     const sepCols = seps.length ? spans.slice(1).map((s, k) => seps.filter((d) => { const b = this.ctx.sh.box(d); return spans[k]![1] - 0.5 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= s[0] + 0.5; }).length ? k + 1 : -1).filter((k) => k > 0) : [];
@@ -635,14 +656,14 @@ export class Builder {
     const x0 = Math.min(...run.map((g) => g.box[0])) - 0.1 * sz, x1 = Math.max(...run.map((g) => g.box[2])) + 0.1 * sz;
     const label: Record<"over" | "under", Item[]> = { over: [], under: [] };
     for (const side of [-1, 1] as const) {
-      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz && !this.stepNumber(t)
+      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz && !this.stepNumber(t) && !ARROW_HEADS.includes(C(t))   // (an arrow is no label: 2018 Higher scheme Q2's in two lines)
         && !this.ctx.bars.some((b) => b.x0 <= centreX(t) && centreX(t) <= b.x1 && Math.min(t.y, h.y) < b.y && b.y < Math.max(t.y, h.y)));   // (none across a bar: a
                                                       //  denominator's vector under a numerator, old Higher Mathematics 2011 MS's OB/|OB|)
       if (!near.length) continue;
       let first = near[0]!;
       for (const t of near) if (Math.abs(t.y - h.y) < Math.abs(first.y - h.y)) first = t;
       const row = this.pool.filter((t) => Math.abs(t.y - first.y) < 0.5);
-      if (row.some((g) => scripted(g, this.pool))) continue;
+      if (row.some((g) => scripted(g, this.pool) || (!isCon(g) && g.lv * side > 0))) continue;   // (a row of powers under the arrow, whatever their bases: N5 Applications 2024 scheme Q4's 11.4…²; a row of subscripts is a label's, 2016 Higher Physics Q10's "decay")
       if (Math.abs(first.y - h.y) < TEXT_APART * sz || row.every((g) => x0 - sz <= centreX(g) && centreX(g) <= x1 + sz)) label[side < 0 ? "over" : "under"] = near.filter((t) => Math.abs(t.y - first.y) < 0.5);
     }
     if (!label.over.length && !label.under.length) return null;
@@ -689,10 +710,15 @@ const FULL_POWER = 0.5;             // em: a digit of its letter's size this far
 const LINE_RUN = 2;                 // of a big operator's width: what stands under it wider than this is no limit, at full size
 const FULL = 0.95;                  // of a line's size: as large as its type
 const THROUGH = 0.15;               // em: a radicand's ink reaches no further over its bar
+const SIGNS_RUN = "+−-–";           // signs a row of working runs on over
+const RUN_PAST = 0.5;               // em: a sign this near what it follows is its row's (a matrix's beside a denominator stands past its bracket)
+const SCRIPT_DROP = 0.75;           // em: a subscript stands no further under its letter
+const DESCENDER = 0.3;              // em: a descender reaches this far under its baseline
 const CROSSING = 0.3;               // of a glyph's height: clear of a bar each side, it is printed through the bar
 const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
 const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
-export const COLUMN_GAP = 0.45;     // em: a gap this wide down every row of a matrix parts its columns
+export const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (MathType's signs stand 0.29 em off what they join; old AH 2015 Q5's columns 0.42)
+const COLUMN_SHARE = 0.5;           // of the widest such gap: and it is no narrower than this
 
 function delim(st: MG[]): Delim {
   const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];

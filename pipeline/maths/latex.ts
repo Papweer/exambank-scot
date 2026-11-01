@@ -339,8 +339,9 @@ class Printer {
     let out = "";
     if (a.sub) out += `_{${this.chars(a.sub, join(at, "sub"))}}`;
     if (a.sup) {                                      // (a degree sign printed small and raised is raised already: no ^{^{\\circ}})
-      const sup = this.chars(a.sup, join(at, "sup"));
-      out += sup === SYMBOL_TEX["°"] ? sup : `^{${sup}}`;
+      const sup = this.chars(a.sup, join(at, "sup")), sub = a.sub ? Math.max(...[...glyphsOf(a.sub)].map((g) => g.box[2])) : -Infinity;
+      const after = Math.min(...[...glyphsOf(a.sup)].map((g) => g.box[0])) >= sub - SUP_AFTER * this.size;   // (printed after its subscript, no stack: AH Engineering 2025 scheme Q9's I_ON ²)
+      out += sup === SYMBOL_TEX["°"] ? sup : `${a.sub && after ? "{}" : ""}^{${sup}}`;
     }
     return out;
   }
@@ -351,6 +352,18 @@ class Printer {
     return `${sup}\u0000${sub}`;
   }
 
+  /** a fraction's part as printed along its bar: MathJax centres it, a typed one stands where its spaces put it (old Higher Physics
+   *  2013 scheme Q26's "tot. time", N5 Chemistry 2015 scheme Q15's 1, 2016 Higher scheme Q3's 0 at the end of a long division's rule),
+   *  a kern as wide again as it stands off, while that keeps within the bar: the bar stays as printed */
+  private offCentre(r: Row, c: Con, tex: string): string {
+    const gs = [...glyphsOf(r)], bar = c.bars[0];
+    if (!gs.length || !bar) return tex;
+    const x0 = Math.min(...gs.map((g) => g.box[0])), x1 = Math.max(...gs.map((g) => g.box[2])), off = (x0 + x1 - bar[0] - bar[1]) / 2;
+    if (Math.abs(off) < OFF_CENTRE * this.size || x1 - x0 + 2 * Math.abs(off) > bar[1] - bar[0] + OFF_CENTRE * this.size) return tex;
+    const kern = `\\kern${(2 * Math.abs(off) / this.size).toFixed(2)}em`;
+    return off > 0 ? `${kern}${tex}` : `${tex}${kern}`;
+  }
+
   /** a construct's LaTeX (script: set as a script, a fraction's \tfrac) */
   node(c: Con, at: string, script = false): string {
     const n = c.node;
@@ -358,7 +371,7 @@ class Printer {
       case "frac": {
         const share = (r: Row) => partShare(r, this.cut);
         const big = Math.min(share(n.num), share(n.den)) >= this.cut;
-        const num = this.line(n.num, join(at, "num")), den = this.line(n.den, join(at, "den"));
+        const num = this.offCentre(n.num, c, this.line(n.num, join(at, "num"))), den = this.offCentre(n.den, c, this.line(n.den, join(at, "den")));
         if (big) return `\\dfrac{${num}}{${den}}`;
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
         return `${(script && top >= TFRAC * this.size) || at.includes("row") ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;   // (a pile's rows are set in display style:
@@ -502,6 +515,8 @@ class Printer {
   }
 }
 
+const OFF_CENTRE = 0.3;             // em: a fraction's part this far off its bar's middle was typed there
+const SUP_AFTER = 0.1;              // em: a power starting this little short of its subscript's end or past it stands after it
 const PILE_SCALE = 4;               // pixels a point: a pile's ink looked at
 const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
 const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need

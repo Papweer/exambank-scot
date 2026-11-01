@@ -295,18 +295,21 @@ the figure).
 **A fraction's parts** (`barParts`, `firstLine`, `joinedRows`):
 
 - the **numerator** is what stands above the bar with its baseline within `NUM` (1.1 em) and its ink ending above the
-  bar; of several rows, those going up from its own row each within `LINKED` (0.75 em) of the last, or with another bar
+  bar (a script's descender may cross it, `DESCENDER` 0.3 em: "[I₂]_cyclohexane"), with what is on the row of a tall numerator and the scripts on the page line of a base in reach however high (`onBaseLine`: e^{3x}'s x); of several rows, those going up from its own row each within `LINKED` (0.75 em) of the last, or with another bar
   between (a root's fraction), and within the bar but `OVERHANG`; a line of text over it running on past the bar is
   not its;
 - the **denominator** is what stands below with its baseline within `DEN` (1.5 em), or its row's ink starting within
-  `DEN_GAP` (0.5 em) under the bar (tall brackets push its baseline down); only its first line (full size by what stands
+  `DEN_GAP` (0.5 em) under the bar, its row's scripts by their page line with it (tall brackets and a power push its baseline down, R₁'s 1 lies past the reach of its own size); only its first line (full size by what stands
   right under the bar, `UNDER_BAR` 0.5 em) and what reaches into it, no bracket of the next line, larger and not tall;
 - a glyph as large as the parts printed through the bar (`crossed`: `CROSSING` 0.3 of its height clear each side) means
   no fraction: a scale's tick through its number, the numbers over and under it no parts;
 - a construct within `HUG` (0.5 em) over or under the bar is its part however far its baseline (a root under a bar),
   and brings its row;
 - each part takes the scripts of its glyphs (`raised`, `withScripts`), a digit as large as its letter `FULL_POWER` (0.5 em) up too, though they run past the bar ("× 10³" ending a
-  numerator), but never a glyph hanging from another bar;
+  numerator), but never a glyph hanging from another bar, a stop or comma, or the middle of another's run (a word's next letter, e^{sin x} under dy/dx);
+- the row under the bar running on past its end over a sign on its own baseline, `RUN_PAST` (0.5 em) on at most, means no fraction (`runsPast`): working under a rule, a long division's;
+- a part `OFF_CENTRE` (0.3 em) or more off the bar's middle was typed there, and keeps its place by a kern (`offCentre`, latex.ts), while that stays within the bar;
+- a `?` is a part as a letter is;
 - a part runs on along its row only over what lies on its side of the bar, stopping at a relation, an operator sign,
   a product's dot, a bracket piece, a big operator or a mark (`extent`), over gaps of a word space at most: 0.4 em, or
   its line's own word spaces (between letters, `WORD_GAP` 0.15-2 em: their median and 0.1 em), so a justified line runs
@@ -419,14 +422,13 @@ each drawn character on the line whose glyphs share its baseline. Then:
 
 - `reattached`: a line of scripts alone (the page attached them elsewhere: a numerator over them, a label's row in
   the next column), small constructs among them (an exponent or a limit holding a fraction, e^{−⅔x}, a raised fraction
-  measured from its foot; none with words on the line, none a big operator stands against), joins the nearest base by the script relation of the text stage (`text/rows.ts` `SUP`, `SUB`,
-  `NEAR`); a tall bracket's scripts may reach its top and foot, and are smaller than the glyphs of its line, never
-  than its own glyph (a bracket is tall to span lines, not set larger: the label at the text's size beside a brace,
-  AH Biology 2019 Q4 (b)'s "both required / for channel / opening", is none of its scripts).
+  measured from its foot, what stands on its axis beside it too; none with words on the line, none a big operator stands against), joins the nearest base by the script relation of the text stage (`text/rows.ts` `SUP`, `SUB`,
+  `NEAR`); a tall bracket's scripts follow it, may reach its top and foot, and are smaller than the glyphs of its line, whatever its own (a bracket is tall to span lines, not set larger: the label at the text's size beside a brace,
+  AH Biology 2019 Q4 (b)'s "both required / for channel / opening", is none of its scripts; (dy/dx)² is one, its bracket's glyphs a fraction's). A line's lower half of a stack (`STACKED_SUB`) is a prescript's, `PRESCRIPT` glyphs at most: the small line under a step's number is none.
 - `operatorsJoined`: a big operator alone on a line, with its limits or without, joins the line whose items start
   within `OP_NEAR` (0.5 em) after it, on a baseline its height spans.
 - `bridged`: lines on one baseline (within `SAME_BASE`, 0.1 em: MathType sets its object a little off the text's)
-  where a construct leaves no gap of `APART` (3 em) are one line.
+  where a construct leaves no gap of `APART` (3 em), or where a line of brackets runs through the other, are one line (old AH 2013 scheme Q10's |(x − 1) + iy|², its brackets a third of a point off its letters).
 
 ### Which glyphs are maths (`kindsOf`)
 

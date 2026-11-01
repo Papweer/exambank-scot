@@ -13,10 +13,11 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { drawnInk, lookAt, printedInks } from "../look/formula.ts";
 import { Furn } from "../measures/furniture.ts";
+import { examinerMark } from "../maths/formulas.ts";
 import { places } from "../maths/places.ts";
 import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
-import { isCon, type Item, type MathNode, type Row } from "../maths/tree.ts";
+import { isCon, type MathNode, type Row } from "../maths/tree.ts";
 import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -36,6 +37,7 @@ const OPENS = "([", CLOSES = ")]", BRACES = "{}⎧⎨⎩⎪⎫⎬⎭";
 export const OFF = { part: 0.75, along: 1.0, tall: 2.0, levels: 0.3 } as const;   // of a formula malformed, each measured on the bank (2026-10-31): a part
                                     // this far (em) from what holds it (a stack of its own a fraction printed low, Word's, stands 0.67 off); a glyph this far from
                                     // its neighbours along; drawn this many times taller or shorter; a formula set against another this far (em) from its level
+const LABEL = 0.85;                 // of the larger's size: a lone glyph this large is no script of what stands against it
 const NEIGHBOURS = 2;               // glyphs each side of one, whose median it stands from
 
 /** the rows a construct holds */
@@ -86,11 +88,13 @@ function strays(f: SideFormula, pg: PageModel, unseen: Uint8Array): string[] {
   const own = new Set(f.glyphs.map((g) => g.k)), g = pg.glyphs, em = 0.1 * f.size, out: string[] = [];
   const body = f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines holds them, in its formula or not)
   if (!body.length) return out;
+  const before = (k: number) => body.some((m) => m.ink[0] >= g.ink[4 * k + 2]! - em && m.ink[1] < g.ink[4 * k + 3]! && g.ink[4 * k + 1]! < m.ink[3]);   // (past the end of a shorter part, on its line: a mark beside a
+                                                      //  denominator, old AH Physics 2007 scheme Q3's (½), is beside it, not inside)
   const x0 = Math.min(...body.map((m) => m.ink[0])), y0 = Math.min(...body.map((m) => m.ink[1])), x1 = Math.max(...body.map((m) => m.ink[2])), y1 = Math.max(...body.map((m) => m.ink[3]));
   for (let k = 0; k < g.n; k++) {
-    if (own.has(k) || g.dir[k] || !g.c[k]!.trim() || unseen[k] === Furn.HIDDEN) continue;
+    if (own.has(k) || g.dir[k] || !g.c[k]!.trim() || unseen[k] === Furn.HIDDEN || examinerMark(g.c[k]!, g.color[k])) continue;
     const cx = (g.ink[4 * k]! + g.ink[4 * k + 2]!) / 2, cy = (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2;
-    if (cx > x0 + em && cx < x1 - em && cy > y0 + em && cy < y1 - em) out.push(g.c[k]!);
+    if (cx > x0 + em && cx < x1 - em && cy > y0 + em && cy < y1 - em && before(k)) out.push(g.c[k]!);
   }
   return out;
 }
@@ -98,12 +102,14 @@ function strays(f: SideFormula, pg: PageModel, unseen: Uint8Array): string[] {
 /** formulas set against one another, on rows of their own: one read apart (2018 Mechanics scheme Q2's ∫ homed on its step's
  *  number, its fractions on theirs) */
 function apart(fs: readonly SideFormula[]): Map<SideFormula, SideFormula> {
-  const out = new Map<SideFormula, SideFormula>(), ink = (f: SideFormula): Box => [Math.min(...f.glyphs.map((m) => m.ink[0])), Math.min(...f.glyphs.map((m) => m.ink[1])), Math.max(...f.glyphs.map((m) => m.ink[2])), Math.max(...f.glyphs.map((m) => m.ink[3]))];
-  const on = fs.filter((f) => f.glyphs.length && !loneBracket(f.tree)).map((f) => ({ f, b: ink(f) })).sort((a, b) => a.f.page - b.f.page || a.b[0] - b.b[0]);
+  const body = (f: SideFormula) => f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines stands beside them all: the lines are each a formula, AH Statistics 2023 scheme Q2's)
+  const out = new Map<SideFormula, SideFormula>(), ink = (f: SideFormula): Box => { const g = body(f); return [Math.min(...g.map((m) => m.ink[0])), Math.min(...g.map((m) => m.ink[1])), Math.max(...g.map((m) => m.ink[2])), Math.max(...g.map((m) => m.ink[3]))]; };
+  const on = fs.filter((f) => body(f).length && !loneBracket(f.tree)).map((f) => ({ f, b: ink(f) })).sort((a, b) => a.f.page - b.f.page || a.b[0] - b.b[0]);
   for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length && on[j]!.f.page === on[i]!.f.page; j++) {
     const a = on[i]!, c = on[j]!, gap = c.b[0] - a.b[2], over = Math.min(a.b[3], c.b[3]) - Math.max(a.b[1], c.b[1]), low = Math.min(a.b[3] - a.b[1], c.b[3] - c.b[1]);
     if (gap > 0.4 * Math.max(a.f.size, c.f.size)) break;
-    if (over >= 0.5 * low && Math.abs(a.f.baseline - c.f.baseline) >= OFF.levels * Math.max(a.f.size, c.f.size)) out.set(c.f, a.f);
+    const label = (f: SideFormula) => f.glyphs.length === 1 && f.size >= LABEL * Math.max(a.f.size, c.f.size);   // (a letter at full size beside a construct: a graph's axis by a label, Higher 2015 Q12's x)
+    if (over >= 0.5 * low && Math.abs(a.f.baseline - c.f.baseline) >= OFF.levels * Math.max(a.f.size, c.f.size) && !label(a.f) && !label(c.f)) out.set(c.f, a.f);
   }
   return out;
 }

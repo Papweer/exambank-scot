@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
-import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT_IT, UP, word, type D, type G } from "./page.ts";
+import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT, TEXT_IT, UP, word, type D, type G } from "./page.ts";
 
 const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
 const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);
@@ -266,7 +266,7 @@ test("an integral's limit at a root's upper left is no index of it (old AH 2012 
 test("Word's stretched arrow over letters is a vector: its head and U+20D7s overlapping along it (old Higher 2013 scheme's AT→)", () => {
   const body = [0, 1.8, 3.6, 5.4, 7.2].map((d) => ({ c: "\u20D7", x: 100 + d, y: 134.7, w: 3.2 })), gs = [...body, { c: "→", x: 109.3, y: 134.7, w: 4.1 }, ...word("AT", 100, { y: 136.8, w: 6.7 })];
   const tex = texs(gs).join("");
-  assert.ok(tex.includes("overrightarrow") && !tex.includes("\u20D7"), tex);
+  assert.ok(tex.includes("overrightarrow") && !tex.includes("\u20D7"), tex!);
 });
 
 test("an arrow drawn over letters, a stroke and an open head, is a vector; a comma under its tip no letter; a graph's axis none (old Higher 2015 Q12's 3RS→)", () => {
@@ -437,7 +437,7 @@ test("a limit's fraction past the sign's middle is still its limit (old Higher 2
   const gs = [{ c: "∫", x: 195.4, y: 275.4, sz: 17.8, f: SYM, w: 4.9, ink: [195.5, 259.1, 200.6, 277.4] as Box }, { c: "3", x: 201.9, y: 258.9, sz: 7.9, w: 4.1, f: UP }, { c: "π", x: 206.2, y: 258.9, sz: 7.9, w: 4.3, f: SYM },
     { c: "4", x: 204.4, y: 268.3, sz: 7.9, w: 4.1, f: UP }, { c: "0", x: 199.8, y: 278.3, sz: 8.9, w: 4.6, f: UP }, { c: "a", x: 217.2, y: 271.2, sz: 11.9, f: IT, w: 6.2 }];
   const [tex] = texs(gs, [bar(201.9, 210.9, 260.4)], 12);
-  assert.ok(/_\{0\}\^\{|\^\{.*\}_\{0\}/.test(tex!) && !/prescript/.test(tex!), tex);
+  assert.ok(/_\{0\}\^\{|\^\{.*\}_\{0\}/.test(tex!) && !/prescript/.test(tex!), tex!);
 });
 
 test("a root at a script's size over a closing bracket is its exponent (Mechanics 2026 scheme Q15's […]^{√6})", () => {
@@ -459,7 +459,7 @@ test("a small fraction after a tall bracket is its exponent (old Higher 2012 P1 
     { c: ")", x: 152, y: 387.6, sz: 10.9, sy: 1.63, f: SYM, w: 3.7, box: [152, 375.6, 155.7, 391] as Box, ink: [152.4, 375.6, 155.1, 391] as Box },
     { c: "1", x: 156.1, y: 374.9, sz: 7.3, f: UP, w: 3.8 }, { c: "2", x: 155.8, y: 383, sz: 7.3, f: UP, w: 3.8 }];
   const [tex] = texs(gs, [bar(155.8, 159.9, 376.6)], 11);
-  assert.ok(tex!.endsWith("\\left(2x-1\\right)^{\\tfrac{1}{2}}"), tex);
+  assert.ok(tex!.endsWith("\\left(2x-1\\right)^{\\tfrac{1}{2}}"), tex!);
 });
 
 test("a rule through a number is a scale's tick, no fraction of the numbers either side (N5 Biology 2019 Q3's cylinders)", () => {
@@ -483,7 +483,7 @@ test("a limit's small fraction takes no bracket of the next line beside its deno
   const gs: G[] = [{ c: "∫", x: 187.5, y: 283.6, sz: 21, f: SYM, w: 5.7, ink: [187.5, 264.5, 193.2, 285.9] }, { c: "3", x: 196.2, y: 263.8, sz: 7.9, w: 3.9, f: UP }, { c: "π", x: 200.1, y: 263.8, sz: 7.9, w: 4, f: UP },
     { c: "4", x: 198.3, y: 271.6, sz: 7.9, w: 4, f: UP }, { c: "0", x: 193.3, y: 284.6, sz: 8, w: 4, f: UP }, { c: "(", x: 201.8, y: 277.6, sz: 12, w: 4, f: UP }, { c: "a", x: 205.8, y: 277.6, sz: 12, w: 6, f: IT }, { c: ")", x: 212, y: 277.6, sz: 12, w: 4, f: UP }];
   const [tex] = texs(gs, [bar(195.52, 204.88, 265.28)], 12);
-  assert.ok(!/prescript/.test(tex!) && /frac\{3/.test(tex!), tex);
+  assert.ok(!/prescript/.test(tex!) && /frac\{3/.test(tex!), tex!);
 });
 
 test("a denominator's power reaching up to the bar keeps its letter (2026 Higher P1 Q2's 7/x²)", () => {
@@ -501,22 +501,22 @@ test("a function's name and what it takes run on as one limit (old AH 2009 schem
   const gs: G[] = [{ c: "∫", x: 290.4, y: 113.8, sz: 18, f: SYM, w: 4.9, ink: [290.4, 97.3, 295.7, 115.7] }, { c: "l", x: 297.7, y: 98.9, sz: 7.9, f: UP, w: 2.2 }, { c: "n", x: 299.9, y: 98.9, sz: 7.9, f: UP, w: 3.9 }, { c: "2", x: 305.7, y: 98.9, sz: 7.9, f: UP, w: 3.9 },
     { c: "l", x: 295.7, y: 117.6, sz: 7.9, f: UP, w: 2.2 }, { c: "n", x: 297.9, y: 117.6, sz: 7.9, f: UP, w: 3.9 }, { c: "3", x: 304.5, y: 114.8, sz: 6, f: UP, w: 3 }, { c: "2", x: 304.4, y: 120.1, sz: 6, f: UP, w: 3 }, { c: "e", x: 312.7, y: 110, sz: 12, f: IT, w: 5.3 }];
   const [tex] = texs(gs, [bar(304.4, 307.4, 115.3)], 12);
-  assert.ok(/\\ln\\frac\{3\}\{2\}/.test(tex!), tex);
+  assert.ok(/\\ln\\frac\{3\}\{2\}/.test(tex!), tex!);
 });
 
 test("a sign leading a script, smaller and set high, is no prescript (Mechanics 2018 scheme Q15's e^{−0·2t})", () => {
   const gs: G[] = [{ c: "e", x: 438, y: 164, sz: 12, f: IT, w: 5.3 }, { c: "−", x: 444.9, y: 154.5, sz: 6, f: SYM, w: 3.3 }, { c: "0", x: 448.2, y: 156.5, sz: 8, f: UP, w: 4.2 }, { c: "·", x: 452.4, y: 155.9, sz: 8, f: UP, w: 2.6 }, { c: "2", x: 455, y: 156.5, sz: 8, f: UP, w: 4.2 }, { c: "t", x: 459.2, y: 155.9, sz: 8, f: IT, w: 2.3 }];
-  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]);
+  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]!);
 });
 
 test("dots on the line after a power stay on the line (N5 2024 scheme Q13's x^{3/2}…)", () => {
   const gs: G[] = [{ c: "x", x: 343.1, y: 104.5, sz: 12, f: IT, w: 5.3 }, { c: "3", x: 349.3, y: 91, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 349.3, y: 100.8, sz: 7, f: UP, w: 3.5 }, { c: "…", x: 355.9, y: 104.8, sz: 7, f: SYM, w: 10.3 }];
-  assert.ok(!texs(gs, [bar(349, 353, 93.6)], 12)[0]!.includes("prescript"), texs(gs, [bar(349, 353, 93.6)], 12)[0]);
+  assert.ok(!texs(gs, [bar(349, 353, 93.6)], 12)[0]!.includes("prescript"), texs(gs, [bar(349, 353, 93.6)], 12)[0]!);
 });
 
 test("large dots among digits set no line's baseline (2022 Higher scheme Q3's 7·8…)", () => {
   const gs: G[] = [{ c: "x", x: 94, y: 610, sz: 12.5, f: IT, w: 5.5 }, { c: "=", x: 102, y: 610, sz: 12.5, f: SYM, w: 6.9 }, { c: "7", x: 111, y: 610, sz: 11.4, f: UP, w: 5.9 }, { c: ".", x: 117, y: 610, sz: 12.5, f: UP, w: 3 }, { c: "8", x: 120, y: 610, sz: 11.4, f: UP, w: 5.9 }, { c: "…", x: 126, y: 610.4, sz: 15.1, f: SYM, w: 15 }];
-  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]);
+  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]!);
 });
 
 test("a stack's letter 0.25 em before the next word is the stack's base (old Higher Chemistry 2008 scheme Q5's ⁰₋₁e)", () => {
@@ -538,7 +538,7 @@ test("a set-back space stops no formula across a wider gap either (2019 Higher Q
 
 test("a full-size sign on its scripts' own baseline is one of them (AH Engineering 2023 scheme Q5's η_{PV + element})", () => {
   const gs: G[] = [{ c: "η", x: 133.9, y: 96.8, sz: 11.3, f: SYM, w: 6.3 }, { c: "P", x: 139.9, y: 100, sz: 7.5, f: IT, w: 4.1 }, { c: "V", x: 144, y: 100, sz: 7.5, f: IT, w: 4.4 }, { c: "+", x: 149.6, y: 100, sz: 11.3, f: SYM, w: 6.3 }, { c: "e", x: 156.1, y: 100, sz: 7.5, f: IT, w: 4.1 }];
-  assert.ok(!texs(gs, [], 11)[0]!.includes("{}_"), texs(gs, [], 11)[0]);
+  assert.ok(!texs(gs, [], 11)[0]!.includes("{}_"), texs(gs, [], 11)[0]!);
 });
 
 test("a big operator with nothing of its own stays text; with something, it is its formula's", () => {
@@ -556,7 +556,7 @@ test("a root over a closing bracket after its subscript is its exponent still (M
     { c: "x", x: 130, y: 187.1, sz: 12.1, f: IT, w: 5.3 }, { c: "⎤", x: 177.7, y: 178.5, sz: 12.1, f: SYM, w: 4.7, ink: [177.9, 167.4, 182.1, 179.5] }, { c: "⎦", x: 177.7, y: 190.1, sz: 12.1, f: SYM, w: 4.7, ink: [177.9, 178.9, 182.1, 191] },
     { c: "6", x: 188.2, y: 170.6, sz: 7.4, w: 3.9, f: UP }, { c: "1", x: 183.5, y: 192, sz: 7.4, w: 3.9, f: UP }];
   const root: D = { box: [183.2, 163.2, 192.7, 171.5], kind: "shape", lines: [[183.4, 168.9, 184.2, 168.5], [184.2, 168.5, 186.2, 171.5], [186.2, 171.5, 188.3, 163.7], [188.3, 163.65, 192.7, 163.65]] };
-  assert.ok(/\^\{\\sqrt\{6\}\}/.test(texs(gs, [root], 11)[0]!), texs(gs, [root], 11)[0]);
+  assert.ok(/\^\{\\sqrt\{6\}\}/.test(texs(gs, [root], 11)[0]!), texs(gs, [root], 11)[0]!);
 });
 
 test("a numerator's power as large as its letter is still its power (2017 Higher scheme Q10's x²/2)", () => {
@@ -574,7 +574,7 @@ test("a sign raised after a tall bracket is no measure of its row (old Higher 20
   const b = (c: string, x: number): G => ({ c, x, y: 360.3, sz: 7, sy: 2.2, f: SYM, w: 3, box: [x, 346, x + 3, 364], ink: [x + 0.3, 346, x + 2.7, 364] });
   const gs: G[] = [b("(", 182), { c: "x", x: 186, y: 360.3, sz: 12, f: IT, w: 5.3 }, { c: "y", x: 192, y: 360.3, sz: 12, f: IT, w: 5.3 }, b(")", 198), { c: "−", x: 201.5, y: 351.4, sz: 7, f: SYM, w: 3.8 }, { c: "½", x: 205.5, y: 351.4, sz: 7, f: UP, w: 5 }];
   const [tex] = texs(gs, [], 12);
-  assert.ok(/\^\{-/.test(tex!) && tex!.includes("½") && tex!.lastIndexOf("}") === tex!.length - 1, tex);
+  assert.ok(/\^\{-/.test(tex!) && tex!.includes("½") && tex!.lastIndexOf("}") === tex!.length - 1, tex!);
 });
 
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
@@ -625,7 +625,7 @@ test("Word's macron over a letter, on a baseline of its own, is its bar (AH Stat
 });
 
 test("a fraction set on a tall slash, its numerator raised and its denominator lowered, is one part under its bar", () => {
-  const gs: G[] = [{ c: "a", x: 104, y: 97, f: IT }, { c: "2", x: 99, y: 111, f: UP, w: 6 }, { c: "x", x: 113, y: 125, f: IT, w: 6 }];
+  const gs: G[] = [{ c: "a", x: 108, y: 97, f: IT }, { c: "2", x: 99, y: 111, f: UP, w: 6 }, { c: "x", x: 113, y: 125, f: IT, w: 6 }];
   assert.deepEqual(texs(gs, [bar(98, 124, 100), stroke(100, 126, 114, 102)]), ["\\dfrac{a}{{}^{2}/_{x}}"]);
 });
 
@@ -722,17 +722,17 @@ test("a bracketed number in a fraction's part is no mark: set small, its exponen
 
 test("a ½ between brackets set against what is before it is no mark (2026 Higher scheme Q8's denominator)", () => {
   const br = (c: string, x: number): G => ({ c, x, y: 237.2, sz: 12.1, sy: 1.3, f: SYM, w: 4, box: [x, 226.3, x + 4, 240.6] });
-  const gs = [{ c: "a", x: 110, y: 214.4, f: IT }, { c: "1", x: 89.8, y: 236.3, f: UP, w: 5.9 }, { c: "+", x: 96.1, y: 236.3, f: SYM, w: 6.7 }, br("(", 104.6), { c: "x", x: 110, y: 236.3, f: IT, w: 5.5 }, br(")", 121.2),
+  const gs = [{ c: "a", x: 113, y: 214.4, f: IT }, { c: "1", x: 89.8, y: 236.3, f: UP, w: 5.9 }, { c: "+", x: 96.1, y: 236.3, f: SYM, w: 6.7 }, br("(", 104.6), { c: "x", x: 110, y: 236.3, f: IT, w: 5.5 }, br(")", 121.2),
     br("(", 126.3), { c: "1", x: 132.5, y: 232.4, sz: 7.5, f: UP, w: 3.9 }, { c: "2", x: 132.2, y: 239.8, sz: 7.5, f: UP, w: 3.9 }, br(")", 137.9)];
   const [tex] = texs(gs, [bar(131.49, 136.73, 233.33), bar(90.08, 142.3, 223.97)]);
-  assert.ok(tex!.includes("\\frac{1}{2}") && tex!.startsWith("\\dfrac{a}"), tex);
+  assert.ok(tex!.includes("\\frac{1}{2}") && tex!.startsWith("\\dfrac{a}"), tex!);
 });
 
 test("a small fraction with no full-size row at its height is a row of its brackets (old Higher 2009 scheme Q7's vector)", () => {
   const tall = (c: string, x: number): G => ({ c, x, y: 610, sz: 10, sy: 4, f: SYM, w: 4, box: [x, 580, x + 4, 616] });
   const gs = [tall("(", 424), { c: "3", x: 436, y: 590.4, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 436, y: 599.7, sz: 7, f: UP, w: 3.5 }, { c: "0", x: 436, y: 613.1, sz: 10, f: UP, w: 5 }, tall(")", 454)];
   const [tex] = texs(gs, [bar(435, 440, 592.2)], 10);
-  assert.ok(tex!.includes("\\tfrac{3}{2}\\\\") && !tex!.includes("prescript"), tex);   // (\\tfrac: a pile's rows are set in display style)
+  assert.ok(tex!.includes("\\tfrac{3}{2}\\\\") && !tex!.includes("prescript"), tex!);   // (\\tfrac: a pile's rows are set in display style)
 });
 
 test("a caret is printed as a caret, never TeX's script sign (2017 Higher scheme Q6's \"^3 → +7\")", () => {
@@ -769,7 +769,7 @@ test("a step's number is no row of a tall ∫'s: it stays with the fractions it 
 test("a tall ∫ in a script keeps its height: the formula's size, not the script's", () => {
   const up = { y: 92, sz: 7.5, f: UP, w: 3.7 }, sign = { c: "∫", sz: 12, f: SYM, w: 3.3, y: 92, box: [106, 80, 109.3, 96] as [number, number, number, number], ink: [106, 80, 109.3, 96] as [number, number, number, number] };
   const [tex] = texs([{ c: "e", x: 100, f: IT, w: 5.5 }, sign, { c: "x", x: 110, y: 92, sz: 7.5, f: IT, w: 3.3 }, { c: "d", x: 114, ...up }]);
-  assert.ok(!tex!.includes("\\symint") || tex!.includes("\\textstyle\\symint"), tex);
+  assert.ok(!tex!.includes("\\symint") || tex!.includes("\\textstyle\\symint"), tex!);
 });
 
 test("a script past its base's reach, with no base after it or none it can stand on, is the base's before it", () => {
@@ -794,7 +794,7 @@ test("arrows side by side keep their own shafts: a head ends its run (old Higher
   const gs = [...arrow(416.3), { c: "P", x: 415.8, y: 376.7, sz: 9.5, f: UP, w: 6.3 }, { c: "Q", x: 422.1, y: 376.7, sz: 9.5, f: UP, w: 7.4 }, { c: ".", x: 429, y: 376.7, sz: 9.5, f: UP, w: 2.6 },
     ...arrow(431.5), { c: "P", x: 430.9, y: 376.7, sz: 9.5, f: UP, w: 6.3 }, { c: "A", x: 437.2, y: 376.7, sz: 9.5, f: UP, w: 7.1 }];
   const [tex] = texs(gs, [], 9.5);
-  assert.equal(tex!.match(/overrightarrow/g)?.length, 2, tex);
+  assert.equal(tex!.match(/overrightarrow/g)?.length, 2, tex!);
 });
 
 test("a mark stays a mark after a power; a small fraction set against an exponent runs on in it", () => {
@@ -804,14 +804,14 @@ test("a mark stays a mark after a power; a small fraction set against an exponen
     { c: "1", x: 110.2, y: 87.5, ...small }, { c: "2", x: 110.2, y: 96, ...small }];
   const [tex] = texs(gs, [bar(110, 113.6, 90)]);
   assert.match(tex!, /^y\^\{/);                                                       // (old Higher 2007 scheme Q10)
-  assert.ok(!tex!.includes("}\\frac") && tex!.endsWith("}"), tex);
+  assert.ok(!tex!.includes("}\\frac") && tex!.endsWith("}"), tex!);
 });
 
 test("a small fraction after a power is no part of it: x² dy/dx (old AH Mathematics 2009 scheme Q1)", () => {
   const small = { sz: 7, f: IT, w: 3.6 }, gs = [{ c: "x", x: 100, f: IT, w: 5.5 }, { c: "2", x: 105.5, y: 92, sz: 7, f: UP, w: 3.6 },
     { c: "d", x: 109.6, y: 93.5, ...small }, { c: "y", x: 113.2, y: 93.5, ...small }, { c: "d", x: 109.6, y: 103.5, ...small }, { c: "x", x: 113.2, y: 103.5, ...small }];   // (on the axis, no exponent)
   const [tex] = texs(gs, [bar(109.5, 117, 96.5)]);
-  assert.ok(tex!.startsWith("x^{2}\\") && !tex!.includes("_{"), tex);
+  assert.ok(tex!.startsWith("x^{2}\\") && !tex!.includes("_{"), tex!);
 });
 
 test("full-size type beside a big operator is no limit: a denominator at a tall ∫'s foot (2021 Higher Q2's 6/(x + 5)^{3/2})", () => {
@@ -819,7 +819,7 @@ test("full-size type beside a big operator is no limit: a denominator at a tall 
   const gs = [{ c: "⌠", x: 110, y: 241, ...big }, { c: "⎮", x: 110, y: 253, ...big }, { c: "⌡", x: 110, y: 264.4, ...big },
     { c: "6", x: 137, y: 243.5, f: UP, w: 5.8 }, { c: "x", x: 126.4, y: 266.2, sz: 12, f: IT, w: 5.4 }, { c: "+", x: 134, y: 266.2, sz: 12, f: SYM, w: 6.6 }, { c: "5", x: 142, y: 266.2, f: UP, w: 5.8 }];
   const [tex] = texs(gs, [bar(120, 155, 249)]);
-  assert.ok(!tex!.includes("nolimits") && tex!.includes("\\dfrac{6}{x+"), tex);
+  assert.ok(!tex!.includes("nolimits") && tex!.includes("\\dfrac{6}{x+"), tex!);
 });
 
 test("Symbol's + set a little high among a Word face's stays on its line (old AH Mathematics 2015 Q2's x² + 2)", () => {
@@ -834,3 +834,85 @@ test("a base stands beside its stack of scripts up to a quarter em on (old Highe
   assert.ok(texs(gs, [], 10).some((t) => t.startsWith("\\prescript{207}{82}")), JSON.stringify(texs(gs, [], 10)));
 });
 
+
+// ── the malformed of 2026-11-01: lines, parts, rows ──
+
+test("a script set as large as its base is known by where it stands (2022 Higher scheme Q10's (600 − 210)ᵏ, 2019 Higher Physics scheme Q11's θ_c)", () => {
+  assert.deepEqual(texs([{ c: "2", x: 100, y: 100, sz: 12, f: UP, w: 6 }, { c: "x", x: 106, y: 100, sz: 12, f: IT, w: 5.5 }, { c: "k", x: 111.5, y: 94.3, sz: 12.5, f: IT, w: 5.5 }], [], 12), ["2x^{k}"]);
+  assert.deepEqual(texs([{ c: "y", x: 100, y: 100, f: IT, w: 5 }, { c: "=", x: 107, y: 100, f: SYM, w: 6 }, { c: "v", x: 115, y: 100, f: IT, w: 5 }, { c: "d", x: 120, y: 106.2, f: IT, w: 5 }]), ["y=v_{d}"]);
+});
+
+test("what a script follows goes before what it stands before (AH 2023 scheme Q7's bold e⁵ˣ on a line of its own, the comma after it on the text's)", () => {
+  const gs: G[] = [...word("gives", 100), { c: "e", x: 130, y: 311.6, sz: 12.8, f: IT, w: 6 }, { c: "5", x: 136, y: 305.8, sz: 9, f: UP, w: 4.5 }, { c: "x", x: 140.5, y: 305.8, sz: 8.6, f: IT, w: 4 }, { c: ",", x: 146, y: 310.4 }];
+  gs.slice(0, 5).forEach((g) => { g.y = 310.4; });
+  assert.deepEqual(texs(gs), ["e^{5x}"]);
+});
+
+test("a run a little off the baseline of what it runs through is one row with it (2018 Mechanics scheme Q15's e^{−0·2t})", () => {
+  const gs: G[] = [{ c: "e", x: 100, y: 100, sz: 12, f: IT, w: 5.5 }, { c: "0", x: 106, y: 96, sz: 8, f: UP, w: 4 }, { c: "·", x: 110, y: 95.4, sz: 8, f: SYM, w: 2.5 }, { c: "2", x: 113, y: 96, sz: 8, f: UP, w: 4 }, { c: "t", x: 117, y: 95.4, sz: 8, f: IT, w: 3 }];
+  assert.ok(/e\^\{0.*2.*t\}/.test(texs(gs, [], 12)[0]!), texs(gs, [], 12)[0]!);
+});
+
+test("a subscript past its size's reach under a bar is its letter's (N5 Physics 2020 Q7's R₁)", () => {
+  const gs: G[] = [{ c: "a", x: 165, y: 93.8, sz: 13.3, f: IT, w: 6 }, { c: "R", x: 152, y: 112.7, sz: 13.3, f: IT, w: 8 }, { c: "1", x: 158, y: 116.2, sz: 7.7, f: UP, w: 4 }, { c: "+", x: 164, y: 112.7, sz: 13.3, f: SYM, w: 7 },
+    { c: "R", x: 172, y: 112.7, sz: 13.3, f: IT, w: 6 }, { c: "2", x: 178, y: 116.2, sz: 7.7, f: UP, w: 4 }];
+  assert.deepEqual(texs(gs, [bar(151.4, 183.2, 98.9)], 13.3), ["\\dfrac{a}{R_{1}+R_{2}}"]);
+});
+
+test("a numerator's row beside a tall bracket is the numerator's (2019 AH scheme Q17's 63(1 − …))", () => {
+  const br = (c: string, x: number): G => ({ c, x, y: 251, sz: 12, sy: 2.4, f: SYM, w: 4, box: [x, 232, x + 4, 259] });
+  const gs: G[] = [{ c: "6", x: 118, y: 248, f: UP, w: 6 }, { c: "3", x: 124, y: 248, f: UP, w: 6 }, br("(", 131), { c: "x", x: 136, y: 248, f: IT, w: 6 }, br(")", 143), { c: "2", x: 130, y: 276, f: UP, w: 6 }];
+  assert.ok(texs(gs, [bar(116, 149, 262)])[0]!.startsWith("\\dfrac{63"), texs(gs, [bar(116, 149, 262)])[0]!);
+});
+
+test("a line above is no numerator for the 1 under its end (old Higher 2013 scheme Q23's 1/√3 under \"or −2\")", () => {
+  const gs: G[] = [...word("k = 2 or", 368, { sz: 10 }).map((g) => ({ ...g, y: 419.2 })), { c: "1", x: 400, y: 427.4, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 400, y: 437, sz: 7, f: UP, w: 3.5 }];
+  assert.ok(texs(gs, [bar(397.9, 406.5, 430.4)], 10).some((t) => t.includes("{1}{2}")), JSON.stringify(texs(gs, [bar(397.9, 406.5, 430.4)], 10)));
+});
+
+test("a fraction's numerator takes no text past its bar (N5 Applications 2025 scheme Q5's \"4/3, this should be\")", () => {
+  const gs: G[] = [{ c: "4", x: 319, y: 303.5, sz: 14, f: UP, w: 7 }, ...word(", this", 330).map((g) => ({ ...g, y: 306.5 })), { c: "3", x: 319, y: 319.2, sz: 14, f: UP, w: 7 }];
+  assert.ok(!texs(gs, [bar(318.5, 326.5, 310)], 11).some((t) => t.includes("this") || t.includes("mathrm")), JSON.stringify(texs(gs, [bar(318.5, 326.5, 310)], 11)));
+});
+
+test("a ? is a numerator (N5 Mathematics 2018 scheme Q9's ?/sin 38)", () => {
+  const gs: G[] = [{ c: "?", x: 139, y: 417.6, sz: 11.5, f: UP, w: 5.5 }, { c: "x", x: 127, y: 434.7, sz: 11.5, f: IT, w: 6 }, { c: "y", x: 145, y: 434.7, sz: 11.5, f: IT, w: 6 }];
+  assert.ok(texs(gs, [bar(127, 155.6, 421.9)], 11.5)[0]!.startsWith("\\dfrac{?}"), texs(gs, [bar(127, 155.6, 421.9)], 11.5)[0]!);
+});
+
+test("a row under a rule running on past it over a sign is working, no denominator (2016 Higher scheme Q3's long division)", () => {
+  const gs: G[] = [...word("2x", 370, { sz: 12 }).map((g) => ({ ...g, y: 449.2 })), { c: "x", x: 395, y: 467.3, sz: 12, f: IT, w: 6 }, { c: "2", x: 401, y: 467.3, sz: 12, f: UP, w: 6 }, { c: "+", x: 421, y: 467.3, sz: 12, f: SYM, w: 7 }, { c: "3", x: 430, y: 467.3, sz: 12, f: UP, w: 6 }];
+  assert.ok(!texs(gs, [bar(370, 418, 452)], 12).some((t) => t.includes("frac")), JSON.stringify(texs(gs, [bar(370, 418, 452)], 12)));
+});
+
+test("a part typed off its bar's middle stays there (N5 Chemistry 2015 scheme Q15's 1)", () => {
+  const gs: G[] = [...word("a", 100, { w: 40 }).map((g) => ({ ...g, y: 90 })), { c: "1", x: 132, y: 107, f: UP, w: 6 }];
+  assert.ok(/\\kern[\d.]+em\s*1/.test(texs(gs, [bar(100, 140, 95)])[0]!), texs(gs, [bar(100, 140, 95)])[0]!);
+});
+
+test("a power after its subscript's end stands after it, no stack (AH Engineering 2025 scheme Q9's I_ON ²)", () => {
+  const gs: G[] = [{ c: "I", x: 100, y: 100, f: IT, w: 3 }, { c: "O", x: 103, y: 103, sz: 7.3, f: IT, w: 5 }, { c: "N", x: 108, y: 103, sz: 7.3, f: IT, w: 5 }, { c: "2", x: 113.5, y: 95.6, sz: 7.3, f: UP, w: 3.6 }, { c: "+", x: 118, y: 100, f: SYM, w: 6 }, { c: "x", x: 126, y: 100, f: IT, w: 5 }];
+  assert.ok(texs(gs)[0]!.includes("{}^{2}"), texs(gs)[0]!);
+});
+
+test("a limit's run stops at a bracket beside the sign (2017 AH scheme Q10's ∑ with r = 1 under it, its ⎝ on that row)", () => {
+  const gs: G[] = [{ c: "∑", x: 298.1, y: 91.8, sz: 15.9, f: SYM, w: 11.3 }, { c: "n", x: 302.1, y: 76.7, sz: 6.1, f: IT, w: 3 }, { c: "r", x: 299.3, y: 100.6, sz: 6.1, f: IT, w: 2.4 }, { c: "=", x: 302.3, y: 100.6, sz: 6.1, f: SYM, w: 3.4 }, { c: "1", x: 305.3, y: 100.6, sz: 6.1, f: UP, w: 3.1 },
+    { c: "x", x: 316, y: 89, sz: 10.6, f: IT, w: 5 }];
+  assert.ok(texs(gs, [], 10.6)[0]!.includes("_{r=1}"), texs(gs, [], 10.6)[0]!);
+});
+
+test("a formula's first bracket it cannot close is the text's, its unit in the text (2019 Higher Physics scheme Q1's \"(a = 32·9 (m s⁻²))\")", () => {
+  const gs: G[] = [{ c: "(", x: 100, y: 100, f: IT, w: 4 }, { c: "a", x: 104, y: 100, f: IT, w: 6 }, { c: "=", x: 112, y: 100, f: SYM, w: 6 }, { c: "3", x: 120, y: 100, f: UP, w: 6 }, { c: "(", x: 130, y: 100, f: TEXT, w: 4 }, ...word("m", 134).map((g) => ({ ...g, y: 100 })), { c: ")", x: 146, y: 100, f: TEXT, w: 4 }, { c: ")", x: 150, y: 100, f: TEXT, w: 4 }];
+  assert.deepEqual(texs(gs), ["a=3"]);
+});
+
+test("a letter of its own against a bracket is what it names (AH Statistics 2024 scheme Q7's E(X))", () => {
+  const gs: G[] = [...word("E", 100), { c: "(", x: 107, f: UP, w: 4 }, { c: "X", x: 111, f: IT, w: 7 }, { c: ")", x: 118, f: UP, w: 4 }];
+  assert.ok(texs(gs)[0]!.includes("E"), texs(gs)[0]!);
+});
+
+test("a script's letter is taken with it, however far a script stands (AH Statistics 2017 scheme Q8's σ²; old Higher 2011 Q3's u_{n+1})", () => {
+  assert.deepEqual(texs([{ c: "σ", x: 100, y: 100, f: SYM, w: 7 }, { c: "2", x: 110, y: 95.6, sz: 7, f: IT, w: 3.6 }, { c: "=", x: 116, y: 100, f: SYM, w: 6 }, { c: "4", x: 124, y: 100, f: IT, w: 6 }]), ["\\mathrm{σ}^{2}=4"]);
+  const gs: G[] = [...word("u", 100), ...word("n", 106, { sz: 7 }).map((g) => ({ ...g, y: 103.6 })), { c: "+", x: 110, y: 103.6, sz: 7, f: SYM, w: 4 }, { c: "1", x: 114, y: 103.6, sz: 7, f: UP, w: 4 }, { c: "=", x: 120, f: SYM, w: 6 }, { c: "x", x: 128, f: IT, w: 6 }];
+  assert.ok(texs(gs)[0]!.includes("_{\\mathrm{n}+1}"), texs(gs)[0]!);
+});
