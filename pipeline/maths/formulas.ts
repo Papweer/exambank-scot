@@ -32,6 +32,7 @@ const FENCES = ["fence", "delim", "matrix"];   // the constructs of tall bracket
 const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
                                     // Chemistry 2014 Q7): never taken in a formula's stride or with their scripts
 const STACK_TOUCH = 0.25;           // em: a base stands this close beside a stack of scripts
+const WORD_TOUCH = 0.2;             // em: and what follows it this close, its word's next letter
 const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
                                     // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
 export const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
@@ -43,7 +44,7 @@ export const FUNCTIONS = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cos
   "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);   // upright words that are maths (\sin), set against a formula
 const QUOTES = "“”‘";               // double quotation marks and an opening single one: the text's (a ’ may be a prime)
 const OPENING = "([", CLOSING = ")]";
-const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
+const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const ARROWS = "→←↔⇒⇐⇔⎯";
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
 const MATHS_ONLY: readonly Family[] = ["word-maths", "maths-extra", "greek", "mathtype"];   // a glyph in these is maths even upright
@@ -412,7 +413,8 @@ function stacked(line: readonly Item[]): Set<Item> {
   if (!out.size) return out;
   const printed = line.filter((t) => !sp(t)), stack = new Set(out);
   const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);   // (²⁰⁷₈₂Pb's P 2.0 pt on, 10 pt: old Higher Chemistry 2010 Q40)
-  const word = (k: number) => isLower(ch(printed[k]!)) && k + 1 < printed.length && lvOf(printed[k + 1]!) === 0 && isAlpha(ch(printed[k + 1]!)) && touch(printed[k]!, printed[k + 1]!);
+  const word = (k: number) => isLower(ch(printed[k]!)) && k + 1 < printed.length && lvOf(printed[k + 1]!) === 0 && isAlpha(ch(printed[k + 1]!))
+    && along(printed[k + 1]!)[0] - along(printed[k]!)[1] < WORD_TOUCH * Math.max(printed[k]!.size, printed[k + 1]!.size);   // (old Higher Chemistry 2008 scheme Q5's ⁰₋₁e, the "or" after it 0.25 em on)
   printed.forEach((g, k) => {                         // the base beside the stack, touching it: before it (⁴₂He after
     if (lvOf(g) !== 0) return;                        //  "particle ") or after it, never a word's first letter ("2 ¹₀n")
     const before = k + 1 < printed.length && stack.has(printed[k + 1]!) && touch(g, printed[k + 1]!);
@@ -533,14 +535,14 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     const own = gap.length === 1 && (gap[0] as MG).role === "maths" ? along(gap[0]!)[1] - along(gap[0]!)[0] : 0;
     if (markWeight(g, ln.slice(i, k)) && !inNumber(prev, g)) break;                     // (a mark in bold beside it)
     if (along(g)[0] - along(prev)[1] > room * Math.max(g.size, prev.size) + own) break;   // (MathType leaves more room round
-    if (sp(g)) spaced = true;                                                            //  = in display; one space glyph of its
+    if (sp(g)) { if (!(g as MG).setBack) spaced = true; }                                        //  = in display; one space glyph of its
     else if (kinds[k] === "seed" || kinds[k] === "maths" || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)))) { last = k; spaced = false; }   // own is inside)
     else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced) last = k; }
     else break;
   }
   while (last > i && ".,;:".includes(ch(ln[last]!)) && (last + 1 === ln.length || sp(ln[last + 1]!))) last--;   // (a sentence's stop)
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && !stepNumber(ln, i - 1) && !stepBullet(ln, i - 1) && (inNumber(ln[i - 1]!, ln[i]!) || (!markWeight(ln[i - 1]!, ln.slice(i, last + 1)) && (baseOf(ln[i - 1]!, ln[i]!) || prescript(ln, i) || stackedOn(ln[i - 1]!, ln[i]!)
-      || ((kinds[i - 1] === "between" || kinds[i - 1] === "name") && !sp(ln[i - 1]!) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
+      || ((kinds[i - 1] === "between" || kinds[i - 1] === "name") && (!sp(ln[i - 1]!) || (ln[i - 1] as MG).setBack) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
         || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reachesAcross(ln[i - 1]!, ln[i]!, widest)))))))) {   // (before a construct,
                                                       //  a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's)
     i--; text.pop();                                  // (never start inside a number, nor after the base of a script, nor

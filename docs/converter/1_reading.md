@@ -399,10 +399,10 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
 Colour is the op's, with near-black settled to 0. Bold and italic are the font's; `slant` the matrix's. Every coordinate, size and direction
 is rounded to 0.01 pt, halves to even (`core/geom.ts` `r2Even`), so a shared baseline is an equal y.
 
-A face turned twice, each glyph and its line, prints upright on a line a quarter turn from the level (`seated`: a CJK
-fallback's Latin, AH Engineering Science 2016 Q5's signs among Times letters): its digits and brackets all taller than
-wide, as no text turned so has them. Such glyphs go on the level, by their ink, on the line the least-risen of its digits'
-ink stands on.
+A face turned twice, each glyph and its line, prints upright (`seated`: a vertical-writing fallback's Latin, AdobeFanHeiti's
+in AH Engineering Science 2016 Q5's signs and AH Biology 2016 Q9's `x²/2D`): on a line a quarter turn from the level, its
+digits and brackets all taller than wide, as no text turned so has them. All of the face that is off the level on that page
+goes on the level, by its ink, on the line the least-risen of its digits' ink stands on.
 
 ## The readings
 

@@ -39,6 +39,7 @@ export interface MG {
   ring?: number;          // a circled number's ring
   sy?: number;            // its upright scale, where printed stretched (MathType's tall bracket: its glyph stretched)
   spaced?: true;          // a space character printed before it on its line (typed text's space: Word's; MathType prints none)
+  setBack?: true;         // a space character set back over the next glyph, no gap to speak of (rows.ts markSpaces)
 }
 
 /** a construct, finished: one atom for the levels above it */

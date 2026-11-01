@@ -423,10 +423,10 @@ function alongAcross(g: G): [number, number, number] {
   return [a, a + adv, across];
 }
 
-/** a face turned twice, each glyph and its line, so that it prints upright (a CJK fallback's Latin: AH Engineering Science
- *  2016 Q5's signs, among Times letters on the level): on a line a quarter turn from the level, its digits and brackets all
- *  taller than wide, as no text turned so has them -> on the level, by their ink, on the line its digits' ink stands on, by
- *  the least of them */
+/** a face turned twice, each glyph and its line, so that it prints upright (a vertical-writing fallback's Latin: AH Engineering
+ *  Science 2016 Q5's signs, AH Biology 2016 Q9's 2D, among Times letters on the level): on a line a quarter turn from the
+ *  level, its digits and brackets all taller than wide, as no text turned so has them -> all of it on the page that is off
+ *  the level, by their ink, on the line its digits' ink stands on, by the least of them */
 function seated(gs: G[]): G[] {
   const faces = new Map<number, { upright: boolean; rise: number }>();
   for (const g of gs) {
@@ -436,7 +436,7 @@ function seated(gs: G[]): G[] {
     if (g.ink[3] - g.ink[1] <= g.ink[2] - g.ink[0]) face.upright = false;
     if (/\d/.test(g.c)) face.rise = Math.min(face.rise, (g.y - g.ink[3]) / g.sz);
   }
-  const level = (g: G) => { const f = faces.get(g.font); return !!f && f.upright && f.rise < Infinity && g.dir[0] === 0 && !!g.ink; };
+  const level = (g: G) => { const f = faces.get(g.font); return !!f && f.upright && f.rise < Infinity && g.dir[1] !== 0 && !!g.ink; };
   if (!gs.some(level)) return gs;
   return gs.map((g) => {
     if (!level(g)) return g;

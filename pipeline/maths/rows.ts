@@ -37,12 +37,14 @@ export const RAISED = 0.45;         // em: a small fraction's bar this far over 
 export const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
 export const DISPLAY = 1.5;         // MathType sets a big operator this many times its line's text size (∫ at 18 pt in 12 pt)
 export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
+const THIN_GAP = 0.15;              // em: glyphs this close with a space set back over the second have no space between them
+const WORD_GAP = 1;                 // em: nor have those this far apart: what lies between is no space's
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
 const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle
-const SCALED = "()[]{}|√" + BIG_OPS + BRACKET_PIECES + INTEGRAL_PIECES;
+const SCALED = "()[]{}|√…" + BIG_OPS + BRACKET_PIECES + INTEGRAL_PIECES;
 
-/** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece): never a
- *  line's size */
+/** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece), and dots, of
+ *  any size (2022 Higher scheme Q3's at 15 pt among 11 pt digits): never a line's size */
 export const scaled = (g: MG) => SCALED.includes(g.c);   // (MathType stretches it to its content: brackets, bars, √, big operators)
 
 /** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,
@@ -96,7 +98,8 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
     if (subs.has(g)) { out.set(g, -1); continue; }
     const d = baseY - g.y, small = g.size < share * top;
     out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)
-      || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size)) ? 0   // (Symbol's + set high among a Word face's: old AH 2015 Q2's x² + 2)
+      || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size && !glyphs.some((h) => h.size < share * top && Math.abs(h.y - g.y) < 0.02 * top))) ? 0   // (Symbol's + set high among a
+                                                      //  Word face's: old AH 2015 Q2's x² + 2; never on its scripts' own baseline: AH Engineering 2023 scheme Q5's η_{PV + element})
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
   const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]), lead = along[0]!, next = along[1];
@@ -126,13 +129,19 @@ const UNSCRIPTED: ReadonlySet<string> = new Set("/,;:");   // (a set: a construc
 /** an item a subscript can follow: a closing bracket, a letter or digit, a construct */
 const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
 
-/** each glyph a space character is printed before on its line marked spaced (a typed space, whatever its width) */
+/** each glyph a space character is printed before on its line marked spaced (a typed space, whatever its width); one set back
+ *  over the glyph after it marked itself, which stops no formula (Word's "3·08" and "× 100", a space box over the 8), and
+ *  spacing the glyph after it only across a word's gap ("26 000"), which a sign has of itself */
 export function markSpaces(items: readonly Item[]): void {
   for (const s of items) {
     if (isCon(s) || !isSpace(s.c)) continue;
-    const next = items.filter((t): t is MG => !isCon(t) && !isSpace(t.c) && t.box[0] >= s.box[0] - 0.5 && Math.abs(t.y - s.y) < 0.3 * t.size)
-      .sort((a, b) => a.box[0] - b.box[0])[0];
-    if (next) next.spaced = true;
+    const on = items.filter((t): t is MG => !isCon(t) && !isSpace(t.c) && Math.abs(t.y - s.y) < 0.3 * t.size);
+    const next = on.filter((t) => t.box[0] >= s.box[0] - 0.5).sort((a, b) => a.box[0] - b.box[0])[0];
+    if (!next) continue;
+    const before = Math.max(-Infinity, ...on.filter((t) => t !== next && t.box[2] <= next.box[0] + 0.5).map((t) => t.box[2])), gap = (next.box[0] - before) / next.size;
+    const back = next.box[0] < s.box[2] - 0.5;
+    if (back) s.setBack = true;
+    if (!back || (THIN_GAP <= gap && gap <= WORD_GAP && !SIGNS_SPACED.has(next.c))) next.spaced = true;   // (nothing near before it: a construct's, "(555 − 420)/555 × 100")
   }
 }
 

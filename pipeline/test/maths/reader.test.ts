@@ -514,6 +514,33 @@ test("dots on the line after a power stay on the line (N5 2024 scheme Q13's x^{3
   assert.ok(!texs(gs, [bar(349, 353, 93.6)], 12)[0]!.includes("prescript"), texs(gs, [bar(349, 353, 93.6)], 12)[0]);
 });
 
+test("large dots among digits set no line's baseline (2022 Higher scheme Q3's 7·8…)", () => {
+  const gs: G[] = [{ c: "x", x: 94, y: 610, sz: 12.5, f: IT, w: 5.5 }, { c: "=", x: 102, y: 610, sz: 12.5, f: SYM, w: 6.9 }, { c: "7", x: 111, y: 610, sz: 11.4, f: UP, w: 5.9 }, { c: ".", x: 117, y: 610, sz: 12.5, f: UP, w: 3 }, { c: "8", x: 120, y: 610, sz: 11.4, f: UP, w: 5.9 }, { c: "…", x: 126, y: 610.4, sz: 15.1, f: SYM, w: 15 }];
+  assert.ok(!texs(gs, [], 12)[0]!.includes("prescript"), texs(gs, [], 12)[0]);
+});
+
+test("a stack's letter 0.25 em before the next word is the stack's base (old Higher Chemistry 2008 scheme Q5's ⁰₋₁e)", () => {
+  const gs: G[] = [{ c: "0", x: 155.6, y: 92.5, sz: 6, f: UP, w: 3 }, { c: "e", x: 158.4, y: 97.7, sz: 11, f: UP, w: 4.9 }, { c: "-", x: 153.6, y: 99.5, sz: 6, f: UP, w: 2 }, { c: "1", x: 155.6, y: 99.5, sz: 6, f: UP, w: 3 }, ...word("or", 166, { y: 97.7, sz: 11, w: 5.3 })];
+  assert.ok(texs(gs, [], 11).some((t) => t.includes("mathrm{e}")), texs(gs, [], 11).join(" | "));
+});
+
+test("a space set back over the next glyph, the glyphs close, stops no formula and prints no space (Word's 3·08 × 10⁴, Higher Physics 2020 scheme Q2)", () => {
+  const u = (c: string, x: number, w = 5.8): G => ({ c, x, y: 221, sz: 11, f: UP, w });
+  const gs: G[] = [{ c: "F", x: 134, y: 221, sz: 11, f: IT, w: 6.7 }, { c: "=", x: 144, y: 221, sz: 11, f: SYM, w: 6 }, u("3", 152.2), u("·", 159.2, 2.8), u("0", 163.3), u(" ", 169.6, 2.8), u("8", 170.1), u(" ", 176.3, 2.8), { c: "×", x: 176.5, y: 221, sz: 11, f: SYM, w: 6 }, u("1", 182.6), u("0", 188.4)];
+  assert.ok(texs(gs, [], 11).some((t) => /^F=3.*08\\times10$/.test(t) && !t.includes("\\ ")), texs(gs, [], 11).join(" | "));
+});
+
+test("a set-back space stops no formula across a wider gap either (2019 Higher Q6's k > 0)", () => {
+  const u = (c: string, x: number, w: number, f: number = UP): G => ({ c, x, y: 446.5, sz: 12, f, w });
+  const gs: G[] = [u("k", 387.9, 5.3, IT), u(" ", 394.6, 3), u(">", 395.5, 6.6, SYM), u(" ", 402.7, 3), u("0", 403.5, 5.7)];
+  assert.deepEqual(texs(gs, [], 12), ["k>0"]);
+});
+
+test("a full-size sign on its scripts' own baseline is one of them (AH Engineering 2023 scheme Q5's η_{PV + element})", () => {
+  const gs: G[] = [{ c: "η", x: 133.9, y: 96.8, sz: 11.3, f: SYM, w: 6.3 }, { c: "P", x: 139.9, y: 100, sz: 7.5, f: IT, w: 4.1 }, { c: "V", x: 144, y: 100, sz: 7.5, f: IT, w: 4.4 }, { c: "+", x: 149.6, y: 100, sz: 11.3, f: SYM, w: 6.3 }, { c: "e", x: 156.1, y: 100, sz: 7.5, f: IT, w: 4.1 }];
+  assert.ok(!texs(gs, [], 11)[0]!.includes("{}_"), texs(gs, [], 11)[0]);
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

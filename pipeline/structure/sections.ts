@@ -66,7 +66,6 @@ export interface TextCtx {
   right: number | null;             // the column's edge
   drawings: readonly Box[];         // the region's drawings (nothing printed between two lines)
   dirs: readonly number[];          // DocModel.dirs: each direction's cos and sin
-  upright?: ReadonlySet<number>;    // glyphs read turned that a hand correction sets upright where their ink prints
 }
 
 export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[] {
@@ -256,12 +255,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     if (first.dir !== 0) {                            // (turned about its box's top-left corner)
       const g = pg.glyphs, k = first.glyphs.find((q) => !isSpace(g.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
       const f = layout.first(first.runs, style);
-      if (ctx.upright?.has(k) && sec.lines.length === 1 && first.items.every((q) => q >= 0)) {
-        const ks = first.glyphs.filter((q) => !isSpace(g.c[q]!)), ink = (j: number) => ks.map((q) => g.ink[4 * q + j]!);   // (a hand
-        const x0 = r2(Math.min(...ink(0))), base = r2(Math.max(...ink(3)));   //  correction, corrections.json: upright, on its ink's foot)
-        out.x = x0; out.y = r2(base - f);
-        out.lines = sec.lines.map((l) => ({ ...l, dir: 0, x0, x1: r2(Math.max(...ink(2))), base, top: r2(Math.min(...ink(1))), bottom: base }));
-      } else if (c < -0.99 && sec.lines.length === 1 && first.items.every((q) => q >= 0) && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!) {
+      if (c < -0.99 && sec.lines.length === 1 && first.items.every((q) => q >= 0) && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!) {
         const ks = first.glyphs.filter((q) => !isSpace(g.c[q]!));   // (set leftwards, its ink over its baseline: mirrored, not turned
         out.x = r2(Math.min(...ks.map((q) => g.box[4 * q]!)));       //  (N5 Chemistry 2023 Q4's "+" and "H" in a diagram, symmetric):
         out.y = r2(g.y[k]! - f);                                      //  upright where it printed, its letters in the page's order)
