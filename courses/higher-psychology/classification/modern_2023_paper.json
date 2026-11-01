@@ -1,0 +1,92 @@
+[
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "SLEEP.psychodynamic",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "SLEEP.biological",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "SLEEP.dement",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 12,
+    "topic": "SLEEP.cognitive",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "CONFORM.types",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 8,
+    "topic": "CONFORM.factors",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 16,
+    "topic": "CONFORM.milgram",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

@@ -1,0 +1,102 @@
+[
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "SLEEP.biological",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "SLEEP.cognitive",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 14,
+    "topic": "SLEEP.factors",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "SLEEP.dement",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 4,
+    "topic": "CONFORM.mori",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "a.ii",
+    "marks": 6,
+    "topic": "CONFORM.mori",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "CONFORM.factors",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 14,
+    "topic": "CONFORM.obedience",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

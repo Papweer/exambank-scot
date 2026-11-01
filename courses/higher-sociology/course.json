@@ -1,0 +1,82 @@
+{
+ "id": "higher-sociology",
+ "name": "Higher Sociology",
+ "level": "Higher",
+ "subject": "Sociology",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "human",
+    "later",
+    "later"
+   ],
+   "left_out": {
+    "q": [],
+    "marks": 20,
+    "why": "the paper's essay, the only question of 20 marks or more, 25 marks from 2019: one answered whole by a candidate's own theories and study (subjects.md); it moves between sections and numbers from year to year"
+   }
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18",
+   "sections": [
+    "human",
+    "later",
+    "later"
+   ],
+   "left_out": {
+    "q": [],
+    "marks": 20,
+    "why": "the paper's essay, the only question of 20 marks or more, 25 marks from 2019: one answered whole by a candidate's own theories and study (subjects.md); it moves between sections and numbers from year to year"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "human": {
+   "name": "Human society",
+   "short": "Human society",
+   "marks": 30,
+   "minutes": 60
+  },
+  "later": {
+   "name": "Culture and identity, and social issues",
+   "short": "Culture and issues",
+   "marks": 25,
+   "minutes": 50
+  }
+ },
+ "units_short": {
+  "HUMAN": "Human society",
+  "CULTURE": "Culture and identity",
+  "ISSUES": "Social issues",
+  "OFF": "Old course topics"
+ }
+}

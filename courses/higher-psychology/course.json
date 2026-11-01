@@ -1,0 +1,112 @@
+{
+ "id": "higher-psychology",
+ "name": "Higher Psychology",
+ "level": "Higher",
+ "subject": "Psychology",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2024,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2024 on)",
+   "short": "H 2024–",
+   "sections": [
+    "individual",
+    "social",
+    "additional"
+   ]
+  },
+  {
+   "id": "second",
+   "folder": "modern",
+   "from": 2019,
+   "to": 2023,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019–23)",
+   "short": "H 2019–23",
+   "sections": [
+    "individual",
+    "social"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18",
+   "sections": [
+    "additional",
+    "individual",
+    "social"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "individual": {
+   "name": "Individual behaviour",
+   "short": "Individual",
+   "marks": 20,
+   "minutes": 40
+  },
+  "social": {
+   "name": "Social behaviour",
+   "short": "Social",
+   "marks": 20,
+   "minutes": 40
+  },
+  "additional": {
+   "name": "Additional topics",
+   "short": "Additional",
+   "marks": 20,
+   "minutes": 40
+  }
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "OR",
+    "where": "whole"
+   },
+   {
+    "text": "Question # —",
+    "where": "start"
+   }
+  ]
+ },
+ "units_short": {
+  "SLEEP": "Sleep and dreams",
+  "CONFORM": "Conformity and obedience",
+  "DEPRESSION": "Depression",
+  "MEMORY": "Memory",
+  "STRESS": "Stress",
+  "PREJUDICE": "Prejudice",
+  "RELATIONSHIPS": "Social relationships",
+  "AGGRESSION": "Aggression",
+  "RESEARCH": "Research",
+  "OFF": "Old course topics"
+ }
+}

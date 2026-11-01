@@ -1,0 +1,78 @@
+{
+ "id": "n5-sociology",
+ "name": "National 5 Sociology",
+ "level": "National 5",
+ "subject": "Sociology",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space": "ruled",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2015–17)",
+   "short": "N5 2015–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "human": {
+   "name": "Human society",
+   "short": "Human society",
+   "marks": 30,
+   "minutes": 52,
+   "units": [
+    "HUMAN"
+   ]
+  },
+  "culture": {
+   "name": "Culture and identity",
+   "short": "Culture",
+   "marks": 20,
+   "minutes": 34,
+   "units": [
+    "CULTURE"
+   ]
+  },
+  "issues": {
+   "name": "Social issues",
+   "short": "Social issues",
+   "marks": 20,
+   "minutes": 34,
+   "units": [
+    "ISSUES"
+   ]
+  }
+ },
+ "units_short": {
+  "HUMAN": "Human society",
+  "CULTURE": "Culture and identity",
+  "ISSUES": "Social issues",
+  "OFF": "Old course topics"
+ }
+}

@@ -1,0 +1,154 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "RESEARCH.process",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "RESEARCH.sampling",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "RESEARCH.methods",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "RESEARCH.statistics",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "e",
+    "marks": 6,
+    "topic": "RESEARCH.process",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b.i",
+    "marks": 4,
+    "topic": "SLEEP.dement",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b.ii",
+    "marks": 4,
+    "topic": "SLEEP.dement",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The study described in part (i) is one research study that relates to the topic of sleep, dreams and sleep disorder, for example Dement and Kleitman (1957), a laboratory experiment on the relationship between eye movements and dreaming."
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "SLEEP.cognitive",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) asks for a sleep disorder (insomnia, narcolepsy, circadian rhythm disorder), which the current course no longer has; sleep disorders are not in the current specification. Parts (b)(i) and (b)(ii) accept studies such as Dement and Kleitman or Czeisler, which are on the course, though Van der Werf is not. Part (c) on the cognitive approach to sleep and dreams is on the course."
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "OFF.social",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "CONFORM.factors",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "CONFORM.mori",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) asks for strategies for resisting social pressure/coercion (taking responsibility for one's actions, Kohlberg's moral reasoning), which the current course no longer has; parts (b) and (c) are on the course."
+ }
+]

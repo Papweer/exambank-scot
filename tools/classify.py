@@ -363,18 +363,19 @@ def context_unit(e):
     """the context a question is printed under (History's "Part A — The Wars of Independence, 1286–1328", the index's
     context: pipeline/index/questions.ts G15) and its unit by rule, the taxonomy's unit whose name shares most words
     with its part's and section's titles together (Higher Classical Studies' "Power and freedom" under Greece and under
-    Rome; N5's "Pompeii" names one word, "The Roman World" the rest), its part's title first where two tie, or (None,
-    None)"""
+    Rome; N5's "Pompeii" names one word, "The Roman World" the rest), a unit named as the part first (N5 Modern Studies'
+    "Democracy in Scotland" under "Democracy in Scotland and the United Kingdom"), its part's title first where two tie,
+    or (None, None)"""
     key = re.sub(r"_paper$", "", e["source"]["paper"])
     entry = next((x for x in load_paper_index(key)["questions"] if x["part"] == e["part"] and x["q"] == e["q"]), {})
     ctx = entry.get("context") or {}
     words = lambda t: set(re.findall(r"[a-z]{3,}", (t or "").lower())) - {"the", "and", "from", "its", "historical"}
-    part, section, best = words(ctx.get("part")), words(ctx.get("section")), (0, 0, None)
+    part, section, best = words(ctx.get("part")), words(ctx.get("section")), (0, 0, 0, None)
     for code, name in taxonomy.load()["units"].items():
-        n = (len((part | section) & words(name)), len(part & words(name)))
-        if n > best[:2]:
+        n = (part == words(name), len((part | section) & words(name)), len(part & words(name)))
+        if n > best[:3]:
             best = (*n, code)
-    return (ctx.get("part") or ctx.get("section"), best[2]) if best[0] >= 2 else (None, None)
+    return (ctx.get("part") or ctx.get("section"), best[3]) if best[1] >= 2 else (None, None)
 
 
 def question_text(e, q):

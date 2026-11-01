@@ -1,0 +1,17 @@
+{
+ "modern_2015": {
+  "1_1": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 2,
+    "at": [
+     115.6,
+     62
+    ],
+    "label": "a",
+    "why": "the scheme's row for (a) prints only the question's number, '1.', in its label column"
+   }
+  ]
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "id": "n5-psychology",
+ "name": "National 5 Psychology",
+ "level": "National 5",
+ "subject": "Psychology",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space": "ruled",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2019 on)",
+   "short": "N5 2019–",
+   "sections": [
+    "individual",
+    "social"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "individual": {
+   "name": "Individual behaviour",
+   "short": "Individual",
+   "marks": 35,
+   "minutes": 60,
+   "units": [
+    "SLEEP",
+    "PERSONALITY",
+    "PHOBIAS"
+   ]
+  },
+  "social": {
+   "name": "Social behaviour",
+   "short": "Social",
+   "marks": 35,
+   "minutes": 60,
+   "units": [
+    "CONFORM",
+    "ALTRUISM",
+    "NVC"
+   ]
+  }
+ },
+ "units_short": {
+  "SLEEP": "Sleep and dreams",
+  "PERSONALITY": "Personality",
+  "PHOBIAS": "Phobias",
+  "CONFORM": "Conformity",
+  "ALTRUISM": "Altruism",
+  "NVC": "Non-verbal communication",
+  "RESEARCH": "Research",
+  "OFF": "Old course topics"
+ }
+}

@@ -10,7 +10,8 @@ Read the question's opening words.
   point
 - `explain` — "Explain …", "Explain, in detail, …", "Why …": a reason, cause or effect, a mark for each developed point
 - `apply` — "Using your knowledge of …, explain why …", a scenario or case study to explain or advise on: knowledge
-  applied to a person or situation the question gives, its marks needing the link to them
+  applied to a person or situation the question gives, its marks needing the link to them; a small calculation on the
+  question's own figures ("Calculate the mean …")
 - `analyse` — "Analyse …": a study, theory or issue broken into its parts and linked, a mark for each developed point
 - `evaluate` — "Evaluate …": strengths and weaknesses of a study, theory or argument, to a supported view
 - `judgement` — "To what extent …", "How far do you agree? Give reasons for your answer.", "… Do you agree?": a view
