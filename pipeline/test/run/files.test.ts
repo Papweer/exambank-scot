@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { writeQuestion } from "../../run/files.ts";
+import { removeQuestion, writeQuestion } from "../../run/files.ts";
 
 test("files: a question's stale figures go only when this run wrote its question file", () => {
   const exp = fs.mkdtempSync(path.join(os.tmpdir(), "export-")), dir = path.join(exp, "q", "x");
@@ -14,5 +14,14 @@ test("files: a question's stale figures go only when this run wrote its question
   writeQuestion(exp, "x", [{ path: "q/x.json", text: "{}" }, { path: "q/x/fig-0.svg", text: "new" }]);
   assert.deepEqual(fs.readdirSync(dir), ["fig-0.svg"]);
   assert.equal(fs.readFileSync(path.join(dir, "fig-0.svg"), "utf8"), "new");
+  fs.rmSync(exp, { recursive: true });
+});
+
+test("files: a question no longer in its course goes from the export, its neighbour stays", () => {
+  const exp = fs.mkdtempSync(path.join(os.tmpdir(), "export-")), q = path.join(exp, "q");
+  fs.mkdirSync(path.join(q, "x"), { recursive: true });
+  for (const f of ["x.json", "x.work.json", "x/fig-0.svg", "x2.json"]) fs.writeFileSync(path.join(q, f), "{}");
+  removeQuestion(exp, "x");
+  assert.deepEqual(fs.readdirSync(q), ["x2.json"]);
   fs.rmSync(exp, { recursive: true });
 });

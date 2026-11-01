@@ -10,7 +10,7 @@
 //   exports' digests and the comparisons'
 //   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id;
 //   sampled() -> the ids the last `convert --sample` converted, or null
-//   reportsOf(qid) -> its reports; close()
+//   reportsOf(qid) -> its reports; retire(ids) -> the questions no longer among ids, their rows deleted; close()
 //   compareKey(digest, workFile) -> "<export digest>:<work file's>"; exportOf(key) -> the export digest it was made of
 
 import crypto from "node:crypto";
@@ -73,6 +73,20 @@ export class Reports {
       this.db.exec("ROLLBACK");
       throw e;
     }
+  }
+
+  /** the rows of every question not among ids go (left out, or gone from its index), and those questions are returned:
+   *  nothing converts them again, so a row would stand on the review list for good */
+  retire(ids: readonly string[]): string[] {
+    const keep = new Set(ids), held = this.db.prepare("SELECT qid FROM report UNION SELECT qid FROM time UNION SELECT qid FROM compare UNION SELECT qid FROM todo").all();
+    const gone = held.map((r) => String(r.qid)).filter((q) => !keep.has(q));
+    this.db.exec("BEGIN");
+    for (const table of ["report", "time", "compare", "todo"]) {
+      const clear = this.db.prepare(`DELETE FROM ${table} WHERE qid = ?`);
+      for (const q of gone) clear.run(q);
+    }
+    this.db.exec("COMMIT");
+    return gone;
   }
 
   /** a question's review list entry (run/review.ts), written with its reports */

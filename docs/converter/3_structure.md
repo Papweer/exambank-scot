@@ -154,7 +154,6 @@ and the keys the writer looks objects up by. They are not the export's ids, whic
 | `ANSWER` 9, `NOTE` 10 | Answer lines and boxes; "Space for working and answer" |
 | `TEXT` 11 | Text |
 | `FIGURE` 12, `IMAGE` 15 | A figure's drawings; its pictures |
-| `SHAPE` 14, `CELL` 16, `OPTION` 17 | Defined (the comparison's printed planes read them), but no step claims them: shapes, cells and options are made of objects, not items |
 
 - **One owner.** `claim(kind, page, id, owner, why)` refuses an item that is already owned and records the conflict
   (`conflicts`), unless the owner is the same. Each conflict is a bug in the order of the steps or in what a step

@@ -41,3 +41,18 @@ test("reports: the comparison's sample is the last sample convert's questions, w
     assert.deepEqual(db.sampled(), ["q1", "q3"]);
   } finally { db.close(); fs.rmSync(dir, { recursive: true }); }
 });
+
+test("reports: a question no longer in its course goes from every table, and is named", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-")), db = new Reports(path.join(dir, "reports.sqlite"));
+  try {
+    const run = db.begin("convert --course x", 2);
+    for (const q of ["kept", "left"]) { db.write(run, q, [{ stage: "spec", ok: false, failures: [], counts: {} }], [["spec", 2]]); db.todo(run, q, { todo: {} }); db.compare(run, q, {}, null, "c"); }
+    db.end(run, 0, 2);
+    assert.deepEqual(db.retire(["kept"]), ["left"]);
+    assert.deepEqual([...db.todos().keys()], ["kept"]);
+    assert.deepEqual(db.failed(), ["kept"]);
+    assert.deepEqual([...db.digests().compared.keys()], ["kept"]);
+    assert.deepEqual([...db.costs().keys()], ["kept"]);
+    assert.deepEqual(db.retire(["kept"]), []);
+  } finally { db.close(); fs.rmSync(dir, { recursive: true }); }
+});

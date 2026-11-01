@@ -196,7 +196,7 @@ function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<s
     why.push(`coverage: ${plural(ink.length, "piece")} of printed ink the reading lost`);
     for (const f of ink) { malformed.push(`coverage: ${f.message}`); if (f.printed) marks.push(...at.printed(f.piece, f.printed, `lost ink: ${f.message}`)); }
   }
-  if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
+  if (side === "paper" && cov.some((f) => ["outside", "totals"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
   const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
   if (lines.length) {
     why.push(`layout: ${plural(lines.length, "line")} off`);

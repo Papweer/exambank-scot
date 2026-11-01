@@ -287,7 +287,8 @@ on the comparison. The **side digest** of the review list is a digest of what on
 | `compare` | `qid` | `body` (the comparison's report, JSON), `digest` (the compare key), `checker`, `run` |
 | `todo` | `qid` | `body` (the review list entry, JSON), `run` |
 
-A report keeps failures only, each with a cause code (the codes are listed per check in
+A convert first deletes the rows and export files of questions no longer in the course (gone from the index, left out, or
+merged), which nothing would convert again. A report keeps failures only, each with a cause code (the codes are listed per check in
 [6_checks.md](6_checks.md#the-checks)); the codes of `core/errors.ts` (`timeout`, `thrown`, `bad-input`,
 `replay-drift`, `fonts`) can stand in any stage. Useful queries (`sqlite3 -readonly …`):
 
