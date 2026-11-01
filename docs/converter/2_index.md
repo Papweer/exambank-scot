@@ -379,7 +379,9 @@ inside one are no question's (an exhibit's numbered list). Its block, exhibits a
 it and given as a source, `n: "case"`, to the questions after it up to the next study or section; the hand-over line
 goes to its first question. What a section prints between its rubric and its first question, words no fixed phrase
 explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
-table). A passage for one question ("Read the following case study and answer the question below",
+table), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
+("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. A study after a question starts
+under its last mark, or, that question removed, on the page after the hand-over before it (2021's Q1). A passage for one question ("Read the following case study and answer the question below",
 Care) stays in that question, as printed, and leaves the question before it (`leadIns()`); so does a picture's line over
 the number it serves ("Image for Q2", Art and Design's, the picture between it and the number), a line under its picture
 ("Refer to this image …", Higher Photography's: the lead starts at the picture) and a rubric's list of options ("Select ONE

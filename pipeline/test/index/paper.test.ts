@@ -72,3 +72,10 @@ test("a scheme's last row atop the next question's page, its part's label first,
 test("a mark on a line naming a Total is a mark; only \"Total marks\" is not (N5 Economics 2021 Q5)", { skip: !fs.existsSync(loadCourse("n5-economics").pdf("modern_2021_paper")) }, () => {
   assert.equal(indexed("n5-economics", "modern_2021").file.questions.find((e) => e.q === 5)!.marks, 10);
 });
+
+test("a study after a removed question is the next one's; a section's lead its first question names stays there (N5 Business Management 2021)", { skip: !fs.existsSync(loadCourse("n5-business-management").pdf("modern_2021_paper")) }, () => {
+  const { questions } = indexed("n5-business-management", "modern_2021").file, q = (n: number) => questions.find((e) => e.q === n)!;
+  assert.deepEqual(q(2).sources?.map((s) => s.n), ["case"]);
+  assert.ok(q(3).text.startsWith("Product life cycle"), q(3).text);
+  for (const n of [3, 4, 5, 6, 7]) assert.equal(q(n).sources, undefined, `Q${n}`);
+});

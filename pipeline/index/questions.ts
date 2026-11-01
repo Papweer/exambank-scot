@@ -123,9 +123,10 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   leadIns(ix, questions);
   for (const q of questions) { q.regions = widened(ix, q.regions); for (const r of q.regions) reach(ix, r, true); }   // (rule B4)
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
-  const material = giveStudies(ix, questions, studies, starts), sourced = readSources(ix, questions, heads);   // (G16: the sources cut out of the questions' regions)
-  if (giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts) || sourced || material)
-    for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
+  giveStudies(ix, questions, studies, starts);
+  readSources(ix, questions, heads);               // (G16: the sources cut out of the questions' regions)
+  giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts);
+  for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
   const x: Partial<Record<0 | 1, number>> = {};
