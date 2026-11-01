@@ -586,7 +586,7 @@ converted (rules A and B):
 **The scheme areas** (`settleSchemes()`):
 - A question's first region starts at the row rule over its number (within `SNAP`, 40 pt, never above the page's
   content top) when ink lies between the rule and its number line (notes printed above the number in the row's other
-  columns: old AH Physics 2007 Q1); a continuation of the question before with no rule closing it gives way.
+  columns: old AH Physics 2007 Q1); a continuation of the question before with no rule closing it gives way, as does one a rule closes unless it opens with a part's label: that is the question before's last row, atop the page the next one starts on (N5 Economics 2019 Q5 (d)(ii)), where a note or a table's header is the next one's (old Higher Mathematics 2014 Q4's).
 - Where two questions meet on a page, the boundary moves up to the row rule (`rowRuleYs()`: levels spanning
   `ROW_RULE`, 0.4 of the page width, `JOINTS` 80% drawn) above the later one's first line when that line stands above
   its number and the earlier question has text above the rule.
@@ -638,7 +638,7 @@ with regions and no column found, a word crossing the cut, a title printed on no
 
 **On the paper** (`paperMarks(ix, regions, column)`): words whose middle is in the regions, a number or steps
 ("2,2", summed) in the marks column (`inMarksColumn()`: the right edge within 2.5 pt of the parity's edge, or the centre
-within 4.5 pt of the page's old-layout centre), with no "Total" on its line and not set against another digit group
+within 4.5 pt of the page's old-layout centre), with no "Total marks" on its line (a "Total Cost" among a question's words is no total: N5 Economics 2021 Q5) and not set against another digit group
 within 0.3 of its height ("11 600") or following a list's "5," (old AH Biology 2013 MS's family tree). A region whose
 words repeat an earlier one's word for word is counted once. With `total`, the old layout's question totals "(9)": their
 middle in the region (in a region ending at the page's foot, their top in it or 10 pt under it; never the next

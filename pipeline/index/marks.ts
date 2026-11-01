@@ -158,7 +158,7 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       const lined = !total && column.kind === "centres" && page.words.some((o) => o !== w && MARKS.test(strip(o.text)) && inMarksColumn(r.page, o.box, column) && Math.abs(o.box[2] - w.box[2]) <= ALIGNED);   // (right-aligned
                                                     // with a mark of the column: a single digit under two, old Higher Geography 2008 Paper 2 Q6's "8")
-      if (!m || !(inColumn(w.box) || lined) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
+      if (!m || !(inColumn(w.box) || lined) || ws.some((o, i) => o.text === "Total" && /^marks?$/i.test(ws[i + 1]?.text ?? "") && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
       if (total && underTotal(page, w)) continue;   // (a section's total, printed right under its last question's)
       out.push({ word: w, page: r.page, value: total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0) });
     }

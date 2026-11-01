@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
@@ -58,4 +59,16 @@ test("marking types: tables with no name printed take their command for one, the
 test("a short strip over the next question's header, no upright through it, is no run-on: that one's title (Higher Geography 2021's \"Question 4: Energy\")", () => {
   const q = indexed("higher-geography", "modern_2021").file.questions.find((x) => x.part === 2 && x.q === 3)!;
   assert.ok(q.scheme!.regions.every((r) => r.page !== 25), JSON.stringify(q.scheme!.regions));
+});
+
+test("a scheme's last row atop the next question's page, its part's label first, is its own; a note there is the next one's", () => {
+  const { file } = indexed("higher-biology", "revised_higher_2012"), scheme = (q: number) => file.questions.find((e) => e.part === 2 && e.q === q)!.scheme!;
+  assert.ok("c.iii" in scheme(3).rows, Object.keys(scheme(3).rows).join());
+  assert.ok(!("iii" in scheme(4).rows), Object.keys(scheme(4).rows).join());
+  const maths = indexed("higher-mathematics", "old_higher_2014").file.questions.find((e) => e.part === 2 && e.q === 4)!.scheme!;
+  assert.equal(maths.regions[0]!.rect[1] < 80, true);   // ("Throughout this question treat coordinates …", over its first row)
+});
+
+test("a mark on a line naming a Total is a mark; only \"Total marks\" is not (N5 Economics 2021 Q5)", { skip: !fs.existsSync(loadCourse("n5-economics").pdf("modern_2021_paper")) }, () => {
+  assert.equal(indexed("n5-economics", "modern_2021").file.questions.find((e) => e.q === 5)!.marks, 10);
 });

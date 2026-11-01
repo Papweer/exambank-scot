@@ -15,13 +15,14 @@
 // a row of its own for the whole question ("q"), unless it is thinner than LEAD_MIN and holds words (the first row's
 // own line); a page's repeated table header is no part of a row run on.
 
-import { isSpace } from "../core/chars.ts";
+import { isSpace, strip } from "../core/chars.ts";
 import { centreAt, centreIn, type Box } from "../core/geom.ts";
 import { r2Even as r2 } from "../core/geom.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { Furn } from "../measures/furn.ts";
-import { empty, type IxDoc } from "./doc.ts";
+import { empty, wordsIn, type IxDoc } from "./doc.ts";
+import { LABEL_START } from "./numbers.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
@@ -237,7 +238,10 @@ export function settleSchemes(ms: IxDoc, written: readonly SchemeQuestion[]): Ma
     }
     if (!inked || header) continue;
     const before = [...segs].flatMap(([o, os]) => o === k ? [] : os.map((r, i) => ({ r, i })).filter(({ r }) => r.page === first.page && r.rect[1] < y0 && r.rect[3] > top));
-    if (before.some(({ r, i }) => i === 0 || (r.rect[1] < top - 2 && !empty(ms, r.page, [r.rect[0], r.rect[1], r.rect[2], top], false)))) continue;   // (the question
+    // (a row of its own, a rule closing it, opening with a part's label: the last of the question before, N5 Economics 2019
+    //  Q5 (d)(ii) atop Q6's page; a note or a table's header stands there for this one, old Higher Mathematics 2014 Q4's)
+    const closed = page.rules.some((r) => Math.abs(r.y1 + 0.1 - y0) <= 0.5) && LABEL_START.test(strip(wordsIn(page, [first.rect[0], top, first.rect[2], y0])[0]?.text ?? ""));
+    if (before.some(({ r, i }) => i === 0 || closed || (r.rect[1] < top - 2 && !empty(ms, r.page, [r.rect[0], r.rect[1], r.rect[2], top], false)))) continue;   // (the question
                                                       // before's own rows above it there: as ruled; a run-on holding nothing there, the last of Paper 1's
                                                       // area running to Paper 2's first, gives way: old Higher Mathematics 2009's 2.01 box)
     for (const { r } of before) r.rect = [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], r.rect[1])];
