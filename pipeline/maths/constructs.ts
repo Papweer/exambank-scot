@@ -11,14 +11,17 @@ import { isAlnum, isAlpha, isDigit, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { BRACKET_OF as BRACKET, BRACKET_PIECES, EXTENDERS, FEET, INTEGRAL_PIECES, STEP, TOPS } from "../pdf/symbols.ts";
-import { headed, joined, runsOn, type Bar } from "./rules.ts";
-import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
-import { homeOf } from "./axis.ts";
-import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
+import { BRACKET_OF as BRACKET, BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
 import { BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts";
-import { accentOf, boxOfItems, centreX, centreY, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
+import { homeOf } from "./axis.ts";
+import { delim, pairs, stacks, stretchedGlyph, tallGlyph } from "./brackets.ts";
+import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
+import { byRows, ch, startsAfter } from "./items.ts";
+import { marks } from "./marks.ts";
+import { headed, joined, runsOn, type Bar } from "./rules.ts";
+import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
+import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
 const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
 const DEN = 1.5;             // em: a denominator's within this under it
@@ -39,13 +42,11 @@ const HUG_BAND = 0.25;              // em: ink this far into the band of a const
 const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
                                     // however far: "1/√(1 − (v/c)²)"
 const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
-const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
 const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
 const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
 const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
 const ARROW_HEADS = "→←⟶⟵";
 
-const MARK_CHARS = "0123456789½¼¾";
 const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
                                     // product's dot too: old AH 2012 scheme Q11's "x . [x over √(1 − x²)]", its dot on the line)
 
@@ -64,21 +65,10 @@ interface BarParts {
   own: (t: Item) => boolean;        // no other bar beside it holds the item
 }
 
-const C = (t: Item) => (isCon(t) ? "￼" : t.c);
 /** an item stands over a span along (a bar's, a vinculum's): its middle within half a point of it */
 const overSpan = (t: Item, x0: number, x1: number) => x0 - 0.5 <= centreX(t) && centreX(t) <= x1 + 0.5;
-/** g starts where a script of h does: at h's right edge, from 0.2 em back to 0.3 em on (h's em) */
-const startsAfter = (g: Item, h: Item) => h.box[2] - 0.2 * h.size <= g.box[0] && g.box[0] <= h.box[2] + 0.3 * h.size;
 const alnum = (t: Item): boolean => (isCon(t) ? t.alnum : isAlnum(t.c));
 const inkOf = (t: Item): Box => (isCon(t) ? t.ink ?? t.box : t.ink);
-export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;   // (its box: the
-                                    // reading set it to its ink where that runs a third past it, MathType's tall variants)
-const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
-                                    // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
-                                    // scaled as a whole is not: AH Physics 2026 scheme Q15's Trebuchet "(1,1)"; nor the text's
-                                    // brackets stretched round a mark or a unit, N5 Physics 2015 scheme Q9's "(1)")
-export const stretchedGlyph = (g: MG, sy: number) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.role !== "text" && (g.sy ?? 1) >= STRETCHED * sy;
-
 /** a construct's atom: its box (its items' and drawings'), its home row's baseline, its size (its glyphs' median) */
 function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number | null, ctx: BuildCtx, pool: readonly Item[], small = false, bars: [number, number][] = []): Con {
   let box = boxOfItems(items);
@@ -95,30 +85,6 @@ function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number
   [con.y, con.line] = homeOf(con, glyphs, pool, ctx, axis !== null);
   return con;
 }
-
-export function* conGlyphs(c: Con): Generator<MG> {
-  for (const t of c.items) if (isCon(t)) yield* conGlyphs(t); else { yield t; yield* accentOf(t); }
-}
-/** a construct's drawings and those of the constructs in it */
-export function* conDrawings(c: Con): Generator<number> {
-  yield* c.drawings;
-  for (const t of c.items) if (isCon(t)) yield* conDrawings(t); else if (t.drawn) yield* t.drawn;
-}
-
-/** bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at its x
- *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the
- *  piece starts another (two brackets one under the other: N5 2022's four) */
-function stacks(pieces: readonly MG[]): MG[][] {
-  const out: MG[][] = [];
-  for (const g of [...pieces].sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])) {
-    const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && -1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size
-      && !((TOPS + "⌠").includes(g.c) && s.some((h) => (FEET + "⌡").includes(h.c))));   // (a new one under a finished one: 2017 AH scheme Q16's two ∫ in a column)
-    if (st) st.push(g); else out.push([g]);
-  }
-  return out;
-}
-const bracketOf = (st: readonly MG[]) => { for (const g of st) { const b = g.c in BRACKET ? BRACKET[g.c] : g.c; if (b) return b; } return null; };
-const opens = (st: readonly MG[]) => ["(", "[", "{", null].includes(bracketOf(st));   // (extenders alone: as the left ones were taken)
 
 const WORD_GAP: [number, number] = [0.15, 2.0];   // em: a gap along a line between these is a word space
 
@@ -310,7 +276,7 @@ export class Builder {
     const full = (part: readonly Item[]) => { const top = Math.max(...part.map((t) => t.size)); return part.filter((t) => isCon(t) || t.size >= this.share() * top); };   // (a
     const ea = above.length ? this.extent(full(above), (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25) : null;   //  part's scripts may run past its bar: 2026
     const eb = below.length ? this.extent(full(below), (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25) : null;      //  AH scheme Q6's "3ⁿ over 2", its n past)
-    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || C(t) === "?"), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
+    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || ch(t) === "?"), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
     if (TRACING) trace("constructs.bar", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { x0, x1, above: above.length, below: below.length,
       ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}), over, headed: +headed(bar, ctx.sh, taken), runsOn: +runsOn(bar, ctx.sh),
       pieced: +this.pieced(bar, above), ruled: +(ea !== null && eb !== null && this.ruled(bar, above, below)), joined: +joined(bar, ctx.sh, new Set([...taken, ...this.signs])) });
@@ -413,7 +379,7 @@ export class Builder {
       const own = sized([...conGlyphs(t)]);
       return own.length ? median(own.map((g) => g.y)) : t.y;
     });
-    const row = this.pool.filter((t) => ys.some((y) => Math.abs(t.y - y) < 0.05) && ours(t) && !BRACKET_PIECES.includes(C(t)) && !ENDS.includes(C(t)) && !BIG_OPS.includes(C(t))
+    const row = this.pool.filter((t) => ys.some((y) => Math.abs(t.y - y) < 0.05) && ours(t) && !BRACKET_PIECES.includes(ch(t)) && !ENDS.includes(ch(t)) && !BIG_OPS.includes(ch(t))
       && !(t.kind === "g" && this.marks.has(t)))   // (a big operator ends it too: old 2013 AH scheme Q6's "∫ (⅓ du)/u", the ⅓'s 3 on its line)
       .sort((a, b) => a.box[0] - b.box[0]);
     let lo = Math.min(...part.map((t) => t.box[0])), hi = Math.max(...part.map((t) => t.box[2]));
@@ -652,7 +618,7 @@ export class Builder {
     const x0 = Math.min(...run.map((g) => g.box[0])) - 0.1 * sz, x1 = Math.max(...run.map((g) => g.box[2])) + 0.1 * sz;
     const label: Record<"over" | "under", Item[]> = { over: [], under: [] };
     for (const side of [-1, 1] as const) {
-      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz && !this.stepNumber(t) && !ARROW_HEADS.includes(C(t))   // (an arrow is no label: 2018 Higher scheme Q2's in two lines)
+      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz && !this.stepNumber(t) && !ARROW_HEADS.includes(ch(t))   // (an arrow is no label: 2018 Higher scheme Q2's in two lines)
         && !this.ctx.bars.some((b) => b.x0 <= centreX(t) && centreX(t) <= b.x1 && Math.min(t.y, h.y) < b.y && b.y < Math.max(t.y, h.y)));   // (none across a bar: a
                                                       //  denominator's vector under a numerator, old Higher Mathematics 2011 MS's OB/|OB|)
       if (!near.length) continue;
@@ -727,77 +693,8 @@ function joinsCells(items: readonly Item[], x0: number, x1: number): boolean {
 }
 
 
-function delim(st: MG[]): Delim {
-  const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];
-  const bar = st.every((g) => EXTENDERS.includes(g.c));   // (an extender with no top or foot is a bar: old AH Mathematics 2013 Q10's |z − 1|, Symbol's ⎜)
-  return { glyphs: st, drawings: st.flatMap((g) => g.drawn ?? []), char: bar ? "|" : bracketOf(st) ?? st[0]!.c, height: box[3] - box[1], box };
-}
-
-/** brackets paired as they nest: each right one with the nearest left one still open whose height it shares (half of
- *  it or more: one opened later may be on another row, 2018 scheme Q11's cells); the rest alone */
-function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
-  const overlapV = (a: Delim, b: Delim) => Math.max(0, Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1])) / Math.max(Math.min(a.box[3] - a.box[1], b.box[3] - b.box[1]), 1e-6);
-  const open: Delim[] = [], out: [Delim, Delim | null][] = [], paired = new Set<Delim>(), bar = (d: Delim) => d.char === "|";
-  for (const d of [...delims].sort((a, b) => a.box[0] - b.box[0])) {   // (a bar closes the open bar it faces, else opens)
-    if (opens(d.glyphs) && !bar(d) || (bar(d) && !open.some((o) => bar(o) && overlapV(o, d) >= 0.5))) { open.push(d); continue; }
-    for (let k = open.length - 1; k >= 0; k--) {
-      if (overlapV(open[k]!, d) < 0.5 || bar(open[k]!) !== bar(d)) continue;
-      out.push([open[k]!, d]); paired.add(open[k]!); paired.add(d);
-      open.splice(k, 1);
-      break;
-    }
-  }
-  for (const d of delims) if (!paired.has(d)) out.push([d, null]);
-  return out;
-}
-
-const EDITOR_CLEAR = 1;              // em: a mark in an editor's stretched brackets stands this far off what is before it (1.6 at least; an argument's 0.35 at most)
 const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
 
-/** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
- *  part (old 2007 scheme Q3); a mark has no power (2023 Higher scheme Q8's "(1)⁴" over a 4), is set at the text's size (size:
- *  N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, Word's exponent as large as its base) and stands clear of what
- *  is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator; to the ink's end, an italic f's runs past its advance:
- *  2024 AH scheme Q7's f(0) = 1). A script before it is none of this, typed ("v²  (1)": N5 Physics 2023 scheme Q1), but before
- *  an editor's stretched bracket it is: such a bracket holds an argument (2021 Mechanics scheme's s_Q(3), 2016 Higher Q6's g⁻¹(7))
- *  unless it stands EDITOR_CLEAR off (N5 Physics 2017 scheme Q1's "(1)" in the object of its working) */
-export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> {
-  const out = new Set<MG>(), apart = (open: MG) => {
-    const editor = stretchedGlyph(open, 1), clear = (editor ? EDITOR_CLEAR : 0.3) * open.size;
-    return !glyphs.some((h) => h !== open && Math.abs(h.y - open.y) < 0.5 * open.size && (editor || h.size >= scriptShare(ss) * open.size)
-      && h.box[2] <= open.box[2] && open.box[0] - Math.max(h.box[2], h.ink[2]) < clear);
-  };
-  for (const row of byRows(glyphs) as MG[][]) {
-    row.sort((a, b) => a.box[0] - b.box[0]);
-    row.forEach((g, k) => {
-      let j = k + 1;
-      while (j < row.length && MARK_CHARS.includes(row[j]!.c)) j++;
-      if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")" || g.size * (g.sy ?? 1) < scriptShare(ss) * size) return;   // (its height: a mark's brackets may be squeezed, 2024 scheme Q1's)
-      const run = row.slice(k, j + 1);
-      const close = run[run.length - 1]!, power = glyphs.some((h) => startsAfter(h, close) && ("²³".includes(h.c) || (h.size < SCRIPT_SIZE * close.size && h.y < close.y - SUP[0] * close.size)));   // ("²": Word's, N5 Applications 2015)
-      if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && apart(g))
-        for (const h of run) out.add(h);
-    });
-  }
-  for (const open of glyphs.filter((g) => g.c === "(")) {   // (and stacked, "1" over "2" between them: old AH Physics 2010 scheme Q1)
-    const close = glyphs.filter((g) => g.c === ")" && Math.abs(g.y - open.y) < 0.5 && g.box[0] > open.box[2] && g.box[0] - open.box[2] <= 1.5 * open.size)
-      .sort((a, b) => a.box[0] - b.box[0])[0];
-    if (!close || !apart(open)) continue;
-    if (glyphs.some((h) => h !== close && !isSpace(h.c) && h.box[0] >= close.box[2] - 0.5 && h.box[0] - close.box[2] < 0.3 * open.size && h.box[1] < close.box[3] && h.box[3] > close.box[1])) continue;   // (set against what follows: a binomial, AH 2025 scheme Q1's (4 over 3)(1/x))
-    const inside = glyphs.filter((g) => g !== open && g !== close && !isSpace(g.c) && open.box[2] - 0.5 <= centreX(g) && centreX(g) <= close.box[0] + 0.5
-      && open.box[1] - 0.5 <= centreY(g) && centreY(g) <= open.box[3] + 0.5);
-    if (inside.length >= 2 && inside.length <= 4 && inside.every((g) => MARK_CHARS.includes(g.c) && g.size < scriptShare(ss) * open.size)
-        && inside.some((a) => inside.some((b) => a !== b && Math.abs(a.y - b.y) > 0.3 * open.size))) for (const h of [open, close, ...inside]) out.add(h);
-  }
-  return out;
-}
-
-/** items by their baselines (within a twentieth of a point: one row), rows top down */
-function byRows<T extends Item>(items: readonly T[]): T[][] {
-  const sorted = [...items].sort((a, b) => a.y - b.y), out: T[][] = [];
-  for (const t of sorted) { const last = out[out.length - 1]; if (last && t.y - last[0]!.y < 0.05) last.push(t); else out.push([t]); }
-  return out;
-}
 const rowY = (row: readonly Item[]) => row[0]!.y;
 const UNDER_BAR = 0.5;              // em: ink this near under a bar stands right under it
 

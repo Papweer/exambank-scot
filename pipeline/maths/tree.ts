@@ -138,3 +138,13 @@ export function digitsFace(gs: Iterable<MG>): "serif" | null {
   const df = faceOf([...gs].filter((g) => isDigit(g.c)));
   return df && lookOf(df) === "serif" ? "serif" : null;
 }
+
+/** a construct's glyphs and those of the constructs in it */
+export function* conGlyphs(c: Con): Generator<MG> {
+  for (const t of c.items) if (isCon(t)) yield* conGlyphs(t); else { yield t; yield* accentOf(t); }
+}
+/** a construct's drawings and those of the constructs in it */
+export function* conDrawings(c: Con): Generator<number> {
+  yield* c.drawings;
+  for (const t of c.items) if (isCon(t)) yield* conDrawings(t); else if (t.drawn) yield* t.drawn;
+}

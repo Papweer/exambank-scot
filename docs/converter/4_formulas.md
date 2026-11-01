@@ -73,9 +73,15 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 | `pipeline/maths/drawn.ts` | `Shapes` (a region's drawings, indexed); `drawnCharacters` (brackets, modulus bars and slashes drawn as shapes), `cancels`, `accents`, `overArrows`, `radicals` (roots drawn as line art), `drawnSurd` |
 | `pipeline/maths/rules.ts` | `bars` (the candidate bars), `runsOn`, `joined`, `headed` |
 | `pipeline/maths/axis.ts` | `homeOf`: the row a construct sits in; `rowsOf` |
-| `pipeline/maths/constructs.ts` | `Builder`: constructs bottom-up; `marks` (a scheme's marks), `stacks` (bracket pieces), `byRows`, `makeCon` |
+| `pipeline/maths/items.ts` | What the passes along a line share: `ch`, `sp`, `lvOf`, `along`, `touch`, `byRows`, `examinerMark` |
+| `pipeline/maths/brackets.ts` | `tallGlyph`, `stretchedGlyph`, `stacks` (bracket pieces), `delim`, `pairs` |
+| `pipeline/maths/marks.ts` | `marks`: a scheme's marks |
+| `pipeline/maths/constructs.ts` | `Builder`: constructs bottom-up |
 | `pipeline/maths/rows.ts` | `rowOf`: a line as atoms with scripts and prescripts; `scriptShare`, `sized`, `levelSubscripts`, `caseFractions`, `limitsOf`, `sideLimits`, `markSpaces` |
-| `pipeline/maths/formulas.ts` | `readFormulas`: lines, kinds, the extent, the record; `mathsContext`, `roleIn`, `glyphOf` |
+| `pipeline/maths/lines.ts` | `linesOf`, `homeless`: a region's lines for the formula pass |
+| `pipeline/maths/kinds.ts` | `kindsOf`: which of a line's items are maths; `stepBullet`, `stepNumber` |
+| `pipeline/maths/spans.ts` | `formulasOn`: each formula's extent along its line |
+| `pipeline/maths/formulas.ts` | `readFormulas`, the region's pass over all of these; the record; `mathsContext` |
 | `pipeline/maths/latex.ts` | `print(tree, baseline, {size})` → `{tex, expect}`; `SYMBOL_TEX`, the spacing and size constants |
 | `pipeline/maths/canon.ts` | `canon`: a character as reading and drawing are compared |
 | `pipeline/maths/settings.ts` | `settingsOf` (a formula's own settings), `spacingFit` (its operator spaces), `levelOf` |
@@ -419,7 +425,7 @@ against it, measured to what stands on that row: a power between them is no gap 
 - **Case fractions** (`caseFractions`): a small digit raised at a slash's upper left and one lowered at its lower right
   ("½"), or full-size letters raised and lowered `CASE_APART` (0.4 em) apart round it, are one `case` atom.
 
-### Lines for the formula pass (`formulas.ts`)
+### Lines for the formula pass (`lines.ts`)
 
 `linesOf` puts the glyphs no construct took on their page lines, each construct on the line of the row it sits in, and
 each drawn character on the line whose glyphs share its baseline. Then:

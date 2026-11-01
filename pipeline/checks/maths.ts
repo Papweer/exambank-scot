@@ -13,7 +13,7 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { drawnInk, lookAt, printedInks } from "../look/formula.ts";
 import { Furn } from "../measures/furniture.ts";
-import { examinerMark } from "../maths/formulas.ts";
+import { examinerMark } from "../maths/items.ts";
 import { places } from "../maths/places.ts";
 import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
