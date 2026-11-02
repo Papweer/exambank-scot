@@ -364,7 +364,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       h += Math.ceil(g.frameHeight) + gap;
     }
     drawn.push(key);
-    const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
+    const closed = closeSpaces(noMoreLines(piece, q.style));   // (the answer space inside it closed, as its own is; a page only a built paper has not named)
     const fills = fillSlots(q, closed, num, { marks }), p = renderPiece(fills, q.style, { fill: true });
     if (answer || wrong || pick) (piece.ticks || optionBoxes(closed.objects, q.style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
       const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };

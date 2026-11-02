@@ -122,35 +122,36 @@ const bdLeaves = id => leafParts(C.byId[id]);
 // ---------- what a paper's lines about other pages bring. A question's own graph paper ("Using the square-ruled paper on
 // page 43") comes straight after the question, as the papers print it. Additional graph paper ("(Additional graph paper, if
 // required, can be found on page 47.)") and a diagram the paper offers again (course's additional.json, by hand: its
-// `additional`) come at the back of its booklet, with Layout's switch; off, those lines go too. Many of the papers' PDFs stop
-// before these pages, so the graph paper is drawn here and a diagram copied from its question ----------
-const BD_PAGE_NO = "\\bpage\\s+((?:(?:twenty|thirty|forty|fifty)[\\s-])?[\\w-]+)";
-const BD_MORE_LINE = new RegExp(`\\(?\\s*(?:an\\s+)?additional\\s+(graph\\b(?:\\s+paper)?|diagram|grid|table|map)[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
+// `additional`) come at the back of its booklet, with Layout's switch. Only a built paper says where they are: the additional
+// graph paper's line is taken out of a question anywhere else (noMoreLines), and a diagram's line, which the bank's text does
+// not hold, is written here (bdLineOf). Many of the papers' PDFs stop before these pages, so the graph paper is drawn here and a
+// diagram copied from its question ----------
+const BD_PAGE_NO = "\\bpage\\s+((?:(?:twenty|thirty|forty|fifty)[\\s-]+)?[\\w-]+)";   // (in figures or words, "thirty-four" perhaps over two lines)
+const BD_MORE_LINE = new RegExp(`\\(?\\s*additional\\s+graph\\b(?:\\s+paper)?[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
 const BD_OWN_LINE = new RegExp(`(?:square-ruled|graph)\\s+paper\\s+on\\s+${BD_PAGE_NO}`, "gi");
 const bdParaWords = p => p.runs.map(r => (r.lb || r.br ? " " : r.s || "")).join("");
-// its lines about those pages, in print's order: [{key (the piece), id (the text), k (its para), from, to (the line's place in
-// the para's words), at (its page number's), was, more (additional, not its own)}]
-function bdPageLines(q) {
-  const out = [];
-  for (const [key, piece] of orderedPieces(q)) if (!key.startsWith("source:")) for (const [o] of CORE.frame.walk(piece.objects || [])) if (o.t === "text")
-    o.paras.forEach((p, k) => {
-      const words = bdParaWords(p), line = (m, more) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length, at: m.index + m[0].lastIndexOf(m[more ? 2 : 1]), was: m[more ? 2 : 1], more, what: more ? m[1].toLowerCase() : "" });
-      for (const m of words.matchAll(BD_MORE_LINE)) line(m, true);
-      for (const m of words.matchAll(BD_OWN_LINE)) line(m, false);
-    });
+// a piece's lines about those pages: [{key, id (the text), k (its para), from, to (its place in the para's words), at (its page
+// number's), was, more (additional, not its own), ref (which of the piece's lines of its kind)}]
+function bdLinesOf(key, piece) {
+  const out = [], count = { true: 0, false: 0 };
+  for (const [o] of CORE.frame.walk(piece.objects || [])) if (o.t === "text") o.paras.forEach((p, k) => {
+    const words = bdParaWords(p), line = (m, more) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length, at: m.index + m[0].lastIndexOf(m[1]), was: m[1], more, ref: `${more ? "m" : "o"}${key}/${count[more]++}` });
+    for (const m of words.matchAll(BD_MORE_LINE)) line(m, true);
+    for (const m of words.matchAll(BD_OWN_LINE)) line(m, false);
+  });
   return out;
 }
+const bdPageLines = q => orderedPieces(q).filter(([k]) => !k.startsWith("source:")).flatMap(([k, p]) => bdLinesOf(k, p));
 const bdPartOf = key => key === "stem" ? "q" : key;
 const bdBackKept = (id, part) => part === "q" || bdKeeps(id, part);
-const bdGraphPage = (id, l, n) => ({ kind: "graph", id, part: bdPartOf(l.key), n, more: l.more });
-const bdOwnGraph = id => bdPageLines(C.q[id] || { pieces: {} }).map((l, n) => [l, n]).filter(([l]) => !l.more).map(([l, n]) => bdGraphPage(id, l, n)).filter(x => bdBackKept(id, x.part));
+const bdGraphPage = (id, l) => ({ kind: "graph", id, part: bdPartOf(l.key), n: l.ref, more: l.more });
+const bdOwnGraph = id => bdPageLines(C.q[id] || { pieces: {} }).filter(l => !l.more).map(l => bdGraphPage(id, l)).filter(x => bdBackKept(id, x.part));
 function bdBackOf(id) {                                    // what it brings to the booklet's back, in the order of its parts
   const q = C.q[id];
   if (!q) return [];
-  const lines = bdPageLines(q).map((l, n) => ({ ...l, n })).filter(l => l.more), order = (q.parts || []).map(p => p.label), rank = x => order.indexOf(x.part);
-  const copies = (q.additional || []).map(a => ({ kind: "additional", id, part: a.part, from: a.from || a.part, object: a.object, what: a.kind || "diagram",
-                                                  n: lines.find(l => !l.what.startsWith("graph") && bdPartOf(l.key) === a.part)?.n }));
-  return [...copies, ...lines.filter(l => l.what.startsWith("graph")).map(l => bdGraphPage(id, l, l.n))].filter(x => bdBackKept(id, x.part)).sort((a, b) => rank(a) - rank(b));
+  const order = (q.parts || []).map(p => p.label), rank = x => order.indexOf(x.part);
+  const copies = (q.additional || []).map((a, k) => ({ kind: "additional", id, part: a.part, from: a.from || a.part, object: a.object, what: a.kind || "diagram", n: `d${k}` }));
+  return [...copies, ...bdPageLines(q).filter(l => l.more).map(l => bdGraphPage(id, l))].filter(x => bdBackKept(id, x.part)).sort((a, b) => rank(a) - rank(b));
 }
 // A line's words taken out of a para's runs: [from, to) of its words
 function bdCutWords(p, from, to) {
@@ -165,32 +166,59 @@ function bdCutWords(p, from, to) {
   });
   while (p.runs.at(-1) && (p.runs.at(-1).lb || p.runs.at(-1).br || p.runs.at(-1).s?.trim() === "")) p.runs.pop();
 }
-// A piece as this paper has it: its lines' page numbers those of its pages (BD.backAt, "id|n": the page, as the pages number
-// themselves), and the additional ones gone where they bring nothing: what stood under them closed up
-function bdRepaged(id, key, piece, style) {
-  if (!BD.L.space) return piece;
-  const lines = bdPageLines(C.q[id]).map((l, n) => ({ ...l, n })).filter(l => l.key === key);
+const bdShiftUnder = (out, not, foot, dy) => {             // what stands from foot down, moved by dy, the piece with it
+  for (const x of out.objects) if (x !== not && (x.y || 0) >= foot) x.y = Math.round((x.y + dy) * 100) / 100;
+  for (const s of out.spaces || []) if (s.y >= foot) s.y += dy;
+  out.h = Math.max(0, (out.h || 0) + dy);
+};
+// A piece without its lines about additional graph paper, what stood under them closed up
+function noMoreLines(piece, style) {
+  const lines = bdLinesOf("", piece).filter(l => l.more);
   if (!lines.length) return piece;
   const out = structuredClone(piece), objs = [...CORE.frame.walk(out.objects)].map(([o]) => o);
-  for (const l of [...lines].reverse()) {                  // (the last first: places in a para stay right)
-    const o = objs.find(x => x.id === l.id), p = o?.paras[l.k];
-    if (!p) continue;
-    if (l.more && !BD.L.back) {
-      const was = CORE.layout.textBox(o, style);
-      bdCutWords(p, l.from, l.to);
-      if (!bdParaWords(p).trim()) o.paras.splice(l.k, 1);
-      const now = o.paras.length ? CORE.layout.textBox(o, style) : 0, dy = was - now, foot = (o.y || 0) + now - 1;
-      if (!o.paras.length) out.objects = out.objects.filter(x => x !== o);
-      for (const x of out.objects) if (x !== o && (x.y || 0) >= foot) x.y = Math.round((x.y - dy) * 100) / 100;
-      for (const s of out.spaces || []) if (s.y >= foot) s.y -= dy;
-      out.h = Math.max(0, (out.h || 0) - dy);
-      continue;
-    }
-    const page = BD.backAt.get(`${id}|${l.n}`);
-    if (page == null) continue;
-    let at = 0;
-    for (const r of p.runs) { const n = (r.lb || r.br ? " " : r.s || "").length; if (l.at >= at && l.at < at + n && r.s != null) { r.s = `${r.s.slice(0, l.at - at)}${String(page).padStart(2, "0")}${r.s.slice(l.at - at + l.was.length)}`; break; } at += n; }
+  for (const l of lines.reverse()) {                       // (the last first: places in a para stay right)
+    const o = objs.find(x => x.id === l.id), was = CORE.layout.textBox(o, style);
+    bdCutWords(o.paras[l.k], l.from, l.to);
+    if (!bdParaWords(o.paras[l.k]).trim()) o.paras.splice(l.k, 1);
+    const now = o.paras.length ? CORE.layout.textBox(o, style) : 0;
+    if (!o.paras.length) out.objects = out.objects.filter(x => x !== o);
+    bdShiftUnder(out, o, (o.y || 0) + now - 1, now - was);
   }
+  return out;
+}
+const bdLineHome = (q, a) => { const k = a.part === "q" ? "stem" : a.part; return q.pieces[k] ? k : a.from || "stem"; };   // (the piece a copy's line goes in)
+// A diagram's line, as the papers word it: under the question's words over the diagram, or under the diagram where its entry
+// says the paper prints it there (`line: "below"`)
+function bdLineOf(out, a, page, style) {
+  const para = { runs: [{ s: `(An additional ${a.kind || "diagram"}, if required, can be found on ` }, { i: 1, s: `page ${String(page).padStart(2, "0")}` }, { s: ".)" }] };
+  const texts = out.objects.filter(o => o.t === "text"), drawn = out.objects.filter(bdIsDrawing), picks = [a.object ?? 1].flat().map(n => drawn[n - 1]).filter(Boolean);
+  const top = picks.length ? Math.min(...picks.map(o => o.y || 0)) : Infinity, t = texts.filter(o => (o.y || 0) < top).at(-1) || texts[0];
+  if (!t) return;
+  if (a.line === "below" && picks.length) {
+    const foot = Math.max(...picks.map(o => (o.y || 0) + bdObjH(o))), o = { id: `add-${a.k}`, t: "text", x: t.x, y: foot + BD_LINE_GAP, w: t.w, paras: [para] };
+    bdShiftUnder(out, null, foot, CORE.layout.textBox(o, style) + BD_LINE_GAP);
+    return out.objects.push(o);
+  }
+  const was = CORE.layout.textBox(t, style);
+  t.paras.push(para);
+  bdShiftUnder(out, t, (t.y || 0) + was - 1, CORE.layout.textBox(t, style) - was);
+}
+const BD_LINE_GAP = 6;
+// A piece as this paper has it: its lines' page numbers those of its pages (BD.backAt, "id|ref": the page, as the pages number
+// themselves), a diagram's line added, and the additional ones gone where the paper has no such pages
+function bdRepaged(id, key, piece, style) {
+  const on = BD.L.space && BD.L.back, q = C.q[id], base = on ? piece : noMoreLines(piece, style);
+  const lines = BD.L.space ? bdLinesOf(key, base) : [], copies = on ? (q.additional || []).map((a, k) => ({ ...a, k })).filter(a => bdLineHome(q, a) === key && BD.backAt.has(`${id}|d${a.k}`)) : [];
+  if (!lines.length && !copies.length) return base;
+  const out = structuredClone(base), objs = [...CORE.frame.walk(out.objects)].map(([o]) => o);
+  for (const l of lines) {
+    const page = BD.backAt.get(`${id}|${l.ref}`), p = objs.find(x => x.id === l.id)?.paras[l.k];
+    if (page == null || !p) continue;
+    bdCutWords(p, l.at, l.at + l.was.length);              // (the number, over runs perhaps: "Page thirty" and "three")
+    let at = 0;
+    for (const r of p.runs) { const n = (r.lb || r.br ? " " : r.s || "").length; if (r.s != null && l.at <= at + n) { r.s = `${r.s.slice(0, l.at - at)}${String(page).padStart(2, "0")}${r.s.slice(l.at - at)}`; break; } at += n; }
+  }
+  for (const a of copies) bdLineOf(out, a, BD.backAt.get(`${id}|d${a.k}`), style);
   return out;
 }
 const bdBackHead = pg => `${pg.kind === "graph" ? `${pg.more ? "Additional " : ""}graph paper` : `Additional ${pg.what}`} for question ${bdNumbers()[pg.id]}${pg.part === "q" ? "" : ` ${bdShown(pg.id, pg.part)}`}`.toUpperCase().replace(/\(([A-Z]+)\)/g, m => m.toLowerCase());
@@ -521,8 +549,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       else steps[step]();
     }
   });
-  // the graph paper's pages known only now: where they differ from those printed in the questions, laid out again with them
-  const at = new Map(books.flatMap(b => b.pages.flatMap((pg, k) => pg.kind === "graph" ? [[`${pg.id}|${pg.n}`, k + 1]] : [])));
+  // these pages known only now: where they differ from those printed in the questions, laid out again with them
+  const at = new Map(books.flatMap(b => b.pages.flatMap((pg, k) => pg.kind === "graph" || pg.kind === "additional" ? [[`${pg.id}|${pg.n}`, k + 1]] : [])));
   const moved = [...at].filter(([key, n]) => BD.backAt.get(key) !== n);
   if (moved.length) { for (const [key, n] of moved) BD.backAt.set(key, n); return bdBooklets(answers); }
   for (const b of books) for (const pg of b.pages) if (pg.kind === "questions") pg.over = pg.blocks.some(bl => bl.head !== "end" && bl.y + bl.h - (bl.gap || 0) > pg.g.bottom + 0.5);

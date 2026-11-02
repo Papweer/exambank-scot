@@ -259,7 +259,7 @@ const bdRefsSeen = new Map();                              // ("course/id": the 
 function bdRefs(id) {
   const back = BD.L.space, key = `${C.id}/${id}/${back}`;     // (a line about graph paper or a diagram: this paper's page, or gone: bdRepaged)
   if (bdRefsSeen.has(key)) return bdRefsSeen.get(key);
-  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_MORE_LINE, "").replace(BD_OWN_LINE, "") : words).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
+  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_OWN_LINE, "") : words).replace(BD_MORE_LINE, "").matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
   if (C.q[id] && !C.byId[id]?.local) bdRefsSeen.set(key, refs);   // (not loaded yet: asked again; yours change as they are edited)
   return refs;
 }
