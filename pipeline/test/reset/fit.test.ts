@@ -18,6 +18,10 @@ test("fit: a line fitted by its spaces that would close them past a third is tra
   assert.ok(wide.paras[0]!.runs[0]!.track! < 0);
   assert.ok(ends(wide)[0]! - wide.w <= 5 * SHRINK * space + TOL);
   assert.equal(fine.paras[0]!.runs[0]!.track, undefined);
+  const hand = text([[{ s: "Z = (A + B) (A + C)", track: 53 }]]);   // (tracking its width does not bear out: N5 Engineering Science 2024 Q12's)
+  hand.paras[0]!.align = "ja"; hand.w = ends(hand)[0]! - 12;
+  holdSpaces(hand, style);
+  assert.ok(hand.paras[0]!.runs[0]!.track! < 30);
 });
 
 test("fit: a text that fits keeps everything; its width holds its lines", () => {

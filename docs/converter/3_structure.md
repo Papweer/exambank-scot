@@ -561,9 +561,8 @@ Characters stay as printed, but:
 Tracking is how much further apart (or closer) a paragraph's letters were printed than the site's face sets them:
 `track`, in thousandths of an em, as InDesign sets it.
 
-- `pairGaps` measures each pair of letters or digits in a run (same font, size and direction): the gap beyond its first
-  letter's advance and the kerning, in em (`_t`). A pair with a sign or bracket in it is no measure: "(A + B)" typed as an
-  equation has its gaps by hand, and tracked from them N5 Engineering Science 2024 Q12's line came 12 pt over its width. A Trebuchet MS run's pairs at spaces are kept apart (`_ts`). In an
+- `pairGaps` measures each pair of letters in a run (same font, size and direction): the gap beyond its first
+  letter's advance and the kerning, in em (`_t`). A Trebuchet MS run's pairs at spaces are kept apart (`_ts`). In an
   InDesign house paragraph, a pair sqa-font kerns by 0.02 em (twice `KERN_TOL`) or more is kept apart both ways, as
   kerned and as not (`_tk`), until the paragraph's kerning is known.
 - `track(lines, align, kerned?)` sets, per face drawn (sqa-font, sqa-code, sqa-serif, and Trebuchet MS on sqa-font's

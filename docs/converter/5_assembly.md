@@ -373,8 +373,9 @@ had tracked drops that tracking where the size alone fits it (never the tracking
 A text's `w` afterwards holds its lines and never crosses its narrowest room: it is where the editor re-wraps it.
 
 **A line fitted by its spaces** (`ja`, [3_structure.md](3_structure.md)) keeps them, on every question, re-set or not (`holdSpaces`): where its
-letters printed narrower than the site sets them, a graph's label in Times or Calibri, its spaces would have to take all the
-difference and close. They close by `SHRINK` (a third of a word space, TeX's) at most, and tracking, up to `TRACK_MAX`, takes the rest.
+letters printed narrower than the site sets them, a graph's label in Times or Calibri, or where tracking measured from a line with no
+words is more than its width bears (an equation typed in text, its gaps by hand), its spaces would have to take all the difference and
+close. They close by `SHRINK` (a third of a word space, TeX's) at most; tracking takes the rest, undoing what it measured and `TRACK_MAX` more at most.
 
 ### Baselines, riders and compaction
 

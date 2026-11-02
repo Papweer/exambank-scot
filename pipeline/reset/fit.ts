@@ -91,12 +91,16 @@ function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number 
   return Math.ceil(v * 1000) / 1000;
 }
 
-/** a text whose fitted lines their spaces cannot take, their letters printed narrower than the site sets them (Higher Biology 2026
- *  Q8's turned axis label, printed in Calibri, its spaces closed 2.6 of 3.3 pt): tracked so its spaces close SHRINK at most, TRACK_MAX the most it takes */
+const printedTrack = (t: TextIR) => Math.max(0, ...t.paras.flatMap((p) => p.runs.map((r) => (r.track ?? 0) / 1000)));
+
+/** a text whose fitted lines their spaces cannot take: tracked so they close SHRINK at most, TRACK_MAX the most it takes. Its letters printed
+ *  narrower than the site sets them (Higher Biology 2026 Q8's turned axis label, printed in Calibri: 2.6 of 3.3 pt closed), or tracking measured
+ *  from a line with no words, which that line's width does not bear out (N5 Engineering Science 2024 Q12's "(A + B)" typed as an equation, its
+ *  gaps by hand: 0.053 em measured from three pairs, 12 pt over, drawn "(+AB)") */
 export function holdSpaces(t: TextIR, style: Style): void {
   const space = layout.width([{ s: " " }], ownStyle(t, style));
   const v = Math.max(0, ...lines(t, style).filter((l) => l.fitted && l.chars).map((l) => (l.x + l.w - t.w - SHRINK * space * l.spaces) / l.chars));
-  if (v > 0) letterSpace(t, Math.min(TRACK_MAX, Math.ceil(v * 1000) / 1000));
+  if (v > 0) letterSpace(t, Math.min(TRACK_MAX + printedTrack(t), Math.ceil(v * 1000) / 1000));
 }
 
 /** the breaks of a paragraph flowed at W from its line k, starting at from: each line takes the words that fit, those pushed
