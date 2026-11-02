@@ -33,7 +33,7 @@ export const JOIN = 2;              // px: lost ink this near is one blob
 
 export interface Blob { box: [number, number, number, number]; area: number; chars: string }
 
-const CODE = new URL("./ink.ts", import.meta.url).href;
+const CODE = new URL("./ink.ts", import.meta.url).href, MEASURES = new URL("../measures/document.ts", import.meta.url).href;   // (what is hidden: the furniture's)
 const stores = new Map<string, Store>(), held = new WeakMap<object, Blob[][]>();   // (held: a worker's, per document)
 
 export function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
@@ -42,7 +42,7 @@ export function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
   const out = ctx.docWork(source, () => {
     const course = ctx.course, file = path.join(course.path.cache, "ink.sqlite");
     const store = stores.get(file) ?? stores.set(file, new Store(file, "ink")).get(file)!;
-    const key = stamp(rawKey(course.pdf(source)), ctx.names().digest, moduleStamp(CODE), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
+    const key = stamp(rawKey(course.pdf(source)), ctx.names().digest, moduleStamp(CODE), moduleStamp(MEASURES), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
       fileStamp(path.join(course.dir, "course.json")));
     const cached = store.get(source, key);
     if (cached) return JSON.parse(Buffer.from(cached).toString("utf8")) as Blob[][];

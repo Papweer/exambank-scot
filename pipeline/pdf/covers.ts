@@ -81,6 +81,7 @@ export function covers(doc: DocModel, p: number): Covers {
   const pg = doc.page(p), raw = doc.raw.pages[p]!, ops = raw.ops, see = translucent(doc, p);
   const opaque = (op: number) => ops.alpha[op] === 1 && ops.galpha[op] === 1 && !see[op];
   const boxes: number[] = [], seqs: number[] = [], inside: ((x: number, y: number) => boolean)[] = [], through: (((b: ArrayLike<number>) => boolean) | null)[] = [];
+  const patches = new Set<number>();                // (the paint-outs' covers, by index)
   const add = (b: ArrayLike<number>, seq: number, test: (x: number, y: number) => boolean, edges: ((b: ArrayLike<number>) => boolean) | null = null) => {
     boxes.push(b[0]!, b[1]!, b[2]!, b[3]!); seqs.push(seq); inside.push(test); through.push(edges);
   };
@@ -102,9 +103,13 @@ export function covers(doc: DocModel, p: number): Covers {
   }                                                                                                                     //  2019 Q3's photograph, cut round its gymnast)
   const po = pg.paintOuts;
   for (let i = 0; i < po.n; i++) {
-    if (!po.cover[i]) continue;
-    const b = po.box.subarray(4 * i, 4 * i + 4);   // (its own box: a cell's white shading after the rule it meets,
-    add(b, po.seq[i]!, (x, y) => b[0]! <= x && x <= b[2]! && b[1]! <= y && y <= b[3]!);   //  Higher CS 2024 MS Q5's)
+    const op = po.op[i]!;
+    if (!po.cover[i] || !clips[op]) continue;
+    // (its own box, a cell's white shading after the rule it meets, Higher CS 2024 MS Q5's, and within its clip: N5 Modern
+    //  Studies 2014's hatch's ground, clipped to one slice of a pie, its window the whole pie's)
+    const b = po.box.subarray(4 * i, 4 * i + 4), clipped = (q: ArrayLike<number>) => clips[op]!.some((c) => { const o = shape(c); return crosses((e) => outline(o.kind, o.xy, o.turn, o.kind.keys(), e), q); });
+    patches.add(seqs.length);
+    add(b, po.seq[i]!, (x, y) => b[0]! <= x && x <= b[2]! && b[1]! <= y && y <= b[3]! && shows(op, x, y), clips[op]!.length ? clipped : null);
   }
   const ds = pg.drawings;
   for (let d = 0; d < ds.n; d++) {
@@ -128,7 +133,7 @@ export function covers(doc: DocModel, p: number): Covers {
     },
     together(b, seq) {
       const later: number[] = [];
-      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => { if (seqs[i]! > seq && !through[i]) later.push(i); });   // (paint-outs alone: a page's filled shapes are thousands and costly to test)
+      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => { if (seqs[i]! > seq && patches.has(i)) later.push(i); });   // (paint-outs alone: a page's filled shapes are thousands and costly to test)
       if (later.length < 2) return false;
       for (let u = 0; u < POINTS; u++) for (let v = 0; v < POINTS; v++) {
         const x = b[0]! + (b[2]! - b[0]!) * u / (POINTS - 1), y = b[1]! + (b[3]! - b[1]!) * v / (POINTS - 1);

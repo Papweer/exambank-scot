@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
@@ -32,6 +33,11 @@ test("a cover holds a box only whole, and only opaque: not one in a ring's hole,
   assert.notEqual(am.fu.glyph[two], Furn.HIDDEN);                     // (a digit a grey band crosses: still read)
   const ap = reason("ah-physics", "modern_2019_paper", 5);
   assert.notEqual(ap.fu.drawing[byOp(ap.doc, 5, 81)], Furn.HIDDEN);   // (a beam the photograph over it, masked, lets show)
+});
+
+test("a white ground covers only within its clip: a pie's slices beside the hatched one (N5 Modern Studies 2014)", { skip: !fs.existsSync(loadCourse("n5-modern-studies").pdf("modern_2014_paper")) }, () => {
+  const c = loadCourse("n5-modern-studies"), doc = loadDoc(c, "modern_2014_paper", buildNames(c));
+  assert.equal(covers(doc, 15).holds([340, 615, 345, 620], 363), false);   // (the grey slice, painted before the hatch's ground)
 });
 
 test("a filled shape covers only within its clip (Higher Human Biology 2023 Q8's heart, its veins over a clipped shading)", () => {
