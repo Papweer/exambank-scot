@@ -55,5 +55,14 @@
     "why": "the scheme prints the answer as a picture: the umbrella in the rain, the second option in reading order; the question is left out, one of its images removed"
    }
   ]
+ },
+ "modern_2024": {
+  "1_6": [
+   {
+    "kind": "key",
+    "answer": "C",
+    "why": "the scheme says \"Image 3/Image C\": the third picture, the third option in reading order"
+   }
+  ]
  }
 }

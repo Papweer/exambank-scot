@@ -65,5 +65,13 @@
   "EXPRESSIVE": "Expressive",
   "DESIGN": "Design",
   "OFF": "Old course topics"
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Do NOT attempt this Section if you have attempted Section 1",
+    "where": "start"
+   }
+  ]
  }
 }

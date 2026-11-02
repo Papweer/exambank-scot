@@ -32,11 +32,13 @@
  "exam": {
   "mcq": {
    "marks": 10,
-   "minutes": 20
+   "minutes": 20,
+   "name": "Multiple choice"
   },
   "written": {
    "marks": 20,
-   "minutes": 40
+   "minutes": 40,
+   "name": "Analysis"
   }
  },
  "units_short": {
