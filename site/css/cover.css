@@ -94,7 +94,7 @@
 .cv-edtext { min-height: 3em; }
 .cv-edplain { white-space: pre-wrap; }
 .cv-edplain:empty::before { content: attr(data-ph); color: var(--overlay1); }
-.cv-edtext:focus, .cv-edinput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.cv-edtext:focus, .cv-edinput:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
 .cv-edbar { display: flex; align-items: center; gap: 4px; }
 .cv-edwidth { display: flex; align-items: center; gap: 8px; font-size: .92em; color: var(--subtext1); }
 .cv-edwidth input { flex: 1; min-width: 0; accent-color: var(--accent); }

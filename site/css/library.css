@@ -16,7 +16,6 @@
 .lb-item.lb-row:hover { background: var(--hover-row, var(--surface0)); }
 .lb-item .tag { margin-left: 6px; font-weight: 500; }
 .lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-topic .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }
 .lb-none { padding: 12px 2px; }
 
 /* your questions as cards */

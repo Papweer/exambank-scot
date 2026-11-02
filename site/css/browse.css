@@ -52,7 +52,6 @@
 .b-unit-open { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: var(--ctl-sm); padding: 0 4px 0 7px; border: 0; border-radius: var(--r-input);
                background: none; color: var(--text); font-weight: 500; text-align: left; cursor: pointer; }
 .b-unit-open:hover { background: var(--hover-row, var(--surface0)); }   /* (room before the dot: the hover not tight on it) */
-.b-unit-open .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
 .b-unit-open .icon { flex: none; color: var(--subtext0); }
 .b-unit-name { flex: 1; min-width: 0; }
 .b-tree .count { flex: none; min-width: 3ch; text-align: right; }   /* (counts keep their width: names don't rewrap as they change) */
@@ -237,7 +236,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* full screen (zoom.js): a question's page its tabs over the question, its sheets beside it, each scrolling on its own
    (one column: as the page scrolls); Browse's window the whole screen, its tags, edits and foot gone */
 .full .layout.side-right { height: calc(100dvh - 16px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-.full .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
+.full .layout.side-right.with-sheets, .full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
 .full .qmain { display: flex; flex-direction: column; min-height: 0; }
 .full .qmain > .desk { flex: 1; min-height: 0; overflow: auto; }
 .full .side { min-height: 0; }
@@ -251,4 +250,3 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .full .scrim-layer.b-modal { inset: 0; padding: 0; }
 .full .b-modal-box, .full .b-modal-box.with-sheets { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
 .full .b-modal-box :is(.b-pv-head .b-tagrow, .b-pv-acts, .b-pv-edit) { display: none; }
-.full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }

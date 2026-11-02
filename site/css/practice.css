@@ -8,7 +8,7 @@
 .ph-actions .pr-continue { margin: 0; padding: 5px 5px 5px 12px; }
 .ph-actions .pr-continue > span { flex: none; }
 .pr-setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: var(--gap); align-items: start; }
-.pr-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.pr-col, .pr-mi { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 .pr-setup > .pr-col:first-child { grid-row: span 2; }   /* (What down the left; How, then the start bar under it, at the right:
                                                           the second row takes What's extra height) */
 .pr-startrow { grid-column: 2; }
@@ -27,7 +27,7 @@
 .pr-cfield { display: flex; align-items: center; gap: 8px; }
 .pr-cfield > span:first-child { min-width: 104px; }
 .pr-cstep { display: inline-flex; align-items: center; gap: 4px; }
-.pr-cstep .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); background: var(--surface0); }
+.pr-cstep .iconbtn, .pr-pausebtn { width: var(--ctl-sm); height: var(--ctl-sm); background: var(--surface0); }
 .pr-cstep .field { width: 64px; }
 .pr-cfield input { text-align: center; font-variant-numeric: tabular-nums; }
 .pr-custom .chip { align-self: flex-start; }
@@ -128,7 +128,6 @@
             padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
-.pr-pausebtn { width: var(--ctl-sm); height: var(--ctl-sm); background: var(--surface0); }
 .pr-paper { display: flex; flex-direction: column; gap: var(--gap-lg); }
 .pr-section { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 -4px; font-size: 1.1em; font-weight: 600; }
 .pr-section .dim { font-size: .82em; font-weight: 500; }
@@ -143,7 +142,6 @@
 .pr-paperend { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: var(--gap-lg); }
 
 /* ---------- marking a paper: the marking instructions as printed, each part's mark and question beside its row ---------- */
-.pr-mi { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 .pr-mi-q, .pr-mi-mc { scroll-margin-top: calc(var(--sticky-top) + 76px); }   /* (under the bar that stays in view) */
 .pr-marking { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; --nav-w: 40px; }
 /* the rail at the left: a numbered dot per question by its mark, the one being marked ringed */
