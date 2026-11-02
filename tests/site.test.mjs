@@ -51,18 +51,9 @@ check(await page.evaluate(() => C === null && location.pathname === "/" && !docu
 check(await page.$eval("#sitefoot", el => !el.hidden && el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")
         && el.querySelector(".sf-about").getAttribute("href") === "/about"), "and the start page's foot, its About at /about");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
-  on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(.cp-soon)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill.cp-soon").length,
-  counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")), later: !!document.querySelector(".cp-greyed"),
-  n5: SITE.courses.filter(c => c.id.startsWith("n5-")).length }));   // (the first level's: National 5's courses on the site)
-check(pills.levels.join() === pills.counts.join() && pills.on.length === pills.n5 && pills.off > 0 && pills.later,
-      "it lists the courses the site takes, those without questions greyed out, a line saying why", JSON.stringify(pills));
-await page.hover(".cp-boxes .cp-soon");                         // (a course to come: Coming Soon at once when pointed at,
-const soonHover = await page.evaluate(() => document.querySelector("#cp-tip")?.textContent);   //  or tapped, and not picked)
-await page.mouse.move(2, 2);
-const soonGone = await page.evaluate(() => !document.querySelector("#cp-tip"));
-await page.click(".cp-boxes .cp-soon", { force: true });      // (aria-disabled: Playwright's click waits for enabled; a tap is not stopped)
-check(soonHover === "Coming Soon" && soonGone && await page.evaluate(() => document.querySelector("#cp-tip")?.textContent === "Coming Soon" && !C),
-      "a greyed course says Coming Soon at once when pointed at or tapped, and is not picked");
+  counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")),
+  listed: LEVELS.map(([id]) => cpBody(id).match(/data-act="cp-pick"/g).length), all: LEVELS.map(([, name]) => SITE.courses.filter(c => c.level === name).length) }));
+check(pills.levels.join() === pills.counts.join() && pills.listed.join() === pills.all.join(), "it lists every course on the site, level by level", JSON.stringify(pills));
 check(await page.evaluate(() => !state.starred.size && !localStorage.getItem("qb-course")), "a first visit: no course starred, none kept as chosen");
 const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
 await page.evaluate(() => document.fonts.ready);              // (the page's font in, and the picker's opening slide over:

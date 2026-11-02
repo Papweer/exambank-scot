@@ -3,11 +3,10 @@
 // current page solid, a line under the bar, which stays in view; on the right a theme menu and a settings gear; short
 // labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH),
 // starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
-// course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
+// course loads when picked.
 
-// ---------- the courses the site takes (docs/courses/subjects.md: only questions practised one at a time; 69 courses):
-// curriculum areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no
-// exam, or left out) ----------
+// ---------- the subjects the site takes (docs/courses/subjects.md: only questions practised one at a time): curriculum
+// areas, each with groups of subjects; a level lists those it has a course of (SITE.courses) ----------
 const CATALOGUE = [
   ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
             ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],
@@ -20,23 +19,12 @@ const CATALOGUE = [
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
                             ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]]],
 ];
-const NOT_TAKEN = {
-  n5: ["Human Biology", "Mathematics of Mechanics", "Statistics", "Administration and IT", "Photography", "Physical Education", "Childcare and Development",
-       "Accounting", "Dance"],
-  higher: ["Mathematics of Mechanics", "Statistics", "Electronics", "Modern Studies", "Religious, Moral and Philosophical Studies", "Media", "Practical Cookery",
-           "Accounting", "Dance"],
-  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Electronics", "Fashion and Textile Technology", "Geography", "Modern Studies", "Philosophy",
-       "Psychology", "Religious, Moral and Philosophical Studies", "Sociology", "Administration and IT", "Art and Design", "Photography", "Dance", "Media",
-       "Physical Education", "Care", "Childcare and Development", "Practical Cookery", "Accounting"],
-};
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
   "Religious, Moral and Philosophical Studies": "RMPS", "Business Management": "Business", "Administration and IT": "Admin and IT",
   "Physical Education": "PE", "Health and Food Technology": "Food Tech", "Practical Cookery": "Cookery", "Childcare and Development": "Childcare",
 };
-const offered = (s, lv) => !NOT_TAKEN[lv].includes(s);
-const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) => ss)).filter(s => offered(s, id))]));
 const levelOf = id => LEVELS.find(l => l[0] === id);
 const courseName = (c = state.course, short = false) => `${levelOf(c.level)[short ? 2 : 1]} ${c.subject}`;
 const subjectName = s => SHORT_NAMES[s] || s;
@@ -139,33 +127,16 @@ function coursePop() {
   return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
     <div class="cp-cards" role="tablist" aria-label="Level">${LEVELS.map(([id, name, short]) =>
       `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${plural(SITE.courses.filter(c => c.level === name).length, "course")}</small></button>`).join("")}</div>
-    ${LEVELS.some(([id]) => SUBJECTS[id].some(s => !courseWithData(id, s))) ? `<p class="cp-greyed">Greyed subjects are coming soon.</p>` : ""}
     <div class="cp-body" data-level="${lv}">${cpBody(lv)}</div>`;
 }
 const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses:
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
-  const has = !!courseWithData(lv, s);                     //  pill, its star on its corner, so nothing moves; one without questions
-  if (state.cpStarEdit) return `<button class="cp-pill${has ? "" : " cp-later"}" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
-  if (!has) return `<button class="cp-pill cp-soon" data-act="cp-soon" aria-disabled="true" aria-label="${esc(courseName({ level: lv, subject: s }))}: coming soon">${name}</button>`;
+  if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
   return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
-}                                                          //  yet: greyed out, not picked, Coming Soon over it: cpSoon)
-// A course still to come: "Coming Soon" over it at once where the mouse points, or for a moment where it is tapped (a
-// touch screen's: the maintainer, 2026-10-28; a title's tooltip comes late, and never on a disabled button or a tap)
-let cpSoonTimer = 0;
-function cpSoon(pill, hold = 0) {
-  clearTimeout(cpSoonTimer);
-  let tip = $("#cp-tip");
-  if (!pill) return tip?.remove();
-  if (!tip) document.body.appendChild(tip = html(`<div id="cp-tip" class="cp-tip" role="tooltip">Coming Soon</div>`).firstChild);
-  const r = pill.getBoundingClientRect(), h = tip.offsetHeight, above = r.top - h - 6 >= 4;   // (over it, or under it at the screen's top)
-  Object.assign(tip.style, { left: `${r.left + r.width / 2}px`, top: `${above ? r.top - h - 6 : r.bottom + 6}px` });
-  if (hold) cpSoonTimer = setTimeout(() => cpSoon(null), hold);
-}
-document.addEventListener("pointerover", ev => { if (ev.pointerType === "mouse") cpSoon(ev.target.closest?.(".cp-soon")); });
-addEventListener("scroll", () => cpSoon(null), { capture: true, passive: true });
+}                                                          //  pill, its star on its corner, so nothing moves)
 function cpBody(lv) {
-  const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => offered(s, lv))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
+  const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   const most = Math.max(...tree.map(([, gs]) => gs.flatMap(([, ss]) => ss).length)), wide = tree.findIndex(([, gs]) => gs.flatMap(([, ss]) => ss).length === most);
   // the area with the most subjects across the whole width, its groups side by side; the others in one row under it,
@@ -205,7 +176,6 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "course-menu": return openPop(t, coursePop(), "cp screen-pop");
     case "close-pop": return closePop();
-    case "cp-soon": return cpSoon(t, 1500);
     case "cp-level":
       state.cpLevel = d.v;
       for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));

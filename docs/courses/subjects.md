@@ -23,8 +23,7 @@ Contents:
   three courses). Without one: N5 Physical Education, Practical Cake Craft, Practical Metalworking and Practical
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
 - The site leaves out what can only be practised whole, and Accounting and Dance. 58 of the 127 courses go; 69 stay,
-  and the course picker lists those 69 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions
-  yet greyed out.
+  and the course picker lists those 69 (arranged by `CATALOGUE` in `site/js/nav.js`).
 - All 69 courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
   Mathematics at all three levels, N5 and Higher Applications of Mathematics, AH Statistics and Mathematics of Mechanics,
   Computing Science, Graphic Communication, Design and Manufacture and Engineering Science at all three levels, N5

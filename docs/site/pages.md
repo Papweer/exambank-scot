@@ -45,19 +45,16 @@ layout. It runs again once the site's font has loaded.
 
 The picker covers the page. On phones it is a sheet rising from the foot. It holds, from the top:
 
-- **Level cards:** N5, H and AH, each with its count of courses with questions. A line under them says that greyed
-  subjects are coming soon.
+- **Level cards:** N5, H and AH, each with its count of courses.
 - **Starred courses**, at any level. Choose starred turns every subject's pill into a star toggle, with the star on the
   pill's corner, so nothing moves.
 - **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`). The
   area with the most subjects (STEM) spans the whole width, with its groups side by side. The other areas share one
   row under it, as wide as each other.
 
-The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 69 in all; see
-[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be
-picked; "Coming Soon" shows over it at once where the mouse points, and for a moment where it is tapped (`cpSoon`:
-the maintainer, 2026-10-28). Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
-Browse instead. A first visit (no course named or chosen before) opens a page holding only a Choose a subject button,
+The picker lists the courses on the site (`SITE.courses`, 69 in all; see [../courses/subjects.md](../courses/subjects.md)),
+arranged by `CATALOGUE`. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the
+editor goes to Browse instead. A first visit (no course named or chosen before) opens a page holding only a Choose a subject button,
 the picker open over it and no course loaded, and the start page's foot (`landing`; the bar's pages and settings
 greyed, its course button Choose a subject; About at `/about`); the course
 picked then loads at its start page ([overview.md](overview.md#addresses-and-routing); the maintainer, 2026-10-27). No

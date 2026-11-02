@@ -196,7 +196,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `edmaths.js` | MathJax (and MathLive) loaded when first needed, and typesetting: `edTypeset`, and `edTypesetRuns` for a given's formula typed in the builder or the editor ([editor.md](editor.md#formulas)). |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |
-| `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
+| `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`), About. |
 | `themes.js` | The colour schemes, the theme menu and the site's font. |
 | `browse.js` | Browse and a question's own page. Also the filters, which Practice shares, and `partsShown`. |
 | `practice.js` | Practice. |
@@ -262,10 +262,9 @@ From the exam's sections (`app.js`):
 | `seriesOf(e)`, `halves(e)` | The series a question belongs to (from its id's folder and year), and whether its scheme gives half marks. |
 
 Each unit takes a colour in the taxonomy's order, six in turn. A unit with no question on the course takes the grey
-(`readCourse`). The course picker lists the courses the site takes: 69 of them, by level (`CATALOGUE` minus `NOT_TAKEN`,
-see [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be picked. A
-course's `level` and `subject` in course.json must match the picker's names exactly, or its data is never found
-(`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
+(`readCourse`). The course picker lists the courses on the site, 69 of them, by level and arranged by `CATALOGUE`
+(see [../courses/subjects.md](../courses/subjects.md)). A course's `level` and `subject` in course.json must match
+`CATALOGUE`'s names exactly, or the picker never lists it (`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
 
 Supplementary sheets (Graphic Communication's colour layouts and renders, AH Biology's passage) are page images.
 `suppsOf(id)` gives a question's sheets (its index entry's `supp`); `sidesOf(id)`, its sources (`sourcesOf`) and then
@@ -481,7 +480,7 @@ test. The copy is served by `site/serve.py` on a free port.
 `site.test.mjs` walks every page in a fresh browser. It fails on any failed check, page error, console error, failed
 request, request to another site, or data file fetched without its `?v=`. It covers:
 
-- the first visit (the landing page, with the picker over it and no course loaded, its levels and greyed courses,
+- the first visit (the landing page, with the picker over it and no course loaded, its levels and courses,
   Choose starred moving nothing, nothing starred or saved, then a course chosen), the foot's link to About, and About;
 - Browse's filters, search and preview;
 - a question's page, by its address and with Back and Forward;
