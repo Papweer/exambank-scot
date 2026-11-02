@@ -100,6 +100,7 @@ Contents:
 | `type` | `mcq` or `written` |
 | `answer` | A multiple-choice question's right letter: its whole marking |
 | `marks` | The question's marks; a question with `alternatives`, one alternative's |
+| `additional` | Added by `site/build.py` from `courses/<course>/additional.json`, the course's hand list: what the paper offers again, a copy at the back of a built paper. Each `{part, from, object, kind}`: `part`, the part it belongs to (`"q"`: the whole question); `from`, the piece holding it where that is not `part`; `object`, which of that piece's figure groups, tables and pictures, in order, counted from 1 (left out where it has one), or a list of them, drawn at their places in the piece; `kind`, what the paper calls it: `diagram`, `grid`, `table`, `map` |
 | `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"; N5 History 2022-23's "[Now attempt either question 29(a) OR 29(b)]"): its alternatives' top-level labels, `["A", "B"]` or `["a", "b"]`, each of whose parts add up to `marks`; absent elsewhere |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |

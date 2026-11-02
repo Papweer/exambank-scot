@@ -304,12 +304,15 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q)); ED.sels = []; }   // (the question's text left empty: folded away)
+  const [kind, key] = edSplit(ref.fk);
+  if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key)); ED.sels = []; }   // (a lead-in's too)
   edRefresh();
 }
 const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));
-function txKeepEmpty(ref) {                                 // an option's text, and the only text of a piece (where its words go)
+function txKeepEmpty(ref) {                                 // an option's text, the only text of a piece (where its words go), and a cell's
   const list = edObjects(ref.fk, ED.q);
   if (list.some(o => o.id === ref.id)) return list.filter(o => o.t === "text").length === 1;
+  for (const [t] of CORE.frame.walk(list)) if (t.t === "table" && t.cells?.some(c => c.children?.some(o => o.id === ref.id) && c.children.filter(o => o.t === "text").length === 1)) return true;
   const inOption = objs => objs.some(o => (o.t === "group" && o.role === "option" && o.children.some(c => c.id === ref.id)) || inOption(edKids(o) || []));
   return inOption(list);
 }

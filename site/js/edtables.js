@@ -366,8 +366,12 @@ function tbTypeIn(ref, cell, sf, at) {                      // typing in a cell:
   ref = { fk: ref.fk, id: ref.id };
   const t = edObj(ref), c = t.cells.find(x => x.r === cell.r0 && x.c === cell.c0), span = { r0: cell.r0, c0: cell.c0, r1: cell.r1, c1: cell.c1 };
   const txt = c?.children?.find(o => o.t === "text");
-  if (txt) txBegin({ fk: ref.fk, id: txt.id }, at && sf ? at : null, "point");
-  else {
+  if (txt) {
+    txBegin({ fk: ref.fk, id: txt.id }, at && sf ? at : null, "point");
+    const like = txHasText(txt) ? null : t.cells.filter(x => x.c === cell.c0 && x !== c).flatMap(x => x.children || []).find(o => o.t === "text" && txHasText(o));   // (an empty one: in the column's face)
+    const font = like?.paras[0].runs.find(r => "s" in r)?.font;
+    if (ET && font) ET.style = { font };
+  } else {
     const id = `o${edMaxId() + 1}`, cx = tbOffsets(t.cols), cy = tbOffsets(t.rows), st = edStyle(ref.fk);
     const w = cx[cell.c1 + 1] - cx[cell.c0] - 8, h = cy[cell.r1 + 1] - cy[cell.r0];
     // set as the column's other cells set theirs (their alignment, inset and face: a code column's code); in a marking
@@ -412,7 +416,7 @@ function tbAction(v) {
                 addrow: ["r", P.t.rows.length], addcol: ["c", P.t.cols.length] }[v];
   const T = q => edFind(edObjects(ref.fk, q), ref.id);
   if (at) {
-    edChange(q => tbInsert(T(q), at[0], at[1]));
+    edChange(q => { tbInsert(T(q), at[0], at[1]); tbFillLine(T(q), q, ref.fk, ...at); });
     const n = at[1];
     const sel = at[0] === "r" ? { r0: n, r1: n, c0: 0, c1: edObj(ref).cols.length - 1 } : { c0: n, c1: n, r0: 0, r1: edObj(ref).rows.length - 1 };
     return tbPickRange(ref, sel, sel);
@@ -484,8 +488,21 @@ document.addEventListener("change", ev => {                 // a picked column's
   if (!P || !Number.isFinite(v) || v < 6) return;
   edChange(q => { const tt = edFind(edObjects(P.ref.fk, q), P.ref.id); (t.dataset.tbsize === "c" ? tt.cols : tt.rows)[+t.dataset.k] = v; });
 });
-function tbNew(at) {                                        // Add › Table: three columns and three rows, every line drawn
-  edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells: [], rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66, at);
+// An empty text for a cell of w by h, set as a table's cells are: at the top as a scheme's answers in a marking row, else
+// centred
+function tbCellText(id, w, h, fk) {
+  const st = edStyle(fk), marking = edSplit(fk)[0] === "ms";
+  return { id, t: "text", x: 4, y: marking ? 2 : Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10), w: Math.max(10, w - 8), paras: [{ ...(marking ? {} : { align: "c" }), runs: [] }] };
+}
+function tbNew(at) {                                        // Add › Table: three columns and three rows, every line drawn, each cell a text
+  let n = edMaxId() + 1;                                    // (the table's own id, edPlace's, first)
+  const cells = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => ({ r, c, children: [tbCellText(`o${++n}`, 80, 22, at.fk)] })));
+  edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells, rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66, at);
+}
+function tbFillLine(t, q, fk, axis, k) {                    // a row or column added: a text in each of its cells (a merged cell over it stays)
+  let n = edMaxId(q);
+  const cover = tbCover(t), rows = axis === "r" ? [k] : t.rows.map((_, r) => r), cols = axis === "c" ? [k] : t.cols.map((_, c) => c);
+  for (const r of rows) for (const c of cols) if ((cover[r]?.[c] ?? -1) < 0) t.cells.push({ r, c, children: [tbCellText(`o${++n}`, t.cols[c], t.rows[r], fk)] });
 }
 
 // ---------- options: contents swapped ----------

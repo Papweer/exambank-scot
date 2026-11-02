@@ -847,10 +847,19 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
 // a builder row says where its question names a page as printed; the covers' Reset to Exam has Undo;
 // a Practice link says what it lost, and leaves your own questions out; the practice record clears
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
-  await page.evaluate(async () => { await loadCourse("n5-physics"); state.basket = ["modern_2023_p2_q7"]; go("build"); });
+  await page.evaluate(async () => { await loadCourse("n5-physics"); BD.L.back = false; state.basket = ["modern_2023_p2_q7"]; go("build"); });   // (with its graph paper at the back, its own page: below)
   await until(() => document.querySelector(".bd-crow"));
   const crefs = await page.evaluate(() => ({ title: document.querySelector(".bd-crow .bd-crefs")?.title, rows: [...document.querySelectorAll(".bd-crow")].map(r => r.textContent.trim().replace(/\s+/g, " ")) }));
   check(/page 47/.test(crefs.title), "a builder row says its question names a page as printed", JSON.stringify(crefs));
+  const graph = await page.evaluate(() => { BD.L.back = true; redraw(); const b = bdBooklets(false).at(-1), k = b.pages.findIndex(p => p.kind === "graph");
+    return { k: k + 1, at: [...BD.backAt.values()], flag: !!$(".bd-crow .bd-crefs"), head: $('.bd-page[data-kind="graph"] .bd-backhead')?.textContent, svg: !!$('.bd-page[data-kind="graph"] .bd-graph'),
+             text: $$(".bd-block").map(b => b.textContent).join(" ").match(/graph paper, if required, can be found on page \d+/)?.[0] }; });
+  check(graph.k > 0 && graph.at.includes(graph.k) && !graph.flag && graph.svg && /^ADDITIONAL GRAPH PAPER FOR QUESTION 1 \(a\)\(i\)$/.test(graph.head) && graph.text?.endsWith(`page ${String(graph.k).padStart(2, "0")}`),
+        "graph paper a question names comes with it to the booklet's back, and the question prints that page", JSON.stringify(graph));
+  const copy = await page.evaluate(async () => { const id = "modern_2025_p2_q13"; await need([id]); state.basket = [id]; redraw(); const pg = $('.bd-page[data-kind="additional"]');
+    return { additional: C.q[id].additional, head: pg?.querySelector(".bd-backhead")?.textContent, drawn: !!pg?.querySelector("img, svg"), keptOut: (BD.keep.set(id, C.q[id].parts.filter(p => p.marks != null && p.label !== C.q[id].additional[0].part).map(p => p.label)), bdBooklets(false).some(b => b.pages.some(p => p.kind === "additional"))) }; });
+  await page.evaluate(() => { BD.keep.clear(); state.basket = []; });
+  check(copy.additional?.length && /^ADDITIONAL DIAGRAM FOR QUESTION 1 /.test(copy.head) && copy.drawn && !copy.keptOut, "a diagram the paper offers again comes as a copy, while its part is kept", JSON.stringify(copy));
   const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
     document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
   check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to Exam has Undo", JSON.stringify(reset));

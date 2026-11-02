@@ -338,6 +338,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 .bd-credits table { margin-top: 5px; border-collapse: collapse; }
 .bd-credits td { padding: 0 0 5px; vertical-align: top; overflow-wrap: anywhere; }
 .bd-credits td:first-child { width: 100px; padding-right: 8px; overflow-wrap: normal; }
+.bd-extra.bd-backhead { top: 52px; left: 67px; width: 460px; }   /* (over a page of graph paper or a diagram's copy) */
+.bd-graph { position: absolute; left: 73.7px; top: 72px; width: 453.54px; height: 680.31px; }   /* (the papers': 16 by 24 cm) */
 .bd-extra { position: absolute; top: 76px; left: 60px; width: 439px; text-align: center; font-size: 11px; font-weight: bold; }
 
 /* ---------- the print view (bdPrintView): each page on its own A4 sheet, scaled from pt to CSS px (1 pt = 4/3 px, 210 by

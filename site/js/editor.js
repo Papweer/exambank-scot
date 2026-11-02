@@ -145,7 +145,7 @@ function edCommit() {
 // The margin is the papers' one: the space a row its text fills leaves under it (4.2 to 4.6 pt in nine of ten of
 // Higher Physics' recent rows; the tightest row of a question, in the lower quarter of questions, 4.1 to 4.5 pt in
 // each of Higher and N5 Physics, AH Chemistry, Higher Computing Science and AH Mathematics)
-const ED_CELL_FOOT = 4.3;
+const ED_CELL_FOOT = 4.3, ED_ROW = 40;                      // (ED_ROW: a new marking row's height, ptNewRow's)
 const edTall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? m.rows.reduce((a, b) => a + b, 0) : m.h ?? 0;
 function edFeet(t, h) {                                     // each row's: the foot of what its cells ending there hold, from its top
   return t.rows.map((_, r) => {
@@ -159,7 +159,7 @@ function edRowSpace(fk, t) {                                // a table's rows' l
   const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
   if (had?.length === t.rows.length) return had;
   const printed = !ED.isNew && edFind(edObjects(fk, ED.orig), t.id);
-  const floor = (printed?.t === "table" && printed.rows.length === t.rows.length ? printed : t).rows.slice();
+  const floor = printed?.t === "table" && printed.rows.length === t.rows.length ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
   (ED.rowSpace ||= new Map()).set(key, floor);
   return floor;
 }
@@ -169,9 +169,8 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
     const style = edStyle(fk, q), floor = edRowSpace(fk, t);
-    edFeet(t, m => edTall(m, style)).forEach((ft, r) => {
-      if (ft == null) return;
-      const h = Math.round(Math.max(floor[r], ft + ED_CELL_FOOT) * 100) / 100;
+    edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
+      const h = Math.round(Math.max(floor[r], ft == null ? 0 : ft + ED_CELL_FOOT) * 100) / 100;
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
   }
@@ -369,6 +368,10 @@ function edCanvas(box) {
       const b = ptCarried(key)[0] || key;
       places(order[order.indexOf(b) - 1] || null, b);
     }
+    if (q.type !== "mcq" && !ED.showOrig) for (const a of ptCarried(key)) {   // (a lead-in with no text of its own: a line to add one, ptAddLead)
+      const h = `<button class="ed-addstem" data-pt="leadtext" data-k="${a}" style="width: ${Math.round(qW * s)}px" title="Text for ${esc(label(a))}, over the parts under it; left empty, it is not printed">${icon("plus")}<span>Text for ${esc(label(a))}</span><small>none: its label is on ${esc(label(key))}</small></button>`;
+      blocks.push({ id: `addlead:${a}`, sig: [h], make: () => html(h).firstChild });
+    }
     const name = edPieceLabel(key), piece = q.pieces[key];
     blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW, s), "", key) });
     if (q.type === "mcq") {
@@ -381,6 +384,10 @@ function edCanvas(box) {
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
+  if (ptWhole(q) && !ED.showOrig) {                         // (a question of no parts: (a) and (b) at a click, one alone being no parts)
+    const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Parts (a) and (b), the question's text over them">${icon("plus")}<span>Add parts</span></button>`;
+    blocks.push({ id: "addparts", sig: [h], make: () => html(h).firstChild });
+  }
   if (!q.pieces.stem && q.type !== "mcq" && order.length && !ED.showOrig) {   // (no text of its own: a line to add one, ptAddStem)
     const h = `<button class="ed-addstem" data-pt="stem" style="width: ${Math.round(qW * s)}px" title="The question's own text, over its parts; left empty, it is not printed">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
     blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
@@ -1178,9 +1185,10 @@ function edAddAt(sf, cx, cy) {
   if (!best) return null;
   const { fr, b } = best, fk = fr.fk, [kind, key] = edSplit(fk), s = sf.s, px = (cx - b.left) / s, py = (cy - b.top) / s;
   const all = edRows(sf, fk, [-Infinity, Infinity]);
-  if (kind === "ms") for (const t of ED.q.ms[key].objects.filter(o => o.t === "table")) {   // (a marking piece: into
-    const ex = tbOffsets(t.cols).map(v => v + t.x), ey = tbOffsets(t.rows).map(v => v + t.y);   // the cell clicked)
-    if (px < ex[0] || px > ex[ex.length - 1] || py < ey[0] || py > ey[ey.length - 1]) continue;
+  const inside = kind === "ms" ? ED.q.ms[key].objects.filter(o => o.t === "table") : [];   // (a marking piece: into the cell
+  const nearest = (t, v) => Math.abs(v - Math.max(t.y, Math.min(v, t.y + t.rows.reduce((a, b) => a + b, 0))));   //  clicked, or the nearest: nothing goes outside its lines)
+  for (const t of inside.sort((a, b) => nearest(a, py) - nearest(b, py)).slice(0, 1)) {
+    const ex = tbOffsets(t.cols).map(v => v + t.x), ey = tbOffsets(t.rows).map(v => v + t.y);
     const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(x => x <= v)), e.length - 2);
     const k = tbCover(t)[at(ey, py)][at(ex, px)], cell = t.cells[k];
     if (!cell) break;

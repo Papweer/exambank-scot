@@ -10,7 +10,7 @@
 // a part left out stated before the part using it. Add questions goes to Browse with a bar back to the paper. The
 // paper is saved when you choose (Ctrl+S); each course keeps its own papers and the one being built.
 
-const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, pad: true, edges: true, relabel: true, source: false,
+const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, back: true, pad: true, edges: true, relabel: true, source: false,
                     grid: true, gridHow: true };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
 const BD = {
   title: "Untitled paper",
@@ -27,6 +27,7 @@ const BD = {
   breaks: new Set(),                   // questions that start a new page
   pbreaks: new Set(),                  // "id|part": a new page after the part
   space: new Map(),                    // "id|part" → answer space set by hand, pt
+  backAt: new Map(),                   // "id|n" → the page the question's n-th line about graph paper names, as laid out (bdRepaged)
   keep: new Map(),                     // id → the leaf parts kept (none: the whole question)
   given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
   choosing: null,                      // the question whose parts are being chosen (in the window)
@@ -253,9 +254,9 @@ function bdSetPart(id, part, on) {
 // numbers otherwise; its row says to check (one text rule over its words, never a change to them: )
 const bdRefsSeen = new Map();                              // ("course/id": the courses share ids)
 function bdRefs(id) {
-  const key = `${C.id}/${id}`;
+  const back = BD.L.space && BD.L.back, key = `${C.id}/${id}/${back}`;   // (graph paper's page: this paper's, bdRepaged)
   if (bdRefsSeen.has(key)) return bdRefsSeen.get(key);
-  const refs = [...new Set([...bkWords(C.q[id] || {}).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
+  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_GRAPH_LINE, "") : words).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
   if (C.q[id] && !C.byId[id]?.local) bdRefsSeen.set(key, refs);   // (not loaded yet: asked again; yours change as they are edited)
   return refs;
 }
@@ -376,6 +377,7 @@ function bdLayout() {
         + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "Answer grid instructions") : "") : ""}
       ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
       ${bdHasEdges() ? bdSwitch('data-bd-set="edges"', L.edges, `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>`) : ""}
+      ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}
       ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
     ${group("Questions", `${bdFormat().numbering ? "" : row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
       ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
@@ -496,7 +498,7 @@ function bdCleanLayout(raw, base = BD_LAYOUT) {
   return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
            numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
            sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
-           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
+           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
            grid: bool("grid"), gridHow: bool("gridHow") };
 }
 function bdCleanSnap(raw, base = BD_LAYOUT) {

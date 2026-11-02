@@ -1252,15 +1252,20 @@ async function questionText() {
   await page.click('.app [role="dialog"] .dialog-actions button:nth-child(2)');
   await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem", null, { timeout: 30000 });
   await page.keyboard.press("Escape");
-  await page.waitForSelector(".ed-addstem");
+  await page.evaluate(() => ptDo("parts"));
+  await page.waitForFunction(() => ET?.ref?.fk === "q:a");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => txBegin({ fk: "q:stem", id: ED.q.pieces.stem.objects.find(o => o.t === "text").id }, null));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('.ed-addstem[data-pt="stem"]');
   const folded = await page.evaluate(() => ({ stem: !!ED.q.pieces.stem, num: ED.q.pieces.a.objects.some(o => o.t === "slot" && o.k === "num") }));
   check(!folded.stem && folded.num, "question text: left empty, folded away, its number on (a)'s line", JSON.stringify(folded));
-  await page.click(".ed-addstem");
+  await page.click('.ed-addstem[data-pt="stem"]');
   await page.waitForFunction(() => ET?.ref?.fk === "q:stem");
   await page.keyboard.type("A ball is thrown upwards.");
   await page.keyboard.press("Escape");
-  check(await page.evaluate(() => !!ED.q.pieces.stem && !$(".ed-addstem") && ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "num")), "question text: added again, its number with it");
-  await page.evaluate(() => ptDo("remove", "a"));
+  check(await page.evaluate(() => !!ED.q.pieces.stem && !$('.ed-addstem[data-pt="stem"]') && ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "num")), "question text: added again, its number with it");
+  await page.evaluate(() => { ptDo("remove", "b"); ptDo("remove", "a"); });
   const whole = await page.evaluate(() => ({ parts: ED.q.parts.length, row: !!ED.q.ms.q, marksSlot: ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "marks"), warn: dtWarnings().map(w => w.text) }));
   check(whole.parts === 0 && whole.row && whole.marksSlot && whole.warn.includes("The question has no marks"), "no parts: its last part deleted, the question is its text, with its own marks and marking", JSON.stringify(whole));
   await page.evaluate(() => ptPick("q"));
@@ -1281,10 +1286,61 @@ async function questionText() {
   await ctx.close();
 }
 
+// The maintainer's list: a new question has no parts till Add parts; a lead-in's text; a default text in marking rows and cells
+async function newParts() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
+  await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem", null, { timeout: 30000 });
+  check(await page.evaluate(() => !ED.q.parts.length && !!ED.q.ms.q && ED.q.pieces.stem.objects.some(o => o.k === "marks") && !!$('.ed-addstem[data-op="parts"]')),
+        "a new question has no parts, its marking its own, and Add parts under it");
+  await page.keyboard.type("A ball is thrown upwards.");
+  await page.keyboard.press("Escape");
+  await page.click('.ed-addstem[data-op="parts"]');
+  await page.waitForFunction(() => ED.q.parts.length === 2);
+  await page.keyboard.press("Escape");
+  const two = await page.evaluate(() => ({ parts: ED.q.parts.map(p => p.label).join(), rows: Object.keys(ED.q.ms).join(), text: JSON.stringify(ED.q.ms.b).includes('"t":"text"'), add: !!$('.ed-addstem[data-op="parts"]') }));
+  check(two.parts === "a,b" && two.rows === "a,b" && two.text && !two.add, "Add parts makes (a) and (b), each marking row with a text to type in", JSON.stringify(two));
+  await page.evaluate(() => ptDo("sub", "a"));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.querySelector('[data-pt="leadtext"][data-k="a"]'));
+  const labelsBefore = await page.evaluate(() => ED.q.pieces["a.i"].objects.filter(o => o.k === "label").map(o => o.part).join());
+  await page.click('[data-pt="leadtext"][data-k="a"]');
+  await page.waitForFunction(() => ET?.ref?.fk === "q:a");
+  await page.keyboard.type("Its height is measured.");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !ET);
+  const lead = await page.evaluate(() => ({ a: ED.q.pieces.a?.objects.filter(o => o.k === "label").map(o => o.part).join(), i: ED.q.pieces["a.i"].objects.filter(o => o.k === "label").map(o => o.part).join(), marks: ED.q.pieces.a?.objects.some(o => o.k === "marks") }));
+  check(labelsBefore === "a,a.i" && lead.a === "a" && lead.i === "a.i" && !lead.marks, "a lead-in takes a text of its own, its label moved to it", JSON.stringify({ labelsBefore, lead }));
+  await page.evaluate(() => { const o = ED.q.pieces.a.objects.find(x => x.t === "text"); txBegin({ fk: "q:a", id: o.id }, null, "all"); });
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !ET);
+  await page.mouse.click(5, 300);
+  await page.waitForFunction(() => !ED.q.pieces.a);
+  check(await page.evaluate(() => ED.q.pieces["a.i"].objects.filter(o => o.k === "label").map(o => o.part).join() === "a,a.i"), "left empty it folds away, the label back on the part under it");
+  const barHeights = await page.evaluate(() => { const bar = $('.ed-block[data-key="b"] > .ed-plabel'), acts = bar.querySelector(".ed-oacts") || bar.appendChild(html('<span class="ed-oacts"><button class="iconbtn"></button></span>').firstChild), was = bar.offsetHeight;
+    acts.style.display = "flex"; const on = bar.offsetHeight; acts.style.display = ""; return [was, on]; });   // (its tools shown, as on hover)
+  check(barHeights[0] === barHeights[1], "pointing at a part's letter moves nothing", JSON.stringify(barHeights));
+  // a table's cells, a marking piece's places, a row back to its height
+  const table = await page.evaluate(() => { const fk = "q:stem", at = { fk, x: 24, y: 40, room: 300, line: 40, move: [], below: 8, next: 0, last: 30, bottom: 30 }; tbNew(at);
+    const t = ED.q.pieces.stem.objects.find(o => o.t === "table"); return { cells: t.cells.length, each: t.cells.every(c => c.children.length === 1 && c.children[0].t === "text"), ids: new Set(t.cells.map(c => c.children[0].id)).size + 1 === t.cells.length + 1 }; });
+  check(table.cells === 9 && table.each && table.ids, "a new table has a text in each cell", JSON.stringify(table));
+  const added = await page.evaluate(() => { const t = ED.q.pieces.stem.objects.find(o => o.t === "table"); ED.sels = [{ fk: "q:stem", id: t.id }]; ED.tbSel = { fk: "q:stem", id: t.id, r0: 0, r1: 0, c0: 0, c1: 0 }; tbAction("addrow");
+    const u = ED.q.pieces.stem.objects.find(o => o.t === "table"); return u.cells.length; });
+  check(added === 12, "and a row added has one in each of its cells", added);
+  const inCell = await page.evaluate(() => { const sf = edSurfaceOf({ fk: "ms:b" }), fr = sf?.frames.find(f => f.fk === "ms:b"); if (!fr) return null; const r = fr.el.getBoundingClientRect(); const at = edAddAt(sf, r.left + 20, r.bottom + 60); return { cell: !!at?.cell }; });
+  check(inCell?.cell, "a marking piece offers no place outside its lines", JSON.stringify(inCell));
+  const shrunk = await page.evaluate(() => { const row = ED.q.ms.b.objects.find(o => o.t === "table"), h0 = row.rows[0], cell = row.cells.find(c => c.children?.some(o => o.t === "text")), o = cell.children.find(x => x.t === "text");
+    edChange(q => { const t = q.ms.b.objects.find(x => x.t === "table"); t.cells.find(c => c.c === cell.c).children.push({ id: "o999", t: "img", src: "x", x: 4, y: 4, w: 50, h: 200 }); }); const grown = ED.q.ms.b.objects.find(x => x.t === "table").rows[0];
+    edChange(q => { const c = q.ms.b.objects.find(x => x.t === "table").cells.find(c => c.c === cell.c); c.children = c.children.filter(x => x.id !== "o999"); }); return [h0, grown, ED.q.ms.b.objects.find(x => x.t === "table").rows[0]]; });
+  check(shrunk[1] > 200 && Math.abs(shrunk[2] - shrunk[0]) < 0.5, "a marking row grown goes back when what grew it moves away", JSON.stringify(shrunk));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

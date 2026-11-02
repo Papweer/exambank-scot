@@ -73,9 +73,10 @@ questions at its end instead ([pages.md](pages.md)). A question made from scratc
 **A new question** (`bkNew`, bank.js) is kept at once and opened with its first text typed in. It takes the course's
 newest written question's `style` (and `ms_style`, for a written one). Its stem holds the number slot and a text. A
 multiple-choice question has an option group for each of the course's letters (`optionKeys()`), each its letter slot
-and an empty text, and `marks: 1`. A written one has a part, (a): its piece (the label slot, a text at 50.28 pt, the
-marks slot) and its marking row, an empty row of the newest question's scheme grid with (a) in the label column
-(`ptNewRow`, `ptGrid`). A course without multiple choice starts written without asking.
+and an empty text, and `marks: 1`. A written one has no parts: its stem gains a marks slot, and its marking row (`ms.q`, an
+empty row of the scheme's grid with a text to type in) and `space: 150` are its own. **Add parts**, the dashed line under it and
+the Parts sidebar's last row, makes (a) and (b) at a click (`PT_OPS.addParts`), its marking going to (a): one part alone would
+be no parts.
 
 **Devices.** Desktops, laptops and tablets, in current Chrome, Edge, Firefox and Safari. Where the site is narrower
 than 720 px (`state.mode === "phone"`, nav.js `MODES`), the page says editing needs a bigger screen; phones view and
@@ -221,7 +222,8 @@ rows, never at the exact point:
 - **y**: under the row above, by that row's gap to the next or 8 pt, whichever is less (`ED_GAP`).
 - **Width**: the room from there to the column's right edge, less 4 pt, at least 30 pt.
 - **In a marking row's table** the new thing goes into the clicked cell, at its texts' left edge (else 4 pt in),
-  under what the cell holds above the press, and the cell's row grows (`edAddInCell`).
+  under what the cell holds above the press, and the cell's row grows (`edAddInCell`). A press outside the table goes into
+  the nearest cell: nothing is added outside a marking row's lines.
 
 What comes after it moves down, keeping its gap (`edPlace` runs `compact` with the new thing given `was: [f, f]`, `f`
 the foot of the place: [rendering.md](rendering.md#compaction-compactjs)). The question's number and a part's label
@@ -232,7 +234,7 @@ stay at the piece's start (`edPinned`); a marks slot rides the line of the text 
 | Text | "New text", one line high, typed in at once with its words picked |
 | Formula | The formula editor opens; Done places a text holding the formula, as wide as it is drawn |
 | Picture | A PNG, JPEG or SVG file, at most 240 pt wide (or the room, or its pixels × 0.75). A picture over 2000 px across is made 2000 px across: a JPEG as a JPEG at quality 0.85, any other as a PNG, its transparency kept (`edPictureData`). It is kept as a data URL. |
-| Table | Three columns of 80 pt by three rows of 22 pt, every line drawn (`tbNew`) |
+| Table | Three columns of 80 pt by three rows of 22 pt, every line drawn, a text in each cell, as a row or column added has (`tbNew`, `tbFillLine`) |
 
 Drawing shapes has no button ([gaps](#known-problems-and-gaps)).
 
@@ -413,7 +415,7 @@ one copies its neighbour's size and lines (`tbInsert`). A table keeps one row an
 **The sidebar** (`ptSideHtml`, edparts.js) lists the parts as a tree: a compact row a part, its label at its level
 ("(a)", "(i)", "(A)") in a chip of that level's colour, tree lines to the part it is under, its marks (a lead-in's
 fainter: its sub-parts' total). A lead-in folds. Question at the top picks the question. The row of the part in view is
-marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
+marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add parts on a question of none.
 
 - **A row's tools** show when it is pointed at (on a touch screen, on the picked row, with its grip): move up, move
   down and ⋯, at the row's right edge (the maintainer, 2026-10-26: a click on the row's middle never lands on a tool).
@@ -451,7 +453,11 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
   uses and what uses it, and its marking become the (i); the part becomes a lead-in with no text of its own, whose
   label the (i)'s piece prints. A lead-in left with nothing under it and no piece of its own goes.
 - **A new part** has a piece (a text at its level's indent, its marks slot), a marking row (an empty row of the
-  scheme's grid, `ptNewRow`), `space: 150` and no marks yet, which is one of the things to finish.
+  scheme's grid with a text in its answers' column, its widest but the marks': `ptNewRow`), `space: 150` and no marks yet,
+  which is one of the things to finish.
+- **A lead-in's text.** A lead-in with no piece of its own has a dashed "Text for (a)" line over the part printing its label.
+  It makes the piece, moves the label to it and types in it (`ptAddLead`). Left empty, it is folded away and the label goes
+  back to that part's line (`ptFoldLead`).
 - **A question of no parts** (the maintainer, 2026-10-29) is its text alone, its marks, marking row (`ms.q`), answer
   space and details its own, as the bank's whole questions are. Deleting its last part makes one (the part's content
   goes; the question keeps its text, gets a marks slot and an empty marking row, and its marks are to give), and so

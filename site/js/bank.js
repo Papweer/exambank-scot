@@ -155,7 +155,7 @@ const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q
 const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
 // whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
 // empty cells are no marking: a new part's row)
-const dtHolds = list => list.some(o => o.t === "text" || o.t === "img" || o.t === "group" ||
+const dtHolds = list => list.some(o => (o.t === "text" && o.paras?.some(p => p.runs.some(r => r.s?.trim() || "tex" in r))) || o.t === "img" || o.t === "group" ||   // (an empty text, a new row's, is nothing yet)
                                        o.t === "table" && o.cells.some(c => dtHolds(c.children || [])));
 function dtWarnings(q = ED.q) {
   const out = [];
@@ -240,15 +240,16 @@ async function bkNew(type) {                                // a new question, i
   if (type === "mcq") {                                    // (an option for each of the course's letters, each its letter and what it holds)
     optionKeys().forEach((key, k) => stem.objects.push({ id: next(), t: "group", role: "option", key, x: 24.76, y: 40 + 18.87 * k, w: 150, h: 12.99,
                                                               children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
-  } else {                                                 // (a part, (a), and its marking row in the course's columns)
+  } else {                                                 // (no parts: its text, its marks and its marking row in the course's columns; Add parts makes (a) and (b))
     q.ms_style = structuredClone(base.ms_style);
-    q.parts = [{ label: "a", marks: null, space: 150, meta: {} }];
-    q.pieces.a = { w: 457.9, h: 13.29, objects: [{ id: next(), t: "slot", k: "label", part: "a", x: 27.6, y: 0 }, text(50.28, 380), { id: next(), t: "slot", k: "marks", part: "a", x: 457.9, y: 0 }] };
-    q.ms.a = ptNewRow(base, next);                         // (an empty row of the scheme's grid: its marks, (a) in the label column)
-    const mine = list => { for (const o of list) { if (o.t === "slot" && o.part === "+") o.part = "a"; mine(edKids(o) || []); } };
-    mine(q.ms.a.objects);
-    const at = ptGrid(base).ms[0], cell = at && q.ms.a.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
-    if (cell) cell.children.push({ id: next(), t: "slot", k: "label", part: "a", x: at.x, y: at.y });
+    stem.w = 457.9;
+    stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: 0 });
+    q.space = 150;
+    q.ms.q = ptNewRow(base, next);
+    const mine = list => { for (const o of list) { if (o.t === "slot" && o.part === "+") o.part = null; mine(edKids(o) || []); } };
+    mine(q.ms.q.objects);
+    const at = ptGrid(base).num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
+    if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
   }
   await bkPutRec({ q, versions: [] });
   bkKeep();

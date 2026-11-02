@@ -256,6 +256,33 @@ def printed(q, gone):
     return shown, edited - shown, {k: v for k, v in maths.items() if k not in kept}
 
 
+def additional(course, index, data):
+    # The diagrams a paper offers again, as a copy at the back of a built paper (courses/<course>/additional.json, by hand:
+    # {question id: [{part, from, object, kind}]}, docs/format.md): each entry's piece and objects checked here, so a question
+    # re-exported otherwise stops the build rather than print the wrong drawing.
+    path = ROOT / "courses" / course / "additional.json"
+    if not path.exists():
+        return {}
+    entries, ids, wrong = json.loads(path.read_text()), {e["id"] for e in index}, []
+    for qid, items in entries.items():
+        if qid not in ids:
+            continue                                     # (a question taken out of the site, hide.py's)
+        q = json.loads((data / "q" / f"{qid}.json").read_bytes())
+        for a in items:
+            piece = q.get("pieces", {}).get(a.get("from") or a["part"])
+            if piece is None:
+                wrong.append(f"{qid}: no piece {a.get('from') or a['part']}")
+                continue
+            drawn = [o for o in piece.get("objects", []) if (o.get("t") == "group" and o.get("role") == "figure") or o.get("t") in ("table", "img")]
+            picks = a.get("object", 1)
+            for n in picks if isinstance(picks, list) else [picks]:
+                if not 1 <= n <= len(drawn):
+                    wrong.append(f"{qid} {a['part']}: object {n} of {len(drawn)}")
+    if wrong:
+        raise SystemExit(f"{path}: " + "; ".join(wrong))
+    return {k: v for k, v in entries.items() if k in ids}
+
+
 def write_questions(data, index, out, gone=()):
     """One file per question, so a page fetches only the questions it draws: the question in full and
     its drawings ({q, figs: {src: drawing}}, a picture in gone removed); a question shown as printed (printed()) with
@@ -268,10 +295,14 @@ def write_questions(data, index, out, gone=()):
     out.mkdir(parents=True)
     files, edits, sizes, edit_sizes = {}, {}, [], []
     fig = lambda s: removed(data / s) if s in gone else drawing(data / s)
+    extra = additional(data.name, index, data)
     for e in index:
         qid = e["id"]
         raw = (data / "q" / f"{qid}.json").read_bytes()
         q, srcs, edited, maths = json.loads(raw), set(), set(), None
+        if qid in extra:
+            q["additional"] = extra[qid]
+            raw += json.dumps(extra[qid]).encode()       # (its version with what it brings)
         e["v"] = version(raw)
         if letters := sorted(k[7:] for k in q.get("pieces", {}) if k.startswith("source:")):
             e["sources"] = letters                       # (and how tall they are together, pt: short ones shown one after

@@ -95,12 +95,15 @@ function ptNewRow(q, next) {
   const t = rp?.objects.find(o => o.t === "table"), h = 40;
   if (!t) { const w = Object.values(q.ms || {})[0]?.w ?? 510; return { w, h, marks: "", objects: [{ id: next(), t: "text", x: 6, y: 4, w: w - 12, paras: [{ runs: [] }] }] }; }
   const mk = t.cells.find(c => (c.children || []).some(o => o.t === "slot" && o.k === "marks")), ms = mk?.children.find(o => o.t === "slot" && o.k === "marks");
-  const cells = t.cols.map((_, c) => ({ r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }] : [] }));
+  const answer = t.cols.map((w, c) => [w, c]).filter(([, c]) => c !== mk?.c).sort((a, b) => b[0] - a[0])[0]?.[1];   // (its widest column but the marks': the scheme's answers)
+  const like = t.cells.filter(c => c.c === answer).flatMap(c => c.children || []).find(o => o.t === "text");
+  const cells = t.cols.map((w, c) => ({ r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
+    : c === answer ? [{ id: next(), t: "text", x: like?.x ?? 4, y: Math.min(like?.y ?? 4, 4), w: w - 2 * (like?.x ?? 4), paras: [{ runs: [] }] }] : [] }));
   return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: t.cols.reduce((a, b) => a + b, 0), cols: [...t.cols], rows: [h], cells }] };
 }
-function ptFresh(q) {                                        // a new part object, with its piece and marking row to come
+function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
   let n = edMaxId(q);
-  const next = () => `o${++n}`, w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
+  const next = ids || (() => `o${++n}`), w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
   const p = { label: "+", marks: null, space: 150, meta: {} };   // (its marks to give: one of the things to finish)
   p._piece = ptNewPiece(q, next, w); p._ms = ptNewRow(q, next);
   p._next = next;
@@ -236,6 +239,7 @@ function ptSplit(q, n) {                                     // a marked part ge
 const PT_OPS = {
   whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question's one part can be the question itself",
   addEnd: () => (q, roots) => { const p = ptFresh(q), n = { p, kids: [] }; roots.push(n); return n; },
+  addParts: () => (q, roots) => { const a = ptFresh(q), b = ptFresh(q, a._next), n = { p: a, kids: [] }; roots.push(n, { p: b, kids: [] }); return n; },   // (a question of none: one part alone would be no parts)
   addAfter: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n) + 1, 0, n); return n; },
   addBefore: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n), 0, n); return n; },
   addSub: key => (q, roots) => {
@@ -377,6 +381,31 @@ function ptAddStem() {                                       // a text for the q
   edPanels(); edRefreshChrome();
   txBegin({ fk: "q:stem", id }, null);
 }
+// A lead-in's text, over the parts under it: its label moved to it from the first of them; typed in at once. Left empty it
+// is folded away, the label back on that part's line (ptFoldLead)
+function ptAddLead(k) {
+  if (!ED.q || ED.q.pieces[k]) return;
+  if (ET) txEnd({ quiet: true });
+  let id = null;
+  edChange(q => {
+    let n = edMaxId(q);
+    const pc = ptNewPiece(q, () => `o${++n}`, Math.max(...Object.values(q.pieces).map(p => p.w)));
+    pc.objects = pc.objects.filter(o => o.t === "text");
+    id = pc.objects[0].id;
+    q.pieces[k] = pc;
+    ptApply(q, ptTree(q));
+  });
+  edPanels(); edRefreshChrome();
+  txBegin({ fk: `q:${k}`, id }, null);
+}
+function ptFoldLead(q, key) {
+  const pc = q.pieces?.[key];
+  if (!pc || key === "stem" || !(q.parts || []).some(p => p.label.startsWith(`${key}.`))) return false;
+  if (!(pc.objects || []).every(o => o.t === "slot" || (o.t === "text" && !txHasText(o)))) return false;
+  delete q.pieces[key];
+  ptApply(q, ptTree(q));
+  return true;
+}
 function ptFoldStem(q) {                                     // a question's text left empty, where it has parts: folded away, its
   const stem = q.pieces?.stem;                               //  number on its first part's line -> whether it was
   if (!stem || ptWhole(q) || q.type === "mcq") return false;
@@ -450,7 +479,8 @@ function ptSideHtml() {
   shown.forEach((p, i) => { if (ED.placing) rows += ptGapHtml(shown[i - 1]?.label || null, p.label); rows += ptRowHtml(p, cur, lastOf, total); });
   if (ED.placing) rows += ptGapHtml(shown.at(-1)?.label || null, null);
   return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${rows}</div>
-    <button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`;
+    ${ptWhole(q) ? `<button class="ed-oaddrow" data-pt="op" data-op="parts" title="Parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`
+      : `<button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`}`;
 }
 function ptRowHtml(p, cur, lastOf, total) {
   const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;
@@ -580,15 +610,15 @@ function ptPick(key) {                                       // a part picked (i
   if (key === "q") { DT.top = true; return edPanels(); }   // (the question's: its details' window)
   ptShow(key);
 }
-const PT_OPNAMES = { whole: k => PT_OPS.whole(k), end: () => PT_OPS.addEnd(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),
+const PT_OPNAMES = { whole: k => PT_OPS.whole(k), end: () => PT_OPS.addEnd(), parts: () => PT_OPS.addParts(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),
   indent: k => PT_OPS.indent(k), outdent: k => PT_OPS.outdent(k), duplicate: k => PT_OPS.duplicate(k), remove: k => PT_OPS.remove(k) };
 const ptAdded = l => `${label(l)} added: type what it asks`;
-const PT_SAY = { end: ptAdded, after: ptAdded, before: ptAdded, sub: ptAdded, up: l => `Moved: it is ${label(l)} now`, down: l => `Moved: it is ${label(l)} now`,
+const PT_SAY = { end: ptAdded, parts: () => "Parts (a) and (b) added", after: ptAdded, before: ptAdded, sub: ptAdded, up: l => `Moved: it is ${label(l)} now`, down: l => `Moved: it is ${label(l)} now`,
   indent: l => `In a level: it is ${label(l)} now`, outdent: l => `Out a level: it is ${label(l)} now`, duplicate: l => `Copied: the copy is ${label(l)}` };
 function ptDo(op, key) {
   if (op === "after" && !key) op = "end";
   const was = key && label(key), res = ptOp(PT_OPNAMES[op](key), { say: op === "remove" ? () => `${was} deleted, its marking with it` : PT_SAY[op] });
-  if (res && ["end", "after", "before", "sub"].includes(op)) {   // (a new part: typed in at once)
+  if (res && ["end", "parts", "after", "before", "sub"].includes(op)) {   // (a new part: typed in at once)
     const t = ED.q.pieces[res]?.objects.find(o => o.t === "text");
     if (t) txBegin({ fk: `q:${res}`, id: t.id }, null);
   }
@@ -611,13 +641,14 @@ document.addEventListener("click", ev => {
   switch (d.pt) {
     case "pick": return ptPick(d.k);
     case "op": return ptDo(d.op, d.k || null);
-    case "addpart": return ptPlacing(!ED.placing);
+    case "addpart": return ptWhole(ED.q) ? ptDo("parts") : ptPlacing(!ED.placing);   // (a question of none: nowhere to choose)
     case "unplace": return ptPlacing(false);
     case "place": ED.placing = false; return ptDo(d.op, d.k || null);
     case "rowmenu": return edPop(t, ptRowMenu(d.k), "dt-popw");
     case "fold": PT.folded.has(d.k) ? PT.folded.delete(d.k) : PT.folded.add(d.k); return edPanels();
     case "side": PT.open = !PT.open; store.set("ed-parts", PT.open); return render();
     case "stem": return ptAddStem();
+    case "leadtext": return ptAddLead(d.k);
   }
 }, true);
 document.addEventListener("pointerover", ev => {
