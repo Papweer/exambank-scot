@@ -1653,4 +1653,7 @@ const schemeEdit = await page.evaluate(() => {
 check(schemeEdit.before.join() === "false,scheme" && schemeEdit.code.join() === "true,code" && schemeEdit.off.join() === "false,plain" && schemeEdit.typed === "scheme",
       "the editor takes `font: \"scheme\"` as plain text: Code off, set on and off again, and what is typed keeps it", JSON.stringify(schemeEdit));
 
+const yourWords = await page.evaluate(() => bkWords({ pieces: { stem: { objects: [{ t: "text", paras: [{ runs: [{ s: "I", i: 1 }, { s: "n your CO" }, { s: "2", sub: 1 }, { lb: 1 }, { s: "3 × 10" }, { s: "8", sup: 1 }, { s: " m per cm" }, { s: "3", sup: 1 }, { tab: 1 }, { s: "90°︀" }] }] }] } } }));
+check(yourWords === "In your CO2 3 × 10^8 m per cm3 90°", "a question of yours reads as the bank's search text: runs meet as printed, a number raised on a number a power", yourWords);
+
 await finish();

@@ -109,9 +109,16 @@ async function bkPortable(q) {                              // (its formulas dra
 }
 
 // ---------- yours as the course's entries ----------
+// a question's words, as the bank's search text reads (plainText, docs/converter/5_assembly.md), but for its formulas: a run
+// holds its own spaces, so runs meet as printed and only a line's end or a tab adds one; a number raised on a number is a power
+const bkRuns = runs => runs.reduce((out, r, k) => {
+  if (r.lb || r.br || r.tab) return `${out} `;
+  const power = r.sup && !runs[k - 1]?.sup && !runs[k - 1]?.sub && /\p{Nd}$/u.test(out) && /^[\p{Nd}+\-−–]/u.test(r.s);
+  return `${out}${power ? "^" : ""}${r.s || ""}`;
+}, "");
 const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects || []).flatMap(function words(o) {
-  return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
-}).join(" ").replace(/\s+/g, " ").trim();
+  return o.t === "text" ? o.paras.map(p => bkRuns(p.runs)) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
+}).join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
 function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs)
   const m = q.meta || {}, created = new Date(q.created);
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
