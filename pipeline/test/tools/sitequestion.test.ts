@@ -67,8 +67,26 @@ test("a booklet's question that is one part takes its own space there", () => {
 });
 
 test("search words: the stem first, formulas' characters, a sign's second width as typed", () => {
-  const q = { parts: [{ label: "a" }], pieces: { a: piece(text("Find 90°︀ here.")), stem: piece({ t: "text", paras: [{ runs: [{ s: "A" }, { tex: "\\frac{v}{2}" }] }] }) } };
+  const q = { parts: [{ label: "a" }], pieces: { a: piece(text("Find 90°︀ here.")), stem: piece({ t: "text", paras: [{ runs: [{ s: "A " }, { tex: "\\frac{v}{2}" }] }] }) } };
   assert.equal(plainText(q), "A v/2 Find 90° here.");
+});
+
+test("search words: runs meet as printed, a space where a line ends or a tab stands", () => {
+  const words = (...runs: object[]) => plainText({ parts: [], pieces: { stem: piece({ t: "text", paras: [{ runs }] }) } });
+  assert.equal(words({ s: "I", i: 1 }, { s: "n your answers" }), "In your answers");
+  assert.equal(words({ s: "in part (" }, { tex: "a" }, { s: ")?" }), "in part (a)?");
+  assert.equal(words({ s: "one" }, { lb: 1 }, { s: "two" }, { br: 1 }, { s: "1." }, { tab: 1 }, { s: "three" }), "one two 1. three");
+  assert.equal(words({ s: "CO" }, { s: "2", sub: 1 }), "CO2");
+});
+
+test("search words: a number raised on a number is a power, any other raised run as typed", () => {
+  const words = (...runs: object[]) => plainText({ parts: [], pieces: { stem: piece({ t: "text", paras: [{ runs }] }) } });
+  assert.equal(words({ s: "3 × 10" }, { s: "8", sup: 1 }, { s: " m" }), "3 × 10^8 m");
+  assert.equal(words({ s: "10" }, { s: "−", sup: 1 }, { s: "1", sup: 1 }), "10^−1");
+  assert.equal(words({ s: "per cm" }, { s: "3", sup: 1 }), "per cm3");
+  assert.equal(words({ s: "Cu" }, { s: "2+", sup: 1 }), "Cu2+");
+  assert.equal(words({ s: "SO" }, { s: "4", sub: 1 }, { s: "2−", sup: 1 }), "SO42−");
+  assert.equal(words({ s: "the 1" }, { s: "st", sup: 1 }), "the 1st");
 });
 
 test("a formula in the search text as words and signs: fractions a/b, roots, powers, its characters; no environment or alignment mark (AH Mathematics)", () => {

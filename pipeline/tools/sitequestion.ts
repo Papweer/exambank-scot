@@ -246,12 +246,26 @@ export function texWords(tex: string): string {
   return out.replace(/\s+/g, " ").trim();
 }
 
+/** a paragraph's words: a run holds its own spaces, so runs meet as printed ("I" + "n your", "CO" + "2", "part (" + a
+ *  formula), a space only where a line ends or a tab stands. A number raised on a number is a power, written as a
+ *  formula's is ("10^8", never "108"); other raised runs read as typed ("cm3", "Cu2+", "1st") */
+function runWords(runs: readonly Json[]): string {
+  let out = "";
+  runs.forEach((r, k) => {
+    const before = runs[k - 1];
+    if (r.lb || r.br || r.tab) out += " ";
+    else if (r.s) out += (r.sup && !before?.sup && !before?.sub && /\p{Nd}$/u.test(out) && /^[\p{Nd}+\-−–]/u.test(r.s) ? "^" : "") + r.s;
+    else out += texWords(r.tex ?? "");
+  });
+  return out;
+}
+
 /** a question's words, for search: its text runs and its formulas as words (texWords), stem and parts in order */
 export function plainText(q: Json): string {
   const out: string[] = [];
   const walk = (objs: readonly Json[]) => {
     for (const o of objs) {
-      for (const para of o.paras ?? []) out.push(para.runs.map((r: Json) => r.s || texWords(r.tex ?? "")).join(" "));
+      for (const para of o.paras ?? []) out.push(runWords(para.runs));
       walk(o.children ?? []);
       for (const cell of o.cells ?? []) walk(cell.children);
     }
