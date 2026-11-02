@@ -330,7 +330,7 @@ class QuestionWriter {
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
       ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
-    const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => this.object(c, region));
+    const kids = (xs: ObjIR[]) => readingOrder(xs, this.textSize).map((c) => this.object(c, region));
     switch (o.t) {
       case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? this.textSize, this.maths);   // (its formulas as the site draws
         if (this.textSide) {                           //  them, and as printed, for the comparison: in the order drawn)
@@ -384,7 +384,7 @@ class QuestionWriter {
     this.textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; this.textSide = s;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed)));   // (its shapes: answer rules drawn as printed among them)
-    const objs = [...f.objects].sort((a, b) => a.y - b.y || a.x - b.x);
+    const objs = readingOrder(f.objects, this.textSize);
     const body = { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
       objects: objs.map((o) => this.object(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
     return ctx.course.config.originals && s ? { ...body, orig: this.original(f, s) } : body;
@@ -400,6 +400,23 @@ class QuestionWriter {
         ...(r.grid ? { grid: r.grid } : {}) };
     }
   }
+}
+
+const ONE_LINE = 0.25;                 // em: texts with baselines this close and side by side are pieces of a printed line
+
+/** objects by (y, x), but texts on one printed line left to right: a formula's box starts above its line's, so its piece
+ *  came before the words it follows, and search and a screen reader read "h(x) Express" (Higher Mathematics 2016 Q12) */
+export function readingOrder(objs: readonly ObjIR[], size: number): ObjIR[] {
+  const sorted = [...objs].sort((a, b) => a.y - b.y || a.x - b.x), taken = new Set<ObjIR>(), out: ObjIR[] = [];
+  const first = (o: ObjIR) => (o.t === "text" ? o.src?.lines[0] : undefined);
+  for (const o of sorted) {
+    if (taken.has(o)) continue;
+    const line = first(o), near = ONE_LINE * ((o.t === "text" ? o.size : undefined) ?? size);
+    const row = !line ? [o] : sorted.filter((t) => !taken.has(t) && t.printed.page === o.printed.page && t.printed.region === o.printed.region
+      && (t === o || (first(t) !== undefined && Math.abs(first(t)!.base - line.base) <= near)));
+    for (const t of row.sort((a, b) => a.x - b.x || a.y - b.y)) { taken.add(t); out.push(t); }
+  }
+  return out;
 }
 
 const rect = (b: Box): number[] => [r2(b[0]), r2(b[1]), r2(b[2] - b[0]), r2(b[3] - b[1])];   // ([x, y, w, h], as the site's boxes)

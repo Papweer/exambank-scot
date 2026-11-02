@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assembleQuestion } from "../../assemble/question.ts";
+import { assembleQuestion, readingOrder } from "../../assemble/question.ts";
+import type { ObjIR } from "../../assemble/ir.ts";
 import type { ExportFrame, ExportObj, ExportQuestion, Work } from "../../assemble/exported.ts";
 import { canonical } from "../../core/json.ts";
 import { loadCourse } from "../../core/course.ts";
@@ -62,4 +63,10 @@ test("the export stage: a part merged into another piece is written as { same },
   const out = STAGES.export!(ctx);
   assert.deepEqual(out.failures, []);
   assert.ok(out.counts.objects! > 0);
+});
+
+test("texts on one printed line read left to right, whatever their boxes' tops (Higher Mathematics 2016 Q12's h(x), its box above its line's)", () => {
+  const text = (x: number, y: number, base: number) => ({ t: "text", x, y, w: 20, h: 12, printed: { page: 1, region: 0, box: [0, 0, 0, 0] }, paras: [], src: { x, y, lines: [{ x0: x, x1: x + 20, top: y, bottom: y + 12, base, right: null }] } }) as unknown as ObjIR;
+  const words = text(10, 21, 30), formula = text(40, 19, 30.4), more = text(70, 21, 30), below = text(10, 40, 50);
+  assert.deepEqual(readingOrder([below, more, formula, words], 12), [words, formula, more, below]);
 });

@@ -445,7 +445,7 @@ writer names each object by its id into the work file's `reset`. The `reset` che
 ## Ids and the question file
 
 The writer walks the frames in order (the paper's pieces, the scheme's rows, the header row) and gives every object
-its id, `o1`, `o2`…, in reading order: each frame's objects and each cell's children by (y, x); a group's children in
+its id, `o1`, `o2`…, in reading order: each frame's objects and each cell's children by (y, x), texts on one printed line left to right (`readingOrder`: baselines within 0.25 em); a group's children in
 their own order (a figure's picture, then its labels; an option's key slot, then its members).
 
 - **Text:** `id, t, x, y, w, paras, rot?, size?, lf?, ps?`. Each paragraph's `track` is the value covering most of its
