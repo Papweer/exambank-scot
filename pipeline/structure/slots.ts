@@ -13,7 +13,7 @@
 import { boxOf, centreAt, union, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
-import { isAlternative } from "../index/labels.ts";
+import { isAlternative, questionColumn } from "../index/labels.ts";
 import { bodySize } from "../measures/document.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -147,7 +147,8 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
     const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t), lead = !m && QUESTION.test(t) && line[1] ? NUM.exec(line[1].text.trim()) : null;
     const num = line.slice(0, lead ? 2 : 1);           // (its words: the number, or "Question" and its number)
-    if (!w || Number((m ?? lead)?.[1]) !== q) continue;
+    const column = questionColumn(ctx.ixPage(doc, r.page));   // (a number stands under its header: a part with no number has its row's top word out in a column, AH 2024 Q1 (b)'s power's ½, Higher 2026 Q4 (b)(i)'s 4/5)
+    if (!w || Number((m ?? lead)?.[1]) !== q || (column && w.box[0] > column[1])) continue;
     const ids = num.flatMap((x) => [...x.ids]).filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
     const above = p.key.includes(".") ? p.key.split(".").slice(0, -1) : [];   // (its ancestors' letters reprinted after it, in
     above.forEach((label, i) => {                                             //  order: old schemes' "6 c iii", the parent

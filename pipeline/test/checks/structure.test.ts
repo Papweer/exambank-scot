@@ -21,6 +21,13 @@ test("slots: a scheme's number set lower than its row's first line is its number
   assert.deepEqual(s.slots.filter((x) => x.kind === "num").map((x) => x.text), ["1."]);
 });
 
+test("slots: a scheme's number heads its row: a part's top word out in a column is no number (AH 2024 Q1 (b)'s power's 1, Higher 2026 Q4 (b)(i)'s 4)", () => {
+  for (const [c, id, n] of [["ah-mathematics", "modern_2024_p1_q1", "1"], ["higher-mathematics", "modern_2026_p1_q4", "4"]] as const) {
+    const s = claimSide(new QuestionContext(loadCourse(c), id, env), "ms");
+    assert.ok(s.slots.filter((x) => x.kind === "num").every((x) => x.text.startsWith(n) && x.box[0] < 100), `${id}: ${JSON.stringify(s.slots.filter((x) => x.kind === "num"))}`);
+  }
+});
+
 const failed = (c: string, id: string, code: string) => structureCheck(new QuestionContext(loadCourse(c), id, env)).failures.filter((f) => f.code === code);
 
 test("options: letters that are a diagram's labels are its options (Higher Biology 2022 Q11)", () => {
