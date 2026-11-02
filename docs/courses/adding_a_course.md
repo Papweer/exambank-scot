@@ -219,7 +219,8 @@ A series' fields:
 
 `exam` has one of three shapes, which the site recognises by their keys (`courseSections()` in `site/js/app.js`):
 
-- `mcq` and `written`, each `{marks, minutes}`: Section 1 multiple choice, Section 2 written (the sciences);
+- `mcq` and `written`, each `{marks, minutes}`: Section 1 multiple choice, Section 2 written (the sciences), each with a
+  `name` and `short` where the papers print their own (Higher Photography's Analysis);
 - `noncalc` and `calc`: Paper 1 without a calculator, Paper 2 with one (mathematics); a question takes its section
   from its series' `calculator`;
 - named sections, each `{name, short, marks, minutes}`, with `or` naming the section a candidate may take instead and

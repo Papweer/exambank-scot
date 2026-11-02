@@ -99,8 +99,8 @@ const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 const SECTION_NAMES = { mcq: "Multiple choice", written: "Written", noncalc: "Non-calculator", calc: "Calculator" };
 const SECTION_SHORT = { mcq: "MC", written: "Written", noncalc: "Non-calc", calc: "Calc" };
 const sectionOf = e => e.section || (C.profile.exam?.[e.type] || !C.profile.exam ? e.type : Object.keys(C.profile.exam).at(-1));
-const nameOfSection = k => SECTION_NAMES[k] || C.profile.exam?.[k]?.name || k;
-const shortOfSection = k => SECTION_SHORT[k] || C.profile.exam?.[k]?.short || nameOfSection(k);
+const nameOfSection = k => C.profile.exam?.[k]?.name || SECTION_NAMES[k] || k;   // (a course's own first: Higher Photography's "Analysis" for written)
+const shortOfSection = k => C.profile.exam?.[k]?.short || C.profile.exam?.[k]?.name || SECTION_SHORT[k] || k;
 const sectionName = e => nameOfSection(sectionOf(e));
 const ownNameOf = k => /^Section \d+$/.test(nameOfSection(k)) ? "" : nameOfSection(k);   // (none where a course's go by number: Higher Fashion and Textile Technology's)
 const oneSection = () => courseSections().length < 2;      // (every question written, as Advanced Higher Physics': no type said anywhere)
@@ -108,7 +108,7 @@ const courseSections = () => {                              // the sections of t
   const own = Object.keys(C.profile.exam || {}).filter(k => SECTION_NAMES[k] || C.profile.exam[k].name);   // Higher Physics
   return (own.length ? own : ["mcq", "written"]).map(k => [k, nameOfSection(k)]);                        // has no multiple choice)
 };
-const namedSections = () => courseSections().some(([k]) => !SECTION_NAMES[k]);
+const namedSections = () => courseSections().some(([k]) => !SECTION_NAMES[k] || C.profile.exam?.[k]?.name);
 const sectionHead = long => calcCourse() ? "Calculator" : paperCourse() ? "Paper" : namedSections() ? "Section" : long ? "Question type" : "Type";
 // A full exam's sections: each of the course's, one of each choice (the first; the other with `pick`): [key]
 const examSections = (pick = null) => courseSections().map(([k]) => k).filter(k => {

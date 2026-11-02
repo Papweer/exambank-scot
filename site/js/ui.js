@@ -277,8 +277,9 @@ function optionBoxes(objects, style, ox = 0, oy = 0, out = []) {
   }
   return out;
 }
-// What a tick box labels (a piece's `ticks`, its box [x, y, w, h]): the words printed in it, "" where it is a picture
-function tickWords(piece, [x, y, w, h]) {
+// What a tick box labels (a piece's `ticks`): the words on its own row, "" where it is a picture (its `box` reaches up over
+// the picture, where the question's mark or a diagram's numbers label nothing)
+function tickWords(piece, { box: [x, , w], at: [, y, , h] }) {
   const words = [];
   for (const [o, ox, oy] of CORE.frame.walk(piece.objects))
     if (o.t === "text" && ox + o.x >= x - 2 && ox + o.x < x + w && oy + o.y >= y - 4 && oy + o.y < y + h)
@@ -289,7 +290,7 @@ function tickWords(piece, [x, y, w, h]) {
 function tickAnswer(q, key) {
   const pieces = Object.values(q.pieces).filter(p => p.ticks), all = pieces.flatMap(p => p.ticks), i = all.findIndex(t => t.key === key);
   const piece = pieces.find(p => p.ticks.includes(all[i]));
-  return piece ? tickWords(piece, all[i].box) || `Box ${i + 1} of ${all.length}` : "–";
+  return piece ? tickWords(piece, all[i]) || `Box ${i + 1} of ${all.length}` : "–";
 }
 // a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered, dated}; answer: a
 // multiple-choice letter to box in green where it is printed (answered: how many boxes were drawn), wrong: one to box in
@@ -377,7 +378,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
         const b = document.createElement("button");
         Object.assign(b, { type: "button", className: "q-opt" });
         Object.assign(b.dataset, { act: pick.act, i: pick.i, v: key });
-        b.setAttribute("aria-label", at ? `Tick: ${tickWords(piece, [x, y, bw, bh]) || `box ${k + 1}`}` : `Option ${key}`);
+        b.setAttribute("aria-label", at ? `Tick: ${tickWords(piece, { box: [x, y, bw, bh], at }) || `box ${k + 1}`}` : `Option ${key}`);
         b.setAttribute("aria-pressed", String(key === pick.chosen));
         place(b);
       }

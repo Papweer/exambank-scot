@@ -1539,7 +1539,7 @@ await until(() => document.querySelector(".pr-mi-mc"));
 const tickRow = await page.$eval(".pr-mi-mc", el => el.textContent);
 check(/On the question/.test(tickRow) && /You ticked the wrong box/.test(tickRow) && !/\b[A-E]\b/.test(tickRow.replace(/Question/g, "")), "marking names no letter of a tick-box question", tickRow);
 check(await page.evaluate(id => { const q = C.q[id], w = tickAnswer(q, C.byId[id].answer), row = q.pieces.stem.objects.flatMap(function words(o) { return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s)) : (o.children || o.cells?.flatMap(c => c.children) || []).flatMap(words); });
-  const blank = { pieces: { stem: { objects: [], ticks: [{ key: "A", box: [0, 0, 9, 9] }, { key: "B", box: [0, 20, 9, 9] }] } } };
+  const blank = { pieces: { stem: { objects: [], ticks: [{ key: "A", at: [0, 0, 9, 9], box: [0, 0, 9, 9] }, { key: "B", at: [0, 20, 9, 9], box: [0, 20, 9, 9] }] } } };
   return w.split(" ").every(x => row.includes(x)) && tickAnswer(blank, "B") === "Box 2 of 2"; }, tickId), "a tick-box answer in a table: its option's words, or which box where it is a picture");
 
 await page.goto(`${base}n5-history/browse`);
@@ -1656,5 +1656,12 @@ check(/Total marks — 45 SECTION 1 — 15 marks .* SECTION 2 — 30 marks/.test
       "sections that go by number are not named twice", JSON.stringify(numbered));
 const kindsOffered = await page.evaluate(async () => { await loadCourse("higher-physical-education"); go("browse"); return FILTER.kind.opts.map(([k]) => k); });
 check(!kindsOffered.includes("studied") && kindsOffered.includes("explain"), "Browse offers the kinds a course's questions are, not all its family's", JSON.stringify(kindsOffered));
+const tickNames = await page.evaluate(async () => { await loadCourse("higher-photography"); const list = "modern_2023_p1_q2", grid = "modern_2023_p1_q5"; await need([list, grid]);
+  const was = C.profile.exam.written; C.profile.exam.written = { ...was, name: "Analysis" };
+  const names = [nameOfSection("written"), shortOfSection("written"), namedSections()].join();
+  C.profile.exam.written = was;
+  return { words: tickAnswer(C.q[list], "A"), picture: tickAnswer(C.q[grid], "C"), names }; });
+check(tickNames.words === "Auto-bracketing" && tickNames.picture === "Box 3 of 4", "a tick box is named by the words on its row, a picture by its place, whatever is printed on the picture", JSON.stringify(tickNames));
+check(tickNames.names === "Analysis,Analysis,true", "a course may name its written section as its papers do", JSON.stringify(tickNames));
 
 await finish();
