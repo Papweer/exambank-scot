@@ -78,11 +78,14 @@ function ptGrid(q) {
       if (o.t === "table") for (const cell of o.cells) for (const ch of cell.children || []) seen(ch, cell.c);
     }
   }
-  for (let d = 1; d <= PT_MAX; d++) ms[d] ??= ms[d - 1] && { ...ms[d - 1] };
+  ms[0] ??= q.ms_grid?.ms[0] ?? null;                        // (a new question's first parts: the course's grid, bkNew's)
+  num ??= q.ms_grid?.num ?? null;
+  for (let d = 1; d <= PT_MAX; d++) ms[d] ??= q.ms_grid?.ms[d] ?? (ms[d - 1] && { ...ms[d - 1] });
   const mode = ys => { const n = new Map(); for (const y of ys) n.set(y, (n.get(y) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; };
-  for (const at of ms) if (at) at.y = top.has(at.c) ? Math.min(...(top.get(at.c)).filter(y => y >= mode(top.get(at.c)) - 0.5)) : 4;
+  for (const at of ms) if (at) at.y = top.has(at.c) ? Math.min(...(top.get(at.c)).filter(y => y >= mode(top.get(at.c)) - 0.5)) : at.y ?? 4;
   return { t, l, r, lw, ms, num, line };
 }
+const ED_WORDS_COL = 60;                                     // pt: a scheme's column this wide holds words (narrower: a number's, a label's, a mark bullet's)
 const ptLabelX = (g, key) => ptDepth(key) === 0 ? g.l[0] : g.r[ptDepth(key)] - g.lw(key);
 
 // A new part's piece: its label (placed by ptApply), a text to type in at its level's indent, its marks; and its
@@ -90,15 +93,31 @@ const ptLabelX = (g, key) => ptDepth(key) === 0 ? g.l[0] : g.r[ptDepth(key)] - g
 function ptNewPiece(q, next, w) {
   return { w, h: 13.29, objects: [{ id: next(), t: "text", x: 0, y: 0, w: 300, paras: [{ runs: [] }] }, { id: next(), t: "slot", k: "marks", part: "+", x: w, y: 0 }], _fresh: true };
 }
+// The row a new one is ruled from: a marking row in a table, the one printing most of the number, a label and the marks (a
+// course's tables differ from row to row, so a new row takes all its columns from this one row)
+const ptSlotIn = (row, k) => row.objects.find(o => o.t === "table")?.cells.flatMap(c => (c.children || []).filter(o => o.t === "slot" && o.k === k).map(o => ({ ...o, c: c.c }))) || [];
+const ptRowNum = row => ptSlotIn(row, "num").find(o => o.c === 0);   // (a question's number, in the first column: a "1." further in is a list's)
+const ptRowScore = row => (ptSlotIn(row, "marks").length ? 1 : 0) + (ptRowNum(row) ? 1 : 0) + (ptSlotIn(row, "label").length ? 1 : 0);
+function ptModelRow(q) {
+  const rows = Object.values(q.ms || {}).filter(m => m.objects?.some(o => o.t === "table"));
+  return rows.reduce((best, r) => !best || ptRowScore(r) > ptRowScore(best) ? r : best, null);
+}
+const ptRowGrid = row => {                                   // where it prints its number and labels, by level
+  const at = o => o && { c: o.c, x: o.x, y: Math.min(o.y, 4.3) }, labels = ptSlotIn(row, "label"), num = at(ptRowNum(row)) || { c: 0, x: 4, y: 4.3 };
+  const ms = [0, 1, 2].map(d => at(labels.find(o => o.part && ptDepth(o.part) === d)) || null);
+  ms[0] ??= { ...num, c: num.c + 1 };                        // (a course whose rows print no label, N5 History's: the column after the number)
+  return { num, ms };
+};
 function ptNewRow(q, next) {
-  const rp = Object.values(q.ms || {}).find(m => m.objects?.some(o => o.t === "table"));
+  const rp = ptModelRow(q);
   const t = rp?.objects.find(o => o.t === "table"), h = 40;
   if (!t) { const w = Object.values(q.ms || {})[0]?.w ?? 510; return { w, h, marks: "", objects: [{ id: next(), t: "text", x: 6, y: 4, w: w - 12, paras: [{ runs: [] }] }] }; }
   const mk = t.cells.find(c => (c.children || []).some(o => o.t === "slot" && o.k === "marks")), ms = mk?.children.find(o => o.t === "slot" && o.k === "marks");
-  const answer = t.cols.map((w, c) => [w, c]).filter(([, c]) => c !== mk?.c).sort((a, b) => b[0] - a[0])[0]?.[1];   // (its widest column but the marks': the scheme's answers)
-  const like = t.cells.filter(c => c.c === answer).flatMap(c => c.children || []).find(o => o.t === "text");
-  const cells = t.cols.map((w, c) => ({ r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
-    : c === answer ? [{ id: next(), t: "text", x: like?.x ?? 4, y: Math.min(like?.y ?? 4, 4), w: w - 2 * (like?.x ?? 4), paras: [{ runs: [] }] }] : [] }));
+  const cells = t.cols.map((w, c) => {                       // (a text to type in in each column of words: the answers, the additional guidance)
+    const like = t.cells.filter(x => x.c === c).flatMap(x => x.children || []).find(o => o.t === "text"), x = like?.x ?? 4;
+    return { r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
+      : w < ED_WORDS_COL ? [] : [{ id: next(), t: "text", x, y: Math.min(like?.y ?? 4, 4), w: w - 2 * x, paras: [{ runs: [] }] }] };
+  });
   return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: t.cols.reduce((a, b) => a + b, 0), cols: [...t.cols], rows: [h], cells }] };
 }
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
@@ -222,6 +241,7 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
     if (typeof r === "string") { refused = r; return; }
     if (whole && roots.length) ptToParts(q, roots);          // (a part added to a question of none: its marking the part's)
     ptApply(q, roots);
+    if (whole && roots.length) ptFoldStem(q);                // (its text not typed yet: a line to add it, as a lead-in's)
     res = r?.p ? r.p.label : null;
     said = r?.whole || null;
   });
@@ -500,7 +520,7 @@ function ptActs(row, again = false) {                        // a row's tools, m
   const box = row.querySelector(".ed-oacts");                //  (again: a part's bar on the page, kept through changes of the parts)
   if (!box || (box.dataset.made && !again)) return;
   const k = box.dataset.k;
-  box.innerHTML = PT_ACTS.map(([d, ic, l]) => {
+  box.innerHTML = (box.closest(".ed-plabel") ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])] : PT_ACTS).map(([d, ic, l]) => {   // (on the page, room for them)
     const r = ptWould(PT_OPNAMES[d](k));
     const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partName(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
     return `<button class="iconbtn" data-pt="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;

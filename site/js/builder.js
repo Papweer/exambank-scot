@@ -26,6 +26,8 @@ const BD = {
   book: "1",                           // the booklet in view
   breaks: new Set(),                   // questions that start a new page
   pbreaks: new Set(),                  // "id|part": a new page after the part
+  msbreaks: new Set(),                 // questions whose marking starts a new page of the scheme
+  hist: { back: [], ahead: [], sig: null, snap: null, course: null },   // Ctrl+Z: the paper as it was, step by step (bdStep)
   space: new Map(),                    // "id|part" → answer space set by hand, pt
   backAt: new Map(),                   // "id|n" → the page the question's n-th line about graph paper names, as laid out (bdRepaged)
   keep: new Map(),                     // id → the leaf parts kept (none: the whole question)
@@ -122,7 +124,7 @@ function bdPapersHeard(course, rec) {
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);
 document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
-const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD_LAYOUT } });
+const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
 
 // the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
 function bdFit() {
@@ -204,8 +206,9 @@ function bdPaint() {
 // ---------- a question's actions (its ⋯ in the contents, its tools on the page) ----------
 // [act, label, icon, allowed, danger, a short word, on (a toggle's)]; Open goes to the question's page (its back link returns)
 function bdActs(id) {
+  const broken = (BD.scheme ? BD.msbreaks : BD.breaks).has(id);   // (the marking scheme's pages their own)
   return [["bd-parts", "Choose parts", "select", C.byId[id].type === "written" && bdLeaves(id).length > 1, false, "Parts"],
-          ["bd-break", BD.breaks.has(id) ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page", BD.breaks.has(id)],
+          ["bd-break", broken ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page", broken],
           ["open", "Open the question", "eye", true, false, "Open"], ["edit", C.byId[id].local ? "Edit" : "Edit a copy", "edit", true, false, "Edit"],
           ["bd-remove", "Remove from the paper", "trash", true, true, "Remove"]];
 }
@@ -254,9 +257,9 @@ function bdSetPart(id, part, on) {
 // numbers otherwise; its row says to check (one text rule over its words, never a change to them: )
 const bdRefsSeen = new Map();                              // ("course/id": the courses share ids)
 function bdRefs(id) {
-  const back = BD.L.space && BD.L.back, key = `${C.id}/${id}/${back}`;   // (graph paper's page: this paper's, bdRepaged)
+  const back = BD.L.space, key = `${C.id}/${id}/${back}`;     // (a line about graph paper or a diagram: this paper's page, or gone: bdRepaged)
   if (bdRefsSeen.has(key)) return bdRefsSeen.get(key);
-  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_GRAPH_LINE, "") : words).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
+  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_MORE_LINE, "").replace(BD_OWN_LINE, "") : words).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
   if (C.q[id] && !C.byId[id]?.local) bdRefsSeen.set(key, refs);   // (not loaded yet: asked again; yours change as they are edited)
   return refs;
 }
@@ -385,8 +388,8 @@ function bdLayout() {
 
 // ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the
 // recent papers opened from its name. Share says what it would download.
-const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L, BD.title, cvSaved()]);
-const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: structuredClone(BD.L), cover: cvSaved() });
+const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], [...BD.msbreaks], BD.L, BD.title, cvSaved()]);
+const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], msbreaks: [...BD.msbreaks], L: structuredClone(BD.L), cover: cvSaved() });
 const bdPaperList = () => bdPapers ||= [];
 const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? partsMarks(C.byId[id], bdLeaves(id).filter(p => kept.includes(p.label))) : C.byId[id]?.marks || 0); }, 0);
 const bdWhen = dayWord;
@@ -447,8 +450,8 @@ function bdAskToSave(then) {                               // (changes not saved
 // A paper into the builder: one of the saved papers (current, its id) as saved unless kept with changes not saved,
 // any other (new, shared) not saved yet; a question no longer on the site left out
 function bdLoad(sn, current, at, changed = false) {
-  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks),
-                      L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null });
+  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
+                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null });
   state.basket = sn.basket.filter(id => C.byId[id]);
   cvLoad(sn.cover);
   Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
@@ -471,6 +474,7 @@ function bdLink() {
   if (BD.space.size) data.s = pairs(BD.space);
   if (BD.breaks.size) data.b = [...BD.breaks].map(at);
   if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
+  if (BD.msbreaks.size) data.m = [...BD.msbreaks].map(at);
   const cover = Object.fromEntries(Object.entries(cvSaved()).map(([k, v]) => [k, k === "words" ? Object.fromEntries(Object.entries(v).filter(([w, x]) => x !== CV_WORDS[w])) : v])
     .filter(([, v]) => v && (typeof v !== "object" || Object.keys(v).length)));   // (the cover as changed: )
   if (Object.keys(cover).length) data.c = cover;
@@ -483,7 +487,7 @@ function bdOpenLink(payload) {                             // a shared paper: a 
     const ids = unpackIds(String(data.q || "")), keyed = m => Object.entries(m && typeof m === "object" ? m : {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
     const snap = bdCleanSnap({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k && typeof data.k === "object" ? data.k : {}).map(([i, ls]) => [ids[+i], ls]),
                                given: keyed(data.g), space: keyed(data.s), breaks: (Array.isArray(data.b) ? data.b : []).map(i => ids[i]),
-                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), L: data.L, cover: data.c }, BD.L);
+                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), msbreaks: (Array.isArray(data.m) ? data.m : []).map(i => ids[+i]), L: data.L, cover: data.c }, BD.L);
     bdLoad(snap, null, null);
     const lost = ids.length - snap.basket.length;          // (questions the site no longer has: said)
     toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);
@@ -510,7 +514,7 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
            keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
            given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
            space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, Math.min(v, PAGE.h))]),
-           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key),
+           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key), msbreaks: list(raw.msbreaks).filter(id => basket.includes(id)),
            L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
 }
 
@@ -601,7 +605,7 @@ function bdMapsHtml() {
   }).join("")}</div>` : "";
 }
 async function bdMapPdf(x) {
-  const name = `${bdTitleLine()} – ${x.s.title}.pdf`;
+  const name = `${BD.title} – ${x.s.title}.pdf`;
   try { pdfSave(name, await pdfMap(x.s, name)); toast(`Downloaded “${name}”`); }
   catch (err) { console.error(err); toast("The PDF could not be made"); }
 }
@@ -659,7 +663,7 @@ async function bdDownloadPdf() {
     if (l) l.textContent = `Making the PDF… ${Math.round(++done / all * 100)}%`; };
   try {
     for (const ds of files) {
-      const out = await pdfOf(ds, bdTitleLine(), step), name = `${bdTitleLine()}${ds.length === 1 ? ` – ${ds[0].name}` : ""}.pdf`;
+      const out = await pdfOf(ds, BD.title, step), name = `${BD.title}${ds.length === 1 ? ` – ${ds[0].name}` : ""}.pdf`;
       if (!out) return;
       pdfSave(name, out.bytes);
       names.push(name);
@@ -773,7 +777,7 @@ function bdDropPart(id, part) {
   if (bdLeaves(id).some(p => bdKeeps(id, p.label) && bdMissing(id, p).length)) BD.choosing = id;
   $(".bd-pdrop").hidden = true;
   redraw();
-  toast(`${name} removed`, () => { if (was) BD.keep.set(id, was); else BD.keep.delete(id); redraw(); });
+  toast(`${name} removed`, () => bdUndo(-1));
 }
 // A space's change re-flows the pages; the space's top stays where it was on the screen (the page scrolls to keep it
 // there), so its tools stay under the pointer even when its question moves to another page.
@@ -884,6 +888,25 @@ document.addEventListener("pointermove", ev => {
   else if (BD.sp && !BD.spTimer) BD.spTimer = setTimeout(() => { BD.spTimer = 0; BD.sp = null; bdTools(); }, 400);
 });
 
+// Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z): every change to the paper a step, seen as the pages are drawn again. A
+// paper opened starts afresh
+function bdStep() {
+  const H = BD.hist, sig = bdSig();
+  if (H.course !== C.id) Object.assign(H, { back: [], ahead: [], snap: null, sig: null, course: C.id });
+  if (sig === H.sig) return;
+  if (H.snap) { H.back.push(H.snap); if (H.back.length > 100) H.back.shift(); H.ahead = []; }
+  Object.assign(H, { sig, snap: bdSnap() });
+}
+function bdUndo(dir) {
+  const H = BD.hist, [from, to] = dir < 0 ? [H.back, H.ahead] : [H.ahead, H.back];
+  if (!from.length) return toast(dir < 0 ? "Nothing to undo" : "Nothing to redo");
+  const sn = from.pop(), { savedSig, savedAt, zoom } = BD;
+  to.push(H.snap);
+  bdLoad(sn, BD.current, BD.loadedAt);
+  Object.assign(BD, { hist: H, savedSig, savedAt, zoom });
+  Object.assign(H, { snap: sn, sig: bdSig() });
+  redraw();
+}
 // The paper, its answer booklet or its marking scheme in turn: the question at the top of the view stays there
 function bdSwapView(change) {
   const line = $("#navbar").getBoundingClientRect().bottom + 8, pick = ":is(.bd-block, .bd-msblock)[data-item]";
@@ -900,7 +923,6 @@ const bdAddSlot = () => `<button class="bd-addslot" data-act="bd-addq">${icon("p
 const BD_SLOT = { gap: 12, least: 44, most: 120 };           // (Add questions on the paper, pt: its gap under the end mark, its height)
 // Add questions right under the paper's last end mark, on the screen's page only (print and PDF lay out their own), where
 // the page has room; else after the last page
-const bdTitleLine = () => BD.title.replace(/\s+/g, " ").trim();   // (the title on one line, as a file's name: the cover's can have several)
 function bdPlaceAddSlot(books, main) {
   const b = books.at(-1), k = b.pages.findLastIndex(pg => pg.blocks?.some(x => x.head === "end"));
   if (k < 0) return;
@@ -963,6 +985,7 @@ function renderBuild(main) {
   bdSpy();
   bdPartsWindow();
   cvFit();
+  bdStep();
 }
 
 // ---------- changes to the paper ----------
@@ -985,7 +1008,7 @@ function bdSwapQuestion(from, to) {                        // a question replace
   const key = x => x === from ? to : x.startsWith(`${from}|`) ? `${to}${x.slice(from.length)}` : x;
   BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
   BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
-  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key));
+  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key)); BD.msbreaks = new Set([...BD.msbreaks].map(key));
   for (const f of ["sel", "hov", "choosing", "inview"]) if (BD[f] === from) BD[f] = to;
   setActiveNav();
   bdKeepSoon();
@@ -1140,7 +1163,7 @@ document.addEventListener("click", ev => {
   const given = ev.target.closest(".bd-givenblock");
   if (given) return bdGivenPop(given, given.dataset.item + "|" + given.dataset.part);
   const page = ev.target.closest(".bd-page");
-  if (page) {                                              // a question on the pages picked (a space's tools shown on touch)
+  if (page && !ev.target.closest(".bd-addslot")) {         // a question on the pages picked (a space's tools shown on touch)
     const id = bdQuestionAt(ev), sp = ev.target.closest(".bd-space");
     BD.sp = sp ? `${sp.dataset.item}|${sp.dataset.part}` : null;
     if (id) bdPick(id, false); else { BD.sel = null; bdTools(); }
@@ -1205,7 +1228,7 @@ document.addEventListener("click", ev => {
         state.basket = []; BD.sel = BD.hov = BD.choosing = null; setActiveNav(); redraw();
         toast("Removed every question", () => { state.basket = before; setActiveNav(); redraw(); });
       }]]);
-    case "bd-break": if (BD.breaks.has(d.id)) BD.breaks.delete(d.id); else BD.breaks.add(d.id); return redraw();
+    case "bd-break": { const set = BD.scheme ? BD.msbreaks : BD.breaks; if (set.has(d.id)) set.delete(d.id); else set.add(d.id); return redraw(); }
     case "bd-remove": return bdRemove(d.id);
     case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, unit = bdUnit(d.key);   // (a ruled space: a line of its own)
       const grow = +d.d > 0 ? Math.min(unit, bdSpaceRoom(d.key)) : -unit;
@@ -1251,6 +1274,8 @@ document.addEventListener("keydown", ev => {
     if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); return bdMove(row.dataset.id, ev.key === "ArrowUp" ? -1 : 1); }
   }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === "s") { ev.preventDefault(); return bdSave(); }
+  const k = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && (k === "z" || k === "y") && !ev.target.closest?.("input, textarea, [contenteditable]") && !CV.open) { ev.preventDefault(); return bdUndo(k === "y" || ev.shiftKey ? 1 : -1); }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === "p" && paperItems().all.length) { ev.preventDefault(); return bdPrint(null, bdInView()); }   // (the pages in view, as Print prints them)
   if (ev.key !== "Escape" || $(".pop-layer") || $("#layer").innerHTML) return;
   if (BD.sideOpen || BD.layOpen) { BD.sideOpen = BD.layOpen = false; return bdClass(); }

@@ -84,7 +84,7 @@ function longLabel(e) {                                    // "2026 Paper 1 · Q
 }
 const topicName = t => t ? C.tax.topics[t] || t : "No topic yet";   // (one of yours may have none yet)
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
-const unitOfTopic = t => t.split(".")[0];
+const unitOfTopic = t => t?.split(".")[0] ?? null;   // (a question of your own may have no topic yet)
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
 const unitShort = u => C.unit[u]?.short || u;
 const kindName = k => !k ? "No kind yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);

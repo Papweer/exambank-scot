@@ -73,8 +73,11 @@ questions at its end instead ([pages.md](pages.md)). A question made from scratc
 **A new question** (`bkNew`, bank.js) is kept at once and opened with its first text typed in. It takes the course's
 newest written question's `style` (and `ms_style`, for a written one). Its stem holds the number slot and a text. A
 multiple-choice question has an option group for each of the course's letters (`optionKeys()`), each its letter slot
-and an empty text, and `marks: 1`. A written one has no parts: its stem gains a marks slot, and its marking row (`ms.q`, an
-empty row of the scheme's grid with a text to type in) and `space: 150` are its own. **Add parts**, the dashed line under it and
+and an empty text, and `marks: 1`. A written one has no parts: its stem gains a marks slot, and `space: 150` and its marking row
+(`ms.q`) are its own. The row is ruled from one row of a recent question's scheme, the one printing most of the number, a label and the
+marks (`ptModelRow`), as a course's tables differ from row to row: its number and marks where that row has them, an empty text in each
+column of words (`ED_WORDS_COL`). It keeps that scheme's header (`ms_head`), and where the rows print their number and labels (`ms_grid`)
+for the parts it may get. **Add parts**, the dashed line under it and
 the Parts sidebar's last row, makes (a) and (b) at a click (`PT_OPS.addParts`), its marking going to (a): one part alone would
 be no parts.
 
@@ -421,7 +424,7 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add
   down and ⋯, at the row's right edge (the maintainer, 2026-10-26: a click on the row's middle never lands on a tool).
   ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level, Duplicate, Delete, each
   saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu. A
-  part's bar over its piece on the page has the same tools at its right edge, on hover (on a touch screen, on the part
+  part's bar over its piece on the page has the same tools at its right edge, with Add a part and Add a sub-part beside them as there is room, on hover (on a touch screen, on the part
   worked on): `ptCaption`, `ptActs` (the maintainer's bug list, 2026-10-27).
 - **Keys on a row**: Alt+↑ and Alt+↓ move it, Alt+← and Alt+→ change its level, Enter picks it; Tab moves on.
 - **Dragging a row** (anywhere on it with a mouse; by its grip with a finger) moves it up or down for its place and a
@@ -453,7 +456,7 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add
   uses and what uses it, and its marking become the (i); the part becomes a lead-in with no text of its own, whose
   label the (i)'s piece prints. A lead-in left with nothing under it and no piece of its own goes.
 - **A new part** has a piece (a text at its level's indent, its marks slot), a marking row (an empty row of the
-  scheme's grid with a text in its answers' column, its widest but the marks': `ptNewRow`), `space: 150` and no marks yet,
+  scheme's grid with a text in each column of words: `ptNewRow`), `space: 150` and no marks yet,
   which is one of the things to finish.
 - **A lead-in's text.** A lead-in with no piece of its own has a dashed "Text for (a)" line over the part printing its label.
   It makes the piece, moves the label to it and types in it (`ptAddLead`). Left empty, it is folded away and the label goes
@@ -465,7 +468,7 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add
   the question's at its indent, its label gone, its marks, marking, space and details the question's. A part added to
   a question of none takes them over (`ptToParts`). Its marks are set in its details (the window, and the panel when
   the Question row is picked: `dtWholeHtml`); what it lacks is its marks and its marking (`dtWarnings`).
-- **The question's text is optional where it has parts.** Left empty when typing in it ends, or on Save, it is folded
+- **The question's text is optional where it has parts.** Left empty when typing in it ends, when Add parts first gives it parts, or on Save, it is folded
   away (`ptFoldStem`), its number put on its first part's line, "1. (a) …", as Higher Computing Science 2026's Q1
   prints; a dashed "Question text" line over the parts adds it again, its number with it, and types in it
   (`ptAddStem`). A new question still starts typed in its text; left untouched but for that, it is not kept.

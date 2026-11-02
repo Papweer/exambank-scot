@@ -228,9 +228,10 @@ async function bkSave(q, from) {                           // q: the editor's (o
 }
 async function bkNew(type) {                                // a new question, in the course's newest style, kept at once -> its id
   const byYear = [...C.entries].filter(e => !e.local).sort((a, b) => year(b) - year(a));
-  const newest = byYear.find(e => e.type === "written") || byYear[0];   // (its style: a written one's has the scheme's too)
-  await need([newest.id]);
+  const written = byYear.filter(e => e.type === "written"), newest = written[0] || byYear[0];   // (its style: a written one's has the scheme's too)
+  await need([newest.id, ...written.slice(1, 6).map(e => e.id)]);   // (and a few, for one with the scheme's header row and a whole grid)
   const base = C.q[newest.id], now = new Date().toISOString(), id = `local-${Date.now().toString(36)}`;
+  const near = written.slice(0, 6).map(e => C.q[e.id]);
   let n = 0;
   const next = () => `o${++n}`, text = (x, w) => ({ id: next(), t: "text", x, y: 0, w, paras: [{ runs: [] }] });
   const stem = { w: 436.08, h: type === "mcq" ? 160 : 13.29, objects: [{ id: next(), t: "slot", k: "num", x: 3.39, y: 0 }, text(24.76, 400)] };
@@ -242,13 +243,17 @@ async function bkNew(type) {                                // a new question, i
                                                               children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
   } else {                                                 // (no parts: its text, its marks and its marking row in the course's columns; Add parts makes (a) and (b))
     q.ms_style = structuredClone(base.ms_style);
+    const from = near.filter(x => ptModelRow(x)).reduce((a, b) => !a || (ptRowScore(ptModelRow(b)) > ptRowScore(ptModelRow(a)) || (ptRowScore(ptModelRow(b)) === ptRowScore(ptModelRow(a)) && b.ms_head && !a.ms_head)) ? b : a, null) || base;   // (the scheme it is ruled from)
+    if (from.ms_head) q.ms_head = structuredClone(from.ms_head);   // (its table's header row, as the papers' schemes print it)
+    const grid = ptModelRow(from) ? ptRowGrid(ptModelRow(from)) : { num: null, ms: [null, null, null] };   // (where a row prints its number and labels, its parts' to come)
+    q.ms_grid = grid;
     stem.w = 457.9;
     stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: 0 });
     q.space = 150;
-    q.ms.q = ptNewRow(base, next);
+    q.ms.q = ptNewRow(from, next);
     const mine = list => { for (const o of list) { if (o.t === "slot" && o.part === "+") o.part = null; mine(edKids(o) || []); } };
     mine(q.ms.q.objects);
-    const at = ptGrid(base).num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
+    const at = grid.num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
     if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
   }
   await bkPutRec({ q, versions: [] });

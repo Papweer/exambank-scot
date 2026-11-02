@@ -74,7 +74,7 @@ function cvPartLabel(book, part) {                         // (a format's part b
   if (named) return typeof named === "function" ? named() : named;
   return text ? `“${text.slice(0, 40)}${text.length > 40 ? "…" : ""}”` : "Custom text";
 }
-const CV_PH = { title: "National\nQualifications\n2027", mast: "Beside the level, e.g. Prelim examination", date: "Date", time: "Time", name: "The booklet's name" };
+const CV_PH = { title: "The paper's title", mast: "National\nQualifications\n2027", date: "Date", time: "Time", name: "The booklet's name" };
 const cvTabName = id => id === "fields" ? "Details" : cvDef(id)?.tab || "Cover";
 
 // ---------- a cover, as it prints ----------
@@ -121,7 +121,7 @@ function cvCover(pg, edit = false) {
   return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}"><i class="cv-rule"></i><i class="cv-rule cv-rule2"></i>
     ${official ? `<div class="cv-official"><span>FOR OFFICIAL USE</span><i class="cv-obox">${[86.6, 57.9, 28.9, 57.9, 52.1, 54.8].map(w => `<i style="width:${w}px"></i>`).join("")}</i><span class="cv-markl">Mark</span><i class="cv-mark"></i></div>` : ""}
     <div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="cv-mast">${w("mast", true)}</div>
-    <div class="cv-title">${w("title", true)}</div><div class="cv-name"><span>${esc(C.subject)}</span>${w("name", true)}</div>
+    <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${esc(C.subject)}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>
     <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}</div>
     <div class="bd-notice">${esc(F.notice)}</div></div>`;

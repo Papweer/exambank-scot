@@ -1202,7 +1202,7 @@ async function barTools() {
   const r = await bar.boundingBox();
   await page.mouse.move(r.x + 5, r.y + r.height / 2);
   await page.mouse.move(r.x + 60, r.y + r.height / 2, { steps: 4 });
-  await page.waitForFunction(sel => document.querySelectorAll(`${sel} .ed-oacts button`).length === 3, sel);
+  await page.waitForFunction(sel => document.querySelectorAll(`${sel} .ed-oacts button`).length === 5, sel);   // (up, down, a part after, a sub-part, ⋯)
   const was = await page.evaluate(() => ED.q.parts.map(p => p.label).join(" "));
   await page.click(`${sel} .ed-oacts [data-op="up"]`);
   await page.waitForFunction(was => ED.q.parts.map(p => p.label).join(" ") !== was, was);
@@ -1255,8 +1255,6 @@ async function questionText() {
   await page.evaluate(() => ptDo("parts"));
   await page.waitForFunction(() => ET?.ref?.fk === "q:a");
   await page.keyboard.press("Escape");
-  await page.evaluate(() => txBegin({ fk: "q:stem", id: ED.q.pieces.stem.objects.find(o => o.t === "text").id }, null));
-  await page.keyboard.press("Escape");
   await page.waitForSelector('.ed-addstem[data-pt="stem"]');
   const folded = await page.evaluate(() => ({ stem: !!ED.q.pieces.stem, num: ED.q.pieces.a.objects.some(o => o.t === "slot" && o.k === "num") }));
   check(!folded.stem && folded.num, "question text: left empty, folded away, its number on (a)'s line", JSON.stringify(folded));
@@ -1293,6 +1291,8 @@ async function newParts() {
   await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem", null, { timeout: 30000 });
   check(await page.evaluate(() => !ED.q.parts.length && !!ED.q.ms.q && ED.q.pieces.stem.objects.some(o => o.k === "marks") && !!$('.ed-addstem[data-op="parts"]')),
         "a new question has no parts, its marking its own, and Add parts under it");
+  const row = await page.evaluate(() => ({ head: !!ED.q.ms_head, text: (JSON.stringify(ED.q.ms.q).match(/"t":"text"/g) || []).length, num: JSON.stringify(ED.q.ms.q).includes('"k":"num"'), marks: JSON.stringify(ED.q.ms.q).includes('"k":"marks"') }));
+  check(row.head && row.num && row.marks && row.text === 2, "its marking has the scheme's header, the number, the marks, and a text for the answer and the guidance", JSON.stringify(row));
   await page.keyboard.type("A ball is thrown upwards.");
   await page.keyboard.press("Escape");
   await page.click('.ed-addstem[data-op="parts"]');
@@ -1300,6 +1300,8 @@ async function newParts() {
   await page.keyboard.press("Escape");
   const two = await page.evaluate(() => ({ parts: ED.q.parts.map(p => p.label).join(), rows: Object.keys(ED.q.ms).join(), text: JSON.stringify(ED.q.ms.b).includes('"t":"text"'), add: !!$('.ed-addstem[data-op="parts"]') }));
   check(two.parts === "a,b" && two.rows === "a,b" && two.text && !two.add, "Add parts makes (a) and (b), each marking row with a text to type in", JSON.stringify(two));
+  const shown = await page.evaluate(() => { edChange(q => { q.parts[0].marks = 2; }); const f = o => JSON.stringify(ED.q.ms[o]); return { a: ["num", "label", "marks"].every(k => f("a").includes(`"k":"${k}"`)), b: ["label", "marks"].every(k => f("b").includes(`"k":"${k}"`)), text: $$(".ed-msblock").map(b => b.textContent).join(" ") }; });
+  check(shown.a && shown.b, "a part's row prints its number, label and marks as the course's do", JSON.stringify(shown).slice(0, 200));
   await page.evaluate(() => ptDo("sub", "a"));
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.querySelector('[data-pt="leadtext"][data-k="a"]'));
@@ -1334,6 +1336,14 @@ async function newParts() {
     edChange(q => { const t = q.ms.b.objects.find(x => x.t === "table"); t.cells.find(c => c.c === cell.c).children.push({ id: "o999", t: "img", src: "x", x: 4, y: 4, w: 50, h: 200 }); }); const grown = ED.q.ms.b.objects.find(x => x.t === "table").rows[0];
     edChange(q => { const c = q.ms.b.objects.find(x => x.t === "table").cells.find(c => c.c === cell.c); c.children = c.children.filter(x => x.id !== "o999"); }); return [h0, grown, ED.q.ms.b.objects.find(x => x.t === "table").rows[0]]; });
   check(shrunk[1] > 200 && Math.abs(shrunk[2] - shrunk[0]) < 0.5, "a marking row grown goes back when what grew it moves away", JSON.stringify(shrunk));
+  await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
+  await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem" && !ED.q.pieces.b && !ED.q.pieces.a, null, { timeout: 30000 });
+  await page.evaluate(() => ptDo("parts"));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('.ed-addstem[data-pt="stem"]');
+  check(await page.evaluate(() => !ED.q.pieces.stem && ED.q.pieces.a.objects.some(o => o.k === "num")), "Add parts with the question's text left empty folds it away, a line to add it, its number on (a)");
+  const tools = await page.evaluate(() => { const bar = $('.ed-block[data-key="a"] > .ed-plabel'); ptActs(bar, true); return $$(".ed-oacts button", bar).map(b => b.dataset.op || "more").join(); });
+  check(/after/.test(tools) && /sub/.test(tools), "a part's bar on the page has Add a part and Add a sub-part", tools);
   await ctx.close();
 }
 

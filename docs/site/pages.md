@@ -637,6 +637,9 @@ A part pointed at on a page has an × beside it (`bdPartHover`), which takes tha
 it, and says so with Undo (`bdDropPart`). A question's last part has none. Where a part kept used the one taken out, Choose
 parts opens, for what to state instead. Choose parts brings a part back later.
 
+**Undo.** Ctrl+Z undoes the last change to the paper, whatever made it, and Ctrl+Y or Ctrl+Shift+Z does it again (`bdStep`, `bdUndo`): a
+step is every change the pages are drawn again for, up to 100 back. A paper opened starts afresh, and typing in a field keeps its own.
+
 - **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
   above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯, New page shown pressed
   while the question starts a new page (the maintainer's bug list, 2026-10-29). A click picks the question.
@@ -672,7 +675,7 @@ control is a row, its name at the left and the control at the right.
 | Pages: Grey edges | On/off (on) | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
 | Pages: Multiple choice answer grid | On/off (on) | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has answer space and multiple-choice questions a grid can take: a course's with a section of it, not a tick-box question's (answered on its printed box), nor Higher Mathematics' old papers', which have no such section and are answered on the question as any other. |
 | Pages: Answer grid instructions | On/off (on) | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
-| Pages: Additional graph paper and diagrams | On/off (on) | The pages questions bring to their booklet's back (`bdBackOf`). Only where the paper has any, with answer space. |
+| Pages: Additional graph paper and diagrams | On/off (on) | What questions bring to their booklet's back (`bdBackOf`): off, those pages go, and the line in the question saying where they are, what stood under it closing up. A question's own graph paper is not one of them. Only where the paper has any, with answer space. |
 | Pages: Extra answer pages | 0–6 | |
 | Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
 | Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |
@@ -698,7 +701,8 @@ control is a row, its name at the left and the control at the right.
 
 Marking scheme, in the tools, puts the marking scheme in place of the pages, as pages of their own as they will
 print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as in the
-paper. A question's outline and its bar show there as on the paper's pages. Changing between the paper, its answer booklet
+paper. A question's outline and its bar show there as on the paper's pages, New page starting that question's marking on a page
+of its own (`BD.msbreaks`, kept with the paper). Changing between the paper, its answer booklet
 and its scheme keeps the question at the top of the view where it was on the screen (`bdSwapView`).
 
 ### Export, keeping and sharing
@@ -774,7 +778,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
 | `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…): 34 pt under the last question, nearer on a short page (at least 8 pt under its ink), and at the last in the foot's "[Turn over" spot, so it takes a page of its own only where even that is filled (`BD_END`). |
-| `graph`, `additional` | What a question brings, ahead of `extra`, only with answer space and a part kept that asks for it. Graph paper, as the papers' (16 by 24 cm in 2 mm squares, heavier each centimetre), where a line of the question names a page of it ("Additional graph paper, if required, can be found on page 47.", "Using the square-ruled paper on page 43"; `BD_GRAPH_LINE`): the question then prints this paper's page (`bdRepaged`, `BD.backAt`), and its row in the contents does not flag that page. A copy of the question's own diagram, table or map where the paper offers one again ("An additional diagram, if required…"): its `additional` in the data, set by hand, drawn at its size and smaller only where it must be (`bdAdditional`). Many of the papers' PDFs stop before these pages, so neither comes from the print. Each is headed "ADDITIONAL GRAPH PAPER FOR QUESTION 7 (a)(i)" ("GRAPH PAPER …" where the question's own grid is on that page, "ADDITIONAL DIAGRAM …"), in the order of its parts. |
+| `graph`, `additional` | Pages a question's lines name, only with answer space and a part kept that asks for them. Graph paper, as the papers' (16 by 24 cm in 2 mm squares, heavier each centimetre): a question's own ("Using the square-ruled paper on page 43", `BD_OWN_LINE`) straight after the question, as the papers print it, on the page after what ends there, whatever Layout's switch; additional paper ("Additional graph paper, if required, can be found on page 47.", `BD_MORE_LINE`) at the booklet's back, ahead of `extra`, with the switch. A copy of the question's own diagram, table or map where the paper offers one again ("An additional diagram, if required…"): its `additional` in the data, set by hand, at the back with the switch, drawn at its size and smaller only where it must be (`bdAdditional`). The question prints this paper's page (`bdRepaged`, `BD.backAt`), and its row in the contents does not flag it. Many of the papers' PDFs stop before these pages, so none comes from the print. Each is headed "GRAPH PAPER FOR QUESTION 7 (a)(i)", "ADDITIONAL GRAPH PAPER …" or "ADDITIONAL DIAGRAM …", in the order of its parts. |
 | `extra` | Additional space pages (Extra answer pages), only with answer space. With none, a booklet's cover names it without "Answer grid" (its recipe's `plain` name, `bdNameOf`). |
 | `marker` | The marker's grid (a separate answer booklet). |
 | `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). A map is never one of them: it is a PDF of its own (Print…). |
@@ -908,8 +912,8 @@ Code: `cover.js` (`cvCover`, `cvOpen`, `cvSections`, `cvFit`), `cover.css`. Its 
 The covers are drawn as the SQA's, without its logo, barcodes or "National Qualifications":
 
 - the level's block (N5 and AH set as the SQA's, AH's the wider, its letters at their printed places), in sqa-font Bold, so no device's own font prints;
-- the line beside it, empty until the school types its own ("e.g. Prelim examination");
-- the paper's title, of one line or more, where the SQA prints "National Qualifications 2027" (its placeholder);
+- the line beside it, empty until the school types its own, "National Qualifications 2027" as its placeholder, as the papers print there;
+- the paper's title, where the SQA prints its code;
 - the subject and the booklet's name;
 - the date, and the time (the time allowed while it is empty);
 - the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in,
