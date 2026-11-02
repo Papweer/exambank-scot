@@ -167,7 +167,8 @@ function stackOriginal(c: string, id: string, side: "paper" | "ms", mark: { page
   const laid = frames.map(({ key, f }) => {           // (each region's clip, page coordinates: the frame's, grown to its print;
     const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f, work);   //  its place in the block, frame
     const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
-      const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - s.dy];
+      const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], foot = s.at[1] + bottom - s.dy;   // (down to its region's foot: a frame set taller
+      const b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.rect ? Math.min(foot, s.rect[3]) : foot];                //  than its print would show the next part's top)
       const grown = e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
       return s.rect ? [Math.max(grown[0]!, s.rect[0] - EDGE), grown[1]!, Math.min(grown[2]!, s.rect[2] + EDGE), grown[3]!] : grown;   // (across, within its region:
     });                                                                                   //  a right column's question from its column, not the page's edge)

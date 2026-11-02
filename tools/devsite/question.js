@@ -214,6 +214,10 @@ function scale() {
   if (view.stack) {
     view.stack.style.transform = `scale(${z})`;
     Object.assign(view.box.style, { width: `${view.w * z}px`, height: `${view.h * z}px` });
+    const top = view.stack.getBoundingClientRect().top;   // (a tall first line rises over the page's top, which a pane scrolling across clips: both go down by it)
+    const rise = Math.max(0, ...[...view.stack.querySelectorAll("svg")].map(s => top - s.getBoundingClientRect().top));
+    view.box.style.marginTop = `${rise}px`;
+    if (view.img) view.img.style.marginTop = `${rise}px`;
   }
 }
 new ResizeObserver(scale).observe($("panes"));
