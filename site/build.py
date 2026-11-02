@@ -305,13 +305,24 @@ def save_inks():
         INK["path"].write_text(json.dumps(INK["boxes"]))
 
 
+def res_url(course, out, name):
+    """a file of a course's res/ as the page fetches it"""
+    return f"data/{course}/res/{name}?v={version((out / name).read_bytes())}"
+
+
+def with_margin(box, w, h):
+    """what is printed on a page w by h, with a little margin kept round it"""
+    x0, y0, x1, y1, pad = *box, round(w * 0.025)
+    return [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
+
+
 def copy_text(course, data, page, stem, out):
     """A sheet page's text layer (the export's res/…text.json: its runs of text, where on the page and how big, for the
     site to lay over the page invisibly: app.js sheetText) copied beside it: its address, or None where it has none"""
     if not page.get("text"):
         return None
     shutil.copyfile(data / page["text"], out / f"{stem}.text.json")
-    return f"data/{course}/res/{stem}.text.json?v={version((out / f'{stem}.text.json').read_bytes())}"
+    return res_url(course, out, f"{stem}.text.json")
 
 
 VIEW = {"bytes": 2**20, "px": 2048, "dir": ROOT / "cache" / "site" / "views"}   # (view_copy's)
@@ -368,12 +379,11 @@ def write_sheets(course, data, order, out):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
             name = f"{m['id']}-{n}{Path(src).suffix}"
             shutil.copyfile(data / src, out / name)
-            pages.append((f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", *ink_box(out / name), copy_text(course, data, page, f"{m['id']}-{n}", out)))
+            pages.append((res_url(course, out, name), *ink_box(out / name), copy_text(course, data, page, f"{m['id']}-{n}", out)))
         x0, x1 = min(b[0] for _, b, _, _ in pages), max(b[2] for _, b, _, _ in pages)
         crops = []
         for url, (_, y0, _, y1), (w, h), text in pages:
-            pad = round(w * 0.025)                        # (the margin kept round what is printed)
-            box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
+            box = with_margin((x0, y0, x1, y1), w, h)
             crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
                           "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4), **({"text": text} if text else {})})
         sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}, **({"separate": True} if apart else {})})
@@ -398,9 +408,8 @@ def write_supps(course, data, out):
             for k, pg in enumerate(s["pages"]):
                 name = f"{path.stem}-{Path(pg['src']).name}"
                 shutil.copyfile(data / pg["src"], out / name)
-                (x0, y0, x1, y1), (w, h) = ink_box(out / name)
-                pad = round(w * 0.025)
-                box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
+                ink, (w, h) = ink_box(out / name)
+                box = with_margin(ink, w, h)
                 if s["spread"]:                           # (the fold's edge kept: the picture runs across it)
                     box[2 if k == 0 else 0] = w if k == 0 else 0
                 crops.append(([box[0] / w, box[1] / h, box[2] / w, box[3] / h], w, h, name))
@@ -409,7 +418,7 @@ def write_supps(course, data, out):
                 crops = [([c[0][0], top, c[0][2], foot], *c[1:]) for c in crops]
             for pg, (crop, w, h, name) in zip(s["pages"], crops):
                 text, view = copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem)
-                url = lambda n: f"data/{course}/res/{n}?v={version((out / n).read_bytes())}"
+                url = lambda n: res_url(course, out, n)
                 if view:                                  # (a large picture's pixels across the page as shown: how far
                     pw, ph = picture_px(out / name)       #  it zooms, zoom.js docMax)
                     across = round((crop[3] - crop[1]) * ph if (pg["turn"] or 0) % 180 else (crop[2] - crop[0]) * pw)
@@ -489,14 +498,20 @@ def build_course(course, out):
     return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 
 
+def package(path):
+    """a package in node_modules"""
+    found = ROOT / "node_modules" / path
+    if not found.exists():
+        raise SystemExit(f"{found.relative_to(ROOT)} is missing: run npm install")
+    return found
+
+
 def copy_scripts(out):
     """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts and the QR code maker,
     as the packages lay them out (npm install puts them in node_modules)."""
     for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE), ("pdf-lib", PDFLIB)]:
         for src, dst in files:
-            a, b = ROOT / "node_modules" / src, out / folder / dst
-            if not a.exists():
-                raise SystemExit(f"{a.relative_to(ROOT)} is missing: run npm install")
+            a, b = package(src), out / folder / dst
             if a.is_dir():
                 shutil.copytree(a, b, dirs_exist_ok=True)
             else:
@@ -545,20 +560,7 @@ def write_app(courses, out):
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
-    (out / "fonts").mkdir()
-    faces, files, preload = [], {}, []                     # (the @font-face rules; each face's file, for the PDFs: pdf.js; sqa-font's, preloaded)
-    for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-scheme", "sqa-code", "sqa-serif") for s in
-                                          [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
-                                           ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
-        font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
-        (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
-        if family == "sqa-font":
-            preload.append(f"fonts/{family}-{face}.woff2?v={version(font)}")
-        faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
-                     f"font-weight: {weight}; font-style: {style}; }}")
-        ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
-        (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
-        files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
+    faces, files, preload = paper_fonts(out)
     editor = "\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR).encode()
     (out / "edit.js").write_bytes(editor)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
@@ -578,6 +580,26 @@ def write_app(courses, out):
     return version(js), version(css), preload
 
 
+def paper_fonts(out):
+    """sqa-font, sqa-scheme, sqa-code and sqa-serif into build/fonts/ -> (their @font-face rules, each face's TTF for the
+    PDFs (pdf.js), sqa-font's files to preload)."""
+    (out / "fonts").mkdir()
+    faces, files, preload = [], {}, []
+    for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-scheme", "sqa-code", "sqa-serif") for s in
+                                          [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
+                                           ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
+        font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
+        (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
+        if family == "sqa-font":
+            preload.append(f"fonts/{family}-{face}.woff2?v={version(font)}")
+        faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
+                     f"font-weight: {weight}; font-style: {style}; }}")
+        ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
+        (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
+        files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
+    return faces, files, preload
+
+
 def ui_fonts(out):
     """The pages' own fonts (UI_FONTS) from their @fontsource packages, as published, into build/ui-fonts/: each face's
     WOFF2 files for UI_SUBSETS, with an @font-face for each on the package's unicode-range (a browser fetches a file only
@@ -586,9 +608,7 @@ def ui_fonts(out):
     faces, fonts = [], []
     (out / "ui-fonts").mkdir()
     for family, pkg in UI_FONTS.items():
-        src = ROOT / "node_modules" / "@fontsource" / pkg
-        if not src.exists():
-            raise SystemExit(f"{src.relative_to(ROOT)} is missing: run npm install")
+        src = package(f"@fontsource/{pkg}")
         licence = (src / "LICENSE").read_bytes()
         (out / "ui-fonts" / f"{pkg}-LICENSE.txt").write_bytes(licence)
         fonts.append([family, f"ui-fonts/{pkg}-LICENSE.txt?v={version(licence)}"])
@@ -728,6 +748,26 @@ def start_page(template, courses):
     return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body)
 
 
+def page_template(v_js, v_css, preload):
+    """page.html with the app's versions in, and its first script with its colours in and its comments and lines out ->
+    (the template, that script's hash: the Content-Security-Policy allows it by that)"""
+    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
+                                                           #  font asked for with the page, not after app.js has run: )
+    first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)
+    small = re.sub(r"\s*\n\s*", "", without_comments(first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))))
+    return template.replace(first, small), base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
+
+
+def write_headers(out, sha):
+    """_headers and robots.txt: what every answer carries, how long the hashed files are kept, search engines' welcome"""
+    every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
+             **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
+    (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
+                                  + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
+
+
 def main(out=OUT):
     """The site, into out."""
     out.mkdir(parents=True, exist_ok=True)
@@ -740,18 +780,8 @@ def main(out=OUT):
     copy_scripts(out)
     v_js, v_css, preload = write_app(courses, out)
     write_icons(out)
-    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
-                                                           #  font asked for with the page, not after app.js has run: )
-    first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)   # (page.html's first script: its colours in, its comments
-    small = re.sub(r"\s*\n\s*", "", without_comments(first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))))   #  and lines out,
-    template = template.replace(first, small)              #  allowed by its hash)
-    sha = base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
-    every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
-             **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
-    (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
-                                  + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
-    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
+    template, sha = page_template(v_js, v_css, preload)
+    write_headers(out, sha)
     if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
         write_sitemap(out, courses)
     for meta, info in built:
