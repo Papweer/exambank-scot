@@ -13,6 +13,7 @@
 //     flagged and sizes nothing (it would set the whole group at GROUP_MIN and still not fit: N5 CS 2014 Q17's key labels)
 //   scaleText(t, style, f): its sizes times f, its line pitch kept (it stays on its printed lines)
 //   squeezed(t, style) -> a justified line of it runs SQUEEZED past its width
+//   holdSpaces(t, style): a line fitted by its spaces that would close them past SHRINK tracked for the rest, every text's, re-set or not
 // A line's limit is its room's right end in the text's frame (rooms.ts); lines may run TOL past it. A text's width
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it; a justified
 // text's too, its lines spread to it).
@@ -28,6 +29,7 @@ export const TRACK_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
 export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
 export const SLACK = 1;             // pt a text no tracking fits may still run past its limit, left as it is
 export const SQUEEZED = 12;         // pt a justified line may run past its text's width before it counts as squeezed
+export const SHRINK = 1 / 3;         // of a word space: as far as a justified line's spaces close (TeX's), its letters taking the rest
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
@@ -41,13 +43,13 @@ export const ownStyle = (t: Pick<TextIR, "size" | "lf" | "ps">, style: Style): S
 const text = (r: Run) => r.s ?? "";
 const isText = (r: Run) => r.s !== undefined;
 
-export function lines(t: TextIR, style: Style): { x: number; w: number; chars: number }[] {
-  const st = ownStyle(t, style), out: { x: number; w: number; chars: number }[] = [];
+export function lines(t: TextIR, style: Style): { x: number; w: number; chars: number; fitted: boolean; spaces: number }[] {
+  const st = ownStyle(t, style), out: { x: number; w: number; chars: number; fitted: boolean; spaces: number }[] = [];
   for (const p of t.paras) {
     const hang = p.hang ?? 0;
     layout.linesOf(p).forEach((ln, n) => {
       const chars = ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st) * [...text(r as Run)].length : 0), 0);
-      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), chars });
+      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), chars, fitted: p.align === "ja", spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0) });
     });
   }
   return out;
@@ -87,6 +89,14 @@ function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number 
     v = Math.max(v, d / l.chars);
   }
   return Math.ceil(v * 1000) / 1000;
+}
+
+/** a text whose fitted lines their spaces cannot take, their letters printed narrower than the site sets them (Higher Biology 2026
+ *  Q8's turned axis label, printed in Calibri, its spaces closed 2.6 of 3.3 pt): tracked so its spaces close SHRINK at most, TRACK_MAX the most it takes */
+export function holdSpaces(t: TextIR, style: Style): void {
+  const space = layout.width([{ s: " " }], ownStyle(t, style));
+  const v = Math.max(0, ...lines(t, style).filter((l) => l.fitted && l.chars).map((l) => (l.x + l.w - t.w - SHRINK * space * l.spaces) / l.chars));
+  if (v > 0) letterSpace(t, Math.min(TRACK_MAX, Math.ceil(v * 1000) / 1000));
 }
 
 /** the breaks of a paragraph flowed at W from its line k, starting at from: each line takes the words that fit, those pushed

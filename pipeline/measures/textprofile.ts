@@ -42,7 +42,7 @@ export interface TextProfile {
 }
 
 export function textProfile(doc: DocModel, prof: Profile, furniture: readonly FurniturePage[]): TextProfile {
-  const body = prof.body.font, bsz = prof.body.size || 11.0;
+  const body = prof.body.font, bsz = prof.body.size || 11.0, family = doc.fonts.find((f) => f.name === body)?.family;
   const spaces: number[] = [], lineGaps: number[] = [], steps: number[] = [], paras: [number, number][] = [];
   const sup: [number, number][] = [], sub: [number, number][] = [], ends: [number[], number[]] = [[], []];
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
@@ -82,10 +82,10 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
       const letters = base.filter((k) => isAlpha(ch(k))).length;
       if (gaps.length >= 3 && letters >= 0.6 * base.length) lineGaps.push(median(gaps));   // prose: its usual space
       const zero = [...l].filter((k) => ln.lv[k] === 0), bl = median((zero.length ? zero : [...l]).map((k) => ln.y[k]!));
-      if (Math.abs(bsize - bsz) <= 0.25 * bsz) {   // (scripts of body-size lines only: a cover's logo letter's paper code
-        for (const k of l) {                       // is no subscript)
+      if (Math.abs(bsize - bsz) <= 0.25 * bsz) {   // (scripts of body-size lines only, in the text's own face: a cover's logo
+        for (const k of l) {                       // letter's paper code is no subscript, nor a formula's small fraction: old AH Mathematics')
           const share = g.size[k]! / bsize;
-          if (ln.lv[k] && !isSpace(ch(k)) && 0.45 <= share && share <= 0.85) (ln.lv[k]! > 0 ? sup : sub).push([share, Math.abs(bl - ln.y[k]!) / bsize]);
+          if (ln.lv[k] && !isSpace(ch(k)) && 0.45 <= share && share <= 0.85 && doc.fonts[g.font[k]!]!.family === family) (ln.lv[k]! > 0 ? sup : sub).push([share, Math.abs(bl - ln.y[k]!) / bsize]);
         }
       }
       if (Math.abs(bsize - bsz) < 0.2) ends[(p % 2) as Parity].push(Math.max(...base.map((k) => g.a1[k]!)));   // (where the column ends)

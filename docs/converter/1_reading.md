@@ -710,7 +710,7 @@ the levels the whole page gave them.
 `buildLines(page)` turns rows into lines with their scripts attached:
 
 1. **Segments**: each row split where a glyph starts more than `APART` (3 em) past the segment's end, then where a
-   larger letter or digit, larger than the two either side of it, standing between two script glyphs is another base (`lines.between-bases`).
+   larger letter, digit or step's bullet, larger than the two either side of it, standing between two script glyphs is another base (`lines.between-bases`).
 2. **Normalisations**, which write only the line's own `y` and `c` overrides (the page model stays as read):
 
    | Pass | Rule | Trace |
@@ -827,7 +827,7 @@ glyphs:
 | `widest` | per prose line (3+ gaps, 60% letters) the median gap; their 95th percentile (linear interpolation, numpy's default) + 0.05, at least `space` + 0.1, at most `WIDEST_MAX` (1 em); `space` + 0.3 with no prose. What nearly every prose line stretches its spaces to: a wider gap cuts a chunk. |
 | `lf` | the mode (bins of 0.005, ties to the smaller) of line steps over the lower line's largest size, between 1.0 and 1.4, for consecutive lines starting at one x; 1.2 when none |
 | `ps` | the mode (bins of 0.05) of paragraph steps' extra over `lf` × size, over 1 pt; 0 when none |
-| `sup`, `sub` | the medians of a script's share of its base size (0.45-0.85) and its offset, on lines within 25% of the body size |
+| `sup`, `sub` | the medians of a script's share of its base size (0.45-0.85) and its offset, on lines within 25% of the body size, in the body's family (a formula's small fractions, in its own face, are no text script: old AH 2013 scheme's `sub` dropped 0.5) |
 | `right` | per page parity, the 98th percentile of body lines' ends clear of the marks column by two body sizes, given 10 lines or more (papers and schemes) |
 | `kern` | per font, letter pairs inside a word (same font, size and baseline, gap −0.2 to 0.06 em) whose median gap is at least `KERN_MIN` (0.005 em) and with which `KERN_AGREE` (80%) of them agree: the document's own kerning |
 | `kerning` | for Trebuchet text (house and Trebuchet MS), of the pairs sqa-font kerns by `STRONG` (0.03 em) or more: how many print at their letters' advances (`plain`, within `KERN_TOL` 0.01 em) and how many kerned as sqa-font kerns them (`kerned`). A re-set document's kerning is decided from them once (Word sets Trebuchet MS unkerned unless told to) |

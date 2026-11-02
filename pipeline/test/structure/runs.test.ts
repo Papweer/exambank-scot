@@ -39,6 +39,11 @@ test("runs: a glyph printed scaled takes the size of the text around it, its oth
   assert.deepEqual([hy?.size, hy?.sx, hy?.sy], [undefined, 1.5, undefined]);
 });
 
+test("runs: tracking is its letters' and digits': a bracket's pairs set apart by hand measure none (N5 Engineering Science 2024 Q12's (A + B))", () => {
+  assert.equal(runsOf(set("(A)(B)(C)", 100, kern, 0.05))[0]!.track, undefined);
+  assert.equal(runsOf(set("ABCDEF", 100, kern, 0.05))[0]!.track, 50);
+});
+
 test("runs: a turned line's tracking is measured along it", () => {
   const up = set("PICTORIAL", 100, kern, -0.01).map((s) => ({ ...s, dir: 1, x: 300, y: 400 - (s.x - 100) }));
   assert.equal(runsOf(up)[0]!.track, -10);

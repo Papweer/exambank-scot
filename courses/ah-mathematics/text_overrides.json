@@ -2,5 +2,9 @@
   "old_ah_2014_p1_q13": [
     {"piece": "ms.q", "was": "andsosin ", "runs": [{"s": "and so sin "}],
      "why": "MathType's words in the formula's line, 0.1 em apart with no space characters: under the half word space that puts a left-out space back, which spaced letters elsewhere need"}
+  ],
+  "modern_2019_p1_q13": [
+    {"piece": "stem", "was": "(", "runs": [{"s": "(", "size": 16.6, "font": "serif"}],
+     "why": "Symbol's tall thin bracket, the one printed glyph between formula pieces read from outlines ( kind: its partner is a drawn shape): the house face's at 16.6 pt is heavy"}
   ]
 }

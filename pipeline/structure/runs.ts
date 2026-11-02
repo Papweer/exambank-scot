@@ -22,7 +22,7 @@
 
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
-import { isDigit, isSelector, isSpace, mathAlnum } from "../core/chars.ts";
+import { isAlnum, isDigit, isSelector, isSpace, mathAlnum } from "../core/chars.ts";
 import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import { isHouse, isTrebuchetMS, lookOf, TIMES, type Family } from "../pdf/faces.ts";
@@ -458,8 +458,9 @@ function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<numbe
   const unknown = ctx.docKern === null && !run.font, kerned = ctx.docKern !== "unkerned";   // (an InDesign
                                     // paragraph's kerning is told by these pairs, after its tracking)
   for (let j = 1; j < gs.length; j++) {             // (each pair as the run holds it: a printed space set as a sixth space
-    const a = gs[j - 1]!, b = gs[j]!, ca = cs[j - 1]!, cb = cs[j]!;   //  is measured as one, Higher GC 2026 Q3's "Ø 7.5")
-    if (a < 0 || b < 0 || isSpace(ca) || isSpace(cb) || g.dir[a] !== g.dir[b]) continue;
+    const a = gs[j - 1]!, b = gs[j]!, ca = cs[j - 1]!, cb = cs[j]!;   //  is measured as one, Higher GC 2026 Q3's "Ø 7.5";
+                                    // a sign's or a bracket's by a letter is its setter's hand, no tracking: N5 Engineering 2024 Q12's "(A + B)" typed as an equation)
+    if (a < 0 || b < 0 || !isAlnum(ca) || !isAlnum(cb) || g.dir[a] !== g.dir[b]) continue;
     const fa = ctx.fonts[g.font[a]!]!, fb = ctx.fonts[g.font[b]!]!;
     if (!drawn(fa) || fb.name !== fa.name || Math.abs(g.size[a]! - g.size[b]!) > 0.01 || !(ca in m.adv)) continue;
     const kern = kerned ? (m.kern[ca + cb] ?? 0) : 0;

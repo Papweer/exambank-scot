@@ -331,10 +331,10 @@ export function buildLines(pg: PageModel): Lines {
       const gap = (h: number) => Math.max(0, s.a0 - a1(h), a0(h) - s.a1);
       let nearest = touching[0]!;
       for (const h of touching) if (gap(h) < gap(nearest)) nearest = h;
-      if (s.sz > SCRIPT_SIZE * g.size[nearest]! || TICKS.includes(ch(nearest)) || (l < 0 && BULLETS.includes(ch(nearest)))) continue;   // (and a step's bullet takes a number, no subscript: old Higher 2012 scheme Q21's limit by its •¹⁰)   // (an examiner's tick over a power carries no script of
-                                                      //  its own: old Higher Mathematics 2012 MS's "3x²", its 2 read as the ✓'s subscript, lost to the formula)
-      const near = Math.min(...touching.map(gap));
       const follows = touching.some((h) => starts(s.a0 - a1(h), g.size[h]!) && (BASES.test(ch(h)) || BULLETS.includes(ch(h))));   // (what it follows before what it stands before: AH 2023
+      if (s.sz > SCRIPT_SIZE * g.size[nearest]! || (TICKS.includes(ch(nearest)) && !follows) || (l < 0 && BULLETS.includes(ch(nearest)))) continue;   // (and a step's bullet takes a number, no subscript: old Higher 2012 scheme Q21's limit by its •¹⁰)   // (an examiner's tick over a power carries no script of
+                                                      //  its own: old Higher Mathematics 2012 MS's "3x²", its 2 read as the ✓'s subscript, lost to the formula; a number after its bullet, the tick beside it, is the bullet's: Higher 2016 scheme Q8's ●⁴✓)
+      const near = Math.min(...touching.map(gap));
       if (best?.[4] && !follows) continue;                                                                                          //  scheme Q7's e⁵ˣ, no script of the comma on the text's baseline; 2019 Higher scheme Q12's •³ of "−1")
       const tie = best ? Math.abs(Math.abs(up) - Math.abs(best[2])) <= TIE * t.sz : false;
       if (!best || (follows && !best[4]) || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near, follows];
@@ -397,7 +397,8 @@ export function buildLines(pg: PageModel): Lines {
 
   /** a segment of scripts split where a larger letter or digit stands between two of them */
   function betweenBases(list: number[][]): number[][] {
-    const big = list.flat().filter((k) => isAlnum(ch(k))).map((k, p) => ({ k, p })).sort((a, b) => a0(a.k) - a0(b.k) || a.p - b.p).map((e) => e.k);
+    const big = list.flat().filter((k) => isAlnum(ch(k)) || BULLETS.includes(ch(k))).map((k, p) => ({ k, p })).sort((a, b) => a0(a.k) - a0(b.k) || a.p - b.p).map((e) => e.k);   // (a step's bullet bases
+                                                      //  its number: AH 2022 P2 Q10 scheme's "•¹, •², •⁸", three numbers on one baseline, no phrase of three words)
     const starts = big.map(a0);
     const lower = (v: number) => { let lo = 0, hi = starts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (starts[m]! < v) lo = m + 1; else hi = m; } return lo; };
     const result: number[][] = [];

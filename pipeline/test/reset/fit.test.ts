@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitGroup, fitText, lines, over, squeezed, SLACK, SQUEEZED, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
+import { fitGroup, fitText, holdSpaces, lines, over, squeezed, SHRINK, SLACK, SQUEEZED, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
 import { CLEAR, limit, type Obstacle } from "../../reset/rooms.ts";
 import type { TextIR } from "../../assemble/ir.ts";
 import type { Run } from "../../structure/runs.ts";
@@ -10,6 +10,15 @@ const style: Style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }
 const text = (runs: Run[][], w = 300): TextIR => ({ t: "text", id: 1, printed: { region: 0, page: 0, box: [0, 0, 0, 0] }, x: 0, y: 0, w, h: 14, paras: runs.map((r) => ({ runs: r })) });
 const ends = (t: TextIR) => lines(t, style).map((l) => l.x + l.w);
 const fitting = (t: TextIR, limits: number[], more: Partial<Fitting> = {}): Fitting => ({ t, limits, code: false, inGroup: false, ...more });
+
+test("fit: a line fitted by its spaces that would close them past a third is tracked for the rest; one they can take is left", () => {
+  const set = (cut: number) => { const t = text([[{ s: "Average number of waggle dances performed" }]]); t.paras[0]!.align = "ja"; t.w = ends(t)[0]! - cut; return t; };
+  const space = 11 * 0.278, wide = set(14), fine = set(1);
+  holdSpaces(wide, style); holdSpaces(fine, style);
+  assert.ok(wide.paras[0]!.runs[0]!.track! < 0);
+  assert.ok(ends(wide)[0]! - wide.w <= 5 * SHRINK * space + TOL);
+  assert.equal(fine.paras[0]!.runs[0]!.track, undefined);
+});
 
 test("fit: a text that fits keeps everything; its width holds its lines", () => {
   const t = text([[{ s: "Mild steel" }]], 40), e = ends(t)[0]!;

@@ -24,6 +24,7 @@ import { faceCode, heldAlong } from "../text/design.ts";
 import { pictureHook } from "../render/pictures.ts";
 import { figureFile, paintsIn, selectionOf, svgFaults } from "../render/svg.ts";
 import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
+import { holdSpaces } from "../reset/fit.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { widenLabels } from "../reset/labelcols.ts";
 import { courseGrid, gridMove } from "../reset/grid.ts";
@@ -260,6 +261,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
                                     // labels as the site sets them, their columns widened where they overran)
     if (t) { resets.ms = ctx.time("reset", () => resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms), held)); mOut = t.style; }
   }
+  for (const f of pieces) for (const [o] of objectsOf(f.objects)) if (o.t === "text") holdSpaces(o, pOut);
+  if (mOut) for (const f of msFrames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") holdSpaces(o, mOut);
   for (const [f, plan] of plans) {                     // (the options made groups of the objects as set)
     applyOptions(f, plan, pOut);
     if (plan.kind || !work.options) work.options = { kind: plan.kind, keys: plan.keys };

@@ -135,6 +135,13 @@ test("a word a little off the baseline of what it stands between keeps its own (
   assert.equal(ln.length, 2);
 });
 
+test("numbers a step's bullets stand between are scripts, no phrase of three words (AH 2022 P2 Q10 scheme's •¹, •², •⁸)", () => {
+  const step = (x: number, n: string): Spec[] => [{ c: "•", x, y: 100, sz: 11, w: 5 }, { c: n, x: x + 5, y: 95.4, sz: 7, w: 3.6 }, { c: " ", x: x + 8.6, y: 95.4, sz: 7, w: 2 }, { c: ",", x: x + 8.6, y: 100, sz: 11, w: 4 }];
+  const ln = lines([...step(100, "1"), ...step(117, "2"), ...step(134, "8")]);
+  assert.equal(ln.length, 1);
+  assert.deepEqual(ln[0]!.filter((h) => /\p{Nd}/u.test(h.c)).map((h) => h.lv), [1, 1, 1]);
+});
+
 test("brackets on a baseline of their own take the one glyph they hold, and its power its base (old AH 2008 scheme Q8's (x²)^{10−r})", () => {
   const ln = lines([{ c: "(", x: 100, y: 100, sz: 12, w: 4 }, { c: "x", x: 104.2, y: 100.7, sz: 12, w: 5.3 }, { c: ")", x: 109.6, y: 100, sz: 12, w: 4 }, ...word("10", 113.5, { y: 92, sz: 7.9 })]);
   assert.equal(ln.length, 1);
