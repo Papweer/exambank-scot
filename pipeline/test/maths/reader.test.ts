@@ -1127,3 +1127,32 @@ test("a drawn modulus bar across its line is on it, however small what stands be
   const fs = read(gs, [stroke1, stroke2]);
   assert.ok(fs.every((f) => !/prescript\{\}\{\\vert|\^\{\\vert/.test(f.tex)), JSON.stringify(fs.map((f) => f.tex)));
 });
+
+test("a denominator is whole: a part stopping inside a word is an underlined word's next line (Higher Human Biology 2017 scheme Q12 A's \"nucleotides\")", () => {
+  const num = word("DNA", 120, { y: 90, f: UP, sz: 12, w: 8 }), den = word("nucleotides", 100, { y: 106, f: UP, sz: 12, w: 6 });
+  assert.ok(!texs([...num, ...den], [bar(118, 146, 94)]).some((t) => t.includes("frac")));
+});
+
+test("a part ending where its bar does, what follows no letter of it, stays a fraction", () => {
+  const num = word("dy", 120, { y: 90, f: IT, sz: 12, w: 6 }), den = word("dx", 120, { y: 106, f: IT, sz: 12, w: 6 });
+  assert.ok(texs([...num, ...den], [bar(119, 133, 94)]).some((t) => t.includes("frac")));
+});
+
+test("a long division's dividend is no denominator: the divisor's bracket on its row, against the bar's start (Higher 2017 scheme Q2)", () => {
+  const quotient = word("2x", 150, { y: 90, f: IT, sz: 12, w: 6 }), divisor = word("(x−1)", 100, { y: 106, f: IT, sz: 12, w: 8 }), dividend = word("2x+2", 142, { y: 106, f: IT, sz: 12, w: 6 });
+  assert.ok(!texs([...quotient, ...divisor, ...dividend], [bar(141, 170, 94)]).some((t) => t.includes("frac")));
+});
+
+test("a bracket closing another fraction's denominator divides nothing: old AH 2009 scheme Q15's 1/(x+1)³ dy/dx", () => {
+  const n1 = word("1", 112, { y: 90, f: UP, sz: 12, w: 6 }), d1 = word("(x)", 100, { y: 106, f: IT, sz: 12, w: 8 }), n2 = word("dy", 130, { y: 90, f: IT, sz: 12, w: 6 }), d2 = word("dx", 130, { y: 106, f: IT, sz: 12, w: 6 });
+  const tex = texs([...n1, ...d1, ...n2, ...d2], [bar(99, 125, 94), bar(126, 143, 94)]).join(" ");
+  assert.equal(tex.match(/frac/g)?.length, 2, tex);
+});
+
+test("a gap wider than a row's letter pitch is a space between upright words (AH Engineering Science 2016 Q3), letters set apart alike are one word (Word's cosec)", () => {
+  const spaced = (text: string, gaps: Record<number, number>) => { let x = 100; return [...text].map((c, k) => { const g = { c, x, y: 100, f: UP, sz: 12, w: 6, box: [x, 91, x + 6, 103] as Box }; x += 6 + (gaps[k] ?? 0); return g; }); };
+  const words = [{ c: "=", x: 90, y: 100, f: SYM, sz: 12, w: 6 }, ...spaced("powerfor", { 4: 1.8 })];
+  assert.ok(texs(words).some((t) => t.includes("\\ ")), texs(words).join(" "));
+  const name = [{ c: "=", x: 90, y: 100, f: SYM, sz: 12, w: 6 }, ...spaced("powerfor", { 0: 1.5, 1: 1.5, 2: 1.5, 3: 1.5, 4: 1.5, 5: 1.5, 6: 1.5 })];
+  assert.ok(!texs(name).some((t) => t.includes("\\ ")), texs(name).join(" "));
+});

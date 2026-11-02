@@ -73,12 +73,12 @@ function runSpan(run, x, baseline, sz, style, spacing) {
 }
 
 function formula(run, x, baseline, sz) {
-  const m = mathsBox(run, sz), ph = !m || !m.svg ? run._ph || m || mathsStandIn(run, sz) : null;
+  const m = mathsBox(run, sz), ph = !m || !m.svg ? run._ph || m || mathsStandIn(run, sz) : null, dy = run.dy ?? 0;
   const el = document.createElement("span");
   el.className = "maths";
   el.setAttribute("role", "img");                        // (said as words: )
   el.setAttribute("aria-label", texSpeech(run.tex));
-  el.dataset.h = String(m && m.svg ? m.h : ph.h);       // (its height over its baseline: the comparison's)
+  el.dataset.h = String(m && m.svg ? m.h - dy : ph.h);  // (its height over its line's baseline: the comparison's)
   if (ph) {                                              // not typeset: its printed box (or a stand-in), marked
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - ph.h}px`,
                               width: `${ph.w}px`, height: `${ph.h + ph.d}px` });
@@ -92,7 +92,7 @@ function formula(run, x, baseline, sz) {
   svg.style.verticalAlign = "";
   svg.style.display = "block";
   svg.style.overflow = "visible";                      // glyphs reach a little past the box MathJax reports
-  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - m.h}px`, width: `${m.w}px`,
+  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - m.h + dy}px`, width: `${m.w}px`,
                             height: `${m.h + m.d}px` });
   return el;
 }

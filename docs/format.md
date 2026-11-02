@@ -317,6 +317,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `letters` | `"sans"`: its upright Latin and Greek letters in the house font's face, where printed in a sans face; absent, serif |
 | `word` | `1`: its digits and italic letters on Cambria Math's printed widths, where Word set it; absent, their own |
 | `sy` | Its vertical scale, where printed squashed or stretched: drawn to that height at its width |
+| `dy` | How far under its line's baseline it is drawn from where its LaTeX sets it (pt), where printed so: Word's fraction, its line through the numerator |
 | `_ph` | Its printed box, `{w, h, d}` (pt): where it is placed and drawn (as a box marked missing) before or without a typeset |
 
 The editor changes every setting but `_ph` ([site/editor.md](site/editor.md#formulas)).

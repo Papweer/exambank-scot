@@ -105,7 +105,9 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     && ((b.top - con.box[3] >= -0.25 && b.top - con.box[3] <= PART * sz) || (con.box[1] - b.bottom >= -0.25 && con.box[1] - b.bottom <= PART * sz)));
   // against the row: in its text's band, not the line over it: 2017 AH scheme Q6's ∫ limit
   const band = (r: readonly MG[]) => con.box[3] >= base(r) - BAND[0] * big(r) && con.box[1] <= base(r) + BAND[1] * big(r);
-  const scripted = part ? [] : rows.filter((r) => near(r) && band(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));
+  // and a row running on over it is the line above or below (old Higher Chemistry 2007 Q3's ⅛, the line above's: it stands in a gap of its own row)
+  const clear = (r: readonly MG[]) => !r.some((g) => g.box[0] < x1 - 0.5 && g.box[2] > x0 + 0.5);
+  const scripted = part ? [] : rows.filter((r) => near(r) && band(r) && clear(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));
   if (scripted.length) {
     const gap = (r: readonly MG[]) => Math.min(...r.map((g) => Math.max(0, g.box[0] - x1, x0 - g.box[2])));
     let best = scripted[0]!;

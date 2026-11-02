@@ -69,6 +69,19 @@ export const printedPlaces = (expect: readonly Expect[], size: number) => byPlac
 /** MathJax's by place; num: the numbers' share its digits are drawn at, within their scale */
 export const drawnPlaces = (t: Typeset, size: number, num = 1) => byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: /\d/.test(g.c) ? g.s * num : g.s })), size);
 
+const OFF_LINE = 2;                 // pt: a formula's glyphs this far from where MathJax sets them, by their median, stand off its line
+
+/** how far under where MathJax sets them a formula's glyphs print: their median, so what moves apart cancels (a fraction's parts), and what is stretched to what it holds left
+ *  out, standing where it is scaled to (a tall bracket, a ∫, a vector's arrow, drawn in pieces). Its printed box must have gone that way too, top and foot, or only its glyphs have: a tall bracket staying on
+ *  its line round an entry at its top (N5 Mathematics 2018 Q4). All of it stands under its line's baseline where its numerator is typed on the line (old Higher Chemistry 2013
+ *  scheme Q13's "0·079/24"); 0 under OFF_LINE */
+export function offLine(expect: readonly Expect[], t: Typeset, size: number, ph?: { h: number; d: number }): number {
+  const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
+  const by = [...want].filter(([p]) => !p.endsWith("over")).flatMap(([p, ws]) => { const gs = got.get(p); return gs?.length === ws.length ? ws.flatMap((w, k) => (w.y !== null && gs[k]!.y !== null && w.s !== null && !BIG_OPS.includes(w.c) ? [w.y - gs[k]!.y!] : [])) : []; });
+  const dy = by.length ? median(by) : 0, top = ph ? t.h * size - ph.h : dy, foot = ph ? ph.d - t.d * size : dy;
+  return Math.abs(dy) >= OFF_LINE && top * dy > 0 && foot * dy > 0 ? Math.round(dy * 100) / 100 : 0;
+}
+
 export function places(expect: readonly Expect[], t: Typeset, size: number, num: number): Places {
   const want = printedPlaces(expect, size), got = drawnPlaces(t, size, num);
   const text = (m: Map<string, G[]>, p: string) => (m.get(p) ?? []).map((g) => g.c).join("");

@@ -1,3 +1,4 @@
+import { offLine } from "../../maths/places.ts";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -250,4 +251,12 @@ test("a text-size ∫ printed in Symbol is Symbol's at its size, its stem as the
   assert.ok(Math.abs(drawn().symint - 1.017) < 0.002);
   assert.ok(Math.abs(height("\\symint{1.40}") - 1.40 * drawn().symint) < 0.005);
   assert.ok(Math.abs(height("\\textstyle\\int") - 1.188) < 0.002);
+});
+
+test("a formula's glyphs all under where MathJax sets them stand off its line; a fraction's parts moving apart cancel (offLine)", () => {
+  const glyph = (c: string, place: string, y: number) => ({ c, place, x: 0, y, s: 1 });
+  const printed = (ys: [string, string, number][]) => ys.map(([c, place, dy], k) => ({ c, place, x: k, dy, k, share: 1 })) as unknown as Parameters<typeof offLine>[0];   // (pt; MathJax's in em)
+  const drawn = (ys: [string, string, number][]) => ({ glyphs: ys.map(([c, place, y]) => glyph(c, place, y)) }) as unknown as Parameters<typeof offLine>[1];
+  assert.equal(offLine(printed([["1", "num", 0], ["2", "den", 14]]), drawn([["1", "num", -0.5], ["2", "den", 2 / 3]]), 12), 6);
+  assert.equal(offLine(printed([["1", "num", -9], ["2", "den", 9]]), drawn([["1", "num", -7 / 12], ["2", "den", 7 / 12]]), 12), 0);
 });
