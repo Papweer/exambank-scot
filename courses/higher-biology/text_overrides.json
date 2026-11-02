@@ -1,0 +1,6 @@
+{
+  "revised_higher_2013_p1_q30": [
+    {"piece": "stem", "was": ".  The table shows the type", "runs": [{"s": ".", "size": 10}, {"lb": 1}, {"s": "The table shows the type", "size": 10}],
+     "why": "the line's circled numbers are wider in the site's face and it runs 49 pt past the sheet's margin: a one-line text has no break the fit can move"}
+  ]
+}

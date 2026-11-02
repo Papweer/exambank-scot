@@ -1,0 +1,10 @@
+{
+  "old_higher_2014_p2_q3": [
+    {"piece": "a", "was": "reaction between hydrogen peroxide and an acidified solution of potassium iodide.", "runs": [{"s": "reaction between hydrogen peroxide and an acidified solution of potassium"}, {"lb": 1}, {"s": "iodide."}],
+     "why": "printed in a narrow handwriting face, one line that runs 31 pt past the sheet's margin in the site's face: a one-line text has no break the fit can move"},
+    {"piece": "a", "was": "Repeat this procedure four times but each time use a different concentration", "runs": [{"s": "Repeat this procedure four times but each time use a different"}],
+     "why": "the same face: the last word goes to the next line"},
+    {"piece": "a", "was": "of potassium iodide solution.", "runs": [{"s": "concentration of potassium iodide solution."}],
+     "why": "the word from the line before"}
+  ]
+}
