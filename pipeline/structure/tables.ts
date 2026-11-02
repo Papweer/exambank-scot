@@ -32,7 +32,7 @@ export const GRAPH = 14, BEYOND = 3.0, NARROW = 20.0, ONE_LINE = 20.0;
 export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5;
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
-export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet
+export const JUNCTION = 1.0;        // pt: a drawing no wider, and too short for a rule, touching two of the frame's rules, is where they meet (Word's joints, up to 1.9 pt at a nested table's rows: Higher Fashion and Textile Technology 2022 MS)
 export const ACROSS = 0.5;          // of a glyph's height: two glyphs this close either side of an upright are one line across it
 export const WIDE = 0.25;           // pt: rules this close in width are one width (a run of them one rule; within it of the stroke,
                                     // written without a width of their own)
@@ -443,7 +443,8 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     const touch = (a: number[], b: number[]) => a[0]! <= b[2]! + 0.1 && b[0]! <= a[2]! + 0.1 && a[1]! <= b[3]! + 0.1 && b[1]! <= a[3]! + 0.1;
     for (let d = 0; d < ds.n; d++) {
       const b = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-      if (!own.has(d) && take(d) && b[2]! - b[0]! <= JUNCTION && b[3]! - b[1]! <= JUNCTION && rulesAt.filter((r) => touch(b, r)).length >= 2) own.add(d);
+      const w = b[2]! - b[0]!, h = b[3]! - b[1]!;
+      if (!own.has(d) && take(d) && Math.min(w, h) <= JUNCTION && Math.max(w, h) < MIN_RULE && rulesAt.filter((r) => touch(b, r)).length >= 2) own.add(d);
     }
     out.frame = [...own].sort((a, b) => a - b);
   }

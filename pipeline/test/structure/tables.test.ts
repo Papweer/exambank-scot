@@ -81,6 +81,13 @@ test("tables: a scheme's frame split from a grid drawn inside one of its cells, 
   assert.deepEqual(gs.sort((a, b) => (a[1] as number[])[1]! - (b[1] as number[])[1]!), [[[250, 350], [100, 140, 180], false], [[50, 200, 500], [100, 300], true]]);
 });
 
+test("tables: a joint too short for a rule, between a scheme's uprights, is the scheme's, never a figure's (Higher Fashion and Textile Technology 2022 MS)", () => {
+  const lines: Line[] = [{ h: [50, 500, 100] }, { h: [50, 500, 200] }, { h: [50, 500, 300] }, { v: [50, 100, 200] }, { v: [500, 100, 200] },
+    { v: [50, 200, 201.9] }, { v: [500, 200, 201.9] }, { v: [50, 201.9, 300] }, { v: [500, 201.9, 300] }];
+  const words: Box[] = [[60, 110, 70, 120], [60, 210, 70, 220]];
+  assert.deepEqual(grids(page(lines), region, all, all, words, true).frame?.filter((d) => d === 5 || d === 6), [5, 6]);
+});
+
 test("tables: a 2 pt border round one cell of a thin grid keeps its width, the rest the table's stroke", () => {
   const xs = [50, 150, 250], ys = [100, 130, 160];
   const lines: Line[] = [...ys.map((y) => ({ h: [50, 250, y] as [number, number, number] })), ...xs.map((x) => ({ v: [x, 100, 160] as [number, number, number] })),

@@ -319,7 +319,7 @@ uprights' span, and the joints where three or more uprights end across 90% of it
 reaching two borders or more. A group holding both the frame and rules drawn inside one of its cells is split in two,
 where the frame alone still makes a grid. A grid made only of the frame's rules is marked `frame`. `grids(…).frame`
 lists the frame's rules, the uprights reaching the region's edges, and the junctions (drawings at most `JUNCTION`,
-1 pt, each way touching two of the region's rules): the scheme's to draw, never a figure's.
+1 pt, wide and too short for a rule, touching two of the region's rules): the scheme's to draw, never a figure's.
 
 **Claiming** (`claimTables`):
 
