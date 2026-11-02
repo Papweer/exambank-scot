@@ -392,29 +392,35 @@ def gather(pdfs):
             printed[k].update(c)
         if n % 100 == 0:
             print(f"  {n}/{len(pdfs)} PDFs read", file=sys.stderr)
-    for style in list(gaps):
-        strong = {p: v * 1000 / UPEM for p, v in kerning(gaps[style], UPEM).items() if abs(v) * 1000 / UPEM >= STRONG}
-        plain = [h for h in harvests if unkerned(h["gaps"].get(style, {}), strong)]
-        for h in plain:
+    strong = {style: {p: v * 1000 / UPEM for p, v in kerning(gaps[style], UPEM).items() if abs(v) * 1000 / UPEM >= STRONG} for style in gaps}
+    for h in harvests:
+        for style in unkerned(h["gaps"], strong):
             for p, v in h["gaps"][style].items():
                 for x in v:
                     gaps[style][p].remove(x)
     return widths, gaps, spaces, printed
 
 
-def unkerned(pairs, strong):
-    """a document's style printed unkerned (Word sets Trebuchet unkerned unless told to: N5 Geography's schemes, 73
-    "Aw" of "Award" plain against the question papers' 9 kerned): of its occurrences of the pairs the papers kern
-    STRONG or more (strong: their kerning, thousandths of an em), DOC_PAIRS at least, kerned DOC_PLAIN or fewer (the
-    converter's docKern(), pipeline/structure/runs.ts)"""
-    kerned = plain = 0
-    for p, k in strong.items():
-        for x in pairs.get(p, ()):
-            if abs(x - k) <= KERN_MIN:
-                kerned += 1
-            elif abs(x) <= KERN_MIN:
-                plain += 1
-    return kerned + plain >= DOC_PAIRS and kerned <= DOC_PLAIN * (kerned + plain)
+def unkerned(styles, strong):
+    """a document's styles printed unkerned (Word sets Trebuchet unkerned unless told to: N5 Geography's schemes, 73 "Aw"
+    of "Award" plain against the question papers' 9 kerned): of a style's occurrences of the pairs the papers kern STRONG
+    or more (strong: their kerning by style, thousandths of an em), DOC_PAIRS at least, kerned DOC_PLAIN or fewer (the
+    converter's docKern(), pipeline/structure/runs.ts). A style printing too few to tell goes with the whole document: a
+    paper's Bold is a few words of its text, set as its Regular is, its plain "Aw" no evidence against a kerned one"""
+    def tally(pairs, kerns):
+        kerned = plain = 0
+        for p, k in kerns.items():
+            for x in pairs.get(p, ()):
+                if abs(x - k) <= KERN_MIN:
+                    kerned += 1
+                elif abs(x) <= KERN_MIN:
+                    plain += 1
+        return kerned, plain
+    def printed_plain(kerned, plain):
+        return kerned + plain >= DOC_PAIRS and kerned <= DOC_PLAIN * (kerned + plain)
+    counts = {style: tally(pairs, strong.get(style, {})) for style, pairs in styles.items()}
+    whole = printed_plain(sum(k for k, _ in counts.values()), sum(p for _, p in counts.values()))
+    return [style for style, (k, p) in counts.items() if (printed_plain(k, p) if k + p >= DOC_PAIRS else whole)]
 
 
 def symbol_keys():

@@ -110,3 +110,15 @@ def test_a_circled_number_encloses_its_digits(style):
         width = sum(font["hmtx"][cmap[ord(d)]][0] for d in str(n))
         assert x1 - x0 > 0.9 * width and y1 - y0 > 1.0 * font["head"].unitsPerEm   # (a circle about 1.1 em across)
         assert 0 <= x0 and x1 <= font["hmtx"][cmap[0x2460 + n - 1]][0]               # (inside its own advance)
+
+
+def test_a_style_too_thin_to_judge_goes_with_its_document():
+    import sqa_font
+    aw, to = (65, 119), (84, 111)
+    strong = {"Regular": {aw: -60.0, to: -100.0}, "Bold": {aw: -30.0}}
+    plain = {"Regular": {aw: [0.0] * 8, to: [0.0] * 4}, "Bold": {aw: [0.0]}}
+    kerned = {"Regular": {aw: [-60.0] * 8, to: [-100.0] * 4}, "Bold": {aw: [0.0]}}
+    thin = {"Bold": {aw: [0.0]}}
+    assert sorted(sqa_font.unkerned(plain, strong)) == ["Bold", "Regular"]   # (a plain document's Bold is no evidence)
+    assert sqa_font.unkerned(kerned, strong) == []                           # (a kerned document's plain "Aw" is)
+    assert sqa_font.unkerned(thin, strong) == []                             # (too little to tell: kept)
