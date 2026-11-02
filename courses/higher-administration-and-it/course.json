@@ -1,0 +1,80 @@
+{
+ "id": "higher-administration-and-it",
+ "name": "Higher Administration and IT",
+ "level": "Higher",
+ "subject": "Administration and IT",
+ "family": "business",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "stimulus": {
+   "name": "Scenario",
+   "short": "Scenario",
+   "marks": 10,
+   "minutes": 18
+  },
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 40,
+   "minutes": 72
+  }
+ },
+ "units_short": {
+  "ROLE": "Administrative practice",
+  "LAW": "Legislation",
+  "DIGITAL": "Digital technology",
+  "CARE": "Customer care",
+  "EVENTS": "Meetings and events",
+  "COMMS": "Communication",
+  "IT": "IT applications",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025"
+ ]
+}

@@ -1,0 +1,277 @@
+[
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "LAW.health",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "CARE.monitoring",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "LAW.data",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ROLE.time",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ROLE.time",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "Two possible time stealers are interruptions and taking on too much work.",
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "ROLE.time",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "LAW.training",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 2,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 2,
+    "topic": "CARE.features",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "ROLE.teams",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "DIGITAL.layout",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "COMMS.barriers",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "EVENTS.planning",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "IT.spreadsheet",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

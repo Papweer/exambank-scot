@@ -1,0 +1,353 @@
+[
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "WORLD.developing",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "NATIONAL.indicators",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "WORLD.globalisation",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "NATIONAL.indicators",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "NATIONAL.indicators",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "NATIONAL.indicators",
+    "skills": [],
+    "kind": "diagram",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "WORLD.developing",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "STRUCT.oligopoly",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "STRUCT.competition",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 7,
+    "topic": "INTERV.externalities",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 6,
+    "topic": "INTERV.policies",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "NATIONAL.fiscal",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 8,
+    "topic": "INTERV.externalities",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 9,
+    "topic": "NATIONAL.fiscal",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 9,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 8,
+    "topic": "NATIONAL.monetary",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "NATIONAL.monetary",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 7,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 10,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "WORLD.globalisation",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 10,
+    "topic": "NATIONAL.current",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

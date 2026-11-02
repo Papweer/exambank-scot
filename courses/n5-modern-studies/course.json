@@ -1,0 +1,112 @@
+{
+ "id": "n5-modern-studies",
+ "name": "National 5 Modern Studies",
+ "level": "National 5",
+ "subject": "Modern Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "democracy",
+    "social",
+    "international"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "from": 2015,
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2015–17)",
+   "short": "N5 2015–17",
+   "sections": [
+    "democracy",
+    "social",
+    "international"
+   ]
+  },
+  {
+   "id": "first2014",
+   "folder": "modern",
+   "to": 2014,
+   "layout": "current",
+   "parts": 6,
+   "mcq": 0,
+   "label": "N5 {year} Part {part} Q{q}",
+   "name": "N5 (2014)",
+   "short": "N5 2014",
+   "part_name": "Part",
+   "part_names": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "sections": [
+    "democracy",
+    "social",
+    "international"
+   ],
+   "principles": "first"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "democracy": {
+   "name": "Democracy in Scotland and the United Kingdom",
+   "short": "Democracy",
+   "marks": 26,
+   "minutes": 45
+  },
+  "social": {
+   "name": "Social issues in the United Kingdom",
+   "short": "Social issues",
+   "marks": 28,
+   "minutes": 50
+  },
+  "international": {
+   "name": "International issues",
+   "short": "International",
+   "marks": 26,
+   "minutes": 45
+  }
+ },
+ "units_short": {
+  "SCOTLAND": "Democracy in Scotland",
+  "UK": "Democracy in the UK",
+  "INEQUALITY": "Social inequality",
+  "CRIME": "Crime and the law",
+  "POWERS": "World powers",
+  "WORLD": "World issues",
+  "SRCDEM": "Sources: democracy",
+  "SRCSOC": "Sources: social issues",
+  "SRCINT": "Sources: international",
+  "OFF": "Old course topics"
+ }
+}

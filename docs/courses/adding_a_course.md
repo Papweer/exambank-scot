@@ -306,7 +306,10 @@ Pitfalls:
   read as a type (Environmental Science, Electronics) puts all the general principles in every question's request. Look
   at each new course's `principles` before its batch, and at one `classify.py run --dry`: a failure here is silent.
 - Questions that share a part's title need that part's section too: Higher Classical Studies prints "Power and freedom"
-  under Greece and under Rome, so its units name both (`context_unit`, `tools/classify.py`).
+  under Greece and under Rome, so its units name both (`context_unit`, `tools/classify.py`). A unit named as the part
+  comes first (N5 Modern Studies' "Democracy in Scotland" under "Democracy in Scotland and the United Kingdom"); a unit is
+  needed for a question outside the parts (its source questions: units named as the section), and one word of a part
+  is too few (N5 RMPS' "Buddhism" is "World religion: Buddhism").
 - A PDF can carry hidden text: N5 Applications of Mathematics 2026 MS heads each table "Question 1" at 2 pt, an
   accessibility layer. A failure that reads as a misplaced word: look at the word's size first.
 - A paper numbering each part afresh is its own series: N5 Modern Studies 2014 and N5 RMPS 2014 print Question 1 under
@@ -316,6 +319,15 @@ Pitfalls:
   rubric and its first question, a case study of the section's (`sectionLeads()`, for a passage or table its questions
   share). Before a course's first `convert`, read each paper's `sources` of `n: "case"`: a rubric there goes in the
   vocabulary's `fixed`, as a phrase of the papers' (a course's own in course.json's `vocabulary`).
+- A course's `vocabulary` phrases are appended, so a shared phrase that matches a row first wins, with no `until` of
+  yours: N5 RMPS 2014-15's "Answer all the questions in this part …" is shared, its wrapped last line ("unit.", "Morality
+  and Belief unit.") stayed content and read as a case study on every question. Name the last lines, each `whole`.
+- Where a paper and its scheme differ on a part's marks, the section's printed total decides: a `marks` override with the
+  sum in its `why` (N5 Modern Studies 2015 Q17's scheme says 8, N5 RMPS 2022 Q22's 4; only the paper's add up).
+- A scheme's first row can drop its part's label ("1." for "1(a)", N5 Psychology 2015): a `label` override on the scheme at
+  the number, as AH Mathematics' 2015 Q15.
+- `left_out` by `q` is the series', every year's. An essay that moves between sections takes `marks` (Higher Sociology's,
+  20 or more); a section with no title takes `sections` (AH Business Management's Section 1).
 - A question printed with no marks (Higher Philosophy 2016's essays, under "SECTION 3 — 20 marks") takes them in
   `index_overrides.json`; a removed question ("This question has been removed due to copyright issues", old Higher
   Business Management 2013) goes in `left_out`.
@@ -377,6 +389,9 @@ Pitfalls:
   review. History's and Geography's first comparison (2026-10-29, after their export) found three defects across whole
   courses: schemes showing "14." where "Question 14" is printed (322 AH History questions), two-digit marks past the
   sheet's room for a digit (357 overruns), and scheme tables' sides lost on continuation pages (68 schemes).
+- Count a course's figure files by paper after its first convert: a year of many more than its neighbours is ruled lines
+  kept as figures. N5 Sociology's and N5 Psychology's papers to 2017 rule answer lines the later ones, in an answer booklet,
+  do not: 337 figures in one course until `answer_space: "ruled"`, which harms the years with no lines.
 - A course's first convert runs on cold caches: convert it alone, or convert it twice and diff the two. Once, cold
   caches written while other courses converted beside them made a few questions come out otherwise.
 - A scheme set in Word in the house face prints unkerned: as a font source it would cost sqa-font its kerning pairs
@@ -433,6 +448,13 @@ Pitfalls:
   Higher Environmental Science's first test put carrying capacity and population growth off the course, both in the
   specification a dozen times over. Check every `partial` and `no` against the specification's text (`grep`) before it
   is merged; the same check found obsolescence and sustainable development wrongly off, and CAP and tides rightly so.
+- Check each part's unit against the section it is printed in. Higher Sociology's questions naming theories went to
+  `HUMAN.theories` wherever they were printed (four of its 60, under Culture and identity and Social issues); a course
+  with `context` is held to its unit by rule, one without is not.
+- `dated` on a course of current affairs flags the scheme's examples unless told otherwise: N5 Modern Studies' first test
+  flagged 11 of 41 questions, 2025's among them, for a past Prime Minister or a source's figures, some notes guessing at
+  what changed. Say in the course's Topics what dates a question there: its premise or the answer asked for, not an
+  example. Read every note of the test before the full run: the site shows them.
 - Read the request a sheet course sends: `SUPP_TEXT` once cut a sheet at 1,500 characters, less than Higher Environmental
   Science's case study alone, and its sources behind it were lost to the model. `classify.py run --dry` shows it.
 - Count the parts the reports were read for, year by year, before `challenging --apply`: a report that opens each comment

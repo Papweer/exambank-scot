@@ -1,0 +1,63 @@
+{
+ "id": "ah-economics",
+ "name": "Advanced Higher Economics",
+ "level": "Advanced Higher",
+ "subject": "Economics",
+ "family": "business",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2018 on)",
+   "short": "AH 2018–",
+   "sections": [
+    "source",
+    "analysis",
+    "issues"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "source": {
+   "name": "Source",
+   "short": "Source",
+   "marks": 30,
+   "minutes": 56
+  },
+  "analysis": {
+   "name": "Economic analysis",
+   "short": "Analysis",
+   "marks": 25,
+   "minutes": 47
+  },
+  "issues": {
+   "name": "Economic issues",
+   "short": "Issues",
+   "marks": 25,
+   "minutes": 47
+  }
+ },
+ "units_short": {
+  "STRUCT": "Market structures",
+  "INTERV": "Market intervention",
+  "NATIONAL": "National issues",
+  "WORLD": "Global issues",
+  "OFF": "Old course topics"
+ }
+}

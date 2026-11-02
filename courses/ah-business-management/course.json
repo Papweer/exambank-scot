@@ -1,0 +1,63 @@
+{
+ "id": "ah-business-management",
+ "name": "Advanced Higher Business Management",
+ "level": "Advanced Higher",
+ "subject": "Business Management",
+ "family": "business",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2016 on)",
+   "short": "AH 2016–",
+   "sections": [
+    "case",
+    "knowledge"
+   ],
+   "left_out": {
+    "q": [],
+    "sections": [
+     1
+    ],
+    "why": "Section 1's questions rest on the 12-page case-study booklet, its scheme crediting points related to the case study (subjects.md)"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 40,
+   "minutes": 80
+  }
+ },
+ "units_short": {
+  "GLOBAL": "Global business",
+  "ISSUES": "Current issues",
+  "MGT": "Management and leadership",
+  "PEOPLE": "Teams, change and diversity",
+  "INFO": "Business information",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

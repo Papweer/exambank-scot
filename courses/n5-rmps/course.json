@@ -1,0 +1,158 @@
+{
+ "id": "n5-rmps",
+ "name": "National 5 Religious, Moral and Philosophical Studies",
+ "level": "National 5",
+ "subject": "Religious, Moral and Philosophical Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "religion",
+    "morality",
+    "questions"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "from": 2015,
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2015–17)",
+   "short": "N5 2015–17",
+   "sections": [
+    "religion",
+    "morality",
+    "questions"
+   ]
+  },
+  {
+   "id": "first2014",
+   "folder": "modern",
+   "to": 2014,
+   "layout": "current",
+   "parts": 15,
+   "mcq": 0,
+   "label": "N5 {year} Part {part} Q{q}",
+   "name": "N5 (2014)",
+   "short": "N5 2014",
+   "part_name": "Part",
+   "part_names": [
+    "1A",
+    "1B",
+    "1C",
+    "1D",
+    "1E",
+    "1F",
+    "2A",
+    "2B",
+    "2C",
+    "2D",
+    "2E",
+    "3A",
+    "3B",
+    "3C",
+    "3D"
+   ],
+   "sections": [
+    "religion",
+    "morality",
+    "questions"
+   ],
+   "principles": "first"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "religion": {
+   "name": "World religion",
+   "short": "World religion",
+   "marks": 27,
+   "minutes": 47
+  },
+  "morality": {
+   "name": "Morality and belief",
+   "short": "Morality",
+   "marks": 27,
+   "minutes": 47
+  },
+  "questions": {
+   "name": "Religious and philosophical questions",
+   "short": "Questions",
+   "marks": 26,
+   "minutes": 46
+  }
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Morality and Belief unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Human Body in the Morality and Belief unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Global Issues in the Morality and Belief unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Philosophical Questions Unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Religious and Philosophical Questions Unit.",
+    "where": "whole"
+   },
+   {
+    "text": "Suffering in the Religious and Philosophical Questions Unit.",
+    "where": "whole"
+   }
+  ]
+ },
+ "units_short": {
+  "BUDDHISM": "Buddhism",
+  "CHRISTIANITY": "Christianity",
+  "HINDUISM": "Hinduism",
+  "ISLAM": "Islam",
+  "JUDAISM": "Judaism",
+  "SIKHISM": "Sikhism",
+  "JUSTICE": "Morality and justice",
+  "RELATIONS": "Morality and relationships",
+  "ENVIRONMENT": "Environment and global issues",
+  "MEDICINE": "Medicine and the human body",
+  "CONFLICT": "Morality and conflict",
+  "ORIGINS": "Origins",
+  "GOD": "The existence of God",
+  "EVIL": "Suffering and evil",
+  "MIRACLES": "Miracles",
+  "OFF": "Old course topics"
+ }
+}
