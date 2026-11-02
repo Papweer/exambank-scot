@@ -16,7 +16,7 @@ import glob, json, os, re, sys
 import pymupdf
 
 SHOW = 12                                                  # (each course's lines printed)
-FURNITURE = re.compile(r"END OF MARKING INSTRUCTIONS|has been removed", re.I)   # (a scheme's own lines, no question's)
+FURNITURE = re.compile(r"END OF MARKING INSTRUCTIONS|has been removed|scotpapers\.com", re.I)   # (a scheme's own lines or a source's stamp, no question's)
 
 
 def norm(s):
@@ -57,7 +57,8 @@ def scan(course):
             folder, year = doc.rsplit("_", 2)[:2]
             path = f"courses/{course}/papers/{folder}/{year}_ms.pdf"
             d = docs.setdefault(path, pymupdf.open(path))
-            pages[doc, pg] = [(" ".join(s["text"] for s in l["spans"]).strip(), l["bbox"])
+            turn = d[pg].rotation_matrix                   # (a landscape scheme's lines, in the regions' upright page)
+            pages[doc, pg] = [(" ".join(s["text"] for s in l["spans"]).strip(), pymupdf.Rect(l["bbox"]) * turn)
                               for b in d[pg].get_text("dict")["blocks"] for l in b.get("lines", [])]
         return pages[doc, pg]
 
