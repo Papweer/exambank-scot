@@ -29,7 +29,7 @@ const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?
                                     // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question";
                                     // an old scheme's "Source Evaluation items")
 const MARKED = /\s*\d+\s*marks?$/i;   // (a line ending with its marks: a type's command under its heading)
-const STOP = /^(?:Detailed\s+)?marking instructions? for each question$/i;   // (the heading's line: a sentence naming them is none)
+const STOP = /^(?:Part\s+\p{L}+:\s+)?(?:Detailed\s+|Specific\s+)?[Mm]arking\s+[Ii]nstructions?\s+for\s+each\s+[Qq]uestion$/u;   // (the heading's line, its first word a capital: a sentence naming them is none)
 const GENERAL = /^(?:Part\s+\p{L}+:\s+)?General\s+marking\s+(?:advice|principles|instructions)\b/iu;   // (AH History 2016-18's
                                     // "General marking advice" after the types; old Higher History's "Part One: General
                                     // Marking Principles for …" then "GENERAL MARKING ADVICE: …" before them, one block; a

@@ -147,6 +147,7 @@ test("acknowledgements under a question's last part end nothing (N5 Fashion and 
   assert.deepEqual(marks(indexed("n5-fashion-and-textile-technology", "modern_2019"), 1, 3).map(([l]) => l), ["a", "b", "c"]);
 });
 
-test("the principles stop at the questions' heading, though it prints in a page's header band (N5 Health and Food Technology 2017)", { skip: !fs.existsSync(loadCourse("n5-health-and-food-technology").pdf("modern_2017_ms")) }, () => {
+test("the principles stop at the questions' heading, however worded, though it prints in a page's header band (N5 Health and Food Technology 2017, N5 Fashion and Textile Technology 2018)", { skip: !fs.existsSync(loadCourse("n5-health-and-food-technology").pdf("modern_2017_ms")) }, () => {
   assert.deepEqual(indexed("n5-health-and-food-technology", "modern_2017").file.principles!.at(-1)!.regions.map((r) => r.page), [2]);
+  assert.deepEqual(indexed("n5-fashion-and-textile-technology", "modern_2018").file.principles!.at(-1)!.regions.map((r) => r.page), [2]);   // ("Specific marking instructions …")
 });
