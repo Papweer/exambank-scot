@@ -112,7 +112,8 @@ export function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: bool
 }
 
 /** the paper ends before page p: an end phrase on the page before, a page ending it ("[BLANK PAGE]", "ADDITIONAL
- *  SPACE FOR ANSWERS", acknowledgements, a cover's "Total marks —"), its furniture's words matched; or a near-empty page */
+ *  SPACE FOR ANSWERS", a cover's "Total marks —"), its furniture's words matched; or a near-empty page (acknowledgements
+ *  end nothing: N5 Fashion and Textile Technology 2019 prints its last part over them, and alone they are no region) */
 function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolean {
   return ends.test(ix.furnitureText(p - 1)) || pageEnds.test(ix.furnitureText(p)) || ix.page(p).words.filter((w) => strip(w.text)).length < 8;
 }

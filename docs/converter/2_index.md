@@ -301,7 +301,7 @@ Biology 2016-2019, the answer booklet bound after Section 1).
   the whole width.
 - **Pages.** A page whose furniture says "BLANK PAGE" is skipped (unless the next question starts on it). The last
   question of a part ends where the page before matched `ends` ("[END", "END OF"), the page matches `pageEnds` ("Total
-  marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE", "Acknowledgement"), or the page has fewer than 8 words; it
+  marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE"), or the page has fewer than 8 words; it
   never runs onto the page the next part's first question starts on (that page's heading and instructions are the
   next part's: old Higher Biology's Section C).
 - **Sections.** A question ends at the next section's heading (`sections()`) where that comes before the next
@@ -379,13 +379,14 @@ inside one are no question's (an exhibit's numbered list). Its block, exhibits a
 it and given as a source, `n: "case"`, to the questions after it up to the next study or section; the hand-over line
 goes to its first question, and leaves the question before. What a section prints between its rubric and its first question, words no fixed phrase
 explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
-table), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
+table), from the frame or picture over its first words (`leadTop()`: its 2017 scenario, the photograph first), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
 ("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. A study after a question starts
 under its last mark, or, that question removed, on the page after the hand-over before it (2021's Q1). Its rubrics count
 as furniture too, a section with no `sections` heading starting from its opening line (old Higher Business Management's
 Section One, the study closed by "QUESTIONS"); a study stays in its part, and one whose passage or case study is itself
-removed goes to nobody (2013's). A passage for one question ("Read the following case study and answer the question below",
-Care) stays in that question, as printed, and leaves the question before it (`leadIns()`); so does a picture's line over
+removed goes to nobody (2013's). A passage for one question ("Read the following case study and answer the question below", "… and answer question 1",
+Care) stays in that question, as printed, and leaves the question before it (`leadIns()`), one naming a part of the
+question it stands in staying between that question's parts ("… and answer question 5(b)", Higher Care 2019); so does a picture's line over
 the number it serves ("Image for Q2", Art and Design's, the picture between it and the number), a line under its picture
 ("Refer to this image …", Higher Photography's: the lead starts at the picture) and a rubric's list of options ("Select ONE
 of the following media texts:", N5 Media's, in its capitals: a question's own "Select one of the following" stays in it).

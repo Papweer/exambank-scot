@@ -556,7 +556,7 @@
   "paperTwoWith": "Total marks",
   "blank": "BLANK PAGE",
   "ends": "\\[END|END OF",
-  "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|ADDITIONAL SPACE|Additional space|Acknowledgement",
+  "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|ADDITIONAL SPACE|Additional space",
   "section": "^SECTION (\\d)\\b",
   "questionWord": "Question",
   "setupHead": "Questions",

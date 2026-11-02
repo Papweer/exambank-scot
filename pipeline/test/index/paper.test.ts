@@ -126,3 +126,23 @@ test("a case study's hand-over line is its first question's, and leaves the ques
   assert.equal(questions.find((e) => e.q === 1)!.text.split(said).length, 2);   // (its own, opening it, and no other at its end)
   assert.ok(questions.find((e) => e.q === 2)!.text.startsWith(said));
 });
+
+test("a lead-in naming its question is that question's, and only its; naming a part, it stays between the parts (Higher Care 2022, 2019)", { skip: !fs.existsSync(loadCourse("higher-care").pdf("modern_2022_paper")) }, () => {
+  const a = indexed("higher-care", "modern_2022").file.questions, q = (n: number) => a.find((e) => e.q === n)!;
+  assert.ok(q(1).text.startsWith("Read the following case study and answer question 1."), q(1).text);
+  for (const n of [1, 2, 3]) assert.equal(q(n).sources, undefined, `Q${n}`);
+  const b = indexed("higher-care", "modern_2019");
+  assert.deepEqual(marks(b, 1, 5), [["a", 2], ["b", 4]]);
+  assert.equal(b.file.questions.find((e) => e.q === 6)!.sources, undefined);
+});
+
+test("a section's lead starts at the frame and picture over its words (Higher Physical Education 2017 Q4)", { skip: !fs.existsSync(loadCourse("higher-physical-education").pdf("modern_2017_paper")) }, () => {
+  const r = indexed("higher-physical-education", "modern_2017"), [study] = r.file.questions.find((e) => e.q === 4)!.sources!;
+  assert.ok(study!.regions[0]!.rect[1] < 129, JSON.stringify(study));   // (the frame's top rule, the rubric above it left out)
+  assert.ok(study!.regions[0]!.rect[1] > 107, JSON.stringify(study));
+  assert.ok(!r.problems.some((p) => /prints no picture/.test(p)), r.problems.join("; "));
+});
+
+test("acknowledgements under a question's last part end nothing (N5 Fashion and Textile Technology 2019 Q3)", { skip: !fs.existsSync(loadCourse("n5-fashion-and-textile-technology").pdf("modern_2019_paper")) }, () => {
+  assert.deepEqual(marks(indexed("n5-fashion-and-textile-technology", "modern_2019"), 1, 3).map(([l]) => l), ["a", "b", "c"]);
+});

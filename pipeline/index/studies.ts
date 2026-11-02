@@ -19,7 +19,8 @@ import { cutRegion } from "./sources.ts";
  *  its first question: `from` null, it starts under that question's last mark, or, that question removed, on the page
  *  after the hand-over before it */
 export interface Study { from: { page: number; y: number } | null; to: { page: number; y: number } | null; closed: boolean }
-const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+following\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows)\b/i;
+const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+following\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows|\p{Nd}{1,2}\b)/iu;
+const STUDY_PART = /\bquestion\s+(\p{Nd}{1,2})\s*\(/iu;   // ("answer question 5(b)": printed between that question's parts)
 const STUDY_CLOSES = /^(?:The\s+following\s+questions?\s+(?:is|are)\s+based\s+on\b|You\s+should\s+note\s+that\s+although\b|Questions$)/i;
 const CLOSE_LINES = 60;             // pt: two hand-over lines this near close one study ("QUESTIONS", "You should note …": old Higher Business Management)
 const NAMED_ABOVE = /\b(?:diagram|graph|table|chart|figure|picture|image|extract|passage|information)\s+above\b/i;
@@ -126,10 +127,23 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
     const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && l.y < r.rect[1] - 1 && l.words.some((w) => !w.furn && strip(w.text))
       && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]) && !l.words.some((w) => w.box[3] > first!.box[1]));   // (never its number's line, a title taller than the number)
     if (!lines.length) continue;
-    if (NAMED_ABOVE.test(first!.text)) r.rect[1] = lines[0]!.y - 2;
-    else out.push({ from: { page: s.page, y: lines[0]!.y - 2 }, to: { page: s.page, y: r.rect[1] }, closed: false });
+    const top = leadTop(ix, ix.page(s.page), s.y, lines[0]!.y);
+    if (NAMED_ABOVE.test(first!.text)) r.rect[1] = top;
+    else out.push({ from: { page: s.page, y: top }, to: { page: s.page, y: r.rect[1] }, closed: false });
   }
   return out;
+}
+
+/** where a section's lead starts: at its first line, or at the frame or picture printed over that line, under the
+ *  section's heading and rubric (Higher Physical Education 2017's framed scenario, its photograph first) */
+function leadTop(ix: IxDoc, page: IxPage, heading: number, line: number): number {
+  const floor = Math.max(heading, ...page.words.filter((w) => w.furn && w.box[1] >= heading && w.box[3] <= line).map((w) => w.box[3]));
+  const { drawings: ds, pictures: pics } = page.model, drawn = ix.measures.furniture[page.index]!.drawing;
+  let top = line;
+  const over = (b: ArrayLike<number>, i: number) => { if (b[4 * i + 1]! >= floor && b[4 * i + 1]! < top) top = b[4 * i + 1]!; };
+  for (let d = 0; d < ds.n; d++) if (!drawn[d]) over(ds.box, d);
+  for (let i = 0; i < pics.n; i++) over(pics.box, i);
+  return top - 2;
 }
 
 /** where a study printed after a question starts: under the last mark of the question before it, or, none left (Q1 and
@@ -145,7 +159,8 @@ function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: nu
 }
 
 /** a passage or a picture printed for the one question after it ("Read the following case study and answer the question
- *  below", "Image for Q2" over Art and Design's number): the question's, as printed, and none of the question before's */
+ *  below", "… and answer question 1", "Image for Q2" over Art and Design's number): the question's, as printed, and none
+ *  of the question before's */
 export const PICTURE_FOR = /^Images?\s+for\s+(?:Q|Question\s+)\p{Nd}{1,2}$/iu, SELECT_ONE = /^Select\s+ONE\s+of\s+the\s+following\b/;   // (the rubric's capitals: N5 Media's list of texts; a question's own "Select one of the following" stays in it)
 const PICTURE_BELOW = /^Refer\s+to\s+this\s+image\b/i;   // (a line under its picture, Higher Photography's: the lead starts at the picture)
 
@@ -164,7 +179,7 @@ export function leadIns(ix: IxDoc, questions: Question[]): void {
       if (!(STUDY_OPENS.test(t) && STUDY_ONE.test(t)) && !PICTURE_FOR.test(t) && !SELECT_ONE.test(t) && !below) continue;
       const y = below ? pictureTop(page, line.y) : line.y - 2, i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y));
       const next = questions[i], last = questions[i - 1];
-      if (!next) continue;
+      if (!next || (last && Number(STUDY_PART.exec(t)?.[1]) === last.q)) continue;   // (Higher Care 2019's, between 5 (a) and (b): it stays in 5)
       if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]));
       if (next.page === p) next.regions[0]!.rect[1] = Math.min(next.regions[0]!.rect[1], y);
       else next.regions.unshift({ page: p, rect: [next.regions[0]!.rect[0], y, next.regions[0]!.rect[2], page.bottom] });
