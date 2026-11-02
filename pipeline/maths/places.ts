@@ -9,6 +9,7 @@
 //     how far each stands from where printed: across (its x from the formula's first glyph, against the printed),
 //     up (its height within its place, after the place's own shift: MathType stacks a fraction taller than TeX), and
 //     its size (its share of the formula's size, printed over drawn; a drawn digit's within the numbers' share)
+//   offLine(expect, t, size, ph) -> how far under where MathJax sets it the whole formula printed, pt (0: it did not)
 // Pieces of a tall bracket count as one bracket, a prime and a degree sign on the baseline wherever set (MathJax
 // raises them; its ″ and ‴ as their primes), a bold letter as the letter.
 
@@ -69,17 +70,20 @@ export const printedPlaces = (expect: readonly Expect[], size: number) => byPlac
 /** MathJax's by place; num: the numbers' share its digits are drawn at, within their scale */
 export const drawnPlaces = (t: Typeset, size: number, num = 1) => byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: /\d/.test(g.c) ? g.s * num : g.s })), size);
 
+/** how far under the drawn glyph its printed one stands; a big operator stands where it is scaled to: no measure of its row, old Higher 2012 Q11's ∫ 0.7 em under its line */
+const across = (w: G, g: G) => (w.y !== null && g.y !== null && !BIG_OPS.includes(w.c) ? w.y - g.y : null);
+
 const OFF_LINE = 2;                 // pt: a formula's glyphs this far from where MathJax sets them, by their median, stand off its line
 
 /** how far under where MathJax sets them a formula's glyphs print: their median, so what moves apart cancels (a fraction's parts), and what is stretched to what it holds left
  *  out, standing where it is scaled to (a tall bracket, a ∫, a vector's arrow, drawn in pieces). Its printed box must have gone that way too, top and foot, or only its glyphs have: a tall bracket staying on
  *  its line round an entry at its top (N5 Mathematics 2018 Q4). All of it stands under its line's baseline where its numerator is typed on the line (old Higher Chemistry 2013
  *  scheme Q13's "0·079/24"); 0 under OFF_LINE */
-export function offLine(expect: readonly Expect[], t: Typeset, size: number, ph?: { h: number; d: number }): number {
+export function offLine(expect: readonly Expect[], t: Typeset, size: number, ph: { h: number; d: number } | undefined): number {
   const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
-  const by = [...want].filter(([p]) => !p.endsWith("over")).flatMap(([p, ws]) => { const gs = got.get(p); return gs?.length === ws.length ? ws.flatMap((w, k) => (w.y !== null && gs[k]!.y !== null && w.s !== null && !BIG_OPS.includes(w.c) ? [w.y - gs[k]!.y!] : [])) : []; });
-  const dy = by.length ? median(by) : 0, top = ph ? t.h * size - ph.h : dy, foot = ph ? ph.d - t.d * size : dy;
-  return Math.abs(dy) >= OFF_LINE && top * dy > 0 && foot * dy > 0 ? Math.round(dy * 100) / 100 : 0;
+  const by = [...want].filter(([p]) => !p.endsWith("over")).flatMap(([p, ws]) => { const gs = got.get(p); return gs?.length === ws.length ? ws.flatMap((w, k) => { const dy = w.s === null ? null : across(w, gs[k]!); return dy === null ? [] : [dy]; }) : []; });
+  const dy = by.length ? median(by) : 0;
+  return ph && Math.abs(dy) >= OFF_LINE && (t.h * size - ph.h) * dy > 0 && (ph.d - t.d * size) * dy > 0 ? Math.round(dy * 100) / 100 : 0;
 }
 
 export function places(expect: readonly Expect[], t: Typeset, size: number, num: number): Places {
@@ -93,8 +97,7 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
   for (const [p, ws] of want) {
     const gs = got.get(p);
     if (!gs || text(want, p) !== text(got, p)) continue;
-    // a big operator stands where it is scaled to: no measure of its row, old Higher 2012 Q11's ∫ 0.7 em under its line
-    const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null && !BIG_OPS.includes(w.c) ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);
+    const ys = ws.map((w, k) => across(w, gs[k]!)).filter((v): v is number => v !== null);
     if (ys.length) shifts.push({ place: p, dy: median(ys) });   // (the place's own shift: MathType's parts stand apart from TeX's)
     // each part's: the glyphs MathJax set level, one fraction's denominator, not its neighbour's
     const part = (y: number | null) => median(ws.flatMap((w, k) => (w.y !== null && gs[k]!.y === y ? [w.y - y!] : [])));

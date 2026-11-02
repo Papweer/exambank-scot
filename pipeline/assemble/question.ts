@@ -5,7 +5,7 @@
 // Metadata from the index (source, type, answer, the facts' marks, parts with their parents and marks, credits), the
 // paper's and the scheme's styles as measured, the paper's pieces (the stem, then each part printing text) with each
 // part's answer space on the part (a question without parts has its own on itself), the scheme's frames with their
-// max marks and the header band. Ids follow reading order: frames in order, each container's children by (y, x).
+// max marks and the header band. Ids follow reading order: frames in order, each container's children by readingOrder.
 // Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. A side printed in another
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
 // the work file is where it printed, before re-setting moved it.
@@ -408,12 +408,12 @@ const ONE_LINE = 0.25;                 // em: texts with baselines this close an
  *  came before the words it follows, and search and a screen reader read "h(x) Express" (Higher Mathematics 2016 Q12) */
 export function readingOrder(objs: readonly ObjIR[], size: number): ObjIR[] {
   const sorted = [...objs].sort((a, b) => a.y - b.y || a.x - b.x), taken = new Set<ObjIR>(), out: ObjIR[] = [];
-  const first = (o: ObjIR) => (o.t === "text" ? o.src?.lines[0] : undefined);
+  const base = (o: ObjIR) => (o.t === "text" ? o.src?.lines[0]?.base : undefined);
   for (const o of sorted) {
     if (taken.has(o)) continue;
-    const line = first(o), near = ONE_LINE * ((o.t === "text" ? o.size : undefined) ?? size);
-    const row = !line ? [o] : sorted.filter((t) => !taken.has(t) && t.printed.page === o.printed.page && t.printed.region === o.printed.region
-      && (t === o || (first(t) !== undefined && Math.abs(first(t)!.base - line.base) <= near)));
+    const at = base(o), near = ONE_LINE * ((o.t === "text" && o.size) || size);
+    const row = at === undefined ? [o] : sorted.filter((t) => t === o || (!taken.has(t) && t.printed.page === o.printed.page && t.printed.region === o.printed.region
+      && Math.abs((base(t) ?? Infinity) - at) <= near));
     for (const t of row.sort((a, b) => a.x - b.x || a.y - b.y)) { taken.add(t); out.push(t); }
   }
   return out;

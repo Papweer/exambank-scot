@@ -318,7 +318,7 @@ the figure).
 - each part takes the scripts of its glyphs (`raised`, `withScripts`), a digit as large as its letter `FULL_POWER` (0.5 em) up too, though they run past the bar ("× 10³" ending a
   numerator), but never a glyph hanging from another bar, a stop or comma, or the middle of another's run (a word's next letter, e^{sin x} under dy/dx);
 - the row under the bar running on past its end over a sign on its own baseline, `RUN_PAST` (0.5 em) on at most, means no fraction (`runsPast`): working under a rule, a long division's;
-- so does a line under it that stops inside a word (`cutsWord`: the next letter within `WORD_SPLIT`, 0.08 em, on its baseline: "nucl" of "nucleotides" under an underlined word);
+- so does a line under it that stops inside a word (`cutsWord`: the next letter within `WORD_SPACE`, 0.08 em, on its baseline: "nucl" of "nucleotides" under an underlined word);
 - a part `OFF_CENTRE` (0.3 em) or more off the bar's middle was typed there, and keeps its place by a kern (`offCentre`, latex.ts), while that stays within the bar;
 - a `?` is a part as a letter is;
 - a part runs on along its row only over what lies on its side of the bar, stopping at a relation, an operator sign,

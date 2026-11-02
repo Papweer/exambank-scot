@@ -22,7 +22,7 @@ import { BRACKETS, byRows, ch, startsAfter, STOPS } from "./items.ts";
 import { marks } from "./marks.ts";
 import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
-import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, WORD_SPACE, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
 const PLACE_HELD = "?…";            // a fraction's part left to fill: N5 2020 scheme Q2's …/14
 const NUM = 1.1;                    // em: a numerator's baseline sits within this above its bar
@@ -42,7 +42,6 @@ const EXACT = 0.03;                 // em: an underline spans its text's boxes t
 const SHORT = 0.3;                  // em: an underlined line falls this short of the underline above it
 const COLUMN = 1.5;                 // em: a gap this wide in a part is a table's columns
 const OVERHANG = 0.25;              // em: a fraction's part may stand this far past either end of its bar
-const WORD_SPLIT = 0.08;            // em: letters this close on one baseline are one word's
 const SURD_GAP = 0.4;               // em: a √ glyph whose right edge is this close to a bar's start is its sign
 const OVER_SIZE = 0.5;              // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
                                     // under its ticks are labels: 2020 P1 Q17)
@@ -340,7 +339,7 @@ export class Builder {
     if (!worded(above) || !worded(below)) return "wordless";
     if (this.ruled(bar, above, below)) return "ruled";
     if (this.runsPast(bar, below, own)) return "runsPast";
-    if (this.cutsWord(bar, below)) return "cutsWord";
+    if (this.cutsWord(below)) return "cutsWord";
     return bar.x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > bar.x1 + over ? "pastBar" : null;
   }
 
@@ -503,11 +502,11 @@ export class Builder {
 
   /** the line under it stops inside a word: the word's next letter stands against its last on their baseline, the bar an underline over the next line
    *  ("nucl" of "nucleotides", Higher Human Biology 2017 scheme Q12 A), since a denominator is whole (its scripts may run past the bar) */
-  private cutsWord(bar: Bar, below: readonly Item[]): boolean {
-    const pg = this.ctx.sh.pg, ln = pg.lines(), g = pg.glyphs, last = below.filter((t): t is MG => !isCon(t) && t.k >= 0 && t.lv === 0).reduce<MG | null>((a, t) => (!a || t.box[2] > a.box[2] ? t : a), null);
+  private cutsWord(below: readonly Item[]): boolean {
+    const last = below.filter((t): t is MG => !isCon(t) && t.k >= 0 && t.lv === 0).reduce<MG | null>((a, t) => (!a || t.box[2] > a.box[2] ? t : a), null);
     if (!last || !isAlpha(last.c)) return false;
-    const on = ln.order.subarray(ln.start[ln.line[last.k]!]!, ln.start[ln.line[last.k]! + 1]!), next = on[on.indexOf(last.k) + 1];
-    return next !== undefined && isAlpha(g.c[next]!) && Math.abs(g.y[next]! - last.y) < BAR_TOUCH && g.a0[next]! - g.a1[last.k]! < WORD_SPLIT * last.size;
+    const pg = this.ctx.sh.pg, ln = pg.lines(), g = pg.glyphs, l = ln.line[last.k]!, on = ln.order.subarray(ln.start[l]!, ln.start[l + 1]!), next = on[on.indexOf(last.k) + 1];
+    return next !== undefined && isAlpha(g.c[next]!) && Math.abs(g.y[next]! - last.y) < BAR_TOUCH && g.a0[next]! - g.a1[last.k]! < WORD_SPACE * last.size;
   }
 
   /** the row under the bar runs on past its end over a sign on its own baseline: working under a rule, no denominator (a long division's

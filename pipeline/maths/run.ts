@@ -33,8 +33,9 @@ export function settle(f: { tex: string; size: number; a0: number; a1: number; g
   if (!mathJaxReady()) return;
   const set = settingsOf(f, f.expect, pg, style, f.tex);
   const first = typeset(f.tex, set.own, style);   // (in its document's style, as it is drawn)
+  Object.assign(f.run, set.own, first.ok ? nearest(f, first, set.own, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
   const dy = first.ok ? offLine(f.expect, first, f.size, f.run._ph) : 0;
-  Object.assign(f.run, set.own, first.ok ? nearest(f, first, set.own, style) : {}, set.sy !== 1 ? { sy: set.sy } : {}, dy ? { dy } : {});
+  if (dy) f.run.dy = dy;
 }
 
 /** the spacing fit by its line's signs, or by its fractions' too where that draws it nearer its printed width: what a fraction's

@@ -1,10 +1,10 @@
-import { offLine } from "../../maths/places.ts";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "../../core/root.ts";
 import { drawn, forgetTypesets, sized, startMathJax, STYLE, typeset, type Typeset } from "../../maths/mathjax.ts";
+import { offLine } from "../../maths/places.ts";
 
 const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8"));
 const glyph = (t: Typeset, c: string) => t.glyphs.find((g) => g.c === c)!;
@@ -256,7 +256,9 @@ test("a text-size ∫ printed in Symbol is Symbol's at its size, its stem as the
 test("a formula's glyphs all under where MathJax sets them stand off its line; a fraction's parts moving apart cancel (offLine)", () => {
   const glyph = (c: string, place: string, y: number) => ({ c, place, x: 0, y, s: 1 });
   const printed = (ys: [string, string, number][]) => ys.map(([c, place, dy], k) => ({ c, place, x: k, dy, k, share: 1 })) as unknown as Parameters<typeof offLine>[0];   // (pt; MathJax's in em)
-  const drawn = (ys: [string, string, number][]) => ({ glyphs: ys.map(([c, place, y]) => glyph(c, place, y)) }) as unknown as Parameters<typeof offLine>[1];
-  assert.equal(offLine(printed([["1", "num", 0], ["2", "den", 14]]), drawn([["1", "num", -0.5], ["2", "den", 2 / 3]]), 12), 6);
-  assert.equal(offLine(printed([["1", "num", -9], ["2", "den", 9]]), drawn([["1", "num", -7 / 12], ["2", "den", 7 / 12]]), 12), 0);
+  const drawn = (ys: [string, string, number][], h: number, d: number) => ({ h, d, glyphs: ys.map(([c, place, y]) => glyph(c, place, y)) }) as unknown as Parameters<typeof offLine>[1];
+  const underLine = drawn([["1", "num", -0.5], ["2", "den", 2 / 3]], 1.2, 1);
+  assert.equal(offLine(printed([["1", "num", 0], ["2", "den", 14]]), underLine, 12, { h: 8, d: 18 }), 6);
+  assert.equal(offLine(printed([["1", "num", 0], ["2", "den", 14]]), underLine, 12, { h: 16, d: 18 }), 0);   // (its box stayed: only its glyphs moved)
+  assert.equal(offLine(printed([["1", "num", -9], ["2", "den", 9]]), drawn([["1", "num", -7 / 12], ["2", "den", 7 / 12]], 1, 1), 12, { h: 13, d: 13 }), 0);
 });

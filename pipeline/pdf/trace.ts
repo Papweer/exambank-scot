@@ -2,7 +2,8 @@
 // Each page runs directly, as PyMuPDF's fz_run_page did (a display list drops ops with empty bounds, Word's zero-width
 // spaces among them), once through the trace device and once for structured text; then one SVG writer pass outlines
 // the document's distinct glyphs (glyphkeys.ts). It keeps what the PDF says, in device space for an identity page
-// matrix (PDF points, y down), and nothing a reading derives, so readings change without a retrace.
+// matrix (PDF points, y down), and nothing a reading derives, so readings change without a retrace; a letter's case it
+// settles here, as the font has to be open to ask (DocTables.cased).
 //   traceDoc(bytes, {pages?}) -> RawDoc
 //   glyphOrigin(page, g) -> [x, y]: a glyph's origin as PyMuPDF computed it (fz_transform_point in C floats)
 //   transformPoint(x, y, ctms, m): the same for any point and the ctm at ctms[m..m+5]
@@ -154,10 +155,12 @@ class DocTables {
   wrappers: mupdf.Font[] = [];                       // (kept, so a pointer can't be reused while the document is open)
   kindRow = new Map<number, number>();               // font row × 2^32 + gid -> row
   kindFont: number[] = []; kindGid: number[] = [];
-  constructor(encoded: () => ReadonlySet<string>) { this.encoded = encoded; }
   caseOf = new Map<number, number>();                // font row × 2^37 + gid × 2^21 + ucs -> ucs in the case its font gives
-  encoded: () => ReadonlySet<string>;                // the names of the fonts whose /Encoding says what a code is
+  encoded?: Set<string>;                             // the names of the fonts whose /Encoding says what a code is, once asked
   strangers = 0;                                     // structured-text characters in a font the device never gave
+  pdf: mupdf.PDFDocument | null;
+
+  constructor(pdf: mupdf.PDFDocument | null) { this.pdf = pdf; }
 
   font(f: mupdf.Font): number {
     let row = this.fontRow.get(f.pointer);
@@ -190,11 +193,11 @@ class DocTables {
    *  /Encoding has only ToUnicode to say: its codes and its map are the subset's own (AH Physics 2019's, Higher Human Biology 2022's) */
   cased(font: number, gid: number, ucs: number): number {
     if (gid <= 0 || ucs < 0x41) return ucs;
-    const key = font * 137438953472 + gid * 2097152 + ucs;
+    const key = font * 2 ** 37 + gid * 2 ** 21 + ucs;
     let got = this.caseOf.get(key);
     if (got === undefined) {
       const c = String.fromCodePoint(ucs), low = c.toLowerCase(), other = c === low ? c.toUpperCase() : low, f = this.wrappers[font]!;
-      got = other !== c && [...other].length === 1 && f.encodeCharacter(other.codePointAt(0)!) === gid && f.encodeCharacter(ucs) !== gid && this.encoded().has(this.name[font]!) ? other.codePointAt(0)! : ucs;
+      got = other !== c && [...other].length === 1 && f.encodeCharacter(other.codePointAt(0)!) === gid && f.encodeCharacter(ucs) !== gid && (this.encoded ??= encodedFonts(this.pdf)).has(this.name[font]!) ? other.codePointAt(0)! : ucs;
       this.caseOf.set(key, got);
     }
     return got;
@@ -205,10 +208,13 @@ class DocTables {
 function encodedFonts(pdf: mupdf.PDFDocument | null): Set<string> {
   const out = new Set<string>();
   for (let n = 1, count = pdf?.countObjects() ?? 0; n < count; n++) {
-    const o = pdf!.newIndirect(n);                   // (a test or get reads through an indirect object; a free one reads as null)
-    if (!o.isDictionary() || !o.get("Type").isName() || o.get("Type").asName() !== "Font" || !o.get("BaseFont").isName()) continue;
-    const e = o.get("Encoding");
-    if (e.isName() ? !e.asName().startsWith("Identity") : e.isDictionary() && e.get("BaseEncoding").isName()) out.add(o.get("BaseFont").asName());
+    const o = pdf!.newIndirect(n), type = o.isDictionary() ? o.get("Type") : null;   // (a test or get reads through an indirect object; a free one reads as null)
+    if (type?.asName() === "Font") {
+      const e = o.get("Encoding"), base = e.isDictionary() ? e.get("BaseEncoding") : null, name = o.get("BaseFont");
+      if ((base ?? e).isName() && !(base ?? e).asName().startsWith("Identity")) out.add(name.asName());
+      release(e, base, name);
+    }
+    release(type, o);                                // (not left to their finaliser, past the document's end)
   }
   return out;
 }
@@ -530,8 +536,7 @@ export function traceDoc(bytes: Uint8Array, opts: { pages?: readonly number[] } 
   takeWarnings();
   const hash = crypto.createHash("sha256").update(bytes).digest("hex");
   const doc = mupdf.Document.openDocument(bytes, "application/pdf");
-  let fonts: Set<string> | undefined;
-  const tables = new DocTables(() => (fonts ??= encodedFonts(doc.asPDF()))), colours = new Colours(), pages: RawPage[] = [];
+  const tables = new DocTables(doc.asPDF()), colours = new Colours(), pages: RawPage[] = [];
   try {
     const count = doc.countPages();
     for (const p of opts.pages ?? Array.from({ length: count }, (_, i) => i)) {
