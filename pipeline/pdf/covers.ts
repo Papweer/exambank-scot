@@ -17,6 +17,7 @@ export interface Covers { holds(b: ArrayLike<number>, seq: number): boolean; tog
 const NORMAL = 0;                   // mupdf.Device.BLEND_MODES' index of "Normal"
 const EDGE_IN = 0.5;                // pt: an outline this far inside a box's sides passes through it (one along its edge does not)
 const POINTS = 5;                   // along each side: where a box is looked at under several covers
+const SLACK = 0.01;                 // pt: a cover's box may fall this short of its shape (boxes are rounded to 0.01 pt, paths.ts)
 
 /** per op: painted inside a group blended otherwise than normally, or under a soft mask (the graphics state's: its
  *  definition, then what it masks until the clip it pushed is popped; AH Physics 2019 Q3's photograph over a beam that
@@ -121,13 +122,14 @@ export function covers(doc: DocModel, p: number): Covers {
   }                                                 // (a shape need not be convex: a frame drawn as a filled ring covers its corners, never what shows through
                                                     //  its hole, N5 GC 2014 Q1's panels; and only within its clip: Higher Human Biology 2023 Q8's heart, its veins over a clipped shading)
   const grid = new Grid(Float64Array.from(boxes));
+  const around = (i: number, b: ArrayLike<number>) => boxes[4 * i]! - SLACK <= b[0]! && boxes[4 * i + 1]! - SLACK <= b[1]! && b[2]! <= boxes[4 * i + 2]! + SLACK && b[3]! <= boxes[4 * i + 3]! + SLACK;
   return {
     holds(b, seq) {
+      const mx = (b[0]! + b[2]!) / 2, my = (b[1]! + b[3]!) / 2;
       let hit = false;
-      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => {
-        if (!hit && seqs[i]! > seq && inside[i]!(b[0]!, b[1]!) && inside[i]!(b[2]!, b[1]!) && inside[i]!(b[0]!, b[3]!) && inside[i]!(b[2]!, b[3]!)
-          && inside[i]!((b[0]! + b[2]!) / 2, (b[1]! + b[3]!) / 2) && !through[i]?.(b)) hit = true;   // (its middle too: a ring
-                                                    //  whose hole is the box, its inner edge along the box's sides, Higher CS 2016 Q14's button)
+      grid.visit([mx, my, mx, my], SLACK, (i) => {   // (only a shape round its middle, and whose box holds it, before walking an outline: Higher Administration 2018's
+        if (!hit && seqs[i]! > seq && around(i, b) && inside[i]!(b[0]!, b[1]!) && inside[i]!(b[2]!, b[1]!) && inside[i]!(b[0]!, b[3]!) && inside[i]!(b[2]!, b[3]!)   //  picture, 120,000 shapes)
+          && inside[i]!(mx, my) && !through[i]?.(b)) hit = true;   // (its middle too: a ring whose hole is the box, its inner edge along the box's sides, Higher CS 2016 Q14's button)
       });
       return hit;
     },
