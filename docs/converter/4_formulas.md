@@ -768,8 +768,8 @@ reinstalling.
 - **Radical signs** in steps of 0.04 em up to 6 em (`surdSizes`), each drawn as the papers print it, not Termes's heavy
   check (`surdGlyph`): one filled outline at every height, a tick, a thick stroke falling 0.31 of its height and a thin
   one up to the bar, 0.63 em of ink 0.02 em into its box, its widths in ems and its heights a share of its own. The same
-  in 1,982 outlines from 0.9 em tall to 4; some old schemes draw it in strokes or another outline (104 of about 3,100),
-  near enough that one glyph serves. The vinculum's top `surd.floor` over the line at least, `surd.over` over a taller
+  in 1,982 outlines from 0.9 em tall to 4; 243 of the 2,809 roots in seven courses are old schemes' strokes or another
+  outline, near enough that one glyph serves. The vinculum's top `surd.floor` over the line at least, `surd.over` over a taller
   radicand, the sign down to `surd.foot` under the radicand's foot or its line.
 - **Roots by their ink** (`spaceRoots`): what a root holds stands `surd.inside` from its sign's left ink, whatever it
   starts with (its ink 0.659-0.675 em at the quartiles, its first glyph's box from 0.62 to 0.67), its bar `surd.end` past
