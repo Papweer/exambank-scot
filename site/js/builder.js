@@ -161,12 +161,13 @@ document.addEventListener("wheel", ev => {
   bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
 }, { passive: false });
 let bdPinch = null, bdGesture = null;                      // (the fingers on the pages: where each is; Safari's gesture: its start)
+const bdPinchNow = m => Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m });
 document.addEventListener("pointerdown", ev => {
   const s = ev.pointerType === "touch" && bdSheetsAt(ev.target);
   if (!s) return;
   if (bdPinch?.s !== s) bdPinch = { s, ps: new Map() };
   bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m: zmMid(bdPinch.ps) });
+  bdPinchNow(zmMid(bdPinch.ps));
 });
 document.addEventListener("pointermove", ev => {
   if (!bdPinch?.ps.has(ev.pointerId)) return;
@@ -174,12 +175,12 @@ document.addEventListener("pointermove", ev => {
   if (bdPinch.ps.size < 2) return;                         // (one finger: the page's own scroll)
   const m = zmMid(bdPinch.ps);
   bdZoomAt(bdPinch.s, bdPinch.m, bdPinch.z0 * zmSpread(bdPinch.ps) / bdPinch.d0, [m[0] - bdPinch.m[0], m[1] - bdPinch.m[1]]);
-  Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m });
+  bdPinchNow(m);
 });
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => {
   if (!bdPinch?.ps.delete(ev.pointerId)) return;
   if (!bdPinch.ps.size) bdPinch = null;
-  else Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m: zmMid(bdPinch.ps) });
+  else bdPinchNow(zmMid(bdPinch.ps));
 });
 document.addEventListener("gesturestart", ev => { const s = bdSheetsAt(ev.target); if (s) { ev.preventDefault(); bdGesture = { s, z0: BD.z / PRINT }; } });
 document.addEventListener("gesturechange", ev => { if (bdGesture) { ev.preventDefault(); bdZoomAt(bdGesture.s, [ev.clientX, ev.clientY], bdGesture.z0 * ev.scale); } });
@@ -610,6 +611,7 @@ async function bdMapPdf(x) {
   catch (err) { console.error(err); toast("The PDF could not be made"); }
 }
 const bdPrintName = d => { const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme")
+const bdDrawn = view => Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);   // (fonts and pictures in)
 function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
   const old = $("#printview");
   for (const url of old?._urls || []) URL.revokeObjectURL(url);
@@ -631,7 +633,7 @@ function bdPrintView(docs, raw = false) {                  // (off screen: only 
 async function bdPrint(keys, docs = BD.docs.filter(d => keys.includes(d.key))) {   // (its pictures and fonts in before the browser's print)
   if (!docs.length) return toast("Nothing ticked to print");
   const view = bdPrintView(docs);
-  await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
+  await bdDrawn(view);
   await bdFlatten(view);
   print();
 }

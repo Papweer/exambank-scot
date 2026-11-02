@@ -141,12 +141,12 @@ function tbMoveRow(q, list, t, from, to) {
   for (const { o, r, c } of kept) {                         // (back in the cell now there, as far down it as before)
     let cell = t.cells.find(x => x.r <= r && tbEnd(x, "r") >= r && x.c <= c && tbEnd(x, "c") >= c);
     if (!cell) t.cells.push(cell = { r, c, children: [] });
-    o.y = Math.round((o.y + (t.rows[r] - h0[r]) / 2) * 100) / 100;
+    o.y = round2(o.y + (t.rows[r] - h0[r]) / 2);
     (cell.children ||= []).push(o);
   }
   for (const o of list) {                                   // (beside the table: by the same row)
     const r = o.t === "slot" && o.k === "key" ? t.rowkeys.indexOf(o.key) : -1;
-    if (r >= 0) o.y = Math.round((o.y + mid(y1, t.rows, r) - mid(y0, h0, r)) * 100) / 100;
+    if (r >= 0) o.y = round2(o.y + mid(y1, t.rows, r) - mid(y0, h0, r));
   }
   if (ans >= 0 && t.rowkeys[where[ans]]) q.answer = t.rowkeys[where[ans]];
   return where;
@@ -155,7 +155,7 @@ function tbMerge(t, sel) {                                  // the cells of a ra
   const { r0, c0, r1, c1 } = tbSpan(t, sel), cx = tbOffsets(t.cols), cy = tbOffsets(t.rows), kids = [];
   t.cells = t.cells.filter(cell => {
     if (cell.r < r0 || cell.r > r1 || cell.c < c0 || cell.c > c1) return true;
-    for (const ch of cell.children || []) kids.push({ ...ch, x: Math.round((ch.x + cx[cell.c] - cx[c0]) * 100) / 100, y: Math.round((ch.y + cy[cell.r] - cy[r0]) * 100) / 100 });
+    for (const ch of cell.children || []) kids.push({ ...ch, x: round2(ch.x + cx[cell.c] - cx[c0]), y: round2(ch.y + cy[cell.r] - cy[r0]) });
     return false;
   });
   const cell = { r: r0, c: c0, children: kids };
@@ -199,14 +199,14 @@ function tbResize(t, axis, e, d, s0, pos0) {                // edge e of the col
   if (e > 0 && e < s0.length) { const dd = Math.max(MIN - s0[e - 1], Math.min(s0[e] - MIN, d)); sizes[e - 1] = s0[e - 1] + dd; sizes[e] = s0[e] - dd; }
   else if (e === s0.length) sizes[e - 1] = Math.max(MIN, s0[e - 1] + d);
   else { const dd = Math.min(d, s0[0] - MIN); sizes[0] = s0[0] - dd; t[axis === "c" ? "x" : "y"] = pos0 + dd; }
-  for (let k = 0; k < sizes.length; k++) sizes[k] = Math.round(sizes[k] * 100) / 100;
+  for (let k = 0; k < sizes.length; k++) sizes[k] = round2(sizes[k]);
 }
 function tbEven(t, axis, sel) {                             // the picked columns (or rows) shared out evenly (one picked: all of them)
   const sizes = axis === "c" ? t.cols : t.rows;
   let [a, b] = axis === "c" ? [sel?.c0 ?? 0, sel?.c1 ?? sizes.length - 1] : [sel?.r0 ?? 0, sel?.r1 ?? sizes.length - 1];
   if (a === b) [a, b] = [0, sizes.length - 1];
   const total = sum(sizes.slice(a, b + 1)), n = b - a + 1;
-  for (let k = a; k <= b; k++) sizes[k] = Math.round(total / n * 100) / 100;
+  for (let k = a; k <= b; k++) sizes[k] = round2(total / n);
 }
 
 // ---------- the picked table on the screen ----------
@@ -366,9 +366,10 @@ function tbTypeIn(ref, cell, sf, at) {                      // typing in a cell:
   ref = { fk: ref.fk, id: ref.id };
   const t = edObj(ref), c = t.cells.find(x => x.r === cell.r0 && x.c === cell.c0), span = { r0: cell.r0, c0: cell.c0, r1: cell.r1, c1: cell.c1 };
   const txt = c?.children?.find(o => o.t === "text");
+  const column = t.cells.filter(x => x.c === cell.c0 && x !== c).flatMap(x => x.children || []).filter(o => o.t === "text");
   if (txt) {
     txBegin({ fk: ref.fk, id: txt.id }, at && sf ? at : null, "point");
-    const like = txHasText(txt) ? null : t.cells.filter(x => x.c === cell.c0 && x !== c).flatMap(x => x.children || []).find(o => o.t === "text" && txHasText(o));   // (an empty one: in the column's face)
+    const like = txHasText(txt) ? null : column.find(txHasText);   // (an empty one: in the column's face)
     const font = like?.paras[0].runs.find(r => "s" in r)?.font;
     if (ET && font) ET.style = { font };
   } else {
@@ -376,10 +377,10 @@ function tbTypeIn(ref, cell, sf, at) {                      // typing in a cell:
     const w = cx[cell.c1 + 1] - cx[cell.c0] - 8, h = cy[cell.r1 + 1] - cy[cell.r0];
     // set as the column's other cells set theirs (their alignment, inset and face: a code column's code); in a marking
     // row with none, left and at the top, as a scheme's answers are; else centred
-    const like = t.cells.filter(x => x.c === cell.c0 && x !== c).flatMap(x => x.children || []).find(o => o.t === "text" && o.paras?.[0]);
+    const like = column.find(o => o.paras?.[0]);
     const marking = edSplit(ref.fk)[0] === "ms", runSt = like?.paras[0].runs?.find(r => "s" in r);
     const align = like ? like.paras[0].align : marking ? undefined : "c";
-    const y = like ? like.y : marking ? 2 : Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10);
+    const y = like ? like.y : tbTextY(h, st, marking);
     edChange(q => {
       const tt = edFind(edObjects(ref.fk, q), ref.id);
       let cc = tt.cells.find(x => x.r === cell.r0 && x.c === cell.c0);
@@ -401,9 +402,10 @@ function tbTab(d) {                                         // Tab: the next cel
   tbPickRange(P.ref, cell, cell);
   return true;
 }
+const tbInSel = (s, c) => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1;
 function tbClear() {                                        // Delete with cells picked: what they hold taken out
   const s = ED.tbSel;
-  const inside = c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1, slots = c => (c.children || []).filter(o => o.t === "slot");   // (their slots kept: )
+  const inside = c => tbInSel(s, c), slots = c => (c.children || []).filter(o => o.t === "slot");   // (their slots kept: )
   edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !inside(c) || c.rs > 1 || c.cs > 1 || slots(c).length).map(c => inside(c) ? { ...c, children: slots(c) } : c); });
 }
 
@@ -443,7 +445,7 @@ function tbMenu(r, axis) {                                  // a bar's menu (r: 
 function tbMenuItems() {                                    // the right-click menu's, for a picked table
   const P = tbPicked();
   if (!P) return "";
-  const s = ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null, merged = s && P.t.cells.some(c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1 && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
+  const s = ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null, merged = s && P.t.cells.some(c => tbInSel(s, c) && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
   const item = (v, ic, l, dis = false) => `<button class="pop-item" data-tb="${v}" ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
   return `${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}
     ${item("delrow", "trash", "Delete the row", !s)}${item("delcol", "trash", "Delete the column", !s)}${item("merge", "group", "Merge the cells", !s || (s.r0 === s.r1 && s.c0 === s.c1))}${item("split", "ungroup", "Split the cell", !merged)}<div class="pop-sep"></div>`;
@@ -478,7 +480,7 @@ document.addEventListener("change", ev => {                 // a picked block's 
   if (!side || !s) return;
   const w = parseFloat(String(t.value).replace(",", "."));
   if (t.dataset.tbwallw && !(Number.isFinite(w) && w > 0 && w <= 12)) return;
-  const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : Math.round(w * 100) / 100;
+  const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : round2(w);
   edChange(q => tbSetWall(edFind(edObjects(P.ref.fk, q), P.ref.id), s, side, value));
 });
 document.addEventListener("change", ev => {                 // a picked column's width, or row's height, typed
@@ -490,9 +492,10 @@ document.addEventListener("change", ev => {                 // a picked column's
 });
 // An empty text for a cell of w by h, set as a table's cells are: at the top as a scheme's answers in a marking row, else
 // centred
+const tbTextY = (h, st, marking) => marking ? 2 : Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10);   // (a cell's text: at the top of a marking row's, else centred)
 function tbCellText(id, w, h, fk) {
   const st = edStyle(fk), marking = edSplit(fk)[0] === "ms";
-  return { id, t: "text", x: 4, y: marking ? 2 : Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10), w: Math.max(10, w - 8), paras: [{ ...(marking ? {} : { align: "c" }), runs: [] }] };
+  return { id, t: "text", x: 4, y: tbTextY(h, st, marking), w: Math.max(10, w - 8), paras: [{ ...(marking ? {} : { align: "c" }), runs: [] }] };
 }
 function tbNew(at) {                                        // Add › Table: three columns and three rows, every line drawn, each cell a text
   let n = edMaxId() + 1;                                    // (the table's own id, edPlace's, first)

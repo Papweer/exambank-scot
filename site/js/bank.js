@@ -178,14 +178,8 @@ const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.part
 // The formulas a question draws, each by the key its drawing is kept under in the question's `maths` (core/maths.js's
 // mathsKey: its size, as the layout sizes it, its own settings and its LaTeX)
 function bkFormulaKeys(q) {
-  const out = new Set(), walk = (objs, style) => { for (const o of objs || []) {
-    if (o.t === "text") for (const p of o.paras || []) for (const r of p.runs || []) if ("tex" in r) out.add(CORE.maths.mathsKey(r.tex, r.size ?? o.size ?? style?.size ?? 0, r));
-    walk(o.children, style);
-    for (const c of o.cells || []) walk(c.children, style);
-  } };
-  for (const f of Object.values(q.pieces || {})) walk(f.objects, q.style);
-  for (const f of Object.values(q.ms || {})) walk(f.objects, q.ms_style);
-  walk(q.ms_head?.objects, q.ms_style);
+  const out = new Set();
+  eachRun(q, (r, sz) => { if ("tex" in r) out.add(CORE.maths.mathsKey(r.tex, sz, r)); });
   for (const p of q.parts || []) for (const r of p.given || []) if ("tex" in r) out.add(CORE.maths.mathsKey(r.tex, q.style?.size ?? 0, r));   // (a given: the paper's size)
   return out;
 }

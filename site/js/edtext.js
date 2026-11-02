@@ -31,6 +31,7 @@ function txWrite(o, p, atoms, soft, from, st) {             // a paragraph's ato
 // ---------- positions: {p, i} (a paragraph, an atom before which the caret stands) ----------
 const txCmp = (a, b) => a.p - b.p || a.i - b.i;
 const txMin = (a, b) => txCmp(a, b) <= 0 ? a : b, txMax = (a, b) => txCmp(a, b) <= 0 ? b : a;
+const txRange = () => [txMin(ET.a, ET.f), txMax(ET.a, ET.f)];
 const txObj = () => ET && edFind(edObjects(ET.ref.fk, ED.q), ET.ref.id);
 const txLen = (o, p) => txAtoms(o.paras[p]).atoms.length;
 function txClamp(o, pos) { const p = Math.max(0, Math.min(o.paras.length - 1, pos.p)); return { p, i: Math.max(0, Math.min(txLen(o, p), pos.i)) }; }
@@ -75,7 +76,7 @@ function txGrowCell(o, h0) {
   for (const [t] of CORE.frame.walk(holder.objects)) if (t.t === "table") { cell = t.cells?.find(c => c.children?.includes(o)); if (cell) { table = t; break; } }
   if (!table) return;
   const foot0 = (o.y || 0) + h0, d = textBox(o, style) - h0;
-  if (Math.abs(d) > 0.005) for (const m of cell.children) if (m !== o && (m.y || 0) >= foot0 - 1) m.y = Math.round(((m.y || 0) + d) * 100) / 100;
+  if (Math.abs(d) > 0.005) for (const m of cell.children) if (m !== o && (m.y || 0) >= foot0 - 1) m.y = round2((m.y || 0) + d);
   edFitRows(ED.q, table);
 }
 function txDelete(o, st, A, B) {                            // the text between two places taken out; the place it leaves
@@ -95,7 +96,7 @@ function txDelete(o, st, A, B) {                            // the text between 
 }
 function txInsertAtoms(list, merge = "type") {
   txEdit((o, st) => {
-    const at = txDelete(o, st, txMin(ET.a, ET.f), txMax(ET.a, ET.f));
+    const at = txDelete(o, st, ...txRange());
     const { atoms, soft } = txAtoms(o.paras[at.p]);
     atoms.splice(at.i, 0, ...list);
     txWrite(o, at.p, atoms, txShift(soft, at.i, list.length), at.i, st);
@@ -157,7 +158,7 @@ function txUsesMiddleDot() {                                // does this questio
 }
 function txSplit() {                                        // Enter: a new paragraph
   txEdit((o, st) => {
-    const at = txDelete(o, st, txMin(ET.a, ET.f), txMax(ET.a, ET.f));
+    const at = txDelete(o, st, ...txRange());
     const para = o.paras[at.p], { atoms, soft } = txAtoms(para);
     const second = { ...para, runs: [] };
     o.paras.splice(at.p + 1, 0, second);
@@ -169,7 +170,7 @@ function txSplit() {                                        // Enter: a new para
 function txBreak() { txInsertAtoms([{ br: 1 }], null); }    // Shift+Enter: a forced line break
 function txBackspace(word = false) {
   const o = txObj();
-  if (!txCollapsed()) return txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, txMin(ET.a, ET.f), txMax(ET.a, ET.f)); }, "type");
+  if (!txCollapsed()) return txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, ...txRange()); }, "type");
   const at = ET.f;
   if (at.i === 0 && at.p === 0) return;
   const from = at.i === 0 ? { p: at.p - 1, i: txLen(o, at.p - 1) } : { p: at.p, i: word ? txWordStart(o, at) : at.i - 1 };
@@ -186,31 +187,34 @@ function txForwardDelete(word = false) {
 // whether a run stands in a face of its own (the Code tool's question): `font: "scheme"` is plain text, sqa-font's
 // drawings on the widths its document printed (docs/fonts.md)
 const txFaced = st => !!st.font && st.font !== "scheme";
-function txToggle(k, v = 1) {                               // bold, italic, underline, raised, lowered, code (font: "code"): on the selection, or what is typed next
-  const o = txObj(), on = st => k === "font" ? txFaced(st) : st[k];
-  if (!o) return;
-  if (txCollapsed()) {
-    const st = { ...txStyleAt(o, ET.f) };
-    if (on(st)) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
-    if (k === "sup" || k === "sub") delete st.size;
-    ET.style = st;
-    return txDraw();
-  }
-  const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
-  let all = true;
-  for (let p = A.p; p <= B.p; p++) { const { atoms } = txAtoms(o.paras[p]); for (let i = p === A.p ? A.i : 0; i < (p === B.p ? B.i : atoms.length); i++) if (atoms[i].c && !on(atoms[i].st)) all = false; }
+function txRestyle(put) {                                   // each character of the selection: put(its style) -> its new style
+  const [A, B] = txRange();
   txEdit((o2, s2) => {
     for (let p = A.p; p <= B.p; p++) {
       const { atoms, soft } = txAtoms(o2.paras[p]), a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;
-      for (let i = a; i < b; i++) if (atoms[i].c) {
-        const st = { ...atoms[i].st };
-        if (all) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
-        if (k === "sup" || k === "sub") delete st.size;
-        atoms[i] = { c: atoms[i].c, st };
-      }
+      for (let i = a; i < b; i++) if (atoms[i].c) atoms[i] = { c: atoms[i].c, st: put(atoms[i].st) };
       txWrite(o2, p, atoms, soft, a, s2);
     }
   });
+}
+function txToggle(k, v = 1) {                               // bold, italic, underline, raised, lowered, code (font: "code"): on the selection, or what is typed next
+  const o = txObj(), on = st => k === "font" ? txFaced(st) : st[k];
+  if (!o) return;
+  const set = (st0, off) => {
+    const st = { ...st0 };
+    if (off) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
+    if (k === "sup" || k === "sub") delete st.size;
+    return st;
+  };
+  if (txCollapsed()) {
+    const st = txStyleAt(o, ET.f);
+    ET.style = set(st, on(st));
+    return txDraw();
+  }
+  const [A, B] = txRange();
+  let all = true;
+  for (let p = A.p; p <= B.p; p++) { const { atoms } = txAtoms(o.paras[p]); for (let i = p === A.p ? A.i : 0; i < (p === B.p ? B.i : atoms.length); i++) if (atoms[i].c && !on(atoms[i].st)) all = false; }
+  txRestyle(st => set(st, all));
 }
 function txWordStart(o, at) { const { atoms } = txAtoms(o.paras[at.p]); let i = at.i; while (i > 0 && txIsSpace(atoms[i - 1])) i--; while (i > 0 && atoms[i - 1].c && !txIsSpace(atoms[i - 1])) i--; return i === at.i ? Math.max(0, i - 1) : i; }
 function txWordEnd(o, at) { const { atoms } = txAtoms(o.paras[at.p]); let i = at.i; while (i < atoms.length && txIsSpace(atoms[i])) i++; while (i < atoms.length && atoms[i].c && !txIsSpace(atoms[i])) i++; return i === at.i ? Math.min(atoms.length, i + 1) : i; }
@@ -414,8 +418,15 @@ function txCeMount() {
   ce.addEventListener("compositionstart", () => { ET.composing = true; });
   ce.addEventListener("compositionend", () => { ET.composing = false; setTimeout(txCeReconcile, 0); });
   ce.addEventListener("paste", ev => { ev.preventDefault(); txSyncSel(); txInsertText(ev.clipboardData.getData("text/plain")); });
-  ce.addEventListener("copy", ev => { txSyncSel(); if (txCollapsed()) return; ev.preventDefault(); ev.clipboardData.setData("text/plain", txText(txObj(), txMin(ET.a, ET.f), txMax(ET.a, ET.f))); });
-  ce.addEventListener("cut", ev => { txSyncSel(); if (txCollapsed()) return; ev.preventDefault(); ev.clipboardData.setData("text/plain", txText(txObj(), txMin(ET.a, ET.f), txMax(ET.a, ET.f))); txBackspace(); });
+  const copy = ev => {
+    txSyncSel();
+    if (txCollapsed()) return false;
+    ev.preventDefault();
+    ev.clipboardData.setData("text/plain", txText(txObj(), ...txRange()));
+    return true;
+  };
+  ce.addEventListener("copy", copy);
+  ce.addEventListener("cut", ev => { if (copy(ev)) txBackspace(); });
   ce.addEventListener("click", ev => { if (ev.target.closest(".ed-cem")) txFormulaAt(ev.clientX, ev.clientY); });   // (a formula in it: the formula)
   txCeRender();
   ce.focus({ preventScroll: true });
@@ -553,7 +564,7 @@ function txSetChar(k, raw) {
   const v = k === "color" ? raw : parseFloat(String(raw).replace(",", "."));
   if (k !== "color" && !(Number.isFinite(v) && v >= 0)) return;
   if (k === "hang") return txEdit((o2, s2) => {
-    const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
+    const [A, B] = txRange();
     for (let p = A.p; p <= B.p; p++) {
       if (v > 0) o2.paras[p].hang = v; else delete o2.paras[p].hang;
       const { atoms, soft } = txAtoms(o2.paras[p]);
@@ -569,14 +580,7 @@ function txSetChar(k, raw) {
     return st;
   };
   if (txCollapsed()) { ET.style = put(txStyleAt(o, ET.f)); return txDraw(); }
-  const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
-  txEdit((o2, s2) => {
-    for (let p = A.p; p <= B.p; p++) {
-      const { atoms, soft } = txAtoms(o2.paras[p]), a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;
-      for (let i = a; i < b; i++) if (atoms[i].c) atoms[i] = { c: atoms[i].c, st: put(atoms[i].st) };
-      txWrite(o2, p, atoms, soft, a, s2);
-    }
-  });
+  txRestyle(put);
 }
 function txCharPop(anchor) {                                // (its values: the caret's, or the selection's first character's)
   const o = txObj(), st = txToolsState()?.st || {}, own = txStyleOf(o, edStyle(ET.ref.fk)), para = o.paras[txMin(ET.a, ET.f).p] || {};
@@ -880,7 +884,7 @@ function txFxOwnSet(d) {                                    // a setting changed
   else if (d.d === "0") delete FX.own[k];
   else {
     const S = FX_STEP[k], c = FX.at?.find(x => x.k === k)?.c ?? "→";
-    FX.own[k] = Math.round(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std(c)) + S.step * +d.d)) * 100) / 100;
+    FX.own[k] = round2(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std(c)) + S.step * +d.d)));
   }
   txFxOwn();
   txFxPreview();
@@ -914,7 +918,7 @@ function txFxAllSet(d) {
   if (d.v !== undefined) { if (d.v === "") delete FX.own[k]; else FX.own[k] = k === "eq" ? +d.v : d.v; }
   else if (d.d === "0") delete FX.own[k];
   else {
-    const S = FX_ALL[k], v = Math.round(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std()) + S.step * +d.d)) * 100) / 100;
+    const S = FX_ALL[k], v = round2(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std()) + S.step * +d.d)));
     if (Math.abs(v - S.std()) < 0.005) delete FX.own[k]; else FX.own[k] = v;
   }
   if (FX.own.ss2 != null && Math.abs(FX.own.ss2 - FX_ALL.ss2.std()) < 0.005) delete FX.own.ss2;   // (ss² now: not its own)

@@ -60,32 +60,19 @@ function edIndexMaths(q) {
 // A formula at a size it was not typeset at (its group scaled): its SVG at the nearest size, scaled (the editor will
 // typeset it again with MathJax)
 function edEnsureMaths(q) {
-  const each = (objs, style) => { for (const o of objs || []) {
-    if (o.t === "text") for (const p of o.paras) for (const r of p.runs) {
-      if (!("tex" in r)) continue;
-      const sz = r.size ?? o.size ?? style.size;
-      if (mathsBox(r, sz)) continue;
-      const have = edMathsByTex.get(`${mathsOwn(r)}|${r.tex}`) || [];
-      if (!have.length) continue;
-      const near = have.reduce((a, b) => Math.abs(b.sz - sz) < Math.abs(a.sz - sz) ? b : a), f = sz / near.sz;
-      addMaths({ [mathsKey(r.tex, sz, r)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
-    }
-    each(edKids(o), style);
-  } };
-  for (const p of Object.values(q.pieces)) each(p.objects, q.style);
-  for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
+  eachRun(q, (r, sz) => {
+    const have = "tex" in r && !mathsBox(r, sz) ? edMathsByTex.get(`${mathsOwn(r)}|${r.tex}`) : null;
+    if (!have?.length) return;
+    const near = have.reduce((a, b) => Math.abs(b.sz - sz) < Math.abs(a.sz - sz) ? b : a), f = sz / near.sz;
+    addMaths({ [mathsKey(r.tex, sz, r)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
+  });
 }
 // A formula drawn with no drawing kept (a copy saved before formulas were kept with it, or a file without them), or
 // typed in a part's given: typeset again as the formula editor does, then the question drawn again;
 // until then it is a marked box
 async function edTypesetMissing() {
   const q = ED.q, todo = [];
-  const each = (objs, style) => { for (const o of objs || []) {
-    if (o.t === "text") for (const p of o.paras) for (const r of p.runs) { const sz = r.size ?? o.size ?? style.size; if ("tex" in r && !mathsBox(r, sz)) todo.push([r, sz]); }
-    each(edKids(o), style);
-  } };
-  for (const p of Object.values(q.pieces)) each(p.objects, q.style);
-  for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
+  eachRun(q, (r, sz) => { if ("tex" in r && !mathsBox(r, sz)) todo.push([r, sz]); });
   for (const p of q.parts || []) for (const r of p.given || []) if ("tex" in r && !mathsBox(r, q.style.size)) todo.push([r, q.style.size]);   // (a given: the paper's size)
   if (!todo.length) return;
   for (const [r, sz] of todo) {
@@ -163,7 +150,7 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
     const style = edStyle(fk, q), floor = edRowSpace(fk, t);
     edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
-      const h = Math.round(Math.max(floor[r], ft == null ? 0 : ft + ED_CELL_FOOT) * 100) / 100;
+      const h = round2(Math.max(floor[r], ft == null ? 0 : ft + ED_CELL_FOOT));
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
   }
@@ -273,8 +260,7 @@ function edSheet(content, wPt, hPt, s, frames, make, cls = "") {
 function edPieceSheet(q, key, left, wPt, s) {
   const piece = q.pieces[key];
   const p = renderPiece(fillSlots(q, piece, q.source?.q ?? 1), q.style, { fill: true });
-  const x0 = Math.min(0, piece.x0 || 0);
-  Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`, marginLeft: `${x0 - left}px` });
+  sizeFrame(p, piece, left);
   return edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
 // A part's marking drawn apart from the row above it (under its part, without the header) has the line along its top
@@ -856,7 +842,7 @@ function edDragMove(p, ev, dx, dy) {
 function edDragEnd(p) {
   const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0;
   if (!dx && !dy) return edRefresh();
-  edChange(q => { for (const r of refs) { const o = edFind(edObjects(r.fk, q), r.id); o.x = Math.round((o.x + dx) * 100) / 100; o.y = Math.round((o.y + dy) * 100) / 100; } });
+  edChange(q => { for (const r of refs) { const o = edFind(edObjects(r.fk, q), r.id); o.x = round2(o.x + dx); o.y = round2(o.y + dy); } });
 }
 
 // a rectangle drawn on the paper: what it holds wholly, at the level
@@ -924,11 +910,10 @@ function edResizeMove(p, ev) {
     let w = Math.max(6, o0.w + sx * dx), hh = Math.max(6, o0.h + sy * dy);
     const free = o.t === "img" && ED.lock === (ev.shiftKey || ED.mods.add);   // (Shift the other way from the panel's lock)
     if (!free) { const f = Math.max(w / o0.w, hh / o0.h); w = o0.w * f; hh = o0.h * f; }
-    const r2 = v => Math.round(v * 100) / 100;              // (to 0.01 pt, as moves and nudges: )
     if (o.t === "group" || o.t === "table") edScaleBody(o, o0, w / o0.w, p.style);
-    else { o.w = r2(w); o.h = r2(hh); }
-    o.x = r2(sx > 0 ? o0.x : o0.x + o0.w - w);
-    o.y = r2(sy > 0 ? o0.y : o0.y + o0.h - hh);
+    else { o.w = round2(w); o.h = round2(hh); }
+    o.x = round2(sx > 0 ? o0.x : o0.x + o0.w - w);
+    o.y = round2(sy > 0 ? o0.y : o0.y + o0.h - hh);
   }
   edEnsureMaths(ED.q);                                      // (a formula in a scaled group, at its new size)
   p.sf = edRebuild(p.sf);
@@ -966,7 +951,7 @@ function edPinchEnd() {
     edUndo(); return toast("Undone", () => edRedo(), "Redo");
   }
   if (!p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
-  ED.zoom = Math.round(p.z0 * p.f * 100) / 100;
+  ED.zoom = round2(p.z0 * p.f);
   edRefresh();
   const r = $("#ed-canvas .ed-stack")?.getBoundingClientRect();
   if (r) window.scrollBy(0, r.top + p.py * p.f - p.mid.y);
@@ -1035,7 +1020,7 @@ function edKey(ev) {                                        // (in the capture p
 // ---------- actions ----------
 function edNudge(ax, ay, step) {
   const refs = ED.sels.slice();
-  edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = Math.round((t.x + ax * step) * 100) / 100; t.y = Math.round((t.y + ay * step) * 100) / 100; } },
+  edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = round2(t.x + ax * step); t.y = round2(t.y + ay * step); } },
            { merge: `nudge:${refs.map(r => r.id).join(",")}` });
 }
 function edTab(d) {                                         // the next thing at the level (Tab), or the one before
@@ -1081,16 +1066,16 @@ function edGroup() {
   if (ED.sels.length < 2) return toast("Pick two things or more to group them (Shift-click, or draw a rectangle round them)");
   const sf = edSurfaceOf(ED.sels[0]), bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean), s = sf.s;
   const u = edUnion(bs), ox = bs[0].ox, oy = bs[0].oy;
-  const gx = Math.round((u.x - ox) / s * 100) / 100, gy = Math.round((u.y - oy) / s * 100) / 100;
+  const gx = round2((u.x - ox) / s), gy = round2((u.y - oy) / s);
   const fk = ED.sels[0].fk, ids = bs.map(b => b.id), next = { n: edMaxId() + 1 }, gid = `o${next.n}`;
   const list0 = edListOf(edObjects(fk), ids[0]);
   if (ED.sels.some(r => r.fk !== fk) || !ids.every(id => list0?.some(o => o.id === id)))   // (a marking row's columns: each its own list)
     return toast("Only things in the same place can be grouped: in a marking row, in the same column");
   edChange(q => {
     const list = edListOf(edObjects(fk, q), ids[0]), at = Math.min(...ids.map(id => list.findIndex(o => o.id === id)));
-    const kids = list.filter(o => ids.includes(o.id)).map(o => ({ ...o, x: Math.round((o.x - gx) * 100) / 100, y: Math.round((o.y - gy) * 100) / 100 }));
+    const kids = list.filter(o => ids.includes(o.id)).map(o => ({ ...o, x: round2(o.x - gx), y: round2(o.y - gy) }));
     for (const id of ids) list.splice(list.findIndex(o => o.id === id), 1);
-    list.splice(at, 0, { id: gid, t: "group", x: gx, y: gy, w: Math.round(u.w / s * 100) / 100, h: Math.round(u.h / s * 100) / 100, children: kids });
+    list.splice(at, 0, { id: gid, t: "group", x: gx, y: gy, w: round2(u.w / s), h: round2(u.h / s), children: kids });
   });
   edSelect({ fk, id: gid }, { keepInside: true });
 }
@@ -1101,7 +1086,7 @@ function edUngroup() {
   const ids = g.children.map(c => c.id);
   edChange(q => {
     const list = edListOf(edObjects(one.fk, q), g.id), i = list.findIndex(o => o.id === g.id), grp = list[i];
-    list.splice(i, 1, ...grp.children.map(c => ({ ...c, x: Math.round((c.x + grp.x) * 100) / 100, y: Math.round((c.y + grp.y) * 100) / 100 })));
+    list.splice(i, 1, ...grp.children.map(c => ({ ...c, x: round2(c.x + grp.x), y: round2(c.y + grp.y) })));
   });
   edSelect(ids.map(id => ({ fk: one.fk, id })), { keepInside: true });
 }
@@ -1111,7 +1096,7 @@ function edAlign(how) {                                     // several picked th
   const u = edUnion(bs);
   const want = b => ({ l: [u.x - b.x, 0], c: [u.x + u.w / 2 - (b.x + b.w / 2), 0], r: [u.x + u.w - (b.x + b.w), 0],
                        t: [0, u.y - b.y], m: [0, u.y + u.h / 2 - (b.y + b.h / 2)], b: [0, u.y + u.h - (b.y + b.h)] }[how]);
-  edChange(q => { for (const b of bs) { const [dx, dy] = want(b), o = edFind(edObjects(b.fk, q), b.id); o.x = Math.round((o.x + dx / s) * 100) / 100; o.y = Math.round((o.y + dy / s) * 100) / 100; } });
+  edChange(q => { for (const b of bs) { const [dx, dy] = want(b), o = edFind(edObjects(b.fk, q), b.id); o.x = round2(o.x + dx / s); o.y = round2(o.y + dy / s); } });
 }
 // ---------- adding a text, a formula, a picture or a table: where it goes ----------
 // Add › Text (or Formula, Picture, Table) waits for a click or tap on the page. It goes into the piece there (or the
@@ -1186,31 +1171,27 @@ function edAddAt(sf, cx, cy) {
     if (!cell) break;
     return edAddInCell(sf, fk, t, cell, [ex[cell.c], ey[cell.r], ex[cell.c + (cell.cs || 1)], ey[cell.r + (cell.rs || 1)]], py, all);
   }
-  const col = [0, edHolder(fk).w], rows = all;
-  let k = rows.findIndex(r => py < (r.vtop + r.bottom) / 2);
-  if (k < 0) k = rows.length;
-  const prev = rows[k - 1], next = rows[k], between = prev && next ? next.top - prev.bottom : null;   // (lines a text each: a little under 0)
+  const col = [0, edHolder(fk).w], rows = all, { k, prev, next } = edRowAt(rows, py), between = prev && next ? next.top - prev.bottom : null;   // (lines a text each: a little under 0)
   const x = edTextEdge(fk, undefined, kind === "ms" ? col : null) ?? (kind === "ms" ? col[0] + 3 : 24.8);
   const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.top : ED_GAP;
-  const line = prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
-  return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line,
+  return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line: edAddLine(prev, next, y),
            move: rows.slice(k).flatMap(r => r.items).filter(i => !edPinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
-           last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0 };
+           last: rows.at(-1)?.bottom ?? 0, bottom: edRowsFoot(all) };
 }
+// the rows either side of a press (what edRows gives), the line that shows the place, and how far down the rows reach
+const edRowAt = (rows, py) => { const i = rows.findIndex(r => py < (r.vtop + r.bottom) / 2), k = i < 0 ? rows.length : i; return { k, prev: rows[k - 1], next: rows[k] }; };
+const edAddLine = (prev, next, y) => prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
+const edRowsFoot = rows => rows.length ? Math.max(...rows.map(r => r.bottom)) : 0;
 // Where a press in a marking table's cell (box: its frame pt) puts a new thing: as edAddAt's, in the frame's pt, with
 // `cell` (the table, the cell and its box): at the cell's text edge, under what the cell holds above the press
 function edAddInCell(sf, fk, t, cell, box, py, all) {
   const ids = new Set((cell.children || []).map(o => o.id));
-  const rows = edRows(sf, fk, [-Infinity, Infinity], b => ids.has(b.id));
-  let k = rows.findIndex(r => py < (r.vtop + r.bottom) / 2);
-  if (k < 0) k = rows.length;
-  const prev = rows[k - 1], next = rows[k], between = prev && next ? next.vtop - prev.bottom : null;
+  const rows = edRows(sf, fk, [-Infinity, Infinity], b => ids.has(b.id)), { k, prev, next } = edRowAt(rows, py), between = prev && next ? next.vtop - prev.bottom : null;
   const texts = (cell.children || []).filter(o => o.t === "text"), x = box[0] + (texts.length ? Math.min(...texts.map(o => o.x)) : 4);
   const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.vtop : box[1] + 4;
-  const line = prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
-  return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, box[2] - x - 4), line,
+  return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, box[2] - x - 4), line: edAddLine(prev, next, y),
            move: rows.slice(k).flatMap(r => r.items).map(i => i.id), below: between ?? ED_GAP, next: next?.vtop ?? 0,
-           last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0,
+           last: rows.at(-1)?.bottom ?? 0, bottom: edRowsFoot(all),
            cell: { id: t.id, r: cell.r, c: cell.c, box } };
 }
 function edAddGhost(sf, at) {                               // where it would go, as the mouse moves: a line at the place
@@ -1259,7 +1240,7 @@ function edPlace(obj, h, at, type = false) {                 // a new object whe
       const t = edFind(list, at.cell.id);                   //  is under the table moving down with it)
       list = t.cells.find(x => x.r === at.cell.r && x.c === at.cell.c).children ||= [];
     }
-    const o = { id, ...obj, x: Math.round((at.x - ox) * 100) / 100, y: Math.round((at.y - oy) * 100) / 100 }, first = list.findIndex(m => at.move.includes(m.id));
+    const o = { id, ...obj, x: round2(at.x - ox), y: round2(at.y - oy) }, first = list.findIndex(m => at.move.includes(m.id));
     list.splice(first < 0 ? list.length : first, 0, o);     // (in the order read: before what comes after it)
     const f = from - oy;
     compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,
@@ -1303,7 +1284,7 @@ function edSetSize(dim, raw) {                              // a picture's or a 
   const style = edStyle(ref.fk);
   edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id), s0 = structuredClone(t), r = t.h / t.w;
     if (t.t === "group") return edScaleBody(t, s0, dim === "w" ? v / s0.w : v / s0.h, style);
-    if (dim === "w") { t.w = v; if (ED.lock) t.h = Math.round(v * r * 100) / 100; } else { t.h = v; if (ED.lock) t.w = Math.round(v / r * 100) / 100; } }, { merge: `size:${ref.id}` });
+    if (dim === "w") { t.w = v; if (ED.lock) t.h = round2(v * r); } else { t.h = v; if (ED.lock) t.w = round2(v / r); } }, { merge: `size:${ref.id}` });
 }
 
 // ---------- the panel: what is picked, or the question's details ----------

@@ -167,7 +167,7 @@ function bdCutWords(p, from, to) {
   while (p.runs.at(-1) && (p.runs.at(-1).lb || p.runs.at(-1).br || p.runs.at(-1).s?.trim() === "")) p.runs.pop();
 }
 const bdShiftUnder = (out, not, foot, dy) => {             // what stands from foot down, moved by dy, the piece with it
-  for (const x of out.objects) if (x !== not && (x.y || 0) >= foot) x.y = Math.round((x.y + dy) * 100) / 100;
+  for (const x of out.objects) if (x !== not && (x.y || 0) >= foot) x.y = round2(x.y + dy);
   for (const s of out.spaces || []) if (s.y >= foot) s.y += dy;
   out.h = Math.max(0, (out.h || 0) + dy);
 };
@@ -175,7 +175,7 @@ const bdShiftUnder = (out, not, foot, dy) => {             // what stands from f
 function noMoreLines(piece, style) {
   const lines = bdLinesOf("", piece).filter(l => l.more);
   if (!lines.length) return piece;
-  const out = structuredClone(piece), objs = [...CORE.frame.walk(out.objects)].map(([o]) => o);
+  const out = structuredClone(piece), objs = objectsIn(out.objects);
   for (const l of lines.reverse()) {                       // (the last first: places in a para stay right)
     const o = objs.find(x => x.id === l.id), was = CORE.layout.textBox(o, style);
     bdCutWords(o.paras[l.k], l.from, l.to);
@@ -213,7 +213,7 @@ function bdRepaged(id, key, piece, style) {
   const on = BD.L.space && BD.L.back, q = C.q[id], base = on ? piece : noMoreLines(piece, style);
   const lines = BD.L.space ? bdLinesOf(key, base) : [], copies = on ? (q.additional || []).map((a, k) => ({ ...a, k })).filter(a => bdLineHome(q, a) === key && BD.backAt.has(`${id}|d${a.k}`)) : [];
   if (!lines.length && !copies.length) return base;
-  const out = structuredClone(base), objs = [...CORE.frame.walk(out.objects)].map(([o]) => o);
+  const out = structuredClone(base), objs = objectsIn(out.objects);
   for (const l of lines) {
     const page = BD.backAt.get(`${id}|${l.ref}`), p = objs.find(x => x.id === l.id)?.paras[l.k];
     if (page == null || !p) continue;
@@ -228,7 +228,7 @@ const bdBackHead = pg => `${pg.kind === "graph" ? `${pg.more ? "Additional " : "
 // a page of graph paper as the papers' (16 by 24 cm in 2 mm squares, each centimetre heavier, in turn lighter and heavier, the
 // left and foot edges heaviest): one path a weight
 function bdGraphPaper() {
-  const mm = 72 / 25.4, W = 80, H = 120, u = v => Math.round(v * 2 * mm * 100) / 100, path = { 0.2: "", 0.4: "", 0.7: "" };
+  const mm = 72 / 25.4, W = 80, H = 120, u = v => round2(v * 2 * mm), path = { 0.2: "", 0.4: "", 0.7: "" };
   const weight = i => i % 5 ? 0.2 : i % 10 ? 0.4 : 0.7;
   for (let i = 0; i <= W; i++) path[weight(i)] += `M${u(i)} 0V${u(H)}`;
   for (let j = 0; j <= H; j++) path[weight(H - j)] += `M0 ${u(j)}H${u(W)}`;
@@ -409,12 +409,12 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         cur.push({ el: g, h: Math.ceil(g.frameHeight) + 8, item: id, part: key, given: true });
         edTypesetRuns(runs, q.style.size, q.maths_styles?.[0]).then(n => { if (n && state.page === "build") redraw(); });
       }
-      const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
+      const spaced = isWritten && L.space && book.def.answers;
       const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
       const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
-        Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0}px` });
+        sizeFrame(el, piece, 0);
         if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc(shortLabel(C.byId[id]))}</span>`);
         return el;
       };

@@ -19,7 +19,7 @@ async function pdfOf(docs, title, step) {
   doc.setCreator(SITE.name);
   const view = bdPrintView(docs, true), P = { L, doc, fonts: new Map(), glyphs: new Map(), images: new Map(), base: new Map(), missing: new Set(), view, pending: [] };
   try {
-    await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
+    await bdDrawn(view);
     for (const sheet of [...view.children]) {
       await pdfPage(P, sheet.firstElementChild);
       if (step?.() === false) return null;

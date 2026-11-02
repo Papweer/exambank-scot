@@ -161,9 +161,9 @@ function ptApply(q, roots) {
       const lbl = pc.objects.find(o => o.t === "slot" && o.k === "label" && o.part === old);
       const own = pc.objects.filter(o => o.t === "text" && (!lbl || o.x > lbl.x)).sort((a, b) => a.x - b.x)[0];
       const dx = g.t[d] - (own ? own.x : g.t[ptDepth(old)]);
-      pc.objects = pc.objects.map(o => o.t === "slot" && o.k === "marks" ? o : { ...o, x: Math.round((o.x + dx) * 100) / 100, ...(o.t === "text" ? { w: Math.max(60, Math.round((o.w - dx) * 100) / 100) } : {}) });
+      pc.objects = pc.objects.map(o => o.t === "slot" && o.k === "marks" ? o : { ...o, x: round2(o.x + dx), ...(o.t === "text" ? { w: Math.max(60, round2(o.w - dx)) } : {}) });
     }
-    if (pc?._fresh) { const tx = pc.objects.find(o => o.t === "text"); tx.x = g.t[d]; tx.w = Math.round((pc.w - g.t[d] - 30) * 100) / 100; delete pc._fresh; }
+    if (pc?._fresh) { const tx = pc.objects.find(o => o.t === "text"); tx.x = g.t[d]; tx.w = round2(pc.w - g.t[d] - 30); delete pc._fresh; }
     if (pc) pieces[lbl] = pc;
     if (row) ms[lbl] = row;
     p.label = lbl;
@@ -196,7 +196,7 @@ function ptApply(q, roots) {
     if (k === "stem") continue;
     pc.objects = pc.objects.filter(o => !(o.t === "slot" && o.k === "label"));
     pc.objects.unshift(...prints(pieces, k).map(l => { const was = asBefore(pc, l)?.[0];
-      return { id: `${k}-l-${l}`, t: "slot", k: "label", part: l, x: was ? was.x : Math.round(ptLabelX(g, l) * 100) / 100, y: was ? was.y : 0 }; }));
+      return { id: `${k}-l-${l}`, t: "slot", k: "label", part: l, x: was ? was.x : round2(ptLabelX(g, l)), y: was ? was.y : 0 }; }));
     if (!lead.has(k) && !pc.objects.some(o => o.t === "slot" && o.k === "marks")) pc.objects.push({ id: `${k}-m`, t: "slot", k: "marks", part: k, x: pc.w, y: 0 });
     if (lead.has(k)) pc.objects = pc.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
   }
@@ -204,8 +204,7 @@ function ptApply(q, roots) {
   for (const k of CORE.scheme.schemeRows(q)) {
     if (k === "q") continue;                                 // (a row for the whole question: as it is)
     const row = ms[k];
-    const strip = list => list.filter(o => !(o.t === "slot" && (o.k === "label" || o.k === "num"))).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: strip(c.children || []) })) } : o);
-    row.objects = strip(row.objects);
+    row.objects = ptNoSlots(row.objects, ["label", "num"]);
     const tbl = row.objects.find(o => o.t === "table");
     const put = (slot, at0) => {
       const was = asBefore(row, slot.k === "num" ? null : slot.part) || (slot.k === "num" && printed.get(row)?.get("#")) || null;
@@ -214,7 +213,7 @@ function ptApply(q, roots) {
         let cell = tbl.cells.find(c => c.r === 0 && c.c === at.c);
         if (!cell) tbl.cells.push(cell = { r: 0, c: at.c, children: [] });
         const under = at.kept ? 0 : (cell.children || []).filter(o => o.t === "slot" && (o.k === "label" || o.k === "num") && Math.abs(o.x - at.x) < 12).length;
-        (cell.children ||= []).push({ ...slot, x: at.x, y: Math.round((at.y + under * g.line) * 100) / 100 });
+        (cell.children ||= []).push({ ...slot, x: at.x, y: round2(at.y + under * g.line) });
       } else row.objects.push({ ...slot, x: at.x, y: at.y });
     };
     if (first && g.num) put({ id: `${k}-n`, t: "slot", k: "num" }, g.num);
@@ -256,12 +255,14 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
 function ptSplit(n) {                                        // a marked part getting its first sub-part: it becomes its (i)
   return { p: { label: "+lead", marks: null, meta: {} }, kids: [{ p: n.p, kids: [] }] };
 }
+const ptAddBeside = (key, after) => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n) + after, 0, n); return n; };
+const ptNoSlots = (list, kinds) => list.filter(o => !(o.t === "slot" && kinds.includes(o.k))).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: ptNoSlots(c.children || [], kinds) })) } : o);   // (in a table's cells too)
 const PT_OPS = {
   whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question's one part can be the question itself",
   addEnd: () => (q, roots) => { const p = ptFresh(q), n = { p, kids: [] }; roots.push(n); return n; },
   addParts: () => (q, roots) => { const a = ptFresh(q), b = ptFresh(q, a._next), n = { p: a, kids: [] }; roots.push(n, { p: b, kids: [] }); return n; },   // (a question of none: one part alone would be no parts)
-  addAfter: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n) + 1, 0, n); return n; },
-  addBefore: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n), 0, n); return n; },
+  addAfter: key => ptAddBeside(key, 1),
+  addBefore: key => ptAddBeside(key, 0),
   addSub: key => (q, roots) => {
     const at = ptFind(roots, key);
     if (ptDepth(key) >= PT_MAX) return "Three levels at most: (a), (i), (A)";
@@ -396,7 +397,7 @@ function ptAddStem() {                                       // a text for the q
     const num = found ? found[1] : { id: `o${++n}`, t: "slot", k: "num", x: 3.39, y: 0 };
     if (found) found[0].splice(found[0].indexOf(num), 1);
     id = `o${++n}`;
-    q.pieces = { stem: { w: first?.w ?? 457.9, h: 13.29, objects: [{ ...num, y: 0 }, { id, t: "text", x, y: 0, w: Math.round(((first?.w ?? 457.9) - x - 30) * 100) / 100, paras: [{ runs: [] }] }] }, ...q.pieces };
+    q.pieces = { stem: { w: first?.w ?? 457.9, h: 13.29, objects: [{ ...num, y: 0 }, { id, t: "text", x, y: 0, w: round2((first?.w ?? 457.9) - x - 30), paras: [{ runs: [] }] }] }, ...q.pieces };
   });
   edPanels(); edRefreshChrome();
   txBegin({ fk: "q:stem", id }, null);
@@ -442,18 +443,18 @@ function ptFoldStem(q) {                                     // a question's tex
 function ptToWhole(q, roots, part) {
   let n = edMaxId(q);
   const next = () => `o${++n}`, pc = part && q.pieces[part.label], row = part && q.ms?.[part.label];
-  const keep = list => list.filter(o => !(o.t === "slot" && o.k === "label")).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: keep(c.children || []) })) } : o);
+  const keep = list => ptNoSlots(list, ["label"]);
   let stem = q.pieces.stem;
   if (pc) {                                                  // (its text under the question's, a piece's gap between them, at
     const own = pc.objects.filter(o => o.t === "text").sort((a, b) => a.x - b.x)[0], lbl = pc.objects.find(o => o.t === "slot" && o.k === "label");   //  its indent)
     const to = stem?.objects.filter(o => o.t === "text").sort((a, b) => a.x - b.x)[0]?.x ?? lbl?.x ?? own?.x ?? 0, dx = own ? to - own.x : 0;
     const objs = keep(pc.objects || []).map(o => o.t === "slot" && (o.k === "marks" || o.k === "num") ? o
-      : { ...o, x: Math.round((o.x + dx) * 100) / 100, ...(o.t === "text" ? { w: Math.round((o.w - dx) * 100) / 100 } : {}) });
-    if (stem) { const dy = stem.h + 9; stem.objects.push(...objs.map(o => ({ ...o, y: Math.round((o.y + dy) * 100) / 100 }))); stem.h = dy + pc.h; stem.w = Math.max(stem.w, pc.w); }
+      : { ...o, x: round2(o.x + dx), ...(o.t === "text" ? { w: round2(o.w - dx) } : {}) });
+    if (stem) { const dy = stem.h + 9; stem.objects.push(...objs.map(o => ({ ...o, y: round2(o.y + dy) }))); stem.h = dy + pc.h; stem.w = Math.max(stem.w, pc.w); }
     else q.pieces.stem = stem = { ...pc, objects: objs };
   } else if (!stem) {                                        // (no text left: one made, the number kept)
     const old = Object.values(q.pieces).map(p => ptNumIn(p.objects)?.[1]).find(Boolean), w = Object.values(q.pieces)[0]?.w ?? 457.9, x = ptLabelX(ptGrid(q), "a");
-    q.pieces.stem = stem = { w, h: 13.29, objects: [{ ...(old || { t: "slot", k: "num", x: 3.39 }), id: next(), y: 0 }, { id: next(), t: "text", x, y: 0, w: Math.round((w - x - 30) * 100) / 100, paras: [{ runs: [] }] }] };
+    q.pieces.stem = stem = { w, h: 13.29, objects: [{ ...(old || { t: "slot", k: "num", x: 3.39 }), id: next(), y: 0 }, { id: next(), t: "text", x, y: 0, w: round2(w - x - 30), paras: [{ runs: [] }] }] };
   }
   if (!stem.objects.some(o => o.t === "slot" && o.k === "marks")) stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: Math.max(0, stem.h - 13.29) });
   const rest = row ? { ...row, objects: keep(row.objects) } : ptNewRow(q, next);

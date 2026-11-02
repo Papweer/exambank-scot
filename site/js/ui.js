@@ -44,6 +44,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const html = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const sum = (list, f = x => x) => list.reduce((s, x) => s + f(x), 0);
+const round2 = v => Math.round(v * 100) / 100;
 // a string's hash, for shuffling (a list sorted by the hashes of seed|id): FNV-1a, then murmur3's final mixing, without
 // which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (: Higher
 // Physics' 10 questions from 4.3 papers on average, 8.2 mixed, as a true shuffle)
@@ -179,6 +180,18 @@ function textRuns(text, middleDot = false, formulas = hasFormulas()) {
 }
 
 // ---------- questions drawn by the rendering core ----------
+// every object in a frame's objects, and every run of a question's texts with its size (its pieces', its scheme's)
+const objectsIn = objs => [...CORE.frame.walk(objs)].map(([o]) => o);
+function eachRun(q, fn) {
+  const each = (frames, style) => { for (const f of frames) for (const o of objectsIn(f?.objects)) if (o.t === "text") for (const p of o.paras || []) for (const r of p.runs || []) fn(r, r.size ?? o.size ?? style?.size ?? 0); };
+  each(Object.values(q.pieces || {}), q.style);
+  each([...Object.values(q.ms || {}), q.ms_head], q.ms_style);
+}
+// a frame drawn, as wide as its piece and as tall as it draws; a piece printing left of its rule reaches past its origin
+function sizeFrame(el, piece, left) {
+  const x0 = Math.min(0, piece.x0 || 0);
+  Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
+}
 // The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
 // printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
 // the text after it). A mark is its part's (a question without parts, or one marked as a whole, its slot under "q":
@@ -370,9 +383,8 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
         p.frame.appendChild(tick);
       }
     });
-    const x0 = Math.min(0, piece.x0 || 0);
-    Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`,
-                             marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
+    sizeFrame(p, piece, left);
+    p.style.marginBottom = `${gap}px`;
     el.appendChild(p);
     w = Math.max(w, piece.w - left + marksRoom(fills, q.style));   // (the marks reach a little past the column)
     h += Math.ceil(p.frameHeight) + gap;
