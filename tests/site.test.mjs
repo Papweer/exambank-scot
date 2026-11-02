@@ -1663,5 +1663,9 @@ const tickNames = await page.evaluate(async () => { await loadCourse("higher-pho
   return { words: tickAnswer(C.q[list], "A"), picture: tickAnswer(C.q[grid], "C"), names }; });
 check(tickNames.words === "Auto-bracketing" && tickNames.picture === "Box 3 of 4", "a tick box is named by the words on its row, a picture by its place, whatever is printed on the picture", JSON.stringify(tickNames));
 check(tickNames.names === "Analysis,Analysis,true", "a course may name its written section as its papers do", JSON.stringify(tickNames));
+const keyless = await page.evaluate(async () => (await Promise.all(SITE.courses.map(async c => {   // (a key can fall out at export, a tick box's matched by its words)
+  const { index } = await fetch(`data/${c.id}/course.${c.v}.json?v=${c.v}`).then(r => r.json());
+  return index.filter(e => e.type === "mcq" && !e.answer).map(e => `${c.id} ${e.id}`); }))).flat());
+check(!keyless.length, "every multiple-choice question on the site has its key", keyless.slice(0, 12).join());
 
 await finish();
