@@ -1656,13 +1656,14 @@ check(schemeEdit.before.join() === "false,scheme" && schemeEdit.code.join() === 
 const yourWords = await page.evaluate(() => bkWords({ pieces: { stem: { objects: [{ t: "text", paras: [{ runs: [{ s: "I", i: 1 }, { s: "n your CO" }, { s: "2", sub: 1 }, { lb: 1 }, { s: "3 × 10" }, { s: "8", sup: 1 }, { s: " m per cm" }, { s: "3", sup: 1 }, { tab: 1 }, { s: "90°︀" }] }] }] } } }));
 check(yourWords === "In your CO2 3 × 10^8 m per cm3 90°", "a question of yours reads as the bank's search text: runs meet as printed, a number raised on a number a power", yourWords);
 
-await page.evaluate(() => loadCourse("higher-physical-education"));
-await page.evaluate(async () => { state.basket = C.entries.filter(e => e.id.startsWith("modern_2019_p")).map(e => e.id); await need(state.basket); go("build"); });
+await page.evaluate(() => loadCourse("higher-fashion-and-textile-technology"));
+await page.evaluate(async () => { state.basket = C.entries.filter(e => e.id.startsWith("modern_2023_p")).map(e => e.id); await need(state.basket); go("build"); });
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0 && document.querySelector('.bd-page[data-kind="cover"]'));
 const numbered = await page.evaluate(() => ({ cover: document.querySelector('.bd-page[data-kind="cover"]').innerText.replace(/\s+/g, " "), heads: [...document.querySelectorAll(".bd-section b:first-child")].map(b => b.textContent),
-  groups: [...document.querySelectorAll(".bd-cgroup .fgroup-title")].map(h => h.firstChild.textContent), kinds: FILTER.kind.opts.map(([k]) => k) }));
-check(/Total marks — 40 SECTION 1 — 32 marks .* SECTION 2 — 8 marks/.test(numbered.cover) && numbered.heads[0] === "SECTION 1 — 32 marks" && numbered.groups.join() === "Section 1,Section 2",
-      "sections that go by number: a paper without the left-out one numbers its own, none named twice", JSON.stringify(numbered));
-check(!numbered.kinds.includes("studied") && numbered.kinds.includes("explain"), "Browse offers the kinds a course's questions are, not all its family's", JSON.stringify(numbered.kinds));
+  groups: [...document.querySelectorAll(".bd-cgroup .fgroup-title")].map(h => h.firstChild.textContent) }));
+check(/Total marks — 45 SECTION 1 — 15 marks .* SECTION 2 — 30 marks/.test(numbered.cover) && numbered.heads[0] === "SECTION 1 — 15 marks" && numbered.groups.join() === "Section 1,Section 2",
+      "sections that go by number are not named twice", JSON.stringify(numbered));
+const kindsOffered = await page.evaluate(async () => { await loadCourse("higher-physical-education"); go("browse"); return FILTER.kind.opts.map(([k]) => k); });
+check(!kindsOffered.includes("studied") && kindsOffered.includes("explain"), "Browse offers the kinds a course's questions are, not all its family's", JSON.stringify(kindsOffered));
 
 await finish();

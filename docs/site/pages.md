@@ -763,7 +763,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 |---|---|
 | `cover` | The cover ([below](#covers-and-the-cover-editor)), when Covers is on. |
 | `sheets` | The course's sheets that are on, page images. A sheet the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is off until switched on, and the cover names it ("Reference may be made to the Data booklet"). |
-| `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. A paper numbers its own sections; a section's name follows the number unless it only is one (`exam` name "Section 1": `ownNameOf`, Higher Physical Education, Higher Fashion and Textile Technology). |
+| `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. A paper numbers its own sections; a section's name follows the number unless it only is one (`exam` name "Section 1": `ownNameOf`, Higher Fashion and Textile Technology). |
 | `sections` | Every section the booklet holds, in order: the recipe's `of`, or all of the course's. |
 | `spaces` | A separate answer booklet's spaces, in the sections it holds: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"); a question marked as a whole (no part with marks of its own), one space under "3.". |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |

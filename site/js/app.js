@@ -102,7 +102,7 @@ const sectionOf = e => e.section || (C.profile.exam?.[e.type] || !C.profile.exam
 const nameOfSection = k => SECTION_NAMES[k] || C.profile.exam?.[k]?.name || k;
 const shortOfSection = k => SECTION_SHORT[k] || C.profile.exam?.[k]?.short || nameOfSection(k);
 const sectionName = e => nameOfSection(sectionOf(e));
-const ownNameOf = k => /^Section \d+$/.test(nameOfSection(k)) ? "" : nameOfSection(k);   // (none where a course's go by number: Higher Physical Education's)
+const ownNameOf = k => /^Section \d+$/.test(nameOfSection(k)) ? "" : nameOfSection(k);   // (none where a course's go by number: Higher Fashion and Textile Technology's)
 const oneSection = () => courseSections().length < 2;      // (every question written, as Advanced Higher Physics': no type said anywhere)
 const courseSections = () => {                              // the sections of the course's exam, in its order (Advanced
   const own = Object.keys(C.profile.exam || {}).filter(k => SECTION_NAMES[k] || C.profile.exam[k].name);   // Higher Physics
