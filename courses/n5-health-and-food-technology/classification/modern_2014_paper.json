@@ -1,0 +1,290 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "HEALTH.nutrients",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "HEALTH.advice",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "HEALTH.advice",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "PRODUCT.hygiene",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": "",
+  "fixed": [
+   "dated",
+   "dated_note"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "HEALTH.needs",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "PRODUCT.stages",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "CONSUMER.choice",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "HEALTH.advice",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The most suitable picnic bag for the tourist attraction to sell is Picnic Bag A.",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "HEALTH.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "CONSUMER.ethical",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "CONSUMER.labelling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 1,
+    "topic": "CONSUMER.labelling",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The symbol is the Soil Association organic symbol.",
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "PRODUCT.stages",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "PRODUCT.properties",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "PRODUCT.investigate",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "CONSUMER.labelling",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "CONSUMER.ethical",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "CONSUMER.choice",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "CONSUMER.organisations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "CONSUMER.technology",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ }
+]

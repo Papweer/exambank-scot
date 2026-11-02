@@ -1,0 +1,251 @@
+[
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "METHODS.tests",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "METHODS.appropriate",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The method used to collect information on mental factors is the one the candidate described in (a)."
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "METHODS.model",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "METHODS.model",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "METHODS.model",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "PLANNING.purpose",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "RECORDING.methods",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "RECORDING.adapting",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "PLANNING.goals",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PLANNING.goals",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "PROCESS.approaches",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "PROCESS.approaches",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "Two approaches used to develop physical factors are fartlek training and interval training."
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6
+   },
+   {
+    "label": "b",
+    "marks": 2
+   },
+   {
+    "label": "c",
+    "marks": 2
+   }
+  ],
+  "q": 6,
+  "type": "written"
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "FACTORS.interaction",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "uses"
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROCESS.approaches",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PROCESS.approaches",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The approach the performer could have used to improve mental factors during this performance is the 3 R's of positive self-talk: recognise the mental trigger causing the loss of concentration, regroup by putting the performance into perspective, and refocus attention on the performance strategies.",
+    "material": "helps"
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

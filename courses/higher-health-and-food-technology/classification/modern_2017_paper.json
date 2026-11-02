@@ -1,0 +1,207 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "HEALTH.diseases",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "CONSUMER.technology",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 9,
+    "topic": "HEALTH.needs",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "PRODUCT.research",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "HEALTH.diseases",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "CONSUMER.ethical",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "PRODUCT.contamination",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "PRODUCT.stages",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "CONSUMER.choice",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "HEALTH.advice",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "HEALTH.interrelations",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": true,
+  "dated_note": "The marking instructions cite red and processed meat at no more than 90 g a day; the Scottish Dietary Goals now set it at 70 g a day.",
+  "fixed": [
+   "dated_note"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "CONSUMER.technology",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "PRODUCT.properties",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "CONSUMER.organisations",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "dated": false,
+  "dated_note": ""
+ }
+]

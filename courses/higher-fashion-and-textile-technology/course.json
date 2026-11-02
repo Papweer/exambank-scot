@@ -1,0 +1,59 @@
+{
+ "id": "higher-fashion-and-textile-technology",
+ "name": "Higher Fashion and Textile Technology",
+ "level": "Higher",
+ "subject": "Fashion and Textile Technology",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "sections": [
+    "one",
+    "two"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "one": {
+   "name": "Section 1",
+   "short": "Section 1",
+   "marks": 15,
+   "minutes": 30
+  },
+  "two": {
+   "name": "Section 2",
+   "short": "Section 2",
+   "marks": 30,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "TEXTILES": "Textiles",
+  "TECHNIQUES": "Construction",
+  "FASHION": "Fashion and industry",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2019",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

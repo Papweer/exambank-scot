@@ -1,0 +1,186 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "INGREDIENTS.dietary",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "INGREDIENTS.characteristics",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "INGREDIENTS.characteristics",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "INGREDIENTS.categories",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "TECHNIQUE.preparation",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "INGREDIENTS.storage",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "INGREDIENTS.storage",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "TECHNIQUE.equipment",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "e",
+    "marks": 1,
+    "topic": "TECHNIQUE.preparation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "f",
+    "marks": 1,
+    "topic": "TECHNIQUE.processes",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "INGREDIENTS.sustainable",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "INGREDIENTS.sustainable",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [
+     "c"
+    ],
+    "given": "The costs of the ingredients for eight portions of chocolate brownies are: unsalted butter £1.11, plain flour £0.85, dark chocolate £3.70, cocoa powder £0.32, eggs £0.45 and caster sugar £0.38."
+   },
+   {
+    "label": "e",
+    "marks": 1,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [
+     "d"
+    ],
+    "given": "The total cost to make eight portions of chocolate brownies is £6.81."
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

@@ -1,0 +1,60 @@
+{
+ "id": "n5-health-and-food-technology",
+ "name": "National 5 Health and Food Technology",
+ "level": "National 5",
+ "subject": "Health and Food Technology",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 60,
+   "minutes": 110
+  }
+ },
+ "units_short": {
+  "HEALTH": "Food for health",
+  "PRODUCT": "Product development",
+  "CONSUMER": "Food issues",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2018",
+  "modern_2019",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

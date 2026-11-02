@@ -1,0 +1,43 @@
+{
+ "id": "n5-practical-cookery",
+ "name": "National 5 Practical Cookery",
+ "level": "National 5",
+ "subject": "Practical Cookery",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 35,
+   "minutes": 60
+  }
+ },
+ "exam_format": 2027,
+ "units_short": {
+  "TECHNIQUE": "Equipment and techniques",
+  "INGREDIENTS": "Ingredients",
+  "DISHES": "Dishes",
+  "HYGIENE": "Hygiene",
+  "OFF": "Old course topics"
+ }
+}

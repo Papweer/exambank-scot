@@ -1,0 +1,146 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "INGREDIENTS.sustainable",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "INGREDIENTS.storage",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "INGREDIENTS.dietary",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "INGREDIENTS.characteristics",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "TECHNIQUE.equipment",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "TECHNIQUE.preparation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The costs of the ingredients for six portions of the lemon meringue pie are: plain flour £0·24, caster sugar £0·32, margarine £0·22, cornflour £0·18, lemons £0·70 and eggs £0·64."
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "DISHES.costing",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The total cost to make six portions of the lemon meringue pie is £2·30."
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "INGREDIENTS.characteristics",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "DISHES.control",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

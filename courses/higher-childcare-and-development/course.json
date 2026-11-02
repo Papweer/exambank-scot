@@ -1,0 +1,67 @@
+{
+ "id": "higher-childcare-and-development",
+ "name": "Higher Childcare and Development",
+ "level": "Higher",
+ "subject": "Childcare and Development",
+ "family": "social",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "sections": [
+    "development",
+    "theory",
+    "services"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "development": {
+   "name": "Child development",
+   "short": "Development",
+   "marks": 15,
+   "minutes": 34
+  },
+  "theory": {
+   "name": "Child development theory",
+   "short": "Theory",
+   "marks": 10,
+   "minutes": 22
+  },
+  "services": {
+   "name": "Services for children and young people",
+   "short": "Services",
+   "marks": 15,
+   "minutes": 34
+  }
+ },
+ "units_short": {
+  "DEVELOP": "Child development",
+  "THEORY": "Theory",
+  "SERVICES": "Services",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

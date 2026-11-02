@@ -1,0 +1,47 @@
+{
+ "id": "n5-fashion-and-textile-technology",
+ "name": "National 5 Fashion and Textile Technology",
+ "level": "National 5",
+ "subject": "Fashion and Textile Technology",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 30,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "TEXTILES": "Textiles",
+  "TECHNIQUES": "Techniques",
+  "FASHION": "Fashion and choice",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2018",
+  "modern_2019",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "id": "n5-care",
+ "name": "National 5 Care",
+ "level": "National 5",
+ "subject": "Care",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "development",
+    "social",
+    "values"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "development": {
+   "name": "Human development and behaviour",
+   "short": "Development",
+   "marks": 10,
+   "minutes": 18
+  },
+  "social": {
+   "name": "Social influences",
+   "short": "Social influences",
+   "marks": 10,
+   "minutes": 17
+  },
+  "values": {
+   "name": "Values and principles",
+   "short": "Values",
+   "marks": 20,
+   "minutes": 35
+  }
+ },
+ "units_short": {
+  "DEVELOP": "Development",
+  "SOCIAL": "Social influences",
+  "VALUES": "Values and principles",
+  "OFF": "Old course topics"
+ }
+}

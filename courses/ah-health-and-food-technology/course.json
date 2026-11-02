@@ -1,0 +1,62 @@
+{
+ "id": "ah-health-and-food-technology",
+ "name": "Advanced Higher Health and Food Technology",
+ "level": "Advanced Higher",
+ "subject": "Health and Food Technology",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2024,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2024 on)",
+   "short": "AH 2024–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2023,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2018–23)",
+   "short": "AH 2018–23"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 50,
+   "minutes": 150
+  }
+ },
+ "units_short": {
+  "HEALTH": "Food and health",
+  "SCIENCE": "Food science",
+  "CONSUMER": "Consumer issues",
+  "MANUFACTURE": "Manufacturing",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2018",
+  "modern_2019",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

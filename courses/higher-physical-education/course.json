@@ -1,0 +1,81 @@
+{
+ "id": "higher-physical-education",
+ "name": "Higher Physical Education",
+ "level": "Higher",
+ "subject": "Physical Education",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "sections": [
+    "knowledge",
+    "plan",
+    "scenario"
+   ],
+   "left_out": {
+    "q": [],
+    "sections": [
+     2
+    ],
+    "why": "Section 2 asks about a Personal Development Plan the candidate has created and implemented: as Dance's questions on the candidate's own dancing, nothing a learner can practise from the paper (the maintainer, 2026-11-02)"
+   }
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "Higher 2015–18",
+   "sections": [
+    "knowledge",
+    "scenario"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "knowledge": {
+   "name": "Section 1",
+   "short": "Section 1",
+   "marks": 32,
+   "minutes": 96
+  },
+  "scenario": {
+   "name": "Section 3",
+   "short": "Section 3",
+   "marks": 10,
+   "minutes": 30
+  }
+ },
+ "units_short": {
+  "FACTORS": "Factors",
+  "METHODS": "Collecting information",
+  "PLANNING": "Planning",
+  "PROCESS": "Development process",
+  "RECORDING": "Recording and evaluating",
+  "OFF": "Old course topics"
+ }
+}

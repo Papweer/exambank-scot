@@ -1,0 +1,69 @@
+{
+ "id": "higher-care",
+ "name": "Higher Care",
+ "level": "Higher",
+ "subject": "Care",
+ "family": "social",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "sections": [
+    "development",
+    "social",
+    "values"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "development": {
+   "name": "Human development and behaviour",
+   "short": "Development",
+   "marks": 12,
+   "minutes": 27
+  },
+  "social": {
+   "name": "Social influences",
+   "short": "Social influences",
+   "marks": 12,
+   "minutes": 27
+  },
+  "values": {
+   "name": "Values and principles",
+   "short": "Values",
+   "marks": 16,
+   "minutes": 36
+  }
+ },
+ "units_short": {
+  "DEVELOP": "Development",
+  "SOCIAL": "Social influences",
+  "VALUES": "Values and principles",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

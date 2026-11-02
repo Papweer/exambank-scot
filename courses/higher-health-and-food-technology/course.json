@@ -1,0 +1,61 @@
+{
+ "id": "higher-health-and-food-technology",
+ "name": "Higher Health and Food Technology",
+ "level": "Higher",
+ "subject": "Health and Food Technology",
+ "family": "food_textiles",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2016–18)",
+   "short": "Higher 2016–18"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 60,
+   "minutes": 120
+  }
+ },
+ "units_short": {
+  "HEALTH": "Food for health",
+  "PRODUCT": "Product development",
+  "CONSUMER": "Food issues",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2018",
+  "modern_2019",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}
