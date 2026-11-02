@@ -377,7 +377,7 @@ line handing over to its questions ("The following questions are based on the ca
 next question. N5 Business Management's second one, after a question, starts under that question's last mark. Numbers
 inside one are no question's (an exhibit's numbered list). Its block, exhibits and all, is cut out of the questions round
 it and given as a source, `n: "case"`, to the questions after it up to the next study or section; the hand-over line
-goes to its first question. What a section prints between its rubric and its first question, words no fixed phrase
+goes to its first question, and leaves the question before. What a section prints between its rubric and its first question, words no fixed phrase
 explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
 table), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
 ("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. A study after a question starts

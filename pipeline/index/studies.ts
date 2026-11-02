@@ -84,7 +84,12 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
     for (const q of questions) {
       q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
     }
-    if (b.closed && served[0] && served[0].regions[0]?.page === to.page && served[0].regions[0].rect[1] > to.y) served[0].regions[0].rect[1] = to.y;   // (the hand-over line: its first question's)
+    const first = served[0], top = first?.regions[0];
+    if (b.closed && first && top?.page === to.page && top.rect[1] > to.y) {   // (the hand-over line: its first question's, and left by the one before)
+      const line: Region = { page: to.page, rect: [24, to.y, ix.page(to.page).w - 24, top.rect[1]] };
+      top.rect[1] = to.y;
+      for (const q of questions) if (q !== first) q.regions = q.regions.flatMap((r) => cutRegion(r, line));
+    }
     for (const q of served) (q.sources ??= []).push({ n: "case", regions });
     any = true;
   });

@@ -120,3 +120,9 @@ test("a chart past a question's last mark is the next question's, and stops a se
   assert.equal(q2.regions[0]!.rect[1] < 100, true);
   assert.equal(q2.sources, undefined);
 });
+
+test("a case study's hand-over line is its first question's, and leaves the question before (N5 Business Management 2024)", { skip: !fs.existsSync(loadCourse("n5-business-management").pdf("modern_2024_paper")) }, () => {
+  const { questions } = indexed("n5-business-management", "modern_2024").file, said = "The following questions are based on";
+  assert.ok(!questions.find((e) => e.q === 1)!.text.includes(said));
+  assert.ok(questions.find((e) => e.q === 2)!.text.startsWith(said));
+});
