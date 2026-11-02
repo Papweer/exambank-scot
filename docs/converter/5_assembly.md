@@ -711,6 +711,9 @@ how far over it was) and `reset.scaled` (a group's size).
   drawn a tenth smaller than modern ones in a built paper.
 - **The fit's order: tracking up to 5%, room, one size per figure or table, re-breaking, then a flag** (the agreed
   policy). Text set smaller than 0.85 looks wrong, so `GROUP_MIN` stops there and the rest is flagged.
+  Looked at again and kept (the maintainer, 2026-11-02), after physics-2c's recheck found tables set up to 15% under print for one
+  line over its room. Measured on the seven courses most affected: the rule now, 168 tables scaled, 1,105 texts small, 55 overlaps;
+  a 2 pt allowance, 79, 592, 82; only the line over shrunk, 0, 110, 56; never shrunk, 0, 0, 115.
 - **Formulas keep their printed size when re-set** (the maintainer, 2026-10-25), at MathType's size as on the modern
   papers; set at the body's scale they came out smaller than the text beside them.
 - **Each re-set text stays on its printed first baseline** (2026-10-25): kept by its top, an old paper's sentence sat
