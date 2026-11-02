@@ -623,7 +623,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))
                          return !!f?.querySelector("svg") && !g.querySelector(".missing") && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5; };
     const out = { page: drawn(el.querySelector(".q-given")), builder: drawn(document.querySelector(".bd-givenblock .bd-given")) };
     el.remove();
-    delete q.ms;                                           // (a copy keeps no originals)
+    delete q.ms;                                           // (its pictures are addresses here, a file's are data URLs)
     out.file = !!bkClean(q)?.parts.find(p => p.label === "b").given.some(r => r.tex === "y=2e^{5x}-3e^{2x}")
       && !bkClean({ ...q, parts: [{ label: "b", given: [{ tex: 5 }] }] }) && bkFormulaKeys(q).has("11.00|y=2e^{5x}-3e^{2x}");
     BD.keep.delete(id); state.basket = [];
