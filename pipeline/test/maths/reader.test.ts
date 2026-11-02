@@ -495,6 +495,13 @@ test("a vector stands on its letters' baseline, its arrow over them: its line re
   assert.ok(found[0]!.tex.endsWith("\\overrightarrow{AC}") && Math.abs(found[0]!.baseline - 386) < 0.5, `${found[0]!.tex} ${found[0]!.baseline}`);
 });
 
+test("a gap every such letter shows is that letter's, no word space: a lone one is (AH Physics revised 2013's reflectivity; Mechanics 2021's rad s)", () => {
+  const over = (t: string, gaps: Record<number, number>): G[] => { let x = 100; return [...[...t].map((c, i) => { const g = { c, x, y: 110, f: UP, w: 5 }; x += 5 + (gaps[i] ?? 0); return g; }), { c: "2", x: 112, y: 128, f: UP, w: 5 }]; };
+  const read = (t: string, gaps: Record<number, number>) => texs(over(t, gaps), [bar(99, 135, 114)])[0]!;
+  assert.ok(!read("tatbtc", { 0: 0.9, 2: 0.9, 4: 0.9 }).includes("\\ "));
+  assert.ok(read("rads", { 2: 0.95 }).includes("\\ "));
+});
+
 test("a bar drawn over one letter spans it, as over several (AH Statistics 2021 P2 Q7's X̄): an accent's one width would cover half of it", () => {
   assert.deepEqual(texs([{ c: "X", x: 100, y: 120, f: IT, w: 7.3 }], [bar(100, 107.5, 110)]), ["\\overline{X}"]);
 });

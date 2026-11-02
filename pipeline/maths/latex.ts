@@ -238,7 +238,12 @@ class Printer {
     };
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     // the median gap between upright letters side by side: its letter pitch
-    const pairs = atoms.flatMap((a, n) => (n && uprightLetter(a.base) && uprightLetter(atoms[n - 1]!.base) ? [ends[n]![0] - ends[n - 1]![1]] : [])), letterGap = pairs.length ? median(pairs) : Infinity;
+    const pairs = atoms.flatMap((a, n) => (n && uprightLetter(a.base) && uprightLetter(atoms[n - 1]!.base) ? [[(atoms[n - 1]!.base as MG).c, ends[n]![0] - ends[n - 1]![1]] as const] : []));
+    const letterGap = pairs.length ? median(pairs.map((p) => p[1])) : Infinity;
+    const pitchAfter = (c: string | null) => {        // (a letter's own, where it recurs: every t of "reflectivity" stands 0.08 em past its box in that face, no space; "rad s"'s d once)
+      const own = pairs.filter((p) => p[0] === c).map((p) => p[1]);
+      return own.length > 1 ? Math.max(letterGap, median(own)) : letterGap;
+    };
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
       && ends[n]![0] - ends[n - 1]![1] < TIGHT * em && ends[n + 1]![0] - ends[n]![1] < TIGHT * em;
     // a hyphen ending it: "x-axis"
@@ -253,7 +258,7 @@ class Printer {
         if (a.presup || a.presub) gap = Math.min(start, ...[...glyphsOf(a.presup), ...glyphsOf(a.presub)].map((g) => g.box[0])) - prevEnd;
         const joins = uprightLetter(b) && !b.acc && b.cancel === undefined;
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
-        const inWord = joins && run.length > 0 && gap > letterGap + WORD_SPACE * em;
+        const inWord = joins && run.length > 0 && gap > pitchAfter(prevC) + WORD_SPACE * em;
         const space = spaceOf(gap, em, inWord || (!isCon(b!) && !!b!.spaced), c, prevC, n === 1 && !at, false);
         if (space) { flush(); out.push(space); }
         if (afterTall && !space) { flush(); out.push(tallGap(b!)); }
