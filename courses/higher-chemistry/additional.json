@@ -11,6 +11,16 @@
    "kind": "diagram"
   }
  ],
+ "modern_2017_p2_q10": [
+  {
+   "part": "c.i",
+   "object": [
+    2,
+    3
+   ],
+   "kind": "diagram"
+  }
+ ],
  "modern_2017_p2_q5": [
   {
    "part": "a.i",
@@ -29,6 +39,19 @@
   {
    "part": "d.i",
    "kind": "diagram"
+  },
+  {
+   "part": "b.i",
+   "from": "b",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "kind": "diagram"
   }
  ],
  "modern_2018_p2_q6": [
@@ -36,6 +59,21 @@
    "part": "c.i",
    "from": "c",
    "object": 6,
+   "kind": "diagram"
+  }
+ ],
+ "modern_2018_p2_q7": [
+  {
+   "part": "a.i",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
    "kind": "diagram"
   }
  ],
@@ -75,6 +113,15 @@
    "part": "c",
    "object": 5,
    "kind": "diagram"
+  },
+  {
+   "part": "b",
+   "object": [
+    1,
+    2,
+    3
+   ],
+   "kind": "diagram"
   }
  ],
  "modern_2020_p2_q4": [
@@ -86,6 +133,24 @@
  "modern_2020_p2_q7": [
   {
    "part": "a",
+   "kind": "diagram"
+  }
+ ],
+ "modern_2022_p2_q6": [
+  {
+   "part": "a.ii.A",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
    "kind": "diagram"
   }
  ],
@@ -116,6 +181,18 @@
   {
    "part": "c",
    "object": 3,
+   "kind": "diagram"
+  }
+ ],
+ "modern_2024_p2_q4": [
+  {
+   "part": "a.iv.C",
+   "object": [
+    1,
+    2,
+    3,
+    4
+   ],
    "kind": "diagram"
   }
  ],
@@ -207,6 +284,16 @@
    "part": "q",
    "from": "stem",
    "kind": "table"
+  }
+ ],
+ "revised_higher_2014_p2_q4": [
+  {
+   "part": "a",
+   "object": [
+    1,
+    2
+   ],
+   "kind": "diagram"
   }
  ],
  "revised_higher_2015_p2_q2": [

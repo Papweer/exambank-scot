@@ -11,6 +11,23 @@
    "kind": "diagram"
   }
  ],
+ "modern_2017_p2_q12": [
+  {
+   "part": "a",
+   "from": "stem",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "kind": "diagram"
+  }
+ ],
  "modern_2017_p2_q9": [
   {
    "part": "c.ii",
@@ -38,7 +55,11 @@
  "modern_2020_p2_q9": [
   {
    "part": "a.i",
-   "object": 2,
+   "object": [
+    1,
+    2,
+    3
+   ],
    "kind": "diagram"
   }
  ],
@@ -65,6 +86,19 @@
    "part": "c.iii",
    "object": 2,
    "kind": "table"
+  },
+  {
+   "part": "c.iv",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "kind": "diagram"
   }
  ],
  "modern_2026_p2_q4": [

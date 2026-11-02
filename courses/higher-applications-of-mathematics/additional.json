@@ -25,6 +25,17 @@
   {
    "part": "b",
    "kind": "diagram"
+  },
+  {
+   "part": "a",
+   "object": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "kind": "diagram"
   }
  ],
  "modern_2025_p1_q10": [

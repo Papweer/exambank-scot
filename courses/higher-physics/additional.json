@@ -5,6 +5,17 @@
    "kind": "diagram"
   }
  ],
+ "modern_2016_p2_q7": [
+  {
+   "part": "c",
+   "object": [
+    1,
+    2,
+    3
+   ],
+   "kind": "diagram"
+  }
+ ],
  "modern_2018_p2_q9": [
   {
    "part": "b.iii",
@@ -39,6 +50,16 @@
  "modern_2024_p2_q4": [
   {
    "part": "b.ii",
+   "kind": "diagram"
+  }
+ ],
+ "modern_2024_p2_q6": [
+  {
+   "part": "a.i",
+   "object": [
+    1,
+    2
+   ],
    "kind": "diagram"
   }
  ],

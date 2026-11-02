@@ -111,6 +111,16 @@
    "kind": "diagram"
   }
  ],
+ "modern_2024_p2_q11": [
+  {
+   "part": "d",
+   "object": [
+    1,
+    2
+   ],
+   "kind": "diagram"
+  }
+ ],
  "modern_2024_p2_q3": [
   {
    "part": "b",
@@ -132,6 +142,17 @@
  "modern_2025_p2_q2": [
   {
    "part": "b.i",
+   "kind": "diagram"
+  }
+ ],
+ "modern_2025_p2_q6": [
+  {
+   "part": "a",
+   "object": [
+    1,
+    2,
+    3
+   ],
    "kind": "diagram"
   }
  ],

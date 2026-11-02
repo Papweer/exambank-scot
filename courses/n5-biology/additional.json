@@ -44,7 +44,11 @@
  "modern_2022_p2_q17": [
   {
    "part": "a",
-   "object": 2,
+   "object": [
+    1,
+    2,
+    3
+   ],
    "kind": "grid"
   }
  ],
@@ -57,7 +61,10 @@
  "modern_2024_p2_q15": [
   {
    "part": "b.i",
-   "object": 1,
+   "object": [
+    1,
+    2
+   ],
    "kind": "grid"
   }
  ],
