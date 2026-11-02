@@ -495,6 +495,10 @@ test("a vector stands on its letters' baseline, its arrow over them: its line re
   assert.ok(found[0]!.tex.endsWith("\\overrightarrow{AC}") && Math.abs(found[0]!.baseline - 386) < 0.5, `${found[0]!.tex} ${found[0]!.baseline}`);
 });
 
+test("a bar drawn over one letter spans it, as over several (AH Statistics 2021 P2 Q7's X̄): an accent's one width would cover half of it", () => {
+  assert.deepEqual(texs([{ c: "X", x: 100, y: 120, f: IT, w: 7.3 }], [bar(100, 107.5, 110)]), ["\\overline{X}"]);
+});
+
 test("a rule in a colour its glyphs are not is an examiner's, no overline of the line under it (old Higher Mathematics 2011 MS's red underlines)", () => {
   const gs = [{ c: "−", x: 100, y: 120, f: SYM, w: 5.5 }, { c: "p", x: 106, y: 120, f: IT, w: 5 }, { c: "<", x: 113, y: 120, f: SYM, w: 5.5 }, ...word("133", 120, { y: 120, f: UP, w: 5 })];
   assert.ok(!texs(gs, [{ ...bar(100, 136, 110), stroke: 0xff0000 }]).some((t) => t?.includes("overline")));

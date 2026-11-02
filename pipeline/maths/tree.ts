@@ -15,7 +15,7 @@ import { BINARY } from "../pdf/symbols.ts";
 /** the signs MathJax spaces as operators, with an en dash (Word's maths types a minus as one; printed as "-") */
 export const SIGNS_SPACED: ReadonlySet<string> = new Set([...BINARY, "–"]);
 /** upright words that are maths (\\sin), set against a formula */
-export const WORD_SPACE = 0.08;     // em: letters no further apart than their word's pitch and this are one word's (MathType's stand flush, its text spaces from 0.1)
+export const WORD_SPACE = 0.06;     // em: letters no further apart than their word's pitch and this are one word's (MathType's stand within 0.02 of it, "cosec" spaced out at 0.05; a space, "rad s", from 0.06: 24,041 gaps of three courses)
 export const FUNCTIONS: ReadonlySet<string> = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cosec", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan",
   "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);
 

@@ -126,6 +126,8 @@ function upright(word: string, text = true, typed = false): string {
 }
 
 const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !!m && FUNCTIONS.has(m[1] ?? m[2] ?? ""); };
+const endsInName = (piece: string | undefined) => !!piece && (isFunction(piece) || FUNCTIONS.has(/\\(?:operatorname\{)?([a-z]+)\}?$/.exec(piece)?.[1] ?? ""));
+const startsWithName = (piece: string | undefined) => !!piece && FUNCTIONS.has(/^\\(?:operatorname\{)?([a-z]+)/.exec(piece)?.[1] ?? "");
 
 /** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
 const reach = (g: MG): number => Math.max(g.box[2], g.ink[2]);
@@ -143,7 +145,7 @@ function spaceOf(gap: number, em: number, typed: boolean, c: string | null, prev
   return gap > SPACE * em && opening && SIGNS.includes(prevC) ? "\\ " : null;
 }
 /** a space beside a function name left out: MathJax spaces the name itself */
-const unspaced = (out: readonly string[]) => out.filter((t, k) => !(t === "\\ " && [k - 1, k + 1].some((m) => m >= 0 && m < out.length && isFunction(out[m]!))));
+const unspaced = (out: readonly string[]) => out.filter((t, k) => !(t === "\\ " && (endsInName(out[k - 1]) || startsWithName(out[k + 1]))));
 
 /** the pieces of a line joined; a control word never runs into the letter after it ("\times s") */
 function joined(parts: readonly string[]): string {
@@ -413,10 +415,7 @@ class Printer {
         const idx = n.index ? `[${this.chars(n.index, join(at, "idx"))}]` : "";
         return `\\sqrt${idx}{${this.line(n.body, join(at, "rad"))}}`;
       }
-      case "over": {
-        const inner = this.line(n.body, at), one = n.body.atoms.length === 1 && !n.body.atoms[0]!.sup && !n.body.atoms[0]!.sub;
-        return `${one ? "\\bar{" : "\\overline{"}${inner}}`;
-      }
+      case "over": return `\\overline{${this.line(n.body, at)}}`;   // (a bar drawn spans its letter, 0.67 em over an X, where \bar stays one width)
       case "fence": return this.fence(n.open, n.close, n.body, n.rows, at);
       case "matrix": return this.matrix(n, at);
       case "delim": {
