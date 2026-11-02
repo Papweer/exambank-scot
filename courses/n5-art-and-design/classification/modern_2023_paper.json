@@ -1,0 +1,293 @@
+[
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "EXPRESSIVE.studied",
+    "skills": [],
+    "kind": "studied",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "EXPRESSIVE.influences",
+    "skills": [],
+    "kind": "studied",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The two artworks you have studied are by different artists and are based on similar subject matter and/or the same theme."
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EXPRESSIVE.portrait",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EXPRESSIVE.portrait",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EXPRESSIVE.stilllife",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EXPRESSIVE.landscape",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EXPRESSIVE.sculpture",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "DESIGN.studied",
+    "skills": [],
+    "kind": "studied",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "DESIGN.influences",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The two designs studied are by two different designers who have worked in the same design area."
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "studied",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "DESIGN.graphic",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "DESIGN.product",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "DESIGN.interior",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "DESIGN.jewellery",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "DESIGN.fashion",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ }
+]

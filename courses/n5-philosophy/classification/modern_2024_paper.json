@@ -1,0 +1,420 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "ARGUMENTS.distinguish",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "ARGUMENTS.terms",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.i",
+    "marks": 3,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "argument",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.ii",
+    "marks": 1,
+    "topic": "ARGUMENTS.terms",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c.iii",
+    "marks": 1,
+    "topic": "ARGUMENTS.validity",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The argument in standard form is: P1: Pizzas are pretty good cold the next day. P2: You can get thin, deep-pan or stuffed-crust pizzas. C: Pizzas are a better snack than burritos.",
+    "challenging": true
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "Sasha's argument commits the slippery slope fallacy.",
+    "challenging": false
+   },
+   {
+    "label": "d.iii",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "Sasha's argument commits the slippery slope fallacy.",
+    "challenging": true
+   },
+   {
+    "label": "d.iv",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.v",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "d.iv"
+    ],
+    "given": "Finlay's argument commits the false dilemma fallacy.",
+    "challenging": false
+   },
+   {
+    "label": "d.vi",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "d.iv"
+    ],
+    "given": "Finlay's argument commits the false dilemma fallacy.",
+    "challenging": true
+   },
+   {
+    "label": "d.vii",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.viii",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "d.vii"
+    ],
+    "given": "Derek's argument commits the fallacy of attacking the person.",
+    "challenging": false
+   },
+   {
+    "label": "d.ix",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "d.vii"
+    ],
+    "given": "Derek's argument commits the fallacy of attacking the person.",
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "KNOWLEDGE.tripartite",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "KNOWLEDGE.tripartite",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "KNOWLEDGE.scepticism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "KNOWLEDGE.rationalism",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 1,
+    "topic": "KNOWLEDGE.empiricism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 1,
+    "topic": "KNOWLEDGE.rationalism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "g.i",
+    "marks": 3,
+    "topic": "KNOWLEDGE.doubt",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "g.ii",
+    "marks": 3,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "h.i",
+    "marks": 3,
+    "topic": "KNOWLEDGE.cogito",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "h.ii",
+    "marks": 3,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "i",
+    "marks": 3,
+    "topic": "KNOWLEDGE.ideas",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "j.i",
+    "marks": 6,
+    "topic": "KNOWLEDGE.ideas",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "j.ii",
+    "marks": 2,
+    "topic": "KNOWLEDGE.origin",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "MORAL.calculus",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "MORAL.criticisms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "MORAL.pleasures",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 4,
+    "topic": "MORAL.calculus",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "MORAL.pleasures",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 10,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "f",
+    "marks": 4,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

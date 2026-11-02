@@ -1,0 +1,59 @@
+{
+ "modern_2019": {
+  "1_9": [
+   {
+    "kind": "key",
+    "answer": "D",
+    "why": "the scheme prints the answer as a picture: the dome-shaped histogram, the fourth option in reading order"
+   }
+  ]
+ },
+ "modern_2021": {
+  "1_4": [
+   {
+    "kind": "key",
+    "answer": "A",
+    "why": "the scheme says \"Top left image\": the first option in reading order"
+   }
+  ],
+  "1_10": [
+   {
+    "kind": "key",
+    "answer": "D",
+    "why": "the scheme prints the answer as a picture: the diagram with parallel reflected rays, the fourth option in reading order"
+   }
+  ]
+ },
+ "modern_2023": {
+  "1_1": [
+   {
+    "kind": "key",
+    "answer": "C",
+    "why": "the scheme prints the answer as a picture: the hay bales, the third option in reading order"
+   }
+  ],
+  "1_3": [
+   {
+    "kind": "key",
+    "answer": "D",
+    "why": "the scheme prints the answer as a picture: the sharp running figure, the fourth option in reading order"
+   }
+  ],
+  "1_5": [
+   {
+    "kind": "key",
+    "answer": "C",
+    "why": "the scheme prints the answer as a picture: the triangle with ISO left, Shutter Speed right and Aperture below, the third option in reading order"
+   }
+  ]
+ },
+ "modern_2025": {
+  "1_4": [
+   {
+    "kind": "key",
+    "answer": "B",
+    "why": "the scheme prints the answer as a picture: the umbrella in the rain, the second option in reading order; the question is left out, one of its images removed"
+   }
+  ]
+ }
+}

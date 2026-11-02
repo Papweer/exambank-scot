@@ -1,0 +1,344 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "ARGUMENTS.distinguish",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "argument",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.i",
+    "marks": 3,
+    "topic": "ARGUMENTS.distinguish",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.ii",
+    "marks": 2,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "argument",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.iii",
+    "marks": 3,
+    "topic": "ARGUMENTS.validity",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "c.ii"
+    ],
+    "given": "Alexander's argument has the premise that Kirsty won't be happy if we make lemon drizzle cake, and the conclusion that we have to make chocolate cake.",
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ARGUMENTS.validity",
+    "skills": [],
+    "kind": "argument",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "KNOWLEDGE.rationalism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "KNOWLEDGE.ideas",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "KNOWLEDGE.origin",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "KNOWLEDGE.origin",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 6,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "f",
+    "marks": 4,
+    "topic": "KNOWLEDGE.doubt",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "KNOWLEDGE.doubt",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "f"
+    ],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "h",
+    "marks": 2,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "i",
+    "marks": 3,
+    "topic": "KNOWLEDGE.doubt",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "MORAL.principle",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "MORAL.principle",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "MORAL.calculus",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "MORAL.calculus",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "MORAL.pleasures",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 1,
+    "topic": "MORAL.criticisms",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "MORAL.pleasures",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "h",
+    "marks": 6,
+    "topic": "MORAL.criticisms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "i",
+    "marks": 4,
+    "topic": "MORAL.principle",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "j",
+    "marks": 6,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

@@ -1,0 +1,150 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "CONTENT.representation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 8,
+    "topic": "CONTENT.language",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The two representations in media content you have studied, as described in part (a), are given by the candidate."
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "CONTENT.categories",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "CONTENT.language",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The tone of the media content you have studied, as described in part (a), conveys a particular mood or feeling."
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "CONTENT.narrative",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "CONTENT.narrative",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The narrative(s) of the media content the candidate has studied have been described in part (a), including their structure, codes and conventions."
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "CONTENT.audience",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "CONTENT.audience",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The example of preferred reading described in part (a) is one the candidate chose, together with how it was constructed in the text."
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "CONTENT.role",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

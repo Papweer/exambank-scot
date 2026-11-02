@@ -1,0 +1,49 @@
+{
+ "id": "higher-photography",
+ "name": "Higher Photography",
+ "level": "Higher",
+ "subject": "Photography",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 10,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "ticks": true
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "exam": {
+  "mcq": {
+   "marks": 10,
+   "minutes": 20
+  },
+  "written": {
+   "marks": 20,
+   "minutes": 40
+  }
+ },
+ "units_short": {
+  "CONTROLS": "Camera controls",
+  "EQUIPMENT": "Equipment",
+  "LIGHT": "Lighting",
+  "IMAGE": "Composition and image",
+  "OFF": "Old course topics"
+ }
+}

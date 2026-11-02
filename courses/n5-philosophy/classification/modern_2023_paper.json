@@ -1,0 +1,400 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "ARGUMENTS.distinguish",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "ARGUMENTS.distinguish",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "ARGUMENTS.terms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 1,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.iii",
+    "marks": 1,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "ARGUMENTS.structure",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "g.i",
+    "marks": 1,
+    "topic": "ARGUMENTS.terms",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "g.ii",
+    "marks": 1,
+    "topic": "ARGUMENTS.validity",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "h",
+    "marks": 2,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "i",
+    "marks": 2,
+    "topic": "ARGUMENTS.fallacies",
+    "skills": [],
+    "kind": "argument",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "KNOWLEDGE.tripartite",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "KNOWLEDGE.tripartite",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The three conditions of the tripartite theory of knowledge are justification, truth and belief.",
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 3,
+    "topic": "KNOWLEDGE.scepticism",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "KNOWLEDGE.rationalism",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 23,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "KNOWLEDGE.doubt",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "KNOWLEDGE.cogito",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 23,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "KNOWLEDGE.origin",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "KNOWLEDGE.shade",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "KNOWLEDGE.shade",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The missing shade of blue is a case where someone who has experienced every shade of blue except one can imagine the missing shade, so has an idea without a corresponding impression; Hume says it is so singular it is scarcely worth observing and does not change his theory.",
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 6,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "MORAL.principle",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "MORAL.criticisms",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e.i",
+    "marks": 3,
+    "topic": "MORAL.applying",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e.ii",
+    "marks": 3,
+    "topic": "MORAL.applying",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e.iii",
+    "marks": 2,
+    "topic": "MORAL.applying",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [
+     "e.i",
+     "e.ii"
+    ],
+    "given": "A Utilitarian would advise you to return the extra £10 because doing so is best for everyone's happiness in the long run, including the shop assistant. A follower of your other moral theory would also advise you to return it, because of their theory's own reasons.",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

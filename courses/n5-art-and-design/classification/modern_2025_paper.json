@@ -1,0 +1,393 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "EXPRESSIVE.studied",
+    "skills": [],
+    "kind": "studied",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "EXPRESSIVE.influences",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The artist you have studied in part (a) is the artist chosen for this part."
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "EXPRESSIVE.landscape",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "EXPRESSIVE.landscape",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "EXPRESSIVE.fantasy",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "EXPRESSIVE.fantasy",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "EXPRESSIVE.stilllife",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "EXPRESSIVE.stilllife",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "EXPRESSIVE.sculpture",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "EXPRESSIVE.sculpture",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "EXPRESSIVE.portrait",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "EXPRESSIVE.portrait",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "DESIGN.studied",
+    "skills": [],
+    "kind": "studied",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "DESIGN.influences",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The designer studied in part (a) is the designer of the design the candidate identified."
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "studied",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "DESIGN.graphic",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DESIGN.graphic",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "DESIGN.fashion",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DESIGN.fashion",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "DESIGN.product",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DESIGN.product",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "DESIGN.jewellery",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DESIGN.jewellery",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8,
+    "topic": "DESIGN.interior",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DESIGN.interior",
+    "skills": [],
+    "kind": "comment",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "kind": "comment",
+  "fixed": [
+   "kind"
+  ]
+ }
+]

@@ -1,0 +1,72 @@
+{
+ "id": "n5-media",
+ "name": "National 5 Media",
+ "level": "National 5",
+ "subject": "Media",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "content",
+    "text"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "content": {
+   "name": "Analysis of media content in context",
+   "short": "Media content",
+   "marks": 38,
+   "minutes": 79,
+   "units": [
+    "CONTENT"
+   ]
+  },
+  "text": {
+   "name": "Analysis of a media text",
+   "short": "Media text",
+   "marks": 10,
+   "minutes": 21,
+   "units": [
+    "TEXT"
+   ]
+  }
+ },
+ "exam_format": 2027,
+ "units_short": {
+  "CONTENT": "Media content",
+  "TEXT": "Media text",
+  "OFF": "Old course topics"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "id": "higher-philosophy",
+ "name": "Higher Philosophy",
+ "level": "Higher",
+ "subject": "Philosophy",
+ "family": "social",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "Higher 2019–",
+   "sections": [
+    "arguments",
+    "knowledge",
+    "moral"
+   ],
+   "paper_numbers": [
+    2
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "Higher 2015–18",
+   "sections": [
+    "arguments",
+    "knowledge",
+    "moral"
+   ],
+   "left_out": {
+    "q": [],
+    "marks": 20,
+    "why": "the papers' essays, the only questions of 20 marks: answered whole, as Paper 1's are from 2019"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "arguments": {
+   "name": "Arguments in action",
+   "short": "Arguments",
+   "marks": 30,
+   "minutes": 63
+  },
+  "knowledge": {
+   "name": "Knowledge and doubt",
+   "short": "Knowledge",
+   "marks": 10,
+   "minutes": 21
+  },
+  "moral": {
+   "name": "Moral philosophy",
+   "short": "Moral",
+   "marks": 10,
+   "minutes": 21
+  }
+ },
+ "units_short": {
+  "ARGUMENTS": "Arguments in action",
+  "KNOWLEDGE": "Knowledge and doubt",
+  "MORAL": "Moral philosophy",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2019",
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

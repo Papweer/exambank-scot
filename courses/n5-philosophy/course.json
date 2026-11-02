@@ -1,0 +1,88 @@
+{
+ "id": "n5-philosophy",
+ "name": "National 5 Philosophy",
+ "level": "National 5",
+ "subject": "Philosophy",
+ "family": "social",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "arguments",
+    "knowledge",
+    "moral"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "arguments": {
+   "name": "Arguments in action",
+   "short": "Arguments",
+   "marks": 20,
+   "minutes": 35,
+   "units": [
+    "ARGUMENTS"
+   ]
+  },
+  "knowledge": {
+   "name": "Knowledge and doubt",
+   "short": "Knowledge",
+   "marks": 30,
+   "minutes": 52,
+   "units": [
+    "KNOWLEDGE"
+   ]
+  },
+  "moral": {
+   "name": "Moral philosophy",
+   "short": "Moral",
+   "marks": 30,
+   "minutes": 53,
+   "units": [
+    "MORAL"
+   ]
+  }
+ },
+ "units_short": {
+  "ARGUMENTS": "Arguments in action",
+  "KNOWLEDGE": "Knowledge and doubt",
+  "MORAL": "Moral philosophy",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2019",
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

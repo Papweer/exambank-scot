@@ -1,0 +1,22 @@
+{
+ "modern_2022": {
+  "1_4": [
+   {
+    "kind": "marks",
+    "part": "q",
+    "marks": 10,
+    "why": "the paper prints 10, as its neighbours do; the scheme's column prints 8 and 10 and the two were not reconciled"
+   }
+  ]
+ },
+ "modern_2023": {
+  "1_10": [
+   {
+    "kind": "marks",
+    "part": "q",
+    "marks": 10,
+    "why": "the paper prints 10, as its neighbours do; the scheme's column prints 8 and 10 and the two were not reconciled"
+   }
+  ]
+ }
+}

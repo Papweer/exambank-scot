@@ -1,0 +1,69 @@
+{
+ "id": "n5-art-and-design",
+ "name": "National 5 Art and Design",
+ "level": "National 5",
+ "subject": "Art and Design",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "expressive",
+    "design"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17",
+   "sections": [
+    "expressive",
+    "design"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "expressive": {
+   "name": "Expressive art studies",
+   "short": "Expressive",
+   "marks": 20,
+   "minutes": 40
+  },
+  "design": {
+   "name": "Design studies",
+   "short": "Design",
+   "marks": 20,
+   "minutes": 40
+  }
+ },
+ "units_short": {
+  "EXPRESSIVE": "Expressive",
+  "DESIGN": "Design",
+  "OFF": "Old course topics"
+ }
+}
