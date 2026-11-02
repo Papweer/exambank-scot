@@ -77,8 +77,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
-    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v) && !headline(c, ws.length, t)) {
-      why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !headline(c, ws.length, t)) {
+      why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
                                                // its first question's row: old Higher Biology schemes' Section C, "1A";
                                                // N5 Geography's "Question 8" heading)
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)

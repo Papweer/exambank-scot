@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
-import { vocabulary } from "../../core/vocabulary.ts";
+import { matchTitles, vocabulary } from "../../core/vocabulary.ts";
 import { furniture } from "../../measures/furniture.ts";
 import { Furn, footerLine } from "../../measures/furn.ts";
 import { headerBands } from "../../measures/furnheaders.ts";
@@ -252,4 +252,12 @@ test("a table nested in one column runs on under the header: its top rule is no 
   const own: typeof titles = [[51, 84.74, 127, 85.22], [128, 84.74, 326, 85.22], [326, 84.74, 394, 85.22], [394, 84.74, 779, 85.22]], nested: typeof titles = [[399, 85.22, 488, 85.7], [488, 85.22, 772, 85.7]];
   assert.equal(headerBands(titles, shades, [], [...own, ...nested])[0]![1], 85.22);
   assert.equal(headerBands(titles, shades, [], own)[0]![1], 85.7);
+});
+
+test("a scheme's last column may be titled \"… for each question\" (Higher Physical Education 2015); the heading in those words stands free, a section's instructions (Higher History 2016)", { skip: !fs.existsSync(loadCourse("higher-history").pdf("modern_2016_ms")) }, () => {
+  assert.ok(matchTitles(vocabulary(), "max mark specific marking instruction for each question".split(" ")));
+  const course = loadCourse("higher-history"), doc = loadDoc(course, "modern_2016_ms", buildNames(course)), f = furniture(doc, profile(doc)).pages[4]!, g = doc.page(4).glyphs;
+  let heading = 0;
+  for (let k = 0; k < g.n; k++) if (g.box[4 * k + 1]! > 60 && g.box[4 * k + 3]! < 85 && g.c[k]!.trim()) { heading++; assert.equal(f.glyph[k], Furn.FIXED); }
+  assert.ok(heading > 20);
 });
