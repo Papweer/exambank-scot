@@ -146,3 +146,7 @@ test("a section's lead starts at the frame and picture over its words (Higher Ph
 test("acknowledgements under a question's last part end nothing (N5 Fashion and Textile Technology 2019 Q3)", { skip: !fs.existsSync(loadCourse("n5-fashion-and-textile-technology").pdf("modern_2019_paper")) }, () => {
   assert.deepEqual(marks(indexed("n5-fashion-and-textile-technology", "modern_2019"), 1, 3).map(([l]) => l), ["a", "b", "c"]);
 });
+
+test("the principles stop at the questions' heading, though it prints in a page's header band (N5 Health and Food Technology 2017)", { skip: !fs.existsSync(loadCourse("n5-health-and-food-technology").pdf("modern_2017_ms")) }, () => {
+  assert.deepEqual(indexed("n5-health-and-food-technology", "modern_2017").file.principles!.at(-1)!.regions.map((r) => r.page), [2]);
+});

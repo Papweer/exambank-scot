@@ -775,8 +775,8 @@ the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)
 four words at most before "question" or an old scheme's "items", "Source Evaluation items", or a name in quotes), its
 block to the next type's heading, to a general
 section's heading ("General marking advice", AH History 2016-18), or to where the questions' instructions begin: their
-heading's line ("Marking instructions for each question", the line itself, not a sentence naming them), else the first
-question's number (scheme.ts' `start`); a block's region holding only furniture (the strip between a page's top and the
+heading's line ("Marking instructions for each question", the line itself, not a sentence naming them, though it print in
+a page's header band over the first question's table: N5 Geography's), else the first question's number (scheme.ts' `start`); a block's region holding only furniture (the strip between a page's top and the
 next type's heading) is none. The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
 and each question the types its parts open with (`principles`, `typesUsed`: the type whose title's first two words, or
 an alternative's its heading lists, "To what extent or How important or How successful", open a sentence of the part's

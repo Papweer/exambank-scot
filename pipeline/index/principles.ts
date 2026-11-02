@@ -142,9 +142,10 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
       top = open ? page.top : 0;
       const ls = lines(page);
       for (const [li, l] of ls.entries()) {
-        if ((l.y < page.top - 1 && !TYPE_TABLE.test(l.text)) || l.y >= page.bottom || (p === from.page && l.y < from.y)) continue;   // (a type's table atop a page,
+        const stop = STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5;   // (a page's heading, over its content: N5 Health and Food Technology's, its table under it)
+        if (!stop && ((l.y < page.top - 1 && !TYPE_TABLE.test(l.text)) || l.y >= page.bottom) || (p === from.page && l.y < from.y)) continue;   // (a type's table atop a page,
                                                        // its title row repeated there, is no page furniture: AH Classical Studies 2016)
-        if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === to.page && l.y >= to.y - 1) || (types.length && ESSAYS.test(l.text))) { close(p, l.y - 2); open = null; break outer; }
+        if (stop || (p === to.page && l.y >= to.y - 1) || (types.length && ESSAYS.test(l.text))) { close(p, l.y - 2); open = null; break outer; }
         if (ask && MARKED.test(l.text)) { asks.set(ask.n, l.text.replace(MARKED, "")); ask = null; }
         else if (ask && ++below >= ASK_LINES) ask = null;
         if (l.words[0]!.box[0] >= page.w * LEFT) continue;
