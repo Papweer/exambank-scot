@@ -11,6 +11,7 @@ import { clearRun, runs } from "../structure/answers.ts";
 import { grids } from "../structure/tables.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
+import { byMarks, pastMark } from "./aftermarks.ts";
 import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, type Found, type TreePart } from "./labels.ts";
@@ -217,6 +218,19 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
   return tree;
 }
 
+/** what a paper answered in a booklet prints past a part's last mark, before the next part's label, is the next part's */
+function afterMarks(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
+  tree.slice(0, -1).forEach((p, k) => {
+    const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
+    if (!nxt || nxt.label.startsWith(p.label + ".") || !p.regions.length) return;
+    const past = pastMark(ix, p.regions, column, tree.find((t) => t.label === p.parent)?.regions);
+    if (!past) return;
+    p.regions = past.keep;
+    nxt.regions = joined([...past.rest, ...nxt.regions]);
+  });
+  return tree;
+}
+
 /** the face of the word at a box: its family, the house face and Trebuchet's other cuts one ("sans") */
 function faceAt(ix: IxDoc, page: number, box: Box): string | null {
   const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
@@ -267,6 +281,7 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
   if (column) {
     tree = headed(ix, leadIns(ix, tree, segs, column), segs, column);
     if (ix.course.config.answer_space === "ruled") tree = afterSpaces(ix, tree, column);   // (a ruled space ends its part)
+    else if (byMarks(ix.course)) tree = afterMarks(ix, tree, column);   // (no space: its mark does)
   }
   const stem = between(segs, [0, segs[0]!.rect[1]], result.starts[0]!);
   // the scheme's rows

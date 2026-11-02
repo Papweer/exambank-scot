@@ -17,7 +17,9 @@ import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
 import { reach } from "./regions.ts";
 import { readSources } from "./sources.ts";
-import { caseStudies, coverPage, giveStudies, leadIns, sectionLeads, within } from "./studies.ts";
+import { byMarks } from "./aftermarks.ts";
+import { marksColumn } from "./marks.ts";
+import { afterLastMarks, caseStudies, coverPage, giveStudies, leadIns, sectionLeads, within } from "./studies.ts";
 
 export interface Region { page: number; rect: [number, number, number, number] }
 export interface Question {
@@ -125,7 +127,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   giveStudies(ix, questions, studies, starts);
   readSources(ix, questions, heads);               // (G16: the sources cut out of the questions' regions)
-  giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts);
+  if (ix.series.layout === "current" && byMarks(ix.course)) afterLastMarks(ix, questions, marksColumn(ix));
+  giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts, true);
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);

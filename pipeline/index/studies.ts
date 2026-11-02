@@ -3,8 +3,10 @@
 //   of the questions round it and given to those it serves; sectionLeads(...); leadIns(ix, questions); within(b, p, y)
 
 import { strip } from "../core/chars.ts";
+import { pastMark } from "./aftermarks.ts";
 import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import type { SectionStart } from "./headings.ts";
+import type { MarksColumn } from "./marks.ts";
 import { COVER_TOTAL } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 import { STUDY_REMOVED } from "./removed.ts";
@@ -62,7 +64,7 @@ export function within(b: Study, p: number, y: number): boolean {
 
 /** each study's block cut out of the questions round it and given, as a source, to those it serves: the questions
  *  after it, up to the next study or section -> whether there was any */
-export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly SectionStart[]): boolean {
+export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly SectionStart[], leads = false): boolean {
   const after = (q: Question, at: { page: number; y: number }) => q.page > at.page || (q.page === at.page && q.box[1] >= at.y);
   let any = false;
   studies.forEach((b, i) => {
@@ -78,7 +80,7 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
     if (!regions.length) return;
     if (regions.some((r) => STUDY_REMOVED.test(wordsIn(ix.page(r.page), r.rect, { all: true }).map((w) => w.text).join(" ")))) return;   // (a passage removed: its questions stand alone, old Higher Business Management 2013's)
     const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
-    const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case"));   // (one printing its own: Higher Economics 2019 Q2)
+    const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case") && !(leads && q !== firstQ && printsOver(q)));   // (one printing its own: Higher Economics 2019 Q2, N5 Economics 2018 Q2's chart)
     for (const q of questions) {
       q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
     }
@@ -87,6 +89,24 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
     any = true;
   });
   return any;
+}
+
+/** a question with what it uses printed over its number */
+const printsOver = (q: Question) => q.regions[0]!.page < q.page || q.regions[0]!.rect[1] < q.box[1] - OVER;
+const OVER = 20;                    // pt
+
+/** what a paper answered in a booklet prints past a question's last mark, in its section, is the next question's: N5
+ *  Economics 2018's chart over Q2 */
+export function afterLastMarks(ix: IxDoc, questions: Question[], column: MarksColumn): void {
+  questions.forEach((q, i) => {
+    const next = questions[i + 1];
+    if (!next || next.part !== q.part || next.section !== q.section) return;
+    const past = pastMark(ix, q.regions, column);
+    if (!past) return;
+    q.regions = past.keep;
+    const first = next.regions[0]!, last = past.rest.at(-1)!, meets = first.page === last.page && first.rect[1] - last.rect[3] < 1;
+    next.regions = [...past.rest.slice(0, -1), ...(meets ? [{ page: first.page, rect: [first.rect[0], last.rect[1], first.rect[2], first.rect[3]] as Region["rect"] }, ...next.regions.slice(1)] : [last, ...next.regions])];
+  });
 }
 
 /** what a section prints between its rubric and its first question, words a line's furniture does not explain (Higher

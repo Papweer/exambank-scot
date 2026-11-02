@@ -107,3 +107,16 @@ test("a choice's list names its questions in no question's text; their schemes' 
   assert.ok(questions.find((e) => e.q === 2)!.text.includes("Personality"));
   for (const e of questions) assert.ok(e.scheme?.head, `Q${e.q}`);
 });
+
+test("in a booklet course a diagram past a part's mark is the next part's; a line of instruction stays (N5 Geography 2023 Q14)", () => {
+  const e = indexed("n5-geography", "modern_2023").file.questions.find((q) => q.q === 14)!, of = (l: string) => e.parts!.find((p) => p.label === l)!;
+  assert.ok(of("a").regions.every((r) => r.rect[3] < 480), JSON.stringify(of("a").regions));
+  assert.ok(of("b").regions.some((r) => r.rect[1] < 480), JSON.stringify(of("b").regions));
+});
+
+test("a chart past a question's last mark is the next question's, and stops a section's lead (N5 Economics 2018)", { skip: !fs.existsSync(loadCourse("n5-economics").pdf("modern_2018_paper")) }, () => {
+  const { questions } = indexed("n5-economics", "modern_2018").file, [q1, q2] = questions as [typeof questions[0], typeof questions[0]];
+  assert.deepEqual(q1.regions.map((r) => r.page), [1]);
+  assert.equal(q2.regions[0]!.rect[1] < 100, true);
+  assert.equal(q2.sources, undefined);
+});

@@ -550,6 +550,16 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
      rules taken first as structure takes them: an empty cell is no answer box, Higher CS 2023 Q5) belongs to the next
      part, unless a mark or more answer space follows (a line with a label before it counts: Higher Biology 2015 Q6
      (a)(ii)'s "RuBP ____").
+   - **After a mark** (`afterMarks()`, and `afterLastMarks()` between questions of a section; a course answered in a
+     booklet, no `answer_space: "ruled"`, `formulas: false`: `byMarks()`): such a paper has no space to end a part, so
+     material printed past a part's last mark goes to the next part or question: N5 Economics 2018's chart over Q2,
+     Higher Psychology 2018 Q3's scenario box, N5 Geography's "Diagram Q14B". Material is a drawing or picture in a band
+     at least 24 pt tall, or a block whose first words name it (`NAMED`). Lines running on from the mark stay (under 6 pt
+     below the line before, the mark set against a text's first line), and so do instructions ("You should …", "(Compare
+     the sources …)", "Choose …": `TOLD`), and all of it stays where the part or its parent sends the reader there
+     ("the following", "below", a closing colon). Bullets alone are no material: "Define the following terms", its
+     terms under its mark. Maths courses are left out: a formula's bars and its working under a mark read as a block. A
+     section's lead stops at a question printing its own over its number (N5 Economics 2018 Q2).
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
    the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
    A rule over the line of labels before is that row's, not this one's (one-line rows with no rule between them:
