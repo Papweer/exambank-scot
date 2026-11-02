@@ -160,6 +160,22 @@ clean; what is left:
 - **Spacing, smallest:** Higher Health and Food Technology's `layout` 10, `words` 8, `spacing` 4; Higher Care's 2025 and 2026
   schemes printed partly kerned (23).
 
+### The last six courses of 2026-11-02
+
+N5 and Higher Philosophy, N5 and Higher Art and Design, Higher Photography and N5 Media, as of their first export:
+
+- **False alarms, as far as read:** "a line drawn here is not printed" in N5 Art and Design's schemes (31), Higher Philosophy's
+  (11) and Higher Art and Design's (5). The ones read are the rule at a table's foot, on the paper and missing from the
+  comparison's copy of the print, as Fashion and Textile Technology's: one sheet read, not each.
+- **As printed:** a small raised "1" before a word in Higher Art and Design's captions ("1Resin — …", 7.3 pt): a footnote mark.
+- **Not traced:** Higher Philosophy 2016 Q2's 10 "—" drawn unlike the print (the next font build may settle it), 2019 Q3's 2 lines
+  "printed here, not drawn"; N5 Philosophy 2019 Q2's `layout`.
+- **Left, the fix too wide:** Higher Art and Design 2015 Q6's and 2016 Q4's schemes, a justified line's words 1 to 3 pt into each
+  other after re-setting. Higher Photography 2023 Q5, the exposure triangles' 5 pt numbers set at about 60°: 126 `spacing` and 18
+  `layout`, the drawing right, and setting angled text as printed would move 191 pages across the bank.
+- **Spacing, smallest:** `words` a point off in Higher Philosophy (27), Higher Art and Design (14), N5 Art and Design (13), Higher
+  Photography (11).
+
 ## The index
 
 The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, the label ranges, the
@@ -212,6 +228,9 @@ Details: [courses/classification.md](courses/classification.md#limits).
 - **The courses of 2026-11-02:** N5 Health and Food Technology 2015-16, Higher 2015 and AH 2016-17, N5 Fashion and Textile
   Technology 2014-17, Higher 2021, N5 Practical Cookery 2015-17 were not found; AH Health and Food Technology 2021 has no
   scheme. Higher Childcare and Development's reports name few parts (8 read).
+- **The last six courses:** N5 Media 2015 was not found; Higher Photography 2021's supplementary sheet was not published, its
+  paper printing the pictures. Removed from the published papers: N5 Art and Design 2018's Q9 and Q12, Higher 2023's Q3, Higher
+  Photography 2025's Q4, N5 Media 2026's Q6.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

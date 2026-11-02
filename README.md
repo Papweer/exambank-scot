@@ -5,7 +5,7 @@ editable questions (text, formulas and drawings placed as the paper prints them)
 by topic and kind, and served by a static website where students and teachers browse, practise, build papers and edit
 their own copies.
 
-Sixty-three courses are in the bank, in the sciences, mathematics, the technologies, the social subjects, business and
+All 69 courses are in the bank, in the sciences, mathematics, the technologies, the social subjects, business and
 food and textiles
 ([docs/courses/subjects.md](docs/courses/subjects.md#the-courses-in-the-bank) has them and their years). The converter is TypeScript (`pipeline/`); the
 classification, the fonts and the site's build are Python (`tools/`, `site/`). How it all works: [docs/README.md](docs/README.md).

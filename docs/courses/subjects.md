@@ -25,14 +25,14 @@ Contents:
 - The site leaves out what can only be practised whole, and Accounting and Dance. 58 of the 127 courses go; 69 stay,
   and the course picker lists those 69 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions
   yet greyed out.
-- Sixty-three courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
+- All 69 courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
   Mathematics at all three levels, N5 and Higher Applications of Mathematics, AH Statistics and Mathematics of Mechanics,
   Computing Science, Graphic Communication, Design and Manufacture and Engineering Science at all three levels, N5
   Electronics, N5 and Higher Environmental Science, N5 and Higher Geography, History and Classical Studies at all three
   levels, N5 Modern Studies, N5 RMPS, N5 and Higher Psychology, N5 and Higher Sociology, Business Management and Economics
   at all three levels, Higher Administration and IT, N5 and Higher Care, Higher Childcare and Development, Health and Food
-  Technology at all three levels, N5 and Higher Fashion and Textile Technology, N5 Practical Cookery and Higher Physical
-  Education.
+  Technology at all three levels, N5 and Higher Fashion and Textile Technology, N5 Practical Cookery, Higher Physical
+  Education, N5 and Higher Philosophy, N5 and Higher Art and Design, Higher Photography and N5 Media.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
   beside them. Beyond that it handles: Section 1 multiple choice then Section 2; Paper 1 without a calculator and
   Paper 2 with one; named sections a candidate chooses between; answer booklets; supplementary sheets shown as
@@ -153,11 +153,13 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5, Higher Fashion and Textile Technology | N5 2018-2026 but 2020; Higher 2019, 2022-2026 | one each | Labelled answer lines (N5); schemes' tables inside rows | N5 2014-17 and Higher 2021 (not found) |
 | N5 Practical Cookery | 2018-2026 but 2020 | one | Costing tables; neither routine nor challenging; `exam_format: 2027` | N5 2015-17 (not found) |
 | Higher Physical Education | 2015-2026 but 2020 | current, first | Section 2 of 2019 on left out (`left_out.sections`), scenarios as materials; neither routine nor challenging | |
+| N5, Higher Philosophy | N5 2014-2026, Higher 2015-2026 (both but 2020) | current, first each | Sections as units, N5's in the paper and ruled; Higher Paper 2 only from 2019, the essays to 2018 left out by their marks (`left_out.marks`); several ticks stay printed boxes | |
+| N5, Higher Art and Design | N5 2014-2026, Higher 2015-2026 (both but 2020) | current, first each | Colour pictures in the question; whole-question choices; neither routine nor challenging | N5 2018's Q9 and Q12 and Higher 2023's Q3 removed |
+| Higher Photography | 2019-2026 but 2020 | one | Tick-box multiple choice (`ticks`), keys printed as pictures set by hand (`key`), colour supplementary sheets; neither routine nor challenging | 2021's sheet not published: the paper prints its pictures. 2025's Q4 removed |
+| N5 Media | 2014, 2016-2026 but 2020 | current, first | Section 2's three texts as pictures in the question; neither routine nor challenging; `exam_format: 2027` | 2015 (not found); 2026's Q6 removed |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 6 courses the site takes are filed in their folders,
-without a `course.json` (so no tool lists them); what they need is surveyed in
-[../../](../../).
+[../known_issues.md](../known_issues.md). What they needed was surveyed in [../../](../../).
 
 ## What other subjects need
 
