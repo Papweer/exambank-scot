@@ -122,6 +122,25 @@ scheme lines absent, all furniture):
 - **AH Classical Studies' marking types:** 2018 reads only two of its four types and 2019 three, so their comparison
   questions link none or one; 2017 Q12's row gives no type. Each row's own column still prints the guidance.
 
+### The courses of 2026-11-01/02
+
+N5 Modern Studies, N5 RMPS, Psychology, Sociology, Business Management, Economics and Higher Administration and IT, as of
+their first export (each failing question stays flagged on the review page; `tests/scheme-lines.py` finds no scheme line
+absent, its flags a stamp in two 2019 schemes and rows held by the question before). All sent to the converter session:
+
+- **Reading:** 2 `doubled` in N5 Business Management 2019's scheme.
+- **Layout:** `overlap` in old Higher Business Management's passages (text beside a figure, about 4 places, 73 flags as
+  the passage sits on each of its questions); `overrun` in Higher Business Management (6) and N5 Modern Studies 2022 Q21;
+  `overflow` in N5 RMPS 2019 Q22's scheme; pieces of pictures in N5 Modern Studies' charts (3) and the Business courses (3).
+- **Scheme rules:** "a line drawn here is not printed", pairs of short rules at a row's foot: N5 Modern Studies 44, N5
+  Business Management 32, N5 RMPS 18, AH Economics 12, three courses 6 each.
+- **Spacing, smallest:** `layout` widths of 0.5 to 4 pt (N5 Modern Studies 70, AH Economics and Higher Business Management
+  14 each, Higher Administration 10), `words` a point right (N5 Modern Studies 120, AH Economics 108, N5 RMPS 45), pairs
+  sqa-font does not hold ("‘J", "’a", "Vu", "YM", "Wa": a font build's), "partly kerned" papers and schemes.
+- **N5 Business Management Q1's last part** ends with the line handing over to Q2, "The following questions are based on
+  the case study …", in most years: the line closes the study printed after Q1, so a phrase in the vocabulary cannot take
+  it (it took the case studies with it).
+
 ## The index
 
 The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, the label ranges, the
@@ -134,6 +153,9 @@ changes to them ([converter/2_index.md](converter/2_index.md#pitfalls)).
   model's challenging labels, which look too few against the reported years.
 - Computing Science and the technologies have few non-routine marks. Whether their share should follow the reports'
   higher-tariff marks instead is open; it would be a relabelling by hand, not a run.
+- N5 Business Management's years with no report (2014-16, 2021) keep the model's challenging labels, which run high against
+  the reported years (2021: 18 of 24 parts). Its reports, Higher's and Higher Administration and IT's are prose: read
+  comment by comment, the reader's band overruled by hand where its sentence turns (`classify.py challenging` lists them).
 - Engineering Science runs low on non-routine marks too (N5 3%, Higher 5%), its papers being set tasks spelled out; AH 14%
   and N5 Electronics 15% are nearer the sciences. The first papers asked are corrected by hand to the wording the rest
   were asked under (classification.md, "Decisions"; 23 Higher parts, 8 at N5).
@@ -163,6 +185,10 @@ Details: [courses/classification.md](courses/classification.md#limits).
   (2017's scheme is filed), and 2021's Section 2 was removed from the paper. N5 and Higher Classical Studies before 2019
   lack their papers (N5 2017's scheme is filed). Environmental Science's and Classical Studies' 2026 reports are not
   published.
+- **The courses of 2026-11-01/02:** N5 Psychology 2016 and 2018, N5 and Higher Sociology 2016, Higher Economics 2015-16,
+  AH Economics 2016-17 were not found; N5 Sociology 2014 has no scheme. N5 Business Management 2016's and 2021's question
+  1 and Higher 2017's and 2024's Section 1 are removed from the published papers, old Higher 2013's passage and question 1
+  too. Higher Administration and IT's 2026 report is not published.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

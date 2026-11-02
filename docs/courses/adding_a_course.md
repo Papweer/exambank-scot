@@ -321,7 +321,9 @@ Pitfalls:
   vocabulary's `fixed`, as a phrase of the papers' (a course's own in course.json's `vocabulary`).
 - A course's `vocabulary` phrases are appended, so a shared phrase that matches a row first wins, with no `until` of
   yours: N5 RMPS 2014-15's "Answer all the questions in this part …" is shared, its wrapped last line ("unit.", "Morality
-  and Belief unit.") stayed content and read as a case study on every question. Name the last lines, each `whole`.
+  and Belief unit.") stayed content and read as a case study on every question. Name the last lines, each `whole`. Never
+  name a line that hands over to a case study's questions ("The following questions are based on the case study"): N5
+  Business Management's has no opening rubric, so in furniture it closed nothing and the course lost every case study.
 - Where a paper and its scheme differ on a part's marks, the section's printed total decides: a `marks` override with the
   sum in its `why` (N5 Modern Studies 2015 Q17's scheme says 8, N5 RMPS 2022 Q22's 4; only the paper's add up).
 - A scheme's first row can drop its part's label ("1." for "1(a)", N5 Psychology 2015): a `label` override on the scheme at

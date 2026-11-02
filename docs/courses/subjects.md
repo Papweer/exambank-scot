@@ -25,10 +25,12 @@ Contents:
 - The site leaves out what can only be practised whole, and Accounting and Dance. 58 of the 127 courses go; 69 stay,
   and the course picker lists those 69 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions
   yet greyed out.
-- Forty courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, Mathematics
-  at all three levels, N5 and Higher Applications of Mathematics, AH Statistics and Mathematics of Mechanics, Computing
-  Science, Graphic Communication, Design and Manufacture and Engineering Science at all three levels, N5 Electronics, N5
-  and Higher Environmental Science, N5 and Higher Geography, and History and Classical Studies at all three levels.
+- Fifty-three courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
+  Mathematics at all three levels, N5 and Higher Applications of Mathematics, AH Statistics and Mathematics of Mechanics,
+  Computing Science, Graphic Communication, Design and Manufacture and Engineering Science at all three levels, N5
+  Electronics, N5 and Higher Environmental Science, N5 and Higher Geography, History and Classical Studies at all three
+  levels, N5 Modern Studies, N5 RMPS, N5 and Higher Psychology, N5 and Higher Sociology, Business Management and Economics
+  at all three levels, and Higher Administration and IT.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
   beside them. Beyond that it handles: Section 1 multiple choice then Section 2; Paper 1 without a calculator and
   Paper 2 with one; named sections a candidate chooses between; answer booklets; supplementary sheets shown as
@@ -136,9 +138,16 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5 Electronics | 2019, 2024-2026 | current | A data sheet issued apart; the one repeated question in the nine courses of 2026-10-30 (`identical.json`) | 2021 (not found); no paper was set in 2022 or 2023 |
 | N5, Higher Environmental Science | N5 2014, 2018-2026 but 2020; Higher 2016-2026 but 2020 | N5 current, first; Higher current (two papers, 2019 on), CfE | Case studies with source booklets as sheets (Higher's page 02 filed into its booklet), either/or extended responses named by a rubric, `exam_format: 2027`, no routine | N5 2015-17 (2017's paper not found); N5 2021's Section 2, removed from the paper |
 | N5, Higher, AH Classical Studies | N5 and Higher 2019-2026 but 2020; AH 2016-2026 but 2020 | one each | History's family: sources in the panel, photographs among them, marking principles by type, band grids (AH), contexts as units by rule | Higher's Paper 1 question 1 and AH's Part B, essays; N5 and Higher before 2019 (their papers not found) |
+| N5 Modern Studies | 2014-2026 but 2020 | current (2018 on), first (2015-17), first2014 (`parts: 6`) | The social family; numbered sources with charts; source questions as units of their own; `dates` | |
+| N5 RMPS | 2014-2026 but 2020 | current (2018 on), first (2015-17), first2014 (`parts: 15`) | Parts as units, by rule (`context_unit`); long schemes: 586 questions | |
+| N5, Higher Psychology | N5 2014-15, 2017, 2019-2026 but 2020; Higher 2015-2026 but 2020 | N5 current, first (ruled, answered in the paper); Higher current, 2019-23's, first | The optional topics as units; `Question n — Title` | N5 2016 and 2018 (not found) |
+| N5, Higher Sociology | N5 2015, 2017-2026 but 2020; Higher 2015, 2017-2026 but 2020 | N5 current, first (ruled, answered in the paper); Higher current, first | Higher's essay left out by its marks (`left_out.marks`); N5's sections by unit | 2016 (not found); N5 2014's scheme |
+| N5, Higher, AH Business Management | N5 2014-2026, Higher 2015-2026 (both but 2020), old Higher 2007, 2011-15; AH 2016-2026 but 2020 | N5 current, first; Higher current, first, old (`parts: 2`); AH one | The business family; case studies with exhibits as materials; `exam_format: 2027`; AH's Section 1 left out (`left_out.sections`) | Questions removed for copyright (2.11 of the plan) |
+| N5, Higher, AH Economics | N5 2014-2026, Higher 2017-2026, AH 2018-2026 (all but 2020) | N5 and Higher current, first; AH one | Articles and data as materials; AH's line-numbered article; diagrams to draw; neither routine nor challenging; `exam_format: 2027` at N5 and Higher | Higher 2015-16 and AH 2016-17 (not found) |
+| Higher Administration and IT | 2015-2026 but 2020 | current, first | Section 1's scenario as a material | The 2026 report is not published |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 38 courses the site takes are filed in their folders,
+[../known_issues.md](../known_issues.md). The papers of the other 16 courses the site takes are filed in their folders,
 without a `course.json` (so no tool lists them); what they need is surveyed in
 [../../](../../).
 

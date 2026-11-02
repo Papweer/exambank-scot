@@ -82,7 +82,7 @@ what it was given (`prompt` in its record).
 | File | What it holds |
 |---|---|
 | `shared/classification/fields.md` | What each field means in every course, and how a question's labels follow from its parts'. Everything after its title goes into the instructions |
-| `shared/classification/kinds/<family>.md` | A subject family's kinds of task, each a line ``- `code` — meaning``: `sciences` (recall, formula, graph, calculation, explanation, experimental, open), `mathematics` (recall, technique, problem, context, proof, graph, explanation), `computing` (code, design, testing, trace, analysis, calculation, explanation, recall), `technologies` (drawing, reading, procedure, calculation, analysis, explanation, recall) |
+| `shared/classification/kinds/<family>.md` | A subject family's kinds of task, each a line ``- `code` — meaning``: `sciences` (recall, formula, graph, calculation, explanation, experimental, open), `mathematics` (recall, technique, problem, context, proof, graph, explanation), `computing` (code, design, testing, trace, analysis, calculation, explanation, recall), `technologies` (drawing, reading, procedure, calculation, analysis, explanation, recall), `history`, `geography`, `social`, `business`, `food_textiles`, `expressive` |
 | `shared/vocabulary.json` `commands` | Each family's command words as `[name, pattern]`, matched at a sentence's start or after a lead-in (`after`: a clause ending in a comma, "and", "must", "should", "also"; a family's own, mathematics' "to" and "hence") |
 | `site/js/profiles.js` | The site's names for a family's command words and kinds |
 | `courses/<course>/course.json` | The course's name, family and series ([adding_a_course.md](adding_a_course.md#2-coursejson)) |
@@ -129,8 +129,8 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   parts and supplementary sheets, identical copies left out).
 - **A question as text** (`question_text`): its source label and series, multiple choice or written and its marks;
   its context and the unit it gives by rule, where the index records one (History's "Context: The Wars of
-  Independence, 1286–1328. Its unit is WARS: …": `context_unit`, the taxonomy's unit sharing most words with the part's
-  title, else the section's: the maintainer's decision, units by rule); the words of the supplementary sheets it uses,
+  Independence, 1286–1328. Its unit is WARS: …": `context_unit`, the taxonomy's unit named as the part, else sharing most
+  words with the part's and section's titles: the maintainer's decision, units by rule); the words of the supplementary sheets it uses,
   each cut at `SUPP_TEXT` (6,000) characters; the sources it names (`SOURCE A` …, History's); the stem and each part
   with its label and marks, formulas as `$LaTeX$`, a diagram by its labels (`[diagram: …]`), a table row by row,
   options by letter, a picture as `[picture]`; the marking instructions part by part (the multiple-choice key, the
