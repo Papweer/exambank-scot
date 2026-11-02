@@ -151,3 +151,9 @@ test("the principles stop at the questions' heading, however worded, though it p
   assert.deepEqual(indexed("n5-health-and-food-technology", "modern_2017").file.principles!.at(-1)!.regions.map((r) => r.page), [2]);
   assert.deepEqual(indexed("n5-fashion-and-textile-technology", "modern_2018").file.principles!.at(-1)!.regions.map((r) => r.page), [2]);   // ("Specific marking instructions …")
 });
+
+test("a rubric saying what the material is starts it; \"the scenario below\" stays out (Higher Physical Education 2016, 2017)", { skip: !fs.existsSync(loadCourse("higher-physical-education").pdf("modern_2016_paper")) }, () => {
+  const top = (paper: string) => indexed("higher-physical-education", paper).file.questions.find((e) => e.q === 4)!.sources![0]!.regions[0]!.rect[1];
+  assert.ok(top("modern_2016") < 100);
+  assert.ok(top("modern_2017") > 107);
+});

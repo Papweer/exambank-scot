@@ -379,7 +379,7 @@ inside one are no question's (an exhibit's numbered list). Its block, exhibits a
 it and given as a source, `n: "case"`, to the questions after it up to the next study or section; the hand-over line
 goes to its first question, and leaves the question before. What a section prints between its rubric and its first question, words no fixed phrase
 explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
-table), from the frame or picture over its first words (`leadTop()`: its 2017 scenario, the photograph first), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
+table), from the frame or picture over its first words (`leadTop()`: its 2017 scenario, the photograph first; a rubric naming an excerpt or extract "below" is no furniture and starts it, 2016's "Read the sports magazine excerpt below …", where "the scenario below" stays out), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
 ("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. A study after a question starts
 under its last mark, or, that question removed, on the page after the hand-over before it (2021's Q1). Its rubrics count
 as furniture too, a section with no `sections` heading starting from its opening line (old Higher Business Management's
