@@ -56,7 +56,11 @@
    "tag": "Old",
    "long": "Old Higher",
    "part_name": "Section",
-   "marks": 100
+   "marks": 100,
+   "paper_sections": [
+    "stimulus",
+    "knowledge"
+   ]
   }
  ],
  "share_codes": [
