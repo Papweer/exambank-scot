@@ -187,15 +187,18 @@ function noMoreLines(piece, style) {
   return out;
 }
 const bdLineHome = (q, a) => { const k = a.part === "q" ? "stem" : a.part; return q.pieces[k] ? k : a.from || "stem"; };   // (the piece a copy's line goes in)
-// A diagram's line, as the papers word it: under the question's words over the diagram, or under the diagram where its entry
-// says the paper prints it there (`line: "below"`)
-function bdLineOf(out, a, page, style) {
+// A diagram's line, as the papers word it: under the question's words over the diagram, or where its entry says the paper prints
+// it lower (`line: "below"`) under the diagram and any words under that ("Complete the diagram…"), a text of its own (a caption
+// is too narrow to take it), over a mark total alone. A diagram in another piece leaves it at the end of the part's words
+const BD_TOTAL = /^\(?\d+\)?$|^total marks/i;
+function bdLineOf(out, a, page, style, key) {
   const para = { runs: [{ s: `(An additional ${a.kind || "diagram"}, if required, can be found on ` }, { i: 1, s: `page ${String(page).padStart(2, "0")}` }, { s: ".)" }] };
-  const texts = out.objects.filter(o => o.t === "text"), drawn = out.objects.filter(bdIsDrawing), picks = [a.object ?? 1].flat().map(n => drawn[n - 1]).filter(Boolean);
+  const texts = out.objects.filter(o => o.t === "text"), drawn = out.objects.filter(bdIsDrawing), picks = !a.from || a.from === key ? [a.object ?? 1].flat().map(n => drawn[n - 1]).filter(Boolean) : [];
   const top = picks.length ? Math.min(...picks.map(o => o.y || 0)) : Infinity, t = texts.filter(o => (o.y || 0) < top).at(-1) || texts[0];
   if (!t) return;
   if (a.line === "below" && picks.length) {
-    const foot = Math.max(...picks.map(o => (o.y || 0) + bdObjH(o))), o = { id: `add-${a.k}`, t: "text", x: t.x, y: foot + BD_LINE_GAP, w: t.w, paras: [para] };
+    const low = Math.max(...picks.map(o => (o.y || 0) + bdObjH(o))), under = texts.filter(x => (x.y || 0) >= low - 1 && !BD_TOTAL.test(x.paras.map(bdParaWords).join(" ").trim()));
+    const foot = Math.max(low, ...under.map(x => (x.y || 0) + CORE.layout.textBox(x, style))), o = { id: `add-${a.k}`, t: "text", x: t.x, y: foot + BD_LINE_GAP, w: Math.max(t.w, 300), paras: [para] };
     bdShiftUnder(out, null, foot, CORE.layout.textBox(o, style) + BD_LINE_GAP);
     return out.objects.push(o);
   }
@@ -218,7 +221,7 @@ function bdRepaged(id, key, piece, style) {
     let at = 0;
     for (const r of p.runs) { const n = (r.lb || r.br ? " " : r.s || "").length; if (r.s != null && l.at <= at + n) { r.s = `${r.s.slice(0, l.at - at)}${String(page).padStart(2, "0")}${r.s.slice(l.at - at)}`; break; } at += n; }
   }
-  for (const a of copies) bdLineOf(out, a, BD.backAt.get(`${id}|d${a.k}`), style);
+  for (const a of copies) bdLineOf(out, a, BD.backAt.get(`${id}|d${a.k}`), style, key);
   return out;
 }
 const bdBackHead = pg => `${pg.kind === "graph" ? `${pg.more ? "Additional " : ""}graph paper` : `Additional ${pg.what}`} for question ${bdNumbers()[pg.id]}${pg.part === "q" ? "" : ` ${bdShown(pg.id, pg.part)}`}`.toUpperCase().replace(/\(([A-Z]+)\)/g, m => m.toLowerCase());
