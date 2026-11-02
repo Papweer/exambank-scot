@@ -328,7 +328,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const isWritten = g.k !== "mcq", marks = isWritten ? bdMarksOf(g.ids) : g.ids.length;
     const many = twoPapers() ? held().filter(groupOf).length > 1 : sectioned();
     newPage(isWritten);
-    const named = namedSections() && F.sectionNames !== false ? ` — ${nameOfSection(g.k).toUpperCase()}`   // (the technologies print
+    const named = namedSections() && F.sectionNames !== false && ownNameOf(g.k) ? ` — ${ownNameOf(g.k).toUpperCase()}`   // (the technologies print
       : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";                                  //  theirs without names)
     put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${plural(marks, "mark")}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => place(id, isWritten));

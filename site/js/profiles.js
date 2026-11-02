@@ -239,7 +239,7 @@ const TECH_INK = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black
 // booklet (each question's space under its number, as Higher Design and Manufacture's); the choices a paper gives
 // (EITHER Question 1 OR Question 2, any TWO of six) are not modelled: a built paper's sections are attempted in full.
 // Each family's commands and kinds are its own (pipeline/tools/sitequestion.ts, shared/classification/kinds/)
-const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${nameOfSection(k).toUpperCase()} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
+const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1}${ownNameOf(k) ? ` — ${ownNameOf(k).toUpperCase()}` : ""} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
 const SOCIAL_PAPER = { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
                        pages: ["cover", "sections", "end:paper", "pad"] };
 const SOCIAL_ANSWERS = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",

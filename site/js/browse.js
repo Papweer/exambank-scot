@@ -19,11 +19,12 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   const asked = new Set(C.entries.flatMap(e => e.commands || []));
   const commandsUsed = C.profile.commands.filter(([k]) => asked.has(k));   // (the family's, those this course's questions ask with)
+  const kindsUsed = new Set(C.entries.flatMap(e => markedParts(e).map(p => p.kind || e.kind)));   // (and the kinds they are)
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     ...(courseSections().length > 1 ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
+    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
       info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." }] : []),

@@ -449,7 +449,7 @@ function runSections() {
   R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
   const own = out.filter(g => g.items.length);
   return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
-    : paperCourse() ? nameOfSection(g.k) : namedSections() ? `Section ${i + 1} · ${nameOfSection(g.k)}` : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
+    : paperCourse() ? nameOfSection(g.k) : namedSections() ? [`Section ${i + 1}`, ownNameOf(g.k)].filter(Boolean).join(" · ") : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
 }
 function renderPaper(main) {                               // one long page, a section after another; the clock in the corner
   const R = PR.run;

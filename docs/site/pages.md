@@ -250,7 +250,7 @@ are (`counts`).
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | The course labels challenging parts (sidebar) |
 | Routine or non-routine | Chips, with an info tip | The question | The course labels routine parts (sidebar) |
-| Kind of question | Chips | The question | Always (last in the sidebar) |
+| Kind of question | Chips | The question | Always (last in the sidebar), the kinds the course's questions are |
 | Marks | A bar with two handles | The question | Always |
 | Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years. A question printed in several papers is found by each one's year (`copiesOf`) | Where it comes from | Always |
 | Relationships used (or "From the formulae list") | Chips with the relationships typeset as their sheet prints them, a column per unit, and a box to find one | Along the bottom of All filters | The course has relationships |
@@ -763,7 +763,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 |---|---|
 | `cover` | The cover ([below](#covers-and-the-cover-editor)), when Covers is on. |
 | `sheets` | The course's sheets that are on, page images. A sheet the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is off until switched on, and the cover names it ("Reference may be made to the Data booklet"). |
-| `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. |
+| `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. A paper numbers its own sections; a section's name follows the number unless it only is one (`exam` name "Section 1": `ownNameOf`, Higher Physical Education, Higher Fashion and Textile Technology). |
 | `sections` | Every section the booklet holds, in order: the recipe's `of`, or all of the course's. |
 | `spaces` | A separate answer booklet's spaces, in the sections it holds: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"); a question marked as a whole (no part with marks of its own), one space under "3.". |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
