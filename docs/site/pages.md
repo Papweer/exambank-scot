@@ -633,6 +633,10 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 
 ### Working on the pages (`bdTools`, `bdSpaceHtml`)
 
+A part pointed at on a page has an × beside it (`bdPartHover`), which takes that part out, a lead-in with the parts under
+it, and says so with Undo (`bdDropPart`). A question's last part has none. Where a part kept used the one taken out, Choose
+parts opens, for what to state instead. Choose parts brings a part back later.
+
 - **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
   above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯, New page shown pressed
   while the question starts a new page (the maintainer's bug list, 2026-10-29). A click picks the question.
@@ -693,7 +697,8 @@ control is a row, its name at the left and the control at the right.
 
 Marking scheme, in the tools, puts the marking scheme in place of the pages, as pages of their own as they will
 print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as in the
-paper.
+paper. A question's outline and its bar show there as on the paper's pages. Changing between the paper, its answer booklet
+and its scheme keeps the question at the top of the view where it was on the screen (`bdSwapView`).
 
 ### Export, keeping and sharing
 
@@ -835,7 +840,11 @@ pt ending at 499 pt on an answer page.
   - "[Turn over" (or "[Turn over for next question") after the content of a right-hand page that goes on;
   - in an answer booklet, the corner marks, the grey outer edge, and the MARKS column with its "DO NOT WRITE IN THIS
     MARGIN" margin;
-  - a written question paper's MARKS over its marks.
+  - a written question paper's MARKS over its marks, where the print has it (530.5 to 562.2 pt).
+
+  A question's number stands where the print has it, a two-digit one hanging into the margin, and its marks go in the page's
+  column, right-aligned (`bdInColumn`, the page's `marks`): a paper's own column differs by year, and a built paper mixes years.
+  Marks printed far past the page's column stay (a wider year's on a narrower page).
 
 ### The notice and modified questions
 
@@ -896,7 +905,7 @@ Code: `cover.js` (`cvCover`, `cvOpen`, `cvSections`, `cvFit`), `cover.css`. Its 
 
 The covers are drawn as the SQA's, without its logo, barcodes or "National Qualifications":
 
-- the level's block (N5 set as the SQA's; AH smaller to fit), in sqa-font Bold, so no device's own font prints;
+- the level's block (N5 and AH set as the SQA's, AH's the wider, its letters at their printed places), in sqa-font Bold, so no device's own font prints;
 - the line beside it, empty until the school types its own ("e.g. Prelim examination");
 - the paper's title, of one line or more, where the SQA prints "National Qualifications 2027" (its placeholder);
 - the subject and the booklet's name;

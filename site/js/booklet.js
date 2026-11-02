@@ -109,6 +109,15 @@ function bdSpaceInk(style, h, dx = 0) {
   for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
   return out;
 }
+// A question's marks in the page's column, right-aligned as the print's: a paper's own column differs by year (489, 518, 547
+// pt), and a built paper mixes years under one MARKS. Up to BD_PULL pt left, what stands beside it having room; one further
+// out (a wider year's on a narrower page) stays
+const BD_PULL = 8;
+const bdInColumn = (piece, style, g) => ({ ...piece, objects: piece.objects.map(o => {
+  if (o.t !== "slot" || o.k !== "marks" || !o._fill || !g.marks) return o;
+  const dx = g.marks - g.x - o.x - CORE.layout.width([o._fill], style);
+  return dx >= -BD_PULL ? { ...o, x: o.x + dx } : o;
+}) });
 const bdLeaves = id => leafParts(C.byId[id]);
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
 const bdTopic = id => { const k = BD.keep.get(id); return (k && bdLeaves(id).find(p => k.includes(p.label))?.topic) || C.byId[id].topics[0]; };   // (its first part kept's)
@@ -250,7 +259,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const srcs = kept.filter(([k]) => k.startsWith("source:")), rest = kept.filter(([k]) => !k.startsWith("source:"));
     const pieces = [...srcs.filter(([, p]) => !rest.some(([k]) => k === p.part)),          // (its sources above it, one a part
                     ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
-    const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), on = new Set(rest.map(([k]) => k));
+    const on = new Set(rest.map(([k]) => k));
     const frames = BD.keep.has(id) ? carrySlots(q.pieces, orderedPieces(q).map(([k]) => k).filter(k => !k.startsWith("source:")), k => on.has(k),
                                                 withLeadIns(C.byId[id], BD.keep.get(id))) : q.pieces;   // (a label or the number printed in a part left out)
     const units = [];
@@ -261,17 +270,17 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       if (meta && bdMissing(id, meta).length) {          // (drawn as the pages draw it; a formula typed in it typeset, then
         const runs = bdGivenRuns(id, meta), g = givenFrame(runs, q.style, piece.w);   //  the paper drawn again)
         g.classList.add("bd-given");
-        Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px`, marginLeft: `${-left}px` });
+        Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px` });
         $(".text", g).style.height = `${Math.ceil(g.frameHeight)}px`;   // (its words' box, marked on screen: builder.css)
         cur.push({ el: g, h: Math.ceil(g.frameHeight) + 8, item: id, part: key, given: true });
         edTypesetRuns(runs, q.style.size, q.maths_styles?.[0]).then(n => { if (n && state.page === "build") redraw(); });
       }
       const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
       const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
-      const slices = bdSlices(fillSlots(q, frames[key] || piece, nums[id], { labels }), j => inner(j) > 0);
+      const slices = bdSlices(bdInColumn(fillSlots(q, frames[key] || piece, nums[id], { labels }), q.style, G), j => inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
-        Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
+        Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0}px` });
         if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc(shortLabel(C.byId[id]))}</span>`);
         return el;
       };
@@ -279,12 +288,12 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         const first = k === 0 && j === 0, el = draw(part, first), last = j === slices.length - 1, gap = last ? 8 : 0;   //  space between them a space of its own)
         cur.push({ el, h: Math.ceil(el.frameHeight) + gap, gap, frame: part, draw: (p, top) => draw(p, top && first), item: id, first, part: key });
         if (note) { const n = draw(note, false); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
-        if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space, dx: -left });
+        if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space });
       });
       const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
       if (meta?.marks == null && !whole) return;
       const label = whole ? "q" : key;
-      if (spaced && !bdNoSpace(id, label)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style, dx: -left });
+      if (spaced && !bdNoSpace(id, label)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style });
       units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
     });
@@ -567,7 +576,7 @@ function bdPage(pg, k, last, book) {
     if (bdFormat().answerBooks && (pg.spaces || pg.kind === "extra"))
       a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
     else if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
-  } else if (pg.kind === "questions" && pg.written) a4.insertAdjacentHTML("beforeend", `<b class="bd-markshead" style="right:${PAGE.w - g.right}px">MARKS</b>`);
+  } else if (pg.kind === "questions" && pg.written) a4.insertAdjacentHTML("beforeend", `<b class="bd-markshead">MARKS</b>`);
   if (pg.kind === "cover") {
     Object.assign(a4, { tabIndex: 0, title: "Edit the covers" });
     a4.setAttribute("role", "button");

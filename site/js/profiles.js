@@ -78,9 +78,9 @@ const BASE = {
       SUPPS_BOOK,
     ],
     answerBooks: null,                                     // (a course answered in separate answer booklets: their recipes, as two and one)
-    page: {                                                // (where text sits: a question's number at x; a page's text from top to bottom; [Turn over's right edge)
-      questions: { x: 67, top: 54, bottom: 778, right: 538 },
-      answers: { x: 67, top: 74, bottom: 758, right: 499 },
+    page: {                                                // (marks: the right edge of the column of marks, as the print's; where text sits: a question's number at x; a page's text from top to bottom; [Turn over's right edge)
+      questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
+      answers: { x: 66.5, top: 74, bottom: 758, right: 499, marks: 524.4 },
     },
     fields: ["centre", "town", "forename", "surname", "seat", "dob", "scn"],     // (the answer booklet's, as the SQA's)
     // Qualifications Scotland's wording (ui.js), small and centred at the foot of each cover (where other pages have
@@ -262,7 +262,7 @@ const SOCIAL_BOOKLET = {
   end: { paper: "[END OF QUESTION PAPER]" },
   extra: "ADDITIONAL SPACE FOR ANSWERS",
   page: {
-    questions: { x: 67, top: 54, bottom: 778, right: 538 },
+    questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
     answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
   },
   cover: {
@@ -369,7 +369,7 @@ const FAMILIES = {
       end: { paper: "[END OF QUESTION PAPER]" },
       extra: "ADDITIONAL SPACE FOR ANSWERS",
       page: {
-        questions: { x: 67, top: 54, bottom: 778, right: 538 },
+        questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
         answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
       },
       cover: {
@@ -475,7 +475,7 @@ const FAMILIES = {
       end: { paper: "[END OF QUESTION PAPER]" },
       extra: "ADDITIONAL SPACE FOR ANSWERS",
       page: {                                              // (an answer booklet's writing area: within its columns' rules)
-        questions: { x: 67, top: 54, bottom: 778, right: 538 },
+        questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
         answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
       },
       cover: { paper1: mathsPaper(MATHS_ONE), paper2: mathsPaper(MATHS_TWO), paper: mathsPaper(),

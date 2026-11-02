@@ -1681,5 +1681,28 @@ await page.evaluate(async () => { await loadCourse("higher-biology"); const id =
 await until(() => document.querySelector(".bd-space"));
 const spaces = await page.evaluate(() => $$(".bd-space").map(s => s.dataset.part).join());
 check(spaces === "a.ii,b.ii,b.iv", "a part the exam gives no answer space has none to open", spaces);
+await page.evaluate(async () => { await loadCourse("n5-physics"); const ids = ["modern_2023_p2_q5", "modern_2023_p2_q6", "modern_2023_p2_q7", "modern_2023_p2_q8"]; await need(ids); state.basket = ids; go("build"); });
+await until(() => document.querySelector(".bd-block[data-first]"));
+const inColumn = await page.evaluate(() => { const q = C.q.modern_2023_p2_q7, g = bdFormat().page.answers, mark = s => bdInColumn({ objects: [{ t: "slot", k: "marks", x: 423, _fill: { s, b: 1 } }] }, q.style, g).objects[0];
+  const edge = s => g.x + mark(s).x + CORE.layout.width([{ s, b: 1 }], q.style), far = bdInColumn({ objects: [{ t: "slot", k: "marks", x: 490, _fill: { s: "2", b: 1 } }] }, q.style, g).objects[0].x;
+  return [edge("2") === g.marks, Math.abs(edge("10") - g.marks) < 0.01, far]; });
+check(inColumn[0] && inColumn[1] && inColumn[2] === 490, "a question's marks go in the page's column, right-aligned; one printed far past it stays", JSON.stringify(inColumn));
+const q7 = "modern_2023_p2_q7", dropped = await page.evaluate(() => { const b = bdPartBlock("modern_2023_p2_q7", "a.ii"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [r.x + 60, r.y + 6]; });
+await page.mouse.move(dropped[0], dropped[1]);
+await page.mouse.move(dropped[0] + 3, dropped[1] + 1);
+await until(() => !document.querySelector(".bd-pdrop").hidden);
+await page.click(".bd-pdrop");
+await until(() => document.querySelector(".toast"));
+const droppedParts = await page.evaluate(id => [BD.keep.get(id)?.join(), $(".toast").textContent, $(".bd-pwin") ? 1 : 0], q7);
+await page.evaluate(() => $(".toast .btn").click());
+check(droppedParts[0] === "a.i,b" && /\(a\)\(ii\) removed/.test(droppedParts[1]) && await page.evaluate(id => !BD.keep.has(id), q7), "a part's × takes it out where it stands, with Undo", JSON.stringify(droppedParts));
+const keptPlace = await page.evaluate(id => { const at = () => $(`:is(.bd-block, .bd-msblock)[data-item="${id}"]`).getBoundingClientRect().top; $(`.bd-block[data-item="${id}"]`).scrollIntoView({ block: "center" }); const was = at(); $('[data-act="bd-scheme"]').click(); return [was, at()]; }, q7);
+check(Math.abs(keptPlace[0] - keptPlace[1]) < 2, "changing to the marking scheme keeps the question where it was on the screen", JSON.stringify(keptPlace));
+const barAt = await page.evaluate(id => { const b = $(`.bd-msblock[data-item="${id}"]`), r = b.getBoundingClientRect(); return [r.x + 40, r.y + 8]; }, q7);
+await page.mouse.move(barAt[0], barAt[1]);
+await page.mouse.move(barAt[0] + 2, barAt[1] + 1);
+await until(() => !document.querySelector(".bd-qtools").hidden);
+check(await page.evaluate(id => $(".bd-qtools").dataset.id === id && !!$(".bd-hov"), q7), "the marking scheme's questions have the paper's bar and outline");
+await page.evaluate(() => $('[data-act="bd-scheme"]').click());
 
 await finish();

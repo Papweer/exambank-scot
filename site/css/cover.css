@@ -6,7 +6,7 @@
             font: bold 114px/109.7px "sqa-font", sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot
                                                                                                     by sqa-font's ascent and descent; sqa-font, so no device's own font prints) */
 .cv-badge[data-lv="n5"] { text-align: left; text-indent: -5.8px; letter-spacing: -9.1px; }   /* (as the N5 covers: drawn together from the left, the 5 cut by the edge) */
-.cv-badge[data-lv="ah"] { text-align: left; text-indent: 2.9px; letter-spacing: -.05em; font-size: 90px; line-height: 126.9px; }   /* (smaller to fit, the baseline kept) */
+.cv-badge[data-lv="ah"] { width: 133.3px; text-align: left; text-indent: -.4px; letter-spacing: -5.7px; font-size: 111.1px; line-height: 104.7px; }   /* (as the AH covers: its wider block, the letters at their printed places) */
 .cv-mast { position: absolute; left: 197.5px; top: 85px; width: 290px; color: #8c8e91; font-size: 18px; line-height: 20px; }
 .cv-official > span:first-child { position: absolute; left: 197px; top: 38px; font-size: 9px; line-height: 11px; }
 .cv-obox { position: absolute; left: 197.3px; top: 54.1px; display: flex; height: 28px; border: .5px solid #000; box-sizing: border-box; }
