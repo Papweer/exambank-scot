@@ -125,7 +125,7 @@ function dtTopHtml() {                                    // the line over the q
 function dtCardHtml() {                                   // the window's: the question's own details, then every part's
   const q = ED.q;
   const mcq = q.type === "mcq", m = q.meta || {};
-  const facts = `<dl class="details">${oneSection() ? "" : `<div><dt>${sectionHead()}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>`}
+  const facts = `<dl class="details">${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>` : ""}
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>`;
   const answer = mcq ? `<div class="ed-fld"><span>The right answer</span><div class="answer-opts">${edLetters(q).map((l, i) => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${edLetterName(q, l, i)}</button>`).join("")}</div></div>` : "";
   const summary = `<label class="ed-fld"><span>Summary</span><textarea class="field dt-summary" data-dt="summary" rows="2" placeholder="What it asks, in a line">${esc(m.summary ?? "")}</textarea><small class="hint">On its card in My questions, and what a search finds.</small></label>`;

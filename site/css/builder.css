@@ -190,10 +190,6 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 .bd-msnote p { margin: 0 0 12px; }
 
 /* ---------- export ---------- */
-.bd-expwin { width: min(440px, 100%); }
-.bd-explist { display: flex; flex-direction: column; gap: 2px; }
-.bd-explist .check { padding: 6px 4px; border-radius: 6px; }
-.bd-explist .check:hover { background: var(--hover-row, var(--surface0)); }
 
 /* ---------- keeping and sharing the paper ---------- */
 .bd-pname { display: flex; align-items: center; gap: 6px; max-width: 100%; margin: -4px -6px 0; padding: 4px 6px; border: 0; border-radius: var(--r-input); background: none;

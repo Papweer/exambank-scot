@@ -69,7 +69,7 @@ function settle(list, m, spaces = []) {
   const above = (p, it) => p.bottom <= it.top + ABOVE && (p.top < it.top - ABOVE || (flat(p) && p.i < it.i))
     && p.x0 < it.x1 + SIDE && it.x0 < p.x1 + SIDE;
   const byObj = new Map(items.map(it => [it.o, it])), anchors = m.anchors;
-  const along = (it, a) => byObj.get(a.to).ny + m.lineTop(a.to, a.line) + a.dy;
+  const along = a => byObj.get(a.to).ny + m.lineTop(a.to, a.line) + a.dy;
   const shapes = items.filter(tall).map(s => ({ s, inside: items.filter(it => it !== s && !tall(it) && it.top >= s.top - ABOVE
     && it.bottom <= s.bottom + ABOVE && (s.x1 - s.x0 <= 1 || (it.x0 < s.x1 && s.x0 < it.x1))) }));
   for (let pass = 0; pass < PASSES; pass++) {
@@ -79,11 +79,11 @@ function settle(list, m, spaces = []) {
       if (a && !on && it.o.t === "slot" && byObj.has(a.to)) { later.push([it, a]); continue; }
       let g = null;
       for (const p of done) if (above(p, it)) { const v = p.ny + p.h + (it.y - p.bottom); if (g === null || v > g) g = v; }
-      it.ny = on ? (g === null ? along(it, a) : Math.max(along(it, a), g)) : g ?? it.y;
+      it.ny = on ? (g === null ? along(a) : Math.max(along(a), g)) : g ?? it.y;
       done.push(it);
       placed.add(it);
     }
-    for (const [it, a] of later) it.ny = along(it, a);
+    for (const [it, a] of later) it.ny = along(a);
     let moved = false;
     for (const { s, inside } of shapes) {
       if (!inside.length) continue;

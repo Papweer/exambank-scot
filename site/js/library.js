@@ -42,7 +42,7 @@ function lbQuestion(e) {
 // ---------- finding your questions: a search box, the type as a switch, the units as chips ----------
 function lbFind() {
   return `<div class="lb-tools"><label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>
-    ${courseSections().length > 1 ? tabs([["", "All"], ...courseSections()], LB.type, "lb-type", "choice") : ""}
+    ${sectioned() ? tabs([["", "All"], ...courseSections()], LB.type, "lb-type", "choice") : ""}
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)

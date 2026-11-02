@@ -359,7 +359,7 @@ function bdShrunk(b, room) {                                // a block drawn sma
 function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat();
   const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
-  const held = () => courseSections().map(([k]) => k).filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
+  const held = () => sectionKeys().filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
   let book = null, page = null, y = 0, G = null;
   const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [], ids: [], g: G }; books.push(book); page = null; };
   const own = (kind, o = {}) => { book.pages.push({ kind, g: G, ...o }); page = null; };
@@ -560,9 +560,6 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   return books;
 }
 const BD_GRID_ROWS = 27;                                    // (an answer grid page's rows: from 132.5 pt, 24.1 pt each, above its [Turn over)
-// the pages whose content runs past their foot (what no rule could place: a single page of a paper taller than the
-// builder's, docs/site/pages.md "Known problems"): ["Paper 1, page 7"]
-const bdOverflow = books => books.flatMap(b => b.pages.map((pg, k) => pg.over ? `${books.length > 1 ? `Paper ${b.n}, ` : ""}page ${k + 1}` : null).filter(Boolean));
 // What a cover or Section 1's instructions say where things are: the page each sheet starts on, the grid, its
 // instructions, Section 1
 function bdWhere(books) {
@@ -910,7 +907,7 @@ function bdSchemePages() {
       wrap.appendChild(it.el);
       a4.appendChild(wrap);
     }
-    if (pg.items.some(it => it.y + it.h > pg.g.bottom + 0.5)) {   // (what runs past the foot: bdOverflow's)
+    if (pg.items.some(it => it.y + it.h > pg.g.bottom + 0.5)) {   // (what runs past the foot: builder.js bdDocOver)
       a4.dataset.over = "";
       a4.appendChild(html(`<div class="bd-overmark" title="Something on this page runs past its foot">Runs past the page</div>`));
     }

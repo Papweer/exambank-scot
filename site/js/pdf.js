@@ -9,16 +9,8 @@
 // and put back as a matrix. The PDF's y runs down the page, as the page lays out. What it cannot draw (an element, a
 // font or a CSS feature it does not know) is named on the console (pdfOf's missing), and the tests fail on it.
 const PDF_RASTER = 4, SVG_NS = "http://www.w3.org/2000/svg";
-let pdfLibs = null;
-const pdfScript = src => new Promise((ok, fail) => document.head.appendChild(Object.assign(document.createElement("script"), { src, onload: ok, onerror: () => fail(new Error(`${src} did not load`)) })));
-const pdfLoad = () => pdfLibs ||= Promise.all(["pdf-lib/pdf-lib.min.js", "pdf-lib/fontkit.umd.min.js"].map(pdfScript))
-  .then(() => ({ ...window.PDFLib, fontkit: window.fontkit }), err => { pdfLibs = null; throw err; });
-
-const pdfSave = (name, bytes) => {                        // (a file to the downloads)
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), download: name.replace(/[\\/:*?"<>|]+/g, "").trim() || "paper.pdf" });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
+const pdfLoad = () => Promise.all(["pdf-lib/pdf-lib.min.js", "pdf-lib/fontkit.umd.min.js"].map(src => loadScript(src))).then(() => ({ ...window.PDFLib, fontkit: window.fontkit }));
+const pdfSave = (name, bytes) => saveFile(name, bytes, "application/pdf", "paper.pdf");
 // the documents (bdDocs') as one PDF -> {bytes, missing: what was not drawn}; step, after each page: false stops it (-> null)
 async function pdfOf(docs, title, step) {
   const L = await pdfLoad(), doc = await L.PDFDocument.create();

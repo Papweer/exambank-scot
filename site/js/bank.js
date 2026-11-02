@@ -277,13 +277,7 @@ const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.m
 // a backup: every course's questions of yours with their versions, each going back to its own course
 const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...BK.recs.values()].map(r => r.q),
                           versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])), assets: {} });
-function bkDownload(name, obj) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: "application/json" }));
-  a.download = name.replace(/[\\/:*?"<>|]+/g, "").trim() || "questions.json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
+const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
 async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other, courses}
   let added = 0, refused = 0, other = 0;
   const papers = [], courses = {};                         // (courses: how many went to each course)

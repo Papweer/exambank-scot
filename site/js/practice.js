@@ -445,7 +445,7 @@ function setPartMark(i, part, v) {
 // A paper's sections in the exam's order, each {k, title, items: [[item, its place in the set]]}: Section 1 (multiple
 // choice) and Section 2, or Mathematics' Paper 1 (non-calculator) and Paper 2 (calculator)
 function runSections() {
-  const R = PR.run, keys = courseSections().map(([k]) => k), out = keys.map(k => ({ k, items: [] }));
+  const R = PR.run, keys = sectionKeys(), out = keys.map(k => ({ k, items: [] }));
   R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
   const own = out.filter(g => g.items.length);
   return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`

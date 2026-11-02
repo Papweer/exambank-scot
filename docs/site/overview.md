@@ -253,7 +253,7 @@ From the exam's sections (`app.js`):
 | Function | What it decides |
 |---|---|
 | `courseSections()` | The exam's sections in order. Without `exam`, it is multiple choice then written. |
-| `oneSection()` / `sectioned()` | An exam of one written section (AH Physics, the Graphic Communication courses) has no type to choose anywhere. Its built papers print "Total marks" and no "SECTION 1", and its schemes have no section headings. |
+| `sectioned()` | An exam of one written section (AH Physics, the Graphic Communication courses) has no type to choose anywhere. Its built papers print "Total marks" and no "SECTION 1", and its schemes have no section headings. |
 | `namedSections()` | Sections with their own names (Computing Science's, Design and Manufacture's). "Section" is then the question type, named shortly on cards and in filters. |
 | `calcCourse()` | Mathematics: Paper 1 without a calculator and Paper 2 with one. |
 | `paperCourse()` | Two papers of the course's own naming (sections `paper1` and `paper2`): AH Statistics, a calculator in both, and Higher Environmental Science. They are called papers everywhere, never sections, and nothing tells a candidate not to use a calculator. |
@@ -285,7 +285,7 @@ question's search text holds its sheets' words, so Browse's search finds a word 
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `edit.js` | The first time the editor is opened (its page, Edit, New question). | `loadEditor` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula (MathJax: or a given's formula is typed). | `edmaths.js` |
-| `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
+| `qrcode/qrcode.js` | The first time a share window shows a QR code. | `qrInto`, `loadScript` |
 | `pdf-lib/…`, the sqa fonts' TTFs (`SITE.faces`) | The first time Download PDF is pressed; a face's TTF when a page first sets text in it. | `pdfLoad`, `pdfFont` |
 | The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |
 

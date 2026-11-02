@@ -14,7 +14,7 @@ const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 // ---------- the course: its data (fetched when it is chosen) and its profile (profiles.js) ----------
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
 // The course shown: {id, name, level, subject, levelId, letter, profile, entries (the index, yours among them),
-// byId, q (questions in full, as their papers load), loads (each paper's fetch), mine (your questions: bank.js), tax
+// byId, q (questions in full, as they load), loads (what has been fetched: once), mine (your questions: bank.js), tax
 // (the taxonomy), search, rels, sheets, supps (each paper's supplementary sheets), papers (each one's version), units,
 // unit, series, years, marks}
 let C = null;
@@ -43,12 +43,12 @@ async function loadCourse(id, keep = true) {               // (keep: as the cour
 }
 const hasData = id => SITE.courses.some(c => c.id === id);
 async function readCourse(meta) {
-  const data = await fetch(`data/${meta.id}/course.${meta.v}.json?v=${meta.v}`).then(r => jsonOf(r, meta.id));
+  const data = await getJson(`data/${meta.id}/course.${meta.v}.json?v=${meta.v}`, meta.id);
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
-                   edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null, principles: data.principles || null, principlesLoad: null, rules: null,
+                   edits: data.edits || {}, glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
   // course has a topic of, a grey: as the filter tests)
@@ -103,24 +103,24 @@ const nameOfSection = k => C.profile.exam?.[k]?.name || SECTION_NAMES[k] || k;  
 const shortOfSection = k => C.profile.exam?.[k]?.short || C.profile.exam?.[k]?.name || SECTION_SHORT[k] || k;
 const sectionName = e => nameOfSection(sectionOf(e));
 const ownNameOf = k => /^Section \d+$/.test(nameOfSection(k)) ? "" : nameOfSection(k);   // (none where a course's go by number: Higher Fashion and Textile Technology's)
-const oneSection = () => courseSections().length < 2;      // (every question written, as Advanced Higher Physics': no type said anywhere)
 const courseSections = () => {                              // the sections of the course's exam, in its order (Advanced
   const own = Object.keys(C.profile.exam || {}).filter(k => SECTION_NAMES[k] || C.profile.exam[k].name);   // Higher Physics
   return (own.length ? own : ["mcq", "written"]).map(k => [k, nameOfSection(k)]);                        // has no multiple choice)
 };
+const sectionKeys = () => courseSections().map(([k]) => k);
+const sectioned = () => courseSections().length > 1;           // (an exam of one section, as Advanced Higher Physics': no type said anywhere, no "SECTION 1" printed)
 const namedSections = () => courseSections().some(([k]) => !SECTION_NAMES[k] || C.profile.exam?.[k]?.name);
 const sectionHead = long => calcCourse() ? "Calculator" : paperCourse() ? "Paper" : namedSections() ? "Section" : long ? "Question type" : "Type";
 // A full exam's sections: each of the course's, one of each choice (the first; the other with `pick`): [key]
-const examSections = (pick = null) => courseSections().map(([k]) => k).filter(k => {
+const examSections = (pick = null) => sectionKeys().filter(k => {
   const alt = C.profile.exam?.[k]?.or;
   return !alt || (pick ? k === pick || (alt !== pick && C.profile.exam[pick]?.or !== k) : Object.keys(C.profile.exam).indexOf(k) < Object.keys(C.profile.exam).indexOf(alt));
 });
-const choiceSections = () => courseSections().map(([k]) => k).filter(k => C.profile.exam?.[k]?.or);   // (the sections a candidate chooses between)
+const choiceSections = () => sectionKeys().filter(k => C.profile.exam?.[k]?.or);   // (the sections a candidate chooses between)
 const calcCourse = () => !!C.profile.exam?.calc;            // (Mathematics: its two papers, without and with a calculator)
 const paperCourse = () => !!C.profile.exam?.paper1;         // (a course of two papers, named: AH Statistics', Higher Environmental Science's)
 const twoPapers = () => calcCourse() || paperCourse();      // (a built paper's booklets: each section a paper)
 const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said beside a question wherever it is shown alone)
-const sectioned = () => courseSections().length > 1;           // (an exam of one section prints no "SECTION 1")
 const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";
 // whether the course's parts carry a label ("routine", "challenging"): not where its profile names it unlabelled (either
@@ -181,12 +181,11 @@ function pointAt(q, urls) {                                 // each of a questio
 }
 // a course's marking principles (the social subjects': principles.json, a set a course revision, each question naming its
 // set and its types, q.principles), fetched once with its first question -> course.rules {set id: set}
-const loadPrinciples = course => course.principles ? (course.principlesLoad ||= fetch(`data/${course.id}/principles.json?v=${course.principles}`)
-  .then(r => jsonOf(r, "principles")).then(d => { course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); })) : null;
-const loadGlyphs = course => course.glyphs ? (course.glyphLoad ||= fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
+const loadPrinciples = course => course.principles && once(course.loads, "principles", () => getJson(`data/${course.id}/principles.json?v=${course.principles}`, "principles")
+  .then(d => { course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); }));
+const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () => fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
   .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
-  .then(text => CORE.maths.useGlyphs(course.id, text))                                      //  page before its formulas are drawn)
-  .catch(err => { course.glyphLoad = null; throw err; })) : Promise.resolve();
+  .then(text => CORE.maths.useGlyphs(course.id, text)));                                    //  page before its formulas are drawn)
 // A data file's JSON. Each is named by what it holds (build.py), so a tab opened before a deploy asks for a file the
 // host no longer has, and gets the page instead: said once, with Reload
 let saidUpdated = false;
@@ -196,30 +195,21 @@ function jsonOf(r, what) {
   if (!saidUpdated) { saidUpdated = true; toast("The site has been updated since this page was opened: reload it to carry on", () => location.reload(), "Reload", true); }
   throw new Error(`${what}: the site has been updated`);
 }
+const getJson = (url, what) => fetch(url).then(r => jsonOf(r, what));
 function loadQuestion(id) {
   const course = C, v = course.files[id];
-  if (!course.loads.has(id)) course.loads.set(id, Promise.all([fetch(`data/${course.id}/q/${id}.${v}.json?v=${v}`).then(r => jsonOf(r, id)), loadGlyphs(course), loadPrinciples(course)])
-    .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; })
-    .catch(err => { course.loads.delete(id); throw err; }));
-  return course.loads.get(id);
+  return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadGlyphs(course), loadPrinciples(course)])
+    .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
 function loadEdit(id) {                                     // (a question with no edit file: it is whole)
   const course = C, v = course.edits[id];
   if (!v) return loadQuestion(id);
-  if (!course.editLoads.has(id)) course.editLoads.set(id, Promise.all([loadQuestion(id), fetch(`data/${course.id}/q/${id}.edit.${v}.json?v=${v}`).then(r => jsonOf(r, id))])
-    .then(([, { maths, figs }]) => { const q = course.q[id]; q.maths = { ...q.maths, ...maths }; pointAt(q, figUrls(figs)); })
-    .catch(err => { course.editLoads.delete(id); throw err; }));
-  return course.editLoads.get(id);
+  return once(course.loads, `edit:${id}`, () => Promise.all([loadQuestion(id), getJson(`data/${course.id}/q/${id}.edit.${v}.json?v=${v}`, id)])
+    .then(([, { maths, figs }]) => { const q = course.q[id]; q.maths = { ...q.maths, ...maths }; pointAt(q, figUrls(figs)); }));
 }
 const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
 // The editor's scripts (edit.js: build.py EDITOR), loaded when it is first opened, in this script's scope
-let editorLoad = null;
-const loadEditor = () => editorLoad ||= new Promise((ok, no) => {
-  const s = Object.assign(document.createElement("script"), { src: SITE.editor });
-  s.onload = ok;
-  s.onerror = () => { editorLoad = null; s.remove(); no(new Error("The editor could not load")); };
-  document.head.appendChild(s);
-});
+const loadEditor = () => loadScript(SITE.editor);
 const withEditor = fn => loadEditor().then(fn, () => toast("The editor could not load: check the connection and try again"));
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
@@ -410,9 +400,8 @@ function fitThumb(box) {
   const s = box.firstElementChild;
   if (!s?._fit) return;
   if (!box.dataset.whole) return fit(box);
-  const cs = getComputedStyle(box);
-  const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  scaleBox(s.firstChild, Math.max(0.1, Math.min(w / s._fit.w, h / s._fit.h)), s._fit.w, s._fit.h);
+  const cs = getComputedStyle(box), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  scaleBox(s.firstChild, Math.max(0.1, Math.min(roomOf(box) / s._fit.w, h / s._fit.h)), s._fit.w, s._fit.h);
 }
 const observeThumbs = root => { for (const box of $$("[data-thumb]", root)) thumbObserver.observe(box); };
 
@@ -474,16 +463,8 @@ function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box
 // ---------- QR codes ----------
 // A QR code of a link, in a box (the maker, qrcode-generator, served with the site: build.py; loaded the first time one
 // is needed)
-let qrLib = null;
-const loadQr = () => qrLib ||= new Promise((ok, fail) => {
-  const s = document.createElement("script");
-  s.src = "qrcode/qrcode.js";
-  s.onload = () => ok(window.qrcode);
-  s.onerror = () => { qrLib = null; fail(); };
-  document.head.appendChild(s);
-});
 function qrInto(sel, link, size) {
-  loadQr().then(qrcode => {
+  loadScript("qrcode/qrcode.js").then(() => {
     const box = $(sel);
     if (!box) return;
     try { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag(Math.max(2, Math.floor(size / qr.getModuleCount())), 3); }

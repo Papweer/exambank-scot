@@ -46,12 +46,9 @@ function edMathJax() {
           .then(() => MathJax.startup.output.font.loadDynamicFiles()).then(ok, no);   // (every range of the font first, as the converter:
       } },                                                                          //  the tuning changes glyphs in them all)
     };
-    const s = document.createElement("script");
-    s.src = `${base}startup.js`;
-    s.onerror = () => { edMJStart = null; no(new Error("MathJax could not load")); };
-    document.head.appendChild(s);
+    loadScript(`${base}startup.js`).catch(() => { edMJStart = null; no(new Error("MathJax could not load")); });
   });
-  return edMJ = edMJStart.then(() => fetch(new URL(SITE.mathjax.glyphs, document.baseURI)).then(r => jsonOf(r, "glyphs")))   // (the papers' glyphs)
+  return edMJ = edMJStart.then(() => getJson(new URL(SITE.mathjax.glyphs, document.baseURI), "glyphs"))   // (the papers' glyphs)
     .then(g => { const tuned = CORE.mjtune.install(MathJax, g, SITE.mathjax.tuning); tuned.setStyle(SITE.mathjax.style); return tuned; })
     .catch(err => { edMJ = null; throw err; });
 }

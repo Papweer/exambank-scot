@@ -123,7 +123,7 @@ function tbMove(t, axis, from, to) {
     const a = order[e - 1], b = order[e];
     if (b === a + 1) return L[a + 1];
     const sides = [a + 1 < N && L[a + 1], b > 0 && L[b]].filter(Boolean);
-    return line.map((_, j) => (sides.length ? sides.map(s => s[j]) : L.filter((l, k) => k > 0 && k < N).map(l => l[j])).find(Boolean) || false);   // (its width too)
+    return line.map((_, j) => (sides.length ? sides.map(s => s[j]) : L.filter((_, k) => k > 0 && k < N).map(l => l[j])).find(Boolean) || false);   // (its width too)
   });
   for (const cell of t.cells) cell[axis] = where[cell[axis]];
   tbSetGrids(t, g);

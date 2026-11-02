@@ -55,6 +55,21 @@ const hashOf = s => {
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];   // (a shuffle's seed: another every visit)
 const label = key => key.split(".").map(k => `(${k})`).join("");   // a part's label as printed: "a.ii" -> "(a)(ii)"
 const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+// what a load gives, kept for whoever asks again; one that failed forgotten, so the next asks afresh
+const once = (loads, key, load) => {
+  if (!loads.has(key)) loads.set(key, load().catch(err => { loads.delete(key); throw err; }));
+  return loads.get(key);
+};
+function saveFile(name, data, type, fallback) {            // (a file to the downloads)
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([data], { type })), download: name.replace(/[\\/:*?"<>|]+/g, "").trim() || fallback });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const scriptLoads = new Map();
+const loadScript = src => once(scriptLoads, src, () => new Promise((ok, fail) => {     // (a script of the site's, the first time it is needed)
+  const s = Object.assign(document.createElement("script"), { src, onload: ok, onerror: () => { s.remove(); fail(new Error(`${src} did not load`)); } });
+  document.head.appendChild(s);
+}));
 
 const ICONS = {
   browse: '<path d="M4 5h9M4 10h6M4 15h5"/><circle cx="15.5" cy="14.5" r="4"/><path d="m18.5 17.5 3 3"/>',
@@ -137,7 +152,8 @@ const dayWord = t => { const d = new Date(t); return d.toDateString() === new Da
 // "u_{n+1}"; "_" only in a course with formulas: Computing Science's "mysqli_query" is a name), "x10^" is a power of ten;
 // "." between digits becomes the paper's "·" where it prints that (middleDot); "$…$" is a formula, its LaTeX kept whole,
 // in a course whose questions have formulas (its profile's `formulas`: not Computing Science's "$query")
-const givenHint = () => `^ for a power: m s^-1${C.profile.formulas !== false ? "; _ to lower: R_A; $…$ for a formula" : ""}`;
+const hasFormulas = () => C.profile.formulas !== false;
+const givenHint = () => `^ for a power: m s^-1${hasFormulas() ? "; _ to lower: R_A; $…$ for a formula" : ""}`;
 const SCRIPT_PLAIN = /^[−+-]?[\p{L}\p{N}]+(?:[.·]\p{N}+)?$/u;
 const runsText = runs => (runs || []).map((r, i) => {
   if ("tex" in r) return `$${r.tex}$`;
@@ -145,11 +161,11 @@ const runsText = runs => (runs || []).map((r, i) => {
   const bare = SCRIPT_PLAIN.test(r.s) && !/^[\p{L}\p{N}]/u.test(runs[i + 1]?.s ?? "");   // (braces where letters would run on from it)
   return `${r.sup ? "^" : "_"}${bare ? r.s : `{${r.s}}`}`;
 }).join("");
-function textRuns(text, middleDot = false, formulas = C.profile.formulas !== false) {
+function textRuns(text, middleDot = false, formulas = hasFormulas()) {
   if (formulas) return text.split(/(\$[^$]+\$)/).flatMap((t, i) => i % 2 ? [{ tex: t.slice(1, -1).trim() }] : textRuns(t, middleDot, false)).filter(r => r.tex || r.s);
   text = text.replace(/(\d) ?[x×] ?10 ?\^/g, "$1 × 10^");   // ("3 x10^" is "3 × 10" with a raised power)
   if (middleDot) text = text.replace(/(\d)\.(?=\d)/g, "$1·");
-  const runs = [], re = new RegExp(`(${C.profile.formulas !== false ? "[\\^_]" : "\\^"})(?:\\{([^{}]*)\\}|([−+-]?[\\p{L}\\p{N}]+(?:[.·]\\p{N}+)?))`, "gu");
+  const runs = [], re = new RegExp(`(${hasFormulas() ? "[\\^_]" : "\\^"})(?:\\{([^{}]*)\\}|([−+-]?[\\p{L}\\p{N}]+(?:[.·]\\p{N}+)?))`, "gu");
   let k = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > k) runs.push({ s: text.slice(k, m.index) });
@@ -169,14 +185,8 @@ function textRuns(text, middleDot = false, formulas = C.profile.formulas !== fal
 const printedOf = new WeakMap();
 // a frame's words, read from its converted objects (texts, formulas said as words), for its original's picture to say to
 // a screen reader in their place
-function frameWords(objs) {
-  const out = [], walk = list => { for (const o of list || []) {
-    if (o.t === "text") for (const p of o.paras || []) out.push(p.runs.map(r => r.s ?? (r.tex != null ? CORE.maths.texSpeech(r.tex) : " ")).join(""));
-    walk(o.children); for (const c of o.cells || []) walk(c.children);
-  } };
-  walk(objs);
-  return out.join(" ").replace(/\s+/g, " ").trim();
-}
+const frameWords = objs => [...CORE.frame.walk(objs)].flatMap(([o]) => o.t !== "text" ? [] : (o.paras || []).map(p => p.runs.map(r => r.s ?? (r.tex != null ? CORE.maths.texSpeech(r.tex) : " ")).join("")))
+  .join(" ").replace(/\s+/g, " ").trim();
 const spoken = (objs, words) => words ? (objs || []).map((o, i) => o.t === "img" && i === objs.findIndex(x => x.t === "img") ? { ...o, alt: words } : o) : objs;
 function printed(q) {
   if (!q || q.origin === "local") return q;
@@ -233,14 +243,8 @@ function marksRoom(piece, style) {
 // "1,1" beside its three paragraphs), summed: NaN where one of its slots prints a plain mark
 function printedSteps(q) {
   const out = {};
-  const walk = objs => {
-    for (const o of objs || []) {
-      if (o.t === "slot" && o.k === "marks") out[o.part ?? ""] = (out[o.part ?? ""] ?? 0) + (o.steps ? o.steps.reduce((a, n) => a + n, 0) : NaN);
-      walk(o.children);
-      for (const c of o.cells || []) walk(c.children);
-    }
-  };
-  for (const p of Object.values(q.pieces || {})) walk(p.objects);
+  for (const p of Object.values(q.pieces || {})) for (const [o] of CORE.frame.walk(p.objects))
+    if (o.t === "slot" && o.k === "marks") out[o.part ?? ""] = (out[o.part ?? ""] ?? 0) + (o.steps ? o.steps.reduce((a, n) => a + n, 0) : NaN);
   return out;
 }
 // a question's pieces in reading order, those of parts printed in another's frame (`same`: Higher CS 2021 Q8's (b) in
@@ -302,7 +306,8 @@ function tickAnswer(q, key) {
 // naming them (its words) with Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown:
 // the parts drawn only because Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
-const cutEl = (id, labels, words, act, word) => html(`<div class="q-cut${act === "q-hide" ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="${act}" data-id="${esc(id)}" data-labels="${esc(labels.join(" "))}">${word}</button></div>`).firstChild;
+const cutBar = (words, word, open, attrs) => html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" ${attrs}>${word}</button></div>`).firstChild;
+const cutEl = (id, labels, words, act, word) => cutBar(words, word, act === "q-hide", `data-act="${act}" data-id="${esc(id)}" data-labels="${esc(labels.join(" "))}"`);
 // A part's stated result (its `given`, runs with formulas among them) drawn as a text of the paper's at x, broken into
 // lines at its width (a given has no breaks of its own), in a frame w wide: the pages', the builder's and the editor's
 //. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
@@ -463,7 +468,7 @@ function drawScheme(q, keep = null, opts = {}) {
   if (!types.length) return { ...d, dated };
   const open = principlesShown.has(q.id), titles = types.map(r => r.piece.title);
   const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : types.length > 1 ? "these types of question" : "this type of question"}`;
-  const bar = html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}">${open ? "Hide" : "Show"}</button></div>`).firstChild;
+  const bar = cutBar(words, open ? "Hide" : "Show", open, `data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}"`);
   const rules = open ? types.map(r => { const el = ruleEl(r); return [el, schemeLeft([r.piece]), parseFloat(el.style.width)]; }) : [];
   const parts = [...rules, [d.el, d.left, d.w]];          // (each principle, then the scheme, a gap under each)
   const left = Math.min(...parts.map(([, l]) => l)), w = Math.max(...parts.map(([, l, pw]) => pw + l - left)), el = document.createElement("div");
@@ -500,10 +505,11 @@ function drawRows(q, keep, { cut = null, shown = [] }) {
   const r = { ...q, ms: frames }, el = document.createElement("div"), segs = [];
   let first = true;
   for (const run of runs) {
-    if (run.as === "out") { if (cut) segs.push(cutEl(q.id, run.rows.flatMap(partsOf), cut(run.rows.flatMap(partsOf)), "q-show", "Show")); continue; }
-    if (run.as === "anyway" && cut) segs.push(cutEl(q.id, run.rows.flatMap(partsOf), `${cut(run.rows.flatMap(partsOf))}, shown anyway`, "q-hide", "Hide"));
+    const parts = run.rows.flatMap(partsOf);
+    if (run.as === "out") { if (cut) segs.push(cutEl(q.id, parts, cut(parts), "q-show", "Show")); continue; }
+    if (run.as === "anyway" && cut) segs.push(cutEl(q.id, parts, `${cut(parts)}, shown anyway`, "q-hide", "Hide"));
     const rows = new Set(run.rows), seg = renderScheme(r, { fill: true, header: first, ...(!first && { num: "" }), keep: k => rows.has(ms[k]?.same ?? k) });
-    if (seg) { seg._left = Math.min(0, ...[first && q.ms_head, ...run.rows.map(k => frames[k])].filter(Boolean).map(f => f.x0 || 0)); segs.push(seg); first = false; }
+    if (seg) { seg._left = schemeLeft([first && q.ms_head, ...run.rows.map(k => frames[k])]); segs.push(seg); first = false; }
   }
   const left = Math.min(0, ...segs.map(s => s._left ?? 0)), w = Math.max(...segs.map(s => s._left == null ? 0 : parseFloat(s.style.width) + s._left - left));
   for (const s of segs) {

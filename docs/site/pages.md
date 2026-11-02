@@ -831,7 +831,7 @@ pt ending at 499 pt on an answer page.
     after it, for the wording over the last page's number.
 
   What even an opened page is too short for is drawn as much smaller as it must be (`bdShrunk`). Anything else that
-  runs past its page's foot is marked "Runs past the page" on screen (`pg.over`, `bdOverflow`). Across every past
+  runs past its page's foot is marked "Runs past the page" on screen (`pg.over`, `bdDocOver`). Across every past
   exam (2026-10-27, `node tests/builder-sweep.mjs`): 67 question pages and 11 marking-instruction pages open, nothing
   runs past, and two parts are drawn smaller, revised Higher Chemistry 2015 Paper 2 Q4's page of chromatograms (98%)
   and old Higher Physics 2010 Q10 (99.7%). A marking row's first printed page under the marking instructions'

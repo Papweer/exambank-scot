@@ -276,7 +276,6 @@ the converter's re-setting and text overrides and the editor's adding.
 
 - `walk(objects, ox, oy)` yields every object with its offset from the frame, a table cell's children placed in their
   cell and a group's children in the group.
-- `objectBox(o)` → `[x0, y0, x1, y1]` in its parent's frame.
 - `frameHeight(frame, style)` → how tall a piece or marking row is drawn: its `h`, or as far down as its lowest object
   reaches if that is lower. A text reaches its last line's descent (a turned one counts from its top only), a group its
   `h` and its children, a table its rows, a slot nothing. So a text typed longer in the editor stays inside its question

@@ -455,7 +455,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
               background: none; color: var(--subtext0); font: inherit; font-size: .9em; cursor: pointer; }
 .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
 .ed-oaddrow .icon { width: 15px; height: 15px; }
-.ed-onote { margin: 4px 8px; font-size: .86em; }
 /* the places a part can go (the toolbar's Part): each at its level, named by the label it will have; the sidebar's
    gaps opening on hover (a tap) */
 .ed-slots { display: flex; flex-direction: column; gap: 2px; padding: 3px 0; }

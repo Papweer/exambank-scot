@@ -4,6 +4,5 @@ export interface Obj { t: string; x?: number; y?: number; w?: number; h?: number
 export interface Frame { h?: number; objects?: Obj[]; spaces?: { y: number; h: number; note?: number }[]; [k: string]: unknown }
 export function walk<O extends Obj = Obj>(objects: readonly O[] | undefined, ox?: number, oy?: number): Generator<[O, number, number]>;   // (O: the
                                     // caller's own object type, its children of the same)
-export function objectBox(o: Obj): [number, number, number, number];
 export function frameHeight(frame: Frame, style: Style): number;
 export function closeSpaces<F extends Frame>(piece: F): F;

@@ -789,7 +789,7 @@ function edPointerUp(ev) {
   if (p.place) { const kind = ED.arming, at = edAddAt(p.sf, ev.clientX, ev.clientY); edArm(null); return at && edAdd(kind, at); }
   if (p.tb) return tbPointerUp(ev, p);
   if (p.resize) return edCommit();
-  if (p.band) return edBandEnd(p, edAt(p.sf, ev));
+  if (p.band) return edBandEnd(p);
   if (p.drag) return edDragEnd(p);
   if (!p.sf) { if (ED.sels.length || ED.inside) { ED.inside = null; edSelect([]); } return; }
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
@@ -875,7 +875,7 @@ function edBandDraw(p, at) {
   el.setAttribute("style", edPx(r));
   p.rect = r;
 }
-function edBandEnd(p, at) {
+function edBandEnd(p) {
   p.sf.over.querySelector(".ed-band")?.remove();
   const r = p.rect;
   if (!r || (r.w < 3 && r.h < 3)) return;
@@ -1342,7 +1342,6 @@ function edPropsHtml() {
   if (!o) return "";
   let body = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
-    const what = { num: "the question's number", label: "the part's label", marks: "the part's marks", key: "the option's letter" }[o.k];
     body += `<p class="hint">Filled in when the question goes into a paper; can be moved.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};

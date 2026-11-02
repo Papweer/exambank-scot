@@ -1,7 +1,6 @@
 // A frame of objects (a piece, a marking row's body, a group, a table's cell): walking its objects, their boxes, how
 // tall it is drawn, and a piece with its answer spaces closed up. Shared by the site's pages and the converter.
 //   walk(objects, ox, oy)            every object with its offset from the frame (a cell's objects placed in the cell)
-//   objectBox(o)                     an object's box in its parent's frame: [x0, y0, x1, y1]
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
 //   frameCuts(frame, style)          where it can be cut between pages: the lines no object crosses (the builder's)
 //   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
@@ -21,8 +20,6 @@ export function* walk(objects, ox = 0, oy = 0) {
     } else if (o.t === "group") yield* walk(o.children, ox + (o.x || 0), oy + (o.y || 0));
   }
 }
-
-export const objectBox = o => [o.x || 0, o.y || 0, (o.x || 0) + (o.w || 0), (o.y || 0) + (o.h || 0)];
 
 // How far down an object reaches in its frame (oy: the offset of the frame holding it): a text its last line's
 // descent, a turned one its top only, a group its lowest child, a slot nothing

@@ -139,7 +139,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
-.tag.mono { font-family: ui-monospace, monospace; font-size: .82em; }
 .tag.demand[data-g="non"] { color: var(--text); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */

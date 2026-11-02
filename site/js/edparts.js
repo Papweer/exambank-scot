@@ -90,7 +90,7 @@ const ptLabelX = (g, key) => ptDepth(key) === 0 ? g.l[0] : g.r[ptDepth(key)] - g
 
 // A new part's piece: its label (placed by ptApply), a text to type in at its level's indent, its marks; and its
 // marking row: an empty row of the grid the scheme's other rows are ruled in (its label and marks placed by ptApply)
-function ptNewPiece(q, next, w) {
+function ptNewPiece(next, w) {
   return { w, h: 13.29, objects: [{ id: next(), t: "text", x: 0, y: 0, w: 300, paras: [{ runs: [] }] }, { id: next(), t: "slot", k: "marks", part: "+", x: w, y: 0 }], _fresh: true };
 }
 // The row a new one is ruled from: a marking row in a table, the one printing most of the number, a label and the marks (a
@@ -124,7 +124,7 @@ function ptFresh(q, ids = null) {                            // a new part objec
   let n = edMaxId(q);
   const next = ids || (() => `o${++n}`), w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
   const p = { label: "+", marks: null, space: 150, meta: {} };   // (its marks to give: one of the things to finish)
-  p._piece = ptNewPiece(q, next, w); p._ms = ptNewRow(q, next);
+  p._piece = ptNewPiece(next, w); p._ms = ptNewRow(q, next);
   p._next = next;
   return p;
 }
@@ -253,7 +253,7 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
   if (res) ptSettle(before, (ED.q.parts || []).find(p => p.label === res) || null, from);
   return res;
 }
-function ptSplit(q, n) {                                     // a marked part getting its first sub-part: it becomes its (i)
+function ptSplit(n) {                                        // a marked part getting its first sub-part: it becomes its (i)
   return { p: { label: "+lead", marks: null, meta: {} }, kids: [{ p: n.p, kids: [] }] };
 }
 const PT_OPS = {
@@ -267,7 +267,7 @@ const PT_OPS = {
     if (ptDepth(key) >= PT_MAX) return "Three levels at most: (a), (i), (A)";
     const p = ptFresh(q), n = { p, kids: [] };
     if (at.n.kids.length) { at.n.kids.push(n); return n; }
-    const lead = ptSplit(q, at.n);
+    const lead = ptSplit(at.n);
     at.list.splice(at.list.indexOf(at.n), 1, lead);
     lead.kids.push(n);
     return n;
@@ -279,7 +279,7 @@ const PT_OPS = {
     const prev = at.list[i - 1];
     at.list.splice(i, 1);
     if (prev.kids.length) { prev.kids.push(at.n); return at.n; }
-    const lead = ptSplit(q, prev);
+    const lead = ptSplit(prev);
     at.list.splice(at.list.indexOf(prev), 1, lead);
     lead.kids.push(at.n);
     return at.n;
@@ -309,7 +309,7 @@ const PT_OPS = {
     if (parentKey) {
       const into = ptFind(roots, parentKey);
       if (into.n.kids.length) list = into.n.kids;
-      else { const lead = ptSplit(q, into.n); into.list.splice(into.list.indexOf(into.n), 1, lead); list = lead.kids; }   // (into a marked part: it is split)
+      else { const lead = ptSplit(into.n); into.list.splice(into.list.indexOf(into.n), 1, lead); list = lead.kids; }   // (into a marked part: it is split)
     }
     const j = before ? list.indexOf(before) : -1;
     list.splice(j < 0 ? list.length : j, 0, at.n);
@@ -409,7 +409,7 @@ function ptAddLead(k) {
   let id = null;
   edChange(q => {
     let n = edMaxId(q);
-    const pc = ptNewPiece(q, () => `o${++n}`, Math.max(...Object.values(q.pieces).map(p => p.w)));
+    const pc = ptNewPiece(() => `o${++n}`, Math.max(...Object.values(q.pieces).map(p => p.w)));
     pc.objects = pc.objects.filter(o => o.t === "text");
     id = pc.objects[0].id;
     q.pieces[k] = pc;
@@ -496,13 +496,13 @@ function ptSideHtml() {
   const lastOf = k => (kids.get(ptUp(k)) || []).at(-1) === k;
   const shown = parts.filter(p => !hidden(p.label));
   let rows = "";
-  shown.forEach((p, i) => { if (ED.placing) rows += ptGapHtml(shown[i - 1]?.label || null, p.label); rows += ptRowHtml(p, cur, lastOf, total); });
+  shown.forEach((p, i) => { if (ED.placing) rows += ptGapHtml(shown[i - 1]?.label || null, p.label); rows += ptRowHtml(p, cur, lastOf); });
   if (ED.placing) rows += ptGapHtml(shown.at(-1)?.label || null, null);
   return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${rows}</div>
     ${ptWhole(q) ? `<button class="ed-oaddrow" data-pt="op" data-op="parts" title="Parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`
       : `<button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`}`;
 }
-function ptRowHtml(p, cur, lastOf, total) {
+function ptRowHtml(p, cur, lastOf) {
   const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;
   const guides = [];                                         // (a step a level: a line down it, and the joint to its part)
   for (let a = 1; a <= d; a++) {
