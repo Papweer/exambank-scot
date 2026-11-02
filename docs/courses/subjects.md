@@ -481,7 +481,7 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 | Media | N5 only: 48 marks, 1 h 40 | *colour*, *writing* | Questions on media the candidate studied, then one on a poster, cover or advert; 2026's film poster removed, its question left out |
 | Art and Design | N5: 40 marks, 1 h 20. Higher: 60, 2 h | *colour*, *choice*, *writing* | Colour artworks in the paper (10-19 MB PDFs). Images removed, their questions left out: N5 2018's questions 9 and 12, Higher 2023's question 3 |
 | Photography | Higher only: 30 marks, 1 h (10 multiple choice, then two photographs) | *colour*, *material*, *answers* | A colour supplementary sheet; some options are photographs. 2025's question 4 image removed, the question left out |
-| Physical Education | Higher only: 50 marks, 2 h 30 | *material*, *writing* | Section 3's scenario with a graph or table |
+| Physical Education | Higher only: 50 marks, 2 h 30 | *material*, *writing* | Section 3's scenario with a graph or table. Left out: Section 2, the candidate's own development plan (2019 on) |
 
 ## Order of work
 
@@ -640,9 +640,10 @@ How the site carries the wording and the credits, and takes something down:
 - **Answers that date** (Modern Studies, Care, Health and Food Technology): every year stays; the classification
   flags a question whose scheme a learner should no longer rely on, with a short note, and the site shows the note on
   that question (`dated`, `dated_note`: [classification.md](classification.md); the maintainer, 2026-10-31).
-- **Physical Education's Section 2** ("Refer to a Personal Development Plan you have created", 8-10 of 50 marks) stays:
-  unlike Dance, it is a part of a paper that stands without it, and a candidate has their plan (the maintainer,
-  2026-10-31).
+- **Physical Education's Section 2** ("Refer to a Personal Development Plan you have created", 8-10 of 50 marks, 2019
+  on) is left out, as Dance's questions on the candidate's own dancing are, and the rest of the paper stands without it
+  (the maintainer, 2026-11-02, reversing 2026-10-31). The 40-mark papers to 2018 have no such section: their Section 2
+  is a scenario or magazine excerpt with its questions, and stays.
 - **A material and its question** (Business Management, AH Economics, Administration and IT; Environmental Science's,
   asked alone after its batches, 2026-10-31):
   the model says what each question or part does with it, reading the material and the scheme's answer, not only the
