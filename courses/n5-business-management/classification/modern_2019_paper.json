@@ -1,0 +1,458 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "Two stakeholders of Chocolates of Glenshiel are employees and customers.",
+    "challenging": true,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MKT.place",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c.i",
+    "marks": 2,
+    "topic": "UB.internal",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "c.ii",
+    "marks": 2,
+    "topic": "UB.internal",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The internal factors affecting Chocolates of Glenshiel are employees (staff) and finance.",
+    "challenging": true,
+    "material": "helps"
+   },
+   {
+    "label": "d.i",
+    "marks": 3,
+    "topic": "PPL.recruitment",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "PPL.recruitment",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "OPS.suppliers",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses",
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 5,
+    "topic": "MKT.place",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "f",
+    "marks": 3,
+    "topic": "OPS.quality",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "UB.customer",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "UB.society",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "UB.objectives",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "PPL.legislation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "PPL.training",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "PPL.motivation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "diagram",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MKT.price",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "MKT.research",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "FIN.income",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "FIN.cash",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "FIN.technology",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "OPS.production",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "OPS.ethical",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

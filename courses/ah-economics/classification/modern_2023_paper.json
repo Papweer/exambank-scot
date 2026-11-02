@@ -12,7 +12,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "helps",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "b",
@@ -23,7 +26,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "helps",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 1,

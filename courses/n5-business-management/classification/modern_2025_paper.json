@@ -1,0 +1,518 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "UB.society",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 4,
+    "topic": "UB.society",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "Canine Campus operates in the third sector of the economy.",
+    "challenging": true,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "MKT.promotion",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   },
+   {
+    "label": "c.i",
+    "marks": 1,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "c.ii",
+    "marks": 1,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The trend in UK donations is that they are increasing.",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "PPL.training",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "e.i",
+    "marks": 2,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "e.ii",
+    "marks": 2,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "e.i"
+    ],
+    "given": "Two stakeholders of Canine Campus are employees and volunteers.",
+    "challenging": true,
+    "material": "helps"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "UB.objectives",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "d.ii",
+    "marks": 3,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "UB.society",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "f",
+    "marks": 3,
+    "topic": "UB.customer",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The type of business organisation with unlimited liability is a sole trader.",
+    "challenging": true
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The two examples of economic factors are interest rates and inflation.",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "UB.internal",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "MKT.price",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "MKT.price",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "MKT.promotion",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "OPS.production",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "OPS.ethical",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "OPS.suppliers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3,
+    "topic": "FIN.breakeven",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "FIN.breakeven",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "FIN.income",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "FIN.income",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "FIN.technology",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "PPL.recruitment",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "PPL.motivation",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "PPL.motivation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "PPL.motivation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

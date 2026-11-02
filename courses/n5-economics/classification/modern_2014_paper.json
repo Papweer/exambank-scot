@@ -1,0 +1,411 @@
+[
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "calculate",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "uses"
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "GLOBAL.exchange",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "d.i",
+    "marks": 2,
+    "topic": "GLOBAL.exchange",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "GLOBAL.exchange",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "MARKET.supplyshift",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "UK.inflation",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "UK.inflation",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "UK.inflation",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "UK.growth",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "MARKET.problem",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "MARKET.demand",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "MARKET.demandshift",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "MARKET.problem",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "MARKET.personal",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "MARKET.personal",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "MARKET.demandshift",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "MARKET.supply",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "MARKET.supplyshift",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "UK.employment",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "UK.finance",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "UK.finance",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "GLOBAL.multinationals",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "UK.scotland",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "UK.scotland",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The industry that Scotland specialises in is electronics."
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "GLOBAL.developing",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "GLOBAL.developing",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "a.iii",
+    "marks": 2,
+    "topic": "GLOBAL.developing",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "One type of aid the UK could give to a developing country is debt relief, which allows non repayment of debt interest."
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "GLOBAL.trade",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "GLOBAL.trade",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

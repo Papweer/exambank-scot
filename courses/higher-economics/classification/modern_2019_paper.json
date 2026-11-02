@@ -1,0 +1,343 @@
+[
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "GLOBAL.trade",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "GLOBAL.trade",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "MARKET.markets",
+    "skills": [],
+    "kind": "diagram",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "UK.growth",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "UK.income",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "UK.finance",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "MARKET.intervention",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "MARKET.intervention",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "UK.finance",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "GLOBAL.trade",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "MARKET.problem",
+    "skills": [],
+    "kind": "diagram",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "context"
+   },
+   {
+    "label": "f",
+    "marks": 3,
+    "topic": "UK.employment",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "MARKET.problem",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "MARKET.problem",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MARKET.demand",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "MARKET.supply",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "MARKET.costs",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "UK.policy",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "UK.income",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b.ii",
+    "marks": 4,
+    "topic": "UK.growth",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 8,
+    "topic": "UK.growth",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 5,
+    "topic": "GLOBAL.multinationals",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "a.ii",
+    "marks": 4,
+    "topic": "GLOBAL.multinationals",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "GLOBAL.exchange",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "GLOBAL.economies",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d.i",
+    "marks": 2,
+    "topic": "GLOBAL.economies",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "GLOBAL.economies",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

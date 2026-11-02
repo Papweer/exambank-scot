@@ -1,0 +1,72 @@
+{
+ "id": "higher-economics",
+ "name": "Higher Economics",
+ "level": "Higher",
+ "subject": "Economics",
+ "family": "business",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "exam_format": 2027,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2017–18)",
+   "short": "H 2017–18",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "stimulus": {
+   "name": "Stimulus material",
+   "short": "Stimulus",
+   "marks": 25,
+   "minutes": 43
+  },
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 45,
+   "minutes": 77
+  }
+ },
+ "units_short": {
+  "MARKET": "The market",
+  "UK": "UK economy",
+  "GLOBAL": "Global economy",
+  "OFF": "Old course topics"
+ }
+}

@@ -108,5 +108,22 @@
   "SRCSOC": "Sources: social issues",
   "SRCINT": "Sources: international",
   "OFF": "Old course topics"
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Attempt EITHER Question #",
+    "where": "start"
+   },
+   {
+    "text": "[OPEN OUT]",
+    "where": "whole"
+   },
+   {
+    "text": "[Attempt EITHER Question #",
+    "where": "start",
+    "until": "]"
+   }
+  ]
  }
 }

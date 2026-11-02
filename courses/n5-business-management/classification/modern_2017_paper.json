@@ -1,0 +1,395 @@
+[
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "MKT.promotion",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "MKT.place",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "MKT.place",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The method of distribution that could be used to distribute the products to butchers across the UK is road transport.",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "OPS.production",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "OPS.production",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The method of production described in (b)(i) is batch production, where a group of identical products are made with all processes being carried out simultaneously.",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "OPS.ethical",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses",
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "UB.society",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "UB.objectives",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The two sectors of the economy identified are the private sector and the public sector.",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "UB.customer",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "UB.internal",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PPL.recruitment",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PPL.recruitment",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "PPL.training",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "PPL.legislation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "OPS.technology",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b.i",
+    "marks": 4,
+    "topic": "OPS.quality",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "FIN.income",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses",
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The sources of finance available to a private limited company for expansion are those described in (b)(i).",
+    "challenging": true,
+    "material": "context"
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "FIN.cash",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context",
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

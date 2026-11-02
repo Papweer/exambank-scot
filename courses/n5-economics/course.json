@@ -1,0 +1,72 @@
+{
+ "id": "n5-economics",
+ "name": "National 5 Economics",
+ "level": "National 5",
+ "subject": "Economics",
+ "family": "business",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "exam_format": 2027,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "stimulus": {
+   "name": "Stimulus material",
+   "short": "Stimulus",
+   "marks": 30,
+   "minutes": 39
+  },
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 40,
+   "minutes": 51
+  }
+ },
+ "units_short": {
+  "MARKET": "The market",
+  "UK": "UK economy",
+  "GLOBAL": "Global economy",
+  "OFF": "Old course topics"
+ }
+}

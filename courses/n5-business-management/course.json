@@ -1,0 +1,83 @@
+{
+ "id": "n5-business-management",
+ "name": "National 5 Business Management",
+ "level": "National 5",
+ "subject": "Business Management",
+ "family": "business",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "exam_format": 2027,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "stimulus": {
+   "name": "Case study",
+   "short": "Case study",
+   "marks": 20,
+   "minutes": 26
+  },
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 50,
+   "minutes": 64
+  }
+ },
+ "units_short": {
+  "UB": "Understanding business",
+  "MKT": "Marketing",
+  "OPS": "Operations",
+  "PPL": "People",
+  "FIN": "Finance",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2017",
+  "modern_2018",
+  "modern_2019",
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

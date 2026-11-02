@@ -59,5 +59,13 @@
   "NATIONAL": "National issues",
   "WORLD": "Global issues",
   "OFF": "Old course topics"
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Questions",
+    "where": "whole"
+   }
+  ]
  }
 }
