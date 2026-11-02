@@ -24,6 +24,11 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
 
 const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
 
+const TO_MATERIAL = /^(?:read|study).*(?:follow|below).*\.$/;   // (a row's compact text: the whole rubric, its full stop on this line)
+/** a passage's headline under a section's rubric, bold like its instructions: three words or more in capitals (N5
+ *  Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"); instructions in capitals are fixed phrases */
+const headline = (c: string, words: number, t: string) => words >= 3 && c !== "" && !/\p{Ll}/u.test(t);
+
 /** a page's glyph reasons, segment by segment (the first reason that fits, in order), then its header
  *  and margin words, a scheme's continued labels and a paper's totals, word by word: the reasons, the rows a header band
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
@@ -68,7 +73,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
-    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v)) {
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v) && !headline(c, ws.length, t)) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
                                                // its first question's row: old Higher Biology schemes' Section C, "1A";
                                                // N5 Geography's "Question 8" heading)
@@ -82,7 +87,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
-    if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
+    if (why === Furn.FIXED && TO_MATERIAL.test(c)) section = null;   // (a rubric sending the reader on: what follows is the passage, its title first)
+    else if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
     else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions
     if (why) {                                                                                                                       //  go on: phrases,
       set(row, why);                                                                                                                 //  bold rows; the

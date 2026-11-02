@@ -9,6 +9,7 @@ import type { Box } from "../core/geom.ts";
 import type { Question } from "./questions.ts";
 
 const NOTICE = /\bremoved\s+(?:due\s+to|for)\s+copyright\b|\bSECTION\s+\p{Nd}\s+has\s+been\s+removed\b/iu;   // (the second: N5 Environmental
+export const STUDY_REMOVED = /\b(?:passage|case\s+study)\b[^.]*\bremoved\s+(?:due\s+to|for)\s+copyright\b/i;   // (never a question's notice printed in a study's pages: N5 Business Management 2016's)
 const IMAGE = /\b(?:image|picture|photograph|poster)s?\b/i, QUESTIONS = /\b(?:questions?|section)\b/i;    //  Science 2021's, its case study issued apart)
 const NAMED = /\bImage\s+for\s+Q(?:uestion\s*)?(\p{Nd}{1,2})\b/iu;   // ("Image for Q9", over the picture, Art and Design's)
 

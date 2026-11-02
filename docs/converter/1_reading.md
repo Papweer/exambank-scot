@@ -875,7 +875,10 @@ exact halves are common on a 0.01 grid).
 8. bold rows within 3 em under a section heading or the instructions under it so far (not titles, nor a row whose
    first word is its question's number, "1", "1." or "1A": old Higher Biology schemes' Section C under its heading, or
    a heading's "Question 8", its number glued to a dash or not: N5 Geography's under its section's rubric);
-   the instructions go on through fixed phrases and such bold rows, the margin's header rows read between them
+   the instructions go on through fixed phrases and such bold rows, the margin's header rows read between them, up to
+   a rubric sending the reader on ("Read through the following information, then answer the questions which follow.":
+   what follows is the passage, its title first) and never over a headline, three words or more in capitals (N5
+   Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"),
    leaving them be, and end at any other row (old Biology's "Both questions in this section…" down to "Labelled
    diagrams may be used where appropriate.");
 9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;

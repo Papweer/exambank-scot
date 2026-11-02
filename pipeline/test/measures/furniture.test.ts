@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
@@ -24,6 +25,13 @@ test("a row in a page's top band under its text is the page's, however many page
     const repeated = byReason(doc.page(p), fu.pages[p]!.glyph).get(Furn.REPEATED) ?? "";
     assert.ok(!repeated.includes("below."), `page ${p}: ${repeated}`);
     assert.ok(repeated.includes("MARGIN"), `page ${p}: ${repeated}`);
+  }
+});
+
+test("a passage's title under a section's rubric is no instruction, in capitals or after a rubric sending the reader on", { skip: !fs.existsSync(loadCourse("n5-economics").pdf("modern_2018_paper")) }, () => {
+  for (const [id, source, p, title] of [["n5-economics", "modern_2018_paper", 1, "HIGHLANDSPRING"], ["higher-business-management", "old_higher_2014_paper", 1, "TheRoyalBank"]] as const) {
+    const c = loadCourse(id), doc = loadDoc(c, source, buildNames(c)), fu = furniture(doc, profile(doc));
+    assert.ok(!byReason(doc.page(p), fu.pages[p]!.glyph).get(Furn.FIXED)?.includes(title), id);
   }
 });
 

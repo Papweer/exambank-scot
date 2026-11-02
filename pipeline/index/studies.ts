@@ -3,10 +3,11 @@
 //   of the questions round it and given to those it serves; sectionLeads(...); leadIns(ix, questions); within(b, p, y)
 
 import { strip } from "../core/chars.ts";
-import { empty, linesOf, type IxDoc, type IxPage } from "./doc.ts";
+import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import type { SectionStart } from "./headings.ts";
 import { COVER_TOTAL } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
+import { STUDY_REMOVED } from "./removed.ts";
 import { cutRegion } from "./sources.ts";
 
 /** a case study, an article or a scenario several questions share, printed before them: from a rubric ("Read ALL the
@@ -23,19 +24,25 @@ const NAMED_ABOVE = /\b(?:diagram|graph|table|chart|figure|picture|image|extract
 
 export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[] {
   const out: Study[] = [];
-  let open: Study["from"] = null, closedAt: { page: number; y: number } | null = null;
+  let open: Study["from"] = null, heard: Study["from"] = null, closedAt: { page: number; y: number } | null = null;
   for (let p = 1; p < ix.pages; p++) {
     if (coverPage(ix, p)) continue;
     const page = ix.page(p);
     for (const line of linesOf(page)) {
-      if (!line.words.some((w) => !w.furn) || line.y < page.top - 1 || line.y >= page.bottom) continue;
-      const t = line.text.trim();
-      if (STUDY_OPENS.test(t) && !STUDY_ONE.test(t)) { if (open) out.push({ from: open, to: null, closed: false }); open = { page: p, y: line.y - 2 }; continue; }
+      const own = line.words.some((w) => !w.furn), t = line.text.trim();   // (a rubric may be furniture: its passage's limits all the same)
+      if (line.y >= page.bottom || (own && line.y < page.top - 1)) continue;
+      if (STUDY_OPENS.test(t) && !STUDY_ONE.test(t)) {
+        if (!own) { heard = { page: p, y: line.y - 2 }; continue; }
+        if (open) out.push({ from: open, to: null, closed: false });
+        open = { page: p, y: line.y - 2 };
+        continue;
+      }
       if (!STUDY_CLOSES.test(t) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
       const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
       const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
-      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : null), to: at, closed: true });
-      open = null; closedAt = at;
+      if (!own && !heard && !open) continue;                   // (a hand-over in furniture closes only a study its rubric opened)
+      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : heard), to: at, closed: own });
+      open = null; heard = null; closedAt = at;
     }
   }
   if (open) out.push({ from: open, to: null, closed: false });
@@ -69,8 +76,9 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
       if (bottom > top + 1) regions.push({ page: p, rect: [24, top, page.w - 24, bottom] });
     }
     if (!regions.length) return;
+    if (regions.some((r) => STUDY_REMOVED.test(wordsIn(ix.page(r.page), r.rect, { all: true }).map((w) => w.text).join(" ")))) return;   // (a passage removed: its questions stand alone, old Higher Business Management 2013's)
     const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
-    const served = questions.filter((q) => after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case"));   // (one printing its own: Higher Economics 2019 Q2)
+    const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case"));   // (one printing its own: Higher Economics 2019 Q2)
     for (const q of questions) {
       q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
     }

@@ -85,3 +85,12 @@ test("marks one under another on lines of words are no scale; a section's closin
   assert.equal(file.questions.find((e) => e.part === 2 && e.q === 1)!.marks, 25);
   assert.deepEqual(problems, []);
 });
+
+test("a section's passage under furniture rubrics reaches its questions and stops at its part; a removed one reaches none (old Higher Business Management)", { skip: !fs.existsSync(loadCourse("higher-business-management").pdf("old_higher_2014_paper")) }, () => {
+  const cased = (paper: string, part: number) => indexed("higher-business-management", paper).file.questions.filter((e) => e.part === part && e.sources?.some((s) => s.n === "case")).length;
+  assert.deepEqual([cased("old_higher_2014", 1), cased("old_higher_2014", 2), cased("old_higher_2013", 1)], [9, 0, 0]);
+});
+
+test("a question's removal notice in a study's pages takes only the question (N5 Business Management 2016)", { skip: !fs.existsSync(loadCourse("n5-business-management").pdf("modern_2016_paper")) }, () => {
+  assert.deepEqual(indexed("n5-business-management", "modern_2016").file.questions.find((e) => e.q === 2)!.sources?.map((s) => s.n), ["case"]);
+});
