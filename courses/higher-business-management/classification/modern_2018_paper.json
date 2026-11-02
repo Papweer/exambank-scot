@@ -1,0 +1,272 @@
+[
+ {
+  "marks": 30,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "UB.growth",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "PPL.training",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "FIN.ratios",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "helps"
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "f",
+    "marks": 6,
+    "topic": "PPL.planning",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "uses"
+   },
+   {
+    "label": "g",
+    "marks": 4,
+    "topic": "UB.stakeholders",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "OPS.production",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "FIN.statements",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "FIN.technology",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "MKT.research",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MKT.promotion",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "MKT.price",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "UB.objectives",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "UB.structures",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "UB.external",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

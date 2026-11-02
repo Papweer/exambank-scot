@@ -1,0 +1,122 @@
+{
+ "id": "higher-business-management",
+ "name": "Higher Business Management",
+ "level": "Higher",
+ "subject": "Business Management",
+ "family": "business",
+ "unlabelled": [
+  "routine"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "materials": true,
+ "exam_format": 2027,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18",
+   "sections": [
+    "stimulus",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "old",
+   "folder": "old_higher",
+   "layout": "old",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher (old) {year} Section {part} Q{q}",
+   "name": "Old Higher (2007–15)",
+   "short": "Old H",
+   "tag": "Old",
+   "long": "Old Higher",
+   "part_name": "Section",
+   "marks": 100
+  }
+ ],
+ "share_codes": [
+  "modern",
+  "old_higher"
+ ],
+ "exam": {
+  "stimulus": {
+   "name": "Case study",
+   "short": "Case study",
+   "marks": 30,
+   "minutes": 58
+  },
+  "knowledge": {
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
+   "marks": 40,
+   "minutes": 77
+  }
+ },
+ "units_short": {
+  "UB": "Understanding business",
+  "MKT": "Marketing",
+  "OPS": "Operations",
+  "PPL": "People",
+  "FIN": "Finance",
+  "OFF": "Old course topics"
+ },
+ "reports_by_part": [
+  "modern_2017",
+  "modern_2019",
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "QUESTIONS",
+    "where": "whole"
+   },
+   {
+    "text": "You should note that although the following questions are based on the",
+    "where": "start",
+    "until": "."
+   },
+   {
+    "text": "Answer TWO questions",
+    "where": "start"
+   },
+   {
+    "text": "This question has been removed due to copyright issues.",
+    "where": "whole"
+   },
+   {
+    "text": "Case study removed due to copyright issues",
+    "where": "start"
+   }
+  ]
+ }
+}

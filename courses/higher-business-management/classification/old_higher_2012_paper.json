@@ -1,0 +1,572 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "UB.decisions",
+    "skills": [],
+    "kind": "read",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "uses"
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The whole question tests Local Enterprise Company assistance to organisations, content the current course no longer has (old Higher external assistance for business)."
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "MKT.price",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "helps"
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "UB.decisions",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UB.structures",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "OPS.technology",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "FIN.cash",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) on the purposes of sales and production targets is old-course operations and budgeting content that the current course no longer has. Part (b) on cash flow solutions is still on the course."
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "material": "context"
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "PPL.planning",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true,
+    "material": "context"
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "MKT.promotion",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "UB.structures",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "FIN.sources",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 5,
+    "topic": "MKT.technology",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (e) high quality information and its features is old course content the current course no longer has. Part (b) customer grouping as an organisational structure is arguably still covered under structures."
+ },
+ {
+  "marks": 25,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 7,
+    "topic": "OPS.quality",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "FIN.ratios",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 5,
+    "topic": "UB.growth",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) organisational relationships (line, lateral, functional, staff, informal) and part (c) justifying ratios such as ROCE and mark-up are old-course content; (b)(i) Kaizen and TQM are partly old. Production types job, batch and flow in (b)(ii) are no longer in the current course, which has capital- and labour-intensive methods."
+ },
+ {
+  "marks": 25,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "justify",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 5,
+    "topic": "UB.growth",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 5,
+    "topic": "MKT.place",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a), types of information (oral, written, numerical, pictorial, graphical, quantitative, qualitative), is not in the current course. Part (b), the stages of the recruitment process, and part (c), employment contracts, are also not in the current course, which only has the costs and benefits of recruitment and selection."
+ },
+ {
+  "marks": 25,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "PPL.legislation",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 5,
+    "topic": "OPS.inventory",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d.ii",
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 5,
+    "topic": "UB.decisions",
+    "skills": [],
+    "kind": "discuss",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) industrial action and (d)(i)-(d)(ii) payment systems (time rate, piece rate, commission, annualised hours) are not in the current course content; the stock control levels in (c) are also older content, though stock management remains."
+ },
+ {
+  "marks": 25,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "UB.types",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "UB.objectives",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.i",
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "c.ii",
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "d.i",
+    "marks": 4,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 4,
+    "topic": "MKT.product",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The four main stages of the product life cycle are introduction, growth, maturity and decline.",
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "MKT.customers",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "(c)(i) final accounts (trading, profit and loss, appropriation accounts, balance sheet) and (c)(ii) uses of a competitor's accounts are old-course accounting content; the current course has Income Statement and Statement of Financial Position interpretation instead."
+ }
+]

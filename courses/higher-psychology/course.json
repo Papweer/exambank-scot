@@ -94,6 +94,14 @@
    {
     "text": "Question # —",
     "where": "start"
+   },
+   {
+    "text": "Individual behaviour — optional topic",
+    "where": "whole"
+   },
+   {
+    "text": "Social behaviour — optional topic",
+    "where": "whole"
    }
   ]
  },

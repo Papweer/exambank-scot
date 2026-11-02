@@ -68,5 +68,13 @@
   "UK": "UK economy",
   "GLOBAL": "Global economy",
   "OFF": "Old course topics"
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Questions",
+    "where": "whole"
+   }
+  ]
  }
 }

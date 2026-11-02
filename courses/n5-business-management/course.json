@@ -79,5 +79,19 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "The following questions are based on the case study",
+    "where": "start",
+    "until": "."
+   },
+   {
+    "text": "You should note that although the following questions are based on",
+    "where": "start",
+    "until": "."
+   }
+  ]
+ }
 }
