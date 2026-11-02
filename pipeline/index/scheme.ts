@@ -16,7 +16,7 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { Furn } from "../measures/furn.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { empty, inkTop, inNotes, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { empty, inkTop, inNotes, linesOf, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { alternativesOf } from "./labels.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -99,6 +99,8 @@ function tableAfter(ix: IxDoc, cover: number): number | null {
   }
   return null;
 }
+
+const SECOND_SECTION = /^Section\s+(?:2|Two)\b/i;
 
 /** the first page from a place on that says "Paper 2" */
 function headedPaper(ix: IxDoc, from: number): number | null {
@@ -310,7 +312,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? tableAfter(ms, cover) ?? cover + 1 : undefined);   // (its rows after its cover
                                                     // where no heading opens them, old Higher Geography 2008-12; from its first
                                                     // table, past principles printed again, Higher Mathematics 2015 MS's Paper 2)
-      if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
+      const onCover = cover >= 0 ? writtenRows(ms, 1, last.get(2) ?? 0, cover, 2)[0] : undefined;   // (no cover: the section's heading over its
+      const headed = onCover?.q === 1 && onCover.page === cover && linesOf(ms.page(cover)).some((l) => SECOND_SECTION.test(l.text.trim()) && l.y < onCover.y);   // first question, old Higher Business Management's)
+      if (cover >= 0 && (headed || begin !== undefined)) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, headed ? cover : begin!, 2));
     }
   }
   return { key: [...key].sort((a, b) => a[0] - b[0]), written, start: first };

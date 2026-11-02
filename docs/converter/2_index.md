@@ -424,7 +424,7 @@ History 2016 MS: "Detailed Marking Instruction for each question") or "Sample an
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
 "Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
 Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"), else at the first table
-after that cover: a page with "Question" in the number column and the Max mark title on its line, past the principles
+after that cover (or on it, where a "Section 2" heading stands over its first question: old Higher Business Management's has no cover): a page with "Question" in the number column and the Max mark title on its line, past the principles
 printed again (Higher Mathematics 2015 MS's Paper 2; `tableAfter()`). A question's number may
 be a heading's, "Question 6" (AH History's schemes repeat the question after it: G13), its number with a stop ("Question
 16.", AH History 2026), joined to the word ("Question79", 2016), or with a part's letters ("Questions 73ab", AH History
@@ -640,7 +640,7 @@ with regions and no column found, a word crossing the cut, a title printed on no
 
 **On the paper** (`paperMarks(ix, regions, column)`): words whose middle is in the regions, a number or steps
 ("2,2", summed) in the marks column (`inMarksColumn()`: the right edge within 2.5 pt of the parity's edge, or the centre
-within 4.5 pt of the page's old-layout centre), with no "Total marks" on its line (a "Total Cost" among a question's words is no total: N5 Economics 2021 Q5) and not set against another digit group
+within 4.5 pt of the page's old-layout centre), with no "Total marks" on its line (a "Total Cost" among a question's words is no total: N5 Economics 2021 Q5), no step of an axis's scale (`scaled()`: never a number ending a line of three words or more) and not set against another digit group
 within 0.3 of its height ("11 600") or following a list's "5," (old AH Biology 2013 MS's family tree). A region whose
 words repeat an earlier one's word for word is counted once. With `total`, the old layout's question totals "(9)": their
 middle in the region (in a region ending at the page's foot, their top in it or 10 pt under it; never the next
@@ -683,7 +683,8 @@ comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
   marks.
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
   printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
-  Biology prints them in Section C only); a question's alternatives print one each, each its marks; a part's last
+  Biology prints them in Section C only, a total under a part's last question alone being the part's: old Higher
+  Business Management's "(50)"); a question's alternatives print one each, each its marks; a part's last
   question may print its part's sum instead (old Higher History's "(30)" closing each Special Topic, whose questions
   print none: the coverage check reads it so too). An alternative
   with no marks of its own takes the total printed in its own region (revised AH Biology 2013 Q11). Each part's sum must equal what the paper prints:

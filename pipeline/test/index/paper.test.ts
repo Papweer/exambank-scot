@@ -79,3 +79,9 @@ test("a study after a removed question is the next one's; a section's lead its f
   assert.ok(q(3).text.startsWith("Product life cycle"), q(3).text);
   for (const n of [3, 4, 5, 6, 7]) assert.equal(q(n).sources, undefined, `Q${n}`);
 });
+
+test("marks one under another on lines of words are no scale; a section's closing total is no question's; Section 2's first question on its heading's page (old Higher Business Management 2011)", { skip: !fs.existsSync(loadCourse("higher-business-management").pdf("old_higher_2011_paper")) }, () => {
+  const { file, problems } = indexed("higher-business-management", "old_higher_2011");
+  assert.equal(file.questions.find((e) => e.part === 2 && e.q === 1)!.marks, 25);
+  assert.deepEqual(problems, []);
+});

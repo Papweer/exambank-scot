@@ -120,7 +120,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
   const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
   const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
   const sum = (xs: number[]) => xs.reduce((s, n) => s + n, 0);
-  const totalled = new Set(questions.filter((q) => !modern && paperNumbers(ix, q.regions, column, true).length).map((q) => q.part));   // (the
+  const lastOf = new Map(questions.map((q) => [q.part, q.q])), alone = (q: Question) => questions.filter((o) => o.part === q.part).length === 1;
+  const totalled = new Set(questions.filter((q) => !modern && (q.q !== lastOf.get(q.part) || alone(q)) && paperNumbers(ix, q.regions, column, true).length).map((q) => q.part));   // (the
                                                     // sections printing totals under their questions: old Higher Biology's C, not its B)
   const worth = worthEach(ix, questions), out: QuestionFacts[] = [];
   for (const e of questions) {
