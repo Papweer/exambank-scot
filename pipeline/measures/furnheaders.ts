@@ -5,23 +5,31 @@ import type { Vocabulary } from "../core/vocabulary.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { BANDS, Furn, questionRow, RULE_EDGE, tabled, type Band, type Seg } from "./furn.ts";
 
-/** a scheme's rows repeated at a page's top that stand under its marking table's header, within its width, are the
- *  table's (never furniture, as its drawings there are not: drawingsOf's `tables`): a table nested in a cell reprints
- *  its own titles on every page the cell runs on (N5 History's "Possible factors | Key points of knowledge …", 70
- *  questions: its title row and shading had gone with the page's header). The header's bands are its titles' alone here */
+/** a scheme's rows repeated at a page's top that stand under its marking table's header, within its width, or read as
+ *  titles side by side under it, within one column's shading, are the table's (never furniture, as its drawings there are not:
+ *  drawingsOf's `tables`): a table nested in a cell reprints its own titles on every page the cell runs on (N5 History's
+ *  "Possible factors | Key points of knowledge …", 70 questions; N5 Art and Design's "Response | Mark | Reason": its title
+ *  row and shading had gone with the page's header). The header's bands are its titles' alone here */
 export function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[][], shades: Box[], texts: Box[], pieces: Box[]): void {
-  const g = pg.glyphs, titled = headerRows.filter((r) => mark[r[0]!] === Furn.HEADER);
-  const heads = headerBands(titled.map((r) => boxOf(g.box, r)), shades, texts, pieces).filter((b) => b[0] < pg.h * BANDS[0]);
-  if (!heads.length) return;
-  for (let i = headerRows.length - 1; i >= 0; i--) {
-    const row = headerRows[i]!, b = boxOf(g.box, row);
-    if (mark[row[0]!] !== Furn.REPEATED || !heads.some(([, , x0, x1, foot]) => b[1] >= foot - RULE_EDGE && x0 <= b[0] && b[2] <= x1)) continue;
+  const g = pg.glyphs, bandsOf = (rows: number[][]) => headerBands(rows.map((r) => boxOf(g.box, r)), shades, texts, pieces).filter((b) => b[0] < pg.h * BANDS[0]);
+  const heads = bandsOf(headerRows.filter((r) => mark[r[0]!] === Furn.HEADER)), at = headerRows.map((r) => boxOf(g.box, r));
+  const ours = headerRows.filter((row, i) => {
+    const b = at[i]!, repeated = mark[row[0]!] === Furn.REPEATED;
+    if (repeated) return heads.some(([, , x0, x1, foot]) => b[1] >= foot - RULE_EDGE && x0 <= b[0] && b[2] <= x1);
+    if (mark[row[0]!] !== Furn.HEADER) return false;
+    return bandsOf(headerRows.filter((_, k) => at[k]![1] < b[1] - HEIGHT)).some(([lo, , x0, x1, foot]) => b[1] >= foot - RULE_EDGE && shades.some((s) => s[3] - s[1] > THIN && lo <= s[1] && s[3] <= foot + RULE_EDGE
+      && s[2] - s[0] < COLUMN * (x1 - x0) && s[0] <= b[0] && b[2] <= s[2]
+      && at.some((o, k) => k !== i && Math.abs(o[1] - b[1]) < ROW && s[0] <= o[0] && o[2] <= s[2])));   // (a title beside it in that column: a header reprinted lower down has one to a column)
+  });
+  for (const row of ours) {
     for (const k of row) mark[k] = Furn.NONE;
-    headerRows.splice(i, 1);
+    headerRows.splice(headerRows.indexOf(row), 1);
   }
 }
 
 export const THIN = 1.5, LONG = 20; // pt: a rule's piece at most this thick; a header's rule at least this long
+const ROW = 3;                      // pt: titles this level stand on one row
+const COLUMN = 0.9;                 // of the header's width: shading no wider is one column's
 const HEIGHT = 0.1;                 // pt: one rule's pieces stand this level (the header's own stands 0.48 over a nested table's)
 
 /** the bands of the page's header rows (rows within `join` pt one header), grown to
@@ -46,7 +54,7 @@ export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Bo
     }
     const nested = (y: number) => {                 // (a run of rules at y within one title's shading: the top of a table in that column's cell)
       const at = rules.filter((r) => Math.abs(r[1] - y) < HEIGHT), x0 = Math.min(...at.map((r) => r[0])), x1 = Math.max(...at.map((r) => r[2]));
-      return shades.some((s) => s[3] - s[1] > THIN && s[2] - s[0] < span && s[0] <= x0 && x1 <= s[2] && boxes.some((b) => s[1] <= b[3] && b[1] <= s[3]));
+      return shades.some((s) => s[3] - s[1] > THIN && s[2] - s[0] < COLUMN * span && s[0] <= x0 && x1 <= s[2] && boxes.some((b) => s[1] <= b[3] && b[1] <= s[3]));
     };
     const across = (y: number) => {                 // (rules at y under the titles, half their width: never a box's or a table's
       let s = 0;                                    //  top printed beside them, Higher CS 2015 Q3's code box under "MARKS")

@@ -261,3 +261,13 @@ test("a scheme's last column may be titled \"… for each question\" (Higher Phy
   for (let k = 0; k < g.n; k++) if (g.box[4 * k + 1]! > 60 && g.box[4 * k + 3]! < 85 && g.c[k]!.trim()) { heading++; assert.equal(f.glyph[k], Furn.FIXED); }
   assert.ok(heading > 20);
 });
+
+test("titles side by side in one column are a nested table's, on any page it runs on (N5 Art and Design 2022 MS)", { skip: !fs.existsSync(loadCourse("n5-art-and-design").pdf("modern_2022_ms")) }, () => {
+  const course = loadCourse("n5-art-and-design"), doc = loadDoc(course, "modern_2022_ms", buildNames(course)), f = furniture(doc, profile(doc)).pages;
+  for (const [p, y0, y1] of [[6, 500, 524], [7, 68, 92]] as const) {
+    const g = doc.page(p).glyphs;
+    let row = 0;
+    for (let k = 0; k < g.n; k++) if (g.box[4 * k + 1]! > y0 && g.box[4 * k + 3]! < y1 && g.c[k]!.trim()) { row++; assert.equal(f[p]!.glyph[k], Furn.NONE); }
+    assert.ok(row > 10);
+  }
+});

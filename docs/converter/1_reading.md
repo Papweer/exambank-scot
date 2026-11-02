@@ -929,7 +929,7 @@ Then:
   Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under (a run within one title's shading is the top of a table nested in that column's cell, however wide, and stays out: N5 Health and Food Technology 2014 MS's)
   or over the titles themselves (to the rule under's top edge; a box's or table's top printed beside the titles, as
   Higher CS 2015 Q3's code box under "MARKS", is no such rule), and empty shading adjoining; a title row's second line
-  inside a band is header too.
+  inside a band is header too. Titles side by side under the header, within one column's shading, are a table nested in that cell, wherever it prints them (N5 Art and Design's "Response | Mark | Reason"); a header reprinted lower down has one title to a column.
 - **Drawings**: inside a header band and across the header, its titles, the shading it grew to and the rules over and
   under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
   twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
