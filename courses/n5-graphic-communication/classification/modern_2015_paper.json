@@ -117,14 +117,35 @@
    },
    {
     "label": "i",
-    "marks": 3,
+    "marks": 1,
     "topic": "SOC.environment",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "marks",
+     "topic",
+     "kind"
+    ]
+   },
+   {
+    "label": "j",
+    "marks": 2,
+    "topic": "DTP.design",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "marks",
+     "topic",
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",

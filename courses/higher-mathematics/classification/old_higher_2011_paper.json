@@ -500,7 +500,7 @@
   "part": 1,
   "parts": [
    {
-    "label": "a",
+    "label": "a.ii",
     "marks": 2,
     "topic": "GEO.straight_line",
     "skills": [],
@@ -509,7 +509,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "label"
+    ]
    },
    {
     "label": "b",
@@ -524,7 +527,7 @@
     "challenging": false
    },
    {
-    "label": "c",
+    "label": "c.ii",
     "marks": 3,
     "topic": "ALG.related_functions",
     "skills": [],
@@ -544,7 +547,8 @@
      "depends_on",
      "given",
      "routine",
-     "challenging"
+     "challenging",
+     "label"
     ]
    }
   ],

@@ -378,14 +378,35 @@
    },
    {
     "label": "i",
-    "marks": 6,
+    "marks": 3,
     "topic": "DTP.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "marks",
+     "topic",
+     "kind"
+    ]
+   },
+   {
+    "label": "j",
+    "marks": 3,
+    "topic": "SOC.digital",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "marks",
+     "topic",
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
