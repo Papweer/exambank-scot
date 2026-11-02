@@ -56,6 +56,7 @@ const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"]
 // stop)
 const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
+const FLUSH = 0.02;                 // em: letters set flush stand this close to their boxes' ends, MathType's (WORD_SPACE's measure)
 const TYPED = 0.03;                 // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
                                     // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
 const SMALL_PARTS = 0.85;           // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
@@ -240,8 +241,9 @@ class Printer {
     // the median gap between upright letters side by side: its letter pitch
     const pairs = atoms.flatMap((a, n) => (n && uprightLetter(a.base) && uprightLetter(atoms[n - 1]!.base) ? [[(atoms[n - 1]!.base as MG).c, ends[n]![0] - ends[n - 1]![1]] as const] : []));
     const letterGap = pairs.length ? median(pairs.map((p) => p[1])) : Infinity;
-    const pitchAfter = (c: string | null) => {        // (a letter's own, where it recurs: every t of "reflectivity" stands 0.08 em past its box in that face, no space; "rad s"'s d once)
-      const own = pairs.filter((p) => p[0] === c).map((p) => p[1]);
+    const boxesOff = pairs.some((p) => p[1] < -FLUSH * this.size);   // (letters over each other's boxes: its boxes are not their advances)
+    const pitchAfter = (c: string | null) => {        // (then a letter's own, where it recurs: every t of "reflectivity" stands 0.08 em past its box in that face, no space)
+      const own = boxesOff ? pairs.filter((p) => p[0] === c).map((p) => p[1]) : [];
       return own.length > 1 ? Math.max(letterGap, median(own)) : letterGap;
     };
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]

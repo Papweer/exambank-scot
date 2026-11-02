@@ -497,9 +497,10 @@ test("a vector stands on its letters' baseline, its arrow over them: its line re
 
 test("a gap every such letter shows is that letter's, no word space: a lone one is (AH Physics revised 2013's reflectivity; Mechanics 2021's rad s)", () => {
   const over = (t: string, gaps: Record<number, number>): G[] => { let x = 100; return [...[...t].map((c, i) => { const g = { c, x, y: 110, f: UP, w: 5 }; x += 5 + (gaps[i] ?? 0); return g; }), { c: "2", x: 112, y: 128, f: UP, w: 5 }]; };
-  const read = (t: string, gaps: Record<number, number>) => texs(over(t, gaps), [bar(99, 135, 114)])[0]!;
-  assert.ok(!read("tatbtc", { 0: 0.9, 2: 0.9, 4: 0.9 }).includes("\\ "));
+  const read = (t: string, gaps: Record<number, number>) => texs(over(t, gaps), [bar(99, 104 + 5 * t.length, 114)])[0]!;
+  assert.ok(!read("tatbtcd", { 0: 0.9, 2: 0.9, 4: 0.9, 5: -1 }).includes("\\ "));   // (its boxes off, c into d's)
   assert.ok(read("rads", { 2: 0.95 }).includes("\\ "));
+  assert.ok(read("poweroforx", { 4: 1, 7: 1 }).includes("\\ "));                     // (flush: "power for consumer"'s r before a word, twice)
 });
 
 test("a bar drawn over one letter spans it, as over several (AH Statistics 2021 P2 Q7's X̄): an accent's one width would cover half of it", () => {
