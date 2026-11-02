@@ -80,14 +80,14 @@ function refilter(id = onShow()?.it.id) {
   paintList();
 }
 
-function open() {
+function open(stay = false) {
   const e = onShow();
   $("empty").hidden = !!e;
   for (const id of ["bar", "heads", "panes"]) $(id).hidden = !e;
   if (!e) { paintEmpty(); return; }
   if (!sidesOf(e.it).includes(side)) side = "paper";     // (a multiple-choice question has no scheme side)
   history.replaceState(null, "", `#${key(e.it, side)}`);
-  showQuestion(e.it, side).then(() => {
+  showQuestion(e.it, side, stay).then(() => {
     const next = shown[cur + 1];
     if (next && onShow() === e) preload(next.it, next.s ?? side);
   });
@@ -151,7 +151,7 @@ const KEYS = {
   w: () => { judge("wrong"); $("note").focus(); },
   u: () => judge(""),
   n: () => toggleFilter("status", "look"), f: () => toggleFilter("checks", "fail"),
-  m: toggleMarks, d: () => { toggleDiff(); open(); }, x: nextMark,
+  m: toggleMarks, d: () => { toggleDiff(); open(true); }, x: nextMark,
   "+": () => stepZoom(1), "=": () => stepZoom(1), "-": () => stepZoom(-1),
   "/": () => $("find").focus(),
 };
@@ -205,7 +205,7 @@ function wire() {
   $("zoom-in").onclick = () => stepZoom(1);
   $("zoom-out").onclick = () => stepZoom(-1);
   $("marks").onclick = toggleMarks;
-  $("diff").onclick = () => { toggleDiff(); open(); };
+  $("diff").onclick = () => { toggleDiff(); open(true); };
 }
 
 async function load(id) {

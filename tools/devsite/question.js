@@ -175,8 +175,8 @@ function paintHeads(side, original, marks) {
   $("head-conv").innerHTML = side === "labels" ? "Labels" : `As converted${marks ? ` · ${marks} mark${marks === 1 ? "" : "s"} <kbd>x</kbd>` : ""}`;
 }
 
-/** open a side of a question; a newer one opened meanwhile wins */
-export async function showQuestion(it, side) {
+/** open a side of a question; a newer one opened meanwhile wins; stay: it was on show, the panes left where they are scrolled */
+export async function showQuestion(it, side, stay = false) {
   const token = ++view.token, labels = side === "labels", panes = $("panes");
   paintBar(it, side);
   panes.classList.add("busy");
@@ -188,7 +188,7 @@ export async function showQuestion(it, side) {
   }
   if (token !== view.token) return;
   Object.assign(view, { img: null, stack: null, box: null, mark: -1 });
-  const orig = $("orig");
+  const orig = $("orig"), across = [orig.scrollLeft, $("conv").scrollLeft], down = stay ? panes.scrollTop : 0;
   if (original.img) { orig.replaceChildren(original.img); view.img = original.img; view.ow = original.ow; }
   else orig.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
   let marks = 0;
@@ -199,8 +199,9 @@ export async function showQuestion(it, side) {
   }
   paintHeads(side, original, marks);
   panes.classList.remove("busy");
-  panes.scrollTop = 0;
   scale();
+  panes.scrollTop = down;
+  if (stay) [orig.scrollLeft, $("conv").scrollLeft] = across;
 }
 
 // both sides at one scale: "fit" makes each fit its pane's width (the smaller of the two scales), so nothing scrolls across
