@@ -358,7 +358,7 @@ rubric "Attempt (any) TWO …" (ONE to FOUR, never "… parts") is that many of 
 (N5 Geography's six global issues, any two), and "Attempt Question 1 and ONE other question" that many of the rest.
 "Attempt EITHER Section 2 OR Section 3" (Computing Science's cover, Art and Design's) is one of those two sections, and
 "Attempt ALL questions on DESCARTES or ALL questions on HUME" one of the section's two groups, split at the line printing
-the second name. The index file keeps them (`choices`). Nothing on the site models a choice:
+the second name, which with an "or" over it is furniture and ends the question before. The index file keeps them (`choices`). Nothing on the site models a choice:
 a learner picks by filtering (the maintainer, 2026-10-28). History's (G15): a part heading's rubric "Attempt TWO
 questions" (AH's essays) is that many of the part's questions; "Attempt ONE part", on a cover (N5 History prints it
 only there, under each section) or under a section heading, is one of the parts of the section named on the line

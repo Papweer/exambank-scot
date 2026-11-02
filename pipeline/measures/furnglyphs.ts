@@ -24,6 +24,9 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
 
 const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
 
+const TEXT_HEAD = /^section\p{Nd}{1,2}[—–-]text[a-z]$/u;   // (a row's compact text: a page's own heading over a text a question offers, N5 Media's "SECTION 2 — TEXT A": no section's, it labels what is under it)
+const TWO_NAMED = /^attemptallquestionson(?:either)?.+?orallquestionson(.+?)\.?$/;   // (a row's compact text: the second name's heading, and an "or" over it, are a choice's, Higher Philosophy's "HUME")
+const OR_REACH = 60;                // pt: an "or" stands this near the heading under it
 const OWN_NUMBER = /^\p{Nd}{1,2}\./u;   // (a row's stripped text: a question's own number under an "OR", N5 Philosophy 2023's "4. HUME", no entry in a list)
 const EITHER = "attempteither", LISTED = /^question\p{Nd}{1,2}[—–-]/u;   // (a row's compact text: "Attempt EITHER" over "Question 2 — Personality", "OR", …)
 const TO_MATERIAL = /^(?:read|study).*(?:follow|below).*\.$/;   // (a row's compact text: the whole rubric, its full stop on this line)
@@ -52,6 +55,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
   let begun = false;                    // (a paper's page: a line of its text, or its "(continued)" heading, is above this row)
   let choosing: number | null = null;   // (the foot of a choice's list of questions so far, from its "Attempt EITHER")
+  const second = paper ? page.rows.map((r) => TWO_NAMED.exec(compact(textOf(pg, r.ids)))?.[1]).find(Boolean) : undefined;
+  const headingUnder = (b: Box) => page.rows.some((r) => 0 < r.box[1] - b[3] && r.box[1] - b[3] < OR_REACH && compact(textOf(pg, r.ids)) === second);
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
@@ -74,6 +79,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                                   // names in regular type, its bold heading printed below: N5 Psychology's)
     else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
+    else if (paper && TEXT_HEAD.test(c)) why = Furn.NONE;
+    else if (second && (c === second || (c === v.choice.toLowerCase() && headingUnder(b)))) why = Furn.FIXED;
     else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (a heading's letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
       why = Furn.FIXED;
       runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;

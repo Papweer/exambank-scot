@@ -2,10 +2,10 @@
 //   choices(ix, questions, starts, heads) -> Choice[]: "Attempt EITHER Question 1 OR Question 2", "Attempt any TWO
 //   questions"; LETTERED, CHOICE_NAMED: questions answered by one of their alternatives
 
-import { linesOf, type IxDoc } from "./doc.ts";
+import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import type { Heading, SectionStart } from "./headings.ts";
 import { COVER_TOTAL } from "./numbers.ts";
-import type { Choice, Question } from "./questions.ts";
+import type { Choice, Question, Region } from "./questions.ts";
 
 /** a question answered by one of its lettered parts (G14: "[Now attempt either question 29(a) OR 29(b)]", N5 History
  *  2022-23's modified papers): its marks one alternative's */
@@ -14,6 +14,7 @@ export const LETTERED = /\beither\s+question\s+(\p{Nd}{1,2})\s*\(a\)\s+OR\s+(?:\
  *  or its lettered parts where an OR parts them (N5 2014's "(a) … OR (b) …") */
 export const CHOICE_NAMED = /\bQuestions\s+(\p{Nd}{1,2})\s+and\s+(\p{Nd}{1,2})\s+each\s+contain\s+a\s+choice\b/giu;
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
+const OR_REACH = 60;                // pt: an "or" over a choice's second heading stands this near it
 const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;
 const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
@@ -131,6 +132,12 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       const qs = questions.filter((q) => after(q, sec) && (!next || !after(q, next)));
       const a = qs.filter((q) => !after(q, split!)).map((q) => q.q), b = qs.filter((q) => after(q, split!)).map((q) => q.q);
       if (a.length && b.length && !out.some((c) => c.of[0]![0] === a[0] && c.of[1]?.[0] === b[0])) out.push({ part: qs[0]!.part, k: 1, of: [a, b] });
+      const before = linesOf(ix.page(split.page)).filter((l) => l.y < split.y && split.y - l.y < OR_REACH).at(-1), top = (before && /^or$/i.test(before.text.trim()) ? before.y : split.y) - 2;
+      const last = qs.find((q) => q.q === a.at(-1));   // (the second name's heading and the "or" over it are no question's: Higher Philosophy 2021 Q16's foot)
+      if (last) {
+        last.regions = last.regions.flatMap((r) => (r.page !== split!.page || r.rect[3] <= top ? [r] : r.rect[1] >= top ? [] : [{ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], top] as Region["rect"] }]));
+        last.text = last.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
+      }
     }
   }
   for (let p = 0; p < ix.pages; p++) {           // "Attempt EITHER Section 2 OR Section 3" (a cover's too): those two, the others all answer

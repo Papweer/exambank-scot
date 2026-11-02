@@ -81,7 +81,9 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
-  scheme.key.push(...keysAt(indexOverrides(course), paper));   // (answers the scheme prints as pictures)
+  for (const [q, answer] of keysAt(indexOverrides(course), paper)) {   // (answers the scheme prints as pictures: over any words read beside them)
+    scheme.key.splice(0, scheme.key.length, ...scheme.key.filter(([n]) => Number(n) !== q), [q, answer]);
+  }
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
   const named = mentioned(p.ix, questions);
   if (supp) wholePaper(supp, questions, named);

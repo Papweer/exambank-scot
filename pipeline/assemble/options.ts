@@ -138,26 +138,31 @@ export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
 export const TICK_BOX: readonly [number, number] = [18, 26];   // pt: a printed tick box's side
 /** a tick-box question's options (a paper with no letters, course.json's series `ticks`): each box, in reading order,
  *  takes a letter of keys, never shown: `at`, the box where a tick is drawn; `box`, what a click takes, the box with what
- *  it labels (a list: its row to its words' end; a row or grid of pictures: its share of the width, up to the row above). */
+ *  it labels (a list: its row to its words' end, or a table's edge; a row or grid of pictures: its share of the width, up to the row above). */
 export interface Tick { key: string; at: Box; box: Box; text: string }
 export function tickOptions(frame: FrameIR, squares: readonly Box[], keys: string): Tick[] {
   const rowOf = (b: Box) => Math.round(b[1] / ROW), sorted = [...squares].sort((a, b) => rowOf(a) - rowOf(b) || a[0] - b[0]);
   const list = new Set(sorted.map((b) => Math.round(b[0] / ROW))).size === 1, texts: [TextIR, number, number][] = [];
-  for (const [o, x, y] of placed(frame.objects)) if (o.t === "text") texts.push([o, x - o.x, y - o.y]);   // (a table's cells' too: Higher Photography 2026 Q3's options, a row's two cells)
+  const tables: Box[] = [];
+  for (const [o, x, y] of placed(frame.objects)) {   // (a table's cells' too: Higher Photography 2026 Q3's options, a row's two cells)
+    if (o.t === "text") texts.push([o, x - o.x, y - o.y]);
+    else if (o.t === "table") tables.push([x, y, x + o.cols.reduce((a, c) => a + c, 0), y + o.rows.reduce((a, c) => a + c, 0)]);
+  }
   return sorted.slice(0, keys.length).map((at, i) => {
     const rows = sorted.filter((b) => rowOf(b) === rowOf(at)), j = rows.indexOf(at), above = Math.max(0, ...sorted.filter((b) => rowOf(b) < rowOf(at)).map((b) => b[3]));
     const words = (b: Box) => texts.filter(([t, dx, dy]) => t.y + dy + t.h / 2 > b[1] && t.y + dy + t.h / 2 < b[3] && t.x + dx + 2 >= b[0] && t.x + dx < b[2]);
     const x0 = list || j === 0 ? at[0] : (rows[j - 1]![2] + at[0]) / 2, x1 = list ? frame.w : j === rows.length - 1 ? frame.w : (at[2] + rows[j + 1]![0]) / 2;
     const y0 = list ? at[1] : Math.max(above, at[1] - PICTURE_REACH);
     const on = words([x0, list ? at[1] - 2 : y0, x1, at[3] + 2]);
-    const end = list ? Math.max(at[2], ...on.map(([t, dx]) => t.x + dx + t.w)) : x1;
+    const mid = (at[1] + at[3]) / 2, end = list ? Math.max(at[2], ...on.map(([t, dx]) => t.x + dx + t.w), ...tables.filter((t) => t[1] <= mid && mid <= t[3]).map((t) => t[2])) : x1;   // (a table's row: to its edge)
     return { key: keys[i]!, at, box: [r2(x0), r2(y0), r2(end), r2(at[3])] as Box, text: on.flatMap(([t]) => t.paras.flatMap((p) => p.runs.map((r) => r.s ?? ""))).join(" ") };
   });
 }
 const PICTURE_REACH = 260;          // pt: a picture a box stands under is no taller
 
-/** the option a scheme's answer in words names: its words the same, or the start of them (a long option wrapped) */
+/** the option a scheme's answer names: a letter of the ticks' own, or in words, its words the same or the start of them (a long option wrapped) */
 export function tickAnswer(ticks: readonly Tick[], answer: string): string | null {
+  if (ticks.some((t) => t.key === answer)) return answer;   // (a key given by hand: index_overrides.json's `key`)
   const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), a = plain(answer);
   const hit = ticks.filter((t) => plain(t.text) === a), near = hit.length ? hit : ticks.filter((t) => a && (plain(t.text).startsWith(a) || a.startsWith(plain(t.text) || "\0")));
   return near.length === 1 ? near[0]!.key : null;

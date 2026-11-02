@@ -177,3 +177,8 @@ test("a question's image printed on its page wants no sheet; a strip over a lead
 test("a key given by hand has the scheme's key's form", () => {
   assert.deepEqual(keysAt({ modern_2023: { "1_3": [{ kind: "key", answer: "B", why: "the scheme prints the option's picture" }] } }, "modern_2023"), [[3, "B"]]);
 });
+
+test("a choice's second heading and the \"or\" over it are no question's (Higher Philosophy 2021 Q16); a section's heading naming a text labels it (N5 Media 2021 Q6)", { skip: !fs.existsSync(loadCourse("higher-philosophy").pdf("modern_2021_paper")) }, () => {
+  assert.ok(/Meditation 1\. 2$/.test(indexed("higher-philosophy", "modern_2021").file.questions.find((e) => e.q === 16)!.text));
+  assert.ok(/SECTION 2 — TEXT C Advertisement/.test(indexed("n5-media", "modern_2021").file.questions.find((e) => e.q === 6)!.text));
+});
