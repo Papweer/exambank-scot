@@ -134,9 +134,12 @@ absent, its flags a stamp in two 2019 schemes and rows held by the question befo
   `overflow` in N5 RMPS 2019 Q22's scheme; pieces of pictures in N5 Modern Studies' charts (3) and the Business courses (3).
 - **Scheme rules:** "a line drawn here is not printed", pairs of short rules at a row's foot: N5 Modern Studies 44, N5
   Business Management 32, N5 RMPS 18, AH Economics 12, three courses 6 each.
-- **Spacing, smallest:** `layout` widths of 0.5 to 4 pt (N5 Modern Studies 70, AH Economics and Higher Business Management
-  14 each, Higher Administration 10), `words` a point right (N5 Modern Studies 120, AH Economics 108, N5 RMPS 45), pairs
-  sqa-font does not hold ("‘J", "’a", "Vu", "YM", "Wa": a font build's), "partly kerned" papers and schemes.
+- **Spacing, smallest:** after the font build of 2026-11-02 (these flags 812 to 591 over the 13 courses): `layout` widths
+  of 0.5 to 4 pt (N5 Modern Studies 27, AH Economics 14, Higher Administration 13), `words` a point off (AH Economics 108,
+  N5 Modern Studies 54, Higher Administration 20, Higher Economics 17, N5 Business Management 15), "partly kerned" papers
+  and schemes. The build added 12: lines that stood just under a limit, their kerning now as printed and the rest of the
+  line still off (Higher Administration 2019's case study, one line on its three questions; three mastheads in N5 Modern
+  Studies 2016 and 2017, Times Bold).
 
 ## The index
 
