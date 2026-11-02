@@ -4,7 +4,7 @@
 
 import { strip } from "../core/chars.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { Furn } from "../measures/furn.ts";
+import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
 import { linesOf, type IxDoc } from "./doc.ts";
 import { COVER_TOTAL, NUM, PAGE_REF } from "./numbers.ts";
 
@@ -47,23 +47,25 @@ export function sections(ix: IxDoc): SectionStart[] {
  *  ending in a page reference); a running head repeating the last is no new one */
 export interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
 const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
-const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, PART_N = /^Part\s+(\p{Nd})$/u;
+const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
+const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
 /** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's, a part), old AH
- *  History's "(1)  Northern Britain from the Romans to AD 1000" (a section, its field) and "Part 2" (a part) */
-export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string } | null {
+ *  History's "(1)  Northern Britain from the Romans to AD 1000" (a section, its field), and a part's name alone, "Part 2"
+ *  or "Part B" (2021's maths papers, "Attempt EITHER Part A OR Part B"): at the margin or centred, where a heading stands (headings) */
+export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string; alone?: true } | null {
   let m = SECTION_HEAD.exec(text) ?? FIELD_HEAD.exec(text);
   if (m) return { kind: "section", key: m[1]!, title: m[2]! };
-  if ((m = PART_N.exec(text))) return { kind: "part", key: m[1]!, title: text };
+  if ((m = PART_ALONE.exec(text))) return { kind: "part", key: m[1]!, title: text, alone: true };
   return (m = PART_HEAD.exec(text)) ? { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! } : null;
 }
 export function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [];
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p)) || contents(ix, p)) continue;
-    const lines = linesOf(ix.page(p)), W = ix.page(p).w;
+    const lines = linesOf(ix.page(p)), W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
     lines.forEach((line, i) => {
-      const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
-      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // THIS MARGIN", "MARKS")
+      const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER && !(w.furn === Furn.REPEATED && w.box[0] > W * MARGIN_SIDE));   // (not the
+      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
       const x0 = line.words[0]!.box[0], centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
       if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
                                                     // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
@@ -72,6 +74,7 @@ export function headings(ix: IxDoc): Heading[] {
       const last = out.filter((h) => h.kind === kind).at(-1);
       if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
                                                     // running head, its dash set otherwise: AH History's "1249−1334")
+      if (h.alone && !centred && x0 - margin > AT_MARGIN) return;   // (a name standing in from the margin labels something: N5 Design and Manufacture 2018 Q8's drawing's "Part A")
       const under: string[] = [];
       for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
       out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });

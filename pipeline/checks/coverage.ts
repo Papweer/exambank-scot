@@ -87,7 +87,9 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
       const y = Math.round(g.y[k]!);
       rows.set(y, (rows.get(y) ?? "") + g.c[k]);
     }
-    for (const [y, t] of rows) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
+    const parts = new Set(file.questions.flatMap((q) => (q.context?.part ? [q.context.part.replace(/\s/g, "")] : [])));   // (a part's own heading, "Part B"
+                                                    // alone on its line: the index read it, between questions)
+    for (const [y, t] of rows) if (!parts.has(t)) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
   }
   failures.push(...borders(ctx));
   const others = file.questions.filter((q) => q !== mine).flatMap((q) => q.regions);

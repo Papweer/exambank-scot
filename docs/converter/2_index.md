@@ -304,7 +304,7 @@ Biology 2016-2019, the answer booklet bound after Section 1).
   marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE"), or the page has fewer than 8 words; it
   never runs onto the page the next part's first question starts on (that page's heading and instructions are the
   next part's: old Higher Biology's Section C).
-- **Sections.** A question ends at the next section's heading (`sections()`) where that comes before the next
+- **Sections and parts.** A question ends at the next section's or part's heading (`sections()`, `headings()`; a part named alone, "Part B", the margin column's "MARKS" left off its line, only at the margin or centred: else it labels something, a drawing's "Part A") where that comes before the next
   question: what a section prints before its first question, its rubric or its list of questions with their pages, is
   no question's (Higher Geography 2015-18's and N5 Geography's Section 3 page, "Attempt TWO questions" over "Question 7
   River Basin Management Page 9 …"; N5 History 2015-17's "Answer the following questions using recalled knowledge …"
