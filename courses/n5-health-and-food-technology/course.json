@@ -56,5 +56,13 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Attempt any THREE from the following FOUR questions",
+    "where": "start"
+   }
+  ]
+ }
 }

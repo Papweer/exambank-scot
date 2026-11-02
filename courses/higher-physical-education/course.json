@@ -58,14 +58,14 @@
  ],
  "exam": {
   "knowledge": {
-   "name": "Section 1",
-   "short": "Section 1",
+   "name": "Knowledge and understanding",
+   "short": "Knowledge",
    "marks": 32,
    "minutes": 96
   },
   "scenario": {
-   "name": "Section 3",
-   "short": "Section 3",
+   "name": "Scenario",
+   "short": "Scenario",
    "marks": 10,
    "minutes": 30
   }
