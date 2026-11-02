@@ -11,7 +11,6 @@
 
 let edWasViewport = null;                                   // (the page's own, while the editor has its own)
 const edLinked = new Set();                                 // (the bank questions whose drawings bank.js knows: bkLink)
-const edLoaded = new Set();                                 // (the questions whose edit files are in: a course shown as printed, app.js loadEdit)
 
 // ---------- the way in: a question's Edit (the bank's: Edit a copy; yours: Edit), New question ----------
 let edNoStoreSaid = false;
@@ -45,12 +44,6 @@ function renderEdit(main, id) {
   }
   if (ED.id !== id || !ED.q) {                              // (another question: the one open kept as a draft first)
     const orig = e.local ? e.from : id;
-    if (orig && C.edits[orig] && !edLoaded.has(`${C.id}/${orig}`)) {   // (a question shown as printed: what it is edited
-      main.innerHTML = `<p class="hint loading">Opening the question…</p>`;  //  from, its formulas and drawings, fetched first)
-      loadEdit(orig).then(() => { edLoaded.add(`${C.id}/${orig}`); if (state.page === "edit" && state.arg === id) render(); },
-                           () => { main.innerHTML = `<p class="hint">Could not open this question.</p>`; });
-      return;
-    }
     if (orig && C.q[orig] && !edLinked.has(orig)) {         // (the bank question's drawings known by their data first: a copy's, or a
       edLinked.add(orig);                                   //  draft's, are then the same pictures, not new ones)
       main.innerHTML = `<p class="hint loading">Opening the question…</p>`;
@@ -61,7 +54,6 @@ function renderEdit(main, id) {
     Object.assign(ED, { part: null, placing: false }); DT.top = false; DT.more = null; PT.folded.clear();
     edOpen(id);
     ED.back ||= e.local ? { page: "library", mine: true, name: "My questions" } : { page: "question", arg: id, name: "The question" };
-    if (ED.printed) edOriginalWarning(e);
   }
   edViewport(true);
   main.innerHTML = edPageHtml();
@@ -101,7 +93,7 @@ function edPageHtml() {
     <div class="ea-bar"><div class="ea-row">
         <a class="crumb ea-crumb" href="#" data-ed="back">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
         <div class="ea-title"><h1 data-ed-title>${esc(edTitleText())}</h1><span class="ed-status" data-ed-status></span></div>
-        <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="${ED.printed ? "Show the question as the paper prints it" : "Show the question as the bank has it"}">${icon("eye")}<span class="lbl">Show original</span></button>`}
+        <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>`}
           <button class="btn" data-ed="versions" aria-haspopup="true" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
           ${btn("Discard changes", "", { attrs: 'data-ed="leave" title="Throw away what is not saved, and leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
       <div class="ea-tools" role="toolbar" aria-label="Tools">
@@ -331,24 +323,14 @@ function edGoBackTo(i) {                                    // a version (or the
 }
 // A question the site shows as printed is edited as a program read it from the paper (ui.js printed): said each time the
 // editor opens one (or a copy of one), with the way to the original, Show original
-function edOriginalWarning(e) {
-  const how = "with this much maths it can have mistakes: a formula, a symbol or a line of the marking set wrongly, or in the wrong place";
-  dialog("Check it against the original", e.local
-    ? `<p>Your copy began as a version a program read from the paper, not as the paper prints it, and ${how}.</p>
-       <p>Compare it with the original before you use it: <b>Show original</b>, at the top, switches between them.</p>`
-    : `<p>Everywhere else the site shows this question as the paper prints it. The editor works on a version a program read
-       from the paper, and ${how}.</p><p>Compare it with the original before you use your copy: <b>Show original</b>, at the
-       top, switches between them.</p>`,
-    [["Show the original", "", () => edShowOrig(true)], ["Edit", "primary", null]]);
-}
 function edViewNote() {                                     // over the sheets while a version or the bank's question is shown
   const v = ED.view;
-  return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : ED.printed ? "as the paper prints it" : "as the bank has it"}. Nothing here can be changed.</span>
+  return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : "as the bank has it"}. Nothing here can be changed.</span>
     ${v ? btn("Go back to this version", "reset", { sm: true, attrs: `data-ed="vback" data-v="${v.i}"` }) : ""}${btn(ED.isNew ? "Back to your question" : "Back to your copy", "", { sm: true, kind: v ? "primary" : "", attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }
 function edViewPanel() {                                    // (the original: only what its note over it does not say)
   const v = ED.view;
-  if (!v) return edDirty() || ED.undo.length ? `<div class="ed-details">${btn(ED.printed ? "Reset my copy as it began" : "Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
+  if (!v) return edDirty() || ED.undo.length ? `<div class="ed-details">${btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
   return `<div class="ed-details"><div class="ed-phead"><b>${esc(v.name)}</b></div><p class="hint">An earlier version of your copy: go back to it, or back to your copy as it is now.</p>
     ${btn("Go back to this version", "reset", { attrs: `data-ed="vback" data-v="${v.i}"` })}${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}</div>`;
 }

@@ -43,14 +43,8 @@ My questions (yours).
 
 What opening does (`renderEdit`, `edOpen`):
 
-- **A course shown as printed** (AH Mathematics: [../format.md](../format.md#originals)). The question's edit file
-  (`q/<id>.edit.<v>.json`: the formulas and the converted frames' drawings) is fetched first (`loadEdit`, app.js).
-  A window then says that the editor works on a version a program read from the paper, which can have mistakes, and
-  offers Show the original or Edit (`edOriginalWarning`). It says so for a copy of such a question too.
 - **The bank's drawings.** The bank question's drawings are fetched once as data URLs (`bkLink`, bank.js), so a copy
   and its draft show the bank's own pictures, not new ones.
-- **The converted frames only.** The working copy drops every frame's `orig` (`edConverted`): the editor edits the
-  converted objects, never the printed originals.
 
 What a save does (`edSave`, `bkSave`):
 
@@ -518,8 +512,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 ## Original and versions
 
 - **Show original** shows the bank's question, drawn from its objects, until pressed again; nothing can be changed
-  meanwhile. In a course shown as printed it shows the question as the paper prints it, the original every other page
-  draws. A note over the sheets says what is shown, with the way back; the panel offers Reset my copy.
+  meanwhile. A note over the sheets says what is shown, with the way back; the panel offers Reset my copy.
 - **Versions** lists Now, the saved versions (each "Saved today at 14:02"), and the bank's question. Each can be shown
   (`edShowVersion`) or gone back to (`edGoBackTo`): going back is a change like any other, which Undo takes back and Save
   keeps.
@@ -558,8 +551,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 ## How it keeps the format's rules
 
 - **Opening changes nothing.** The editor draws a question with the same core every page uses, from the same objects,
-  so picking and typing start from exactly what is shown. Only the converted frames are edited; a course's originals
-  are shown with Show original and never saved into a copy.
+  so picking and typing start from exactly what is shown.
 - **Lines are data.** No line is broken except from the one edited, until the breaks meet the stored ones again;
   resizing a text's width breaks all its lines at the new width (`txReflow`), forced breaks staying.
 - **Nothing re-flows across objects.** A text that grows pushes nothing at its piece's level; only adding a thing moves
@@ -589,8 +581,8 @@ table's cells either). Shown over the question, in the save's toast and on the c
 | `site/css/editor.css` | The page's styles; classes `ed-`, `ea-`, `dt-` |
 
 The editor's scripts are plain scripts in the site's shared scope, bundled apart as `edit.js` (`EDITOR` in
-`site/build.py`) and loaded when the editor is first opened (`loadEditor`, app.js); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `printed`,
-`orderedPieces` in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids` and `ed-fxtab`.
+`site/build.py`) and loaded when the editor is first opened (`loadEditor`, app.js); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `orderedPieces`
+in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids` and `ed-fxtab`.
 
 ## Tests
 

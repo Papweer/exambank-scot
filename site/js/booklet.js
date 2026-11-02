@@ -239,7 +239,7 @@ function bdGraphPaper() {
 const bdIsDrawing = o => (o.t === "group" && o.role === "figure") || o.t === "table" || o.t === "img";
 const bdObjW = o => o.w ?? sum(o.cols || []), bdObjH = o => o.h ?? sum(o.rows || []);
 function bdAdditional(pg) {
-  const q = printed(C.q[pg.id]), all = (q.pieces[pg.from]?.objects || []).filter(bdIsDrawing), picks = [pg.object ?? 1].flat().map(n => all[n - 1]).filter(Boolean);
+  const q = C.q[pg.id], all = (q.pieces[pg.from]?.objects || []).filter(bdIsDrawing), picks = [pg.object ?? 1].flat().map(n => all[n - 1]).filter(Boolean);
   const x0 = Math.min(...picks.map(o => o.x || 0)), y0 = Math.min(...picks.map(o => o.y || 0));
   const w = Math.max(...picks.map(o => (o.x || 0) + bdObjW(o))) - x0, h = Math.max(...picks.map(o => (o.y || 0) + bdObjH(o))) - y0;
   addMaths(q.maths);
@@ -385,7 +385,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const place = (id, isWritten) => {
     ownGraphNow();
     if (!page) newPage(isWritten);
-    const q = printed(C.q[id]), labels = bdLabels(id);
+    const q = C.q[id], labels = bdLabels(id);
     book.ids.push(id);
     addMaths(q.maths);
     const kept = orderedPieces(q).filter(([key, p]) => key === "stem" || (key.startsWith("source:") ? !p.part || bdKeeps(id, p.part) : bdKeeps(id, key))
@@ -742,14 +742,14 @@ function bdPage(pg, k, last, book) {
 
 // ---------- the marking instructions: a question's rows as kept, numbered and labelled as in the paper ----------
 function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}) {   // (ms: rows drawn from part of their frame;
-  const q = { ...printed(C.q[id]), ms: { ...bdMsFrames(id), ...ms } };                //  rows: those drawn, a principle among them)
+  const q = { ...C.q[id], ms: { ...bdMsFrames(id), ...ms } };                //  rows: those drawn, a principle among them)
   addMaths(q.maths);
   return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id), keep: rows ? k => rows.includes(k) : k => bdRowKept(id, k) });
 }
 const bdRowKept = (id, k) => k === "q" || bdKeeps(id, k);    // (a question's rows kept: its parts')
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
-  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id]);
+  const ms = C.q[id].ms, all = CORE.scheme.schemeRows(C.q[id]);
   return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
@@ -854,7 +854,7 @@ function bdSchemePages() {
       }
     }
     written.forEach((id, qi) => {
-      const q = printed(C.q[id]), rows = bdSchemeRows(id), u = C.byId[id].unit;
+      const q = C.q[id], rows = bdSchemeRows(id), u = C.byId[id].unit;
       turn(bdWide(id));
       const head = rows.length ? parseFloat(bdScheme(id, { rows: [rows[0].k] })?.style.height || 0) - rows[0].h : 0;   // (its header row as drawn)
       // a part's heading over the first of its questions where the course prints them (History's PART A — …: the

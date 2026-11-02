@@ -64,9 +64,8 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata, Comic Neue (for Comic Sans, which is Microsoft's) and IBM Plex Mono) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`, those the family has: the browser takes the nearest weight, or slants it), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
 | `licences/` | The licence of each library and font the site serves (`write_licences`): MathJax and its Termes font's code (Apache 2.0), MathLive, pdf-lib, @pdf-lib/fontkit and the QR code maker (MIT), the KaTeX fonts MathLive brings (SIL OFL 1.1, as their own name record says), and the Termes font's glyphs, TeX Gyre Termes Math (the GUST Font License, as their own name record says, with the LPPL 1.3c it is an instance of: `site/licences/`). About lists them. | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
-| `data/<course>/course.<v>.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each question's file (`files`) and edit file (`edits`). | `build_course` |
+| `data/<course>/course.<v>.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each question's file (`files`). | `build_course` |
 | `data/<course>/q/<id>.<v>.json` | A question in full, with its drawings: `{q, figs: {src: drawing}}`. One file a question, so a page fetches only the questions it draws. | `write_questions` |
-| `data/<course>/q/<id>.edit.<v>.json` | Only for a question shown as printed: what only the editor needs, `{maths, figs}`. | `write_questions`, `printed` |
 | `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
 | `data/<course>/principles.json` | The social subjects' marking principles: a set for each course revision, its general principles and its types (docs/format.md). | `build_course` (copied from the dataset) |
 | `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.svg`) and of its supplementary sheets (`<paper>-supp-…`): each the PDF page's own vectors as the export writes them (a few photograph pages kept as pictures), and its text layer (`….text.json`). | `write_sheets`, `write_supps`, `copy_text` |
@@ -76,7 +75,7 @@ What the build does on the way:
 
 - **Versions.** Every file the page fetches carries a hash of its contents (`?v=`, `version()`: the first 10 hex digits of
   its SHA-256), so a browser never mixes files from two builds. `SITE.courses[].v` versions each course file;
-  that versions each question file, edit file, sheet page and the glyph sheet. The course, question and edit files are
+  that versions each question file, sheet page and the glyph sheet. The course and question files are
   also named by it (`course.<v>.json`, `<id>.<v>.json`), so a tab opened before a deploy asks for a file the host no longer
   has instead of getting the new build's under the old address; it gets the page, and says the site was updated, with
   Reload (`jsonOf`). MathJax, MathLive and the QR code
@@ -85,11 +84,6 @@ What the build does on the way:
   which only the full question needs. Each entry gets `v`, the hash of its question file: a copy in someone's bank
   compares it to see whether the bank's question has changed. A question with sources (History's pieces `source:A`
   …) gets their letters, `sources`, so the panel beside it is laid out before the question loads.
-- **Originals.** A question whose frames carry `orig` (a course with `"originals": true` in course.json, at present AH
-  Mathematics) has its drawings split by `printed()`. The originals' drawings go in the question's file. The converted
-  frames' drawings and formulas go in its edit file (`<id>.edit.<v>.json`), which only the editor fetches. The formulas move
-  there only when every frame with content has its original, and its parts' givens' stay: every page draws a given
-  from its runs.
 - **Drawings.** An SVG drawing goes in as its text. A PNG goes in as a data URI (`drawing()`). The converter decides
   which format each figure takes.
 - **Sheets.** Each sheet page is copied with its text layer, and given a crop: the box of what is printed (`ink_box`:
@@ -190,8 +184,8 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 
 | Script | What it holds |
 |---|---|
-| `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
-| `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadEdit`, `loadGlyphs`, `need`, the editor's scripts: `loadEditor`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
+| `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
+| `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadGlyphs`, `need`, the editor's scripts: `loadEditor`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
 | `zoom.js` | Looking closer: a question zoomed in place (`zmPlace`, `zmWrite`, `zmAt`), a sheet's pages zoomed together (`docAt`), the pointers, the wheel and Safari's gestures, and full screen (`setFull`, `fullBtn`) ([pages.md](pages.md#zoom-and-full-screen-zoomjs)). |
 | `edmaths.js` | MathJax (and MathLive) loaded when first needed, and typesetting: `edTypeset`, and `edTypesetRuns` for a given's formula typed in the builder or the editor ([editor.md](editor.md#formulas)). |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
@@ -281,7 +275,6 @@ question's search text holds its sheets' words, so Browse's search finds a word 
 | `data/<course>/q/<id>.<v>.json` | As pages need questions: a question at a time, those a page draws (a thumbnail as it comes into view). Its SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadQuestion`, `need` |
 | `data/<course>/glyphs.svg` | With the course's first question, or the first relationship shown (Browse's filter, a question's page, the editor). It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas and relationships `<use>` its glyphs. | `loadGlyphs`, `relHtml` |
 | `data/<course>/principles.json` | With the course's first question, so a scheme drawn has its question's principles at hand. | `loadPrinciples`, `rulesOf` |
-| `data/<course>/q/<id>.edit.<v>.json` | When the editor first opens the question, or a copy of it (a course shown as printed). | `loadEdit` |
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `edit.js` | The first time the editor is opened (its page, Edit, New question). | `loadEditor` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula (MathJax: or a given's formula is typed). | `edmaths.js` |
@@ -290,10 +283,8 @@ question's search text holds its sheets' words, so Browse's search finds a word 
 | The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |
 
 Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). Each
-is kept, keyed by course, question and parts shown, for the next render. A question is drawn as printed wherever it
-appears except in the editor (`printed(q)` in ui.js): each frame with an `orig` is drawn from its original, with its
-slots filled from the converted frame's. Nothing is fetched from another site: About says so, and the site test fails
-on any request that is.
+is kept, keyed by course, question and parts shown, for the next render. Nothing is fetched from another site: About
+says so, and the site test fails on any request that is.
 
 ## What the browser keeps
 
@@ -459,7 +450,7 @@ it:
 - A hidden question is left out of the course's index, search and papers, as if it had never been in the data. A share
   link or a paper holding it skips it.
 - A hidden picture is drawn as a dashed grey box of its size, saying "Picture removed at its owner's request"
-  (`removed()`). In a course shown as printed, the frame holding it is drawn converted, not from its original.
+  (`removed()`).
 - The dataset is left as it is, so putting something back is one command. Copies in people's own banks stay in their
   browsers.
 

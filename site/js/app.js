@@ -48,7 +48,7 @@ async function readCourse(meta) {
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
-                   edits: data.edits || {}, glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
+                   glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
   // course has a topic of, a grey: as the filter tests)
@@ -168,9 +168,7 @@ const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null 
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
 
 // ---------- loading: a question's file holds it in full and its drawings ----------
-// (one file a question, so a page fetches only what it draws: ; a course shown as printed: its questions'
-// originals, `orig`, and in a file of its own what only the editor draws, their formulas and drawings: loadEdit, when
-// the editor first opens the question)
+// (one file a question, so a page fetches only what it draws: )
 const MASKED = new Set();                                  // (drawings through a mask: printed as pictures, bdPrint)
 const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => {
   if (v.startsWith("data:")) return [src, v];
@@ -206,12 +204,6 @@ function loadQuestion(id) {
   const course = C, v = course.files[id];
   return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadGlyphs(course), loadPrinciples(course)])
     .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; }));
-}
-function loadEdit(id) {                                     // (a question with no edit file: it is whole)
-  const course = C, v = course.edits[id];
-  if (!v) return loadQuestion(id);
-  return once(course.loads, `edit:${id}`, () => Promise.all([loadQuestion(id), getJson(`data/${course.id}/q/${id}.edit.${v}.json?v=${v}`, id)])
-    .then(([, { maths, figs }]) => { const q = course.q[id]; q.maths = { ...q.maths, ...maths }; pointAt(q, figUrls(figs)); }));
 }
 const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
 // draw(the question) once it is in, unless the page has moved on meanwhile: el gone, the course changed or the question

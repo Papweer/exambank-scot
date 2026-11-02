@@ -156,7 +156,7 @@ await until(n => document.querySelector(".b-modal .sheet") && document.querySele
 check(true, "Hide leaves them out again");
 await page.evaluate(() => { B.previewTab = "scheme"; renderModal(); });   // (the marking scheme cuts their rows too: )
 await until(() => document.querySelector(".b-modal .b-desk.filled .sheet"));
-check(await page.evaluate(id => { const q = printed(C.q[id]), keep = withRevealed(id, browseKeep(C.byId[id]));
+check(await page.evaluate(id => { const q = C.q[id], keep = withRevealed(id, browseKeep(C.byId[id]));
   const out = CORE.scheme.schemeRows(q).length > CORE.scheme.schemeRows(q, k => k === "q" || keep.includes(k)).length;
   return !out || /hidden by your filters/.test(document.querySelector(".b-modal .q-cut")?.textContent); }, cutOne), "the marking scheme cuts their rows, with a note");
 if (await page.$(".b-modal .q-cut:not(.q-shown)")) {
@@ -948,14 +948,7 @@ await page.keyboard.press("Enter");
 check(await page.evaluate(() => document.activeElement?.dataset?.act === "pr-count" && document.activeElement.dataset.v === "5"), "a redraw keeps the focus on the control pressed");
 await page.evaluate(() => { PR.count = "10"; });
 
-// ---------- a screen reader: a formula is an image named in words; a question shown as printed (AH Mathematics) gives its
-// original's picture the converted words ----------
-if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))) {
-  await page.evaluate(async () => { await loadCourse("ah-mathematics"); go("question", C.entries.find(e => e.in_spec !== "no").id); });
-  await until(() => document.querySelector(".main .sheet img.img"));
-  const alt = await page.$eval(".main .sheet img.img", el => el.alt);
-  check(alt.length > 3 && !/\\\\/.test(alt), "a question shown as printed says its words to a screen reader", alt.slice(0, 80));
-}
+// ---------- a screen reader: a formula is an image named in words ----------
 await page.evaluate(async () => {                          // (a question of AH Physics with a formula in its text)
   await loadCourse("ah-physics");
   const ids = C.entries.filter(e => e.in_spec !== "no").slice(0, 30).map(e => e.id);

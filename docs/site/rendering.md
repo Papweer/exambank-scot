@@ -394,9 +394,8 @@ forced break kept, and made wide again.
   looks as printed and an edit changes nothing else.
 - **One core for the site and the converter.** The converter measures with the site's own model and metrics, never a
   model of its own, so its checks see what the site draws.
-- **Formulas are LaTeX drawn by MathJax**, tuned to MathType; never drawn from the printed glyphs (except a course
-  shown as printed, whose originals every page but the editor draws). The bar is the same content as printed and a
-  close look; numeric targets are floors, and anything about MathJax that brings it closer to the print may change.
+- **Formulas are LaTeX drawn by MathJax**, tuned to MathType; never drawn from the printed glyphs. The bar is the same
+  content as printed and a close look; numeric targets are floors, and anything about MathJax that brings it closer to the print may change.
 - **Schemes as printed, per subject**: structure is added round the printed content (header, rules, label slots), never
   content moved to fit a design. `scheme.js` builds no columns, titles or rules of its own: no column model fits every
   subject's schemes, and the one tried (a body right of made-up label columns, columns given roles, only vertical rules

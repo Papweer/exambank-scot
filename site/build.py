@@ -17,9 +17,6 @@ site/publish.py):
     build/data/<course>/course.<v>.json    a course's index, search text, taxonomy, typeset relationships (from the
                                            dataset: pipeline/tools/export-site.ts), its sheets and its questions' files
     build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings
-    build/data/<course>/q/<id>.edit.<v>.json   a question shown as printed (course.json "originals"): what only the
-                                           question editor needs, its formulas and drawings, its pages drawing each
-                                           frame's original (docs/format.md, "Originals")
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
                                            before drawing one of its formulas, which <use> its glyphs
     build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'):
@@ -221,41 +218,6 @@ def drawings_of(obj, out):
             drawings_of(v, out)
 
 
-def frames_of(q):
-    """a question's frames: its pieces, its marking rows and its scheme's header row"""
-    return [*q.get("pieces", {}).values(), *q.get("ms", {}).values(), *([q["ms_head"]] if q.get("ms_head") else [])]
-
-
-def printed(q, gone):
-    """A question shown as printed (its frames' originals, `orig`): its drawings split into those its pages draw
-    (the originals, and a frame's own where it has none) and those only the editor draws (the converted frames'),
-    and its formulas the editor's alone when every frame with anything in it has its original, but for its parts'
-    givens', which every page draws from their runs (a part's result stated where the part it comes from is left
-    out) -> (shown, edited, formulas for the edit file or None). A frame showing a picture taken off the site is
-    drawn converted (its grey box), not as printed."""
-    shown, edited = set(), set()
-    for f in frames_of(q):
-        if "orig" in f:
-            own = set()
-            drawings_of({k: v for k, v in f.items() if k != "orig"}, own)
-            if own & gone:
-                del f["orig"]
-        if "orig" in f:
-            drawings_of(f["orig"], shown)
-            drawings_of({k: v for k, v in f.items() if k != "orig"}, edited)
-        else:
-            drawings_of(f, shown)
-    whole = all("orig" in f or all(o["t"] == "slot" for o in f.get("objects", [])) for f in frames_of(q))
-    if not whole or "maths" not in q:
-        return shown, edited - shown, None
-    given = {r["tex"] for p in q.get("parts", []) for r in p.get("given") or [] if "tex" in r}
-    maths = q.pop("maths")
-    kept = {k: v for k, v in maths.items() if k.split("|", 1)[1] in given}   # (by their LaTeX: a key is size, settings, LaTeX)
-    if kept:
-        q["maths"] = kept
-    return shown, edited - shown, {k: v for k, v in maths.items() if k not in kept}
-
-
 def additional(course, index, data):
     # The diagrams a paper offers again, as a copy at the back of a built paper (courses/<course>/additional.json, by hand:
     # {question id: [{part, from, object, kind}]}, docs/format.md): each entry's piece and objects checked here, so a question
@@ -285,21 +247,18 @@ def additional(course, index, data):
 
 def write_questions(data, index, out, gone=()):
     """One file per question, so a page fetches only the questions it draws: the question in full and
-    its drawings ({q, figs: {src: drawing}}, a picture in gone removed); a question shown as printed (printed()) with
-    its originals' drawings, what only the editor draws in an edit file of its own ({maths, figs}). Each index entry
-    gets its question's version (v): a copy of it in someone's bank knows from it when the bank's question has changed,
-    the letters of its sources (History's: its pieces "source:A" …), for the panel beside it before it loads, and
-    whether its answer is ticked (a tick-box question's `ticks`), for the column beside it before it loads.
-    Returns ({id: file's version}, {id: edit file's version}, the files' total size, the largest's, the edit files'
-    total)."""
+    its drawings ({q, figs: {src: drawing}}, a picture in gone removed). Each index entry gets its question's version
+    (v): a copy of it in someone's bank knows from it when the bank's question has changed, the letters of its sources
+    (History's: its pieces "source:A" …), for the panel beside it before it loads, and whether its answer is ticked (a
+    tick-box question's `ticks`), for the column beside it before it loads.
+    Returns ({id: file's version}, the files' total size, the largest's)."""
     out.mkdir(parents=True)
-    files, edits, sizes, edit_sizes = {}, {}, [], []
-    fig = lambda s: removed(data / s) if s in gone else drawing(data / s)
+    files, sizes = {}, []
     extra = additional(data.name, index, data)
     for e in index:
         qid = e["id"]
         raw = (data / "q" / f"{qid}.json").read_bytes()
-        q, srcs, edited, maths = json.loads(raw), set(), set(), None
+        q, srcs = json.loads(raw), set()
         if qid in extra:
             q["additional"] = extra[qid]
             raw += json.dumps(extra[qid]).encode()       # (its version with what it brings)
@@ -309,21 +268,13 @@ def write_questions(data, index, out, gone=()):
             e["sources_h"] = round(sum(q["pieces"][f"source:{n}"].get("h", 0) for n in letters))   #  another, app.js)
         if q.get("ticks"):
             e["ticks"] = True
-        if any("orig" in f for f in frames_of(q)):
-            srcs, edited, maths = printed(q, gone)
-        else:
-            drawings_of(q, srcs)
-        body = json.dumps({"q": q, "figs": {s: fig(s) for s in sorted(srcs)}}, ensure_ascii=False, separators=(",", ":")).encode()
+        drawings_of(q, srcs)
+        figs = {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
+        body = json.dumps({"q": q, "figs": figs}, ensure_ascii=False, separators=(",", ":")).encode()
         files[qid] = version(body)                       # (named by what it holds: a tab opened before a deploy never gets
         (out / f"{qid}.{files[qid]}.json").write_bytes(body)   #  the next build's file under its old name)
         sizes.append(len(body))
-        if maths or edited:
-            text = json.dumps({"maths": maths or {}, "figs": {s: fig(s) for s in sorted(edited)}},
-                              ensure_ascii=False, separators=(",", ":")).encode()
-            edits[qid] = version(text)
-            (out / f"{qid}.edit.{edits[qid]}.json").write_bytes(text)
-            edit_sizes.append(len(text))
-    return files, edits, sum(sizes), max(sizes, default=0), sum(edit_sizes)
+    return files, sum(sizes), max(sizes, default=0)
 
 
 INK = {"path": ROOT / "cache" / "site" / "ink.json", "boxes": None, "new": False}   # (ink_box's, by a page's contents)
@@ -507,7 +458,7 @@ def build_course(course, out):
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = json.loads((data / "profile.json").read_text())
-    files, edits, size, largest, edit_size = write_questions(data, index, out / "q", set(hidden.get("pictures", {})))
+    files, size, largest = write_questions(data, index, out / "q", set(hidden.get("pictures", {})))
     glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
     if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
         (out / "glyphs.svg").write_bytes(glyphs)
@@ -526,14 +477,12 @@ def build_course(course, out):
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
         "supps": write_supps(cid, data, out / "res"),
         "files": files,
-        **({"edits": edits} if edits else {}),
         **({"glyphs": version(glyphs)} if glyphs else {}),
         **({"principles": version(rules)} if rules else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / f"course.{version(text)}.json").write_bytes(text)
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
-          + (f", edit files {edit_size / 1e6:.1f} MB" if edits else "")
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}

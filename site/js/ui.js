@@ -179,27 +179,6 @@ function textRuns(text, middleDot = false, formulas = hasFormulas()) {
 }
 
 // ---------- questions drawn by the rendering core ----------
-// A bank question as printed: each frame (a piece, a marking row, the scheme's header) that has its original (`orig`,
-// a course shown as printed: docs/format.md, "Originals") drawn from it, its ink as the paper prints it and its
-// slots where they print, so the numbers, labels and marks are filled as the converted frame's are. Every page draws
-// questions so but the question editor, which edits the converted frames; yours have no originals.
-const printedOf = new WeakMap();
-// a frame's words, read from its converted objects (texts, formulas said as words), for its original's picture to say to
-// a screen reader in their place
-const frameWords = objs => [...CORE.frame.walk(objs)].flatMap(([o]) => o.t !== "text" ? [] : (o.paras || []).map(p => p.runs.map(r => r.s ?? (r.tex != null ? CORE.maths.texSpeech(r.tex) : " ")).join("")))
-  .join(" ").replace(/\s+/g, " ").trim();
-const spoken = (objs, words) => words ? (objs || []).map((o, i) => o.t === "img" && i === objs.findIndex(x => x.t === "img") ? { ...o, alt: words } : o) : objs;
-function printed(q) {
-  if (!q || q.origin === "local") return q;
-  if (!printedOf.has(q)) {
-    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: spoken(f.orig.objects, frameWords(f.objects)), orig: undefined, spaces: undefined } : f;
-    const each = fs => fs && Object.fromEntries(Object.entries(fs).map(([k, f]) => [k, frame(f)]));
-    const has = [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head].some(f => f?.orig);
-    printedOf.set(q, has ? { ...q, pieces: each(q.pieces), ms: each(q.ms), ms_head: frame(q.ms_head) } : q);
-  }
-  return printedOf.get(q);
-}
-const hasOriginal = q => !!q && q !== printed(q);
 // The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
 // printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
 // the text after it). A mark is its part's (a question without parts, or one marked as a whole, its slot under "q":
@@ -314,10 +293,8 @@ const cutEl = (id, labels, words, act, word) => cutBar(words, word, act === "q-h
 //. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
 // fraction): the pitch the tallest pair of lines needs with the paper's leading between them, at least the paper's,
 // the first moved down for its own, and the frame as tall as the last one's depth (textBox; a frame's reach counts the
-// font's only). Its words are in the paper's face (style.face: old AH Mathematics' serif), as typed too. A formula
-// with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
+// font's only). A formula with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
 function givenFrame(runs, style, w, x = GIVEN_X) {
-  if (style.face) runs = runs.map(r => "tex" in r || r.font ? r : { ...r, font: style.face });
   const given = { id: "given", t: "text", x, y: 0, w: Math.min(400, w - x), paras: [{ runs }] };
   CORE.rebreak.txReflow(given, style);
   const L = CORE.layout, m = CORE.fontmetrics.getMetrics().Regular, sz = style.size, a = m.ascent / m.upem * sz, d = -m.descent / m.upem * sz;
@@ -333,7 +310,6 @@ function givenFrame(runs, style, w, x = GIVEN_X) {
   return renderPiece({ w, h: given.y + L.textBox(given, style), objects: [given] }, style);
 }
 function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
-  q = printed(q);
   addMaths(q.maths);
   const pieces = orderedPieces(q).filter(([k]) => !k.startsWith("source:")), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];   // (its sources beside it: drawSource)
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
@@ -407,7 +383,6 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
 }
 // a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
 function drawSource(q, key) {
-  q = printed(q);
   addMaths(q.maths);
   const piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0), el = document.createElement("div"), p = renderPiece(piece, q.style, { fill: true });
   el.className = "qdraw";
@@ -462,7 +437,6 @@ function rulesOf(q) {
 const ruleEl = (r, piece = r.piece) => renderScheme({ ms: { [r.key]: piece }, ms_style: r.style, maths: {} }, { fill: true, header: false, num: "", keep: k => k === r.key });
 const principlesShown = new Set();                         // (the questions whose principles are shown, for this visit)
 function drawScheme(q, keep = null, opts = {}) {
-  q = printed(q);
   addMaths(q.maths);
   const d = drawRows(q, keep, opts), types = rulesOf(q)?.types || [], dated = C.byId[q.id]?.dated_note;   // (its types': the general ones are the builder's)
   if (!d) return d;

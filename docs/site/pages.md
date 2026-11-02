@@ -348,8 +348,7 @@ maintainer's decision, 2026-10-26):
   column of its own goes in that column of the row ("(b)" before "(iii)", not over it). Before 2026-10-29 the question drew
   such a part whole for its lead-in's label, so a part cut from the scheme still showed (the maintainer's bug list).
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
-  `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, in its face (`style.face`, old AH
-  Mathematics' serif), its formulas drawn from the question's `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
+  `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, its formulas drawn from the question's `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
 - **A question matched only by its overall labels** shows its parts on the course.
 
 Practice and the builder show the same parts.
@@ -1033,8 +1032,6 @@ Site-wide:
   - families of near-identical questions (variants);
   - a separate paper view;
   - palette-only and "by the guide" Catppuccin schemes.
-- **Questions look as printed everywhere.** A course flagged `originals` (AH Mathematics) shows its printed originals
-  everywhere but the editor ([../format.md](../format.md)).
 - **Modified questions.** A question of yours copied from the bank's carries a very small, faint line in the lower corner
   of its sheet and of its scheme's, 9 pt from its side and 8 pt from its foot (`.q-adapted`): "Modified from an original question © Qualifications
   Scotland. This version is not the original." A built paper lists such questions at its end instead.
