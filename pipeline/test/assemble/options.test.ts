@@ -83,3 +83,13 @@ test("tick boxes in a row of pictures: each takes its share of the row, up to th
   const ticks = tickOptions(frame([]), [[60, 100, 82, 122], [260, 100, 282, 122]], "AB");
   assert.deepEqual(ticks.map((t) => t.box), [[60, 0, 171, 122], [171, 0, 400, 122]]);
 });
+
+test("a tick box under its own picture takes the picture; under one image all share, its share from that image's top", () => {
+  const fig = (x: number, y: number, w: number, h: number) => ({ t: "group", role: "figure", id: 1, x, y, w, h, children: [] });
+  const frame = (...objects: object[]) => ({ objects, w: 460 }) as unknown as Parameters<typeof tickOptions>[0];
+  const own = tickOptions(frame(fig(26, 46, 173, 116), fig(227, 46, 172, 116)), [[102, 177, 124, 199], [302, 177, 324, 199]], "AB");
+  assert.deepEqual(own.map((t) => t.box), [[26, 46, 199, 199], [227, 46, 399, 199]]);
+  const shared = tickOptions(frame(fig(20, 219, 414, 144)), [[62, 384, 84, 406], [165, 384, 187, 406]], "AB");
+  assert.deepEqual(shared.map((t) => t.box[1]), [219, 219]);
+  assert.equal(shared[0]!.box[0], 62);
+});
