@@ -34,6 +34,12 @@ test("a cover holds a box only whole, and only opaque: not one in a ring's hole,
   assert.notEqual(ap.fu.drawing[byOp(ap.doc, 5, 81)], Furn.HIDDEN);   // (a beam the photograph over it, masked, lets show)
 });
 
+test("a filled shape covers only within its clip (Higher Human Biology 2023 Q8's heart, its veins over a clipped shading)", () => {
+  const c = loadCourse("higher-human-biology"), doc = loadDoc(c, "modern_2023_paper", buildNames(c)), ds = doc.page(26).drawings, cv = covers(doc, 26);
+  const heart = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.box[4 * d]! > 150 && ds.box[4 * d + 2]! < 300 && ds.box[4 * d + 1]! > 120 && ds.box[4 * d + 3]! < 310);
+  assert.ok(heart.filter((d) => !cv.holds(ds.box.subarray(4 * d, 4 * d + 4), ds.seq[d]!)).length > 700);
+});
+
 test("a drawing shows where its outline meets its window or, filled, its inside holds the window's middle: a lens's layers drawn whole and clipped to their figure (old AH Physics 2007 P Q10)", () => {
   const c = loadCourse("ah-physics"), ds = loadDoc(c, "old_ah_2007_paper", buildNames(c)).page(15).drawings;
   const ops = new Set(Array.from(ds.op));

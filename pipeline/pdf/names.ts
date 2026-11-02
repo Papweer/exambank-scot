@@ -68,9 +68,16 @@ export function inkedKey(raw: RawDoc, kind: number): bigint | null {
   return kind >= 0 && !Number.isNaN(raw.kinds.ink[4 * kind]!) ? raw.kinds.key[kind]! : null;
 }
 
+const UNSEEN = 0.02;                // a text's opacity this low prints nothing: a copy laid over the same words in a picture or
+                                    // artwork (N5 Geography 2023 Q14, N5 Modern Studies 2023 Q14's headlines, at 0.01). Text in
+                                    // 46 courses is painted at 0, 0.01, or 0.95 and over
+
+/** an op's text no one sees printed */
+export const unseen = (page: RawPage, op: number) => page.ops.alpha[op]! * page.ops.galpha[op]! <= UNSEEN;
+
 export function textName(raw: RawDoc, page: RawPage, g: number): string | null | undefined {
   const op = page.glyphs.op[g]!, kind = page.glyphs.kind[g]!, opKind = page.ops.kind[op]!;
-  if ((opKind !== Op.FILL_TEXT && opKind !== Op.STROKE_TEXT) || page.ops.alpha[op] === 0) return undefined;
+  if ((opKind !== Op.FILL_TEXT && opKind !== Op.STROKE_TEXT) || unseen(page, op)) return undefined;
   let u = page.glyphs.ucs[g]!;
   if (u === 32 && (kind < 0 || raw.kinds.gid[kind]! <= 0)) return undefined;
   if (blankCode(u)) {

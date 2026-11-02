@@ -269,7 +269,7 @@ names table.
 ### What the text layer says
 
 `textName(raw, page, g)` (`pdf/names.ts`) is what the PDF names one glyph:
-- `undefined` (takes no part) for ignore and clip text, a call alpha of 0, a space of glyph id 0 or none, and a blank
+- `undefined` (takes no part) for ignore and clip text, text no one sees (`unseen()`, below), a space of glyph id 0 or none, and a blank
   code without ink;
 - a blank code (`blankCode()`: U+0020, a format character, a default-ignorable one) on a glyph with ink is unnamed
   (AH 2018's decimal points coded U+200B);
@@ -368,7 +368,7 @@ spaces. It also has the mathematical alphanumerics: `mathAlnum()`, `mathItalic()
 `readGlyphs(doc, p, names, drawings)` (`pdf/read.ts`) describes each printed glyph of a page, in walk order, then runs
 the readings.
 
-A glyph prints when its op is fill or stroke text, its call alpha is not 0, it is not inside a soft mask's definition
+A glyph prints when its op is fill or stroke text, its opacity (the call's alpha times its groups') is over `UNSEEN`, 0.02 (N5 Geography 2023 Q14's photograph and N5 Modern Studies 2023 Q14's headlines carry a copy of their words at 0.01: text in 46 courses is painted at 0, 0.01, or 0.95 and over), it is not inside a soft mask's definition
 or a tile's cell, and either it is a space (U+0020) with no ink, or its ink meets its op's clip window on the page
 (`printsIn()`), or, without ink, structured text kept a character at its origin (`VISIBLE`). Structured text's verdict
 is not taken for a glyph with ink: it re-places a combining mark at the character before it (Word's v̄, Cambria Math's

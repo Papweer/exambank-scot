@@ -13,7 +13,7 @@ import { r2Even as r2, roundEven } from "../core/geom.ts";
 import { ROOT } from "../core/root.ts";
 import { WHITE, settleBlack } from "./colour.ts";
 import { baseName, familyOf } from "./faces.ts";
-import { inkedKey, placeKey, textName, type NameTable } from "./names.ts";
+import { inkedKey, placeKey, textName, unseen, type NameTable } from "./names.ts";
 import type { DocModel, Glyphs } from "./page.ts";
 import { DrawKind, Item, type Drawings } from "./paths.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
@@ -91,7 +91,7 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
   const places = names.placesOn.has(`${doc.course.id}/${doc.source}:${p}`);   // (glyphs named by place on this page)
   for (let g = 0; g < gl.n; g++) {
     const op = gl.op[g]!, opKind = ops.kind[op]!;
-    if ((opKind !== Op.FILL_TEXT && opKind !== Op.STROKE_TEXT) || ops.alpha[op] === 0 || ops.within[op]) continue;
+    if ((opKind !== Op.FILL_TEXT && opKind !== Op.STROKE_TEXT) || unseen(page, op) || ops.within[op]) continue;
     const u = gl.ucs[g]!, kind = gl.kind[g]!, font = doc.fonts[gl.font[g]!]!, flags = gl.flags[g]!;
     const text = textName(raw, page, g);
     const inked = blankCode(u) && text === null;           // (a glyph called a space that has ink: named by the table)

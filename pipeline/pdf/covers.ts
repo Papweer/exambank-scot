@@ -108,11 +108,13 @@ export function covers(doc: DocModel, p: number): Covers {
   }
   const ds = pg.drawings;
   for (let d = 0; d < ds.n; d++) {
-    if (ds.kind[d] !== DrawKind.SHAPE || ds.fill[d]! < 0 || !opaque(ds.op[d]!)) continue;
-    const evenOdd = ops.extra[4 * ds.op[d]! + 2] === 1;   // (its fill rule, as traced: an even-odd ring leaves its hole)
-    add(ds.box.subarray(4 * d, 4 * d + 4), ds.seq[d]!, (x, y) => { const w = winding(doc, p, d, x, y); return evenOdd ? w % 2 !== 0 : w !== 0; },
-      (b) => crosses((e) => edges(doc, p, d, e), b));               // (a shape need not be convex: a frame drawn as a filled ring covers its
-  }                                                 //  corners, never what shows through its hole, N5 GC 2014 Q1's panels)
+    const op = ds.op[d]!;
+    if (ds.kind[d] !== DrawKind.SHAPE || ds.fill[d]! < 0 || !opaque(op) || !clips[op]) continue;
+    const evenOdd = ops.extra[4 * op + 2] === 1;   // (its fill rule, as traced: an even-odd ring leaves its hole)
+    add(ds.box.subarray(4 * d, 4 * d + 4), ds.seq[d]!, (x, y) => { const w = winding(doc, p, d, x, y); return (evenOdd ? w % 2 !== 0 : w !== 0) && shows(op, x, y); },
+      (b) => crosses((e) => edges(doc, p, d, e), b) || clips[op]!.some((c) => { const o = shape(c); return crosses((e) => outline(o.kind, o.xy, o.turn, o.kind.keys(), e), b); }));
+  }                                                 // (a shape need not be convex: a frame drawn as a filled ring covers its corners, never what shows through
+                                                    //  its hole, N5 GC 2014 Q1's panels; and only within its clip: Higher Human Biology 2023 Q8's heart, its veins over a clipped shading)
   const grid = new Grid(Float64Array.from(boxes));
   return {
     holds(b, seq) {

@@ -34,3 +34,8 @@ test("a Symbol font written as Latin: its 0xB4 is ×, its 0xD7 sized for a dot i
   const signs = [...Array(g.n).keys()].filter((k) => "×⋅´".includes(g.c[k]!)).sort((a, b) => g.y[a]! - g.y[b]! || g.x[a]! - g.x[b]!).map((k) => g.c[k]).join("");
   assert.ok(!signs.includes("´") && signs.includes("⋅") && signs.includes("×"), signs);
 });
+
+test("text at 1% opacity is a copy over its picture's words, unread (N5 Geography 2023 Q14)", () => {
+  const c = loadCourse("n5-geography"), g = loadDoc(c, "modern_2023_paper", buildNames(c)).page(18).glyphs;
+  assert.ok(!Array.from(g.c).join("").includes("FairTrademakes"));
+});
