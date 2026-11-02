@@ -146,12 +146,12 @@ function edCommit() {
 // Higher Physics' recent rows; the tightest row of a question, in the lower quarter of questions, 4.1 to 4.5 pt in
 // each of Higher and N5 Physics, AH Chemistry, Higher Computing Science and AH Mathematics)
 const ED_CELL_FOOT = 4.3, ED_ROW = 40;                      // (ED_ROW: a new marking row's height, ptNewRow's)
-const edTall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? m.rows.reduce((a, b) => a + b, 0) : m.h ?? 0;
+const edTall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? sum(m.rows) : m.h ?? 0;
 function edFeet(t, h) {                                     // each row's: the foot of what its cells ending there hold, from its top
   return t.rows.map((_, r) => {
     let f = null;
     for (const c of t.cells || []) if (c.children?.length && c.r + (c.rs || 1) - 1 === r)
-      f = Math.max(f ?? -Infinity, Math.max(...c.children.map(m => (m.y || 0) + h(m))) - t.rows.slice(c.r, r).reduce((a, b) => a + b, 0));
+      f = Math.max(f ?? -Infinity, Math.max(...c.children.map(m => (m.y || 0) + h(m))) - sum(t.rows.slice(c.r, r)));
     return f;
   });
 }
@@ -1186,7 +1186,7 @@ function edAddAt(sf, cx, cy) {
   const { fr, b } = best, fk = fr.fk, [kind, key] = edSplit(fk), s = sf.s, px = (cx - b.left) / s, py = (cy - b.top) / s;
   const all = edRows(sf, fk, [-Infinity, Infinity]);
   const inside = kind === "ms" ? ED.q.ms[key].objects.filter(o => o.t === "table") : [];   // (a marking piece: into the cell
-  const nearest = (t, v) => Math.abs(v - Math.max(t.y, Math.min(v, t.y + t.rows.reduce((a, b) => a + b, 0))));   //  clicked, or the nearest: nothing goes outside its lines)
+  const nearest = (t, v) => Math.abs(v - Math.max(t.y, Math.min(v, t.y + sum(t.rows))));   //  clicked, or the nearest: nothing goes outside its lines)
   for (const t of inside.sort((a, b) => nearest(a, py) - nearest(b, py)).slice(0, 1)) {
     const ex = tbOffsets(t.cols).map(v => v + t.x), ey = tbOffsets(t.rows).map(v => v + t.y);
     const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(x => x <= v)), e.length - 2);

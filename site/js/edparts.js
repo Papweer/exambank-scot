@@ -118,7 +118,7 @@ function ptNewRow(q, next) {
     return { r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
       : w < ED_WORDS_COL ? [] : [{ id: next(), t: "text", x, y: Math.min(like?.y ?? 4, 4), w: w - 2 * x, paras: [{ runs: [] }] }] };
   });
-  return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: t.cols.reduce((a, b) => a + b, 0), cols: [...t.cols], rows: [h], cells }] };
+  return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: sum(t.cols), cols: [...t.cols], rows: [h], cells }] };
 }
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
   let n = edMaxId(q);
@@ -356,7 +356,7 @@ const ptCur = () => ED.part || (ED.sels[0] ? ptPartOfFk(ED.sels[0].fk) : null);
 const ptMcq = () => ED.q?.type === "mcq";
 const ptParts = () => (ED.q?.parts || []).map(p => p.label);
 const ptLead = k => ptParts().some(l => l.startsWith(`${k}.`));
-const ptSum = k => (ED.q.parts || []).filter(x => x.label.startsWith(`${k}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0);
+const ptSum = k => sum((ED.q.parts || []).filter(x => x.label.startsWith(`${k}.`) && x.marks != null), x => x.marks);
 const ptCarried = key => {                                   // (the lead-ins with no piece of their own whose labels this piece prints)
   const out = [];
   if (key !== "stem") for (let a = ptUp(key); a && !ED.q.pieces[a]; a = ptUp(a)) if (ptParts().find(l => l.startsWith(`${a}.`) && ED.q.pieces[l]) === key) out.unshift(a);
@@ -710,7 +710,7 @@ function ptDragStart(key, ev) {
   const pane = $(".ed-outline"), list = $(".ed-orows"), all = $$(".ed-orow[data-k]");
   const own = all.filter(el => el.dataset.k === key || el.dataset.k.startsWith(`${key}.`));
   const rows = all.filter(el => !own.includes(el)).map(el => ({ el, k: el.dataset.k, d: ptDepth(el.dataset.k), r: el.getBoundingClientRect(), lbl: el.querySelector(".ed-olbl") }));
-  const h = own.reduce((a, el) => a + el.getBoundingClientRect().height, 0), first = own[0].getBoundingClientRect(), otop = list.getBoundingClientRect().top;
+  const h = sum(own, el => el.getBoundingClientRect().height), first = own[0].getBoundingClientRect(), otop = list.getBoundingClientRect().top;
   for (const el of own) el.classList.add("ed-lifted");       // (its rows taken out of the list, the others closing up)
   for (const r of rows) if (r.r.top > first.top) r.r = { ...r.r.toJSON(), top: r.r.top - h, bottom: r.r.bottom - h };
   const place = document.createElement("div");

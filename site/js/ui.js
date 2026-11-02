@@ -43,6 +43,7 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const html = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const sum = (list, f = x => x) => list.reduce((s, x) => s + f(x), 0);
 // a string's hash, for shuffling (a list sorted by the hashes of seed|id): FNV-1a, then murmur3's final mixing, without
 // which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (: Higher
 // Physics' 10 questions from 4.3 papers on average, 8.2 mixed, as a true shuffle)
@@ -244,7 +245,7 @@ function marksRoom(piece, style) {
 function printedSteps(q) {
   const out = {};
   for (const p of Object.values(q.pieces || {})) for (const [o] of CORE.frame.walk(p.objects))
-    if (o.t === "slot" && o.k === "marks") out[o.part ?? ""] = (out[o.part ?? ""] ?? 0) + (o.steps ? o.steps.reduce((a, n) => a + n, 0) : NaN);
+    if (o.t === "slot" && o.k === "marks") out[o.part ?? ""] = (out[o.part ?? ""] ?? 0) + (o.steps ? sum(o.steps) : NaN);
   return out;
 }
 // a question's pieces in reading order, those of parts printed in another's frame (`same`: Higher CS 2021 Q8's (b) in
@@ -611,6 +612,13 @@ function keepingFocus(root, draw) {                          // (draw replaces w
   const at = document.activeElement, sel = root && at && root.contains(at) ? focusSelector(at) : null;
   draw();
   if (sel && root.isConnected && !root.contains(document.activeElement)) root.querySelector(sel)?.focus({ preventScroll: true });
+}
+function keepingCaret(root, draw) {                          // (draw replaces what root holds: the field being typed in found again by its id, its caret kept) -> found?
+  const { id, selectionStart: caret } = document.activeElement || {};
+  draw();
+  const f = id && $(`#${id}`, root);
+  if (f) { f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
+  return !!f;
 }
 const giveFocusBack = el => { if (el?.isConnected && el !== document.body) el.focus({ preventScroll: true }); };
 function dialog(title, body, actions = [["Close", "primary", null]]) {

@@ -62,6 +62,11 @@ async function readCourse(meta) {
   return course;
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
+// how lists are ordered: a paper's questions, the newest paper first (a year's papers one after another, not question by
+// question), shuffled by a seed
+const inPaper = (a, b) => a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
+const newestFirst = (a, b) => year(b) - year(a) || inPaper(a, b);
+const shuffledBy = seed => (a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`);
 // the other papers an identical question was printed in (the index's also_in, each a source: the copy kept is the one
 // shown), as entries enough for year, seriesOf and the labels
 const copiesOf = e => (e.also_in || []).map(source => ({ source }));
@@ -127,8 +132,9 @@ const hardOf = p => p.challenging ? "yes" : "no";
 // or both: docs/courses/classification.md, Decisions), its filters, fields and breakdown then left out
 const labelled = k => !C.profile.unlabelled?.includes(k);
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
+const partsByLabel = q => Object.fromEntries((q.parts || []).map(p => [p.label, p]));
 const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
-const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);
+const marksOf = ids => sum(ids, id => C.byId[id].marks);
 // An either/or question ("Attempt either A or B": e.alternatives, ["A", "B"], its parts labelled "A", "A.i") is answered
 // in one alternative: its marks are one alternative's, never both (the maintainer, 2026-10-28)
 const altOf = (e, label) => e.alternatives?.find(a => label === a || label.startsWith(`${a}.`)) || null;
@@ -208,6 +214,12 @@ function loadEdit(id) {                                     // (a question with 
     .then(([, { maths, figs }]) => { const q = course.q[id]; q.maths = { ...q.maths, ...maths }; pointAt(q, figUrls(figs)); }));
 }
 const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
+// draw(the question) once it is in, unless the page has moved on meanwhile: el gone, the course changed or the question
+// gone (yours deleted: )
+function whenLoaded(el, id, draw, failed) {
+  const course = C;
+  need([id]).then(() => { if (el.isConnected && course === C && C.q[id]) draw(C.q[id]); }, failed);
+}
 // The editor's scripts (edit.js: build.py EDITOR), loaded when it is first opened, in this script's scope
 const loadEditor = () => loadScript(SITE.editor);
 const withEditor = fn => loadEditor().then(fn, () => toast("The editor could not load: check the connection and try again"));
@@ -378,16 +390,14 @@ const thumbs = new Map();
 const thumbObserver = new IntersectionObserver(entries => {
   for (const en of entries) {
     if (!en.isIntersecting) continue;
-    const box = en.target, id = box.dataset.thumb, course = C;
+    const box = en.target, id = box.dataset.thumb;
     thumbObserver.unobserve(box);
-    need([id]).then(() => {
-      if (!box.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile:
-                                                                  //  yours deleted; nothing to draw)
+    whenLoaded(box, id, q => {
       const keep = box.dataset.keep?.split(" ") || null;    // (data-keep: the parts drawn, as Browse's filters leave them)
       const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}|${box.dataset.keep || ""}`;   // (yours: as last saved)
       let s = thumbs.get(key);
       if (!s || s.isConnected) {
-        const d = drawQuestion(C.q[id], { marks: false, keep });
+        const d = drawQuestion(q, { marks: false, keep });
         s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet", zoom: false });
         thumbs.set(key, s);
       }

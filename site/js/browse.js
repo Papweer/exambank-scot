@@ -98,14 +98,13 @@ const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
 const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => isOn(f, st));
 function sortList(list) {
   const ws = words(), scores = new Map();
-  if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + hay(e).split(w).length - 1, 0));   // (how often the words come)
-  const tOrder = Object.keys(C.tax.topics), inPaper = (a, b) => a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
-  const newest = (a, b) => year(b) - year(a) || inPaper(a, b);   // (a year's papers one after another, not question by question)
-  const by = { new: newest, old: (a, b) => year(a) - year(b) || inPaper(a, b), marks: (a, b) => b.marks - a.marks || newest(a, b),
-               fewest: (a, b) => a.marks - b.marks || newest(a, b),
-               topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newest(a, b),
-               match: (a, b) => scores.get(b.id) - scores.get(a.id) || newest(a, b),
-               shuffle: (a, b) => hashOf(`${B.seed}|${a.id}`) - hashOf(`${B.seed}|${b.id}`) }[B.sort === "match" && !ws.length ? "new" : B.sort];
+  if (B.sort === "match") for (const e of list) scores.set(e.id, sum(ws, w => hay(e).split(w).length - 1));   // (how often the words come)
+  const tOrder = Object.keys(C.tax.topics);
+  const by = { new: newestFirst, old: (a, b) => year(a) - year(b) || inPaper(a, b), marks: (a, b) => b.marks - a.marks || newestFirst(a, b),
+               fewest: (a, b) => a.marks - b.marks || newestFirst(a, b),
+               topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newestFirst(a, b),
+               match: (a, b) => scores.get(b.id) - scores.get(a.id) || newestFirst(a, b),
+               shuffle: shuffledBy(B.seed) }[B.sort === "match" && !ws.length ? "new" : B.sort];
   return [...list].sort(by);
 }
 const results = () => sortList(pool().filter(e => passes(e)));
@@ -181,19 +180,21 @@ function chipsOf(list, st = B) {                           // the choices in use
 }
 
 // ---------- the sidebar, and the All filters window ----------
+const allFiltersBtn = n => `<button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${n ? `<b class="badge">${n}</b>` : ""}</button>`;
+const othersInUse = (others, st = B) => others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, st)}</div></section>` : "";
 // the sidebar's filters: your starred questions first once you have starred one (the maintainer's bug list, 2026-10-27),
 // then the main ones, the kinds' wide chips last but for your own questions once you have some
 const inSidebar = f => f.main || (f.id === "mine" && C.mine?.length > 0) || (f.id === "starred" && (B.starred.size > 0 || isOn(f)));
 const SIDE_ORDER = { starred: -1, kind: 1, mine: 2 };
 const sideFilters = () => FILTERS.filter(inSidebar).sort((a, b) => (SIDE_ORDER[a.id] || 0) - (SIDE_ORDER[b.id] || 0));
 function sidebarHtml() {
-  const n = activeFilters().length, others = FILTERS.filter(f => !inSidebar(f) && isOn(f)), more = others.length;
+  const n = activeFilters().length, others = FILTERS.filter(f => !inSidebar(f) && isOn(f));
   return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters" data-fx="b">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
       ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
-    <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
+    <div class="panel-body">${allFiltersBtn(others.length)}
       ${sideFilters().map(f => filterSection(f)).join("")}
-      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
+      ${othersInUse(others)}</div>
     <div class="b-foot narrow-only"><button class="btn primary block" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>
   </aside>`;
 }
@@ -217,11 +218,11 @@ function renderMore() {                                    // (kept open across 
   if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="f-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
   w.dataset.fx = st === B ? "b" : "pr";
   const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body", box).map(el => el.scrollTop);
-  const focus = document.activeElement?.id, caret = document.activeElement?.selectionStart;
-  box.innerHTML = moreHtml(st);
-  $$(".b-mw-body", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
-  if (focus && $(`#${focus}`, box)) { const f = $(`#${focus}`, box); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
-  else if (opening) $('[data-act="f-more-close"]', box)?.focus({ preventScroll: true });   // (opened: the focus in it)
+  const found = keepingCaret(box, () => {
+    box.innerHTML = moreHtml(st);
+    $$(".b-mw-body", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
+  });
+  if (!found && opening) $('[data-act="f-more-close"]', box)?.focus({ preventScroll: true });   // (opened: the focus in it)
 }
 
 // ---------- the results ----------
@@ -373,7 +374,7 @@ function modalHtml() {                                     // a question opened 
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-float">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab", "b-pv-tabs")}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
+    <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs")}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
       ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
@@ -382,6 +383,7 @@ function modalHtml() {                                     // a question opened 
 }
 // (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
 //  question's again: browse.css shows the one in place)
+const questionTabs = (e, cur, act, cls) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], cur, act, cls);
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
 const pvSides = e => sidesOf(e.id, withRevealed(e.id, browseKeep(e)));   // (for the parts the window draws)
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
@@ -447,10 +449,10 @@ function updateFilters() {                                  // the sidebar again
   const slot = $("#b-filters");
   if (!slot) return;
   const y = $(".panel-body", slot)?.scrollTop || 0, own = slot.querySelector(".filters")?.scrollTop || 0;
-  const focus = document.activeElement?.id, caret = document.activeElement?.selectionStart;
-  slot.innerHTML = sidebarHtml();
-  $(".panel-body", slot).scrollTop = y; slot.querySelector(".filters").scrollTop = own;
-  if (focus && $(`#${focus}`, slot)) { const f = $(`#${focus}`, slot); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
+  keepingCaret(slot, () => {
+    slot.innerHTML = sidebarHtml();
+    $(".panel-body", slot).scrollTop = y; slot.querySelector(".filters").scrollTop = own;
+  });
 }
 function update() { B.pageNo = 0; updateFilters(); updateResults(); renderMore(); }
 // The sidebar ends at the bottom of the screen wherever it is: lower down under the page's title before it sticks,
@@ -472,17 +474,15 @@ addEventListener("resize", fitSoon);
 
 function fillDesks(root) {                                 // question and scheme drawings in previews, loaded as needed
   for (const desk of $$(".b-desk:not(.filled)", root)) {
-    const id = desk.dataset.q || desk.dataset.scheme, scheme = !!desk.dataset.scheme, course = C;
+    const id = desk.dataset.q || desk.dataset.scheme, scheme = !!desk.dataset.scheme;
     desk.classList.add("filled");
     desk.innerHTML = `<p class="hint">Loading…</p>`;
-    need([id]).then(() => {
-      if (!desk.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile)
+    whenLoaded(desk, id, q => {
       desk.innerHTML = "";
-      const q = C.q[id];
-      const e = C.byId[id], base = browseKeep(e), keep = withRevealed(id, base);
+      const e = C.byId[id], base = browseKeep(e);
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
-      else if (scheme) { const d = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (d) sheetInto(desk, d, { pad: 14 }); }
-      else sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }), { pad: 20 });
+      else if (scheme) schemeInto(desk, q, base, { pad: 14 });
+      else sheetInto(desk, drawQuestion(q, cutsOf(id, base)), { pad: 20 });
       fit(desk.parentElement);
     }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
   }
@@ -527,7 +527,7 @@ function renderQuestion(main, id) {
   main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
       <section class="qmain">
-        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
+        <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
         <div class="desk" id="desk"></div>
       </section>
       <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
@@ -536,10 +536,10 @@ function renderQuestion(main, id) {
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
-  const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
-  if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
+  const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse());   // (its parts off the current course cut)
+  if (tab === "question") sheetInto(desk, drawQuestion(q, cutsOf(id, base)));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
-  else { const s = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (s) sheetInto(desk, s, { pad: 14, cls: "scheme-sheet" }); }
+  else schemeInto(desk, q, base, { pad: 14, cls: "scheme-sheet" });
 }
 
 // ---------- actions ----------
@@ -557,7 +557,7 @@ const partFits = (p, m) => (!m.topics?.length || [p.topic, ...(p.skills || [])].
 // course. Browse's cards, the question opened, its page and Practice all show these.
 const offPart = p => !!p.topic && unitOfTopic(p.topic) === "OFF";   // (every course's taxonomy puts what its current course lacks in a unit OFF)
 function partsShown(e, match, onCourse = false) {
-  const leaves = (e.parts || []).filter(p => p.marks != null), byLabel = Object.fromEntries((e.parts || []).map(p => [p.label, p]));
+  const leaves = leafParts(e), byLabel = partsByLabel(e);
   const on = leaves.filter(p => !(onCourse && offPart(p)));
   let fits = match ? on.filter(p => partFits(p, match)) : on;
   if (!fits.length) fits = on;
@@ -570,7 +570,7 @@ function partsShown(e, match, onCourse = false) {
   return leaves.every(p => keep.has(p.label)) ? null : withLeadIns(e, [...keep]);
 }
 function withLeadIns(e, labels) {                          // marked parts with the lead-ins they sit under, as drawn
-  const byLabel = Object.fromEntries((e.parts || []).map(p => [p.label, p])), keep = new Set(labels);
+  const byLabel = partsByLabel(e), keep = new Set(labels);
   for (const l of labels) for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
   return [...keep];
 }
@@ -578,8 +578,7 @@ const keptMarks = (e, keep) => keep ? partsMarks(e, e.parts.filter(p => keep.inc
 // what a cut line says: the parts left out, and why (off the course, or the filters); a part whose marked parts are all
 // left out is named by itself ("Part (a)", not "Parts (a)(i) to (a)(iii)")
 function partsCut(e) {
-  const byLabel = Object.fromEntries((e.parts || []).map(p => [p.label, p]));
-  const leavesOf = l => (e.parts || []).filter(p => p.marks != null && p.label.startsWith(`${l}.`)).map(p => p.label);
+  const byLabel = partsByLabel(e), leavesOf = l => leafParts(e).filter(p => p.label.startsWith(`${l}.`)).map(p => p.label);
   return labels => {
     const ls = labels.filter(l => byLabel[l]?.marks != null), cut = new Set(ls);
     const whole = l => { let top = l; for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) if (leavesOf(up).every(x => cut.has(x))) top = up; return top; };
@@ -587,6 +586,13 @@ function partsCut(e) {
     const why = ls.length && ls.every(l => offPart(byLabel[l])) ? "not on the current course" : "hidden by your filters";
     return `${names.length > 1 ? `Parts ${names[0]} to ${names.at(-1)}` : `Part ${names[0]}`} ${why}`;
   };
+}
+// what drawing a question with these parts takes (base: those kept), and its scheme into a desk: parts left out cut, with
+// Show, those shown anyway with Hide
+const cutsOf = (id, base) => ({ keep: withRevealed(id, base), cut: partsCut(C.byId[id]), shown: shownAnyway(id, base) });
+function schemeInto(desk, q, base, opts) {
+  const { keep, ...how } = cutsOf(q.id, base), d = drawScheme(q, keep, how);
+  if (d) sheetInto(desk, d, opts);
 }
 const filterOnCourse = (st = B) => !offChosen(st);   // (off-course parts hidden unless a topic off the course is chosen)
 const browseKeep = e => partsShown(e, filterMatch(), filterOnCourse());
@@ -672,6 +678,7 @@ function toggleTopics(ts, on, st = B) { const s = selOf("topic", st); for (const
 // change redraws that page (fxChanged), a unit opened only its controls (fxRedraw)
 const fxOf = el => el.closest("[data-fx]")?.dataset.fx === "pr" ? PR : B;
 const fxChanged = st => st === B ? update() : prFiltered();
+const clearSearch = () => { B.q = ""; const box = $("#b-q"); if (box) box.value = ""; };
 const fxRedraw = st => { if (st === B) updateFilters(); else prFiltered(); renderMore(); };
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-act]");
@@ -683,10 +690,10 @@ document.addEventListener("click", ev => {
     case "f-unit": { const ts = topicsOfUnit(d.v); return toggleTopics(ts, !ts.every(x => selOf("topic", st).has(x)), st); }
     case "f-unit-open": st.units.has(d.v) ? st.units.delete(d.v) : st.units.add(d.v); return fxRedraw(st);
     case "f-reset": delete st.sel[d.f]; return fxChanged(st);
-    case "f-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete st.sel[d.f];
+    case "f-remove": if (d.f === "q") clearSearch(); else if (FILTER[d.f].ctl === "range") delete st.sel[d.f];
       else if ("unit" in d) for (const x of topicsOfUnit(d.v)) selOf(d.f, st).delete(x); else selOf(d.f, st).delete(d.v);
       return fxChanged(st);
-    case "f-clear": st.sel = {}; if (st === B) { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } return fxChanged(st);
+    case "f-clear": st.sel = {}; if (st === B) clearSearch(); return fxChanged(st);
     case "f-more": st.more = true; return renderMore();
     case "f-more-close": st.more = false; return renderMore();
     case "f-more-scrim": if (ev.target === t) { st.more = false; renderMore(); } return;

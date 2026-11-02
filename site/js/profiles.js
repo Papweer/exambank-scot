@@ -35,7 +35,33 @@ const SUPPS_BOOK = { key: "supps", only: "supps", name: "Supplementary sheets", 
                      title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
 const SUPPS_COVER = [["for", "The sheets", c => c.supps ? `${c.supps}.` : ""]];
 
-const SCIENCE_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
+// The booklets the families share, and the cover paragraphs they print (BASE.booklet.cover says how each is written)
+const both = books => ({ two: books, one: books });        // (a paper's booklets, whether its sections are in two or one)
+const BOTH_BOOK = { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover", pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] };
+const PAPER_BOOK = { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover", pages: ["cover", "sheets", "sections", "end:paper", "pad"] };
+const ANSWER_BOOK = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover", pages: ["cover", "spaces", "extra", "marker", "pad"] };
+const IN_PAPER = { single: true, numbering: "throughout", end: { answers: "[END OF QUESTION PAPER]" }, extra: "ADDITIONAL SPACE FOR ANSWERS" };   // (answered in the paper)
+const APART = {                                            // (answered in an answer booklet, each question's space under its number)
+  single: true, numbering: "throughout", end: { paper: "[END OF QUESTION PAPER]" }, extra: "ADDITIONAL SPACE FOR ANSWERS",
+  page: { questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 }, answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 } },   // (an answer booklet's writing area: within its columns' rules)
+};
+const ON_PAPER = "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
+const SCIENCE_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : ON_PAPER;
+const WRITE_HERE = ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : ON_PAPER];
+const WRITE_APART = ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting." : ON_PAPER];
+const FILL_IN = ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`];
+const INK_LINE = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
+const LEAVE_HERE = ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."];
+const LEAVE_APART = ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`];
+const TOTAL_LINE = ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`];
+const PAPER_SHEETS = ["sheets", sheetsName, c => c.sheets("")];
+const ANSWERS_COVER = [                                    // (an answer booklet of the written courses')
+  FILL_IN,
+  ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
+  ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
+  INK_LINE,
+  LEAVE_HERE,
+];
 
 const BASE = {
   // A question's id reads <folder>_<year>_p<part>_q<question> (the converter's). The course's versions (series), newest
@@ -105,15 +131,15 @@ const BASE = {
         ["leave", "Handing in", () => "Before leaving the examination room you must give your question and answer booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
       ],
       answers: [
-        ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+        FILL_IN,
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
         ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${plural(c.mcq, "mark")}</b><br>Attempt ALL questions.${c.grid && c.how ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
         ["s2", () => sectioned() ? "Section 2" : "Attempt all questions", c => !c.written ? "" : sectioned() ? `<b>SECTION ${c.mcq ? 2 : 1} — ${plural(c.written, "mark")}</b><br>Attempt ALL questions.`
                                                                : "Attempt ALL questions."],   // (one section: its total is the cover's)
         ["sheets", sheetsName, c => c.sheets(c.two ? "of the question paper" : "")],
         ["write", "Where to write", SCIENCE_WRITE],
-        ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-        ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+        INK_LINE,
+        LEAVE_HERE,
       ],
       supps: SUPPS_COVER,
     },
@@ -131,19 +157,19 @@ const BASE = {
 // multiple choice, printed in Paper 1, is answered on a grid in that paper's answer booklet. The commands are the
 // family's (pipeline/tools/sitequestion.ts), the kinds' names shared/classification/kinds/mathematics.md's, the
 // formulas the formulae list's
-const MATHS_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in the answer booklet. The size of the space provided for an answer is not an indication of how much to write. You do not need to use all the space.`
-                                 : "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
-const MATHS_EXTRA = c => c.space && c.extra ? "Additional space for answers is provided at the end of the answer booklet. If you use this space you must clearly identify the question number you are attempting." : "";
-const MATHS_LEAVE = c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`;
+const MATHS_WRITE = ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in the answer booklet. The size of the space provided for an answer is not an indication of how much to write. You do not need to use all the space.` : ON_PAPER];
+const MATHS_EXTRA = ["extra", "Additional space", c => c.space && c.extra ? "Additional space for answers is provided at the end of the answer booklet. If you use this space you must clearly identify the question number you are attempting." : ""];
 const MATHS_CALC = { noncalc: "You must NOT use a calculator.", calc: "You may use a calculator." };
 const paperHeld = (of, c) => Object.keys(c.marks).filter(k => !of || of.includes(k));   // (the paper's sections in a booklet of those sections: of, or all)
+const paperTotal = of => ["total", "Total marks", c => `<b>Total marks — ${sum(paperHeld(of, c), k => c.marks[k])}</b>`];
+const ATTEMPT_ALL = ["attempt", "Attempt all questions", () => "Attempt ALL questions."];
 const mathsCalc = (of, c) => {                             // (what they say of a calculator)
   const has = paperHeld(of, c), none = has.includes("noncalc");
   return none && has.length > 1 ? `Section 1: ${MATHS_CALC.noncalc.toLowerCase()} Section 2: ${MATHS_CALC.calc.toLowerCase()}` : MATHS_CALC[none ? "noncalc" : "calc"];
 };
 const mathsHead = of => [                                  // (what a cover says of the paper, in both kinds of booklet)
-  ["total", "Total marks", c => `<b>Total marks — ${paperHeld(of, c).reduce((s, k) => s + c.marks[k], 0)}</b>`],
-  ["attempt", "Attempt all questions", () => "Attempt ALL questions."],
+  paperTotal(of),
+  ATTEMPT_ALL,
   ["calc", "Calculator", c => mathsCalc(of, c)],
   ["working", "Show your working", () => "To earn full marks you must show your working in your answers."],
   ["units", "Units", () => `State the units for your answer where appropriate.${C.subject === "Mathematics of Mechanics" ? " Any rounded answer should be accurate to an appropriate number of significant figures unless otherwise stated." : ""}`],
@@ -152,55 +178,50 @@ const mathsPaper = of => [                                 // (a question paper'
   ...mathsHead(of),
   ["scale", "Scale drawings", () => calcCourse() ? "You will not earn marks for answers obtained by readings from scale drawings." : ""],
   ["grid", "Where to record the answers", c => c.gridFor(of) ? "Record your answers to the multiple choice questions on the answer grid in the answer booklet." : ""],
-  ["write", "Where to write", MATHS_WRITE],
-  ["extra", "Additional space", MATHS_EXTRA],
-  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-  ["leave", "Handing in", MATHS_LEAVE],
+  MATHS_WRITE,
+  MATHS_EXTRA,
+  INK_LINE,
+  LEAVE_APART,
   ["sheets", () => C.sheets.find(s => s.separate)?.title || "Sheets", c => C.sheets.some(s => s.separate) ? c.sheets("") : ""],   // (Statistics' tables, a booklet of their own)
 ];
 const mathsAnswers = of => [                               // (an answer booklet's cover)
-  ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+  FILL_IN,
   ["calc", "Calculator", c => paperHeld(of, c).join() === "noncalc" ? MATHS_CALC.noncalc : ""],
-  ["write", "Where to write", MATHS_WRITE],
-  ["extra", "Additional space", MATHS_EXTRA],
-  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-  ["leave", "Handing in", MATHS_LEAVE],
+  MATHS_WRITE,
+  MATHS_EXTRA,
+  INK_LINE,
+  LEAVE_APART,
 ];
 const mathsBooklet = of => [                               // (a question and answer booklet's cover)
-  ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+  FILL_IN,
   ...mathsHead(of),
-  ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}`
-                                           : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
-  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-  ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+  WRITE_HERE,
+  INK_LINE,
+  LEAVE_HERE,
 ];
 const MATHS_ONE = ["noncalc", "paper1"], MATHS_TWO = ["calc", "paper2"];   // (what each of two papers holds)
+const MATHS_BOTH = { ...BOTH_BOOK, pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] };
+const MATHS_ANSWERS = { ...ANSWER_BOOK, pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] };
 const mathsOneName = () => calcCourse() ? "Paper 1 (Non-calculator)" : "Paper 1";
 // A science of two papers (Higher Environmental Science: course.json's exam, `paper1` and `paper2`, as Statistics'): each
 // a question and answer booklet as the papers print them, or one for both, its sections by number
 const sciencePaper = of => [                               // (a question and answer booklet's cover)
-  ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-  ["total", "Total marks", c => `<b>Total marks — ${paperHeld(of, c).reduce((s, k) => s + c.marks[k], 0)}</b>`],
-  ["attempt", "Attempt all questions", () => "Attempt ALL questions."],
-  ["sheets", sheetsName, c => c.sheets("")],
+  FILL_IN,
+  paperTotal(of),
+  ATTEMPT_ALL,
+  PAPER_SHEETS,
   ["write", "Where to write", SCIENCE_WRITE],
-  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-  ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+  INK_LINE,
+  LEAVE_HERE,
 ];
 const SCIENCE_PAPERS = {
   sectionNames: false,
   two: [
-    { key: "paper1", of: ["paper1"], name: "Paper 1", answers: true, tab: "Paper 1", title: "Paper 1's cover",
-      pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] },
-    { key: "paper2", of: ["paper2"], name: "Paper 2", answers: true, tab: "Paper 2", title: "Paper 2's cover",
-      pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] },
+    { ...BOTH_BOOK, key: "paper1", of: ["paper1"], name: "Paper 1", tab: "Paper 1", title: "Paper 1's cover" },
+    { ...BOTH_BOOK, key: "paper2", of: ["paper2"], name: "Paper 2", tab: "Paper 2", title: "Paper 2's cover" },
     SUPPS_BOOK,
   ],
-  one: [
-    { key: "paper", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-      pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] },
-    SUPPS_BOOK,
-  ],
+  one: [{ ...BOTH_BOOK, key: "paper" }, SUPPS_BOOK],
   cover: { paper1: sciencePaper(["paper1"]), paper2: sciencePaper(["paper2"]), paper: sciencePaper(), supps: SUPPS_COVER },
 };
 // Computing Science (its papers from 2021): one question and answer booklet, Section 1 and then a choice of Section 2
@@ -225,25 +246,22 @@ const csSections = c => {                                  // (each section's li
 // Communication's layouts and drawings) has them as a booklet of their own, each sheet under the paper's heading
 const techGC = () => C.subject === "Graphic Communication";
 const TECH_GC = [                                          // (what Graphic Communication's covers say of its drawings)
-  ["calculator", "Calculator", () => techGC() ? "You may use a calculator." : ""],
-  ["dimensions", "Dimensions", () => techGC() ? "All dimensions are in mm." : ""],
-  ["projection", "Projection", () => techGC() ? "All technical sketches and drawings use third angle projection." : ""],
-  ["measuring", "Measuring", () => techGC() ? "You may use rulers, compasses or trammels for measuring." : ""],
-  ["sketches", "Sketches", () => techGC() ? "In all questions you may use sketches and annotations to support your answer if you wish." : ""],
-];
+  ["calculator", "Calculator", "You may use a calculator."],
+  ["dimensions", "Dimensions", "All dimensions are in mm."],
+  ["projection", "Projection", "All technical sketches and drawings use third angle projection."],
+  ["measuring", "Measuring", "You may use rulers, compasses or trammels for measuring."],
+  ["sketches", "Sketches", "In all questions you may use sketches and annotations to support your answer if you wish."],
+].map(([key, name, words]) => [key, name, () => techGC() ? words : ""]);
 const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>")
                                       : "Attempt ALL questions.";
-const TECH_INK = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
 // The social subjects (Geography and History, their papers from 2014): a question paper, its sections named as printed
 // ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks"), its questions numbered on through them, answered in an answer
 // booklet (each question's space under its number, as Higher Design and Manufacture's); the choices a paper gives
 // (EITHER Question 1 OR Question 2, any TWO of six) are not modelled: a built paper's sections are attempted in full.
 // Each family's commands and kinds are its own (pipeline/tools/sitequestion.ts, shared/classification/kinds/)
 const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1}${ownNameOf(k) ? ` — ${ownNameOf(k).toUpperCase()}` : ""} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
-const SOCIAL_PAPER = { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-                       pages: ["cover", "sections", "end:paper", "pad"] };
-const SOCIAL_ANSWERS = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
-                         pages: ["cover", "spaces", "extra", "marker", "pad"] };
+const SOCIAL_PAPER = { ...PAPER_BOOK, pages: ["cover", "sections", "end:paper", "pad"] };
+const SOCIAL_SECTIONS = ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."];
 // The social subjects' marking instructions as their papers print them (booklet.js bdSchemePages; the maintainer's bug
 // list, 2026-10-29): a section's name ("Section 1 — Scottish Contexts", Higher Geography's "Section 1 — Physical
 // Environments"; National 5 Geography's one table under no section's heading: ""), and History's each part's heading
@@ -257,71 +275,29 @@ const HISTORY_MS = {
   msPart: (i, name) => C.levelId === "ah" ? `Section ${i + 1} — ${name}` : `PART ${String.fromCharCode(65 + i)} — ${name}`,
 };
 const SOCIAL_BOOKLET = {
-  single: true, numbering: "throughout",
-  two: [SOCIAL_PAPER], one: [SOCIAL_PAPER], answerBooks: { two: [SOCIAL_ANSWERS], one: [SOCIAL_ANSWERS] },
-  end: { paper: "[END OF QUESTION PAPER]" },
-  extra: "ADDITIONAL SPACE FOR ANSWERS",
-  page: {
-    questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
-    answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
-  },
-  cover: {
-    paper: [
-      ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
-      ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."],
-      ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."
-                                               : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
-      TECH_INK,
-      ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`],
-    ],
-    answers: [
-      ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-      ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
-      ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
-      TECH_INK,
-      ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
-    ],
-  },
+  ...APART, ...both([SOCIAL_PAPER]), answerBooks: both([ANSWER_BOOK]),
+  cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, WRITE_APART, INK_LINE, LEAVE_APART], answers: ANSWERS_COVER },
 };
 // The written courses' families (business, the other social subjects, food and textiles, the expressive arts): most
 // are answered apart, a paper and an answer booklet as Geography's, with a paper's sheets (Administration and IT's, AH
 // Economics') a booklet of their own and an answer grid for the few multiple choice questions in such a course (Higher
 // Philosophy's); some in the paper, one question and answer booklet (National 5 Philosophy, Food and Textiles and
 // Practical Cookery, Higher Photography)
-const WRITTEN_PAPER = { ...SOCIAL_PAPER, pages: ["cover", "sheets", "sections", "end:paper", "pad"] };
-const WRITTEN_ANSWERS = { ...SOCIAL_ANSWERS, pages: ["cover", "grid", "gridBack", "spaces", "extra", "marker", "pad"] };
-const WRITTEN_BOTH = { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-                       pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] };
+const WRITTEN_ANSWERS = { ...ANSWER_BOOK, pages: ["cover", "grid", "gridBack", "spaces", "extra", "marker", "pad"] };
 const WRITTEN_BOOKLETS = {
   booklet: {
-    single: true, numbering: "throughout",
-    two: [WRITTEN_BOTH, SUPPS_BOOK], one: [WRITTEN_BOTH, SUPPS_BOOK],
-    end: { answers: "[END OF QUESTION PAPER]" },
-    extra: "ADDITIONAL SPACE FOR ANSWERS",
-    cover: {
-      answers: [
-        ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-        ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
-        ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."],
-        ["sheets", sheetsName, c => c.sheets("")],
-        ["write", "Where to write", SCIENCE_WRITE],
-        TECH_INK,
-        ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
-      ],
-      supps: SUPPS_COVER,
-    },
+    ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]),
+    cover: { answers: [FILL_IN, TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, ["write", "Where to write", SCIENCE_WRITE], INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
   },
   bookletAnswers: {
-    ...SOCIAL_BOOKLET,
-    two: [WRITTEN_PAPER, SUPPS_BOOK], one: [WRITTEN_PAPER, SUPPS_BOOK], answerBooks: { two: [WRITTEN_ANSWERS], one: [WRITTEN_ANSWERS] },
+    ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]), answerBooks: both([WRITTEN_ANSWERS]),
     cover: {
       paper: [
-        ...SOCIAL_BOOKLET.cover.paper.slice(0, 2),
-        ["sheets", sheetsName, c => c.sheets("")],
+        TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS,
         ["grid", "Where to record the answers", c => c.gridFor() ? "Record your answers to the multiple choice questions on the answer grid in the answer booklet." : ""],
-        ...SOCIAL_BOOKLET.cover.paper.slice(2),
+        WRITE_APART, INK_LINE, LEAVE_APART,
       ],
-      answers: SOCIAL_BOOKLET.cover.answers, supps: SUPPS_COVER,
+      answers: ANSWERS_COVER, supps: SUPPS_COVER,
     },
   },
 };
@@ -333,64 +309,18 @@ const FAMILIES = {
     kinds: { drawing: "Drawing", reading: "Read a drawing", procedure: "Procedure", calculation: "Calculation", analysis: "Analysis",
              explanation: "Explanation", recall: "Recall", program: "Program" },
     booklet: {
-      single: true, numbering: "throughout", sectionNames: false,
-      two: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-              pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] }, SUPPS_BOOK],
-      one: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-              pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] }, SUPPS_BOOK],
-      end: { answers: "[END OF QUESTION PAPER]" },
-      extra: "ADDITIONAL SPACE FOR ANSWERS",
-      cover: {
-        answers: [
-          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
-          ["sections", "The sections", techSections],
-          ...TECH_GC,
-          ["sheets", sheetsName, c => c.sheets("")],
-          ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
-          TECH_INK,
-          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
-        ],
-        supps: SUPPS_COVER,
-      },
+      ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]), sectionNames: false,
+      cover: { answers: [FILL_IN, TOTAL_LINE, ["sections", "The sections", techSections], ...TECH_GC, PAPER_SHEETS, WRITE_HERE, INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
     },
     bookletAnswers: {                                    // (Higher and AH Design and Manufacture: as Mathematics')
-      single: true, numbering: "throughout", sectionNames: false,
-      two: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }, SUPPS_BOOK],
-      one: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }, SUPPS_BOOK],
-      answerBooks: {
-        two: [{ key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
-                pages: ["cover", "spaces", "extra", "marker", "pad"] }],
-        one: [{ key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
-                pages: ["cover", "spaces", "extra", "marker", "pad"] }],
-      },
-      end: { paper: "[END OF QUESTION PAPER]" },
-      extra: "ADDITIONAL SPACE FOR ANSWERS",
-      page: {
-        questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
-        answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
-      },
+      ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]), answerBooks: both([ANSWER_BOOK]), sectionNames: false,
       cover: {
         paper: [
-          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
-          ["sections", "The sections", techSections],
-          ["sheets", sheetsName, c => c.sheets("")],
-          ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."
-                                                   : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+          TOTAL_LINE, ["sections", "The sections", techSections], PAPER_SHEETS, WRITE_APART,
           ["worksheets", "Worksheets", c => c.worksheets ? `For ${c.worksheets}, write your answers clearly in the worksheets provided in the answer booklet.` : ""],
-          TECH_INK,
-          ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`],
+          INK_LINE, LEAVE_APART,
         ],
-        answers: [
-          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-          ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
-          ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
-          TECH_INK,
-          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
-        ],
-        supps: SUPPS_COVER,
+        answers: ANSWERS_COVER, supps: SUPPS_COVER,
       },
     },
   },
@@ -402,25 +332,8 @@ const FAMILIES = {
              calculation: "Calculation", explanation: "Explanation", recall: "Recall" },
     booklet: {
       single: true, numbering: "throughout",               // (one booklet, its questions numbered on through the sections)
-      two: [
-        { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-          pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] },
-      ],
-      one: [
-        { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-          pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] },
-      ],
-      cover: {
-        answers: [
-          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
-          ["sections", "The sections", csSections],
-          ["working", "Show all workings", () => "Show all workings."],
-          ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
-          ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
-          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
-        ],
-      },
+      ...both([{ ...BOTH_BOOK, pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] }]),
+      cover: { answers: [FILL_IN, TOTAL_LINE, ["sections", "The sections", csSections], ["working", "Show all workings", () => "Show all workings."], WRITE_HERE, INK_LINE, LEAVE_HERE] },
     },
   },
   mathematics: {
@@ -433,51 +346,29 @@ const FAMILIES = {
     rels: { group: "Formulae list", used: "From the formulae list" },
     booklet: {
       two: [
-        { key: "paper1", of: ["noncalc"], name: mathsOneName, answers: true, tab: "Paper 1", title: "Paper 1's cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
-        { key: "paper2", of: ["calc"], name: "Paper 2", answers: true, tab: "Paper 2", title: "Paper 2's cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
+        { ...MATHS_BOTH, key: "paper1", of: ["noncalc"], name: mathsOneName, tab: "Paper 1", title: "Paper 1's cover" },
+        { ...MATHS_BOTH, key: "paper2", of: ["calc"], name: "Paper 2", tab: "Paper 2", title: "Paper 2's cover" },
         SUPPS_BOOK,
       ],
-      one: [
-        { key: "paper", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
-        SUPPS_BOOK,
-      ],
-      end: { paper: "[END OF QUESTION PAPER]" },
-      extra: "ADDITIONAL SPACE FOR ANSWERS",
+      one: [{ ...MATHS_BOTH, key: "paper" }, SUPPS_BOOK],
+      end: APART.end, extra: APART.extra,
       cover: { paper1: mathsBooklet(["noncalc"]), paper2: mathsBooklet(["calc"]), paper: mathsBooklet(), supps: SUPPS_COVER },
     },
     bookletAnswers: {
       sectionNames: false,                                 // (Statistics' papers in one booklet: its Section 1 and 2)
       two: [
-        { key: "paper1", of: MATHS_ONE, name: mathsOneName, answers: false, tab: "Paper 1", title: "Paper 1's cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
-        { key: "paper2", of: MATHS_TWO, name: "Paper 2", answers: false, tab: "Paper 2", title: "Paper 2's cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
+        { ...PAPER_BOOK, key: "paper1", of: MATHS_ONE, name: mathsOneName, tab: "Paper 1", title: "Paper 1's cover" },
+        { ...PAPER_BOOK, key: "paper2", of: MATHS_TWO, name: "Paper 2", tab: "Paper 2", title: "Paper 2's cover" },
       ],
-      one: [
-        { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
-      ],
+      one: [PAPER_BOOK],
       answerBooks: {
         two: [
-          { key: "answers1", of: MATHS_ONE, name: () => `${mathsOneName()}\nAnswer booklet`, answers: true, tab: "Paper 1 answers", title: "Paper 1's answer booklet",
-            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
-          { key: "answers2", of: MATHS_TWO, name: "Paper 2\nAnswer booklet", answers: true, tab: "Paper 2 answers", title: "Paper 2's answer booklet",
-            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
+          { ...MATHS_ANSWERS, key: "answers1", of: MATHS_ONE, name: () => `${mathsOneName()}\nAnswer booklet`, tab: "Paper 1 answers", title: "Paper 1's answer booklet" },
+          { ...MATHS_ANSWERS, key: "answers2", of: MATHS_TWO, name: "Paper 2\nAnswer booklet", tab: "Paper 2 answers", title: "Paper 2's answer booklet" },
         ],
-        one: [
-          { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
-            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
-        ],
+        one: [MATHS_ANSWERS],
       },
-      end: { paper: "[END OF QUESTION PAPER]" },
-      extra: "ADDITIONAL SPACE FOR ANSWERS",
-      page: {                                              // (an answer booklet's writing area: within its columns' rules)
-        questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 },
-        answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
-      },
+      end: APART.end, extra: APART.extra, page: APART.page,
       cover: { paper1: mathsPaper(MATHS_ONE), paper2: mathsPaper(MATHS_TWO), paper: mathsPaper(),
                answers1: mathsAnswers(MATHS_ONE), answers2: mathsAnswers(MATHS_TWO), answers: mathsAnswers() },
     },

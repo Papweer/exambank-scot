@@ -237,7 +237,7 @@ function bdGraphPaper() {
 // a diagram's copy: what additional.json names of its piece (`object`: which of its figures, tables and pictures, in order,
 // or several: at their places in the piece), over the page's writing area, drawn smaller only where it must be
 const bdIsDrawing = o => (o.t === "group" && o.role === "figure") || o.t === "table" || o.t === "img";
-const bdObjW = o => o.w ?? (o.cols || []).reduce((a, b) => a + b, 0), bdObjH = o => o.h ?? (o.rows || []).reduce((a, b) => a + b, 0);
+const bdObjW = o => o.w ?? sum(o.cols || []), bdObjH = o => o.h ?? sum(o.rows || []);
 function bdAdditional(pg) {
   const q = printed(C.q[pg.id]), all = (q.pieces[pg.from]?.objects || []).filter(bdIsDrawing), picks = [pg.object ?? 1].flat().map(n => all[n - 1]).filter(Boolean);
   const x0 = Math.min(...picks.map(o => o.x || 0)), y0 = Math.min(...picks.map(o => o.y || 0));
@@ -253,7 +253,7 @@ const BD_BACK = { top: 90, w: 460, h: 650 };                 // (a diagram's cop
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
 const bdTopic = id => { const k = BD.keep.get(id); return (k && bdLeaves(id).find(p => k.includes(p.label))?.topic) || C.byId[id].topics[0]; };   // (its first part kept's)
 const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
-const bdMarksOf = ids => ids.reduce((s, id) => s + bdMarks(id), 0);
+const bdMarksOf = ids => sum(ids, bdMarks);
 const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
 function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out
   if (!BD.keep.has(id) || !BD.L.relabel) return null;
@@ -432,7 +432,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       cur = [];
     });
     if (cur.length) { if (units.length) units[units.length - 1].blocks.push(...cur); else units.push({ blocks: cur, own: 0, brk: false }); }
-    const full = G.bottom - G.top, tall = bs => bs.reduce((s, b) => s + b.h, 0) - (bs.at(-1)?.gap || 0);   // (a last gap may hang past the foot)
+    const full = G.bottom - G.top, tall = bs => sum(bs, b => b.h) - (bs.at(-1)?.gap || 0);   // (a last gap may hang past the foot)
     const placed = () => page.blocks.some(b => b.item);  // (a question on the page already, not only the section's heading)
     const fits = bs => y + tall(bs) <= page.g.bottom + 0.5;
     const whole = bs => { if (placed() && !fits(bs) && tall(bs) <= full) newPage(isWritten); };   // (blocks a page holds: on the next, together)
@@ -629,7 +629,7 @@ function bdCreditPages(ids) {
   const B = BD_CREDITS, pages = [];
   let page = null, y = 0;
   for (const r of bdCreditRows(ids)) {
-    const h = r.texts.reduce((s, t) => s + Math.ceil(t.length / B.chars) * B.line, 0) + B.gap;
+    const h = sum(r.texts, t => Math.ceil(t.length / B.chars) * B.line) + B.gap;
     if (!page || y + h > B.bottom) { page = { rows: [] }; pages.push(page); y = B.top + B.line + B.gap; }
     page.rows.push(r);
     y += h;
@@ -866,7 +866,7 @@ function bdSchemePages() {
       // where the last ended when the whole of it fits there (the maintainer, 2026-10-27), its rows joining the question's
       // above as one table (as Computing Science's print), else on a new page under its section's heading and its header
       const later = qi > 0 || gi > 0 || mc.length > 0, after = page.items.at(-1), follows = later && !!after?.item && !heads;
-      const tall = rows.reduce((s, r) => s + r.h, 0), whole = follows ? tall - after.gap : heads + head + tall;
+      const tall = sum(rows, r => r.h), whole = follows ? tall - after.gap : heads + head + tall;
       if (later && (y + whole > page.g.bottom || BD.msbreaks.has(id))) newPage(!!page.land);   // (New page, as a question's marking asks)
       if (sec) heading(sec, 12);
       if (part) heading(part, 12);

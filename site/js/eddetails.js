@@ -35,7 +35,7 @@ function dtDerive(q) {                                      // the question's ow
   }
   const leaves = dtLeaves(q), most = f => { const by = {}; for (const p of leaves) { const v = f(p); if (v) by[v] = (by[v] || 0) + (p.marks || 0) + 0.001; }
     return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null; };
-  q.marks = leaves.reduce((s, p) => s + (p.marks || 0), 0);
+  q.marks = sum(leaves, p => p.marks || 0);
   m.topics = uniq(leaves.flatMap(p => [p.meta?.topic, ...(p.meta?.skills || [])]));
   m.unit = most(p => !dtIsSkill(p.meta?.topic) && p.meta?.topic?.split(".")[0]) ?? m.unit ?? null;
   m.kind = most(p => p.meta?.kind);
@@ -139,7 +139,7 @@ function dtEveryHtml() {                                    // every part's deta
   const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 20) + (hard ? 0 : 8);   // (a label's column given to topic and kind)
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
-    if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0), "mark")}</td></tr>`;
+    if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(sum(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null), x => x.marks), "mark")}</td></tr>`;
     const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}
       <div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div>${skills ? `<div class="ed-fld"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}</div></td></tr>` : "";
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
@@ -181,7 +181,7 @@ const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The 
 function dtPartHtml(key) {
   const q = ED.q, p = dtPart(q, key);
   if (!p) return "";
-  const kids = q.parts.filter(x => x.parent === key), total = q.parts.filter(x => x.label.startsWith(`${key}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0);
+  const kids = q.parts.filter(x => x.parent === key), total = sum(q.parts.filter(x => x.label.startsWith(`${key}.`) && x.marks != null), x => x.marks);
   const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b><span class="dim">${kids.length ? `a lead-in · ${plural(total, "mark")}` : esc(dtSummaryLine(key))}</span></div>`;
   if (kids.length) return `<div class="ed-details">${head}<p class="hint">A lead-in: its sub-parts carry the marks.</p><div class="dt-kids">${kids.map(k => `<button class="dt-kid" data-pt="pick" data-k="${k.label}"><b>${esc(label(k.label))}</b><span class="dim">${esc(dtSummaryLine(k.label) || "lead-in")}</span>${icon("right")}</button>`).join("")}</div></div>`;
   return `<div class="ed-details">${head}<div class="dt-fields">${dtFieldsHtml(key)}</div></div>`;

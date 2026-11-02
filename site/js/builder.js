@@ -655,7 +655,7 @@ async function bdFlatten(view) {
 async function bdDownloadPdf() {
   const docs = BD.docs.filter(d => BD.printing.has(d.key)), files = BD.pdfFiles === "one" ? [docs] : docs.map(d => [d]);
   if (!docs.length) return toast("Nothing ticked to download");
-  const job = BD.pdfJob = {}, all = docs.reduce((n, d) => n + bdDocCount(d), 0), names = [];
+  const job = BD.pdfJob = {}, all = sum(docs, bdDocCount), names = [];
   let done = 0;
   bdPrintWindow();
   const step = () => { if (BD.pdfJob !== job) return false;
@@ -944,7 +944,7 @@ function renderBuild(main) {
   const books = all.length ? bdBooklets() : [];
   BD.books = books.map(b => b.pages.length);
   BD.pagesNow = books;                                     // (the covers give the page a sheet or the grid is on)
-  const pageCount = books.reduce((s, b) => s + b.pages.length, 0);
+  const pageCount = sum(books, b => b.pages.length);
   const ms = BD.scheme && all.length;
   const summary = all.length ? `${plural(all.length, "question")} · ${bdSummaryMarks(all)} · ${plural(pageCount, "page")}` : "";
   const x = cls => iconbtn("x", "Close", 'data-act="bd-close"', `bd-x ${cls}`);

@@ -235,7 +235,7 @@ await page.click("label.pr-mcfirst");
 check(await page.evaluate(ids => { const got = prChosen(), k = got.findIndex(e => e.type !== "mcq");
   return [...document.querySelectorAll('[data-act="pr-order"]')].map(b => b.textContent.trim()).join("|") === "Shuffled|Newest paper first"
     && got.map(e => e.id).sort().join() === [...ids].sort().join() && (k < 0 || got.slice(k).every(e => e.type !== "mcq"))
-    && ids.every((id, i) => !i || byPaper(C.byId[ids[i - 1]], C.byId[id]) <= 0); }, newest),
+    && ids.every((id, i) => !i || newestFirst(C.byId[ids[i - 1]], C.byId[id]) <= 0); }, newest),
   "Practice's orders: Newest paper first, and multiple choice first keeps the questions chosen, its own first");
 await page.click("label.pr-mcfirst");
 await page.click('[data-act="pr-order"][data-v="shuffle"]');

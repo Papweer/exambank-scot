@@ -61,8 +61,7 @@ function ctxSupps() {
   return its.filter(Boolean).flatMap(it => sidesOf(it.id, withRevealed(it.id, it.parts))).filter(s => !seen.has(same(s)) && seen.add(same(s)));
 }
 
-const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
-const byPaper = (a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
+const prShuffled = (list, seed) => [...list].sort(shuffledBy(seed));
 
 const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the setup's filters give (Browse's filters, Practice's own choices)
 const prFiltered = () => { redraw(); renderMore(); };       // (a filter changed: the setup and the All filters window again)
@@ -73,7 +72,7 @@ const prMcOffered = () => PR.mode === "one" && PR.order !== "listed" && new Set(
 function prChosen() {                                      // the setup's questions in order, as many as asked for
   let list = prCandidates();
   if (PR.order === "shuffle") list = prShuffled(list, PR.seed);
-  else if (PR.order === "paper") list = [...list].sort(byPaper);
+  else if (PR.order === "paper") list = [...list].sort(newestFirst);
   if (PR.count === "custom") {                             // so many of each section: questions, or marks (a written
     const c = PR.custom[PR.customBy], keep = new Set(), match = prMatch();   // section's questions up to that many)
     for (const [k] of courseSections()) {
@@ -105,9 +104,9 @@ function matchText(m) {
 }
 
 // ---------- a set being done ----------
-const itemLeaves = it => C.byId[it.id].parts.filter(p => p.marks != null && (!it.parts || it.parts.includes(p.label)));
+const itemLeaves = it => leafParts(C.byId[it.id]).filter(p => !it.parts || it.parts.includes(p.label));
 const itemMarks = it => it.parts ? partsMarks(C.byId[it.id], itemLeaves(it)) : C.byId[it.id].marks;
-const runMarks = () => PR.run.items.reduce((s, it) => s + itemMarks(it), 0);
+const runMarks = () => sum(PR.run.items, itemMarks);
 function mainTopic(it) {                                   // the topic carrying most of what is shown
   const by = {};
   for (const p of itemLeaves(it)) if (p.topic) by[p.topic] = (by[p.topic] || 0) + p.marks;
@@ -119,7 +118,7 @@ function startRun(list, { match = null, parts = e => prParts(e, match), mode = P
   PR.run = { items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
              chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
-  R.limit = Math.round(items.reduce((s, it) => s + itemMarks(it) * pace(sectionOf(C.byId[it.id])), 0) * PR_FACTOR[R.timer]);
+  R.limit = Math.round(sum(items, it => itemMarks(it) * pace(sectionOf(C.byId[it.id]))) * PR_FACTOR[R.timer]);
   PR.showQ = null;
   go("practice", "do");
 }
@@ -141,7 +140,7 @@ function prAlt(it) {                                       // the alternative co
   const e = C.byId[it.id], m = PR.run.pgot[it.id] || {};
   let best = null, top = -1;
   for (const a of e.alternatives || []) {
-    const marked = markParts(it).filter(p => altOf(e, p.label) === a && m[p.label] != null), got = marked.reduce((s, p) => s + m[p.label], 0);
+    const marked = markParts(it).filter(p => altOf(e, p.label) === a && m[p.label] != null), got = sum(marked, p => m[p.label]);
     if (marked.length && got > top) [best, top] = [a, got];
   }
   return best;
@@ -160,11 +159,11 @@ function prScore(it) {                                     // a question's mark,
     return undefined;
   }
   const m = R.pgot[it.id] || {}, marked = prCounted(it).filter(p => m[p.label] != null);
-  return marked.length ? marked.reduce((s, p) => s + m[p.label], 0) : undefined;
+  return marked.length ? sum(marked, p => m[p.label]) : undefined;
 }
 function prOf(it) {                                        // what the marked parts are worth (all of it when none is marked)
   const m = PR.run.pgot[it.id] || {}, marked = C.byId[it.id].type === "written" ? prCounted(it).filter(p => m[p.label] != null) : [];
-  return marked.length ? marked.reduce((s, p) => s + p.marks, 0) : itemMarks(it);
+  return marked.length ? sum(marked, p => p.marks) : itemMarks(it);
 }
 const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, got == null ? itemMarks(it) : prOf(it)); };
 
@@ -192,11 +191,6 @@ function trimmed(q, keep, n = null) {                      // the question with 
   return { ...q, source, pieces: Object.fromEntries(Object.entries(q.pieces).filter(([k]) => k === "stem" || pieces.has(k))),
            ms: Object.fromEntries(Object.entries(q.ms || {}).filter(([k]) => k === "q" || ms.has(k))) };
 }
-function partWithLeadIns(q, label) {
-  const keep = new Set([label]), byLabel = Object.fromEntries((q.parts || []).map(p => [p.label, p]));
-  for (let up = byLabel[label]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
-  return keep;
-}
 // desks drawn as they come near the screen (their question loaded first): data-draw q (the question), ms (its marking
 // scheme), part (one part's question, data-part); data-i: the item
 const deskObs = new IntersectionObserver(entries => {
@@ -208,18 +202,17 @@ const widthObs = new ResizeObserver(entries => {
 });
 function drawDesks(root) { for (const d of $$(".pr-desk:not(.drawn)", root)) deskObs.observe(d); }
 function drawDesk(desk) {
-  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw, course = C;
+  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
   desk.classList.add("drawn");
-  need([id]).then(() => {
-    if (!desk.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile)
-    const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
+  whenLoaded(desk, id, q => {
+    const ps = it.parts, n = +desk.dataset.i + 1;
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
     const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
     const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
     desk.innerHTML = "";
-    if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }));   // (parts left out cut, with Show)
-    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer, wrong }));
-    else { const s = drawScheme(trimmed(q, null, n), withRevealed(id, ps), { cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }); if (s) sheetInto(desk, s, { pad: 14, cls: "scheme-sheet" }); }   // (as its question: parts left out cut, with Show)
+    if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, ...cutsOf(id, ps) }));
+    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : withLeadIns(q, [desk.dataset.part])), { num: n, answer, wrong }));
+    else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
     fit(desk);
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
@@ -287,9 +280,9 @@ function renderSetup(main) {
       <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;   // (the set going: beside the heading; Start under How)
 }
 function startHtml(list, match) {                          // the set in a line (what the timer gives, when there is one), Share, Start
-  const marks = list.reduce((s, e) => s + shownMarks(e, match), 0);
-  const split = courseSections().map(([k]) => list.filter(e => sectionOf(e) === k).reduce((s, e) => s + shownMarks(e, match), 0));
-  const secs = list.reduce((s, e) => s + shownMarks(e, match) * pace(sectionOf(e)), 0);
+  const marks = sum(list, e => shownMarks(e, match));
+  const split = courseSections().map(([k]) => sum(list.filter(e => sectionOf(e) === k), e => shownMarks(e, match)));
+  const secs = sum(list, e => shownMarks(e, match) * pace(sectionOf(e)));
   const time = PR.mode === "one" ? `about ${minutes(secs)}` : PR.timer === "off" ? "no timer"
     : `${minutes(secs * PR_FACTOR[PR.timer])} timer${{ exam: "", extra: ", extra time", reduced: ", less time" }[PR.timer]}`;
   return `<div class="pr-start">
@@ -333,9 +326,9 @@ const PR_MAIN = ["topic", "type", "practice", "starred"];   // (the filters on t
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
   const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR));
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
-    <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${others.length ? `<b class="badge">${others.length}</b>` : ""}</button>
+    <div class="panel-body">${allFiltersBtn(others.length)}
       ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
-      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}</div></section>`;
+      ${othersInUse(others, PR)}</div></section>`;
 }
 function modeHtml() {
   const modes = [["one", "One at a time", "Mark each as you go"], ["paper", "As a paper", "Mark them all at the end"]];
@@ -370,6 +363,7 @@ function qHeadHtml() {                                     // where the question
   return `<h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type === "written" && !schemeShown()
     ? btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-reveal"' }) : ""}`;
 }
+function answered() { $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml(); }
 function setOneCols() { $(".pr-qhead").innerHTML = qHeadHtml(); const one = $(".pr-one"); one.className = `pr-one${oneCols()}`; }   // (the question moves over for the scheme, or back)
 // the progress bar: a step per question, coloured by its mark; one left without a mark shows as skipped
 const PR_STEP = { current: "this one", full: "full marks", part: "some marks", zero: "no marks", skipped: "skipped: no mark", todo: "not done yet", none: "not marked" };
@@ -385,7 +379,7 @@ function stepOf(it, k) {
 }
 function progressHtml() {
   const R = PR.run, steps = R.items.map(stepOf), marked = R.items.filter(it => prScore(it) != null), skipped = steps.filter(x => x.s === "skipped").length;
-  const got = marked.reduce((s, it) => s + prScore(it), 0), of = marked.reduce((s, it) => s + prOf(it), 0), n = R.items.length;
+  const got = sum(marked, prScore), of = sum(marked, prOf), n = R.items.length;
   const name = x => `${PR_STEP[x.s]}${x.partial ? ", some parts not marked" : ""}`;
   return `<div class="pr-prog"><div class="pr-steps${n > 120 ? " dense2" : n > 40 ? " dense" : ""}" role="group" aria-label="Your progress">${steps.map((x, k) =>
       `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x.s}" data-partial="${x.partial}" aria-label="Question ${k + 1}: ${name(x)}" title="Question ${k + 1}: ${name(x)}"></button>`).join("")}</div>
@@ -458,7 +452,7 @@ function renderPaper(main) {                               // one long page, a s
     return `<article class="pr-pq" id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span></div>
       <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
   };
-  const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(g.items.reduce((s, [it]) => s + itemMarks(it), 0), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
+  const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(sum(g.items, ([it]) => itemMarks(it)), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
   main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
       btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
     <div class="pr-runbar">${sheetBtns()}${fullBtn()}<span class="grow"></span>
@@ -563,7 +557,7 @@ function closeQ() { PR.showQ = null; $("#layer").innerHTML = ""; }
 // ---------- the results ----------
 function renderResults(main) {
   const R = PR.run, rows = R.items.map((it, i) => ({ it, i, e: C.byId[it.id], got: prScore(it), of: prOf(it), topic: mainTopic(it) }));
-  const marked = rows.filter(r => r.got != null), got = marked.reduce((s, r) => s + r.got, 0), of = marked.reduce((s, r) => s + r.of, 0);
+  const marked = rows.filter(r => r.got != null), got = sum(marked, r => r.got), of = sum(marked, r => r.of);
   const lost = marked.filter(r => r.got < r.of);
   const bits = [];                                         // what was marked, part by part: {r, part, topic, got, of}
   for (const r of marked) {
@@ -721,7 +715,7 @@ document.addEventListener("click", ev => {
       const held = document.activeElement?.closest(".q-opt, .answer-opt");   // (the keyboard's: its button goes with the drawing)
       R.chosen[it.id] = d.v; R.done[it.id] = true;
       noteTry(it.id, d.v === e.answer ? 1 : 0, 1);
-      $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
+      answered();
       const desk = $('.pr-one .pr-desk[data-draw="q"]');   // (the question again, its answer boxed)
       if (desk) { desk.classList.remove("drawn"); drawDesk(desk); }
       if (held) $(".pr-one .pr-scroll")?.focus({ preventScroll: true });
@@ -731,7 +725,7 @@ document.addEventListener("click", ev => {
       const it = R.items[R.i];
       R.done[it.id] = true; delete R.hid[it.id];
       noteScore(it);
-      $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
+      answered();
       setOneCols();
       return drawDesks($("#pr-answer"));
     }

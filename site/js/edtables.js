@@ -205,7 +205,7 @@ function tbEven(t, axis, sel) {                             // the picked column
   const sizes = axis === "c" ? t.cols : t.rows;
   let [a, b] = axis === "c" ? [sel?.c0 ?? 0, sel?.c1 ?? sizes.length - 1] : [sel?.r0 ?? 0, sel?.r1 ?? sizes.length - 1];
   if (a === b) [a, b] = [0, sizes.length - 1];
-  const total = sizes.slice(a, b + 1).reduce((x, y) => x + y, 0), n = b - a + 1;
+  const total = sum(sizes.slice(a, b + 1)), n = b - a + 1;
   for (let k = a; k <= b; k++) sizes[k] = Math.round(total / n * 100) / 100;
 }
 
