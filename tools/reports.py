@@ -178,10 +178,12 @@ LEVEL = {"letter": 0, "roman": 1, "item": 2}
 BARE = re.compile(r"[ \t]*\d{1,2}\s?\([a-z]+\)(?:\s?\([a-zA-Z]+\)|[ \t]*,[ \t]*|[ \t]+and[ \t]+|[ \t])*\n")
                      # a heading of its own line without "Question": Qualifications Scotland's 2026 reports' "1(a)(i)",
                      # "2(d) and (e)", "3(b) (i), (ii) and (iii)" (Graphic Communication)
-COMPONENT = re.compile(r"(?:Assignment|Project|Portfolio)(?:[ \t]*[—–-][ \t]*\w+)?[ \t]*\n")
+COMPONENT = re.compile(r"(?:Assignment|Project|Portfolio|Component\s*\d\s*:\s*(?:assignment|project|portfolio))"
+                       r"(?:[ \t]*[—–-][ \t]*\w+)?[ \t]*(?:\n|$)")
                      # the coursework's heading, a line of its own between a paper's comments and the next list's
                      # (Graphic Communication's "Assignment", AH's "Project", Design and Manufacture's "Assignment —
-                     # design"): its "Task 1", "2(c)" no parts of the paper
+                     # design", the older reports' "Component 2: assignment"): its "Task 1", "2(c)" no parts of the paper
+                     # (a chunk can end at the heading: N5 Health and Food Technology's "1(b)" starts the next)
 
 
 def heading(text):
@@ -251,7 +253,7 @@ def entries(paper, index, kept):
     out, listed = [], None                              # (a report without the two lists: AH Mathematics 2022-2025)
     which = "1" if series(paper + "_paper")["parts"] == 1 else None   # (one paper, no "Question paper" heading: AH Mathematics of Mechanics)
     chunks = []
-    for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|"
+    for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|Component\s*2\s*:\s*question paper|"
                           r"Section\s*[12]\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|Paper\s*[12]\s*\(|"
                           + BARE.pattern + "|" + COMPONENT.pattern + ")", text):
         if chunks and re.match(r"\d{1,2}\s?\(", chunk) and re.search(r"(?:\bQuestions?|\band|,)\s*$", chunks[-1]):
@@ -268,6 +270,9 @@ def entries(paper, index, kept):
                                                           # AH Chemistry's "Section 2 (extended-response)",
             which = next((g for g in m.groups() if g), "1")   # AH's one paper: "Question paper"; AH Mathematics 2022's
                                                               # "Paper 1 (non-calculator)")
+            if m.group(2) and series(paper + "_paper")["parts"] == 1:
+                which = "1"                               # (a component's number is no paper's: AH's "Component 2:
+                                                          #  question paper", its project being component 1)
             numbers = series(paper + "_paper").get("paper_numbers")   # (the printed paper each part is: Higher History's
             if numbers:                                               #  part 1 its Paper 2, its Paper 1's essays none)
                 which = str(numbers.index(int(which)) + 1) if int(which) in numbers else None
