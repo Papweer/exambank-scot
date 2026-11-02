@@ -40,7 +40,7 @@ for (const course of courses) {
           if (!bl.el && bl.item && !pg.spaces && b.def.answers && bl.h < Math.min(bdSpaceOf(bl.item, bl.part), bdMaxSpace()) - 0.5) out.bad.push(`${at}: ${short(bl.item)} (${bl.part})'s space cut`);
           if (bl.scale) out.small.push(`${at}: ${short(bl.item)} (${bl.part}) drawn at ${pc(bl.scale)}`);
           const end = bl.y + bl.h - (bl.gap || 0);
-          if (end > pg.g.bottom + 0.5) out.bad.push(`${at}: ${bl.item ? `${short(bl.item)} (${bl.part})` : bl.head} runs ${Math.round(end - pg.g.bottom)} pt past the foot`);
+          if (end > pg.g.bottom + 0.5 && bl.head !== "end") out.bad.push(`${at}: ${bl.item ? `${short(bl.item)} (${bl.part})` : bl.head} runs ${Math.round(end - pg.g.bottom)} pt past the foot`);
         }
       });
       bdSchemePages().forEach((a4, k) => {

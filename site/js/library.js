@@ -48,8 +48,9 @@ function lbFind() {
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
 // (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor: )
 const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "This browser is not keeping your questions (its site data may be blocked, or this is a private window): download them before you leave."
-  : `Your questions are kept in this browser, on this device only${lbSafari() ? ", and Safari clears them after 7 days without a visit (unless this site is on your Home Screen)" : ""}. Download a backup now and then: it holds every course's, and Import puts it back, here or in another browser.`}</span>
-  ${btn("Download a backup", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size ? "" : "disabled"}` })}</div>`;
+  : lbSafari() ? "Your questions are stored on this device. Safari will delete them after 7 days of not visiting, download a backup to keep them saved. You can also import the questions on another device to transfer them."
+  : "Your questions are stored on this device. Download a backup and import on another device to transfer questions."}</span>
+  ${btn("Download Backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {

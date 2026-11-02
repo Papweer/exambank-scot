@@ -274,7 +274,8 @@ function bdContents() {
   const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : paperCourse() ? nameOfSection(g.k) : namedSections() ? [bdSecName(g), ownNameOf(g.k)].filter(Boolean).join(" · ")
     : `${two && bdBookOf(g.k) ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
   return groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
-    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
+    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("")
+    + `<button class="bd-caddrow" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`;
 }
 // a row pointed at: the question drawn small beside the contents (at its own width)
 const bdPreviews = new Map();
@@ -358,20 +359,20 @@ const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span c
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
 // right), the switches in two groups (Pages, Questions)
 function bdLayout() {
-  const L = BD.L, hand = BD.space.size, time = bdTime();
+  const L = BD.L, hand = BD.space.size, time = bdTime(), typed = CV.words.time?.trim();   // (typed: the cover's own words for it, which the marks no longer reach)
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
   const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
-    ${group("", `${row("Time allowed", bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true]),
-                      L.time == null ? "" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
+    ${group("", `${row("Time allowed", bdStepper("bd-time", typed ? "–" : minutes(time * 60), 5, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed]),
+                      L.time == null && !typed ? "" : `${typed ? "Set by hand on the cover" : "Set by hand"} · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
       ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
       ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
-      ${paperItems().mcq.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, `Answer grid<small class="bd-setsub">${calcCourse() ? "The multiple choice" : "Section 1's"} answers, as printed; off, nothing says where they go</small>`)
-        + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "The answer grid's instructions page") : "") : ""}
+      ${paperItems().grid.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, "Multiple choice answer grid")
+        + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "Answer grid instructions") : "") : ""}
       ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
       ${bdHasEdges() ? bdSwitch('data-bd-set="edges"', L.edges, `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>`) : ""}
       ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
@@ -597,7 +598,7 @@ function bdMapsHtml() {
   }).join("")}</div>` : "";
 }
 async function bdMapPdf(x) {
-  const name = `${BD.title} – ${x.s.title}.pdf`;
+  const name = `${bdTitleLine()} – ${x.s.title}.pdf`;
   try { pdfSave(name, await pdfMap(x.s, name)); toast(`Downloaded “${name}”`); }
   catch (err) { console.error(err); toast("The PDF could not be made"); }
 }
@@ -655,7 +656,7 @@ async function bdDownloadPdf() {
     if (l) l.textContent = `Making the PDF… ${Math.round(++done / all * 100)}%`; };
   try {
     for (const ds of files) {
-      const out = await pdfOf(ds, BD.title, step), name = `${BD.title}${ds.length === 1 ? ` – ${ds[0].name}` : ""}.pdf`;
+      const out = await pdfOf(ds, bdTitleLine(), step), name = `${bdTitleLine()}${ds.length === 1 ? ` – ${ds[0].name}` : ""}.pdf`;
       if (!out) return;
       pdfSave(name, out.bytes);
       names.push(name);
@@ -843,6 +844,20 @@ document.addEventListener("pointermove", ev => {
 });
 
 // ---------- the page ----------
+const bdAddSlot = () => `<button class="bd-addslot" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`;
+const BD_SLOT = { gap: 12, least: 44, most: 120 };           // (Add questions on the paper, pt: its gap under the end mark, its height)
+// Add questions right under the paper's last end mark, on the screen's page only (print and PDF lay out their own), where
+// the page has room; else after the last page
+const bdTitleLine = () => BD.title.replace(/\s+/g, " ").trim();   // (the title on one line, as a file's name: the cover's can have several)
+function bdPlaceAddSlot(books, main) {
+  const b = books.at(-1), k = b.pages.findLastIndex(pg => pg.blocks?.some(x => x.head === "end"));
+  if (k < 0) return;
+  const pg = b.pages[k], mark = pg.blocks.find(x => x.head === "end"), top = mark.y + mark.h + BD_SLOT.gap, room = pg.g.bottom - top;
+  if (room < BD_SLOT.least) return;
+  const slot = $(".bd-scroll > .bd-addslot", main), page = $$(`#bd-book-${b.n} .bd-page`, main)[k];
+  Object.assign(slot.style, { left: `${pg.g.x}px`, top: `${top}px`, right: `${595.28 - pg.g.right}px`, height: `${Math.min(BD_SLOT.most, room)}px` });
+  page.appendChild(slot);
+}
 function renderBuild(main) {
   if (location.hash.startsWith("#p-")) {                   // (a shared paper's link: opened once, then the address is the builder's;
     const payload = location.hash.slice(3);                //  the paper in hand's changes not saved asked about first, the paper
@@ -874,7 +889,7 @@ function renderBuild(main) {
       <section class="bd-canvas" aria-label="The paper's pages">
         <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${esc(books.length > 1 || BD.answers ? bdBookName(b.def) : "The paper")}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
-          + `<button class="bd-addslot" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`}</div>
+          + bdAddSlot()}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div>
         <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
@@ -884,6 +899,7 @@ function renderBuild(main) {
     const box = $$(".bd-sheets", main)[i];
     b.pages.forEach((pg, k) => box.appendChild(bdPage(pg, k, k === b.pages.length - 1, b)));
   });
+  if (!ms && all.length) bdPlaceAddSlot(books, main);
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
   $("#bd-rowpv")?.remove();
   bdObs.disconnect();
@@ -1092,7 +1108,7 @@ document.addEventListener("click", ev => {
       if (v === BD.L[d.k]) return d.k === "space" && v && BD.space.size ? bdApply({}, true) : undefined;   // (the exam's again: the spaces reset, after asking)
       return bdApply({ [d.k]: v });
     }
-    case "bd-time": BD.L.time = +d.d ? Math.max(5, bdTime() + +d.d) : null; return redraw();
+    case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space back to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = Math.max(0, Math.min(6, BD.L.extra + +d.d)); return redraw();
     case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)

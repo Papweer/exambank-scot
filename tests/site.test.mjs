@@ -316,7 +316,9 @@ await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no")
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
-check(await page.evaluate(() => document.querySelector(".bd-scroll > .bd-addslot[data-act='bd-addq']") === document.querySelector(".bd-scroll").lastElementChild), "Add questions follows the last page");
+check(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
+  return slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions stands right under the paper's end mark");
+check(await page.evaluate(() => !!$(".bd-contents .bd-caddrow[data-act='bd-addq']")), "and at the foot of the contents");
 await page.click('[data-act="course-menu"]');
 await page.click('.pop [data-act="cp-level"]:not([aria-selected="true"])');
 check(await page.evaluate(() => !!document.querySelector(".pop.cp")), "the course picker stays open on the builder as a level is chosen");
@@ -1374,9 +1376,8 @@ const oldHigher = await page.evaluate(async () => {
 });
 booked = await covered(false);
 const gridded = await covered(true);
-const gridWords = await page.evaluate(() => bdOwnPage(BD.pagesNow[0].pages.find(pg => pg.kind === "mcqhow")));
-check(gridded[0].kinds.includes("grid") && !gridded[1].kinds.includes("grid") && /on the answer grid/.test(booked[0].cover) && !/on the answer grid/.test(booked[1].cover) && /MULTIPLE CHOICE — 6 marks/.test(gridWords) && /contained in the question paper/.test(gridWords) && /A curve has equation/.test(gridWords),
-      "old Higher's multiple choice: answered on a grid in that paper's answer booklet, with its sample", JSON.stringify(gridded.map(b => b.kinds)));
+check(gridded.every(b => !b.kinds.includes("grid") && !b.kinds.includes("mcqhow")) && !/answer grid/i.test(booked[0].cover) && await page.evaluate(n => !paperItems().mcq.length && paperItems().written.length === n && !$('[data-bd-set="grid"]'), oldHigher.mc.length + oldHigher.written.length + 1),
+      "old Higher's multiple choice is answered as any other question: no answer grid, no instructions, none offered", JSON.stringify(gridded.map(b => b.kinds)));
 const mcScheme = await page.evaluate(() => { const pages = bdSchemePages(); return [[...new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-mstable td:last-child")].map(td => td.textContent)))].join(), new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-msblock[data-item]")].map(x => x.dataset.item))).size]; });
 check(mcScheme[0] === "2" && mcScheme[1] === 2, "its answers in the scheme's table, at their marks, the written ones' schemes after", JSON.stringify(mcScheme));
 const mcRun = await page.evaluate(({ mc, written }) => {
@@ -1667,5 +1668,18 @@ const keyless = await page.evaluate(async () => (await Promise.all(SITE.courses.
   const { index } = await fetch(`data/${c.id}/course.${c.v}.json?v=${c.v}`).then(r => r.json());
   return index.filter(e => e.type === "mcq" && !e.answer).map(e => `${c.id} ${e.id}`); }))).flat());
 check(!keyless.length, "every multiple-choice question on the site has its key", keyless.slice(0, 12).join());
+await page.evaluate(async () => { await loadCourse("ah-statistics"); const ids = ["modern_2025_p2_q1", "modern_2025_p2_q2"]; await need(ids); state.basket = ids; go("build"); });
+await until(() => document.querySelector(".bd-endmark"));
+const endMark = await page.evaluate(() => { const blocks = bdBooklets(false).at(-1).pages.filter(p => p.kind === "questions").at(-1).blocks; return { head: blocks.at(-1).head, blocks: blocks.length }; });
+check(endMark.head === "end" && endMark.blocks > 1, "the end marker stays under the last question while the page's foot has room for it", JSON.stringify(endMark));
+const timeRows = await page.evaluate(async () => { const note = () => $(".bd-lay .bd-setnote")?.textContent || "", out = [note()];
+  $('[data-act="bd-time"][data-d="5"]').click(); out.push(note()); $('[data-act="bd-time"][data-d="-5"]').click(); out.push(note(), BD.L.time);
+  CV.words.time = "2 hours"; redraw(); out.push(note(), $('[data-act="bd-time"][data-d="5"]').disabled);
+  $('.bd-lay .bd-link[data-act="bd-time"]').click(); out.push(note(), CV.words.time); return out; });
+check(timeRows.join("|") === "|Set by hand · Use the marks|||Set by hand on the cover · Use the marks|true||", "the time allowed: back at the marks' time it is the marks' again, and time typed on the cover says so", timeRows.join("|"));
+await page.evaluate(async () => { await loadCourse("higher-biology"); const id = "modern_2018_p2_q10"; await need([id]); state.basket = [id]; go("build"); });
+await until(() => document.querySelector(".bd-space"));
+const spaces = await page.evaluate(() => $$(".bd-space").map(s => s.dataset.part).join());
+check(spaces === "a.ii,b.ii,b.iv", "a part the exam gives no answer space has none to open", spaces);
 
 await finish();

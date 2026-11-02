@@ -86,7 +86,12 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-addslot { align-self: safe center; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: min(100%, var(--bd-w, 100%));
               min-height: 140px; margin-top: -12px; border: 2px dashed var(--surface2); border-radius: var(--r-panel); background: none; color: var(--subtext0); font-weight: 600; cursor: pointer; }
 .bd-addslot:hover { border-color: var(--accent); color: var(--accent); }
-.bd-addslot .icon { --icon: 22px; }   /* (after the last page: Add questions where the paper ends) */
+.bd-addslot .icon { --icon: 22px; }   /* (Add questions where the paper ends: after the last page, or on it, bdAddSlot) */
+.bd-page > .bd-addslot { position: absolute; z-index: 1; width: auto; min-height: 0; margin: 0; border-color: #c4c8cf; color: #6b7078; }   /* (on the paper, in the paper's colours; on the screen only) */
+.bd-caddrow { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 8px; padding: 3px 6px; border: 1px dashed var(--surface2); border-radius: var(--r-btn);
+              background: none; color: var(--subtext0); font-size: .85em; font-weight: 600; cursor: pointer; }   /* (the contents' foot) */
+.bd-caddrow:hover { border-color: var(--accent); color: var(--accent); }
+.bd-caddrow .icon { --icon: 14px; }
 .bd-sheets[data-view="spread"] { display: grid; grid-template-columns: repeat(2, auto); gap: 18px; }
 .bd-page { position: relative; width: 595.28px; height: 841.89px; flex: none; overflow: hidden; background: #fff; color: #000; font-family: "sqa-font", sans-serif;
            text-rendering: geometricPrecision; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (geometricPrecision: the font's own advances, as the questions' runs) */
@@ -271,7 +276,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-pnum { position: absolute; top: 811px; left: 0; right: 0; text-align: center; font-size: 11px; font-style: italic; line-height: 13px; }
 .bd-turn { position: absolute; font-size: 11px; font-weight: bold; line-height: 13px; white-space: nowrap; }
 .bd-section { display: flex; flex-direction: column; align-items: center; gap: 5.5px; margin-top: -6px; font-size: 11px; line-height: 13.5px; }   /* (a piece's first line sits 6 pt below its top) */
-.bd-endmark { padding: 34px 110px 0; text-align: center; font-size: 11px; font-weight: bold; line-height: 13.5px; }
+.bd-endmark { padding: 0 110px; text-align: center; font-size: 11px; font-weight: bold; line-height: 13.5px; }
 /* an answer booklet: corner marks, the grey edge on the outer side, the MARKS column and its margin */
 .bd-crop { position: absolute; width: 19.9px; height: 19.8px; border: 0 solid #231f20; }
 .bd-crop.tl { left: 42.5px; top: 14.2px; border-width: 2.9px 0 0 2.9px; }

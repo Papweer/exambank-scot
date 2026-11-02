@@ -588,8 +588,9 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   choice section count in full while the paper's total takes one. An either/or question's alternatives share its marks
   equally (half each of two, each half over its own parts' topics and kinds: the maintainer, 2026-10-28), so the
   breakdown adds up to its marks; a share shows as ½, or to a tenth.
-- **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
-  last page is a dashed Add questions. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
+- **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. A dashed Add
+  questions stands right under the paper's last end marker, on the screen's page only (`bdPlaceAddSlot`), or after the last
+  page where that page has no room for it. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
   with few pages or none never scrolls (the builder has no site foot: its paper carries Qualifications Scotland's
   wording).
 - **At the right: the paper's panel** (`bdPaperPanel`):
@@ -643,8 +644,9 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   after its part is set, so the parts after it go to the next page and the question stays (`bdOverflows`; the
   maintainer's bug list, 2026-10-29); a working space inside a part grows only to the rest of its question. More than
   the page needs the question on a new page. A space dragged
-  to nothing stays as a dashed line, to be pulled open again, so a part the exam gave no space can have some. A page
-  break set by hand shows as a dashed line.
+  to nothing stays as a dashed line, to be pulled open again. A part the exam gave no space, or too little for a line,
+  has none and nothing to pull open (`bdNoSpace`): its answer goes in the question itself. A page break set by hand shows
+  as a dashed line.
 - **Spaces inside a piece.** The exam's working space inside a part (`a@1`) is a space of its own. The piece is drawn in
   slices with the space between them (`bdSlices`). A ruled space draws its lines and a boxed one its box
   (`bdSpaceInk`). A space's note ("Space for working") is drawn over it only while it has height. Every other page
@@ -657,15 +659,15 @@ control is a row, its name at the left and the control at the right.
 
 | Setting | Values | Notes |
 |---|---|---|
-| Time allowed | A stepper in 5 minutes | Worked out from the marks at the exam's pace (`bdTime`), until changed; "Use the marks" puts it back. Of two sections the candidate chooses between, the longer counts. |
+| Time allowed | A stepper in 5 minutes | Worked out from the marks at the exam's pace (`bdMarksTime`), until changed: "Set by hand · Use the marks" says so, and stepping back to the marks' time goes back to the marks. Time typed on the cover says "Set by hand on the cover", the stepper off until Use the marks clears it. Of two sections the candidate chooses between, the longer counts. |
 | Booklets | Two or One | Not shown for a family printed as one booklet (`single`: the technologies, Computing Science). |
 | Answer space | As in the exam, or None | Changing it, or choosing the exam's again, with spaces changed by hand asks first. Keeping them changes nothing. |
 | Pages: Covers | On/off, with Edit | Edit opens the cover editor. |
 | Pages: each of the course's sheets | On/off | |
 | Pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
 | Pages: Grey edges | On/off (on) | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
-| Pages: Answer grid | On/off (on) | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has multiple-choice questions and answer space. |
-| Pages: The answer grid's instructions page | On/off (on) | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
+| Pages: Multiple choice answer grid | On/off (on) | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has answer space and multiple-choice questions a grid can take: a course's with a section of it, not a tick-box question's (answered on its printed box), nor Higher Mathematics' old papers', which have no such section and are answered on the question as any other. |
+| Pages: Answer grid instructions | On/off (on) | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
 | Pages: Extra answer pages | 0–6 | |
 | Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
 | Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |
@@ -673,7 +675,7 @@ control is a row, its name at the left and the control at the right.
 
 ### Adding questions and choosing parts
 
-- **Adding.** Add questions (Contents' Add, the dashed slot after the pages, or the tools) goes to Browse with a bar at
+- **Adding.** Add questions (Contents' Add, the thin button at the contents' foot, the dashed slot where the paper ends, or the tools) goes to Browse with a bar at
   its top back to the paper. A new question goes at the end of its section, with the parts the page showed
   (`bdKeepShown`): parts Browse's filters or the current course left out stay out, and parts brought back with Show stay
   in.
@@ -765,7 +767,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `spaces` | A separate answer booklet's spaces, in the sections it holds: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"); a question marked as a whole (no part with marks of its own), one space under "3.". |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
-| `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…). |
+| `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…): 34 pt under the last question, nearer on a short page (at least 8 pt under its ink), and at the last in the foot's "[Turn over" spot, so it takes a page of its own only where even that is filled (`BD_END`). |
 | `extra` | Additional space pages (Extra answer pages), only with answer space. With none, a booklet's cover names it without "Answer grid" (its recipe's `plain` name, `bdNameOf`). |
 | `marker` | The marker's grid (a separate answer booklet). |
 | `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). A map is never one of them: it is a PDF of its own (Print…). |
@@ -779,7 +781,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `technologies.bookletAnswers` (H and AH Design and Manufacture, AH Engineering Science: `answers: "booklet"`) | A question paper without space, and an answer booklet of spaces, additional space and the marker's grid. A worksheet ("Worksheet for question 2 (a)", answered on) prints in that booklet in place of the spaces of the parts it serves, its heading covered by the paper's own number, and the question paper's cover names them (`bdWorksheets`). A part left out takes its sheet with it. A page two worksheets share (AH Engineering Science 2021's 7 (a) and (b)) prints once, with both numbers, or a blank over the heading of one not in the paper (`bdOnPage`). With no answer space, worksheets print as supplementary sheets. |
 | `computing` | One question and answer booklet, numbered throughout: Section 1, then Database and Web. |
 | `mathematics` (N5 Mathematics, N5 and Higher Applications of Mathematics) | Answered in the paper: Paper 1 (non-calculator) and Paper 2, each a question and answer booklet, or one for both. Plus a supplementary sheets booklet when the paper has any. |
-| `mathematics.bookletAnswers` (Higher and AH Mathematics, AH Statistics, AH Mathematics of Mechanics: `answers: "booklet"`) | Paper 1 and Paper 2, or one question paper (Mechanics has only one), each with its own answer booklet, shown in place of the papers by the builder's Answer booklet button. Statistics' two papers both allow a calculator, and in one booklet are Section 1 and 2 without names (`sectionNames: false`). Old Higher Mathematics' multiple choice goes on a grid, with its instructions, at the front of the answer booklet of the paper holding it, and its scheme gives the answers in a table at their 2 marks. |
+| `mathematics.bookletAnswers` (Higher and AH Mathematics, AH Statistics, AH Mathematics of Mechanics: `answers: "booklet"`) | Paper 1 and Paper 2, or one question paper (Mechanics has only one), each with its own answer booklet, shown in place of the papers by the builder's Answer booklet button. Statistics' two papers both allow a calculator, and in one booklet are Section 1 and 2 without names (`sectionNames: false`). Old Higher Mathematics' multiple choice is answered on the question, no grid or instructions, and its scheme gives the answers in a table at their 2 marks. |
 | `geography`, `history` (`SOCIAL_BOOKLET`) | A question paper without space, numbered throughout, each section headed with its name as printed ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks / Attempt ALL questions": the choices a paper gives are not modelled), and an answer booklet of spaces, additional space and the marker's grid, as Design and Manufacture's. Each family has its own command words and kinds' names (the converter's). |
 
 Each family also gives the page geometry (`booklet.page`): where a question's number sits and the text's top, foot and
@@ -896,7 +898,7 @@ The covers are drawn as the SQA's, without its logo, barcodes or "National Quali
 
 - the level's block (N5 set as the SQA's; AH smaller to fit), in sqa-font Bold, so no device's own font prints;
 - the line beside it, empty until the school types its own ("e.g. Prelim examination");
-- the paper's title, where the SQA prints its code;
+- the paper's title, of one line or more, where the SQA prints "National Qualifications 2027" (its placeholder);
 - the subject and the booklet's name;
 - the date, and the time (the time allowed while it is empty);
 - the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in,
@@ -986,9 +988,10 @@ My library is one page with both lists, each course's own.
 - **Delete** comes with Undo, which stays until its toast is closed and brings back drafts too (`bkDelete`). Deleting
   more than one asks first ("Delete 2 questions?"), and so does deleting a question a paper uses, which takes it out of
   those papers too.
-- **Where your questions are kept.** A line says your questions are kept in this browser only, with Download a backup:
-  every course's questions with their versions, in one file (`bkBackup`, "My questions (date).json"). On Safari, the
-  line adds that Safari clears them after 7 days without a visit, unless the site is on the Home Screen. Where the
+- **Where your questions are kept.** A line says your questions are stored on this device, with Download Backup (all
+  courses): every course's questions with their versions, in one file (`bkBackup`, "My questions (date).json"), and that a
+  backup and Import move them to another device. On Safari, the line says that Safari deletes them after 7 days of not
+  visiting. Where the
   browser keeps nothing (blocked site data, some private windows), it says so: download them before you leave.
 - **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
   questions, each under a new id, one here already as it is not kept twice; each goes to its own course, and the toast
