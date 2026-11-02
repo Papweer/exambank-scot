@@ -20,7 +20,7 @@ test("a vector's arrow as tall as it is printed (vec), its foot 0.88 em up, as w
 
 test("a style set again typesets as it did the first time", () => {
   const tex = "E=\\dfrac{1}{2}mv^{2}+\\sqrt{x}", first = shape(typeset(tex));
-  const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd: { floor: 1.2, over: 0.3, foot: 0.2 }, space: { thickmathspace: 0.5 } };
+  const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd: { floor: 1.2, over: 0.3, foot: 0.2, left: 0.1, inside: 0.7, end: 0.1 }, space: { thickmathspace: 0.5 } };
   forgetTypesets();
   assert.notEqual(shape(typeset(tex, {}, other)), first);
   forgetTypesets();
@@ -36,6 +36,25 @@ test("a radical's bar stands at MathType's floor over a short radicand, its gap 
   assert.ok(Math.abs(over - surd.over) < 0.02, `${over}`);
   const two = (tex: string) => typeset(tex).glyphs.find((g) => g.c === "2")!.y;
   assert.ok(Math.abs(two("\\sqrt{x^{2}}") - two("x^{2}")) < 1e-6 && Math.abs(two("\\dfrac{1}{x^{2}}") - two("\\dfrac{x^{2}}{1}") - (typeset("\\dfrac{1}{x^{2}}").glyphs.find((g) => g.c === "𝑥")!.y - typeset("\\dfrac{x^{2}}{1}").glyphs.find((g) => g.c === "𝑥")!.y)) < 1e-6);
+});
+
+test("a radical stands by its ink: what it holds and an operand before it from the sign's left ink, its outline at every height", () => {
+  const surd = STYLE.surd!, sign = (tex: string) => typeset(tex).glyphs.find((g) => g.c === "√")!;
+  const gap = (tex: string, c: string, inside: number) => typeset(tex, {}, { ...STYLE, surd: { ...surd, inside } }).glyphs.find((g) => g.c === c)!.x;
+  assert.ok(Math.abs(gap("\\sqrt{3}", "3", 0.8) - gap("\\sqrt{3}", "3", 0.7) - 0.1) < 1e-6);
+  const at = (tex: string, c: string) => { const t = typeset(tex); return t.glyphs.find((g) => g.c === c)!.x - sign(tex).x; };
+  assert.notEqual(at("\\sqrt{3}", "3"), at("\\sqrt{(}", "("));   // (each by its first glyph's bearing, no fixed box)
+  const left = (l: number) => typeset("3\\sqrt{x}", {}, { ...STYLE, surd: { ...surd, left: l } }).glyphs.find((g) => g.c === "√")!.x;
+  assert.ok(Math.abs(left(0.2) - left(0.1) - 0.1) < 1e-6);
+  const beside = (l: number) => typeset("x+\\sqrt{x}", {}, { ...STYLE, surd: { ...surd, left: l } }).glyphs.find((g) => g.c === "√")!.x;
+  assert.ok(Math.abs(beside(0.2) - beside(0.1)) < 1e-6);   // (after an operator: its own)
+  const index = (share: number, up: number) => { const t = typeset("\\sqrt[3]{x}", {}, { ...STYLE, surd: { ...surd, index: [surd.index![0], up, share] } }); return t.glyphs.find((g) => g.c === "3")!; };
+  assert.ok(index(0.8, 0.5).s > index(0.5, 0.5).s, "its size");
+  assert.ok(index(0.5, 0.6).y < index(0.5, 0.4).y, "its height");
+  const bar = (tex: string, end: number) => typeset(tex, {}, { ...STYLE, surd: { ...surd, end } }).w;
+  assert.ok(Math.abs(bar("\\sqrt{3}", 0.2) - bar("\\sqrt{3}", 0.1) - 0.1) < 1e-6);
+  const widths = ["\\sqrt{3}", "\\sqrt{\\dfrac{1}{2}}", "\\sqrt{\\dfrac{\\dfrac{1}{2}}{3}}"].map((tex) => /<path[^>]*data-c="221A"[^>]*d="([^"]*)"/.exec(typeset(tex).svg)![1]!);
+  for (const p of widths) assert.equal(Math.max(...[...p.matchAll(/[ML](-?\d+)/g)].map((m) => Number(m[1]))), 652, p);   // (no wider for being taller)
 });
 
 test("a function's name set by its ink (fn) both sides, after a script too; before a bracket by the bracket's ink", () => {

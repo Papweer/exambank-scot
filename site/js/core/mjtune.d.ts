@@ -8,7 +8,7 @@ export interface Style { script?: number; number?: number; fence?: number; strut
   bracket?: { open: [Side, Side]; close: [Side, Side] } | null;   // (null: a document setting its brackets on their boxes)
   op_ink?: Record<string, [number, number]>;
   matrix_gap?: number;
-  frac?: { over?: number; ord?: number; rel?: number; bin?: number }; ink?: Record<string, [number, number]>; cdot?: Record<string, [number, number]>; point?: [number, number]; close_sup?: number; surd?: { floor: number; over: number; foot: number }; fn?: number; script_gap?: number; matrix_row?: number;
+  frac?: { over?: number; ord?: number; rel?: number; bin?: number }; ink?: Record<string, [number, number]>; cdot?: Record<string, [number, number]>; point?: [number, number]; close_sup?: number; surd?: { floor: number; over: number; foot: number; left?: number; inside?: number; end?: number; index?: [number, number, number] }; fn?: number; script_gap?: number; matrix_row?: number;
   space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
 export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number; vec?: number;
   digits?: "serif" | null; letters?: "sans" | null; word?: number }

@@ -405,7 +405,7 @@ class Printer {
         return `{}^{${sup}}/_{${sub}}`;
       }
       case "sqrt": {
-        if (n.sign) this.add("√", join(at, "rad"), n.sign, n.sign.k >= 0, false);
+        if (n.sign) this.add("√", join(at, "rad"), n.sign, false, false);   // (its level no measure: a tall one's origin is its font's)
         const idx = n.index ? `[${this.chars(n.index, join(at, "idx"))}]` : "";
         return `\\sqrt${idx}{${this.line(n.body, join(at, "rad"))}}`;
       }

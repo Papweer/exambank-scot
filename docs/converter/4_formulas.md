@@ -745,7 +745,7 @@ the editor is drawn as the bank's are. Its three files:
 | `cdot` | · [0.19, 0.19] em | Word's Cambria Math dot, on its box |
 | `close_sup` | 0.56 em | a power on a closing bracket raised at least so far |
 | `tall_limits` | 0.33, 0.09 em | limits beside a tall ∫: their baselines under its top and over its foot, as the print, at any height |
-| `surd` | floor 0.955, over 0.247, foot 0.085 em | a radical's bar over its line at least, over a tall radicand's top; its sign's foot |
+| `surd` | floor 0.955, over 0.247, foot 0.085, left 0.078, inside 0.667, end 0.09 em; index [0.321 em, 0.446, 0.579] | a radical's bar over its line at least, over a tall radicand's top; its sign's foot; an operand's ink before its sign's, its radicand's ink from its sign's left ink, its bar past that ink's end; its index: its ink's end from the sign's left ink, its foot over the sign's as a share of the sign's height, its size's share |
 | `fn` | 0.183 em | a function's name from an operand's ink before it and to its argument's ink after it |
 | `script_gap` | 0.088 em | how much wider MathType's ink gap is after a script than after a letter |
 | `space` | medium 0.1472, thick 0.2328, thin 0.08 em | TeX's binary, relation and thin spaces |
@@ -765,9 +765,18 @@ reinstalling.
   MathType sets letters. A subscript starts at its base's advance (MathJax's `extra_ic` gap only before a superscript),
   a superscript after the letter's italic correction, and each takes the `sub` and `sup` shift for its base's
   character.
-- **Radical signs** in steps of 0.04 em up to 6 em (`surdSizes`), each Termes's size below it lengthened; the
-  vinculum's top `surd.floor` over the line at least, `surd.over` over a taller radicand, the sign down to `surd.foot`
-  under the radicand's foot or its line.
+- **Radical signs** in steps of 0.04 em up to 6 em (`surdSizes`), each drawn as the papers print it, not Termes's heavy
+  check (`surdGlyph`): one filled outline at every height, a tick, a thick stroke falling 0.31 of its height and a thin
+  one up to the bar, 0.63 em of ink 0.02 em into its box, its widths in ems and its heights a share of its own. The same
+  in 1,982 outlines from 0.9 em tall to 4; some old schemes draw it in strokes or another outline (104 of about 3,100),
+  near enough that one glyph serves. The vinculum's top `surd.floor` over the line at least, `surd.over` over a taller
+  radicand, the sign down to `surd.foot` under the radicand's foot or its line.
+- **Roots by their ink** (`spaceRoots`): what a root holds stands `surd.inside` from its sign's left ink, whatever it
+  starts with (its ink 0.659-0.675 em at the quartiles, its first glyph's box from 0.62 to 0.67), its bar `surd.end` past
+  that ink's end (0.083-0.098 em after a digit, a letter, a fraction or a bracket; after a script `script_gap` more, 0.186),
+  and an operand before it `surd.left` from the sign's ink; an operator's and a fraction's gaps beside it are theirs. A
+  root's index stands by `surd.index`, clear of the tick, at its own share of the size (MathJax's goes by the sign's box
+  and draws it a level deeper). These hold in every document alike, so none is measured by document.
 - **Tall brackets** (`Mo`): a bracket up to `stretch` tall is its normal glyph stretched upright about the axis, with
   `stretch_pad` on a side the ink rule does not set; taller, pieces, spaced by `fence`, `fence_l` and `fence_glyph`. A
   fence reaches `fence` over and under what it holds, and holds `strut` at least. An operator moves by its document's

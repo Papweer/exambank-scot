@@ -28,10 +28,8 @@
 // MathType draws letters with no italic correction: TeX's (f 0.15 em, V and T 0.08, I 0.05) is taken off every
 // letter, so a formula is as wide as printed and its scripts sit where MathType's do. Both digit faces are drawn at the
 // glyph set's `number` of the size, so `num` sizes them alike.
-// A radical's sign is as tall as its radicand needs, as MathType draws it: Termes has it in seven sizes 0.38 em apart,
-// and MathJax centres the radicand in the first tall enough, its vinculum riding up to 0.19 em above where MathType's
-// hugs it; so the sign comes in steps of SURD_STEP em to SURD_MAX, each Termes's size below it lengthened (its upper
-// half moved up: the long stroke steeper, its check as it was).
+// A radical's sign is as tall as its radicand needs and drawn as it prints, never Termes's heavy check: one filled outline
+// at every height (surdGlyph), its widths in ems and its heights a share of its own, in steps of SURD_STEP em to SURD_MAX.
 
 // what MathJax loads, the same in the converter and the editor: every TeX extension a formula may use loaded up front
 // (\prescript: a nuclide's numbers set right, as printed; \cancel: a scheme's working struck through; \boldsymbol),
@@ -51,6 +49,11 @@ export function mathjaxConfig(paths) {
 const ARROWS = [0x2192, 0x2190, 0x2194, 0x21D2, 0x21D0, 0x21D4, 0x27F6, 0x27F5, 0x27F7, 0x27F9, 0x27F8, 0x27FA];
 const PATH_ARGS = { M: "xy", L: "xy", T: "xy", H: "x", V: "y", Q: "xyxy", S: "xyxy", C: "xyxyxy", Z: "" };
 const SQRT = 0x221A, SURD_STEP = 0.04, SURD_MAX = 6;
+// a radical's sign as printed, the same in 1,982 outlines of the N5, Higher and AH Maths and Physics papers from 0.9 em tall
+// to 4: points [across, em; up, a share of its height] from its tick's end over to the bar and back under it. SURD_LEFT
+// em before its ink in its box, SURD_WIDE em of ink, what its bar's rule starts from
+const SURD_OVER = [[0, 0.329], [0.137, 0.399], [0.35, 0.09], [0.595, 1]], SURD_UNDER = [[0.375, 0], [0.326, 0], [0.083, 0.345], [0.02, 0.31]];
+const SURD_LEFT = 0.02, SURD_WIDE = 0.632;
 // letters, as MathJax keys them: Latin, Greek, and the mathematical alphanumerics (its italic and bold forms), digits
 // (U+1D7CE on) left out
 const LETTERS = [[0x41, 0x5A], [0x61, 0x7A], [0x391, 0x3A9], [0x3B1, 0x3F5], [0x1D400, 0x1D7CB]];
@@ -74,18 +77,12 @@ const VEC_HEAD = 0.36, VEC_SHAFT = 0.04, VEC_RISE = 0.115;   // em: the stretche
 // an arrow drawn len em long: its points right of its middle moved on
 const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opts.p, "x", w * 500, (len - w) * 1000) }];
 
-// a radical's sign `add` em taller: its long stroke's points above its middle moved up, those right of its foot (the
-// sign's lowest point); the check left of it stays where the font draws it, never dragged up into a wedge (Termes's
-// size 6 has its check over its middle: AH Physics 2017 P1 Q9)
-const taller = ([h, d, w, opts], add) => {
-  let x = 0, foot = { x: 0, y: Infinity };
-  mapPath(opts.p, (n, axis, s) => { if (axis === "x") x = n; else if (n < foot.y) foot = { x, y: n }; return s; });
-  const middle = (h - d) * 500;
-  return [h + add, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => {
-    if (axis === "x") { x = n; return s; }
-    return n > middle && x > foot.x ? String(Math.round(n + add * 1000)) : s;
-  }) }];
-};
+// a radical's sign H em tall, d em of it under the line, ending in a stub of its bar, `rule` em thick
+function surdGlyph(H, d, rule) {
+  const point = ([x, y]) => `${Math.round((x + SURD_LEFT) * 1000)} ${Math.round((y * H - d) * 1000)}`;
+  const p = [...SURD_OVER, [SURD_WIDE, 1], [SURD_WIDE, 1 - rule / H], ...SURD_UNDER].map(point).join("L");
+  return [H - d, d, SURD_LEFT + SURD_WIDE, { p }];
+}
 
 // a glyph on an advance of w em, its ink centred on it
 const advanced = ([h, d, w0, opts], w) => [h, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => (axis === "x" ? String(Math.round(n + (w - w0) * 500)) : s)) }];
@@ -102,13 +99,12 @@ const scaled = ([h, d, w, opts], k) => [h * k, d * k, w * k,
   { ...opts, p: mapPath(opts.p, n => String(Math.round(n * k))), ...(opts.sk ? { sk: opts.sk * k } : {}) }];
 
 function surdSizes(font) {
-  const delim = font.delimiters[SQRT];
-  const own = delim.sizes.map((s, i) => ({ s, glyph: font.variant[font.sizeVariants[i]].chars[SQRT] }));
-  const sizes = [own[0].s], variants = [0];
-  for (let k = 1; own[0].s + k * SURD_STEP <= SURD_MAX; k++) {
-    const H = own[0].s + k * SURD_STEP, from = own.filter(o => o.s <= H + 1e-9).pop(), name = `-surd${k}`;
+  const delim = font.delimiters[SQRT], first = delim.sizes[0], d = font.variant[font.sizeVariants[0]].chars[SQRT][1];
+  const sizes = [], variants = [];
+  for (let k = 0; first + k * SURD_STEP <= SURD_MAX; k++) {
+    const H = first + k * SURD_STEP, name = `-surd${k}`;
     font.createVariant(name);
-    font.variant[name].chars[SQRT] = taller(from.glyph, H - from.s);
+    font.variant[name].chars[SQRT] = surdGlyph(H, d, font.params.rule_thickness);
     font.sizeVariants.push(name);
     sizes.push(Math.round(H * 1000) / 1000); variants.push(font.sizeVariants.length - 1);
   }
@@ -290,7 +286,7 @@ export function install(MathJax, glyphs, tuning = {}) {
   // style.surd.over em over its radicand's top, never lower than style.surd.floor em over its line (MathType's sign at
   // its normal size: √3's bar and √y's at one height, where TeX's stand by their radicands'), the sign from it down to
   // style.surd.foot em under the radicand's foot or its line, what a size step gives more below that (a root's index
-  // the same: mroot is an msqrt)
+  // the same: mroot is an msqrt); along its line by its ink, spaceRoots
   const Msqrt = out.factory.getNodeClass("msqrt"), { getStretchedSurd, getPQ } = Msqrt.prototype;
   const barTop = h => Math.max(style.surd.floor, h + style.surd.over);
   Msqrt.prototype.getStretchedSurd = function () {
@@ -304,6 +300,16 @@ export function install(MathJax, glyphs, tuning = {}) {
     const p = this.node.attributes.get("displaystyle") ? this.font.params.x_height : this.font.params.rule_thickness;
     const { h } = this.childNodes[this.base].getOuterBBox();
     return [p, barTop(h) - h - this.font.params.rule_thickness];
+  };
+
+  // a root's index where it prints (style.surd.index: [its ink's end from its sign's left ink, em; its foot over the sign's, a
+  // share of the sign's height; its size's share]), clear of the tick, where MathJax's goes by a sign's box and 0.55 of its height
+  const Mroot = out.factory.getNodeClass("mroot"), rootDimens = Mroot.prototype.getRootDimens;
+  Mroot.prototype.getRootDimens = function (sbox, H) {
+    if (!style.surd?.index) return rootDimens.call(this, sbox, H);
+    const index = this.childNodes[this.root], { w, d, rscale } = index.getOuterBBox(), tall = sbox.h + sbox.d;
+    const reach = SURD_LEFT + style.surd.index[0] + bearing(edgeOf(index.node, true), true) * rscale, W = Math.max(w, reach / rscale);
+    return [W * rscale - reach, style.surd.index[1] * tall - (tall - H) + Math.max(0, d * rscale), Math.max(0, W - w)];
   };
 
   const arrows = Object.fromEntries(ARROWS.filter(c => chars[c]).map(c => [c, chars[c]]));
@@ -577,6 +583,30 @@ export function install(MathJax, glyphs, tuning = {}) {
     core.texClass = TEXCLASS.ORD;
     row.setChildren([...all.slice(0, i), spaceOf(factory.mmlFactory, gap && bf && eo ? gap[0] + d - pre - bf.past - bearing(eo, false) : SPACE.mediummathspace - pre), n]);
   }
+  // a radical set by its ink, as printed (docs/converter/4_formulas.md, "What `install` does"): what it holds style.surd.inside
+  // em from its sign's left ink, whatever it starts with; its bar style.surd.end em past that ink's end (before: after a
+  // script style.script_gap more); an operand before it style.surd.left em from the sign's ink, an operator's and a
+  // fraction's gaps beside it theirs
+  function spaceRoots(root, factory, surd) {
+    const mml = factory.mmlFactory, isRoot = n => n?.isKind("msqrt") || n?.isKind("mroot"), roots = [];
+    root.walkTree(n => { if (isRoot(n)) roots.push(n); });
+    for (const row of rowsOf(root)) {
+      const all = row.childNodes, kids = [];
+      all.forEach((n, i) => {
+        const bf = i > 0 && isRoot(coreOf(n)) && operand(all[i - 1]) ? before(all[i - 1]) : null;
+        if (bf) kids.push(spaceOf(mml, surd.left - SURD_LEFT - bf.past));
+        kids.push(n);
+      });
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+    for (const n of roots) {
+      const base = n.childNodes[0], row = base.isInferred || base.isKind("mrow"), last = row ? base.childNodes[base.childNodes.length - 1] : base;
+      const start = spaceOf(mml, surd.inside - SURD_WIDE - bearing(edgeOf(base, false), false));
+      const end = spaceOf(mml, surd.end - (before(last)?.past ?? 0));
+      if (row) base.setChildren([start, ...base.childNodes, end]);
+      else n.setChildren([mml.create("mrow", {}, [start, base, end]), ...n.childNodes.slice(1)]);
+    }
+  }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;
   Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
@@ -614,12 +644,21 @@ export function install(MathJax, glyphs, tuning = {}) {
     spaceTrailing(data.root, data.nodeFactory, style.op_ink);
     if (style.fn) spaceFunctions(data.root, data.nodeFactory, style.fn);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
+    if (style.surd?.inside) spaceRoots(data.root, data.nodeFactory, style.surd);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
     if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to
       if (n.attributes.get("scriptlevel") < 2) return;    //  0.4 at least)
       n.attributes.set("scriptsizemultiplier", level2);
       n.attributes.set("scriptminsize", "0em");
+    });
+    if (style.surd?.index) data.root.walkTree(n => {      // (a root's index, a digit at its share as a letter is: its formula's
+      if (!n.isKind("mroot")) return;                     //  numbers' size no measure of it)
+      n.childNodes[1].walkTree(k => {
+        k.attributes.set("scriptsizemultiplier", Math.sqrt(style.surd.index[2]));
+        k.attributes.set("scriptminsize", "0em");
+        if (k.isKind("mn")) k.attributes.set("mathsize", `${(100 / number).toFixed(3)}%`);
+      });
     });
     if (style.matrix_gap) data.root.walkTree(n => {       // a matrix's columns and rows as far apart as MathType sets them
       if (!n.isKind("mtable")) return;                    //  (style.matrix_gap, em: TeX's 1; style.matrix_row, em between its rows'
