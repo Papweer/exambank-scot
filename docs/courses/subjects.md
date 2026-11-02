@@ -25,12 +25,14 @@ Contents:
 - The site leaves out what can only be practised whole, and Accounting and Dance. 58 of the 127 courses go; 69 stay,
   and the course picker lists those 69 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions
   yet greyed out.
-- Fifty-three courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
+- Sixty-three courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology,
   Mathematics at all three levels, N5 and Higher Applications of Mathematics, AH Statistics and Mathematics of Mechanics,
   Computing Science, Graphic Communication, Design and Manufacture and Engineering Science at all three levels, N5
   Electronics, N5 and Higher Environmental Science, N5 and Higher Geography, History and Classical Studies at all three
   levels, N5 Modern Studies, N5 RMPS, N5 and Higher Psychology, N5 and Higher Sociology, Business Management and Economics
-  at all three levels, and Higher Administration and IT.
+  at all three levels, Higher Administration and IT, N5 and Higher Care, Higher Childcare and Development, Health and Food
+  Technology at all three levels, N5 and Higher Fashion and Textile Technology, N5 Practical Cookery and Higher Physical
+  Education.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
   beside them. Beyond that it handles: Section 1 multiple choice then Section 2; Paper 1 without a calculator and
   Paper 2 with one; named sections a candidate chooses between; answer booklets; supplementary sheets shown as
@@ -145,9 +147,15 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5, Higher, AH Business Management | N5 2014-2026, Higher 2015-2026 (both but 2020), old Higher 2007, 2011-15; AH 2016-2026 but 2020 | N5 current, first; Higher current, first, old (`parts: 2`); AH one | The business family; case studies with exhibits as materials; `exam_format: 2027`; AH's Section 1 left out (`left_out.sections`) | Questions removed for copyright (2.11 of the plan) |
 | N5, Higher, AH Economics | N5 2014-2026, Higher 2017-2026, AH 2018-2026 (all but 2020) | N5 and Higher current, first; AH one | Articles and data as materials; AH's line-numbered article; diagrams to draw; neither routine nor challenging; `exam_format: 2027` at N5 and Higher | Higher 2015-16 and AH 2016-17 (not found) |
 | Higher Administration and IT | 2015-2026 but 2020 | current, first | Section 1's scenario as a material | The 2026 report is not published |
+| N5, Higher Care | N5 2018-2026, Higher 2019-2026 (both but 2020) | one each | The social family; sections as units; case studies as lead-ins or materials; `dates`. N5 has no challenging, Higher has | |
+| Higher Childcare and Development | 2019-2026 but 2020 | one | As Care; `dates` (legislation and initiatives) | |
+| N5, Higher, AH Health and Food Technology | N5 2014, 2017-2026; Higher 2016-2026 (both but 2020); AH 2018-2026 but 2020-21 | N5 and Higher current, first; AH current, first | The food_textiles family; labelled answer lines (N5); `dates`, with what last changed in the Topics; choices of whole questions in the modified years | N5 2015-16, Higher 2015 and AH 2016-17 (not found); AH 2021's scheme |
+| N5, Higher Fashion and Textile Technology | N5 2018-2026 but 2020; Higher 2019, 2022-2026 | one each | Labelled answer lines (N5); schemes' tables inside rows | N5 2014-17 and Higher 2021 (not found) |
+| N5 Practical Cookery | 2018-2026 but 2020 | one | Costing tables; neither routine nor challenging; `exam_format: 2027` | N5 2015-17 (not found) |
+| Higher Physical Education | 2015-2026 but 2020 | current, first | Section 2 of 2019 on left out (`left_out.sections`), scenarios as materials; neither routine nor challenging | |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 16 courses the site takes are filed in their folders,
+[../known_issues.md](../known_issues.md). The papers of the other 6 courses the site takes are filed in their folders,
 without a `course.json` (so no tool lists them); what they need is surveyed in
 [../../](../../).
 
@@ -472,7 +480,7 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 | Sociology | N5: 70 marks, 2 h. Higher: 80, 2 h 40, less its 25-mark essay | *material* | A research scenario shared by parts at Higher |
 | Psychology | N5: 70 marks, 2 h. Higher: 60, 2 h | *choice*, *writing* | Topic options; parts of 4, 6 and 10 marks |
 | Care | N5: 40 marks, 1 h 10. Higher: 40, 1 h 30 | *material* | Short case studies; few candidates |
-| Childcare and Development | Higher only | — | Has an exam; not looked at yet |
+| Childcare and Development | Higher only: 40 marks, 1 h 30 | *material* | Short case studies, as Care's |
 
 ### Expressive arts and physical education
 

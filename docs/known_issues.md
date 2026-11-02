@@ -141,6 +141,25 @@ absent, its flags a stamp in two 2019 schemes and rows held by the question befo
   line still off (Higher Administration 2019's case study, one line on its three questions; three mastheads in N5 Modern
   Studies 2016 and 2017, Times Bold).
 
+### The courses of 2026-11-02
+
+N5 and Higher Care, Higher Childcare and Development, Health and Food Technology, Fashion and Textile Technology, N5 Practical
+Cookery and Higher Physical Education, as of their first export. N5 Care, Childcare, Cookery and the Fashion courses' reading is
+clean; what is left:
+
+- **False alarms:** "a line drawn here is not printed" in Higher Fashion and Textile Technology's schemes (36) and N5's (15). The
+  one traced (2019's scheme, page 29) is the rule at a table's foot, on the paper, missing from the comparison's copy of the print;
+  the others look the same, 6 a question, and were not read one by one. N5 Health and Food Technology 2014 Q1's two
+  "printed thick, drawn thin" are right: the header's rule stands on the table's only on the paper.
+- **As printed:** Higher PE 2023 Q1's `cell`, the print's line running past its cell's rule.
+- **Not traced:** Higher PE 2016 Q3's `layout`, 0.74 pt narrow inside a word, its word gaps exact; N5 Fashion and Textile
+  Technology 2023 Q1's one `pictures` piece.
+- **Figures:** Higher Fashion and Textile Technology 2019 Q2's scheme keeps 25 dots of 0.48 pt as figures, Word's joints touching
+  one rule. N5 Health and Food Technology, N5 Fashion and Textile Technology and N5 Practical Cookery keep each labelled answer
+  line's rule as a figure of its own: about 420, 270 and 190 files.
+- **Spacing, smallest:** Higher Health and Food Technology's `layout` 10, `words` 8, `spacing` 4; Higher Care's 2025 and 2026
+  schemes printed partly kerned (23).
+
 ## The index
 
 The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, the label ranges, the
@@ -190,6 +209,9 @@ Details: [courses/classification.md](courses/classification.md#limits).
   AH Economics 2016-17 were not found; N5 Sociology 2014 has no scheme. N5 Business Management 2016's and 2021's question
   1 and Higher 2017's and 2024's Section 1 are removed from the published papers, old Higher 2013's passage and question 1
   too. Higher Administration and IT's 2026 report is not published.
+- **The courses of 2026-11-02:** N5 Health and Food Technology 2015-16, Higher 2015 and AH 2016-17, N5 Fashion and Textile
+  Technology 2014-17, Higher 2021, N5 Practical Cookery 2015-17 were not found; AH Health and Food Technology 2021 has no
+  scheme. Higher Childcare and Development's reports name few parts (8 read).
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

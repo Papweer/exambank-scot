@@ -457,8 +457,15 @@ Pitfalls:
   flagged 11 of 41 questions, 2025's among them, for a past Prime Minister or a source's figures, some notes guessing at
   what changed. Say in the course's Topics what dates a question there: its premise or the answer asked for, not an
   example. Read every note of the test before the full run: the site shows them.
+- Tell a `dated` course what last changed, by name and year, and read every note against the scheme: Health and Food
+  Technology's first test flagged 2024 and 2025 papers for advice "since revised", a guess at a change that never came, and a
+  note can be half right (Higher Childcare 2019's calls a real Act unreal). The Topics now give the change (the Eatwell Guide
+  and the Scottish Dietary Goals of 2016), and a note must name what changed and to what.
 - Read the request a sheet course sends: `SUPP_TEXT` once cut a sheet at 1,500 characters, less than Higher Environmental
   Science's case study alone, and its sources behind it were lost to the model. `classify.py run --dry` shows it.
+- A report's coursework can pass as the paper's: N5 Health and Food Technology's "1(b) Generating ideas" is the assignment's,
+  under "Assignment" or "Component 2: assignment". Read the `--show` of any course with coursework for a comment that is no
+  question's.
 - Count the parts the reports were read for, year by year, before `challenging --apply`: a report that opens each comment
   with its task ("Stating a role of Scottish Forestry. Few candidates …") read no band at all, three years of Higher
   Environmental Science's, and nothing said so but "comments read no band". A change to `reports.py` is checked on the
