@@ -16,7 +16,7 @@ import { Colours } from "./colour.ts";
 import { glyphKinds } from "./glyphkeys.ts";
 import { MUPDF_VERSION, forget, release, takeWarnings } from "./mupdf.ts";
 
-export const TRACE_VERSION = 3;               // (2: each glyph row's font; 3: a stroke's line cap)
+export const TRACE_VERSION = 4;               // (2: each glyph row's font; 3: a stroke's line cap; 4: a letter's case by its font)
 
 export const Op = {
   FILL_PATH: 0, STROKE_PATH: 1, CLIP_PATH: 2, CLIP_STROKE_PATH: 3,
@@ -154,6 +154,7 @@ class DocTables {
   wrappers: mupdf.Font[] = [];                       // (kept, so a pointer can't be reused while the document is open)
   kindRow = new Map<number, number>();               // font row × 2^32 + gid -> row
   kindFont: number[] = []; kindGid: number[] = [];
+  caseOf = new Map<number, number>();                // font row × 2^37 + gid × 2^21 + ucs -> ucs in the case its font gives
   strangers = 0;                                     // structured-text characters in a font the device never gave
 
   font(f: mupdf.Font): number {
@@ -180,6 +181,20 @@ class DocTables {
       this.kindGid.push(gid);
     }
     return row;
+  }
+
+  /** a letter the file's ToUnicode names in the other case takes the case the font's own map gives its glyph (Higher
+   *  History 2016's Trebuchet: codes 43, 48, 49, 4F, 53, 54 named c, h, i, o, s, t, "sEctioN") */
+  cased(font: number, gid: number, ucs: number): number {
+    if (gid <= 0 || ucs < 0x41) return ucs;
+    const key = font * 137438953472 + gid * 2097152 + ucs;
+    let got = this.caseOf.get(key);
+    if (got === undefined) {
+      const c = String.fromCodePoint(ucs), low = c.toLowerCase(), other = c === low ? c.toUpperCase() : low, f = this.wrappers[font]!;
+      got = other !== c && [...other].length === 1 && f.encodeCharacter(ucs) !== gid && f.encodeCharacter(other.codePointAt(0)!) === gid ? other.codePointAt(0)! : ucs;
+      this.caseOf.set(key, got);
+    }
+    return got;
   }
 }
 
@@ -278,7 +293,7 @@ class PageTrace {
         t.gOp.push(op);
         t.gKind.push(gid < 0 ? -1 : this.doc.kind(f, gid));
         t.gFont.push(f);
-        t.gUcs.push(ucs);
+        t.gUcs.push(this.doc.cased(f, gid, ucs));
         t.gTrm.pushAll(trm);
         t.gFlags.push(0);
       },

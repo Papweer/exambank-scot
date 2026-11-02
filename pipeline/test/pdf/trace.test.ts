@@ -6,6 +6,12 @@ import vm from "node:vm";
 import { loadCourse } from "../../core/course.ts";
 import { GlyphFlag, Op, traceDoc } from "../../pdf/trace.ts";
 
+test("a letter the file's ToUnicode names in the other case takes its font's: Higher History 2016's Trebuchet capitals", () => {
+  const raw = traceDoc(fs.readFileSync(loadCourse("higher-history").pdf("modern_2016_paper")), { pages: [4] }), p = raw.pages[0]!;
+  const text = Array.from(p.glyphs.ucs, (u) => String.fromCodePoint(u)).join("");
+  assert.ok(text.includes("[Now go on to SECTION 2"), text);
+});
+
 const N5_2023_P = () => fs.readFileSync(loadCourse("n5-physics").pdf("modern_2023_paper"));
 
 test("N5 Physics 2023 P page 4 traces as Python saw it", () => {
