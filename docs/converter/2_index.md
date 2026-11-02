@@ -433,7 +433,7 @@ be a heading's, "Question 6" (AH History's schemes repeat the question after it:
 16.", AH History 2026), joined to the word ("Question79", 2016), or with a part's letters ("Questions 73ab", AH History
 2018); a heading far under the page's text size is none (N5 Applications of Mathematics 2026 MS heads each table
 "Question 1" at 2 pt, hidden text, its own row numbering it). A scheme heading three of its questions or more so
-(as many as the part has, if fewer) has no question by a number alone (AH History 2016-18 MS number their general
+(as many as the part has, if fewer) has no question by a number alone, but where it heads the first row under its own heading on that page, "1. (a)", the row starting there and the table's header its own (N5 Psychology 2019-23, old Higher Geography 2014-15; AH History 2016-18 MS number their general
 principles "1." to "6." before them, the first question's heading not on a page's opening words). A series of three parts or more
 without multiple choice starts each further part's rows on the first page whose running head names another part
 ("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1) or whose

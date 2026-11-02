@@ -847,7 +847,7 @@ for content, and the header bands; furniture is visible to the index but never c
 | `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
 | `HIDDEN` | 9 | white text on no fill; text and drawings under a later cover (an opaque image, paint-out or filled shape) |
 | `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`); a tick or cross a stroke crosses, in any document, so that the two stay together (`struckMarks`: set as text the tick would move off its stroke and read as awarded) |
-| `CHOICE` | 11 | a bold "OR" just above a question's first line (papers) |
+| `CHOICE` | 11 | a bold "OR" just above a question's first line, or the list of questions under an "Attempt EITHER" (papers) |
 | `ACKNOWLEDGEMENTS` | 12 | a paper's acknowledgements, from their heading to the footer |
 | `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers of an old series) |
 | `MARGIN` | 14 | a short rule between two of the margin column's rules (papers) |
@@ -866,7 +866,9 @@ exact halves are common on a 0.01 grid).
 **Per page, each segment, the first match wins:**
 1. acknowledgements (papers), from the heading's row on, above the footer line;
 2. barcode: every glyph a space or the barcode family's;
-3. choice (papers): "OR", all bold, a question's "n. " starting within 4 em below;
+3. choice (papers): "OR", all bold, a question's "n. " starting within 4 em below; or the list under "Attempt EITHER",
+   each row within 3 em of the last, its "OR" bold and the questions it names regular, their bold headings printed below
+   them (N5 Psychology's "Question 2 — Personality");
 4. footer: its top at or below the footer line, matching `footer`;
 5. working note;
 6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the

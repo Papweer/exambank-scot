@@ -24,6 +24,7 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
 
 const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
 
+const EITHER = "attempteither", LISTED = /^question\p{Nd}{1,2}[—–-]/u;   // (a row's compact text: "Attempt EITHER" over "Question 2 — Personality", "OR", …)
 const TO_MATERIAL = /^(?:read|study).*(?:follow|below).*\.$/;   // (a row's compact text: the whole rubric, its full stop on this line)
 /** a passage's headline under a section's rubric, bold like its instructions: three words or more in capitals (N5
  *  Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"); instructions in capitals are fixed phrases */
@@ -46,6 +47,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
   let begun = false;                    // (a paper's page: a line of its text, or its "(continued)" heading, is above this row)
+  let choosing: number | null = null;   // (the foot of a choice's list of questions so far, from its "Attempt EITHER")
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
@@ -64,6 +66,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       const d = r.box[1] - b[3];
       return 0 < d && d < 4 * sz && QUESTION_START.test(strip(textOf(pg, r.ids)));
     })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
+    else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c)) why = Furn.CHOICE;   // (the list itself, the question it
+                                                                  // names in regular type, its bold heading printed below: N5 Psychology's)
     else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
     else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (a heading's letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
@@ -87,6 +91,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
+    choosing = why === Furn.CHOICE || (why === Furn.FIXED && c === EITHER) ? b[3] : null;
     if (why === Furn.FIXED && TO_MATERIAL.test(c)) section = null;   // (a rubric sending the reader on: what follows is the passage, its title first)
     else if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
     else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions

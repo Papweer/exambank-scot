@@ -94,3 +94,16 @@ test("a section's passage under furniture rubrics reaches its questions and stop
 test("a question's removal notice in a study's pages takes only the question (N5 Business Management 2016)", { skip: !fs.existsSync(loadCourse("n5-business-management").pdf("modern_2016_paper")) }, () => {
   assert.deepEqual(indexed("n5-business-management", "modern_2016").file.questions.find((e) => e.q === 2)!.sources?.map((s) => s.n), ["case"]);
 });
+
+test("a title over a scheme's table leaves its header to the question, headed scheme or not (old Higher Geography 2014)", () => {
+  const e = indexed("higher-geography", "old_higher_2014").file.questions.find((q) => q.q === 2)!.scheme!;
+  assert.ok(e.head, "no head");
+  assert.ok(e.regions[0]!.rect[1] > e.head!.rect[1]);
+});
+
+test("a choice's list names its questions in no question's text; their schemes' heads are read (N5 Psychology 2019)", { skip: !fs.existsSync(loadCourse("n5-psychology").pdf("modern_2019_paper")) }, () => {
+  const { questions } = indexed("n5-psychology", "modern_2019").file;
+  assert.ok(!questions[0]!.text.includes("Question 3 — Phobias"), questions[0]!.text.slice(-120));
+  assert.ok(questions.find((e) => e.q === 2)!.text.includes("Personality"));
+  for (const e of questions) assert.ok(e.scheme?.head, `Q${e.q}`);
+});
