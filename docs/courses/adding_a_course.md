@@ -396,8 +396,6 @@ Pitfalls:
 - Count a course's figure files by paper after its first convert: a year of many more than its neighbours is ruled lines
   kept as figures. N5 Sociology's and N5 Psychology's papers to 2017 rule answer lines the later ones, in an answer booklet,
   do not: 337 figures in one course until `answer_space: "ruled"`, which harms the years with no lines.
-- A course's first convert runs on cold caches: convert it alone, or convert it twice and diff the two. Once, cold
-  caches written while other courses converted beside them made a few questions come out otherwise.
 - A scheme set in Word in the house face prints unkerned: as a font source it would cost sqa-font its kerning pairs
   (N5 Geography 2025's 73 "Award" unkerned against nine kerned "Aw"), and its lines sit off the layout. The font build
   and the converter decide such a document once (`unkerned()`, `houseKern`).

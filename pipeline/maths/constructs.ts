@@ -42,7 +42,6 @@ const EXACT = 0.03;                 // em: an underline spans its text's boxes t
 const SHORT = 0.3;                  // em: an underlined line falls this short of the underline above it
 const COLUMN = 1.5;                 // em: a gap this wide in a part is a table's columns
 const OVERHANG = 0.25;              // em: a fraction's part may stand this far past either end of its bar
-const DIVISOR = 0.5;                // em: a long division's bracket ends this close to its bar's start
 const WORD_SPLIT = 0.08;            // em: letters this close on one baseline are one word's
 const SURD_GAP = 0.4;               // em: a √ glyph whose right edge is this close to a bar's start is its sign
 const OVER_SIZE = 0.5;              // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
@@ -342,7 +341,6 @@ export class Builder {
     if (this.ruled(bar, above, below)) return "ruled";
     if (this.runsPast(bar, below, own)) return "runsPast";
     if (this.cutsWord(bar, below)) return "cutsWord";
-    if (this.divides(bar, below)) return "divides";
     return bar.x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > bar.x1 + over ? "pastBar" : null;
   }
 
@@ -503,23 +501,13 @@ export class Builder {
     return false;
   }
 
-  /** the part under it stops inside a word: the word's next letter stands against its last on their baseline, the bar an underline over the next line
-   *  ("nucl" of "nucleotides", Higher Human Biology 2017 scheme Q12 A), since a denominator is whole */
+  /** the line under it stops inside a word: the word's next letter stands against its last on their baseline, the bar an underline over the next line
+   *  ("nucl" of "nucleotides", Higher Human Biology 2017 scheme Q12 A), since a denominator is whole (its scripts may run past the bar) */
   private cutsWord(bar: Bar, below: readonly Item[]): boolean {
-    const pg = this.ctx.sh.pg, ln = pg.lines(), g = pg.glyphs, last = below.filter((t): t is MG => !isCon(t) && t.k >= 0).reduce<MG | null>((a, t) => (!a || t.box[2] > a.box[2] ? t : a), null);
+    const pg = this.ctx.sh.pg, ln = pg.lines(), g = pg.glyphs, last = below.filter((t): t is MG => !isCon(t) && t.k >= 0 && t.lv === 0).reduce<MG | null>((a, t) => (!a || t.box[2] > a.box[2] ? t : a), null);
     if (!last || !isAlpha(last.c)) return false;
     const on = ln.order.subarray(ln.start[ln.line[last.k]!]!, ln.start[ln.line[last.k]! + 1]!), next = on[on.indexOf(last.k) + 1];
     return next !== undefined && isAlpha(g.c[next]!) && Math.abs(g.y[next]! - last.y) < BAR_TOUCH && g.a0[next]! - g.a1[last.k]! < WORD_SPLIT * last.size;
-  }
-
-  /** the row under the bar is a long division's dividend, the divisor's closing bracket on that row against the bar's start, in the open (Higher 2017 scheme Q2's
-   *  (x − 1) ⟌ 2x³ − 5x² + x + 2). A fraction after a bracket has its denominator far under the bracket's line; under a bar of its own a bracket is a denominator's */
-  private divides(bar: Bar, below: readonly Item[]): boolean {
-    const part = below.filter((t): t is MG => !isCon(t) && t.lv === 0);
-    if (!part.length) return false;
-    const y = median(part.map((t) => t.y));
-    const covered = (t: MG) => this.ctx.bars.some((b) => b !== bar && b.x0 <= centreX(t) && centreX(t) <= b.x1 && b.y <= t.box[1]);
-    return this.pool.some((t) => !isCon(t) && t.c === ")" && !below.includes(t) && Math.abs(t.y - y) <= 0.1 * t.size && -BAR_TOUCH <= bar.x0 - t.box[2] && bar.x0 - t.box[2] <= DIVISOR * t.size && !covered(t));
   }
 
   /** the row under the bar runs on past its end over a sign on its own baseline: working under a rule, no denominator (a long division's

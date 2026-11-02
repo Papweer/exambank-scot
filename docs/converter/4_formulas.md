@@ -318,7 +318,7 @@ the figure).
 - each part takes the scripts of its glyphs (`raised`, `withScripts`), a digit as large as its letter `FULL_POWER` (0.5 em) up too, though they run past the bar ("× 10³" ending a
   numerator), but never a glyph hanging from another bar, a stop or comma, or the middle of another's run (a word's next letter, e^{sin x} under dy/dx);
 - the row under the bar running on past its end over a sign on its own baseline, `RUN_PAST` (0.5 em) on at most, means no fraction (`runsPast`): working under a rule, a long division's;
-- so does a part under it that stops inside a word (`cutsWord`: the next letter within `WORD_SPLIT`, 0.08 em, on its baseline: "nucl" of "nucleotides" under an underlined word), and a closing bracket on the row under it against the bar's start (`divides`: a long division's divisor);
+- so does a line under it that stops inside a word (`cutsWord`: the next letter within `WORD_SPLIT`, 0.08 em, on its baseline: "nucl" of "nucleotides" under an underlined word);
 - a part `OFF_CENTRE` (0.3 em) or more off the bar's middle was typed there, and keeps its place by a kern (`offCentre`, latex.ts), while that stays within the bar;
 - a `?` is a part as a letter is;
 - a part runs on along its row only over what lies on its side of the bar, stopping at a relation, an operator sign,
@@ -557,7 +557,7 @@ where the formula is claimed; the run, the maths check and the export share it.
 | a dot between operands | MathType's Symbol ⋅: `\cdot` (its operator dot), `{\cdot}` where set tight against both neighbours (a point); Word's Cambria Math ·: `·`; a text face's point between digits: `{·}` |
 | a point | "." or "·" with a variation selector chosen by its printed step to the next digit: the one whose advance is nearest (`STOP`: the house 0.302, Times New Roman 0.25, Trebuchet MS 0.367 em; `MIDDLE_DOT`: 0.367, 0.333); none where it is its face's own |
 | a dash | a minus, but a dash within `TIGHT` (0.08 em) of both neighbours, or ending the formula against what it follows, joins names: `\text{–}` or `{-}`, unspaced ("s–t", "x-axis") |
-| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or `WORD_SPACE` (0.08 em) after an upright word's small letter (its letters stand flush, MathType's text spaces from 0.1), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap (`spaceOf`, one rule for lines and scripts) |
+| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or `WORD_SPACE` (0.08 em) wider than the row's upright letters' pitch, the median gap between them (a word's letters set apart alike stay one), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap (`spaceOf`, one rule for lines and scripts) |
 | prescripts | `\prescript{sup}{sub}{base}` (mathtools: set flush right against the base, as the papers print nuclides); before nothing `{}_{sub}^{sup}` |
 | a construct | its node (table above); a bracket pair's scripts on the bracket (`\right)^{2}`) |
 | a bracket pair | `\left( … \right)`, printed empty with a `\kern` as wide as its gap; printed taller than it holds (`TALLER`, 1.25 times its ink, and `STRUT_MIN`, 1.5 em) with a strut of its height, MathJax stretching only to what it holds: Word sets a fraction low of the axis and reaches its foot both ways, and a pair's scripts stand on its height |
@@ -877,7 +877,7 @@ The comparison checks each formula again as the browser drew it, by the same loo
   formula's glyphs left out of it show there).
 - `node pipeline/tools/explain.ts --course C ID why SELECTOR` shows the rule decisions that touched a glyph, drawing or
   area: the trace points `constructs.bar` (each bar's parts), `constructs.bar.<test>` (the test that refused it: `partless`,
-  `crossed`, `headed`, `runsOn`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `cutsWord`, `divides`, `pastBar`),
+  `crossed`, `headed`, `runsOn`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `cutsWord`, `pastBar`),
   `constructs.fraction` (its length, widest part and slack) and `formulas.formula` (each formula and its size).
 
 See [run_and_tools.md](run_and_tools.md) for these and the rule census.

@@ -44,7 +44,7 @@ const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? 
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
 const QUAD = 1.0;                   // em: a gap wider than this between two items is a quad
 const SPACE = 0.22;                 // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
-const WORD_SPACE = 0.08;            // em: wider than the tightest pair of a row's upright letters: a space, whatever the row's letter pitch (MathType's letters stand flush and its text spaces from 0.1 em, "power for consumer", AH Engineering Science 2016 Q3; Word sets a name's letters apart, "cosec", none wider than the rest)
+const WORD_SPACE = 0.08;            // em: wider than a row's upright letters' pitch, the median gap between them: a space (MathType's letters stand flush and its text spaces from 0.1 em, "power for consumer", AH Engineering Science 2016 Q3; a word's letters set apart alike stay one, Word's "cosec")
 const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"];   // a decimal point in these faces is
                                     // MathType's (Word's) operator dot, spaced either side (style.json's cdot): Symbol's ⋅
                                     // 0.1 em, Cambria Math's · 0.22 em; a text face's point ("·", ".") has no space, its
@@ -235,9 +235,9 @@ class Printer {
       run.length = 0; runPre = null; typed = false;
     };
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
-    // the tightest gap between upright letters side by side: its letter pitch
+    // the median gap between upright letters side by side: its letter pitch
     const letter = (t: Item | null | undefined) => !!t && !isCon(t) && asciiAlpha(t.c) && !italic(t) && !bold(t);
-    const letterGap = Math.min(Infinity, ...atoms.flatMap((a, n) => (n && letter(a.base) && letter(atoms[n - 1]!.base) ? [ends[n]![0] - ends[n - 1]![1]] : [])));
+    const pairs = atoms.flatMap((a, n) => (n && letter(a.base) && letter(atoms[n - 1]!.base) ? [ends[n]![0] - ends[n - 1]![1]] : [])), letterGap = pairs.length ? median(pairs) : Infinity;
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
       && ends[n]![0] - ends[n - 1]![1] < TIGHT * em && ends[n + 1]![0] - ends[n]![1] < TIGHT * em;
     // a hyphen ending it: "x-axis"
