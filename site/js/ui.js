@@ -457,8 +457,9 @@ const principlesShown = new Set();                         // (the questions who
 function drawScheme(q, keep = null, opts = {}) {
   q = printed(q);
   addMaths(q.maths);
-  const d = drawRows(q, keep, opts), types = rulesOf(q)?.types || [];   // (its types': the general ones are the builder's)
-  if (!d || !types.length) return d;
+  const d = drawRows(q, keep, opts), types = rulesOf(q)?.types || [], dated = C.byId[q.id]?.dated_note;   // (its types': the general ones are the builder's)
+  if (!d) return d;
+  if (!types.length) return { ...d, dated };
   const open = principlesShown.has(q.id), titles = types.map(r => r.piece.title);
   const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : types.length > 1 ? "these types of question" : "this type of question"}`;
   const bar = html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}">${open ? "Hide" : "Show"}</button></div>`).firstChild;
@@ -469,7 +470,7 @@ function drawScheme(q, keep = null, opts = {}) {
   for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d.el && { marginBottom: "12px" }) });
   el.append(bar, ...parts.map(([p]) => p));
   el.style.width = `${w}px`;
-  return { el, w, note: d.note, dated: C.byId[q.id]?.dated_note };
+  return { el, w, note: d.note, dated };
 }
 // the frames' origin (a frame printing left of its rule reaches further left), as renderScheme lines them up
 const schemeLeft = frames => Math.min(0, ...frames.filter(Boolean).map(f => f.x0 || 0));

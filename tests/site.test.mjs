@@ -1571,6 +1571,7 @@ await until(() => document.querySelector(".b-pv-sheets .sheet"));
 await page.evaluate(id => { B.previewTab = "scheme"; sideOpened = null; render(); return need([id]); }, matId);
 await until(() => document.querySelector(".b-modal .desk .sheet"));
 check(await page.evaluate(() => !!$(".b-modal .q-dated")), "a dated question says so over its marking scheme too");
+check(await page.evaluate(id => !!drawScheme({ ...C.q[id], principles: undefined }).dated, matId), "and where its course prints no marking principles");
 await page.evaluate(id => { B.preview = null; go("question", id); }, matId);
 await until(() => document.querySelector("#desk .sheet"));
 check(await page.evaluate(() => !$(".q-sheets") && !!$('.qbar [data-act="side-tab"]') && !$(".layout.with-sheets")), "the question's page has the tab, its panel closed");
