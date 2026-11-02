@@ -137,9 +137,6 @@ absent, its flags a stamp in two 2019 schemes and rows held by the question befo
 - **Spacing, smallest:** `layout` widths of 0.5 to 4 pt (N5 Modern Studies 70, AH Economics and Higher Business Management
   14 each, Higher Administration 10), `words` a point right (N5 Modern Studies 120, AH Economics 108, N5 RMPS 45), pairs
   sqa-font does not hold ("‘J", "’a", "Vu", "YM", "Wa": a font build's), "partly kerned" papers and schemes.
-- **N5 Business Management Q1's last part** ends with the line handing over to Q2, "The following questions are based on
-  the case study …", in most years: the line closes the study printed after Q1, so a phrase in the vocabulary cannot take
-  it (it took the case studies with it).
 
 ## The index
 
