@@ -154,7 +154,8 @@ changes to them ([converter/2_index.md](converter/2_index.md#pitfalls)).
 - Computing Science and the technologies have few non-routine marks. Whether their share should follow the reports'
   higher-tariff marks instead is open; it would be a relabelling by hand, not a run.
 - N5 Business Management's years with no report (2014-16, 2021) keep the model's challenging labels, which run high against
-  the reported years (2021: 18 of 24 parts). Its reports, Higher's and Higher Administration and IT's are prose: read
+  the reported years (2021: 18 of 24 parts), as every course's such years keep theirs: what the model pass is for (the
+  maintainer, 2026-11-02). Its reports, Higher's and Higher Administration and IT's are prose: read
   comment by comment, the reader's band overruled by hand where its sentence turns (`classify.py challenging` lists them).
 - Engineering Science runs low on non-routine marks too (N5 3%, Higher 5%), its papers being set tasks spelled out; AH 14%
   and N5 Electronics 15% are nearer the sciences. The first papers asked are corrected by hand to the wording the rest
