@@ -1,0 +1,76 @@
+{
+ "modern_2016_p2_q11": [
+  {
+   "part": "a.ii",
+   "kind": "diagram"
+  }
+ ],
+ "modern_2017_p2_q4": [
+  {
+   "part": "a",
+   "kind": "grid"
+  }
+ ],
+ "modern_2018_p2_q15": [
+  {
+   "part": "a",
+   "kind": "grid"
+  }
+ ],
+ "modern_2018_p2_q9": [
+  {
+   "part": "b",
+   "kind": "table"
+  }
+ ],
+ "modern_2019_p2_q4": [
+  {
+   "part": "b.i",
+   "kind": "grid"
+  }
+ ],
+ "modern_2020_p2_q13": [
+  {
+   "part": "a",
+   "kind": "table"
+  }
+ ],
+ "modern_2020_p2_q2": [
+  {
+   "part": "b",
+   "kind": "grid"
+  }
+ ],
+ "modern_2022_p2_q17": [
+  {
+   "part": "a",
+   "object": 2,
+   "kind": "grid"
+  }
+ ],
+ "modern_2023_p2_q12": [
+  {
+   "part": "a.i",
+   "kind": "grid"
+  }
+ ],
+ "modern_2024_p2_q15": [
+  {
+   "part": "b.i",
+   "object": 1,
+   "kind": "grid"
+  }
+ ],
+ "modern_2024_p2_q9": [
+  {
+   "part": "b.ii",
+   "kind": "table"
+  }
+ ],
+ "modern_2026_p2_q14": [
+  {
+   "part": "b",
+   "kind": "grid"
+  }
+ ]
+}
