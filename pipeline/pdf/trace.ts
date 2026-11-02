@@ -154,7 +154,9 @@ class DocTables {
   wrappers: mupdf.Font[] = [];                       // (kept, so a pointer can't be reused while the document is open)
   kindRow = new Map<number, number>();               // font row × 2^32 + gid -> row
   kindFont: number[] = []; kindGid: number[] = [];
+  constructor(encoded: () => ReadonlySet<string>) { this.encoded = encoded; }
   caseOf = new Map<number, number>();                // font row × 2^37 + gid × 2^21 + ucs -> ucs in the case its font gives
+  encoded: () => ReadonlySet<string>;                // the names of the fonts whose /Encoding says what a code is
   strangers = 0;                                     // structured-text characters in a font the device never gave
 
   font(f: mupdf.Font): number {
@@ -183,19 +185,32 @@ class DocTables {
     return row;
   }
 
-  /** a letter the file's ToUnicode names in the other case takes the case the font's own map gives its glyph (Higher
-   *  History 2016's Trebuchet: codes 43, 48, 49, 4F, 53, 54 named c, h, i, o, s, t, "sEctioN") */
+  /** a letter ToUnicode names in the other case of what its font's /Encoding makes it is that case: the encoding says what a code is, and the font's map
+   *  turns it into this glyph (Higher History 2016's Trebuchet, WinAnsi, its codes 43, 48, 49, 4F, 53, 54 named c, h, i, o, s, t, "sEctioN"). A font with no
+   *  /Encoding has only ToUnicode to say: its codes and its map are the subset's own (AH Physics 2019's, Higher Human Biology 2022's) */
   cased(font: number, gid: number, ucs: number): number {
     if (gid <= 0 || ucs < 0x41) return ucs;
     const key = font * 137438953472 + gid * 2097152 + ucs;
     let got = this.caseOf.get(key);
     if (got === undefined) {
       const c = String.fromCodePoint(ucs), low = c.toLowerCase(), other = c === low ? c.toUpperCase() : low, f = this.wrappers[font]!;
-      got = other !== c && [...other].length === 1 && f.encodeCharacter(ucs) !== gid && f.encodeCharacter(other.codePointAt(0)!) === gid ? other.codePointAt(0)! : ucs;
+      got = other !== c && [...other].length === 1 && f.encodeCharacter(other.codePointAt(0)!) === gid && f.encodeCharacter(ucs) !== gid && this.encoded().has(this.name[font]!) ? other.codePointAt(0)! : ucs;
       this.caseOf.set(key, got);
     }
     return got;
   }
+}
+
+/** the names of a PDF's fonts with an /Encoding a code can be read through: a named one, or a dictionary on a named base */
+function encodedFonts(pdf: mupdf.PDFDocument | null): Set<string> {
+  const out = new Set<string>();
+  for (let n = 1, count = pdf?.countObjects() ?? 0; n < count; n++) {
+    const o = pdf!.newIndirect(n);                   // (a test or get reads through an indirect object; a free one reads as null)
+    if (!o.isDictionary() || !o.get("Type").isName() || o.get("Type").asName() !== "Font" || !o.get("BaseFont").isName()) continue;
+    const e = o.get("Encoding");
+    if (e.isName() ? !e.asName().startsWith("Identity") : e.isDictionary() && e.get("BaseEncoding").isName()) out.add(o.get("BaseFont").asName());
+  }
+  return out;
 }
 
 /** one page's arrays as the device fills them */
@@ -515,7 +530,8 @@ export function traceDoc(bytes: Uint8Array, opts: { pages?: readonly number[] } 
   takeWarnings();
   const hash = crypto.createHash("sha256").update(bytes).digest("hex");
   const doc = mupdf.Document.openDocument(bytes, "application/pdf");
-  const tables = new DocTables(), colours = new Colours(), pages: RawPage[] = [];
+  let fonts: Set<string> | undefined;
+  const tables = new DocTables(() => (fonts ??= encodedFonts(doc.asPDF()))), colours = new Colours(), pages: RawPage[] = [];
   try {
     const count = doc.countPages();
     for (const p of opts.pages ?? Array.from({ length: count }, (_, i) => i)) {

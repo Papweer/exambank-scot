@@ -275,9 +275,9 @@ names table.
   (AH 2018's decimal points coded U+200B);
 - otherwise `fontChar(ch, encoding)`, and `null` when that is null or `isUnnamed()`.
 
-The trace takes a letter's case from the font before any of this (`DocTables.cased`, `pdf/trace.ts`): where the file's ToUnicode names the other case of what the
-font's own character map gives that glyph, the font's map wins (Higher History 2015 and 2016's Trebuchet name codes 43, 48, 49, 4F, 53, 54 as c, h, i, o, s, t, so "SECTION" read `sEctioN`, and
-too few votes agreed for `recased` to mend it; the same glyphs' votes in other courses went the wrong way).
+The trace takes a letter's case from the font before any of this (`DocTables.cased`, `pdf/trace.ts`). A font with an `/Encoding` says what each code is, and its own map turns that into the glyph, so where ToUnicode names the
+other case of what that map gives the glyph, ToUnicode is wrong: Higher History 2015 and 2016's Trebuchet, WinAnsi, name codes 43, 48, 49, 4F, 53, 54 as c, h, i, o, s, t, so "SECTION" read `sEctioN`, and too few votes agreed for
+`recased` to mend it. A font with no `/Encoding` has only ToUnicode to say what a code is, its codes and map being the subset's own (AH Physics 2019's, Higher Human Biology 2022's), and it is believed.
 
 `fontChar()` (`pdf/symbols.ts`) reads codes as each encoding does:
 
