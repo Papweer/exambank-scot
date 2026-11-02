@@ -18,7 +18,8 @@
  "modern_2024_p1_q2": [
   {
    "part": "a",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p1_q3": [

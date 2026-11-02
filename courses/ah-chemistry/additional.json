@@ -6,19 +6,22 @@
     1,
     2
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p2_q9": [
   {
    "part": "b.i",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2017_p2_q8": [
   {
    "part": "d.ii",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2018_p2_q7": [
@@ -37,7 +40,8 @@
     4,
     5
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p2_q10": [
@@ -56,7 +60,8 @@
   {
    "part": "a.i",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2022_p2_q11": [
@@ -118,7 +123,8 @@
     7,
     8
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q1": [
@@ -126,7 +132,8 @@
    "part": "b.i",
    "from": "b",
    "object": 2,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q4": [
@@ -153,7 +160,8 @@
   {
    "part": "b.ii.A",
    "from": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2025_p2_q5": [

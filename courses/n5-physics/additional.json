@@ -2,27 +2,31 @@
  "modern_2014_p2_q4": [
   {
    "part": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p2_q10": [
   {
    "part": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p2_q2": [
   {
    "part": "a",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p2_q6": [
   {
    "part": "a.ii",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2017_p2_q3": [
@@ -34,21 +38,24 @@
  "modern_2017_p2_q4": [
   {
    "part": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2018_p2_q11": [
   {
    "part": "c.i.B",
    "from": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2018_p2_q2": [
   {
    "part": "c",
    "object": 2,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2018_p2_q3": [
@@ -56,14 +63,16 @@
    "part": "c.i",
    "from": "c",
    "object": 2,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p2_q11": [
   {
    "part": "a.i",
    "from": "a",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p2_q8": [
@@ -76,14 +85,16 @@
   {
    "part": "a.ii",
    "from": "a",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2022_p2_q10": [
   {
    "part": "b",
    "object": 2,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2022_p2_q11": [
@@ -95,20 +106,23 @@
  "modern_2022_p2_q3": [
   {
    "part": "a.ii",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2022_p2_q7": [
   {
    "part": "c.i",
    "from": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2023_p2_q2": [
   {
    "part": "a",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q11": [
@@ -118,13 +132,15 @@
     1,
     2
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q3": [
   {
    "part": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q8": [
@@ -160,21 +176,24 @@
   {
    "part": "a",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2026_p2_q4": [
   {
    "part": "a",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2026_p2_q8": [
   {
    "part": "a",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ]
 }

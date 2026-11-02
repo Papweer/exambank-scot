@@ -45,7 +45,7 @@ Python tools'.
 | `classification/<folder>_<year>_paper.json` | Each question's facts and labels | `cli.ts index` (facts, the first time), `classify.py merge` (labels), hand (`fixed`) | yes |
 | `classification/runs.json` | Every model answer, paid for | `classify.py run`, `collect` | yes |
 | `classification/identical.json` | Questions set again in a later year: `{"merged": {dropped id: kept id}}` | hand | yes |
-| `additional.json` | The diagrams a paper offers again ("An additional diagram, if required, can be found on page 48"): `{question id: [{part, from, object, kind}]}` ([../format.md](../format.md)). `site/build.py` checks each against the question and stops on one that does not match | hand | yes |
+| `additional.json` | The diagrams a paper offers again ("An additional diagram, if required, can be found on page 48"): `{question id: [{part, from, object, kind, line}]}` ([../format.md](../format.md)). `site/build.py` checks each against the question and stops on one that does not match. Find the lines by paper, not file name (old and revised Higher share `2013_paper.pdf`); a line of a merged paper belongs to its twin (`also_in`) | hand | yes |
 | `taxonomy.md`, `relationships.json` | The course's classification vocabulary, and each relationship as its sheet prints it | hand | yes |
 | `reports/prose.json`, `reports/intended.json` | The older prose reports read by hand; what the reports say parts were meant to be | hand | yes |
 | `reports/dynamicmaths.json` | A mathematics course's routine labels from Dynamic Maths, kept as a check by hand (read by no tool) | hand | yes |

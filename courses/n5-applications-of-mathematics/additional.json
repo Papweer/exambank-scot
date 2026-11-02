@@ -151,7 +151,8 @@
   {
    "part": "q",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2023_p2_q7": [
@@ -164,14 +165,16 @@
   {
    "part": "q",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p1_q11": [
   {
    "part": "b",
    "from": "a",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p1_q5": [

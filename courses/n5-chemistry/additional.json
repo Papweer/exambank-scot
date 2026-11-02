@@ -25,14 +25,16 @@
     7,
     8
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2017_p2_q9": [
   {
    "part": "c.ii",
    "from": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p2_q3": [
@@ -49,7 +51,8 @@
   {
    "part": "b.i",
    "from": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p2_q9": [
@@ -111,7 +114,8 @@
   {
    "part": "b.i",
    "from": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ]
 }

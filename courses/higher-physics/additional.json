@@ -2,7 +2,8 @@
  "modern_2016_p2_q10": [
   {
    "part": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p2_q7": [
@@ -13,26 +14,30 @@
     2,
     3
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2018_p2_q9": [
   {
    "part": "b.iii",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p2_q12": [
   {
    "part": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p2_q13": [
   {
    "part": "c",
    "object": 2,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2023_p2_q11": [
@@ -44,7 +49,8 @@
  "modern_2024_p2_q12": [
   {
    "part": "c",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2024_p2_q4": [

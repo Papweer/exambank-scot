@@ -3,7 +3,8 @@
   {
    "part": "b.i",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ]
 }

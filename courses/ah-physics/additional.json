@@ -6,39 +6,45 @@
     1,
     2
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p1_q2": [
   {
    "part": "b.ii",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2016_p1_q5": [
   {
    "part": "b.i",
    "object": 1,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   },
   {
    "part": "b.ii",
    "object": 1,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2017_p1_q2": [
   {
    "part": "c",
    "object": 3,
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2017_p1_q6": [
   {
    "part": "b.i",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p1_q10": [
@@ -59,19 +65,22 @@
     11,
     12
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2019_p1_q6": [
   {
    "part": "c.ii.B",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p1_q11": [
   {
    "part": "b.i",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p1_q4": [
@@ -81,13 +90,15 @@
     1,
     2
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2020_p1_q8": [
   {
    "part": "d",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2022_p1_q14": [
@@ -97,7 +108,8 @@
     1,
     2
    ],
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2023_p1_q11": [
@@ -145,13 +157,15 @@
   {
    "part": "a",
    "from": "stem",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2025_p1_q6": [
   {
    "part": "a.ii",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2025_p1_q9": [
@@ -180,7 +194,8 @@
   {
    "part": "b.i",
    "from": "b",
-   "kind": "diagram"
+   "kind": "diagram",
+   "line": "below"
   }
  ],
  "modern_2026_p1_q9": [
