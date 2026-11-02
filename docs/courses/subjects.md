@@ -123,7 +123,7 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5 Biology | 2014-2026 but 2021 | current (2018 on), first (2014-17) | Labels by Sonnet 5.5 (classification.md, Decisions) | 2020's Section 1 Q21-22 (a page lacking); 2021's resource paper |
 | Higher Biology, Higher Human Biology | 2015-2026 but 2021; Revised Higher 2012-15; old Higher 2007-15 | current (2019 on), CfE (2015-18), Revised, old | Either/or extended responses (`alternatives`); old and Revised Higher's Section C numbered from 1 again (`parts: 3`) | Human Biology 2020's Section 1 Q9 (a page lacking) |
 | AH Biology | 2016-2026 but 2021; Revised AH 2013-15; old AH 2007-15 | current, CfE, Revised, old | Supplementary sheets split off, each beside its question; old AH's Section C units (Biotechnology, Animal Behaviour, Physiology, Health and Exercise) as parts 3-5, each numbered from 1 (`part_names`), their content off the current course as `OFF` topics | 2020's Section 2 Q10 (pages lacking) |
-| AH Mathematics | 2016-2026 but 2020; old AH 2007-15 | current (two papers), CfE, old | The mathematics family, Paper 1 and Paper 2, answer booklets, printed scheme titles, `originals` | The 2026 course report |
+| AH Mathematics | 2016-2026 but 2020; old AH 2007-15 | current (two papers), CfE, old | The mathematics family, Paper 1 and Paper 2, answer booklets, printed scheme titles | The 2026 course report |
 | N5 Mathematics | 2014-2026 | current (2022 on), longer (2018-21), first (2014-17) | Paper 1 without a calculator and Paper 2 with one; 36 of 2020's questions set again in 2021 (`identical.json`) | |
 | Higher Mathematics | 2015-2026; old Higher 2007-15 | current (2020 on), 2019's, CfE, old (2008-15), old 2007 | Old Higher's multiple choice in Paper 1 and written answers after it (`written_after_mcq`, `mcq_marks`); 33 of 2020's questions set again in 2021 and 8 of old 2015's in the CfE paper | |
 | N5 Applications of Mathematics | 2014-2026 but 2020 | current, longer, first (Lifeskills Mathematics, 2014-17) | Reports that band whole parts Challenging | |
@@ -338,8 +338,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **Chemistry:** equations are text as printed (subscripts, the arrows in sqa-font; the editor's text tools offer
   ⇌ → ← ↔), structures and mechanisms drawings as printed; mhchem only where a paper sets an equation as a formula.
 - **Mathematics:** the formula reader takes AH's matrices, vectors, sums, integrals and piles of working
-  ([../converter/4_formulas.md](../converter/4_formulas.md)); what no rule reads is flagged for review. Higher and N5
-  Mathematics start without `originals`: MathJax is the target, and the flag is for a course whose formulas fail.
+  ([../converter/4_formulas.md](../converter/4_formulas.md)); what no rule reads is flagged for review. MathJax is the target in every course.
 - **Code:** a run printed in Courier New or Consolas is code (`{"font": "code"}`, sqa-code); an older series' code
   set in Times (`code_faces`) is drawn in sqa-serif; the editor's code toggle sets a selection as code. Engineering
   Science's PBASIC and Arduino C, with faults in bold, are untried.

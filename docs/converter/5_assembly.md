@@ -21,7 +21,7 @@ Contents:
 - [Re-setting](#re-setting)
 - [Ids and the question file](#ids-and-the-question-file)
 - [The work file](#the-work-file)
-- [Writers: figure files, pictures, originals, printed planes](#writers-figure-files-pictures-originals-printed-planes)
+- [Writers: figure files, pictures, printed planes](#writers-figure-files-pictures-printed-planes)
 - [The site export](#the-site-export)
 - [Seeing what it decided](#seeing-what-it-decided)
 - [Tests](#tests)
@@ -34,7 +34,7 @@ Contents:
   as the context node `question`, which the `structure` and `reset` checks and the review list read too (the
   `layout`, `spacing` and `maths` checks read the structure's sides). The stage puts `q/<id>.json` (canonical JSON,
   keys sorted, no indent) and `q/<id>.work.json` (indented one space) into the context's files, after the figure files
-  and originals the writer added. Its digest, the first 16 hex digits of the sha256 of the question file's text and
+  the writer added. Its digest, the first 16 hex digits of the sha256 of the question file's text and
   each figure file's sha256, goes into the reports database: `compare` tells by it which questions changed since they
   were compared ([run_and_tools.md](run_and_tools.md)). A correction that matches nothing fails the stage.
 - **The run** (`cli.ts convert`) writes each question's files under `courses/<c>/pipeline/export/` (only those whose
@@ -47,7 +47,7 @@ Contents:
 
 | File | What it does |
 |---|---|
-| `assemble/question.ts` | `assembleQuestion`: the order of work; `assembleSides` (the frames, corrections and text overrides, re-setting, options); `QuestionWriter` (ids, the question and work files, figure files and originals as written) |
+| `assemble/question.ts` | `assembleQuestion`: the order of work; `assembleSides` (the frames, corrections and text overrides, re-setting, options); `QuestionWriter` (ids, the question and work files, figure files as written) |
 | `assemble/ir.ts` | The frame IR: `FrameIR`, `RegionIR`, the object kinds (`TextIR`, `SlotIR`, `TableIR`, `GroupIR`, `OptionIR`, `ImgIR`, `ShapeIR`), `objectsOf`, `placed` |
 | `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberEdge`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
 | `assemble/scheme.ts` | `schemeFrames`: each marking row's frame and max mark, the header row (`headFrame`, `headSections`) |
@@ -62,7 +62,6 @@ Contents:
 | `reset/labelcols.ts` | `widenLabels`: an old scheme's label columns widened for the house labels |
 | `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `slim`, `prune`: figure files by replay |
 | `render/pictures.ts` | `pictureHook`: pictures drawn down to the site's density, CMYK converted |
-| `render/originals.ts` | `regionInk`, `originalFile`: a frame's original, for a course shown as printed |
 | `render/layers.ts` | `planeSelections`, `framePlanes`, `framesPlanes`: the comparison's printed planes ([6_checks.md](6_checks.md)), several frames' from one run of each page |
 | `tools/export-site.ts` | `exportSite`: the site's dataset for a course |
 | `tools/sitequestion.ts` | `siteQuestion`, `indexEntry`, `labelsOf`, `commandWords`, `plainText`: a question as the site gets it |
@@ -90,8 +89,8 @@ Contents:
 8. **The scheme:** its label columns widened where the house labels overrun them (`widenLabels`, every scheme), then
    `resetFrames` where its document needs it.
 9. **Options made:** the groups or row keys, from the objects as set (`applyOptions`).
-10. **Writing** (`QuestionWriter`): every frame in order, each object given its id in reading order, figure files and
-    originals made by replay as they are written, the formulas' entries (`maths/run.ts` `mathsOf`), the printed planes' selections, the
+10. **Writing** (`QuestionWriter`): every frame in order, each object given its id in reading order, figure files
+    made by replay as they are written, the formulas' entries (`maths/run.ts` `mathsOf`), the printed planes' selections, the
     parts with their answer space, the re-set reports named by id.
 
 ## Frames
@@ -423,7 +422,7 @@ keeps its printed gap to the letter. Only a straight stroke's end (a line's, a b
 level, free (`loose`: no other stroke of the figure within `JOIN` of it, so an arrow's shaft stays on its head),
 moved at most `END_REACH` em and shortened by at most half its length; a bond from above or below stays as printed (the
 atom moves only along its line). An end two labels reach follows the nearer. The moves are its own figure's `bends`
-(page coordinates), drawn by the figure file's replay ([Writers](#writers-figure-files-pictures-originals-printed-planes));
+(page coordinates), drawn by the figure file's replay ([Writers](#writers-figure-files-pictures-printed-planes));
 the overlap check still measures the strokes as printed.
 
 ### Overlaps
@@ -457,7 +456,7 @@ their own order (a figure's picture, then its labels; an option's key slot, then
 - **Table:** `cols, rows, cells, rules, stroke, rowkeys?`. **Group:** `role, key?, w, h, children`. **Img:** `src, w,
   h`. **Shape:** `k, w, h, stroke?, color?, fill?, dash?, cap?`.
 - **A frame:** `w, h, x0?, source` (its regions: `doc, page, rect, at, dy`), `objects`, `spaces?`; a scheme frame's
-  `marks`; `orig` in a course shown as printed.
+  `marks`.
 
 The question file:
 
@@ -492,7 +491,7 @@ sees.
 | `options` | A multiple-choice question's options: `{kind: "groups" \| "rowkeys" \| "labels" \| null, keys}` |
 | `corrections` | `{stale: [{side, what}]}`: corrections and text overrides that match nothing |
 
-## Writers: figure files, pictures, originals, printed planes
+## Writers: figure files, pictures, printed planes
 
 Every file is made by **replay**: the PDF's own drawing operations for exactly the items an object owns, sent to one
 of MuPDF's devices (`pdf/replay.ts`, [1_reading.md](1_reading.md)).
@@ -525,7 +524,7 @@ never page items, and without them the pattern is written empty (AH CS 2026 Q4's
   `raster` in the work file.
 
 **Pictures** (`pictureHook`, `render/pictures.ts`), the replay's image hook. Each image at each size drawn is made
-once (a question's figure files share one hook, a document's originals another):
+once (a question's figure files share one hook):
 
 - a picture embedded denser than the site draws it is drawn down to `SITE_PX` (8/3 px/pt: a question at its printed
   size, 4/3 CSS px a point, on a 2× screen), where that at least halves its pixels;
@@ -533,19 +532,6 @@ once (a question's figure files share one hook, a document's originals another):
 - the replacement is a JPEG (quality `JPEG_QUALITY`, 85) where that is at most half its PNG (a photograph), else a PNG
   (line art kept lossless). It carries no soft mask: the PDF interpreter draws a picture's mask before it as a clip,
   which the replay forwards as printed. No PDF object is edited.
-
-**Originals** (`render/originals.ts`), for a course shown as printed (`course.json` `"originals": true`: AH
-Mathematics). Each frame gets `orig`: `{h, x0?, objects}`, which the pages draw in place of the converted frame.
-
-- `regionInk` takes the frame's piece's items in each region by membership, not claims (an original is the ink as
-  printed, whatever reading it got), leaving out furniture (but in the header row, whose titles are what it shows)
-  and the slots' glyphs, with the white painted over them. A mark the frame sets as text (`asText`: no slot there)
-  keeps its printed ink, as the original carries no slot for it (old AH Mathematics 2013 Q16's Max mark column was
-  empty).
-- `originalFile` replays that ink as a figure file is made, `q/<id>/orig-<q|ms|head>-<key>-<region>.svg` (the
-  header's key `row`), placed in the frame where the page printed it.
-- Then a copy of each of the frame's slots at its printed place, under the converted slot's id, so a page fills them
-  as it fills the converted frame's. `h` is the frame's printed height.
 
 **Printed planes.** For each frame, the writer stores in the work file's `planes` what each region replays for the
 comparison's printed text and lines planes (`render/selections.ts` `frameSelections`, `render/layers.ts`
@@ -573,8 +559,7 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 - each part: `marks` from the classification, `meta` (`topic`, `skills`, `kind`, `formulas`, `routine`,
   `challenging`, `commands`), `depends_on`, and `given` as runs (powers as superscripts outside formulas; a `$…$`
   span a formula run, `{tex}`, in a course that sets formulas: AH Computing Science's `$result` is PHP's: `givenRuns`;
-  the site sets its text in the paper's printed face where the course is shown as printed, `style.face`: old AH
-  Mathematics' Times), each given's formulas typeset into the question's `maths` at its text
+  the site sets its text in the frame's face), each given's formulas typeset into the question's `maths` at its text
   size in its paper's equation style, as the site draws a given (`givenMaths`; AH Mathematics' 108 and AH Physics'
   13 givens in LaTeX).
 - **Command words** (`commandWords`, the vocabulary's `commands`): the task verbs a part's own text asks with, at a
@@ -602,7 +587,7 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 | `taxonomy.json` | `units` (with `course.json` `unit_names`), `topics`, `kinds` (the family's, `shared/classification/kinds/<family>.md`), `formulas` (relationship codes by group), `relationships` (each typeset by MathJax as its sheet prints it, `relationships.json`, else its text) |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format` (where given), `sample, answers, formulas` (false where the papers set none), and the sheets' ids |
 | `principles.json` | A course marking by type of question: `{sets: [{id, papers, ms_style, general, types: [{key, …}]}]}`, each piece with its `title` and `from` (the paper it was taken from); `ms_style` the set's, else each piece's ([../format.md](../format.md#the-sites-dataset)) |
-| `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
+| `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files copied as they are |
 | `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
 | `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
 | `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page cut above its footer and the copy's stamp, `<n>-<k>.svg` and its text layer `<n>-<k>.text.json` (the page's `text`); and its Ordnance Survey maps (the index file's `maps`), each a sheet of one page marked `map: true`, the map's page whole as one JPEG at `MAP_PPI` (250: spot heights and six-figure work; 5-8 MB a map), `map-a-1.jpg`, with no text layer |
@@ -670,7 +655,7 @@ how far over it was) and `reset.scaled` (a group's size).
 | `pipeline/test/reset/labelcols.test.ts` | A label column widened into the answer column's room; moved left first; nothing where the labels fit |
 | `pipeline/test/reset/overlaps.test.ts` | An overlap inside a cell found; letters paired with glyphs, a ligature's two with its one |
 | `pipeline/test/reset/strokes.test.ts` | An atom keeps the edge a bond meets, its middle between two bonds or under one; a carbon inside a formula over its bond; its level bonds' ends follow it, a bond from above, a curve and an arrow's shaft stay |
-| `pipeline/test/render/svg.test.ts`, `pictures.test.ts`, `originals.test.ts`, `layers.test.ts` | Rounding keeps separators; a figure's file holds its own drawings; pruning; pictures drawn down; originals without slot glyphs; planes in frame coordinates |
+| `pipeline/test/render/svg.test.ts`, `pictures.test.ts`, `layers.test.ts` | Rounding keeps separators; a figure's file holds its own drawings; pruning; pictures drawn down; planes in frame coordinates |
 | `pipeline/test/tools/sitequestion.test.ts`, `glyphsheet.test.ts` | Command words, labels, givens, booklet spaces, search words; glyphs by content |
 | `tests/core.test.mjs` (`npm test`) | `compact.js` and `rebreak.js`, and the core's golden layout cases |
 

@@ -1,6 +1,5 @@
 // Changed formulas on a sheet (docs/converter/run_and_tools.md, "Contact sheets"), read before a change lands: a row a
-// formula, with the print, the page as drawn (the comparison's capture, so AH Mathematics too, whose pages show its
-// originals), the two over each other (print red, drawn blue, where they agree black) and its LaTeX.
+// formula, with the print, the page as drawn (the comparison's capture), the two over each other (print red, drawn blue, where they agree black) and its LaTeX.
 //   node pipeline/tools/formulasheet.ts changes.json --out sheet.html [--course C] [--from N] [--to N] [--words REGEX]
 // changes.json is `regress content --json`'s; the questions must have been compared. --words adds the text objects
 // holding a word come that matches (a mark left as text), and shows only those.

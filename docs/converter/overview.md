@@ -58,15 +58,13 @@ the scheme's header row.
   `courses/<course>/maths_model.json` (paid formula readings kept from an earlier converter) is never read by the run.
 - **Limits.** Some things stay with a person: what the checks flag (spacing the site does not follow, formulas drawn
   a little unlike their print, re-set text a little off its marks), misprints in the papers, and the open classes in
-  [../known_issues.md](../known_issues.md). AH Mathematics is a course shown as printed: the site draws its printed
-  originals everywhere but the editor (`course.json` `"originals": true`), but it is converted, checked and compared
-  like any course.
+  [../known_issues.md](../known_issues.md).
 
 ## Inputs
 
 | File | What it is | Read by |
 |---|---|---|
-| `courses/<c>/course.json` | The course: its series (by folder and years), options such as `formulas`, `options`, `originals`, `unknown_faces`, `code_faces`, `answer_space`, the exam and sheets | everything |
+| `courses/<c>/course.json` | The course: its series (by folder and years), options such as `formulas`, `options`, `unknown_faces`, `code_faces`, `answer_space`, the exam and sheets | everything |
 | `courses/<c>/papers/<folder>/<year>_{paper,ms,supp}.pdf` | The question papers, marking instructions and supplementary sheets | reading |
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
@@ -96,7 +94,7 @@ Everything the run makes lives in `courses/<c>/pipeline/`, which git ignores:
 |---|---|
 | `export/q/<id>.json` | The development export: each question in the site's format |
 | `export/q/<id>.work.json` | Its work file: printed boxes, sources, each letter's box and face, the selections the comparison replays, the re-set report, corrections that matched nothing |
-| `export/q/<id>/` | Its figure files (SVG or PNG) and, for a course shown as printed, the originals |
+| `export/q/<id>/` | Its figure files (SVG or PNG) |
 | `reports.sqlite` | Each question's stage reports, times, comparison report and review list entry ([run_and_tools.md](run_and_tools.md#the-reports-database)) |
 | `cache/` | Raw traces, document measures, votes, equation styles, outline readings, the old papers' grid, captures ([run_and_tools.md](run_and_tools.md#caches-and-stamps)) |
 | `snapshots/<name>.sqlite` | `regress` snapshots |
@@ -122,7 +120,7 @@ after).
 | 2 | The index | `index/` | Per paper: questions, scheme rows, part labels, marks, regions, supplementary sheets, credits; written by `cli.ts index` | [2_index.md](2_index.md) |
 | 3 | Structure | `structure/` | Every item of a question's regions claimed once (furniture, slots, tables, underlines, answer space, text, figures, cells), sections with their runs, options, content shared across a part's border | [3_structure.md](3_structure.md) |
 | 4 | Formulas | `maths/`, `look/formula.ts` | One formula tree from the glyphs and rules, LaTeX with each glyph's expected place, settings per formula and an equation style per document, typeset in the worker by MathJax | [4_formulas.md](4_formulas.md) |
-| 5 | Assembly | `assemble/`, `reset/`, `render/`, `tools/export-site.ts` | Frames, the scheme drawn as printed, a document in another face re-set in the site's fonts, figure files and originals by replaying the PDF, the export and its work file; the site's dataset | [5_assembly.md](5_assembly.md) |
+| 5 | Assembly | `assemble/`, `reset/`, `render/`, `tools/export-site.ts` | Frames, the scheme drawn as printed, a document in another face re-set in the site's fonts, figure files by replaying the PDF, the export and its work file; the site's dataset | [5_assembly.md](5_assembly.md) |
 | 6 | Checks | `checks/`, `compare/`, `look/ink.ts`, `run/review.ts` | Coverage, layout, spacing, structure, re-setting, maths; the comparison in Chromium; the review list | [6_checks.md](6_checks.md) |
 
 Per question these run as named **stages** (`run/stages.ts`): `spec`, `claims`, `export`, `coverage`, `layout`,

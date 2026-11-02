@@ -213,7 +213,7 @@ to load, the peak worker and the process's peak memory; `progress.txt` keeps thi
   documents' loading taken out) in `ctx.times`, which become the `time` table's rows. A node that throws is not made
   again: every later stage asking for it gets the same error, its node in `ctx.failedAt`.
 - `ctx.time(name, work)` times work as a node is timed, every call, adding up: each stage (`stage:<name>`), the
-  review entry (`review`), and the question writer's figure files (`figures`), originals (`originals`), re-setting
+  review entry (`review`), and the question writer's figure files (`figures`), re-setting
   (`reset`) and the comparison's selections (`planes`). A question's own times thus split into what each part took,
   and `--sample`'s costliest tenth and the scheduler count all of it.
 - `ctx.doc(source)`, `ctx.page(source, i)`, `ctx.ruled(source, i)` (with rule lines), `ctx.measures(source)`,
@@ -459,7 +459,7 @@ by default each word the comparison failed (`--all` every word, `--word W` every
 `--pictures` each picture that fails. The rows are listed on stdout. `resetsheet` draws each re-set text that changed
 (tracked, scaled, re-broken, shrunk, still over) or overlaps something, in red over its printed crop, from the
 course's export; an overlap's place is outlined in blue. `formulasheet` shows each formula `regress content --json` found
-come, a row each: the print, the page as drawn (from the capture, so AH Mathematics too, whose pages show its originals),
+come, a row each: the print, the page as drawn (from the capture),
 the two aligned over each other (print red, drawn blue, black where they agree) and its LaTeX. It is what shows a change to
 what the page draws: a reaction arrow in pieces, or a formula set too wide, with its LaTeX clean. `--words` shows instead
 the text objects holding a word come that matches, for marks left as text.

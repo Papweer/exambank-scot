@@ -1,4 +1,4 @@
-// Figure files (docs/converter/5_assembly.md, "Writers: figure files, pictures, originals, printed planes"): a figure's
+// Figure files (docs/converter/5_assembly.md, "Writers: figure files, pictures, printed planes"): a figure's
 // own items replayed into MuPDF's SVG writer, its glyphs as paths, in the figure's box (its members' box and PAD round
 // it), numbers rounded; a file over SVG_MAX, or one using blend modes (which a browser does not draw as MuPDF writes
 // them), is a PNG at RASTER px/pt instead.
@@ -20,7 +20,7 @@ import { Cmd, Op, type RawPage } from "../pdf/trace.ts";
 import { Item } from "../pdf/paths.ts";
 import { release } from "../pdf/mupdf.ts";
 
-export const PAD = 1.0, SVG_MAX = 2e6, RASTER = 4;
+const PAD = 1.0, SVG_MAX = 2e6, RASTER = 4;
 
 /** whether something the selection paints lies in a group with a blend mode (not merely its groups replayed round it) */
 function blended(raw: RawPage, sel: Selection): boolean {

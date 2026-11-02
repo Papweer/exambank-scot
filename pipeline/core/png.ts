@@ -1,4 +1,4 @@
-// PNG files from pixels (filter 0 rows, deflated): the development server's originals, the tools' pictures.
+// PNG files from pixels (filter 0 rows, deflated): the development server's views of the print, the tools' pictures.
 //   encodePng(w, h, data, channels) -> bytes   (channels 1: grey, 3: RGB)
 
 import zlib from "node:zlib";

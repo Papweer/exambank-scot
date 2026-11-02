@@ -65,7 +65,7 @@ Trebuchet, Courier, Symbol or Times. Embedding is unrestricted (`fsType` 0). Goi
   a missing one, or another version, stops the run.
 - **Nothing extracts fonts from the PDFs.** Glyphs a PDF cannot name are named by their shapes
   ([converter/1_reading.md](converter/1_reading.md)).
-- Figures and AH Mathematics' printed originals are drawn from the papers' own pages, their text as outlines: a
+- Figures are drawn from the papers' own pages, their text as outlines: a
   reproduction of the papers, not a font.
 
 ## The sources

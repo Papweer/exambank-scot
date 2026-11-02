@@ -1,5 +1,5 @@
 // Pictures in figure files (docs/converter/5_assembly.md,
-// "Writers: figure files, pictures, originals, printed planes"): what the replay sends the SVG writer in a picture's
+// "Writers: figure files, pictures, printed planes"): what the replay sends the SVG writer in a picture's
 // place, made once per document image and size drawn. A picture printed in CMYK is converted to RGB; one embedded
 // denser than the site draws it (SITE_PX: a photograph at the print's 300 dpi is about 4 px/pt) is drawn down to that
 // density where that at least halves its pixels (a re-encoding is worth its loss only there). No PDF object is edited;

@@ -2,7 +2,7 @@
 
 Every question in the bank and every question a user makes or edits uses one shape, the same for every SQA course:
 format 1. A question holds its content, positioned objects drawn as the paper prints them, and its
-metadata. This file covers the rules the format serves, files and ids, the question and its pieces, the originals,
+metadata. This file covers the rules the format serves, files and ids, the question and its pieces,
 every object type and field, marking schemes in the format, the development export, the site's dataset, and what the
 browser keeps (the bank format). How it is drawn is [site/rendering.md](site/rendering.md); how the converter makes it
 is [converter/5_assembly.md](converter/5_assembly.md).
@@ -13,7 +13,6 @@ Contents:
 - [Files and ids](#files-and-ids)
 - [A question](#a-question)
 - [A piece](#a-piece)
-- [Originals](#originals)
 - [Objects](#objects)
 - [Characters](#characters)
 - [Marking schemes](#marking-schemes)
@@ -39,7 +38,7 @@ Contents:
 - **Maths is LaTeX, drawn by MathJax.** A formula is a formula run inside its text (or a text holding only it, for a
   display equation), drawn by MathJax tuned to look like MathType. Text the papers set as text stays text, symbols
   included ("8.5500 × 10⁻¹³ J"; chemistry's equations with their → and ⇌). Variables are maths everywhere. Formulas are
-  never drawn from the printed glyphs, except in a course shown as printed ([Originals](#originals)).
+  never drawn from the printed glyphs.
 - **The house fonts.** All text is in sqa-font, what a document prints in Trebuchet MS in sqa-scheme (sqa-font's
   drawings on Trebuchet MS's printed widths), code in sqa-code, and what a house-font paper prints in Times (the older
   Computing Science papers' code, a flowchart, a mock web page) in sqa-serif ([fonts.md](fonts.md)). Papers in other
@@ -154,8 +153,7 @@ is, challenging when any is ([site/editor.md](site/editor.md#the-questions-detai
 The measured typography of the question's paper (`style`) and its scheme (`ms_style`, written questions only): `size`
 (the body size, pt), `lf` (a line's pitch is `lf` × the largest size on it), `ps` (the space more before a paragraph,
 pt), `sup: {size, up}` and `sub: {size, down}` (a script's share of the size, and its shift as a share of the size it
-was set at), and on a course shown as printed `face: "serif"` where the paper prints its text in a serif (old AH
-Mathematics' Times: the site sets a part's given in it, any of its runs without a `font`). A re-set document carries its re-set style. A copy
+was set at). A re-set document carries its re-set style. A copy
 keeps both, so it renders exactly as the bank's.
 
 ### maths and maths_styles
@@ -213,7 +211,6 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | `spaces` | Answer space inside the piece with more of it after (below) |
 | `marks` | A marking row's max mark ([Marking schemes](#marking-schemes)) |
 | `same` | In place of all the above: `{"same": "<first part>"}`, a part printed in another part's frame (below) |
-| `orig` | A course shown as printed: the frame as printed ([Originals](#originals)) |
 
 **Coordinates** are PDF points, origin top-left, y down; every object is placed in its parent's frame (the piece, a
 group or a table cell). On a paper x = 0 is the question-number edge (a block printed across the page over a
@@ -239,24 +236,6 @@ A part printed in another part's frame (their printed content crosses their bord
 rows, a figure across two parts) has `{"same": "<the first part>"}` in place of a frame of its own, in `pieces` or
 `ms`. That frame holds both parts' slots, each with its `part`; its marks slots show their own parts' marks. The site
 draws it wherever either part is shown, and the editor edits it under its first part.
-
-## Originals
-
-A course whose questions no conversion gets right everywhere (AH Mathematics: its formulas and its schemes' working)
-has `"originals": true` in its `course.json`. Its converted question is kept for the editor, and each frame (a piece, a
-marking row, the header) also gets `orig`, the frame as printed, which every other page draws in place of the frame's
-own `h`, `x0` and `objects` (`printed` in `site/js/ui.js`).
-
-`orig` is `{h, x0?, objects}`:
-
-- an `img` per page region (no id), `q/<id>/orig-<side>-<frame>-<region>.svg`, `<side>` `q`, `ms` or `head` and
-  `<frame>` the frame's key (`row` for the header): exactly the ink the converted frame was made from, its glyphs as
-  outlines, placed where the page printed it, the printed slots' glyphs left out (`pipeline/render/originals.ts`);
-- then each of the converted frame's slots copied (its `id`, `k`, `part`, `steps`) at its printed place, so a page
-  fills them as it fills the converted frame's: renumbered, relabelled, marks shown or not.
-
-`h` is the frame's printed height. A frame without `orig` is drawn converted. The editor drops every `orig` from its
-working copy and shows the printed version with Show original; a copy saved has no originals.
 
 ## Objects
 
@@ -433,7 +412,7 @@ The converter writes each question to `courses/<course>/pipeline/export/q/` (not
 | File | What it is |
 |---|---|
 | `<id>.json` | The question in this format without its classification (no `meta`; the index's marks), keys sorted |
-| `<id>/` | Its figure files (`fig-<n>.svg` or `.png`) and, in a course shown as printed, its originals (`orig-…svg`) |
+| `<id>/` | Its figure files (`fig-<n>.svg` or `.png`) |
 | `<id>.work.json` | The work file: what it was made from (each object's printed place, letters and faces, the planes each region replays, each side's body face, the re-set report, corrections that match nothing, columns moved, options found), which the checks, the comparison and the review page read and the site never sees. Its fields: [converter/5_assembly.md](converter/5_assembly.md#the-work-file); how they are read: [converter/6_checks.md](converter/6_checks.md) |
 
 ## The site's dataset
@@ -453,7 +432,7 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 | `site/data/<course>/principles.json` | A course marking by type of question: its marking principles, `{sets: [{id, papers, ms_style, general, types}]}`, a set per course revision: `id` the series' (or the series its `course.json` `principles` names: N5 History 2014's are 2015-17's), `papers` its papers, oldest first, `general` its general principles and `types` each type's (`key` its name as a slug, `"evaluate-the-usefulness"`, the newest paper's in printed order first), each a piece ([A piece](#a-piece)) with its `title` (the general principles' heading as printed, a type's name: "Evaluate the usefulness") and `from` (its paper: the newest printing it); `ms_style` the scheme style its pieces were converted in, each piece's own where their papers' differ. No formula in them. |
 | `site/data/<course>/glyphs.svg` | Every glyph its formulas draw, once, by id (a course with formulas) |
 | `site/data/<course>/q/<id>.json` | The full question, with its classification and given its credits |
-| `site/data/<course>/q/<id>/` | Its figure files (and originals) |
+| `site/data/<course>/q/<id>/` | Its figure files |
 | `site/data/<course>/res/<sheet>.json` and `res/<sheet>/` | A sheet (data sheet, relationships sheet): `{format, course, id, title, pages: [{w, h, text, objects: [an img]}], edition?, older?}`, each page without the paper's page number as an SVG of its own vectors, `text` its text layer's file (as a supplementary sheet's) |
 | `site/data/<course>/res/<paper>-supp.json` and `res/<paper>-supp/` | A paper's supplementary sheets (its index file's): `{format, course, paper, title, sheets: [{n, title, for: [{q, parts}], spread, pages: [{src, w, h, turn, head?}]}]}`, each page without its footer as an SVG of its own vectors ([converter/5_assembly.md](converter/5_assembly.md)), `turn` 90 or 270 for a page printed turned, `head` its heading's box, `text` its text layer's file (`{format, w, h, runs: [{s, x, y, size, w, a?}]}`, the page's text in reading order) |
 
@@ -550,6 +529,6 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
   make text fit.
 - **Chemistry's equations are text** where the papers set them as text (subscripts as small text, → and ⇌ in sqa-font),
   not LaTeX with mhchem; LaTeX only where a paper set an equation as a formula.
-- **Originals only where conversion cannot be made reliable** (AH Mathematics so far); other courses stay converted
-  everywhere, improved through the converter and the MathJax tuning.
+- **Every course is drawn converted**, improved through the converter and the MathJax tuning; no page shows a printed
+  frame in place of its own.
 - **No compatibility** before launch: no migrations, no old formats read.

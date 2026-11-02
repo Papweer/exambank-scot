@@ -19,18 +19,15 @@ import { r2, type Box } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { frameSelections } from "../render/selections.ts";
 import { paperIndex } from "../index/spec.ts";
-import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { faceCode, heldAlong } from "../text/design.ts";
 import { pictureHook } from "../render/pictures.ts";
-import { originalFile, regionInk } from "../render/originals.ts";
-import { figureFile, PAD, paintsIn, selectionOf, svgFaults } from "../render/svg.ts";
+import { figureFile, paintsIn, selectionOf, svgFaults } from "../render/svg.ts";
 import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { widenLabels } from "../reset/labelcols.ts";
 import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
-import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { loose, segments, strokeEnds } from "../pdf/strokes.ts";
 import { claimSide, type FigureObj, type Side } from "../structure/region.ts";
@@ -40,7 +37,7 @@ import { documentStyle, styleEntry } from "../maths/styles.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
-import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
+import { objectsOf, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
@@ -91,13 +88,6 @@ function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string;
     if (!shown) slotAsText(list, slot, style);
   }
 }
-
-/** where a course is shown as printed, the face its paper prints its text in when it is no sans ({face: "serif"}): what
- *  the site sets beside the original in that face, a part's given (: old AH Mathematics' Times) */
-const printedFace = (ctx: QuestionContext, doc: SourceName): { face?: "serif" } => {
-  const family = ctx.measures(doc).profile.body.family;
-  return ctx.course.config.originals && family && FAMILIES[family].face === "serif" ? { face: "serif" } : {};
-};
 
 /** a number slot's printed form where words stand with its number ("Question 3": "Question #", the social subjects'
  *  headings), which the site fills with the number shown; a number printed alone ("3.") has none */
@@ -219,8 +209,6 @@ interface Assembled {
   resets: Partial<Record<"paper" | "ms", ResetReport>>;
   mathsStyles: ReturnType<typeof documentStyle>[];
   atOf: Map<ObjIR, number[]>;                       // (where each object printed in its frame: before re-setting)
-  absAt: Map<ObjIR, number[]>;                      // (and where in its frame, a cell's object too)
-  printedH: Map<FrameIR, number>;                   // (each frame's height as printed)
   figureOf: Map<number, { s: Side; f: FigureObj }>;
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
   fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
@@ -242,9 +230,7 @@ function assembleSides(ctx: QuestionContext): Assembled {
   const work: Work = { objects: {}, planes: {}, face: {} };
   const msFrames: FrameIR[] = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])], all = [...pieces, ...msFrames];
   for (const sd of [paper, ...(ms ? [ms] : [])]) { const dm = ctx.measures(sd.doc); work.face[sd.side] = { house: dm.profile.body.family === "house", size: styleOf(dm).size }; }
-  const atOf = new Map<ObjIR, number[]>(), absAt = new Map<ObjIR, number[]>();
-  const printedH = new Map<FrameIR, number>(all.map((f) => [f, f.h]));
-  for (const f of all) for (const [o, x, y] of placed(f.objects)) absAt.set(o, [x, y]);
+  const atOf = new Map<ObjIR, number[]>();
   for (const f of all) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
   const sides = [paper, ...(ms ? [ms] : [])], figureOf = new Map<number, { s: Side; f: FigureObj }>();
   for (const s of sides) for (const o of s.objects) if (o.kind === "figure") figureOf.set(o.id, { s, f: o });
@@ -283,12 +269,11 @@ function assembleSides(ctx: QuestionContext): Assembled {
     const got = tickOptions(f, tickSquares(ctx, f), course.options);
     if (got.length) { ticks.set(f, got); work.options = { kind: "ticks", keys: got.map((t) => t.key) }; }
   }
-  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, absAt, printedH, figureOf, letters, boxes, fills, ticks };
+  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, ticks };
 }
 
 /** the assembled frames as the format writes them: each object with its id in reading order and its work entry, each
- *  figure's file made by replay and named in the order written, the formulas' maths entries, a course shown as
- *  printed its originals */
+ *  figure's file made by replay and named in the order written, the formulas' maths entries */
 class QuestionWriter {
   readonly ids = new Map<ObjIR, string>();
   readonly maths: Record<string, MathsEntry> = {};
@@ -359,35 +344,15 @@ class QuestionWriter {
     }
   }
 
-  /** a course shown as printed: the frame's ink by region, then its slots */
-  private original(f: FrameIR, s: Side): Json {
-    const ctx = this.ctx, piece = s.pieces.findIndex((p) => p.key === f.key), objects: Json[] = [], tag = f.side === "paper" ? "q" : f.side;
-    const asText = new Set([...objectsOf(f.objects)].flatMap(([o]) => (o.t === "text" && o.mark ? [o.id] : [])));   // (marks set as text)
-    f.regions.forEach((r, k) => {
-      const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head", asText) : null;
-      if (!ink) return;
-      const { kind, bytes } = ctx.time("originals", () => originalFile(ctx, s, ink, r.page)), src = `q/${ctx.spec().id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
-      ctx.files.push({ path: src, bytes });
-      objects.push({ t: "img", src, x: r2(ink.box[0] - PAD - r.at[0]), y: r2(ink.box[1] - PAD - r.at[1] + r.dy), w: r2(ink.box[2] - ink.box[0] + 2 * PAD), h: r2(ink.box[3] - ink.box[1] + 2 * PAD) });
-    });
-    for (const [o] of objectsOf(f.objects)) if (o.t === "slot" && this.ids.has(o)) {
-      const at = this.a.absAt.get(o) ?? [o.x, o.y];   // (its printed place in the frame, a cell's slot too)
-      objects.push({ id: this.ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o), x: r2(at[0]!), y: r2(at[1]!) });
-    }
-    const x0 = Math.min(f.x0 ?? 0, ...objects.map((o) => Number(o.x)));
-    return { h: this.a.printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
-  }
-
-  /** a frame: its objects by (y, x), the comparison's selections of its regions, and its original where shown so */
+  /** a frame: its objects in reading order, the comparison's selections of its regions */
   frame(f: FrameIR, extra: Json = {}, s: Side | null = null): Json {
     const ctx = this.ctx, { pOut, mOut, work } = this.a;
     this.textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; this.textSide = s;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed)));   // (its shapes: answer rules drawn as printed among them)
     const objs = readingOrder(f.objects, this.textSize);
-    const body = { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
+    return { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
       objects: objs.map((o) => this.object(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
-    return ctx.course.config.originals && s ? { ...body, orig: this.original(f, s) } : body;
   }
 
   /** each re-set side's report in the work file, its objects by their ids */
@@ -472,7 +437,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: ExportQuesti
     type: spec.type, ...(answer ? { answer } : {}), ...(ticks.length ? { ticks: true } : {}), marks: spec.marks, parts,
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
-    style: { ...publicStyle(pOut), ...printedFace(ctx, paper.doc) }, ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
+    style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
     maths: w.maths, ...(Object.keys(w.maths).length ? { maths_styles: a.mathsStyles.map(styleEntry) } : {}),
   };

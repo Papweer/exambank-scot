@@ -29,11 +29,8 @@ Contents:
 
 ## At a glance
 
-Every course reads formulas unless its `course.json` says `"formulas": false`: 23 of the 40 do. AH Mathematics is a course
-shown as printed: the site
-draws its printed originals everywhere but the editor (`"originals": true`, [5_assembly.md](5_assembly.md)). Its
-formulas are still read, drawn and checked like any other course's, and it belongs in every formula measurement: its
-formulas are the hardest in the bank.
+Every course reads formulas unless its `course.json` says `"formulas": false`: 23 of the 40 do. AH Mathematics belongs in every
+formula measurement: its formulas are the hardest in the bank.
 
 For each piece region of a question, after its tables:
 

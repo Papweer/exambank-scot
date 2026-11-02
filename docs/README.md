@@ -104,8 +104,7 @@ The standing rules a change to the project keeps. Each file's Decisions section 
 
 - **Questions look as printed, and an edit changes nothing else.** The printed layout is kept: structure (headers,
   rules, label slots) is added round the printed content, which is never re-flowed or rearranged to fit a design.
-  Formulas are LaTeX drawn by MathJax tuned to MathType; only a course flagged `originals` (AH Mathematics) shows its
-  printed originals, and only outside the editor.
+  Formulas are LaTeX drawn by MathJax tuned to MathType.
 - **General rules, never code for one question.** A converter rule is about the documents: their faces, layouts and
   editors. When a measure varies for no visible reason, find its cause in the raw data (glyphs, faces, spaces, ink)
   before fitting a value to it. A per-document value is used only for a real per-document setting, and its cause is

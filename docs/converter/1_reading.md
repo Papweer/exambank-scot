@@ -638,7 +638,7 @@ Word's objects hold marks, units and words too.
 ## Replay
 
 `replay(doc, page, sel, target, ctm?, hooks?)` and `replayMany(doc, page, jobs, ctm?)` (`pdf/replay.ts`) run a page
-again directly through a filter device and send chosen ops on to other devices: figure files, originals, the outline
+again directly through a filter device and send chosen ops on to other devices: figure files, the outline
 pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages loaded on demand.
 
 - **Selection**: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows (`glyphs`) and a partial path op's

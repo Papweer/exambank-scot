@@ -1,5 +1,5 @@
 // Replay (docs/converter/1_reading.md, "Replay"): a page run again directly, its ops filtered by a selection and sent
-// on to other devices (figure files, originals, the comparison's planes). The filter device numbers callbacks as the
+// on to other devices (figure files, the comparison's planes). The filter device numbers callbacks as the
 // trace device did, and checks each against the raw op table: a page that runs differently means a stale trace
 // (REPLAY_DRIFT).
 //   openDoc(pdf, raw) -> OpenDoc

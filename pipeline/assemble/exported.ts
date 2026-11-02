@@ -19,7 +19,7 @@ export interface ExportObj extends Obj {
   rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string; _fill?: { s?: string } | null;
 }
 export type Source = RegionIR;
-export interface ExportFrame { w: number; h: number; x0?: number; source: Source[]; objects: ExportObj[]; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[]; marks?: string | null; same?: undefined; orig?: { objects: ExportObj[] } }
+export interface ExportFrame { w: number; h: number; x0?: number; source: Source[]; objects: ExportObj[]; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[]; marks?: string | null; same?: undefined }
 /** a part merged into another piece: the piece holding it, and nothing of its own */
 export interface MergedFrame { same: string; objects?: undefined; source?: undefined; marks?: undefined; spaces?: undefined }
 export type Frames = Record<string, ExportFrame | MergedFrame>;

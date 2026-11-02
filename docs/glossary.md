@@ -129,8 +129,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Course report**: Qualifications Scotland's examiners' report on a year's exam; part-by-part ones are read by
   `tools/reports.py`, older prose ones by hand. Only their facts are used.
   [courses/classification.md](courses/classification.md#how-candidates-did-reports-and-statistics)
-- **Course shown as printed** (`"originals": true`): a course whose frames are drawn from their printed originals
-  everywhere but the editor (AH Mathematics). [format.md](format.md#originals)
 - **Cover** (booklet): a built booklet's first page, drawn as the SQA's and changed in the cover editor.
   [site/pages.md](site/pages.md#covers-and-the-cover-editor)
 - **Cover** (page model): see Paint-out.
@@ -213,7 +211,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/3_structure.md](converter/3_structure.md#figures)
 - **Figure file**: a figure's drawing as an SVG (a PNG when it is large or uses blend modes), made by replaying the
   PDF: `q/<id>/fig-<n>.svg`.
-  [converter/5_assembly.md](converter/5_assembly.md#writers-figure-files-pictures-originals-printed-planes)
+  [converter/5_assembly.md](converter/5_assembly.md#writers-figure-files-pictures-printed-planes)
 - **Fit** (re-setting): the order a re-set text is made to fit its room: tracking up to 5%, left standing, one size per
   figure or table, re-breaking, shrinking to 0.85, else flagged. [converter/5_assembly.md](converter/5_assembly.md#the-fit)
 - **`fixed`**: the fields of a question or part in a classification file set by hand, which `merge` never overwrites.
@@ -415,8 +413,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Option group, row keys** (`rowkeys`): a multiple-choice option as a group of its letter slot and what it holds /
   a "which row" table whose rows are the options.
   [converter/5_assembly.md](converter/5_assembly.md#multiple-choice-options)
-- **Originals** (`orig`): a frame's printed ink as images, with its slots, drawn in place of the frame in a course
-  shown as printed. [format.md](format.md#originals)
 - **Outline character**: a character printed as filled paths or a bitmap, read by its shape and accepted on the
   review page's Outlines tab into `outlines.json`.
   [converter/1_reading.md](converter/1_reading.md#outline-characters-and-characters-printed-as-bitmaps)
@@ -472,7 +468,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Prescript**: a script set before its base (a nuclide's ²³⁸₉₂U), printed with `\prescript`.
   [converter/4_formulas.md](converter/4_formulas.md#the-tree)
 - **Printed planes**: a frame's print as text and lines, rendered by replay for the comparison, their selections kept
-  in the work file. [converter/5_assembly.md](converter/5_assembly.md#writers-figure-files-pictures-originals-printed-planes)
+  in the work file. [converter/5_assembly.md](converter/5_assembly.md#writers-figure-files-pictures-printed-planes)
 - **Print scale** (`PRINT`): drawings are made at 1 CSS px per pt; 4/3 px per pt shows a question at its printed size.
   [site/rendering.md](site/rendering.md#scaling)
 - **Profile**: (1) a document's body face and size, marks and totals columns and code faces
@@ -519,7 +515,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **`replay-drift`** (`REPLAY_DRIFT`): the error when a replayed page's ops differ from its raw trace: the trace is
   stale. [converter/run_and_tools.md](converter/run_and_tools.md#diagnosing-a-failure)
 - **Replay, selection**: running a page again through a filter device that sends chosen ops (a selection) on to another
-  device: figure files, originals, the comparison's planes. [converter/1_reading.md](converter/1_reading.md#replay)
+  device: figure files, the comparison's planes. [converter/1_reading.md](converter/1_reading.md#replay)
 - **Report, failure code**: a stage's result for a question in the reports database; each failure carries a cause
   code. [converter/6_checks.md](converter/6_checks.md#the-checks)
 - **Reports database**: `courses/<c>/pipeline/reports.sqlite`: each question's stage reports, times, comparison and

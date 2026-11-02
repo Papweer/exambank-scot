@@ -55,7 +55,6 @@ export interface CourseConfig {
   unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
   code_faces?: string[];                  // the families an older series prints code in
   answer_space?: string;                  // "ruled": the papers rule their answer space
-  originals?: boolean;                    // shown as printed (AH Mathematics)
   [key: string]: unknown;
 }
 

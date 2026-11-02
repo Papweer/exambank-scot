@@ -7,7 +7,7 @@
 //   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
 //                                      relationships sheet prints them (the course's relationships.json)
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
-//   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files and originals
+//   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files
 //   site/data/<c>/glyphs.svg           every glyph its formulas draw, once (tools/glyphsheet.ts): a formula's SVG <use>s them
 //   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet), a page each: its
 //                                      SVG (sheets.ts) and its text layer (page-N.text.json, the page's `text`)
@@ -338,7 +338,6 @@ function notExported(course: Course, kept: readonly Entry[]): string[] {
   } finally { db.close(); }
 }
 
-/** every file a site question draws (its figures and originals: each object's src under q/<id>/) */
 /** a marking principle's type as the site names it (its scheme piece's title, "Marking principles for “Explain the
  *  reasons why” questions"): its heading as printed, to its first ellipsis or listed alternative ("To what extent . . .
  *  or How important . . ."), and before what every question of the type
