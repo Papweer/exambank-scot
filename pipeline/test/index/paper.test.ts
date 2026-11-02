@@ -182,3 +182,8 @@ test("a choice's second heading and the \"or\" over it are no question's (Higher
   assert.ok(/Meditation 1\. 2$/.test(indexed("higher-philosophy", "modern_2021").file.questions.find((e) => e.q === 16)!.text));
   assert.ok(/SECTION 2 — TEXT C Advertisement/.test(indexed("n5-media", "modern_2021").file.questions.find((e) => e.q === 6)!.text));
 });
+
+test("a heading over the next question's header is measured from its first line, however high the page's top stands (old Higher Geography 2015 Q5, AH Computing Science 2023 Q5)", { skip: !fs.existsSync(loadCourse("higher-geography").pdf("old_higher_2015_ms")) }, () => {
+  assert.deepEqual(indexed("higher-geography", "old_higher_2015").file.questions.find((e) => e.part === 1 && e.q === 5)!.scheme!.regions.map((r) => r.page), [10]);
+  assert.deepEqual(indexed("ah-computing-science", "modern_2023").file.questions.find((e) => e.q === 5)!.scheme!.regions.map((r) => r.page), [5, 6, 7]);
+});

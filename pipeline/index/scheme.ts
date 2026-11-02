@@ -209,7 +209,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
           // (a run-on continues under its page's header, so a short strip over the next one's, no upright through it, is no part of this one: the
           // title or section heading the next opens with, Higher Geography 2021's "Question 4: Energy", N5 History 2015's "Section 3, Part E …")
           const ds = ix.doc.page(p).drawings, ruled = Array.from({ length: ds.n }, (_, d) => d).some((d) => ds.kind[d] === DrawKind.V && ds.box[4 * d + 1]! < end && ds.box[4 * d + 3]! > y0);
-          if (p !== a.page && hy === end && end - y0 < STRIP && !ruled) end = y0;
+          const print = Math.min(end, ...textWords(pg).filter((w) => w.box[1] >= y0).map((w) => w.box[1]));   // (from its first line: a page's top can stand well over it, old Higher Geography 2015's "Question 6: Biosphere")
+          if (p !== a.page && hy === end && end - print < STRIP && !ruled) end = y0;
         }
         if (end > y0 + 0.5 && !(segs.length && empty(ix, p, [0, y0, W, end], false))) segs.push({ page: p, rect: [0, y0, W, end] });   // (G4: a
                                                     // continuation holding something is kept however short)
