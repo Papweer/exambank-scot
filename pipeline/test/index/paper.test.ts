@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
+import { keysAt } from "../../index/overrides.ts";
 import { indexPaper } from "../../index/run.ts";
 import { buildNames } from "../../pdf/names.ts";
 
@@ -156,4 +157,23 @@ test("a rubric saying what the material is starts it; \"the scenario below\" sta
   const top = (paper: string) => indexed("higher-physical-education", paper).file.questions.find((e) => e.q === 4)!.sources![0]!.regions[0]!.rect[1];
   assert.ok(top("modern_2016") < 100);
   assert.ok(top("modern_2017") > 107);
+});
+
+test("a choice of question runs, labels to (ix) and (j), and a scheme's mark on the first of each run (N5 Philosophy 2022, 2024)", { skip: !fs.existsSync(loadCourse("n5-philosophy").pdf("modern_2024_paper")) }, () => {
+  assert.deepEqual(indexed("n5-philosophy", "modern_2022").file.choices, [{ part: 1, k: 1, of: [[3], [4]] }]);
+  const r = indexed("n5-philosophy", "modern_2024");
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(marks(r, 1, 1).slice(-9), ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"].map((n) => [`d.${n}`, 1]));
+  assert.deepEqual(marks(r, 1, 2).slice(-3), [["i", 3], ["j.i", 6], ["j.ii", 2]]);
+});
+
+test("a question's image printed on its page wants no sheet; a strip over a lead is no region of the question before; a dark shape is a picture (Higher Photography 2021, 2025)", { skip: !fs.existsSync(loadCourse("higher-photography").pdf("modern_2021_paper")) }, () => {
+  const r = indexed("higher-photography", "modern_2021");
+  assert.ok(!r.problems.some((p) => /supplementary sheet/.test(p)), r.problems.join("; "));
+  assert.deepEqual(r.file.questions.find((e) => e.q === 11)!.regions.map((x) => x.page), [6, 7, 8, 9, 10]);
+  assert.ok(!indexed("higher-photography", "modern_2025").problems.some((p) => /prints no picture/.test(p)));
+});
+
+test("a key given by hand has the scheme's key's form", () => {
+  assert.deepEqual(keysAt({ modern_2023: { "1_3": [{ kind: "key", answer: "B", why: "the scheme prints the option's picture" }] } }, "modern_2023"), [[3, "B"]]);
 });

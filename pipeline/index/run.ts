@@ -15,19 +15,19 @@ import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { cutRegions, leftOut } from "./columns.ts";
-import { creditOverrides, readCredits } from "./credits.ts";
+import { creditOverrides, pictured, readCredits } from "./credits.ts";
 import { ixDoc, linesOf, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps, unmapped } from "./maps.ts";
 import { GENERAL_N, readPrinciples } from "./principles.ts";
-import { indexOverrides, marksFixes, typesAt } from "./overrides.ts";
+import { indexOverrides, keysAt, marksFixes, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { removals } from "./removed.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
-import { mentioned, missingSheets, readSupplements, wholePaper } from "./supplements.ts";
+import { mentioned, missingSheets, readSupplements, SHOWN_HERE, wholePaper } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
 
 /** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers; a
@@ -81,11 +81,13 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
+  scheme.key.push(...keysAt(indexOverrides(course), paper));   // (answers the scheme prints as pictures)
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
   const named = mentioned(p.ix, questions);
   if (supp) wholePaper(supp, questions, named);
   const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
+  for (const q of questions) if (SHOWN_HERE.test(q.text) && pictured(p.doc, q)) missing.delete(`${q.part}_${q.q}`);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0);
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
     const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)

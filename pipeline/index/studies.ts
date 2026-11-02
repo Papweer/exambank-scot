@@ -180,7 +180,8 @@ export function leadIns(ix: IxDoc, questions: Question[]): void {
       const y = below ? pictureTop(page, line.y) : line.y - 2, i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y));
       const next = questions[i], last = questions[i - 1];
       if (!next || (last && Number(STUDY_PART.exec(t)?.[1]) === last.q)) continue;   // (Higher Care 2019's, between 5 (a) and (b): it stays in 5)
-      if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]));
+      if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]))
+        .filter((r, k) => k === 0 || r.page !== p || !empty(ix, p, r.rect));   // (a page's strip over the lead, nothing printed there: Higher Photography 2021 Q11's)
       if (next.page === p) next.regions[0]!.rect[1] = Math.min(next.regions[0]!.rect[1], y);
       else next.regions.unshift({ page: p, rect: [next.regions[0]!.rect[0], y, next.regions[0]!.rect[2], page.bottom] });
     }

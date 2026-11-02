@@ -21,9 +21,9 @@ export interface TreePart { label: string; parent: string | null; seg: number; y
 const v = vocabulary().labels, CONTINUED = new RegExp(`^\\(?${vocabulary().continued}\\)?$`);
 const LETTER = new RegExp(`^\\((${v.letter})\\)$`), CAP = new RegExp(`^\\((${v.capital})\\)$`), SUBCAP = new RegExp(`^\\((${v.subroman})\\)$`);
 const ROMAN = new RegExp(`^\\((${v.roman})\\)$`), BOTH = new RegExp(`^\\((${v.letter})\\)\\((${v.roman})\\)$`);
-const BARE_LETTER = new RegExp(`^${v.letter}$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
 export const LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];   // (the vocabulary's letter and roman, as lists: a
-export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];   //  range's members, a label's kind)
+export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"];   //  range's members, a label's kind; the tenth letter, bracketed, is no bare "j")
+const BARE_LETTER = new RegExp(`^[${LETTERS.join("")}]$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
 const MARK_ALONE = /^\p{Nd}{1,2}$/u;
 const STRAY = new Set(["`", "'", "‘", "’", "´"]);   // stray marks a scheme's question column can hold
 const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's marks as an old scheme prints them

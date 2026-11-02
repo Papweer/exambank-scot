@@ -18,7 +18,7 @@ import { Code, PipelineError } from "../core/errors.ts";
 import { readJsonOr } from "../core/json.ts";
 import type { Box } from "../core/geom.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
-import { Item } from "../pdf/paths.ts";
+import { DrawKind, Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Question } from "./questions.ts";
@@ -173,10 +173,11 @@ function namedBy(hits: Question[], lines: Piece[], paper: string, problems: stri
   return hits[score.indexOf(best)]!;
 }
 
-/** the question prints a picture on its regions or its sources' (a case study's exhibit): an image (a photograph, a scan), or vector art (a coloured fill, or a
- *  path of many curves: a stock icon), never plain lines and grey */
+/** the question prints a picture on its regions or its sources' (a case study's exhibit): an image (a photograph, a scan), or vector art (a coloured fill, a
+ *  path of many curves: a stock icon, or a dark solid shape: Higher Photography 2025 Q2's histogram), never plain lines and grey */
 const ICON_CURVES = 24;             // curves a region's drawings draw together, a picture drawn as vectors
-function pictured(doc: DocModel, e: Question): boolean {
+const DARK = 64, SOLID = 40;        // of 255, its brightest channel; pt each way
+export function pictured(doc: DocModel, e: Question): boolean {
   const meets = (r: Box, b: ArrayLike<number>, i: number) => Math.min(r[2], b[4 * i + 2]!) > Math.max(r[0], b[4 * i]!) && Math.min(r[3], b[4 * i + 3]!) > Math.max(r[1], b[4 * i + 1]!);
   for (const s of [...e.regions, ...(e.sources ?? []).flatMap((x) => x.regions)]) {
     const pg = doc.page(s.page), pics = pg.pictures, ds = pg.drawings;
@@ -188,6 +189,7 @@ function pictured(doc: DocModel, e: Question): boolean {
       let curves = 0;
       for (let k = ds.items.start[d]!; k < ds.items.start[d + 1]!; k++) if (ds.items.kind[k] === Item.C) curves++;
       if ((f !== -1 && Math.max(...ch) - Math.min(...ch) > 0.2 * 255) || curves >= 12) return true;
+      if (f !== -1 && Math.max(...ch) < DARK && ds.kind[d] === DrawKind.SHAPE && ds.box[4 * d + 2]! - ds.box[4 * d]! > SOLID && ds.box[4 * d + 3]! - ds.box[4 * d + 1]! > SOLID) return true;
       all += curves;
     }
     if (all >= ICON_CURVES) return true;

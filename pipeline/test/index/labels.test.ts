@@ -17,7 +17,7 @@ test("label forms: (a), (ii), (a)(ii), (A), (I); a scheme's bare a and ii in its
   assert.equal(classifyLabel("a", 60, W, false), null);
   assert.equal(classifyLabel("a", 300, W, true), null);
   assert.deepEqual(classifyLabel("Ii", 90, W, true), [null, "ii"]);        // (old AH 2010's scheme)
-  assert.equal(classifyLabel("(j)", 70, W, false), null);
+  assert.equal(classifyLabel("(k)", 70, W, false), null);
 });
 
 test("a tree: letters, romans under them, capitals under the latest leaf, (a)(i) as one token", () => {

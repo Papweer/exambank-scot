@@ -203,6 +203,8 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
 }
 
 const TITLED = "title:";
+/** the image a question names on a sheet, printed here too: no sheet is wanted where its page shows it (Higher Photography 2021's resource paper) */
+export const SHOWN_HERE = /\bthis\s+image\s+on\s+the\s+supplementary\s+sheet\b/i;
 
 /** the sheet a question's name means: a number, or a document's title, its own or a heading inside it (2023's "Scottish
  *  Tax Bands 2022/23", in its "Deductions from salaries") */

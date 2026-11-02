@@ -18,6 +18,7 @@ const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Que
 const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
 export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;   // (a title after a number: Higher Psychology's "Question 3 — depression OR Question 4 — memory …")
+export const EITHER_RUN = /\beither\s+questions\s+(\p{Nd}{1,2})\s*\(a\)\s*[-–—]\s*(?:\p{Nd}{1,2})?\s*\([a-z]\)\s+or\s+(?:questions\s+)?(\p{Nd}{1,2})\s*\(a\)/giu;   // (each way a run of its parts: N5 Philosophy 2022's "either questions 3(a) – 3(c) or 4(a) – 4(c)")
 export const FROM_LIST = /\bAttempt\s+(?:Question\s+\p{Nd}{1,2}\s+and\s+)?(ONE|TWO|THREE|FOUR)\s+(?:other\s+)?(?:questions?\s+)?from\s+(?:Questions?\s+)?(Q?\p{Nd}{1,2}(?:\s*(?:,|or|and)\s*Q?\p{Nd}{1,2})+)/giu;
 export const ANY_OF_REST = /\bAttempt\s+Questions?\s+(\p{Nd}{1,2}(?:\s+and\s+\p{Nd}{1,2})*)\s+and\s+any\s+(ONE|TWO|THREE|FOUR)\s+from\s+the\s+following\b/iu;
 export const ALL_ON = /^Attempt\s+ALL\s+questions\s+on\s+(?:either\s+)?(.+?)\s+or\s+ALL\s+questions\s+on\s+(.+?)\.?$/i;
@@ -40,6 +41,7 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
   for (let p = 0; p < ix.pages; p++) {
     const t = ix.text(p);
     for (const m of t.matchAll(EITHER_LIST)) listed(p, 1, [...m[0].matchAll(/\bQuestion\s+(\p{Nd}{1,2})/giu)].map((n) => Number(n[1])));
+    for (const m of t.matchAll(EITHER_RUN)) listed(p, 1, [Number(m[1]), Number(m[2])]);
     for (const m of t.matchAll(FROM_LIST)) listed(p, COUNTS[m[1]!.toUpperCase()]!, numbers(m[2]!));
     const rest = ANY_OF_REST.exec(t);               // (N5 Health and Food Technology's: the paper's others, its questions those all answer)
     if (rest) { const must = numbers(rest[1]!), part = partAt(p); listed(p, COUNTS[rest[2]!.toUpperCase()]!, questions.filter((q) => q.part === part && !must.includes(q.q)).map((q) => q.q)); }

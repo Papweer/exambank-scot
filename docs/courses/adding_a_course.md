@@ -199,7 +199,7 @@ A series' fields:
 | `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
 | `written_after_mcq` | With `parts: 2`: part 1 runs on past its `mcq` questions, written (old Higher Mathematics' Paper 1: Section A's 20, Section B from 21) |
 | `mcq_marks` | What a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2) |
-| `ticks` | `true`: its multiple choice ticks printed boxes, no letters (Photography, with `mcq` and `options: "ABCD"`): the scheme's key is read in words and matched to the options' words; an answer the scheme prints as a picture is set by hand |
+| `ticks` | `true`: its multiple choice ticks printed boxes, no letters (Photography, with `mcq` and `options: "ABCD"`): the scheme's key is read in words and matched to the options' words; an answer the scheme prints as a picture is set by hand, a `key` override in `index_overrides.json` |
 | `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
 | `name` | Its name in Browse's filter and in the model's instructions |
 | `short` | A short name (read by nothing) |

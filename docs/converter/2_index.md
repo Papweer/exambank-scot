@@ -350,7 +350,7 @@ Studies 2018 on) has its section only, though printed after the last part. A pap
 middles lie within 3 pt (a dash set taller than its words is on its line: N5 History 2014).
 
 **Choices (G14).** Where a candidate answers some of the questions, the totals read the choice. A rubric naming its
-questions counts anywhere in the paper, its covers too, each list once: "EITHER Question a OR Question b", titles after
+questions counts anywhere in the paper, its covers too, each list once: "EITHER Question a OR Question b" (or each way a run of its parts, "either questions 3(a) – 3(c) or 4(a) – 4(c)", N5 Philosophy's), titles after
 the numbers and as many ORs as it prints (Higher Psychology's list), is `k` 1 of `[[a], [b], …]`; "Attempt ONE question
 from Q2, Q3, Q4, Q5 or Q6" and "Attempt Question 1 and ONE other from Questions 2, 3 or 4" that many of those named;
 "Attempt questions 1 and 2 and any THREE from the following FOUR questions" that many of the paper's others. A section's
@@ -494,8 +494,8 @@ graph's axis title, "Average dry mass (g)": old Higher Biology 2007 Q6), each re
 
 | Form | Reads as |
 |---|---|
-| "(a)" … "(h)" | a letter (`labels.letter`) |
-| "(i)" … "(viii)" | a roman (`labels.roman`) |
+| "(a)" … "(h)", "(j)" | a letter (`labels.letter`) |
+| "(i)" … "(ix)" | a roman (`labels.roman`) |
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
@@ -684,7 +684,7 @@ caps are the part's numbers (`schemeNumbers()`).
   empty Max mark cell; the totals below check it); several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
   first number or when it prints none; a single paper mark is a first sub-part's when the scheme prints there its
   parent's total, all its sub-parts' paper marks together (Higher Biology 2023 Q15's alternative A (i) and (ii), one
-  "9"); in the old layout, a parent the paper marks only at its last sub-part (none above, none on its own lines) is
+  "9"), or the total of it and the sub-parts after it whose rows print none (N5 Philosophy 2024 Q1 (d), a "3" at every third row); in the old layout, a parent the paper marks only at its last sub-part (none above, none on its own lines) is
   marked whole when the scheme's marks over its sub-parts sum to it (old Human Biology 2013 Q3 (a)), in either layout,
 and the question itself is, where every marked part is so joined (Higher Geography 2026 Q10, "(a) describe …, and (b)
 comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
@@ -735,7 +735,7 @@ colour layouts, renders and larger drawings):
   4b"), the marks column's numbers left out, add it to those sheets; one naming an unnumbered sheet goes to the sheets
   already for it, or to the paper's only sheet. In a paper of more than one part the entry names its part too (AH
   Biology's passage sheet is Section 2 Q1's, never Section 1 Q1's). A sheet named that the paper lacks (a number no sheet has, an
-  unnumbered one with none for it, or a paper with no supplement) is the question's `sheets_missing` ("?" for an
+  unnumbered one with none for it, or a paper with no supplement; none where the question's own page prints "this image on the supplementary sheet", Higher Photography 2021's) is the question's `sheets_missing` ("?" for an
   unnumbered one) and an index problem; the structure check fails the question on it (`sheets`: AH Graphic
   Communication 2021 Q4's sheet 4 had once been lost whole, with no reason given).
 - **Text**: the sheet's words, for search.
@@ -883,6 +883,7 @@ entry with its `why` (an entry without one, or of another kind, is a `BAD_INPUT`
 |---|---|---|
 | `label` | `side` (`paper` or `scheme`), `page`, `at` [y, x], `label` ("a", "ii", "a.ii", "A"), `as?` ("letter" for a ninth part's "i") | a label at a place, in place of any read within 4 pt and 8 pt of it; its box from the short words printed there (4 pt in height, 8 pt left to 14 pt right), none where nothing prints |
 | `marks` | `part` (a label or "q"), `marks` (a number, or null: marked with another) | the part's marks, over the reading; the question's stem marks then no longer make it whole |
+| `key` | `answer` | a multiple-choice answer the scheme prints as the option's picture, no words to match (Higher Photography's) |
 | `question` | `side?` (`paper`, the default, or `scheme`), `page`, `at` [y, x] | a question's number at a place (its candidate replaced; in the scheme, the number printed there, taken whatever its weight or kind: AH History 2016 MS heads question 8 "Question 7") |
 
 Entries are for misprints and layouts no general rule reads: a scheme's misprinted labels, bare item letters, marks a

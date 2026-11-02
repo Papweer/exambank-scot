@@ -87,8 +87,8 @@
   }
  ],
  "labels": {
-  "letter": "[a-h]",
-  "roman": "(?:viii|vii|vi|iv|v|i{1,3})",
+  "letter": "[a-hj]",
+  "roman": "(?:viii|vii|vi|ix|iv|v|i{1,3})",
   "capital": "[A-F]",
   "subroman": "(?:IV|I{1,3})"
  },

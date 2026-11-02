@@ -189,13 +189,16 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (mark.length !== 1 || papers.slice(0, -1).some((n) => n.length) || !ms || sum(kids.flatMap((k) => schemeNumbers(ms, rows.get(k) ?? []))) !== mark[0]) continue;
       marked = marked.flatMap((m) => (m === kids[0] ? [whole] : kids.includes(m) ? [] : [m]));
     }
-    /** a parent's sub-parts' paper marks summed (what a scheme printing the parent's total at its first sub-row
-     *  prints there), else null */
-    const shared = (up: string): number | null => {
-      const kids = marked.filter((m) => parentOf.get(m) === up);
-      if (kids.length < 2) return null;
-      const each = kids.map((m) => paperNumbers(ix, own(m), column));
-      return each.every((n) => n.length === 1) ? sum(each.map((n) => n[0]!)) : null;
+    /** a scheme's mark at a sub-part's row is a total: of all its parent's sub-parts, or of it and those after it whose
+     *  rows print none, their paper marks summed */
+    const shared = (label: string, mark: number): boolean => {
+      const kids = marked.filter((m) => parentOf.get(m) === parentOf.get(label)), at = kids.indexOf(label);
+      let end = at + 1;
+      while (end < kids.length && !schemeNumbers(ms!, rows.get(kids[end]!) ?? []).length) end++;
+      return [kids, kids.slice(at, end)].some((run) => {
+        const each = run.map((m) => paperNumbers(ix, own(m), column));
+        return run.length >= 2 && each.every((n) => n.length === 1) && sum(each.map((n) => n[0]!)) === mark;
+      });
     };
     const result: PartFacts[] = [];
     for (const label of marked) {
@@ -216,8 +219,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme) || 2 * onPaper[0]! === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;   // (a total printed with its breakdown, N5 Art and Design's 8, 2 and 10)
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
       else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
-      else if (onPaper.length === 1 && inScheme.length === 1 && up && shared(up) === inScheme[0]) marks = onPaper[0]!;   // (the parent's
-                                                    // total at its first sub-row: Higher Biology 2023 Q15 A (i) and (ii))
+      else if (onPaper.length === 1 && inScheme.length === 1 && up && shared(label, inScheme[0]!)) marks = onPaper[0]!;   // (a run's total
+                                                    // at its first row: Higher Biology 2023 Q15 A (i) and (ii), N5 Philosophy 2024 Q1 (d)'s threes)
       else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }
       result.push({ label, marks });
     }
