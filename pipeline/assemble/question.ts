@@ -20,6 +20,7 @@ import { metrics } from "../core/site.ts";
 import { frameSelections } from "../render/selections.ts";
 import { paperIndex } from "../index/spec.ts";
 import { FAMILIES } from "../pdf/faces.ts";
+import { DrawKind } from "../pdf/paths.ts";
 import { faceCode, heldAlong } from "../text/design.ts";
 import { pictureHook } from "../render/pictures.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
@@ -402,20 +403,33 @@ class QuestionWriter {
 }
 
 const rect = (b: Box): number[] => [r2(b[0]), r2(b[1]), r2(b[2] - b[0]), r2(b[3] - b[1])];   // ([x, y, w, h], as the site's boxes)
-/** a piece's printed tick boxes, in its frame: stroked squares of TICK_BOX's side */
+/** a piece's printed tick boxes, in its frame: stroked squares of TICK_BOX's side, or cells of its side a table rules line
+ *  by line (Higher Photography 2026 Q3's column of boxes) */
 function tickSquares(ctx: QuestionContext, f: FrameIR): Box[] {
   const out: Box[] = [];
   for (const r of f.regions) {
-    const ds = ctx.page(r.doc, r.page).drawings;
+    const ds = ctx.page(r.doc, r.page).drawings, box = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+    const inside = ([x0, y0, x1, y1]: Box) => x0 >= r.rect[0] && x1 <= r.rect[2] && y0 >= r.rect[1] && y1 <= r.rect[3];
+    const side = (w: number, h: number) => w >= TICK_BOX[0] && w <= TICK_BOX[1] && Math.abs(w - h) <= 1;
+    const add = ([x0, y0, x1, y1]: Box) => { const dx = -r.at[0], dy = r.dy - r.at[1]; out.push([x0 + dx, y0 + dy, x1 + dx, y1 + dy]); };   // (as the re-set's toFrame maps a printed box)
+    const level: Box[] = [], upright: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
-      const [x0, y0, x1, y1] = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!], w = x1 - x0, h = y1 - y0;
-      if (w < TICK_BOX[0] || w > TICK_BOX[1] || Math.abs(w - h) > 1 || ds.fill[d]! >= 0 || x0 < r.rect[0] || x1 > r.rect[2] || y0 < r.rect[1] || y1 > r.rect[3]) continue;
-      const dx = -r.at[0], dy = r.dy - r.at[1];       // (as the re-set's toFrame maps a printed box)
-      out.push([x0 + dx, y0 + dy, x1 + dx, y1 + dy]);
+      const b = box(d);
+      if (!inside(b) || ds.fill[d]! >= 0) continue;
+      if (side(b[2] - b[0], b[3] - b[1])) add(b);
+      else if (ds.kind[d] === DrawKind.H && b[2] - b[0] >= TICK_BOX[0] && b[2] - b[0] <= TICK_BOX[1]) level.push(b);
+      else if (ds.kind[d] === DrawKind.V) upright.push(b);
+    }
+    const near = (a: number, b: number) => Math.abs(a - b) <= CELL_EDGE;
+    for (const top of level) {
+      const foot = level.find((b) => near(b[0], top[0]) && near(b[2], top[2]) && side(top[2] - top[0], b[1] - top[1]));
+      const up = (x: number) => upright.some((b) => near(b[0], x) && near(b[1], top[1]) && !!foot && near(b[3], foot[1]));
+      if (foot && up(top[0]) && up(top[2])) add([top[0], top[1], top[2], foot[1]]);
     }
   }
   return out;
 }
+const CELL_EDGE = 1;                // pt: a ruled box's lines meet this near
 
 export function assembleQuestion(ctx: QuestionContext): { question: ExportQuestion; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);

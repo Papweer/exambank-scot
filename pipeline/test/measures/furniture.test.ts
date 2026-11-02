@@ -271,3 +271,10 @@ test("titles side by side in one column are a nested table's, on any page it run
     assert.ok(row > 10);
   }
 });
+
+test("a question's own number under an \"OR\" is no entry in a choice's list (N5 Philosophy 2023 Q4)", { skip: !fs.existsSync(loadCourse("n5-philosophy").pdf("modern_2023_paper")) }, () => {
+  const course = loadCourse("n5-philosophy"), doc = loadDoc(course, "modern_2023_paper", buildNames(course)), f = furniture(doc, profile(doc)).pages[11]!, g = doc.page(11).glyphs;
+  let row = 0;
+  for (let k = 0; k < g.n; k++) if (g.box[4 * k + 1]! > 95 && g.box[4 * k + 3]! < 115 && g.c[k]!.trim()) { row++; assert.equal(f.glyph[k], Furn.NONE); }
+  assert.ok(row >= 5);
+});

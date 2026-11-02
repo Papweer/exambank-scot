@@ -18,7 +18,7 @@ import { r2, union, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import type { Style } from "../structure/sections.ts";
 import { chooseLetters, optionLetter, ROW, TOL } from "../structure/options.ts";
-import { objectsOf, type CellIR, type FrameIR, type ObjIR, type OptionIR, type SlotIR, type TableIR, type TextIR } from "./ir.ts";
+import { objectsOf, placed, type CellIR, type FrameIR, type ObjIR, type OptionIR, type SlotIR, type TableIR, type TextIR } from "./ir.ts";
 
 const REACH = 0.6;                  // of a letter's height: an object covering this much of it is set on its line
 const JOIN = 4.0;                   // pt: objects this close touch (a bond and the atom beside it)
@@ -143,8 +143,7 @@ export interface Tick { key: string; at: Box; box: Box; text: string }
 export function tickOptions(frame: FrameIR, squares: readonly Box[], keys: string): Tick[] {
   const rowOf = (b: Box) => Math.round(b[1] / ROW), sorted = [...squares].sort((a, b) => rowOf(a) - rowOf(b) || a[0] - b[0]);
   const list = new Set(sorted.map((b) => Math.round(b[0] / ROW))).size === 1, texts: [TextIR, number, number][] = [];
-  const walk = (os: readonly ObjIR[], dx: number, dy: number) => { for (const o of os) { if (o.t === "text") texts.push([o, dx, dy]); else if (o.t === "group") walk(o.children, dx + o.x, dy + o.y); } };
-  walk(frame.objects, 0, 0);
+  for (const [o, x, y] of placed(frame.objects)) if (o.t === "text") texts.push([o, x - o.x, y - o.y]);   // (a table's cells' too: Higher Photography 2026 Q3's options, a row's two cells)
   return sorted.slice(0, keys.length).map((at, i) => {
     const rows = sorted.filter((b) => rowOf(b) === rowOf(at)), j = rows.indexOf(at), above = Math.max(0, ...sorted.filter((b) => rowOf(b) < rowOf(at)).map((b) => b[3]));
     const words = (b: Box) => texts.filter(([t, dx, dy]) => t.y + dy + t.h / 2 > b[1] && t.y + dy + t.h / 2 < b[3] && t.x + dx + 2 >= b[0] && t.x + dx < b[2]);

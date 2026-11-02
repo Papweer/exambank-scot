@@ -24,6 +24,7 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
 
 const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
 
+const OWN_NUMBER = /^\p{Nd}{1,2}\./u;   // (a row's stripped text: a question's own number under an "OR", N5 Philosophy 2023's "4. HUME", no entry in a list)
 const EITHER = "attempteither", LISTED = /^question\p{Nd}{1,2}[—–-]/u;   // (a row's compact text: "Attempt EITHER" over "Question 2 — Personality", "OR", …)
 const TO_MATERIAL = /^(?:read|study).*(?:follow|below).*\.$/;   // (a row's compact text: the whole rubric, its full stop on this line)
 /** a rubric saying what the material under it is, where a "scenario" or "sources" says nothing: the material's first line
@@ -69,7 +70,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       const d = r.box[1] - b[3];
       return 0 < d && d < 4 * sz && QUESTION_START.test(strip(textOf(pg, r.ids)));
     })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
-    else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c)) why = Furn.CHOICE;   // (the list itself, the question it
+    else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c) && !OWN_NUMBER.test(t)) why = Furn.CHOICE;   // (the list itself, the question it
                                                                   // names in regular type, its bold heading printed below: N5 Psychology's)
     else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;

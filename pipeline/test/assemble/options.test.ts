@@ -70,6 +70,13 @@ test("tick boxes: a list's boxes take its letters, each to its words' end; an an
   assert.equal(tickAnswer(ticks, "aperture"), null);
 });
 
+test("a tick's words may be its row's table cells, the key their words run together (Higher Photography 2026 Q3)", () => {
+  const cell = (r: number, c: number, s: string) => ({ r, c, children: [{ t: "text", id: 2 + r + c, x: 2, y: 2, w: 100, h: 12, paras: [{ runs: [{ s }] }] }] });
+  const table = { t: "table", id: 1, x: 40, y: 20, w: 200, h: 44, cols: [100, 100], rows: [22, 22], cells: [cell(0, 0, "increased depth of field"), cell(0, 1, "adjusted colour cast"), cell(1, 0, "increased depth of field"), cell(1, 1, "reduced exposure")] };
+  const ticks = tickOptions({ objects: [table], w: 300 } as unknown as Parameters<typeof tickOptions>[0], [[10, 20, 32, 42], [10, 42, 32, 64]], "AB");
+  assert.equal(tickAnswer(ticks, "Increased depth of field/reduced"), "B");
+});
+
 test("tick boxes in a row of pictures: each takes its share of the row, up to the row above", () => {
   const ticks = tickOptions(frame([]), [[60, 100, 82, 122], [260, 100, 282, 122]], "AB");
   assert.deepEqual(ticks.map((t) => t.box), [[60, 0, 171, 122], [171, 0, 400, 122]]);
