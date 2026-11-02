@@ -22,6 +22,7 @@ export function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[]
 }
 
 export const THIN = 1.5, LONG = 20; // pt: a rule's piece at most this thick; a header's rule at least this long
+const HEIGHT = 0.1;                 // pt: one rule's pieces stand this level (the header's own stands 0.48 over a nested table's)
 
 /** the bands of the page's header rows (rows within `join` pt one header), grown to
  *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
@@ -43,10 +44,14 @@ export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Bo
     for (const s of shades) {
       if (s[1] >= y0 - join && s[3] <= y1 + join && boxes.some((b) => centreIn(b, s))) { lo = Math.min(lo, s[1] - frame); hi = Math.max(hi, s[3] + frame); foot = Math.max(foot, s[3]); grow(s); }
     }
+    const nested = (y: number) => {                 // (a run of rules at y within one title's shading: the top of a table in that column's cell)
+      const at = rules.filter((r) => Math.abs(r[1] - y) < HEIGHT), x0 = Math.min(...at.map((r) => r[0])), x1 = Math.max(...at.map((r) => r[2]));
+      return shades.some((s) => s[3] - s[1] > THIN && s[2] - s[0] < span && s[0] <= x0 && x1 <= s[2] && boxes.some((b) => s[1] <= b[3] && b[1] <= s[3]));
+    };
     const across = (y: number) => {                 // (rules at y under the titles, half their width: never a box's or a table's
       let s = 0;                                    //  top printed beside them, Higher CS 2015 Q3's code box under "MARKS")
       for (const r of rules) if (Math.abs(r[1] - y) < 0.5) s += Math.max(0, Math.min(r[2], right) - Math.max(r[0], left));
-      return s >= span / 2;
+      return s >= span / 2 && !nested(y);
     };
     let top: number | null = null, under: Box | null = null;
     for (const r of rules) {
@@ -66,7 +71,8 @@ export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Bo
     }
     if (top !== null) lo = Math.min(lo, top - frame);
     if (under !== null) { hi = Math.max(hi, under[1] + RULE_EDGE); foot = under[1]; }   // (to its top edge: the rule under a header is its
-    const reach = hi + join;                                       // first row's top border too)
+    for (const r of rules) if (foot < r[1] && r[1] < hi && nested(r[1])) hi = r[1];   // first row's top border too; N5 Health and Food
+    const reach = hi + join;                                       // Technology 2014 MS's nested table runs on a page under the shading, its top rule half the titles' width)
     for (const s of byTop) {
       if (lo - join <= s[1] && s[1] <= hi && hi < s[3] && s[3] <= reach && Math.min(s[2] - s[0], s[3] - s[1]) > 2 * frame
         && s[0] < right && s[2] > left && !texts.some((t) => centreIn(t, s))) { lo = Math.min(lo, s[1] - frame); hi = s[3] + frame; grow(s); }

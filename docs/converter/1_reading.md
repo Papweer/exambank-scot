@@ -926,7 +926,7 @@ Then:
   reads (U+FFFD) is drawn so too, never set as "�" (old Higher Biology 2013's Wingdings arrows).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt of each other are one band, grown to the
   shading their titles are set on, the rules just over and under them (under that shading where it runs lower: AH
-  Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under
+  Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under (a run within one title's shading is the top of a table nested in that column's cell, however wide, and stays out: N5 Health and Food Technology 2014 MS's)
   or over the titles themselves (to the rule under's top edge; a box's or table's top printed beside the titles, as
   Higher CS 2015 Q3's code box under "MARKS", is no such rule), and empty shading adjoining; a title row's second line
   inside a band is header too.

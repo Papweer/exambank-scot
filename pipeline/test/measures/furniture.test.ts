@@ -5,6 +5,7 @@ import { loadCourse } from "../../core/course.ts";
 import { vocabulary } from "../../core/vocabulary.ts";
 import { furniture } from "../../measures/furniture.ts";
 import { Furn, footerLine } from "../../measures/furn.ts";
+import { headerBands } from "../../measures/furnheaders.ts";
 import { profile } from "../../measures/profile.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc, type PageModel } from "../../pdf/page.ts";
@@ -244,4 +245,11 @@ test("a box's side in the margin band, printed at one place on every sheet, is t
   const history = loadCourse("ah-history"), doc = loadDoc(history, "modern_2026_paper", buildNames(history)), fu = furniture(doc, profile(doc)), ds = doc.page(15).drawings;
   const sides = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.kind[d] === DrawKind.V && ds.box[4 * d]! > 530 && ds.box[4 * d + 2]! < 545);
   assert.ok(sides.length >= 2 && sides.every((d) => !fu.pages[15]!.drawing[d]), JSON.stringify(sides));
+});
+
+test("a table nested in one column runs on under the header: its top rule is no header's (N5 Health and Food Technology 2014 MS)", () => {
+  const titles: [number, number, number, number][] = [[56, 58, 634, 69]], shades: typeof titles = [[51.6, 57, 127.6, 84.7], [128, 57, 326, 84.7], [326.6, 57, 394, 84.7], [394.5, 57, 779.4, 84.7]];
+  const own: typeof titles = [[51, 84.74, 127, 85.22], [128, 84.74, 326, 85.22], [326, 84.74, 394, 85.22], [394, 84.74, 779, 85.22]], nested: typeof titles = [[399, 85.22, 488, 85.7], [488, 85.22, 772, 85.7]];
+  assert.equal(headerBands(titles, shades, [], [...own, ...nested])[0]![1], 85.22);
+  assert.equal(headerBands(titles, shades, [], own)[0]![1], 85.7);
 });
