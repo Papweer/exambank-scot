@@ -10,8 +10,8 @@
 //     "(a)", a subpart's "(i)", a sub-subpart's "(A)"; a mark none
 //   starts(frames, mcq) -> each level's text starts in a side's frames: the x of the text next on each label's line,
 //     from its question number's edge
-//   courseGrid(ctx) -> each level's start in the course's newest paper (kept on disk, stamped by this code, the paper,
-//     its index file, course.json, the vocabulary and sqa-font's metrics)
+//   courseGrid(ctx) -> each level's start in the course's newest paper (kept on disk, stamped by this code, the paper's
+//     document stamp (pdf/raw.ts docStamp), its index file, course.json, the vocabulary and sqa-font's metrics)
 //   gridMove(frames, grid, mcq) -> {shift, moved}: each level's shift, and each object's (a side's frames moved onto the
 //     grid, in place; the re-set takes moved: a text's room to its column's edge is less by its move); figures side by
 //     side move alike, the one held at the frame's edge holding the others
@@ -22,6 +22,7 @@ import { writeAtomic } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { indexPath } from "../index/write.ts";
+import { docStamp } from "../pdf/raw.ts";
 import { r2 } from "../core/geom.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { claimSide } from "../structure/region.ts";
@@ -69,7 +70,7 @@ export function courseGrid(ctx: QuestionContext): Grid {
   let grid: Grid = {};
   if (newest && ids.length) {
     const file = path.join(course.path.cache, "grid.json"), src = course.pdf(course.sourceOf(newest, "paper"));
-    const now = stamp(moduleStamp(import.meta.url), fileStamp(src), fileStamp(indexPath(course, newest)), fileStamp(path.join(course.dir, "course.json")),
+    const now = stamp(moduleStamp(import.meta.url), docStamp(src, ctx.names()), fileStamp(indexPath(course, newest)), fileStamp(path.join(course.dir, "course.json")),
       fileStamp(DATA.vocabulary), fileStamp(DATA.metrics));   // (the newest paper's frames: its index, the course, the layout's metrics)
     try {
       const kept = JSON.parse(fs.readFileSync(file, "utf8")) as { stamp: string; grid: Grid };

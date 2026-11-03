@@ -15,7 +15,8 @@
 //                                      pages so; an index entry's `supp`, the sheets of its paper it uses
 //   exportSite(courseId) -> its summary line
 // Every file is written only when its bytes change (unchanged files keep their mtime) and any other file under the
-// course's folder is removed; a page image is rendered again only when its PDF changes (the course's cache/site-res.json).
+// course's folder is removed; a page image is rendered again only when its PDF or its document model changes (the
+// course's cache/site-res.json).
 // Questions, their keys and index entries are in canonical order; the taxonomy and the profile keep the course's own
 // (its units', the exam's sections').
 
@@ -40,6 +41,7 @@ import { GlyphSheet } from "./glyphsheet.ts";
 import { RENDER, sheetPage, textLength } from "./sheets.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
+import { docStamp } from "../pdf/raw.ts";
 import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
 import { GENERAL_N, typesUsed } from "../index/principles.ts";
 
@@ -161,15 +163,17 @@ function examMismatches(course: Course, indexes: Map<string, IndexFile>): string
 const STAMP = new RegExp(`${escaped(vocabulary().stamp.start)}.*?(?:${escaped(vocabulary().stamp.end)}|$)`, "g");
 const sheetWords = (text: string) => text.replace(STAMP, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
 
-/** page images, rendered again only when their PDF, the rendering (sheets.ts) or what their JSON is made from changes, or
- *  a file is not as rendered: {json path: {key, files: {path: sha256}, json}} */
+/** page images, rendered again only when their PDF (its document model's stamp, pdf/raw.ts docStamp, where its text is
+ *  read), the rendering (sheets.ts) or what their JSON is made from changes, or a file is not as rendered: {json path:
+ *  {key, files: {path: sha256}, json}} */
 type Rendered = Record<string, { key: string; files: Record<string, string>; json: string }>;
 
 const SHEETS_CODE = moduleStamp(new URL("./sheets.ts", import.meta.url).href);
 
-/** made: what the JSON is made from beside the PDF (a sheet's course.json entry, a paper's supplements in its index) */
-function rendered(out: Out, cache: Rendered, rel: string, pdf: string, made: unknown, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
-  const key = stamp(fileStamp(pdf), RENDER, SHEETS_CODE, canonical(made)), hit = cache[rel];
+/** from: the PDF's stamp; made: what the JSON is made from beside the PDF (a sheet's course.json entry, a paper's
+ *  supplements in its index) */
+function rendered(out: Out, cache: Rendered, rel: string, from: string, made: unknown, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
+  const key = stamp(from, RENDER, SHEETS_CODE, canonical(made)), hit = cache[rel];
   if (hit?.key === key && Object.entries(hit.files).every(([f, sha]) => out.has(f) && fileStamp(path.join(out.dir, f)) === sha)) {
     for (const f of Object.keys(hit.files)) out.keep(f);
     out.write(rel, hit.json);
@@ -192,7 +196,7 @@ function sheets(course: Course, out: Out, cache: Rendered, names: () => NameTabl
   for (const sheet of (course.config.sheets ?? []) as Json[]) {
     const newest = course.newest(), file = sheet.file ? path.join(course.path.papers, sheet.file) : newest ? course.pdf(`${newest}_paper`) : null;
     if (!file || !fs.existsSync(file)) { console.log(`no ${sheet.file ?? "newest paper"} in the course's papers: no ${String(sheet.title).toLowerCase()}`); continue; }
-    rendered(out, cache, `res/${sheet.id}.json`, file, sheet, () => {
+    rendered(out, cache, `res/${sheet.id}.json`, docStamp(file, names()), sheet, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf"), files: [string, Uint8Array][] = [], pages: Json[] = [];
       const model = sheet.file ? loadDoc(course, `sheet_${sheet.id}`, names(), file) : loadDoc(course, `${newest}_paper`, names());   // (its text)
       try {
@@ -229,7 +233,7 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
     if (!live.length && !maps.length) continue;
     const pdf = live.length ? course.pdf(`${key}_supp`) : path.join(folder, maps[0]!.file), rel = `res/${key}-supp.json`;
     const made = maps.length ? { live, maps: maps.map((m) => ({ ...m, stamp: fileStamp(path.join(folder, m.file)) })), ppi: MAP_PPI } : live;
-    const json = rendered(out, cache, rel, pdf, made, () => {
+    const json = rendered(out, cache, rel, live.length ? docStamp(pdf, names()) : fileStamp(pdf), made, () => {   // (a map: no text)
       const files: [string, Uint8Array][] = [], sheetsOut: Json[] = [];
       if (live.length) {
         const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf");
@@ -464,7 +468,7 @@ export async function exportSite(courseId: string): Promise<string> {
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   let nameTable: NameTable | null = null;
-  const names = () => (nameTable ??= buildNames(course));   // (the sheets' text, only when one is made again)
+  const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)
   const supp = supplements(course, out, cache, kept, indexes, names);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
     const s = supp.get(e.paper)?.get(`${e.part}_${e.q}`) ?? supp.get(e.paper)?.get(`_${e.q}`);

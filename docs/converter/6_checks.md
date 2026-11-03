@@ -91,7 +91,7 @@ printed twice, before and after a white box, is held by its first copy, old High
 character assembled from pieces (no one glyph of the trace's) as its box. Grey under `INK` (160) in the print with
 none under `KNOWN` (230) in the model's drawing a pixel round is lost; blobs of it (`JOIN`, 2 px) of `MIN` (6 px) or
 more, each in the piece whose region holds its middle, fail. Once per document, cached in the course's
-`pipeline/cache/ink.sqlite` by the trace's key, the names' digest, this code and the data the furniture reads. It
+`pipeline/cache/ink.sqlite` by the document stamp (the trace, the names, the page model's code), this code and the data the furniture reads. It
 found, on the first pass over the bank (2026-10-27), 34 sides losing ink, every one a reading or furniture fault
 since fixed: filled rings, frames of two rectangles drawn opposite ways and photographs clipped round their subject
 taken as covers of what shows through them, clipped curves and fills whose ends lie outside their window taken as

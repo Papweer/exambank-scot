@@ -323,7 +323,8 @@ level a little apart from where the newest paper does. Each level's text column 
   within `LINE` of the label's, or its box across the label's line, a text a tall formula lifts: old AH Mathematics
   2012 and 2013 P1 Q8's "∫ x² cos 3x dx", its top 4.3 pt over the number's, had left the line's tail 207.9 pt in its
   column and thrown the stem off its frame). It is kept in
-  `courses/<c>/pipeline/cache/grid.json`, stamped by `grid.ts` and the newest paper's PDF.
+  `courses/<c>/pipeline/cache/grid.json`, stamped by `grid.ts` and the newest paper's document stamp
+  ([run_and_tools.md](run_and_tools.md#caches-and-stamps)).
 - **The move** (`gridMove`): each level's shift is the grid's start less the question's own (its median start). A label moves with its
   level's text; every other object with the last column starting at or before it (within `EDGE`, 1 pt), one starting
   before every column with the first column (old Higher Physics' options set 1.5 pt left of their stem's text; old AH

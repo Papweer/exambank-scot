@@ -38,7 +38,7 @@ import { release } from "./mupdf.ts";
 import type { NameTable } from "./names.ts";
 import type { DocModel, FontInfo, Glyphs, PageModel } from "./page.ts";
 import type { Drawings, Pictures } from "./paths.ts";
-import { rawKey } from "./raw.ts";
+import { docStamp } from "./raw.ts";
 import { openDoc, replay, type OpenDoc } from "./replay.ts";
 
 export interface ReadChar { c: string | null; rival: string | null; score: number; family: string | null; box: Box; drawings: number[]; size: number; base: number }   // (size,
@@ -81,9 +81,9 @@ export function references(doc: DocModel): Reference[] {
 
 export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[] {
   const course = doc.course, file = path.join(course.path.cache, "outlines", `${doc.source}.json`);
-  const now = stamp(rawKey(course.pdf(doc.source)), CODE, names.digest, fileStamp(DATA.vocabulary),   // (the glyphs as named; the
-    ...PROJECT_FONTS.map((f) => fileStamp(path.join(ROOT, "site", "fonts", `${f}.ttf`))));             //  fonts read against: the installed
-                                                                                                     //  ones' hashes are the vocabulary's)
+  const now = stamp(docStamp(course.pdf(doc.source), names), CODE, fileStamp(DATA.vocabulary),   // (the document's; the fonts read
+    ...PROJECT_FONTS.map((f) => fileStamp(path.join(ROOT, "site", "fonts", `${f}.ttf`))));      //  against: the installed ones' hashes
+                                                                                              //  are the vocabulary's)
   const kept = readJsonOr<{ stamp: string; clusters: ReadCluster[] } | null>(file, null);
   if (kept?.stamp === now) return kept.clusters;
   const out: ReadCluster[] = [];

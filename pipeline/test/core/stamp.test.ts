@@ -5,6 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { clearStamps, codeOf, fileStamp, moduleFiles, moduleStamp } from "../../core/stamp.ts";
+import type { NameTable } from "../../pdf/names.ts";
+import { docStamp } from "../../pdf/raw.ts";
 
 test("a module's stamp follows its imports and nothing else", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stamp-"));
@@ -61,4 +63,13 @@ test("the checker's stamp holds no reader: a reader edit re-checks no comparison
   const checker = moduleFiles(at("compare/report.ts"));
   assert.ok(checker.includes(at("look/formula.ts")));
   for (const f of ["pdf/page.ts", "pdf/read.ts"]) assert.ok(!checker.includes(at(f)), f);
+});
+
+test("a document's stamp holds the reader and the glyphs' names: a reader edit remakes what the page model made", () => {
+  const at = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
+  const model = moduleFiles(at("pdf/page.ts"));
+  for (const f of ["pdf/read.ts", "text/rows.ts", "pdf/rulelines.ts", "pdf/outlinereads.ts"]) assert.ok(model.includes(at(f)), f);
+  const pdf = at("test/core/stamp.test.ts"), names = (digest: string) => ({ digest }) as NameTable;
+  assert.equal(docStamp(pdf, names("a")), docStamp(pdf, names("a")));
+  assert.notEqual(docStamp(pdf, names("a")), docStamp(pdf, names("b")));
 });

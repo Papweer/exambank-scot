@@ -9,8 +9,8 @@
 //     comment taken out, pushed in order)
 //   stamp(...parts): sha256 of the parts joined
 //   clearStamps(): forget the memos (tests; a long-lived process after editing code)
-//   DATA: the shared data files caches are made from (the face table and phrases, sqa-font's metrics): a cache stamps
-//     those it reads, as fileStamp(DATA.vocabulary)
+//   DATA: the shared data files caches are made from (the face table and phrases, sqa-font's metrics, the character
+//     classes): a cache stamps those it reads, as fileStamp(DATA.vocabulary)
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -23,6 +23,7 @@ const files = new Map<string, { mtime: number; size: number; hash: string }>();
 export const DATA = {
   vocabulary: path.join(ROOT, "shared", "vocabulary.json"),   // (the face table, phrases, the installed fonts' hashes)
   metrics: path.join(ROOT, "site", "fonts", "metrics.json"),  // (sqa-font's, sqa-serif's and sqa-code's advances and kerning)
+  chars: path.join(ROOT, "shared", "chars.json"),             // (core/chars.ts's character classes)
 } as const;
 
 export function sha256(data: string | Uint8Array): string {

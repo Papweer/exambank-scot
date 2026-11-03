@@ -21,8 +21,8 @@
 // (floor: MathType's sign at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's
 // top (over), the sign's foot under the radicand's or its line (foot).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
-//     MathJax's tables and packages, the document, course.json, the names' digest, the vocabulary and sqa-font's
-//     metrics); the shared style where MathJax is not started, the course reads no formulas
+//     MathJax's tables and packages, the document's stamp (pdf/raw.ts docStamp), course.json, the vocabulary and
+//     sqa-font's metrics); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
 //   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, matrix_gap?, surd?}:
 //     as a question carries it (maths_styles), each where its own
@@ -37,6 +37,7 @@ import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { PageModel } from "../pdf/page.ts";
+import { docStamp } from "../pdf/raw.ts";
 import { canon } from "./canon.ts";
 import { mathsContext, readFormulas, type FormulaRead } from "./formulas.ts";
 import { print, TIGHT } from "./latex.ts";
@@ -80,8 +81,8 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
   if (!mathJaxReady() || ctx.course.config.formulas === false) { styles.set(key, style); return style; }
   const file = path.join(ctx.course.path.cache, "maths-styles", `${doc}.json`);   // (on disk, a course's workers share it)
   const stampNow = stamp(moduleStamp(import.meta.url), ...["glyphs.json", "advances.json", "style.json"].map((f) => fileStamp(path.join(ROOT, "shared", "mathjax", f))),
-    fileStamp(ctx.course.pdf(doc)), fileStamp(path.join(ctx.course.dir, "course.json")), ctx.names().digest, fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
-    // course.json's code faces, the glyphs as named, the measures' inputs, MathJax's and its font's versions
+    docStamp(ctx.course.pdf(doc), ctx.names()), fileStamp(path.join(ctx.course.dir, "course.json")), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
+    // the document's model, course.json's code faces, the measures' inputs, MathJax's and its font's versions
     ...MATHJAX_PACKAGES.map((p) => fileStamp(path.join(ROOT, "node_modules", ...p.split("/"), "package.json"))));
   try {
     const kept = JSON.parse(fs.readFileSync(file, "utf8")) as { stamp: string; style: Style };

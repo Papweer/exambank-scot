@@ -552,7 +552,7 @@ ink, its baseline its foot: nothing beside it to place it by; a → in a formula
 no side bearing (`NO_BEARING`): its box would part a formula from the word before it.
 
 **For review.** `documentOutlines(doc)` keeps each document's clusters and readings in
-`courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The
+`courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the document stamp and `outlinereads.ts`'s code. The
 review server shows them; what the maintainer accepts (with the characters given, one a shape, or two where a shape is
 two printed touching: "ln", "99") is written to `courses/<c>/outlines.json` (`writeAccepted()`): `{source:
 {"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?, chars: [{c, family, box, drawings, size, base}], when?,
@@ -795,8 +795,10 @@ How tables and the scheme frame read them is in [3_structure.md](3_structure.md)
 
 `docMeasures(doc, names)` (`measures/document.ts`) measures a document once, so no later stage carries a fixed size or
 gap, and keeps the record in `courses/<c>/pipeline/cache/measures.sqlite` (table `measures`, keyed by source). The
-stamp is the raw key, the names' digest, the module stamp of `document.ts` with its imports (the measures, rows, rule
-lines, the vocabulary loader, the page model, the index's document view), `shared/vocabulary.json`'s hash and the course's `course.json` hash. The
+stamp is the document stamp (`pdf/raw.ts` `docStamp`: the raw key, the names' digest, the page model's code with the
+reader, rows and rule lines, `shared/chars.json`), the module stamp of `document.ts` with its imports (the measures, the
+vocabulary loader, the index's document view), `shared/vocabulary.json`'s and sqa-font's metrics' hashes and the
+course's `course.json` hash. The
 record is `core/packed.ts`'s format, magic "MES1". `measureDoc(doc)` measures without the cache; `bodySize(m)` is the
 body size, 11 pt where the document shows none.
 

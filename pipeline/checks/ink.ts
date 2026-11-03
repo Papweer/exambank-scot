@@ -7,7 +7,7 @@
 // box. Ink of the print with none of the model's within
 // a pixel, in a blob of MIN px or more, is lost; a blob names the characters the reading left out there.
 //   lostInk(ctx, source) -> Blob[][]: per page (once per document, cached in the course's pipeline/cache/ink.sqlite by
-//     the trace's key, the names' digest, this code and what it imports, and the data the furniture reads)
+//     the document's stamp (pdf/raw.ts docStamp), this code and what it imports, and the data the furniture reads)
 //   pageInk(ctx, source, p, left) -> Blob[]: one page's, the model's items `left` says out (furniture's hidden) left out
 //   inkFailures(ctx, side, pieces) -> StageFailure[]: a side's blobs, each in the piece whose region holds its middle
 
@@ -19,7 +19,7 @@ import type { SourceName } from "../core/course.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import { Furn } from "../measures/furn.ts";
 import { release } from "../pdf/mupdf.ts";
-import { rawKey } from "../pdf/raw.ts";
+import { docStamp } from "../pdf/raw.ts";
 import { ALL, replayMany } from "../pdf/replay.ts";
 import { selectionOf } from "../render/svg.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -42,7 +42,7 @@ export function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
   const out = ctx.docWork(source, () => {
     const course = ctx.course, file = path.join(course.path.cache, "ink.sqlite");
     const store = stores.get(file) ?? stores.set(file, new Store(file, "ink")).get(file)!;
-    const key = stamp(rawKey(course.pdf(source)), ctx.names().digest, moduleStamp(CODE), moduleStamp(MEASURES), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
+    const key = stamp(docStamp(course.pdf(source), ctx.names()), moduleStamp(CODE), moduleStamp(MEASURES), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
       fileStamp(path.join(course.dir, "course.json")));
     const cached = store.get(source, key);
     if (cached) return JSON.parse(Buffer.from(cached).toString("utf8")) as Blob[][];

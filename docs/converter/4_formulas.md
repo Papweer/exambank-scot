@@ -671,8 +671,9 @@ shared value stands. In order:
 | `surd` | radicals on the formula's line: the bar's top over the line where the radicand is short (under `SURD_TALL` 0.78 em), its gap over a taller radicand's top, the sign's foot under the radicand's or its line | `floor`, `over`, `foot` |
 
 **Kept**: in `courses/<course>/pipeline/cache/maths-styles/<doc>.json`, stamped by `styles.ts` and every module it
-imports (`core/stamp.ts` `moduleStamp`: the reader, `mjtune.js` and the structure stage it reads through),
-`glyphs.json`, `advances.json`, `style.json` and the PDF. `convert` measures each formula
+imports (`core/stamp.ts` `moduleStamp`: the formula reader, `mjtune.js` and the structure stage it reads through),
+`glyphs.json`, `advances.json`, `style.json` and the document stamp (the PDF's trace, the names, the page model's
+code). `convert` measures each formula
 document of the run once, in a `style` task, before its questions ([run_and_tools.md](run_and_tools.md)); the questions
 find it in the cache. A course with `"formulas": false`, or a process without MathJax, uses the shared style.
 
@@ -942,7 +943,8 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 - **One misread glyph moves the others' pairing.** Places pair glyphs in order within a place; a glyph missing or extra
   makes the place's characters differ (`maths-structure`), and the spacing fit then fits nothing.
 - **A change anywhere in the reader re-measures every document's style** (the cache's stamp is the module graph of
-  `styles.ts`), which the next `convert` does first, one `style` task a document.
+  `styles.ts` and the document stamp, which holds the page model's), which the next `convert` does first, one `style`
+  task a document.
 - **A data change re-measures the styles.** The style cache's stamp holds the data the formulas are read through as
   well as the code: the name table's digest (glyph names, votes, accepted outline readings, the face table), the
   vocabulary, sqa-font's metrics, `course.json` and MathJax's version. Any of them changing re-measures every
