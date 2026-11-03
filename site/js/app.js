@@ -205,7 +205,15 @@ function loadQuestion(id) {
   return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadGlyphs(course), loadPrinciples(course)])
     .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
-const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
+const need = ids => Promise.all([faces(), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
+// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once: audit
+// ); a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that
+// fails stops nothing: the questions are drawn, and measured, in the face the browser falls back to, and a toast
+// says so once
+let facesIn = null, facesDone = false;
+const faces = () => facesIn ||= Promise.all(["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`))))
+  .catch(() => toast("The questions' font did not load, so they are drawn in another: reload the page to try again"))
+  .then(() => { facesDone = true; });
 // draw(the question) once it is in, unless the page has moved on meanwhile: el gone, the course changed or the question
 // gone (yours deleted: )
 function whenLoaded(el, id, draw, failed) {
@@ -575,8 +583,8 @@ function courseFailed(id, again) {                         // (a course's data n
 const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from] }[state.page] || []).filter(Boolean);
 let drawn = null;                                          // (the page last drawn: page|arg)
 function render() {
-  const main = $("#main"), missing = pageNeeds().filter(id => C.byId[id] && !C.q[id]);
-  if (missing.length) {
+  const main = $("#main"), needs = pageNeeds(), missing = needs.filter(id => C.byId[id] && !C.q[id]);
+  if (missing.length || (needs.length && !facesDone)) {
     main.innerHTML = `<p class="hint loading">Loading questions…</p>`;
     need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
     return;
@@ -663,8 +671,7 @@ async function start() {
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   const named = [here().course, store.get("course")].find(hasData);
   const early = named && readCourse(SITE.courses.find(c => c.id === named)).then(c => { courses[named] ||= c; }, () => {});   // (the course's file
-  await Promise.all([bkLoad(), early, ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   //  fetched at once,
-                                                           //  beside the fonts and your own questions: )
+  await Promise.all([bkLoad(), early]);                    //  fetched at once, beside your own questions: )
   if (named) {
     try { await loadCourse(named); } catch { return courseFailed(named, () => location.reload()); }
     state.course = { level: C.levelId, subject: C.subject };
@@ -693,4 +700,8 @@ function landingRoute(first = false) {                     // the landing page, 
   foot.innerHTML = footHtml(about ? "" : SITE_WORDS);
   if (first && !about) openPop($(".nb-course"), coursePop(), "cp screen-pop");
 }
-document.addEventListener("DOMContentLoaded", start);
+document.addEventListener("DOMContentLoaded", () => start().catch(err => {   // (never a blank page: )
+  console.error(err);
+  ($("#main") || document.body).innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>The site could not start</h2>
+    <p>Check your connection, then reload the page.</p></div>`;
+}));

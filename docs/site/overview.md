@@ -139,8 +139,10 @@ address.
 How it works (`app.js`):
 
 - `start()` applies the theme, then fetches the course's file (the one the address names, else the one last chosen,
-  `qb-course`) at once, beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads from
-  its head; then it loads that course. On a first visit, when no course was named or chosen before, no course is
+  `qb-course`) at once, beside your own questions (`bkLoad`); then it loads that course. sqa-font's four faces are
+  fetched when a page first draws a question (`faces`: `need`, and `render` for the question, builder and editor
+  pages), so a page with none draws at once; a face that fails stops nothing, the questions drawn in the
+  browser's fallback with a toast saying so, and a failure of `start()` itself says so in the page. On a first visit, when no course was named or chosen before, no course is
   loaded (`C` stays null): the landing page at `/` holds only a Choose a subject button, with the course picker open
   over it, and the start page's foot (`landing`, `landingRoute`); the bar's pages and settings are greyed, its course
   button Choose a subject. The foot's About opens at `/about` (with a course, the course's About), Back returning to the

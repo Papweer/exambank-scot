@@ -560,7 +560,7 @@ def write_app(courses, out):
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
-    faces, files, preload = paper_fonts(out)
+    faces, files = paper_fonts(out)
     editor = "\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR).encode()
     (out / "edit.js").write_bytes(editor)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
@@ -577,27 +577,25 @@ def write_app(courses, out):
     css = "\n".join([*faces, *ui_faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
-    return version(js), version(css), preload
+    return version(js), version(css)
 
 
 def paper_fonts(out):
     """sqa-font, sqa-scheme, sqa-code and sqa-serif into build/fonts/ -> (their @font-face rules, each face's TTF for the
-    PDFs (pdf.js), sqa-font's files to preload)."""
+    PDFs (pdf.js)). None is preloaded: a page fetches sqa-font when it first draws a question (app.js faces)."""
     (out / "fonts").mkdir()
-    faces, files, preload = [], {}, []
+    faces, files = [], {}
     for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-scheme", "sqa-code", "sqa-serif") for s in
                                           [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
         font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
         (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
-        if family == "sqa-font":
-            preload.append(f"fonts/{family}-{face}.woff2?v={version(font)}")
         faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
         ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
         (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
         files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
-    return faces, files, preload
+    return faces, files
 
 
 def ui_fonts(out):
@@ -748,12 +746,10 @@ def start_page(template, courses):
     return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body)
 
 
-def page_template(v_js, v_css, preload):
+def page_template(v_js, v_css):
     """page.html with the app's versions in, and its first script with its colours in and its comments and lines out ->
     (the template, that script's hash: the Content-Security-Policy allows it by that)"""
     template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
-                                                           #  font asked for with the page, not after app.js has run: )
     first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)
     small = re.sub(r"\s*\n\s*", "", without_comments(first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))))
     return template.replace(first, small), base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
@@ -778,9 +774,9 @@ def main(out=OUT):
     save_inks()
     courses = [meta for meta, _ in built]
     copy_scripts(out)
-    v_js, v_css, preload = write_app(courses, out)
+    v_js, v_css = write_app(courses, out)
     write_icons(out)
-    template, sha = page_template(v_js, v_css, preload)
+    template, sha = page_template(v_js, v_css)
     write_headers(out, sha)
     if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
         write_sitemap(out, courses)

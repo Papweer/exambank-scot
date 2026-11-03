@@ -43,6 +43,8 @@ const visit = async (where, ready) => { await page.evaluate(([p, a]) => go(p, a)
 const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 
 // ---------- the start page; Browse: a course, named in the address; filters, search, a question opened ----------
+const fontsAsked = [];                                          // (the questions' fonts: none fetched by a page drawing no question)
+page.on("request", r => { if (/\/fonts\/sqa-/.test(r.url())) fontsAsked.push(r.url()); });
 await page.goto(base);
 await until(() => document.querySelector(".landing [data-act='course-menu']") && document.querySelector(".pop.cp"));
 check(await page.evaluate(() => C === null && location.pathname === "/" && !document.querySelector("#navbar [data-go].nb-link")
@@ -55,6 +57,7 @@ const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll
   listed: LEVELS.map(([id]) => cpBody(id).match(/data-act="cp-pick"/g).length), all: LEVELS.map(([, name]) => SITE.courses.filter(c => c.level === name).length) }));
 check(pills.levels.join() === pills.counts.join() && pills.listed.join() === pills.all.join(), "it lists every course on the site, level by level", JSON.stringify(pills));
 check(await page.evaluate(() => !state.starred.size && !localStorage.getItem("qb-course")), "a first visit: no course starred, none kept as chosen");
+check(!fontsAsked.length, "the start page fetches none of the questions' fonts", fontsAsked.join(" "));
 const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
 await page.evaluate(() => document.fonts.ready);              // (the page's font in, and the picker's opening slide over:
 await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));   //  nothing moves under the measuring)
@@ -191,6 +194,16 @@ check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starr
   await page.evaluate(() => applyTheme());
   check(light.title && light.sheet && Math.abs(light.width - 1) < 0.01 && !light.app.length && light.ink === dark.ink && dark.ink === "rgb(22, 24, 27)",
         "printed, a question's page is its title and its sheet at its printed size, black on white in a dark scheme too", JSON.stringify([light, dark]));
+}
+{                                                               // (a face of the questions' font that fails to load stops nothing: the
+  const p = await browser.newPage({ viewport: { width: 1200, height: 800 } }), errors = [];   //  question drawn, and a toast says so: )
+  p.on("pageerror", e => errors.push(e.message));
+  await p.route(/sqa-font-Bold\.woff2/, r => r.abort());
+  await p.goto(`${base}${await page.evaluate(() => C.id)}/question/${qid}`);
+  await p.waitForFunction(() => document.querySelector(".main .sheet") && /font did not load/.test(document.querySelector("#toasts").textContent), null, { timeout: 30000 }).catch(() => {});
+  const got = await p.evaluate(() => ({ sheet: !!document.querySelector(".main .sheet"), said: /font did not load/.test(document.querySelector("#toasts").textContent) }));
+  check(got.sheet && got.said && !errors.length, "a face of the questions' font failing to load: the question still drawn, and said", JSON.stringify({ ...got, errors }));
+  await p.close();
 }
 const at = await page.evaluate(() => location.pathname);
 await page.evaluate(() => go("question", "no_such_id"));
