@@ -12,7 +12,8 @@
 // claimed twice.
 
 import { Furn, type FurniturePage } from "../measures/furn.ts";
-import { printsWith, type PageModel } from "../pdf/page.ts";
+import type { PageModel } from "../pdf/page.ts";
+import { printsWith } from "../pdf/paths.ts";
 
 export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;
 export type ItemKind = (typeof ItemKind)[keyof typeof ItemKind];

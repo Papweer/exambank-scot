@@ -9,11 +9,13 @@
 //   pageDrawings(raw, p) -> { drawings, paintOuts } (pathItems: PyMuPDF's items for a path op)
 //   pagePictures(raw, p) -> Pictures
 //   lineCap(ds, d, width), asLine(ds, d): a rule drawn as a line shape (its width, colour, dash and ends)
+//   printsWith(g, k): the drawings a glyph prints with (here, not in page.ts, so that the checker's stamp holds no reader)
 
 import { intersect as meet, isEmpty as empty, union as join, type Box } from "../core/geom.ts";
 import { r2Even as r2, roundEven } from "../core/geom.ts";
 import { UnionFind } from "../core/spatial.ts";
 import { settleBlack, WHITE } from "./colour.ts";
+import type { Glyphs } from "./page.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
 
 export const SPLIT = 10;          // pt: a path's subpaths this far apart are separate drawings
@@ -63,6 +65,11 @@ export function asLine(ds: Drawings, d: number): { width: number; colour: number
   const b = ds.box, across = ds.kind[d] === DrawKind.H ? b[4 * d + 3]! - b[4 * d + 1]! : b[4 * d + 2]! - b[4 * d]!;
   const width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : across, cap = lineCap(ds, d, width);
   return { width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1, ...(cap ? { cap } : {}) };
+}
+/** the drawings glyph k prints with: the outline it was read from, all of them where several, a fake bold's stroke */
+export function printsWith(g: Glyphs, k: number): number[] {
+  const parts = g.parts?.get(k);
+  return parts ? [...parts] : g.outline[k]! >= 0 ? [g.outline[k]!] : [];
 }
 export interface PaintOuts {
   n: number; box: Float64Array; seq: Int32Array; op: Int32Array;

@@ -55,12 +55,6 @@ export interface Glyphs {           // one row per glyph as read (after the read
   cls: Uint32Array;                 // character-class bits (core/chars.ts) of its first character
 }
 
-/** the drawings glyph k prints with: the outline it was read from, all of them where several, a fake bold's stroke */
-export function printsWith(g: Glyphs, k: number): number[] {
-  const parts = g.parts?.get(k);
-  return parts ? [...parts] : g.outline[k]! >= 0 ? [g.outline[k]!] : [];
-}
-
 export interface PageModel {
   doc: SourceName; index: number; w: number; h: number;
   glyphs: Glyphs; drawings: Drawings; pictures: Pictures; paintOuts: PaintOuts;

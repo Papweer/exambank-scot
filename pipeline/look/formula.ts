@@ -17,7 +17,7 @@ import type { Box } from "../core/geom.ts";
 import { walkPath } from "../core/svgpath.ts";
 import { fills, mul, type Matrix, type Typeset } from "../maths/mathjax.ts";
 import { release } from "../pdf/mupdf.ts";
-import { printsWith } from "../pdf/page.ts";
+import { printsWith } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { SourceName } from "../core/course.ts";
 import type { FrameIR } from "../assemble/ir.ts";

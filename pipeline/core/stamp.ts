@@ -4,6 +4,7 @@
 //   moduleStamp(entry): sha256 over the code of a module and of every module it imports by a relative path (its static
 //     graph): its text without comments, each run of white space one space or one line break (codeOf), so a comment
 //     fixed, a line re-wrapped or a blank line makes no cache stale
+//   moduleFiles(entry): the files of that graph, sorted (what a stamp holds, for its tests)
 //   codeOf(text, comments?): that text; strings, template literals and regular expressions kept whole (comments: each
 //     comment taken out, pushed in order)
 //   stamp(...parts): sha256 of the parts joined
@@ -108,10 +109,10 @@ function moduleCode(file: string): string {
   return code;
 }
 
-export function moduleStamp(entry: string): string {
-  const start = entry.startsWith("file:") ? fileURLToPath(entry) : path.resolve(entry);
-  const memo = graphs.get(start);
-  if (memo) return memo;
+const fileOf = (entry: string): string => entry.startsWith("file:") ? fileURLToPath(entry) : path.resolve(entry);
+
+/** a module's static graph: each file's code (moduleCode), by path */
+function graphOf(start: string): Map<string, string> {
   const seen = new Map<string, string>(), todo = [start];
   while (todo.length) {
     const file = todo.pop()!;
@@ -123,9 +124,21 @@ export function moduleStamp(entry: string): string {
       if (rel) todo.push(path.resolve(path.dirname(file), rel));
     }
   }
+  return seen;
+}
+
+export function moduleStamp(entry: string): string {
+  const start = fileOf(entry);
+  const memo = graphs.get(start);
+  if (memo) return memo;
+  const seen = graphOf(start);
   const hash = stamp(...[...seen.keys()].sort().map((f) => `${path.relative(ROOT, f)}:${sha256(seen.get(f)!)}`));
   graphs.set(start, hash);
   return hash;
+}
+
+export function moduleFiles(entry: string): string[] {
+  return [...graphOf(fileOf(entry)).keys()].sort();
 }
 
 export function clearStamps(): void {

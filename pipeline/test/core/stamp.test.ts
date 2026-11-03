@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { clearStamps, codeOf, fileStamp, moduleStamp } from "../../core/stamp.ts";
+import { fileURLToPath } from "node:url";
+import { clearStamps, codeOf, fileStamp, moduleFiles, moduleStamp } from "../../core/stamp.ts";
 
 test("a module's stamp follows its imports and nothing else", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stamp-"));
@@ -53,4 +54,11 @@ test("a module's stamp ignores its comments and spacing, never its code", () => 
   assert.notEqual(w("export const a = 2;\n"), first);
   assert.notEqual(w('export const a = "1 // 2";\n'), w('export const a = "1 // 3";\n'));
   fs.rmSync(dir, { recursive: true });
+});
+
+test("the checker's stamp holds no reader: a reader edit re-checks no comparison", () => {
+  const at = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
+  const checker = moduleFiles(at("compare/report.ts"));
+  assert.ok(checker.includes(at("look/formula.ts")));
+  for (const f of ["pdf/page.ts", "pdf/read.ts"]) assert.ok(!checker.includes(at(f)), f);
 });
