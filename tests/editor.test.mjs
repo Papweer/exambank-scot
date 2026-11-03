@@ -1415,7 +1415,8 @@ async function sources() {
 }
 
 // a copy keeps what its pages need: its paper's supplementary sheets (N5 Geography's map) and its
-// either/or (AH Biology's A or B), marked out of one alternative
+// either/or (AH Biology's A or B), marked out of one alternative; its marks over unmarked sub-parts; a stem
+// as printed
 async function copyNeeds() {
   const { ctx, page } = await fresh();
   const copyOf = async (course, id) => {
@@ -1426,12 +1427,14 @@ async function copyNeeds() {
     await page.waitForFunction(() => location.pathname.includes("/edit/local-"));
     return page.evaluate(from => { const e = C.byId[ED.id], d = structuredClone(ED.q); dtDerive(d);
       return { sheets: suppsOf(ED.id).map(s => s.title).join(), bank: suppsOf(from).map(s => s.title).join(), alts: (e.alternatives || []).join(), marks: [e.marks, d.marks, C.byId[from].marks].join(),
-               warns: dtWarnings(d).map(w => w.text).join("; ") }; }, id);
+               warns: dtWarnings(d).map(w => w.text).join("; "), stem: !!BK.recs.get(ED.id).q.pieces.stem }; }, id);
   };
   const geo = await copyOf("n5-geography", "modern_2026_p1_q1"), bio = await copyOf("ah-biology", "modern_2026_p2_q12"), stats = await copyOf("ah-statistics", "modern_2019_p1_q11");
   check(geo.sheets && geo.sheets === geo.bank, "copies: a copy keeps its paper's supplementary sheets", JSON.stringify(geo));
   check(bio.alts === "A,B" && new Set(bio.marks.split(",")).size === 1, "copies: a copy keeps its either/or, marked out of one alternative", JSON.stringify(bio));
   check(stats.marks === "9,9,9" && !stats.warns, "copies: a part marked over its sub-parts keeps its marks, and they lack none", JSON.stringify(stats));
+  const worded = await copyOf("n5-fashion-and-textile-technology", "modern_2026_p1_q2");
+  check(worded.stem, "copies: saved, a stem printing only \"Question 2\" keeps its line", JSON.stringify(worded));
   await ctx.close();
 }
 

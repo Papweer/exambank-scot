@@ -229,7 +229,8 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (ED.saving || !ED.q) return;
   const field = document.activeElement;                     // (a panel's field typed in and not yet let go: kept first)
   if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
-  if (ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty: folded away, as printed)
+  const asPrinted = JSON.stringify(ED.q.pieces?.stem ?? null) === JSON.stringify(ED.orig?.pieces?.stem ?? null);   // (a stem as it opened: as printed, "Question 2" on its own line)
+  if (!asPrinted && ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty, or one the editor made: folded away)
   const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap();
   ED.saving = true;
   clearTimeout(edDraftTimer);

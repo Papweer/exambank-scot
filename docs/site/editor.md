@@ -478,7 +478,9 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add
 - **The question's text is optional where it has parts.** Left empty when typing in it ends, when Add parts first gives it parts, or on Save, it is folded
   away (`ptFoldStem`), its number put on its first part's line, "1. (a) …", as Higher Computing Science 2026's Q1
   prints; a dashed "Question text" line over the parts adds it again, its number with it, and types in it
-  (`ptAddStem`). A new question still starts typed in its text; left untouched but for that, it is not kept.
+  (`ptAddStem`). A new question still starts typed in its text; left untouched but for that, it is not kept. Save folds
+  only a text changed since the question was opened: one printed with only its number keeps its line ("Question 2"
+  over "(a)", Health and Food Technology's).
 
 After any change the rows slide to their new places, the part changed flashes (its sheet on the page too) and each row
 whose label changed says for a moment what it was ("was (ii)"): `ptSettle`.
