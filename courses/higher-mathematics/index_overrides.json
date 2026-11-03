@@ -53,6 +53,44 @@
    }
   ]
  },
+ "old_higher_2011": {
+  "1_22": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     80.55,
+     104.52
+    ],
+    "label": null,
+    "why": "the scheme marks (c) as one block, (i)'s and (ii)'s graphs side by side under one mark: its restated \"(i)\" is no row's, the block (c)'s"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     124.74,
+     64.32
+    ],
+    "label": null,
+    "why": "and the block's own \"(c) (i)\" heading, over both graphs: the block is (c)'s"
+   },
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": null,
+    "why": "marked with (c)(ii), whose 3 the paper prints on its line"
+   },
+   {
+    "kind": "marks",
+    "part": "c.ii",
+    "marks": 3,
+    "why": "the paper prints 3 at (c)(ii)'s line for the whole of (c); its scheme row is (c)'s block"
+   }
+  ]
+ },
  "old_higher_2014": {
   "1_21": [
    {
