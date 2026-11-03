@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Reports } from "../../run/reports.ts";
+import { converterStamp, Reports } from "../../run/reports.ts";
 
 test("reports: written per question and stage, queried for --failed, costs from own times", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-")), db = new Reports(path.join(dir, "reports.sqlite"));
@@ -54,5 +54,23 @@ test("reports: a question no longer in its course goes from every table, and is 
     assert.deepEqual([...db.digests().compared.keys()], ["kept"]);
     assert.deepEqual([...db.costs().keys()], ["kept"]);
     assert.deepEqual(db.retire(["kept"]), []);
+  } finally { db.close(); fs.rmSync(dir, { recursive: true }); }
+});
+
+test("reports: a stopped convert leaves what it never reached pending, and each export names its run's converter", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-")), db = new Reports(path.join(dir, "reports.sqlite"));
+  try {
+    const ok = [{ stage: "export", ok: true, failures: [], counts: {} }];
+    const run = db.begin("convert --course x", 3, ["q1", "q2", "q3"]);
+    db.write(run, "q1", ok, [], "d1");                // (then killed: no end)
+    assert.deepEqual(db.pending(), new Map([["q2", run], ["q3", run]]));
+    assert.deepEqual(db.madeBy(), new Map([["q1", { run, stamp: converterStamp() }]]));
+    const again = db.begin("convert --failed", 2, ["q2", "q3"]);
+    db.write(again, "q2", ok, [], "d2"); db.write(again, "q3", ok, [], "d3"); db.end(again, 0, 2);
+    assert.deepEqual(db.pending(), new Map());
+    assert.deepEqual([...db.madeBy().values()].map((m) => m.run), [run, again, again]);
+    db.begin("convert --course x", 1, ["q4"]);
+    assert.deepEqual(db.retire(["q1", "q2", "q3"]), ["q4"]);
+    assert.deepEqual(db.pending(), new Map());
   } finally { db.close(); fs.rmSync(dir, { recursive: true }); }
 });

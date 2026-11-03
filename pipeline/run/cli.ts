@@ -9,8 +9,8 @@
 //   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]]
 //                                    [--stages a,b] [--limit S] [--workers N] [--verbose]
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
-//     questions with a failing report (of that stage) and those never run; --sample: every tenth question and the
-//     costliest tenth by the last run's times
+//     questions with a failing report (of that stage), those never run and those a stopped convert never reached;
+//     --sample: every tenth question and the costliest tenth by the last run's times
 //   node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
 //     convert with every rule's decisions counted (core/trace.ts): each course's pipeline/census.json, and the rules
 //     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
@@ -24,9 +24,10 @@
 //     told on its review entry and the run goes on
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
-//   node pipeline/run/cli.ts export-site [--course C]… | --all-courses
+//   node pipeline/run/cli.ts export-site [--course C]… | --all-courses [--mixed]
 //     the site's dataset (tools/export-site.ts): site/data/<course>/ from the development export, the index and the
-//     classification, a course at a time; site/data/courses.json
+//     classification, a course at a time; site/data/courses.json and manifest.json. A course a stopped convert left
+//     unfinished is refused, and one whose questions more than one converter made, unless --mixed
 // Exit 0 when every task succeeded (a check's findings are no failure), 1 when a task or a stage failed (threw, timed
 // out), 2 for a usage error.
 
@@ -48,7 +49,7 @@ const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-cou
        node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
        node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
        node pipeline/run/cli.ts serve [--port 8770]
-       node pipeline/run/cli.ts export-site [--course C]… | --all-courses`;
+       node pipeline/run/cli.ts export-site [--course C]… | --all-courses [--mixed]`;
 
 const OPTIONS = {
   course: { type: "string", multiple: true },
@@ -65,6 +66,7 @@ const OPTIONS = {
   limit: { type: "string" },
   port: { type: "string" },
   census: { type: "boolean" },
+  mixed: { type: "boolean" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>["values"];
@@ -198,7 +200,7 @@ async function questionTasks(values: Values, names: readonly string[], stages: s
     for (const id of db.retire(all)) removeQuestion(course.path.export, id);
     let ids = all;
     if (wanted.size) ids = all.filter((id) => wanted.has(id));
-    else if (values.failed) { const ran = db.ran(), failed = new Set(db.failed(failedStage)); ids = all.filter((id) => failed.has(id) || !ran.has(id)); }
+    else if (values.failed) { const ran = db.ran(), failed = new Set(db.failed(failedStage)), pending = db.pending(); ids = all.filter((id) => failed.has(id) || !ran.has(id) || pending.has(id)); }
     else if (values.testset) ids = course.testset();
     else if (values.sample) ids = sample(all, costs);
     if (!ids.length) { db.close(); continue; }
@@ -261,7 +263,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const progress = new Progress("convert", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose,
     [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
   const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" "), census: Census = new Map();
-  for (const [c, db] of dbs) runs.set(c, { run: db.begin(args, tasks.filter((t) => t.course === c).length), done: 0 });
+  for (const [c, db] of dbs) { const mine = tasks.filter((t) => t.course === c).map((t) => t.key); runs.set(c, { run: db.begin(args, mine.length, mine), done: 0 }); }
   let code = 1;
   try {
     await pool.run(tasks, (r) => {
@@ -424,7 +426,7 @@ async function serve(values: Values): Promise<number> {
 async function exportSite(values: Values, names: string[]): Promise<number> {
   if (names.length) throw new UsageError("export-site takes courses only (--course C | --all-courses)");
   const { exportSite: one } = await import("../tools/export-site.ts");
-  for (const c of courses(values)) process.stdout.write(`${await one(c)}\n`);
+  for (const c of courses(values)) process.stdout.write(`${await one(c, { mixed: !!values.mixed })}\n`);
   return 0;
 }
 

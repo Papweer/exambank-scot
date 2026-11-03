@@ -549,9 +549,14 @@ comparison's printed text and lines planes (`render/selections.ts` `frameSelecti
 the development export, the index files, the classification files (`classification/<paper>_paper.json`,
 `identical.json`) and `course.json`. Every question kept must have a development export from its last conversion (its
 export stage in the reports database ok, with a digest: a crash or a timeout leaves the export before it, which is not
-the question's now), every file it draws must be in its folder (`sources`), or it stops and names them; and `course.json`'s `exam` must give each section the marks the newest paper of the current series files under
+the question's now), no convert stopped before reaching it (`pending`: `convert --failed` resumes it), and every kept
+question must come from one converter (its export run's `stamp`), unless `--mixed`, so that a course half converted by
+new code never goes public; every file it draws must be in its folder (`sources`), or it stops and names them; and `course.json`'s `exam` must give each section the marks the newest paper of the current series files under
 it (`examMismatches`, by `sectionOf`; an alternative section its own), unless `exam_format` names a later year's
-format (the 2027 sciences), or it stops and names the sections. Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
+format (the 2027 sciences), or it stops and names the sections. `site/data/manifest.json` records each course's
+convert runs and how many of its questions each converter stamp made (a stamp names the code: the run machine's tree is
+synced, not checked out, so no commit is known there; the site build reads only `courses.json`'s courses, so the manifest
+is not published). Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
 
 **The catalogue** (`catalogue`): every question of the classification files, ordered as the site lists them (by the
 series' order in `course.json`, newest year first). Identical copies (`identical.json` `merged`) are left out, and the

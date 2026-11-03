@@ -41,7 +41,7 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 | `census` | question ids | as `convert` | `convert` with every rule's decisions counted |
 | `compare` | question ids | `--sample`, `--force`, `--workers N`, `--verbose` | Draws and compares what is stale |
 | `serve` | none | `--port N` (8770) | The development server and the review page |
-| `export-site` | none (courses only) | none | Writes the site's dataset |
+| `export-site` | none (courses only) | `--mixed` | Writes the site's dataset |
 
 | Option | Meaning |
 |---|---|
@@ -54,7 +54,8 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 | `--accept-parts` | `index`: write a paper whose part trees or marked labels changed |
 | `--sample` | `convert`: every tenth question and the costliest tenth by the last run's own times. `compare`: the questions the last `convert --sample` converted (the reports that run wrote; its times chose them and it changed them), else convert's choice |
 | `--testset` | `convert`: the questions of `courses/<c>/testset.json` |
-| `--failed [stage]` | `convert`: the questions with a failing report (of that stage, when the first name is a stage) and those never run |
+| `--failed [stage]` | `convert`: the questions with a failing report (of that stage, when the first name is a stage), those never run and those a stopped convert never reached (pending) |
+| `--mixed` | `export-site`: export a course whose questions more than one converter made (a few questions converted after a code change) |
 | `--stages a,b` | `convert`: run only these stages (`spec`, `claims`, `export`, `coverage`, `layout`, `spacing`, `structure`, `reset`, `maths`) |
 | `--limit S` | `convert`: seconds a question may take (60) |
 | `--port N` | `serve`: the port (8770) |
@@ -287,7 +288,8 @@ on the comparison. The **side digest** of the review list is a digest of what on
 
 | Table | Key | Columns |
 |---|---|---|
-| `run` | `id` | `started`, `ended`, `args`, `code` (the exit code), `done`, `total` |
+| `run` | `id` | `started`, `ended`, `args`, `code` (the exit code), `done`, `total`, `stamp` (the converter's as it started: `converterStamp`, `run/worker.ts` and its imports and `core/stamp.ts` `DATA`) |
+| `pending` | `qid` | `run`: a question a convert was given, until its reports are written; one a stopped convert never reached stays |
 | `report` | `qid`, `stage` | `ok`, `failures` (JSON: `[{code, message, side?, piece?, ids?, text?, box?, at?, entry?}]`), `counts` (JSON: what the stage measured), `digest` (the export digest), `run` |
 | `time` | `qid`, `node` | `ms` (own time: a node's, a stage's `stage:<name>`, the writer's parts; [the question context](#the-question-context)), `run`; a question's rows are replaced by its latest run |
 | `doc_time` | `source`, `node` (`load`) | `ms`: the slowest load of the document in its last run |
@@ -295,7 +297,8 @@ on the comparison. The **side digest** of the review list is a digest of what on
 | `todo` | `qid` | `body` (the review list entry, JSON), `run` |
 
 A convert first deletes the rows and export files of questions no longer in the course (gone from the index, left out, or
-merged), which nothing would convert again. A report keeps failures only, each with a cause code (the codes are listed per check in
+merged), which nothing would convert again. A convert killed, or a machine gone down, leaves `ended` empty and its
+unreached questions pending: `export-site` refuses the course and `convert --failed` resumes it. A report keeps failures only, each with a cause code (the codes are listed per check in
 [6_checks.md](6_checks.md#the-checks)); the codes of `core/errors.ts` (`timeout`, `thrown`, `bad-input`,
 `replay-drift`, `fonts`) can stand in any stage. Useful queries (`sqlite3 -readonly …`):
 
@@ -513,7 +516,7 @@ that threw is on both sides, as a reason and malformed; a clean side's reasons; 
 back from its file give one entry, its marks in one order), `run/scheduler.test.ts` (costliest first, a worker taking
 the task whose documents it holds), `run/pool.test.ts`
 (every task run, a spinning task timed out, a failure and a dying worker recorded, with its own worker
-`run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs),
+`run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs, pending questions and run stamps),
 `tools/serve.test.ts` (a verdict recorded with its side's digest, only as JSON, the file written whole),
 `tools/regress.test.ts` (differences within the tolerance; new, gone, differing and slower items; a run's results read
 from its export and reports, a figure file changed found),

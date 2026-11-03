@@ -425,6 +425,7 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 | File | What it is |
 |---|---|
 | `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported and fully classified, by level (N5, Higher, AH) then subject; the first is what a first visit opens. A course with a question not classified stays out. |
+| `site/data/manifest.json` | `{course: {runs, stamps}}`: the convert runs a course's questions come from, and how many each converter made (`stamps`, the run's `converterStamp`; "none" a run before stamps). Provenance only: the site never reads it, and the build does not copy it. |
 | `site/data/<course>/index.json` | One entry per question: what Browse, Practice and the builder filter by (below) |
 | `site/data/<course>/search.json` | `{id: its words}` for free-text search: its text runs and formulas' characters, and the words of the supplementary sheets it uses (variation selectors removed, so "90°" is found as typed) |
 | `site/data/<course>/taxonomy.json` | `units` (with `course.json`'s `unit_names` over them), `topics`, `kinds` (the family's kinds of task), `formulas` (the relationships by group, from `taxonomy.md`), `relationships` (each `{svg}`, typeset as the relationships sheet prints it from `relationships.json`, or `{text}`) |

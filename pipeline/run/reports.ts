@@ -3,12 +3,16 @@
 // stage: ok, its failures (each with a cause code) and the numbers its check measured; a question's own time per node
 // and each document's loading time feed the scheduler's costs and the slow lists; the review list's entry per question
 // (run/review.ts); each question's comparison report, with its key (the export digest and its work file's: the
-// selections the comparison replays, compareKey) and the checker it was made with.
-//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry);
-//   failedTodo(run, qid, message); docs(run, docTimes);
+// selections the comparison replays, compareKey) and the checker it was made with. A run records the converter's stamp
+// it started with (converterStamp: run/worker.ts and its imports, the shared data), and a convert the questions it was
+// given, each pending until its reports are written: a run stopped leaves the rest pending.
+//   new Reports(file); begin(args, total, ids?) -> run (ids: a convert's questions, pending); write(run, qid, reports,
+//   times, digest); todo(run, qid, entry); failedTodo(run, qid, message); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'
-//   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id;
+//   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; pending() -> each id a
+//   stopped convert never reached, with its run; madeBy() -> each id's export's run and its converter stamp; costs() ->
+//   own ms per id;
 //   sampled() -> the ids the last `convert --sample` converted, or null
 //   reportsOf(qid) -> its reports; retire(ids) -> the questions no longer among ids, their rows deleted; close()
 //   compareKey(digest, workFile) -> "<export digest>:<work file's>"; exportOf(key) -> the export digest it was made of
@@ -19,13 +23,19 @@ import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import type { Report } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
+import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+
+/** the converter's code and data as a run starts: what a question's reports were made by */
+export const converterStamp = (): string =>
+  stamp(moduleStamp(new URL("./worker.ts", import.meta.url).href), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics), fileStamp(DATA.chars)).slice(0, 16);
 
 export const compareKey = (digest: string | null, workFile: string): string =>
   `${digest ?? ""}:${fs.existsSync(workFile) ? crypto.createHash("sha256").update(fs.readFileSync(workFile)).digest("hex").slice(0, 12) : ""}`;
 export const exportOf = (key: string | null): string | null => (key === null ? null : key.split(":")[0]!);
 
 const SCHEMA = `
-CREATE TABLE IF NOT EXISTS run(id INTEGER PRIMARY KEY, started TEXT, ended TEXT, args TEXT, code TEXT, done INTEGER, total INTEGER);
+CREATE TABLE IF NOT EXISTS run(id INTEGER PRIMARY KEY, started TEXT, ended TEXT, args TEXT, code TEXT, done INTEGER, total INTEGER, stamp TEXT);
+CREATE TABLE IF NOT EXISTS pending(qid TEXT PRIMARY KEY, run INTEGER);
 CREATE TABLE IF NOT EXISTS report(qid TEXT, stage TEXT, ok INTEGER, failures TEXT, counts TEXT, digest TEXT, run INTEGER,
                                   PRIMARY KEY(qid, stage));
 CREATE TABLE IF NOT EXISTS time(qid TEXT, node TEXT, ms REAL, run INTEGER, PRIMARY KEY(qid, node));
@@ -36,7 +46,7 @@ CREATE INDEX IF NOT EXISTS report_failed ON report(ok, stage);`;
 
 export class Reports {
   private readonly db: DatabaseSync;
-  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync; compare: StatementSync };
+  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync; compare: StatementSync; reached: StatementSync };
 
   constructor(file: string) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -46,6 +56,7 @@ export class Reports {
     this.put = {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),
+      reached: this.db.prepare("DELETE FROM pending WHERE qid = ?"),
       todo: this.db.prepare("INSERT OR REPLACE INTO todo (qid, body, run) VALUES (?, ?, ?)"),
       compare: this.db.prepare("INSERT OR REPLACE INTO compare (qid, body, digest, checker, run) VALUES (?, ?, ?, ?, ?)"),
       time: this.db.prepare("INSERT OR REPLACE INTO time (qid, node, ms, run) VALUES (?, ?, ?, ?)"),
@@ -54,9 +65,18 @@ export class Reports {
     };
   }
 
-  begin(args: string, total: number): number {
-    const r = this.db.prepare("INSERT INTO run (started, args, total, done) VALUES (?, ?, ?, 0)").run(new Date().toISOString(), args, total);
-    return Number(r.lastInsertRowid);
+  begin(args: string, total: number, ids: readonly string[] = []): number {
+    this.db.exec("BEGIN");
+    try {
+      const r = this.db.prepare("INSERT INTO run (started, args, total, done, stamp) VALUES (?, ?, ?, 0, ?)").run(new Date().toISOString(), args, total, converterStamp());
+      const run = Number(r.lastInsertRowid), put = this.db.prepare("INSERT OR REPLACE INTO pending (qid, run) VALUES (?, ?)");
+      for (const qid of ids) put.run(qid, run);
+      this.db.exec("COMMIT");
+      return run;
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
+    }
   }
 
   /** a question's reports and its own times per node (the times replace its last run's: a node no longer made goes) */
@@ -64,6 +84,7 @@ export class Reports {
     this.db.exec("BEGIN");
     try {
       for (const r of reports) this.put.report.run(qid, r.stage, r.ok ? 1 : 0, JSON.stringify(r.failures), JSON.stringify(r.counts), digest, run);
+      this.put.reached.run(qid);
       if (times.length) {
         this.put.clear.run(qid);
         for (const [node, ms] of times) this.put.time.run(qid, node, r2(ms), run);
@@ -78,10 +99,10 @@ export class Reports {
   /** the rows of every question not among ids go (left out, or gone from its index), and those questions are returned:
    *  nothing converts them again, so a row would stand on the review list for good */
   retire(ids: readonly string[]): string[] {
-    const keep = new Set(ids), held = this.db.prepare("SELECT qid FROM report UNION SELECT qid FROM time UNION SELECT qid FROM compare UNION SELECT qid FROM todo").all();
+    const keep = new Set(ids), held = this.db.prepare("SELECT qid FROM report UNION SELECT qid FROM time UNION SELECT qid FROM compare UNION SELECT qid FROM todo UNION SELECT qid FROM pending").all();
     const gone = held.map((r) => String(r.qid)).filter((q) => !keep.has(q));
     this.db.exec("BEGIN");
-    for (const table of ["report", "time", "compare", "todo"]) {
+    for (const table of ["report", "time", "compare", "todo", "pending"]) {
       const clear = this.db.prepare(`DELETE FROM ${table} WHERE qid = ?`);
       for (const q of gone) clear.run(q);
     }
@@ -138,6 +159,17 @@ export class Reports {
 
   ran(): Set<string> {
     return new Set(this.db.prepare("SELECT DISTINCT qid FROM report").all().map((r) => String(r.qid)));
+  }
+
+  /** the questions a convert was given and never reached (stopped: killed, the machine down), each with that run */
+  pending(): Map<string, number> {
+    return new Map(this.db.prepare("SELECT qid, run FROM pending ORDER BY qid").all().map((r) => [String(r.qid), Number(r.run)]));
+  }
+
+  /** each exported question's run and converter: the stamp its export's run started with (null: a run before stamps) */
+  madeBy(): Map<string, { run: number; stamp: string | null }> {
+    return new Map(this.db.prepare("SELECT report.qid AS qid, report.run AS run, run.stamp AS stamp FROM report LEFT JOIN run ON run.id = report.run WHERE report.stage = 'export' ORDER BY report.qid").all()
+      .map((r) => [String(r.qid), { run: Number(r.run), stamp: (r.stamp as string | null) ?? null }]));
   }
 
   /** the questions the last `convert --sample` run converted (the reports it wrote), or null where none ran: the

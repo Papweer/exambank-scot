@@ -2,6 +2,9 @@
 // 1: docs/format.md), from the development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the
 // index files, the classification (classification/<paper>.json, identical.json) and course.json:
 //   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level
+//   site/data/manifest.json            {course: {runs, stamps}}: the convert runs its questions are from, and how many
+//                                      each converter made (run/reports.ts converterStamp; the run machine's tree is
+//                                      synced, not checked out, so a stamp names the code, not a commit)
 //   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
 //   site/data/<c>/search.json          {id: plain text} for free-text search: its words and its supplementary sheets'
 //   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
@@ -13,7 +16,9 @@
 //                                      SVG (sheets.ts) and its text layer (page-N.text.json, the page's `text`)
 //   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
 //                                      pages so; an index entry's `supp`, the sheets of its paper it uses
-//   exportSite(courseId) -> its summary line
+//   exportSite(courseId, {mixed}) -> its summary line. Refused while a question's last conversion did not export, while
+//     a stopped convert left questions unreached, and (without mixed) when its questions were made by more than one
+//     converter: a course half converted by new code never goes public
 // Every file is written only when its bytes change (unchanged files keep their mtime) and any other file under the
 // course's folder is removed; a page image is rendered again only when its PDF or its document model changes (the
 // course's cache/site-res.json).
@@ -331,14 +336,23 @@ async function givenMaths(q: Json): Promise<void> {
   q.maths = mathsOf(runs as Run[], q.style.size, q.maths ?? {});
 }
 
-/** the kept questions whose last conversion did not export (its export stage failed, or left no digest: a crash or a
- *  timeout keeps the export before it, which is not the question's now) */
-function notExported(course: Course, kept: readonly Entry[]): string[] {
+/** the kept questions' conversions, refused where one did not export (its export stage failed, or left no digest: a crash
+ *  or a timeout keeps the export before it, which is not the question's now), where a stopped convert
+ *  never reached one, or (without mixed) where more than one converter made them -> the course's manifest entry */
+function conversions(course: Course, kept: readonly Entry[], mixed: boolean): Json {
   if (!fs.existsSync(course.path.reports)) throw new Error(`no ${course.path.reports}: convert the course first`);
-  const db = new Reports(course.path.reports);
+  const db = new Reports(course.path.reports), ids = kept.map((e) => e.id);
   try {
-    const failed = new Set(db.failed("export")), digests = db.digests().export;
-    return kept.map((e) => e.id).filter((id) => failed.has(id) || !digests.get(id));
+    const failed = new Set(db.failed("export")), digests = db.digests().export, pending = db.pending(), made = db.madeBy();
+    const unexported = ids.filter((id) => failed.has(id) || !digests.get(id));
+    if (unexported.length) throw new Error(`${unexported.length} questions' last conversion did not export (cli.ts convert --failed export): ${unexported.slice(0, 5).join(" ")}`);
+    const unreached = ids.filter((id) => pending.has(id));
+    if (unreached.length) throw new Error(`${unreached.length} questions a stopped convert (run ${[...new Set(unreached.map((id) => pending.get(id)))].join(", ")}) never reached (cli.ts convert --failed): ${unreached.slice(0, 5).join(" ")}`);
+    const stamps: Record<string, number> = {}, runs = new Set<number>();
+    for (const id of ids) { const m = made.get(id)!; stamps[m.stamp ?? "none"] = (stamps[m.stamp ?? "none"] ?? 0) + 1; runs.add(m.run); }
+    if (Object.keys(stamps).length > 1 && !mixed)
+      throw new Error(`questions made by ${Object.keys(stamps).length} converters (${Object.entries(stamps).map(([s, n]) => `${s}: ${n}`).join(", ")}): convert the course whole, or export-site --mixed`);
+    return { runs: [...runs].sort((a, b) => a - b), stamps };
   } finally { db.close(); }
 }
 
@@ -430,12 +444,11 @@ function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<str
   });
 }
 
-export async function exportSite(courseId: string): Promise<string> {
+export async function exportSite(courseId: string, { mixed = false } = {}): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
   if (missing.length) throw new Error(`${missing.length} questions have no development export (run cli.ts convert): ${missing.slice(0, 5).map((e) => e.id).join(" ")}`);
-  const unexported = notExported(course, kept);
-  if (unexported.length) throw new Error(`${unexported.length} questions' last conversion did not export (cli.ts convert --failed export): ${unexported.slice(0, 5).join(" ")}`);
+  const made = conversions(course, kept, mixed);
   const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
   const exam = examMismatches(course, indexes);
   if (exam.length) throw new Error(`course.json's exam is not the newest paper's (its sections' marks): ${exam.join("; ")}`);
@@ -496,6 +509,8 @@ export async function exportSite(courseId: string): Promise<string> {
   const lv = (c: Json) => { const i = LEVELS.indexOf(c.level); return i < 0 ? LEVELS.length : i; };
   listed.sort((a, b) => lv(a) - lv(b) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
   writeIfChanged(path.join(SITE_DATA, "courses.json"), JSON.stringify(listed, null, 1) + "\n");
+  const manifest = readJsonOr<Json>(path.join(SITE_DATA, "manifest.json"), {});
+  writeIfChanged(path.join(SITE_DATA, "manifest.json"), canonical({ ...manifest, [courseId]: made }, { indent: 1 }) + "\n");
   return `${courseId}: ${kept.length} questions (${course.merged().size} identical copies merged), ${figures} figure files, ` +
     `sheets ${res.join(", ") || "none"}; ${out.changed} files written, ${removed} removed`;
 }
