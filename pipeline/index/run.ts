@@ -90,7 +90,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   for (const q of questions) if (SHOWN_HERE.test(q.text) && pictured(p.doc, q)) missing.delete(`${q.part}_${q.q}`);
-  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0);
+  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets);;
+  for (const s of sheets) { const cs = credits.sheets.get(s.n); if (cs?.length) s.credits = cs; }
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
     const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)
     const part = parts.get(`${q.part}_${q.q}`)?.parts.find((x) => named.test(x.regions.map((r) => wordsIn(p.ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ")));

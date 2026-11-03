@@ -15,7 +15,8 @@
 //   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet), a page each: its
 //                                      SVG (sheets.ts) and its text layer (page-N.text.json, the page's `text`)
 //   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
-//                                      pages so; an index entry's `supp`, the sheets of its paper it uses
+//                                      pages so, and the credits its booklet gives it; an index entry's `supp`, the sheets
+//                                      of its paper it uses
 //   exportSite(courseId, {mixed}) -> its summary line. Refused while a question's last conversion did not export, while
 //     a stopped convert left questions unreached, and (without mixed) when its questions were made by more than one
 //     converter: a course half converted by new code never goes public
@@ -246,7 +247,7 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
         try {
           const onPage = live.flatMap((s) => s.pages.map((pg) => pg.page)), shared = new Set(onPage.filter((p, i) => onPage.indexOf(p) !== i));   // (a page two sheets share:
                                                     // a built paper prints it once, AH Engineering Science 2021's worksheets 7 (a) and (b))
-          sheetsOut.push(...live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
+          sheetsOut.push(...live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, ...(s.credits?.length ? { credits: s.credits } : {}), pages: s.pages.map((pg, k) => {
             const page = doc.loadPage(pg.page);
             try {
               const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.svg`;

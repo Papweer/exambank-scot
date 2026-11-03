@@ -813,33 +813,65 @@ a second pass: History's types hold bold sub-headings of their own ("Historical 
 
 ## Credits
 
-`readCredits(paper, supp, questions, parts, overrides)` (`index/credits.ts`) reads the "Acknowledgement of copyright"
-pages of the paper and its sheets:
+`readCredits(paper, supp, questions, parts, overrides, cut, sheets)` (`index/credits.ts`) reads the "Acknowledgement of
+copyright" pages of the paper and its sheets. Every line is placed or listed as a problem.
 
 - **Lines**: the page's rows, level ones only, joined where their middles lie within 3 pt, each split into pieces where
-  glyphs stand more than `GAP` (20 pt) apart (a credit beside its reference); control characters dropped, unbreakable
-  hyphens made hyphens, a stray backtick standing alone dropped; the footer's furniture and the right margin's left out.
-- **Entries**: from the heading on, a line starting left of 0.2 W with a reference ("Question 17", "Q3 (a)", "Section 2
-  Question 4", "Supplementary sheet 2 for use with question 1", a diagram by its name, "Diagram Q4B", Geography's,
-  whose name is what the credit credits) starts an entry; its text after a tab, dash or colon is the credit; other
-  lines run on. "SECTION n" lines head the section's credits. The setter's note ("SQA has made every
-  effort … Please contact …") is left out to the end of its address.
-- **Credits**: an entry's lines are one credit where a line wrapped (the next line's first word would not have
-  fitted) or ends in a hyphen, comma, colon, semicolon or dash; any other line ends a credit (a photograph a line); a
-  line after a stock library's name ("/shutterstock.com") starts a new one; a broken address joins without a space.
-- **Which question**: by number and section; in a paper numbering its sections apart with the section not said, the
-  question whose words the credit shares most; of those alike, the one printing a picture for a picture's credit, then
-  the one in the section the acknowledgements page closes (the section of the last question before the page: AH
-  Biology 2016's booklet ends with Section 2's credits); a tie left is a problem, the last taken. Parts named ("(a)", "(b) and (c)")
-  must be the question's; a credit for a picture (shutterstock, image, photo, logo…) on a question printing no picture
-  (`pictured()`: an image over 20 pt wide, a coloured fill, a path of 12+ curves, or 24 curves over the region's
-  drawings together, an icon drawn as many small grey paths: N5 Geography 2026 Q11's tractor) is a problem.
-- `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13",
-  "why": "…"}}}`, the key as the page names it; an entry without its why stops the index, one that moves no credit is a
-  problem it lists.
+  glyphs stand more than `GAP` (20 pt) apart (a credit beside its reference), each character with its x; control
+  characters dropped, unbreakable hyphens made hyphens, a stray backtick standing alone dropped; the footer's furniture
+  and the right margin's left out.
+- **References**: from the heading on, a line starting left of 0.2 W with a reference starts an entry. A reference is
+  read by one grammar (`reference()`), never across a tab:
+  - locators, in any order with spaces, commas or "and": "Paper 1", "Section 2" (a number, One to Five, or a letter
+    counted from A), "Part D";
+  - then what it names: a question ("Question 9B", "Q4B", "Question 10.A", "Question 17b"); material named by its
+    question's number ("Diagram Q5", "Diagram 10B", "Table Question 6", "Reference Photograph Q8A": Geography's);
+    material of its own label ("Source A", "Document 2", "Exhibit 3", "Text A"; a "Case Study", "Graphic" or "image"
+    with a separator after it); or a supplementary sheet ("Supplementary sheet 2", "… for use with question 2 (d)");
+  - then the parts it names ("(b) and (c)"), a picture's place ("(Top image)"), and a label before a tab, dash or
+    colon ("Backpack A –"). The text after them is the credit.
 
-A credit: `{text, parts?, what?}` (`what`: "Supplementary sheet" and what the reference says), under the question's id;
-one printed on both the paper and its sheets is the paper's.
+  A reference whose next word is "Question", "Section", "Part" or "Paper" without a number (N5 Art and Design 2018's
+  "Section 1 Question –") is a problem. A line of locators only ("Section 1") heads the credits under it.
+- **Labels**: a label the reference column wraps, before the tab its line's credit stands after ("(Bottom left" /
+  "image)", N5 Art and Design 2019), is its line's credit's (or the line's above, where the note stands beside it); a line opening with a picture's place, where the reference's did,
+  is the next picture's credit ("(Image top right) …", N5 Art and Design 2023).
+- **The setter's note** ("SQA has made every effort …", "We are happy to …") is known by its first sentence wherever it
+  falls on a line, and left out to the end of its address, or of its last sentence where no address follows (Higher
+  Geography 2021); a line opening with a reference ends it.
+- **Credits**: an entry's lines are one credit where a line wrapped (the next line's first word would not have
+  fitted before the column's right edge, the furthest the page's lines reach: the setter's note and the references run
+  to it) or ends in a hyphen, comma, colon, semicolon or dash, an address's scheme alone ("https://"), or inside a
+  quotation it opened; any other line ends a
+  credit (a photograph a line), and so do a line after the setter's note, a line after a stock library's name
+  ("/shutterstock.com"), and a line opening with a label of its own where the entry's first did ("Pay icon: …"); a
+  broken address joins without a space.
+- **Where it goes**: a question's number names it, in the paper, section and part named (a section by the questions'
+  section, or by the paper's part where each part is numbered afresh; a part by the letter of the part heading over
+  it). Material of its own label names the questions holding it: a source by its letter (History's, Classical
+  Studies'), anything else the section's questions holding a case study, else the section's one question (N5 Media's
+  "Section 2 Text A"; a section of several, none holding it, is a problem: Higher Economics 2019's "Section 2" article
+  is Q2's, in Section 1). In a supplementary booklet, or where no question holds it, material is the sheet's: the sheet
+  of its number ("Document 2"), else the booklet's one sheet (Environmental Science's sources). A supplementary
+  sheet named by number is that sheet's. Nothing found is a problem, but for a question a paper lost for copyright.
+- **Which question, where several**: in a paper numbering its sections apart with the section not said, the question
+  whose words the credit shares most; of those alike, the one printing a picture for a picture's credit, then the one
+  in the section the acknowledgements page closes (the section of the last question before the page: AH Biology
+  2016's booklet ends with Section 2's credits); a tie left is a problem, the last taken. Parts named ("(a)", "(b) and
+  (c)", or a letter after the number that is a part, "10.A") must be the question's; a letter that is not a part is
+  named with the credit ("Question 9B"). A credit for a picture (shutterstock, image, photo, logo…) on a question
+  printing no picture (`pictured()`: an image over 20 pt wide, a coloured fill, a path of 12+ curves, or 24 curves over
+  the region's drawings together, an icon drawn as many small grey paths: N5 Geography 2026 Q11's tractor) is a
+  problem.
+- `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13",
+  "why": "…"}}}`, the key as the page names it; it also places one the paper prints without its number (`"Section 1
+  Question"`), names wrongly by section or part (`"Section 3 Part A, Source A"`: `"to": "Paper 2 Q1"`, the paper named
+  where each numbers afresh), or prints without a reference (the key the line itself). The question it names is taken
+  wherever the page put it. An entry without its why stops the index; one that moves no credit is a problem it lists.
+
+A credit: `{text, parts?, what?}` (`what`: "Supplementary sheet" where the sheets print it, the material, the picture's
+place, the label), under the question's id. One printed on both the paper and its sheets is the paper's. A sheet's
+credits are its `credits` in the index file's `supplements` and in the site's `res/<paper>-supp.json`.
 
 ## Removed for copyright
 
@@ -931,7 +963,7 @@ question's conversion: convert and compare the questions whose files changed.
 | `pipeline/test/index/marks.test.ts` | a fraction in the notes across the Max mark column is no mark; old Higher Physics' Inner Margin by part; a stem with marks makes the question whole; a parent's-line mark goes to its first sub-part; "(a )" read as (a); a key over two pages, the first holding the fewer |
 | `pipeline/test/index/supplements.test.ts` | `refs()` on headings; AH Graphic Communication 2024's two sheets on one turned page |
 | `pipeline/test/index/removed.test.ts` | a picture's notice by the line naming its question and by the question printing it; one reaching no question a problem; a whole question's notice marks its part and takes nothing; a passage's takes nothing; "removed for clarity" is none |
-| `pipeline/test/index/credits.test.ts` | Higher D&M 2016's credits a line, recased; N5 Computing Science 2021's credits moved by `credit_overrides.json` |
+| `pipeline/test/index/credits.test.ts` | Higher D&M 2016's credits a line, recased; N5 Computing Science 2021's credits moved by `credit_overrides.json`; the reference grammar and its placing on four layouts (N5 Art and Design 2019, N5 Media 2018, N5 Classical Studies 2019, AH Graphic Communication 2023's sheets) |
 | `pipeline/test/index/write.test.ts` | canonical bytes; an unchanged file not rewritten; the gate against the index and the classification; the spec reader; a number or a key's letter missing is a problem |
 
 ## Pitfalls

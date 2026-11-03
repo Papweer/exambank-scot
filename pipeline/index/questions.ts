@@ -27,6 +27,8 @@ export interface Question {
   title?: string;                                  // a heading's title ("Climate change": G13)
   context?: { section?: string; part?: string };   // the titles of the section and part headings it is printed under
                                                     // (History's "The Wars of Independence, 1286–1328": G15)
+  sectionKey?: string; partKey?: string;            // (in memory) its section heading's number and part heading's letter
+                                                    // ("SECTION 3", "(1)"; "Part D"): a credit names them
   sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names, each its block's regions and the part
                                                     // naming it where a part does (G16)
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
@@ -121,6 +123,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     const before = heads.filter((h) => h.page < q.page || (h.page === q.page && h.y <= q.box[1]));
     const sec = before.filter((h) => h.kind === "section").at(-1), part = before.filter((h) => h.kind === "part" && (!sec || h.page > sec.page || (h.page === sec.page && h.y > sec.y))).at(-1);
     if (sec || part) q.context = { ...(sec ? { section: sec.title } : {}), ...(part ? { part: part.title } : {}) };
+    if (sec) q.sectionKey = sec.key;
+    if (part) q.partKey = part.key;
   }
   setUp(ix, questions, anchors);
   leadIns(ix, questions);

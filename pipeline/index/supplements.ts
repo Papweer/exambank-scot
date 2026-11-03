@@ -21,12 +21,14 @@ import { vocabulary } from "../core/vocabulary.ts";
 import { wordsIn, type IxDoc } from "./doc.ts";
 import { LETTERS, ROMANS } from "./labels.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
+import type { Credit } from "./credits.ts";
 import type { Question } from "./questions.ts";
 
 export interface SheetPage { page: number; turn: number; head?: Box }
 export interface SheetFor { part?: number; q: number; parts: string[] }   // (part: in a paper of more than one part, the
                                                                            //  question naming it: AH Biology's Section 2 Q1)
-export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string }
+export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string; credits?: Credit[] }   // (credits:
+                                                    // those its booklet's acknowledgements give the sheet or its sources, credits.ts)
 
 const HEADING = /^\s*(?:supplementary\s+sheets?|worksheet\s+for\s+questions?)\b/i;   // (AH Engineering Science's worksheets)
 const BOOKLET = /\b(?:Paper\s+(\d)\s*[—–-]\s*)?Supplementary\s+source\s+booklet\b/i;   // (Environmental Science's: "Paper 1 —" the whole paper's)

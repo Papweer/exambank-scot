@@ -116,7 +116,7 @@ const ORDER: Record<string, readonly string[]> = {
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
   lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs"],
-  supplements: ["n", "title", "pages", "for", "spread", "text"], pages: ["page", "turn", "head"], for: ["q", "parts"],
+  supplements: ["n", "title", "pages", "for", "spread", "text", "credits"], credits: ["text", "parts", "what"], pages: ["page", "turn", "head"], for: ["q", "parts"],
 };
 const IN_RECORD: Record<string, readonly string[]> = { rows: ORDER.regions!, labs: ORDER.lab!, credits: ["text", "parts", "what"] };
 
