@@ -14,7 +14,7 @@ import { settle } from "../maths/run.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import { segments, strokeEnds } from "../pdf/strokes.ts";
-import { Crossings, Ends } from "../text/chunks.ts";
+import { Crossings, Ends, uprightBox } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { runs } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
@@ -177,7 +177,7 @@ export function claimTexts(cl: Claiming, text: RegionText): void {
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: r.rect[2] - r.rect[0] < COLUMN * pg.w ? columnEdge(pg, r.rect) : s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)),
-    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), crossings: crossings(pg, cl.drawings, new Set(unders), outlines),
+    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => uprightBox(pg, d, drawn(pg, d))), crossings: crossings(pg, cl.drawings, new Set(unders), outlines),
     ends: new Ends(unclaimed(cl, ItemKind.DRAWING, cl.drawings).filter((d) => !outlines.has(d)).flatMap((d) => strokeEnds(pg, d))) };   // (a figure's, to come)
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {

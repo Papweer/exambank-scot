@@ -43,6 +43,8 @@ export const OPTION_JUMP = 0.2;     // em past the line's median space: an optio
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
 export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (Python's \d: any digit)
 export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
+export const CLEAR = 0.05;          // pt: a rule's stroke this far into a glyph's box still stands clear of it (a cell's text set
+                                    // flush: AH History 2016's scheme, its rule's edge on the next cell's first letter)
 export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge),
                                     // and between two words two strokes end at
 export const END_REACH = 0.45;      // em: a stroke ending this close to a word's box, and running away from it, ends at it (a
@@ -72,25 +74,34 @@ export interface ChunkCtx {
 }
 
 /** rules by their middles across, for the test of one standing in a gap */
+/** an upright's box with its stroke, as Rules wants it: a line drawn as a path has a box with no width (AH Biology 2025's
+ *  grid lines, stroked 0.7 pt), a filled bar its own (Higher Administration 2015's header rules, 0.48 pt) */
+export const uprightBox = (pg: PageModel, d: number, b: Box): Box => { const w = pg.drawings.width[d]! / 2; return [b[0] - w, b[1], b[2] + w, b[3]]; };
+
 export class Rules {
   readonly n: number;
-  private mid: Float64Array; private y0: Float64Array; private y1: Float64Array;
+  private mid: Float64Array; private y0: Float64Array; private y1: Float64Array; private half: Float64Array;
 
   constructor(boxes: readonly Box[]) {
     const order = boxes.map((_, i) => i).sort((a, b) => (boxes[a]![0] + boxes[a]![2]) / 2 - (boxes[b]![0] + boxes[b]![2]) / 2);
     this.n = boxes.length;
     this.mid = Float64Array.from(order, (i) => (boxes[i]![0] + boxes[i]![2]) / 2);
+    this.half = Float64Array.from(order, (i) => (boxes[i]![2] - boxes[i]![0]) / 2);
     this.y0 = Float64Array.from(order, (i) => boxes[i]![1]);
     this.y1 = Float64Array.from(order, (i) => boxes[i]![3]);
   }
 
   /** a rule's middle between x0 and x1 (0.3 pt either way: a diagram's line through a
-   *  glyph's edge, 2016 P2 Q4's "of travel", is not between) that crosses the line's lower half em */
-  between(x0: number, x1: number, base: number, size: number): boolean {
+   *  glyph's edge, 2016 P2 Q4's "of travel", is not between) that crosses the line's lower half em; clear: its stroke
+   *  wholly between them too (within CLEAR), a cell's border set clear of its text, not a figure's line drawn through a word */
+  between(x0: number, x1: number, base: number, size: number, clear = false): boolean {
     const mid = this.mid, from = x0 - 0.3, to = x1 + 0.3;
     let lo = 0, hi = mid.length;
     while (lo < hi) { const m = (lo + hi) >> 1; if (mid[m]! < from) lo = m + 1; else hi = m; }
-    for (let i = lo; i < mid.length && mid[i]! <= to; i++) if (this.y0[i]! <= base && this.y1[i]! >= base - 0.5 * size) return true;
+    for (let i = lo; i < mid.length && mid[i]! <= to; i++) {
+      if (!(this.y0[i]! <= base && this.y1[i]! >= base - 0.5 * size)) continue;
+      if (!clear || (mid[i]! - this.half[i]! >= x0 - CLEAR && mid[i]! + this.half[i]! <= x1 + CLEAR)) return true;
+    }
     return false;
   }
 }
@@ -299,13 +310,18 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
           // spaces stretch: old Higher Chemistry 2010 Q4's "D the minimum …"; or one landing where the option's next
           // line starts: old 2012 Q24's "D Benzene undergoes …")
       }
-      if (!cut && vrules && v.dir(k) === 0) {         // (only where there is room for it between the letters, as a crossing
-        if (jump >= CROSS_GAP * sz || sp[cur[cur.length - 1]!]) {   //  needs, or a word space: a rule passing a word's letters
-          if (vrules.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.rule"; }   //  cut 64 words in 30 questions, audit
-        } else if (TRACING && vrules.between(end, a, v.y(k), sz)) {   //  ; AH History 2016's scheme sets its cells' lines
+      // a rule cuts where there is room for it between the glyphs, as a crossing needs, a word space, or its stroke
+      // standing clear between them: one through a word's letters cut 64 words in 30 questions, while
+      // cells set flush to their rule, 0.05-0.07 em apart, are two (AH History 2016's scheme, Higher Administration
+      // 2015's header, its spaces not in its lines)
+      if (!cut && vrules && v.dir(k) === 0) {
+        const room = jump >= CROSS_GAP * sz || sp[cur[cur.length - 1]!];
+        if (vrules.between(end, a, v.y(k), sz, !room)) { cut = true; why = "chunks.rule"; }
+        else if (TRACING && !room && vrules.between(end, a, v.y(k), sz)) {
           trace("chunks.ruleTight", [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz });
-        }                                             //  flush to the column rule, 0.05 em apart, a space between)
+        }
       }
+
       if (!cut && v.dir(k) === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
         let p = cur.length - 1;                       //  in its corner, N5 CS 2014 Q17's "w" and "2")
         while (p > 0 && sp[cur[p]!]) p--;

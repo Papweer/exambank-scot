@@ -18,6 +18,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { claimSide, type Side } from "../structure/region.ts";
 import { textContext } from "../structure/style.ts";
 import { buildSections, lineRecords, type Section, type Style, type TextCtx } from "../structure/sections.ts";
+import { uprightBox } from "../text/chunks.ts";
 import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "../index/schemegrid.ts";
@@ -87,7 +88,7 @@ export function headSections(ctx: QuestionContext, s: Side, style: Style): Secti
     const head = ctx.spec().head;
     if (!head) return [];
     const { pg, ds, rect, out } = headDrawn(ctx, s), g = pg.glyphs;
-    const vrules = out.filter(({ d }) => ds.kind[d] === DrawKind.V).map(({ b }) => b);
+    const vrules = out.filter(({ d }) => ds.kind[d] === DrawKind.V).map(({ d, b }) => uprightBox(pg, d, b));
     const drawn = out.filter(({ d }) => ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)).map(({ b }) => b);
     const mask = new Uint8Array(g.n);
     for (let k = 0; k < g.n; k++) if (centreAt(g.box, k, rect) && g.c[k]!.trim()) mask[k] = 1;

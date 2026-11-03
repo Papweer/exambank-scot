@@ -64,6 +64,8 @@ test("a vertical rule between two glyphs cuts; one off the line, through a glyph
   assert.deepEqual(cut([...exe, ...rcise], { vrules: [rule(end(exe), 80, 120)] }), ["exercise"]);   // through it)
   const of = word("of", 100), dev = word("Developing", end(of) + 0.05 * SZ);   // (AH History 2016's scheme: two cells' lines
   assert.deepEqual(cut([...of, sp(end(of)), ...dev], { vrules: [rule(end(of) + 0.025 * SZ, 80, 120)] }), ["of", "Developing"]);   //  flush to their column rule)
+  const mark = word("Mark", 100), add = word("Additional", end(mark) + 0.074 * SZ);   // (Higher Administration 2015's header,
+  assert.deepEqual(cut([...mark, ...add], { vrules: [rule(end(mark) + 0.037 * SZ, 80, 120)] }), ["Mark", "Additional"]);   //  no space in its line: the rule clear between)
 });
 
 test("a drawn line crossing the letters' height in a gap of a tenth of an em or more cuts (a structural formula's bond); one above them, or in a tighter gap, does not", () => {
