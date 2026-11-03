@@ -313,7 +313,7 @@ function pagerHtml(n) {                                    // pages of 24
   const nums = Array.from({ length: pages }, (_, k) => k).filter(k => k === 0 || k === pages - 1 || Math.abs(k - B.pageNo) <= 2);
   return `<nav class="b-pager" aria-label="Pages">${btn("Previous", "left", { sm: true, attrs: `data-act="b-page" data-v="${B.pageNo - 1}" ${B.pageNo ? "" : "disabled"}` })}
     ${nums.map((k, i) => `${i && k - nums[i - 1] > 1 ? `<span class="dim">…</span>` : ""}<button class="b-pnum" data-act="b-page" data-v="${k}" aria-current="${k === B.pageNo ? "page" : "false"}">${k + 1}</button>`).join("")}
-    ${btn("Next", "right", { sm: true, attrs: `data-act="b-page" data-v="${B.pageNo + 1}" ${B.pageNo < pages - 1 ? "" : "disabled"}` })}</nav>`;
+    <button class="btn sm" data-act="b-page" data-v="${B.pageNo + 1}" ${B.pageNo < pages - 1 ? "" : "disabled"}><span class="lbl">Next</span>${icon("right")}</button></nav>`;   // (its arrow after its word, as Practice's Next)
 }
 function countText(n) {
   const from = B.pageNo * PAGE_SIZE;
