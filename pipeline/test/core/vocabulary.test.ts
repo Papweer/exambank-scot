@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compact, matchFixed, matchFixedWhole, matchTitles, setUpNumbers, vocabulary } from "../../core/vocabulary.ts";
+import { choiceNamed, compact, matchFixed, matchFixedWhole, matchTitles, setUpNumbers, vocabulary } from "../../core/vocabulary.ts";
 import { continues } from "../../measures/furn.ts";
 
 test("fixed phrases match compact text as furniture.FIXED did", () => {
@@ -13,6 +13,15 @@ test("fixed phrases match compact text as furniture.FIXED did", () => {
   assert.equal(fixed("Total marks 8")?.text, "Total marks #");
   assert.equal(fixed("Write your answers to questions 21 to 31 in the answer book.")?.until, ".");
   assert.equal(fixed("The end of section 2"), null);
+});
+
+test("a choice direction gives its kind and the numbers its #s matched; any other phrase none (G14)", () => {
+  const v = vocabulary(), named = (t: string) => choiceNamed(v, compact(t));
+  assert.deepEqual(named("[Now attempt either question 29(a) OR 29(b)]"), { kind: "lettered", numbers: [29, 29] });
+  assert.deepEqual(named("Attempt EITHER question 3(a) OR 3(b)"), { kind: "lettered", numbers: [3, 3] });
+  assert.deepEqual(named("Questions 9 and 10 each contain a choice."), { kind: "named", numbers: [9, 10] });
+  assert.equal(named("Questions 9 and 10 contain a choice."), null);   // (furniture, no choice read: as before)
+  assert.equal(named("[Now go on to Section 2]"), null);
 });
 
 test("titles: whole, or a title's lines", () => {

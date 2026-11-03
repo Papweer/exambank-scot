@@ -5,6 +5,7 @@
 //     file's)
 //   compact(text): spaces dropped, lower case; escaped(text): as a regular expression's literal
 //   matchFixed(v, compact) -> the fixed phrase a row's compact text matches, or null
+//   choiceNamed(v, compact) -> a choice direction's kind and the question numbers it names, where the row starts with one
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line (a
 //     long title's middle words too)
 //   v.re: the file's regular expressions compiled (Python's: \d any digit)
@@ -15,7 +16,10 @@ import type { Course } from "./course.ts";
 import { readJson } from "./json.ts";
 import { ROOT } from "./root.ts";
 
-export interface Fixed { text: string; where: "start" | "whole" | "anywhere"; until?: string }
+export interface Fixed {
+  text: string; where: "start" | "whole" | "anywhere"; until?: string;
+  choice?: "lettered" | "named";                  // (a direction giving a choice: the question its first number names answered
+}                                                 //  by one of its lettered parts, or those its numbers name by one of A and B)
 export interface VocabularyFile {
   faces: { match: string; family: string }[];
   labels: { letter: string; roman: string; capital: string; subroman: string };
@@ -45,6 +49,7 @@ export interface VocabularyFile {
 type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "contents" | "workingNote";
 export interface Vocabulary extends VocabularyFile {
   fixedPatterns: { entry: Fixed; re: RegExp; whole: RegExp }[];   // (whole: the phrase and nothing more, for one over two rows)
+  choicePatterns: { entry: Fixed; re: RegExp }[];  // the choice directions, each # a group
   anyFixed: RegExp;                               // any of them (most rows match none)
   titleWords: string[][];                         // titles, lower case
   titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
@@ -66,8 +71,8 @@ export const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\
 
 /** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash (a minus too: Higher Mathematics 2015's
  *  "Total marks − 60") */
-function phrase(entry: Fixed): RegExp {
-  const body = [...compact(entry.text)].map((c) => c === "#" ? "\\d+" : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―−-]"
+function phrase(entry: Fixed, numbers = false): RegExp {
+  const body = [...compact(entry.text)].map((c) => c === "#" ? (numbers ? "(\\d+)" : "\\d+") : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―−-]"
     : escaped(c)).join("");
   return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
 }
@@ -95,6 +100,7 @@ export function vocabulary(course?: Course): Vocabulary {
     ...file,
     fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry), whole: phrase({ ...entry, where: "whole" }) })),
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
+    choicePatterns: file.fixed.filter((entry) => entry.choice).map((entry) => ({ entry, re: phrase(entry, true) })),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
     re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "contents", "workingNote"] as const)
@@ -106,6 +112,16 @@ export function vocabulary(course?: Course): Vocabulary {
 
 export function matchFixed(v: Vocabulary, c: string): Fixed | null {
   return v.anyFixed.test(c) ? v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null : null;
+}
+
+/** a choice direction a row's compact text matches: its kind and the numbers its #s matched, in order ("[Now attempt
+ *  either question 29(a) OR 29(b)]": lettered, 29 and 29), else null */
+export function choiceNamed(v: Vocabulary, c: string): { kind: "lettered" | "named"; numbers: number[] } | null {
+  for (const p of v.choicePatterns) {
+    const m = p.re.exec(c);
+    if (m) return { kind: p.entry.choice!, numbers: m.slice(1).map(Number) };
+  }
+  return null;
 }
 
 /** the phrase two rows print together, the text of both its whole and nothing more (old Higher Geography's "DO NOT ANSWER

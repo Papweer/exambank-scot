@@ -8,9 +8,9 @@
 
 import { roundEven, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { vocabulary } from "../core/vocabulary.ts";
-import { CHOICE_NAMED, choices, LETTERED, orBetweenParts } from "./choices.ts";
-import { divider, wordsIn, type IxDoc } from "./doc.ts";
+import { choiceNamed, compact, vocabulary } from "../core/vocabulary.ts";
+import { choices, orBetweenParts } from "./choices.ts";
+import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import { headings, sections } from "./headings.ts";
 import { candidates, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -32,8 +32,8 @@ export interface Question {
   sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names, each its block's regions and the part
                                                     // naming it where a part does (G16)
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
-  alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: LETTERED)
-  either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: CHOICE_NAMED)
+  alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: a "lettered" choice phrase)
+  either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: a "named" choice phrase)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
@@ -143,14 +143,16 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const lead = style ?? (anchors.length ? anchors[0]! : null);
   const lettered = new Set<string>();
   for (const q of questions) if (orBetweenParts(ix, q)) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
-  for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(LETTERED)) {
-    const q = questions.find((x) => x.q === Number(m[1]) && x.page >= p - 1);
-    if (q) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
-  }
-  for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(CHOICE_NAMED)) for (const n of [m[1]!, m[2]!]) {
-    const q = questions.find((x) => x.q === Number(n) && x.page >= p - 1);
-    if (!q) continue;
-    if (/\bOR\s+\(b\)/.test(q.text)) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; } else q.either = true;
+  const vocab = vocabulary(ix.course);               // (G14: the choice directions, phrases of the fixed list: "[Now attempt either
+  for (let p = 0; p < ix.pages; p++) for (const line of linesOf(ix.page(p))) {   //  question 29(a) OR 29(b)]", "Questions 7 and
+    const named = choiceNamed(vocab, compact(line.words.map((w) => w.text).join("")));   //  8 each contain a choice")
+    if (!named) continue;
+    for (const n of named.kind === "lettered" ? named.numbers.slice(0, 1) : named.numbers) {
+      const q = questions.find((x) => x.q === n && x.page >= p - 1);
+      if (!q) continue;
+      if (named.kind === "named" && !/\bOR\s+\(b\)/.test(q.text)) q.either = true;
+      else { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
+    }
   }
   return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
 }

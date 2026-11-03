@@ -1034,7 +1034,7 @@ phrases; the face table (`pdf/faces.ts`) and the label patterns (`index/labels.t
 | `labels` | `letter` [a-h], `roman` (i-viii), `capital` [A-F], `subroman` (I-IV): pattern fragments of part labels | the index's labels, furniture's "continued" run |
 | `titles` | marking tables' and answer booklets' column titles, as phrases ("Max mark", "Sample answer and mark allocation"…) | furniture's header rows |
 | `margin` | "DO NOT WRITE IN THIS MARGIN" | furniture |
-| `fixed` | furniture phrases on a row's compact text (spaces dropped, lower case): `#` a number, `@` a letter, a dash any dash; `where` `start`, `whole` or `anywhere`; `until` the terminator a phrase runs on to | furniture |
+| `fixed` | furniture phrases on a row's compact text (spaces dropped, lower case): `#` a number, `@` a letter, a dash any dash; `where` `start`, `whole` or `anywhere`; `until` the terminator a phrase runs on to; `choice` (`lettered`, `named`) a direction giving a choice, its numbers the questions (`choiceNamed()`) | furniture; the index's choices |
 | `acknowledgements`, `footer`, `sectionHeading`, `headingEnd`, `workingNote` | regular expressions; `footer` on a word's text, the others on compact text | furniture, the footer line |
 | `choice`, `continued` | "OR", "continued" | furniture |
 | `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead`, `alternatives`, `grid`; the Max mark column's title `maxMark` (compact, with old Higher Physics' `innerMargin`), Paper 2's scheme cover word `schemeCover` | [2_index.md](2_index.md) |

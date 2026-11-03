@@ -1,18 +1,12 @@
 // The choices a paper gives (docs/converter/2_index.md, "Questions"; rule G14): read for the totals.
 //   choices(ix, questions, starts, heads) -> Choice[]: "Attempt EITHER Question 1 OR Question 2", "Attempt any TWO
-//   questions"; LETTERED, CHOICE_NAMED: questions answered by one of their alternatives
+//   questions" (the questions answered by one of their alternatives are the fixed list's choice phrases: findQuestions)
 
 import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import type { Heading, SectionStart } from "./headings.ts";
 import { COVER_TOTAL } from "./numbers.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 
-/** a question answered by one of its lettered parts (G14: "[Now attempt either question 29(a) OR 29(b)]", N5 History
- *  2022-23's modified papers): its marks one alternative's */
-export const LETTERED = /\beither\s+question\s+(\p{Nd}{1,2})\s*\(a\)\s+OR\s+(?:\p{Nd}{1,2})?\s*\(b\)/giu;
-/** a rubric over the questions it names, each answered by one of its alternatives: "A … OR B …" (Environmental Science),
- *  or its lettered parts where an OR parts them (N5 2014's "(a) … OR (b) …") */
-export const CHOICE_NAMED = /\bQuestions\s+(\p{Nd}{1,2})\s+and\s+(\p{Nd}{1,2})\s+each\s+contain\s+a\s+choice\b/giu;
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
 const OR_REACH = 60;                // pt: an "or" over a choice's second heading stands this near it
 const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;

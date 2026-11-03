@@ -367,9 +367,10 @@ Part you have chosen" is one part of its section and one question of the part; "
 section" (a cover's too), one of the paper's sections. Choices
 nest: a group's marks are its own answered ones (AH: two essays of five in each of ten sections, one section
 answered). "[Now attempt either question 29(a) OR 29(b)]" makes the question's lettered parts alternatives, its marks
-one alternative's (`LETTERED`; N5 History 2022-23's modified papers); alternatives of different marks are a problem.
-"Questions 9 and 10 each contain a choice", wherever printed, gives the questions it names their alternatives: bare "A"
-and "B", or lettered parts where an "OR" parts them (`CHOICE_NAMED`; Environmental Science).
+one alternative's (N5 History 2022-23's modified papers); alternatives of different marks are a problem.
+"Questions 9 and 10 each contain a choice", at a line's start, gives the questions it names their alternatives: bare
+"A" and "B", or lettered parts where an "OR" parts them (Environmental Science). Both are phrases of the fixed list,
+furniture, marked `choice` ("lettered", "named"): `choiceNamed()` gives the numbers their #s matched.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), printed before them: from
 a rubric ("Read ALL the following information and attempt ALL the questions that follow") or its section's start, to the
@@ -510,7 +511,7 @@ graph's axis title, "Average dry mass (g)": old Higher Biology 2007 Q6), each re
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
-| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`) or a rubric names (`CHOICE_NAMED`), or a scheme's "1A" or "1b" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do (with its number, also where the scheme's numbers stand) |
+| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`) or a rubric names (a "named" choice phrase), or a scheme's "1A" or "1b" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do (with its number, also where the scheme's numbers stand) |
 
 A question's alternatives are answered one of the two: its marks are one alternative's (`isAlternative()`: a part whose
 top-level label is a capital, which no other part has; [Marks and facts](#marks-and-facts)). A scheme lettering the

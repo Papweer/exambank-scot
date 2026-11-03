@@ -300,7 +300,8 @@
   },
   {
    "text": "Questions # and # each contain a choice",
-   "where": "start"
+   "where": "start",
+   "choice": "named"
   },
   {
    "text": "Note that Question # contains a choice",
@@ -547,8 +548,8 @@
   {"text": "You may refer to the same or different media texts", "where": "start"},
   {"text": "[Now go to", "where": "start"},
   {"text": "[Now go on to", "where": "start"},
-  {"text": "[Now attempt either question #(@) OR #(@)]", "where": "start"},
-  {"text": "Attempt EITHER question #(@) OR #(@)", "where": "start"},
+  {"text": "[Now attempt either question #(@) OR #(@)]", "where": "start", "choice": "lettered"},
+  {"text": "Attempt EITHER question #(@) OR #(@)", "where": "start", "choice": "lettered"},
   {"text": "Now attempt Questions # and #", "where": "start"},
   {"text": "Now answer Questions", "where": "start"},
   {"text": "Do not attempt this question if you have already answered Question #", "where": "start"},
