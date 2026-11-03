@@ -43,16 +43,23 @@ export const ownStyle = (t: Pick<TextIR, "size" | "lf" | "ps">, style: Style): S
 const text = (r: Run) => r.s ?? "";
 const isText = (r: Run) => r.s !== undefined;
 
-export function lines(t: TextIR, style: Style): { x: number; w: number; chars: number; fitted: boolean; spaces: number }[] {
-  const st = ownStyle(t, style), out: { x: number; w: number; chars: number; fitted: boolean; spaces: number }[] = [];
-  for (const p of t.paras) {
-    const hang = p.hang ?? 0;
-    layout.linesOf(p).forEach((ln, n) => {
-      const chars = ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st) * [...text(r as Run)].length : 0), 0);
-      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), chars, fitted: p.align === "ja", spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0) });
-    });
-  }
-  return out;
+/** a model line: where it starts, its natural width, its letters (their sizes summed, for tracking), whether its paragraph
+ *  is justified (fitted: every line but the last stretched to the text's width) and its spaces */
+export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; spaces: number }
+
+/** a paragraph's lines, measured in st: the one measure every step of the fit reads */
+function paraLines(p: TextIR["paras"][number], st: Style): ModelLine[] {
+  const hang = p.hang ?? 0;
+  return layout.linesOf(p).map((ln, n) => ({
+    x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), fitted: p.align === "ja", justified: !!p.align,
+    chars: ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st) * [...text(r as Run)].length : 0), 0),
+    spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0),
+  }));
+}
+
+export function lines(t: TextIR, style: Style): ModelLine[] {
+  const st = ownStyle(t, style);
+  return t.paras.flatMap((p) => paraLines(p, st));
 }
 
 export function over(t: TextIR, style: Style, limits: readonly number[]): number {
@@ -132,7 +139,7 @@ function rebreak(t: TextIR, style: Style, W: number): boolean {
     const hang = p.hang ?? 0, para = layout.paraStyle(st, p);
     for (let done = -1; ;) {
       const { atoms, soft } = txAtoms(p), ranges = txLineRanges(atoms, soft);
-      const k = layout.linesOf(p).findIndex((ln, n) => n > done && (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st) > W + TOL);
+      const k = paraLines(p, st).findIndex((l, n) => n > done && l.x + l.w > W + TOL);
       if (k < 0 || !ranges[k]) break;
       p.runs = txRuns(atoms, flow(atoms, soft, ranges[k]!.s, k, W, hang, para), bare) as Run[];
       changed = true;
@@ -170,8 +177,7 @@ export function fitScale(t: TextIR, style: Style, limits: readonly number[]): nu
 
 /** a justified text set this far past its width has its lines' words drawn over each other */
 export function squeezed(t: TextIR, style: Style): boolean {
-  const st = ownStyle(t, style);
-  return t.paras.some((p) => p.align && layout.linesOf(p).some((ln, n) => (n > 0 ? p.hang ?? 0 : 0) + layout.lineWidth(ln, p.hang ?? 0, st) > t.w + SQUEEZED));
+  return lines(t, style).some((l) => l.justified && l.x + l.w > t.w + SQUEEZED);
 }
 
 /** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
