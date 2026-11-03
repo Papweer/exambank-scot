@@ -70,5 +70,112 @@
     "why": "(b)(ii) is (b): see the first entry."
    }
   ]
+ },
+ "old_higher_2009": {
+  "3_1": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 21,
+    "at": [
+     100.54,
+     113.52
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 21,
+    "at": [
+     113.2,
+     110.76
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 21,
+    "at": [
+     125.86,
+     108
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 22,
+    "at": [
+     75.22,
+     110.76
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 22,
+    "at": [
+     87.88,
+     108
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   }
+  ]
+ },
+ "old_higher_2010": {
+  "3_1": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 18,
+    "at": [
+     100.54,
+     119.22
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 18,
+    "at": [
+     113.2,
+     116.16
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 19,
+    "at": [
+     100.54,
+     119.22
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 19,
+    "at": [
+     113.2,
+     116.16
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   }
+  ]
  }
 }

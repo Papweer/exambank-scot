@@ -42,14 +42,14 @@ export function readOverrides(ix: IxDoc): LabelFixes {
   return out;
 }
 
-/** a region's labels with the overrides' in place of a label read where it stands */
+/** a region's labels with the overrides' in place of a label read where it stands (an override with no label: none) */
 function injected(ix: IxDoc, labels: ReturnType<typeof labelsIn>, page: number, inject: Inject[]): ReturnType<typeof labelsIn> {
   const pg = ix.page(page), add = inject.filter((i) => i[0] === page).map(([, y, x, letter, roman]) => {
     const hits = pg.words.filter((w) => Math.abs(w.box[1] - y) < 4 && x - 8 <= w.box[0] && w.box[0] <= x + 14 && strip(w.text).length <= 5);
     const box: Box | null = hits.length ? [Math.min(...hits.map((w) => w.box[0])), Math.min(...hits.map((w) => w.box[1])), Math.max(...hits.map((w) => w.box[2])), Math.max(...hits.map((w) => w.box[3]))] : null;
     return { y, x, letter, roman, box, text: box ? `(${letter ?? roman})` : null };
   });
-  return [...labels.filter((l) => !add.some((a) => Math.abs(l.y - a.y) < 4 && Math.abs(l.x - a.x) < 8)), ...add];
+  return [...labels.filter((l) => !add.some((a) => Math.abs(l.y - a.y) < 4 && Math.abs(l.x - a.x) < 8)), ...add.filter((a) => a.letter !== null || a.roman !== null)];
 }
 
 /** the right end of the text a label's line stands in: words about its line (a line either way: a fraction's parts stand off

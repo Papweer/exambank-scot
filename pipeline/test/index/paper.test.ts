@@ -187,3 +187,8 @@ test("a heading over the next question's header is measured from its first line,
   assert.deepEqual(indexed("higher-geography", "old_higher_2015").file.questions.find((e) => e.part === 1 && e.q === 5)!.scheme!.regions.map((r) => r.page), [10]);
   assert.deepEqual(indexed("ah-computing-science", "modern_2023").file.questions.find((e) => e.q === 5)!.scheme!.regions.map((r) => r.page), [5, 6, 7]);
 });
+
+test("a scheme's list of its parts' titles has no row labels: each part's row starts at its title printed again over its points (old AH Biology 2008 Q8)", () => {
+  const rows = indexed("ah-biology", "old_ah_2008").file.questions.find((e) => e.part === 2 && e.q === 8)!.scheme!.rows;
+  assert.ok(rows["B.i"]![0]!.rect[1] > 115 && rows["B.ii"]![0]!.rect[1] > 300 && rows["B.iii"]![0]!.rect[1] > 440, JSON.stringify(rows));
+});

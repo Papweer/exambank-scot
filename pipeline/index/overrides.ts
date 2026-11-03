@@ -1,18 +1,23 @@
 // The index's overrides (docs/converter/2_index.md, "Overrides"): courses/<course>/index_overrides.json, what reading
 // the pages cannot settle, each with its why.
 //   {paper: {"part_q": [override, …]}}, an override one of
-//     {kind: "label", side: "paper" | "scheme", page, at: [y, x], label: "a" | "ii" | "a.ii" | "A", as?, why}
+//     {kind: "label", side: "paper" | "scheme", page, at: [y, x], label: "a" | "ii" | "a.ii" | "A" | null, as?, why}
 //       a label at a place, snapped to the words printed there (4 pt across, 8 to the left, 14 to the right); a label
-//       whose letter and roman are both given ("b.i") is two labels at one place; as: "letter" for a ninth part's "i"
+//       whose letter and roman are both given ("b.i") is two labels at one place; as: "letter" for a ninth part's "i";
+//       null: no label there, the one read taken away (a scheme's list of its parts' titles over their points)
 //     {kind: "marks", part: "a" | "q", marks: number | null, why}: a part's marks, or null for a part marked with another
 //     {kind: "question", side?: "paper" | "scheme", page, at: [y, x], why}: a question's number at a place (on the
 //       paper, else in the scheme: a misprinted heading's)
 //     {kind: "principles", types: ["D"], why}: the marking types a question takes, its words naming none of them apart
 //     {kind: "key", answer: "B", why}: a multiple-choice answer the scheme prints as the option's picture, no words to match
+//     {kind: "content", side?: "paper" | "scheme", page, at: [y, x], text, why}: a phrase furniture took that is the
+//       question's content (a figure's label read as a heading: revised AH Biology 2015 Q7's "Section X"), handed back
+//       to the question by the structure stage
 //   indexOverrides(course) -> IndexOverrides (a missing why is an error)
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
 //   questionsAt(ov, paper, side, part?) -> the question numbers placed by hand; typesAt(ov, paper) -> the types given by hand;
-//   keysAt(ov, paper) -> the answers given by hand, as the scheme's key has them
+//   keysAt(ov, paper) -> the answers given by hand, as the scheme's key has them; contentAt(ov, paper, key, side) -> the
+//   phrases given back as content
 
 import path from "node:path";
 import type { Course } from "../core/course.ts";
@@ -25,11 +30,12 @@ import { LETTERS, ROMANS } from "./labels.ts";
 const CAPITAL = new RegExp(`^${vocabulary().labels.capital}$`);
 
 export type Override =
-  | { kind: "label"; side: "paper" | "scheme"; page: number; at: [number, number]; label: string; as?: "letter" | "roman"; why: string }
+  | { kind: "label"; side: "paper" | "scheme"; page: number; at: [number, number]; label: string | null; as?: "letter" | "roman"; why: string }
   | { kind: "marks"; part: string; marks: number | null; why: string }
   | { kind: "question"; side?: "paper" | "scheme"; page: number; at: [number, number]; why: string }
   | { kind: "principles"; types: string[]; why: string }
-  | { kind: "key"; answer: string; why: string };
+  | { kind: "key"; answer: string; why: string }
+  | { kind: "content"; side?: "paper" | "scheme"; page: number; at: [number, number]; text: string; why: string };
 export type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
@@ -43,7 +49,7 @@ export function indexOverrides(course: Course): IndexOverrides {
     for (const [q, list] of Object.entries(qs)) {
       for (const o of list) {
         if (!o.why || !o.why.trim()) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: an override without its why`);
-        if (!["label", "marks", "question", "principles", "key"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
+        if (!["label", "marks", "question", "principles", "key", "content"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
       }
     }
   }
@@ -52,7 +58,8 @@ export function indexOverrides(course: Course): IndexOverrides {
 }
 
 /** a label's letter and roman: "a" -> [a, null], "ii" -> [null, ii], "a.ii" -> [a, ii], "A" (an item) -> [null, A] */
-function parts(label: string, as?: "letter" | "roman"): [string | null, string | null] {
+function parts(label: string | null, as?: "letter" | "roman"): [string | null, string | null] {
+  if (label === null) return [null, null];
   if (as) return as === "letter" ? [label, null] : [null, label];
   const [a, b] = label.split(".") as [string, string | undefined];
   if (b !== undefined) return [a, b];
@@ -61,6 +68,10 @@ function parts(label: string, as?: "letter" | "roman"): [string | null, string |
 
 export function labelsAt(ov: IndexOverrides, paper: string, key: string, side: "paper" | "scheme"): Inject[] {
   return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "label" && o.side === side ? [[o.page, o.at[0], o.at[1], ...parts(o.label, o.as)] as Inject] : []));
+}
+
+export function contentAt(ov: IndexOverrides, paper: string, key: string, side: "paper" | "scheme"): { page: number; at: [number, number]; text: string }[] {
+  return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "content" && (o.side ?? "paper") === side ? [{ page: o.page, at: o.at, text: o.text }] : []));
 }
 
 export function marksFixes(ov: IndexOverrides): Fixes {

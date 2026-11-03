@@ -934,10 +934,11 @@ entry with its `why` (an entry without one, or of another kind, is a `BAD_INPUT`
 
 | Kind | Fields | Effect |
 |---|---|---|
-| `label` | `side` (`paper` or `scheme`), `page`, `at` [y, x], `label` ("a", "ii", "a.ii", "A"), `as?` ("letter" for a ninth part's "i") | a label at a place, in place of any read within 4 pt and 8 pt of it; its box from the short words printed there (4 pt in height, 8 pt left to 14 pt right), none where nothing prints |
+| `label` | `side` (`paper` or `scheme`), `page`, `at` [y, x], `label` ("a", "ii", "a.ii", "A", or null), `as?` ("letter" for a ninth part's "i") | a label at a place, in place of any read within 4 pt and 8 pt of it; its box from the short words printed there (4 pt in height, 8 pt left to 14 pt right), none where nothing prints. null: no label there, the one read taken away (an essay scheme listing its parts' titles over their points, old AH Biology 2007-11 Q8, old Higher Biology 2009-10 Paper 3 Q1: the parts' rows start at their points, or at their titles printed again over them) |
 | `marks` | `part` (a label or "q"), `marks` (a number, or null: marked with another) | the part's marks, over the reading; the question's stem marks then no longer make it whole |
 | `key` | `answer` | a multiple-choice answer the scheme prints as the option's picture, no words to match (Higher Photography's) |
 | `question` | `side?` (`paper`, the default, or `scheme`), `page`, `at` [y, x] | a question's number at a place (its candidate replaced; in the scheme, the number printed there, taken whatever its weight or kind: AH History 2016 MS heads question 8 "Question 7") |
+| `content` | `side?`, `page`, `at` [y, x], `text` | a phrase furniture took that is the question's content: the structure stage hands its glyphs (from `at`, spelling `text`) back to the question (revised AH Biology 2015 Q7's graph label "Section X", read as a heading); one found nowhere fails the question |
 
 Entries are for misprints and layouts no general rule reads: a scheme's misprinted labels, bare item letters, marks a
 scheme's column does not print. A new override is a last resort after a general rule has been tried on every course.

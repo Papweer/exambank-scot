@@ -12,9 +12,12 @@
 // Object ids are dense per question, the paper side's from 1, the scheme's after them (the writer numbers the export's
 // o<k> again, in reading order: assemble/question.ts).
 
+import { isSpace } from "../core/chars.ts";
 import type { SourceName } from "../core/course.ts";
+import { Code, PipelineError } from "../core/errors.ts";
 import type { Box } from "../core/geom.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
+import { contentAt, indexOverrides } from "../index/overrides.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
 import { mathsContext, type FormulaRead, type MathsCtx } from "../maths/formulas.ts";
 import type { Style as MathsStyle } from "../maths/mathjax.ts";
@@ -148,6 +151,15 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
       claims.give(ItemKind.GLYPH, sl.page, k, PAGE, NOBODY);   // (a heading's title in a face drawn as a figure's is text beside
       (titled.get(sl.page) ?? titled.set(sl.page, new Set()).get(sl.page)!).add(k);   //  its number: a heading is no figure)
     }
+  }
+  const [, part, qn] = /_p(\d+)_q(\d+)$/.exec(spec.id)!;   // (a phrase furniture took, the question's content by hand: index_overrides.json's
+  for (const keep of contentAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`, side === "paper" ? "paper" : "scheme")) {   //  "content")
+    const g = ctx.page(doc, keep.page).glyphs, fu = m.furniture[keep.page]?.glyph, want = keep.text.replace(/\s/g, ""), got: number[] = [];
+    const at = Array.from({ length: g.n }, (_, k) => k).filter((k) => fu?.[k] && !isSpace(g.c[k]!) && Math.abs(g.box[4 * k + 1]! - keep.at[0]) < 4 && g.box[4 * k]! >= keep.at[1] - 8)
+      .sort((a, b) => g.box[4 * a]! - g.box[4 * b]!);
+    for (const k of at) { if (got.map((h) => g.c[h]).join("") === want) break; got.push(k); }
+    if (got.map((h) => g.c[h]).join("") !== want) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${spec.id}: no furniture "${keep.text}" at page ${keep.page} ${keep.at.join(", ")}`);
+    for (const k of got) claims.give(ItemKind.GLYPH, keep.page, k, PAGE, NOBODY);
   }
   for (const [page, m] of members) {                  // (what no piece holds: another question's, or nobody's)
     for (const [kind, of] of [[ItemKind.GLYPH, m.glyph], [ItemKind.DRAWING, m.drawing], [ItemKind.PICTURE, m.picture]] as const) {

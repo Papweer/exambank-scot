@@ -1,4 +1,295 @@
 {
+ "old_ah_2007": {
+  "2_8": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     97.66,
+     138.27
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     110.32,
+     136.79
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     97.66,
+     138.28
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     110.32,
+     136.79
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     122.98,
+     135.23
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     135.5,
+     138
+    ],
+    "label": "i",
+    "why": "the part's points start here, numbered on from the part before's; the scheme prints its label only in the title list over them"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     59.8,
+     138
+    ],
+    "label": "ii",
+    "why": "the part's points start here, numbered on from the part before's; the scheme prints its label only in the title list over them"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     148.2,
+     138
+    ],
+    "label": "i",
+    "why": "the part's points start here, numbered on from the part before's; the scheme prints its label only in the title list over them"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     350.6,
+     138
+    ],
+    "label": "ii",
+    "why": "the part's points start here, numbered on from the part before's; the scheme prints its label only in the title list over them"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 10,
+    "at": [
+     72.5,
+     138
+    ],
+    "label": "iii",
+    "why": "the part's points start here, numbered on from the part before's; the scheme prints its label only in the title list over them"
+   }
+  ]
+ },
+ "old_ah_2008": {
+  "2_8": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     77.92,
+     138.28
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     90.58,
+     136.79
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     103.18,
+     135.23
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     74.44,
+     138.28
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     87.1,
+     136.79
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     99.76,
+     135.23
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   }
+  ]
+ },
+ "old_ah_2010": {
+  "2_8": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     85.9,
+     95.14
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     98.56,
+     93.65
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     98.5,
+     96.4
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     111.46,
+     94.91
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   }
+  ]
+ },
+ "old_ah_2011": {
+  "2_8": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     100.58,
+     95.18
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     113.3,
+     93.6
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     92.54,
+     96.38
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     105.14,
+     94.94
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     117.86,
+     93.36
+    ],
+    "label": null,
+    "why": "the scheme lists its parts' titles over their points, numbered through: a title's label is no row's"
+   }
+  ]
+ },
  "old_ah_2013": {
   "2_8": [
    {
@@ -12,6 +303,20 @@
     "part": "B",
     "marks": 15,
     "why": "Question 8's alternatives are essays under headings (a), (b), (c) (5, 4, 6 and 5, 5, 5 marks), which the part tree has no place for under an alternative (other years head theirs (i), (ii)); each alternative is marked whole, 15 as printed."
+   }
+  ]
+ },
+ "revised_ah_2015": {
+  "2_7": [
+   {
+    "kind": "content",
+    "page": 17,
+    "at": [
+     473.2,
+     301.0
+    ],
+    "text": "Section X",
+    "why": "the graph's label over its arrow, read as a section heading: no measure tells it from one, its drawings an arrow and a curve as a heading's are rules"
    }
   ]
  }
