@@ -332,5 +332,8 @@ export function settleHead(ms: IxDoc, first: Region | undefined): Region | null 
       }
     }
   }
+  if (ms.page(first.page).rules.some((r) => Math.abs(r.y1 + 0.5 - top) <= 0.6) && band[3] > top) band = [band[0], band[1], band[2], top];   // (a first
+                                                    // row starting on a rule, the snap's, under the header: the head ends there, never
+                                                    // its first line, N5 Chemistry 2014 MS Q11)
   return { page: first.page, rect: band.map(r2) as R };
 }

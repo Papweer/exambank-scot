@@ -9,6 +9,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { strip } from "../core/chars.ts";
 import type { Course } from "../core/course.ts";
 import { readJson } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
@@ -16,7 +17,7 @@ import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, pictured, readCredits } from "./credits.ts";
-import { ixDoc, linesOf, wordsIn } from "./doc.ts";
+import { empty, ixDoc, linesOf, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps, unmapped } from "./maps.ts";
 import { GENERAL_N, readPrinciples } from "./principles.ts";
@@ -24,7 +25,8 @@ import { indexOverrides, keysAt, marksFixes, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
-import { removals } from "./removed.ts";
+import { removals, startUnder } from "./removed.ts";
+import { strayNames } from "./studies.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements, SHOWN_HERE, wholePaper } from "./supplements.ts";
@@ -56,6 +58,15 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
   const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], start: { page: 0, y: Infinity } };
+  const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
+  if (gone.notices.length) {                         // (a removed question's notice is no region's: those it opens start under it)
+    const above = (r: Region, y: number) => wordsIn(p.ix.page(r.page), [r.rect[0], r.rect[1], r.rect[2], y - 1]).some((w) => strip(w.text) && !w.furn);
+    const blank = (r: Region) => empty(p.ix, r.page, r.rect);
+    for (const q of questions) {
+      q.regions = startUnder(gone.notices, q.regions, above, blank);
+      for (const x of q.sources ?? []) x.regions = startUnder(gone.notices, x.regions, above, blank);
+    }
+  }
   const overrides = readOverrides(p.ix), parts = new Map<string, QuestionParts>();
   const areas = ms ? settleSchemes(ms.ix, scheme.written) : new Map<string, Region[]>(), heads = new Map<string, Region | null>();
   for (const q of questions) {
@@ -80,7 +91,6 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
-  const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
   for (const [q, answer] of keysAt(indexOverrides(course), paper)) {   // (answers the scheme prints as pictures: over any words read beside them)
     scheme.key.splice(0, scheme.key.length, ...scheme.key.filter(([n]) => Number(n) !== q), [q, answer]);
   }
@@ -90,7 +100,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   for (const q of questions) if (SHOWN_HERE.test(q.text) && pictured(p.doc, q)) missing.delete(`${q.part}_${q.q}`);
-  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets);;
+  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets);
   for (const s of sheets) { const cs = credits.sheets.get(s.n); if (cs?.length) s.credits = cs; }
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
     const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)
@@ -122,7 +132,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written) : []), ...gone.problems, ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

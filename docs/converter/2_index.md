@@ -380,7 +380,10 @@ it and given as a source, `n: "case"`, to the questions after it up to the next 
 goes to its first question, and leaves the question before. What a section prints between its rubric and its first question, words no fixed phrase
 explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
 table), from the frame or picture over its first words (`leadTop()`: its 2017 scenario, the photograph first; a rubric naming an excerpt or extract "below" is no furniture and starts it, 2016's "Read the sports magazine excerpt below …", where "the scenario below" stays out), never reaching a question that has its own study (Higher Economics 2019 Q2), unless its first question names it
-("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. A study after a question starts
+("the diagram above", N5 Business Management 2021 Q3): that question's own, as printed. The lead may fill the
+heading's page, its question starting on a later one (N5 Environmental Science 2018-19's Section 2 introduction, its
+series printing SECTION headings: `sections` names them), unless its lines name the pages of the
+section's questions (N5 Geography 2014-17's Section 3 list). A study after a question starts
 under its last mark, or, that question removed, on the page after the hand-over before it (2021's Q1). Its rubrics count
 as furniture too, a section with no `sections` heading starting from its opening line (old Higher Business Management's
 Section One, the study closed by "QUESTIONS"); a study stays in its part, and one whose passage or case study is itself
@@ -390,6 +393,14 @@ question it stands in staying between that question's parts ("… and answer que
 the number it serves ("Image for Q2", Art and Design's, the picture between it and the number), a line under its picture
 ("Refer to this image …", Higher Photography's: the lead starts at the picture) and a rubric's list of options ("Select ONE
 of the following media texts:", N5 Media's, in its capitals: a question's own "Select one of the following" stays in it).
+And a line of words furniture left, past the question before's last mark, naming the next question of the same part
+by its number alone (singular, no list or part after it), is that question's lead: "In question 2, ONE mark is
+available for coherence and ONE mark is available for relevance." (old and revised Higher Biology and Human Biology),
+since it says how that question is marked (audit decision 4); never the question's own number row ("Question 8 —
+Tourism") nor a list's entry naming its page. The paper's other directions are fixed phrases, furniture (decision 4:
+"Attempt EITHER question 3(a) OR 3(b)", "[Now go on to Section 2 …", the fold-out pointers).
+Then a check: a line a question still holds past its last mark that names another question by number is an index
+problem (`strayNames()`), a paper's new wording to read.
 
 **Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
 from …", "Source A from Michael Brown, …", old AH's "SOURCE A"), at a numbered label centred over it (N5 Modern Studies' "SOURCE 1", "Source 1", "SOURCE 2: Food poverty in the UK": its middle within 5% of the width of the page's, the line's own words, never "MARKS" beside it), or a lead-in naming it ("Sources A and B are about …", "Source C describes
@@ -543,7 +554,8 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
    - **Lead-ins** (`leadIns()`): a paragraph in a part's regions, under its label, that sets up the next part moves to
      it: a line at the label's column or left of it (within `LETTER_X`), of `LEAD_WORDS` (4) words or more, starting
      with a capital, set in the label's face, whose paragraph ends a sentence within `PARA_LINES` (4) lines; cut 2 pt
-     over its ink; never when the cut would leave the part above without its own mark.
+     over its ink; never when the cut would leave the part above without its own mark. The part's rows on a later page
+     count as its own (one line at a page's foot, the next part's set-up over the page: ).
    - **Headed sub-parts** (`headed()`): a short heading printed over a sub-part's label with its mark ("Figure 1  1"
      over "(i)") moves to that sub-part.
    - **After a space** (`afterSpaces()`, courses with `answer_space: "ruled"`): what prints after a part's last ruled or
@@ -560,9 +572,12 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
      the sources …)", "Choose …": `TOLD`), and all of it stays where the part or its parent sends the reader there
      ("the following", "below", a closing colon). Bullets alone are no material: "Define the following terms", its
      terms under its mark. Maths courses are left out: a formula's bars and its working under a mark read as a block. A
-     section's lead stops at a question printing its own over its number (N5 Economics 2018 Q2).
+     section's lead stops at a question printing its own over its number (N5 Economics 2018 Q2). A block whose title
+     numbers the question it follows ("Map Q1A" past Q1's last mark) stays with that question (Higher Geography 2016,
+     ).
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
-   the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
+   the row rule within `SNAP` (18 pt) above its label, or touching its top (rowRuleAbove's 1 pt below: a rule over a
+   page-top label by 0.5 pt), that crosses the label's column (+0.5), else over its line's ink.
    A rule over the line of labels before is that row's, not this one's (one-line rows with no rule between them:
    Higher Human Biology 2019 Q9 (a)-(d)), unless that line reaches down to this label (a label set lower on its line,
    N5 Physics 2017 Q7's "(E)").
@@ -885,7 +900,7 @@ names:
 | It names | It takes | Then |
 |---|---|---|
 | a picture (image, picture, photograph, poster) | The question the nearest "Image for Q9" above it on its page names (Art and Design's heading over each picture, above the question's number), else the question whose regions hold it (Higher Photography 2025 Q4's, among its options; N5 Media 2026 Q6's poster, on the page after it) | The question keeps its index entry and its marks in the totals, and is marked `removed`: left out (`Course.leftOut`, `left_out()` in `tools/common.py`), never converted, classified or exported. A notice reaching no question is a problem |
-| questions ("This question", "The information and questions") | Nothing: no number is printed (N5 Business Management 2016's and 2021's Q1, Higher 2017's and 2024's Section 1; old Higher 2013's Q1 and Section One's numbering from 2) | Its part, the part of the next number, has no printed total to check and no fault in a gap in its numbers, and a credit naming a question it lacks is none (N5 2021's two for Q1), so the paper's first facts are written |
+| questions ("This question", "The information and questions") | Nothing: no number is printed (N5 Business Management 2016's and 2021's Q1, Higher 2017's and 2024's Section 1; old Higher 2013's Q1 and Section One's numbering from 2) | Its part, the part of the next number, has no printed total to check and no fault in a gap in its numbers, and a credit naming a question it lacks is none (N5 2021's two for Q1), so the paper's first facts are written. The notice belongs to no region: one it opens starts under it, and one left with nothing goes (`startUnder()`: N5 2016's, alone on Q1's page, opened Q2's case study) |
 | neither (a passage, a case study) | Nothing: its questions stand alone (old Higher Business Management 2013's Section One) | |
 
 A scheme that keeps the gone question's rows (N5 Business Management 2016's, marked "THIS MARKING INSTRUCTION HAS BEEN

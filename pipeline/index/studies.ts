@@ -162,6 +162,29 @@ function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: nu
   return { page: to.page, y: ix.page(to.page).top };
 }
 
+/** a check (audit group G): a line a question still holds past its last mark that names another question by number,
+ *  which no rule above claimed (no direction phrase, no lead, no set-up): a paper's new wording, listed for a look ->
+ *  "Q5: past its last mark, a line names question 6: …" */
+export function strayNames(ix: IxDoc, questions: readonly Question[]): string[] {
+  const column = marksColumn(ix), names = new RegExp(`\\b${vocabulary(ix.course).index.questionWord}s?\\s+(\\p{Nd}{1,2})\\b`, "giu"), out: string[] = [];
+  for (const q of questions) {
+    const mark = paperMarks(ix, q.regions, column).at(-1);
+    if (!mark) continue;
+    for (const r of q.regions) {
+      if (r.page < mark.page) continue;
+      for (const line of linesOf(ix.page(r.page))) {
+        const own = line.words.filter((w) => !w.furn && strip(w.text) && w.box[0] >= r.rect[0] - 1 && w.box[2] <= r.rect[2] + 1);
+        if (!own.length || line.y < r.rect[1] || line.y > r.rect[3] || (r.page === mark.page && line.y <= mark.word.box[3])) continue;
+        const top = Math.min(...own.map((w) => w.box[1])), foot = Math.max(...own.map((w) => w.box[3]));
+        if (questions.some((x) => x.page === r.page && top < x.box[3] && foot > x.box[1])) continue;   // (a question's own number row, its heading)
+        const t = own.map((w) => w.text).join(" "), other = [...t.matchAll(names)].map((m) => Number(m[1])).filter((n) => n !== q.q);
+        if (other.length) out.push(`Q${q.q}: past its last mark, a line names question ${other.join(", ")}: "${t.slice(0, 80)}"`);
+      }
+    }
+  }
+  return out;
+}
+
 /** a passage or a picture printed for the one question after it ("Read the following case study and answer the question
  *  below", "… and answer question 1", "Image for Q2" over Art and Design's number): the question's, as printed, and none
  *  of the question before's */

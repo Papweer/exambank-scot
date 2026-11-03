@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
-import { removals, type NoticeLine } from "../../index/removed.ts";
+import { removals, startUnder, type NoticeLine } from "../../index/removed.ts";
 
 const line = (y: number, text: string, x = 60): NoticeLine => ({ text, words: text.split(" ").map((t, i) => ({ text: t, box: [x + i * 40, y, x + i * 40 + 35, y + 11] as Box })) });
 const question = (part: number, q: number, page: number, y: number, rect: [number, number, number, number] = [0, y, 595, 800]) => ({ part, q, page, box: [60, y, 70, y + 11] as Box, regions: [{ page, rect }] });
@@ -43,4 +43,13 @@ test("words that only sound like a notice are none: \"removed for clarity\" on a
 
 test("a section's removal notice takes its part, no copyright named (N5 Environmental Science 2021's cover)", () => {
   assert.deepEqual([...removals([[line(200, "SECTION 2 has been removed.")]], [question(1, 2, 1, 100)]).parts], [1]);
+});
+
+test("a question's notice belongs to no region: one it opens starts under it, one left empty goes (N5 Business Management 2016 Q2's case study)", () => {
+  const { notices } = removals([[line(100, "This question has been removed due to copyright restrictions.")]], [question(1, 2, 1, 100)]);
+  assert.equal(notices.length, 1);
+  const regions = [{ page: 0, rect: [24, 70, 571, 812] as Box }, { page: 1, rect: [24, 70, 571, 812] as Box }];
+  const got = startUnder(notices, regions, () => false, (r) => r.page === 0 && r.rect[1] > 100);   // (the notice's page blank under it)
+  assert.deepEqual(got, [{ page: 1, rect: [24, 70, 571, 812] }]);
+  assert.deepEqual(startUnder(notices, regions, () => true, () => false), regions);   // (words of its own above it: no notice opens it)
 });

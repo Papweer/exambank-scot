@@ -301,7 +301,9 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
       for (const l of readingOrder(injected(ms, labelsIn(ms.page(s.page), s.rect, true, alts), s.page, fix.ms_inject ?? []))) {   // and foot:
         const foot = l.box ? l.box[3] : l.y;           // a rule over its top is that row's, never this one's: one-line rows,
         if (line === null || l.y - line[0] >= 4) { before = line; line = [l.y, foot]; } else line[1] = Math.max(line[1], foot);
-        let r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);   // Higher Human Biology 2019 Q9 (a)-(d); a label set
+        let r = rowRuleAbove(ms.page(s.page), l.y, SNAP + 3, l.x);   // Higher Human Biology 2019 Q9 (a)-(d); a rule touching or
+                                                    // over the label's top is its row's, as rowRuleAbove's 1 pt below
+                                                    // allows (: 0.53-0.65 pt over it on 18 page tops); a label set
         if (r !== null && before !== null && r < before[0] && before[1] <= l.y) r = null;   // lower on its line keeps it, N5
                                                     // Physics 2017 Q7's "(E)"; else over its line's ink, G12: a fraction's numerator)
         msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });

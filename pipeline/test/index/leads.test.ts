@@ -51,3 +51,15 @@ test("a part's set-up over a page goes to the part it sets up, where no answer s
     .filter((w) => w.box[1] >= r.rect[1] && w.box[3] <= r.rect[3] && w.box[0] >= r.rect[0] - 1 && w.box[2] <= r.rect[2] + 1).map((w) => w.text)).join(" ");
   assert.ok(words("c").includes("Isaac sells sandwiches") && !words("b").includes("Isaac sells sandwiches"));
 });
+
+test("a scheme row starts at a rule touching its label's top: a page-top row stays with the part it goes on from (Higher Psychology 2015 Q1)", () => {
+  const c = loadCourse("higher-psychology"), names = buildNames(c);
+  const doc = loadDoc(c, "modern_2015_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const msDoc = loadDoc(c, "modern_2015_ms", names), ms = ixDoc(msDoc, docMeasures(msDoc, names));
+  const qs = findQuestions(ix).questions, q = qs.find((x) => x.q === 1)!, scheme = readScheme(ms, qs);
+  const got = readParts(ix, ms, q, scheme.written.find((w) => w.part === q.part && w.q === 1) ?? null, readOverrides(ix));
+  const words = (label: string) => (got.ms.get(label) ?? []).flatMap((r) => ms.page(r.page).words
+    .filter((w) => w.box[1] >= r.rect[1] - 1 && w.box[3] <= r.rect[3] + 1).map((w) => w.text)).join(" ");
+  assert.ok(words("b").includes("Laboratory") && !words("c").includes("Laboratory"));
+  assert.ok(words("c").includes("Systematic") && !words("d").includes("Systematic"));
+});
