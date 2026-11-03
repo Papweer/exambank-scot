@@ -325,6 +325,11 @@ where both crops look, and each side's line art (grown by 2 px) is no word's ink
   more than `WEIGHT` (1.3) times the print's, or the print's more than 1.3 times its (words with under 0.02 em² of
   ink are not weighed).
 
+**Every letter at both ends.** The drawn letters are paired with the printed ones in order, so a text whose drawn
+letters run out before its printed ones ("N printed letters not drawn after …": a last word lost) or past them ("N drawn
+letters not printed") fails, but a text the course's `text_overrides.json` changed (`edited` in the work file). Paired
+from the drawn side only, a last word deleted was flagged 0 times in 111.
+
 A word in place only because a formula before it is drawn wider or narrower than printed is the formula's finding:
 its line's formulas get one "formula drawn N pt wider than printed, carrying M words of the line along".
 

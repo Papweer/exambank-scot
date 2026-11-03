@@ -95,7 +95,7 @@ function checkWords(c: Checking): Map<string, LineMove[]> {
         }
       }
       const tracked = ((o as { paras?: { track?: number; runs?: { track?: number }[] }[] }).paras ?? []).some((p) => p.track || p.runs?.some((r) => r.track));
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, lw: w.lw, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, carry, A, D, onWord: f.onWord,
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, lw: w.lw, raised: w.raised, edited: !!w.edited, sides: sides(), scale: S, sameFace: f.sameFace, carry, A, D, onWord: f.onWord,
         ...(f.sameFace || f.rebroken?.has(o.id) ? {} : { reset: { along: !tracked } }),
         printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
     } else {
@@ -106,7 +106,7 @@ function checkWords(c: Checking): Map<string, LineMove[]> {
       const at0 = px(toFrame(w, [w.origin[0]!, w.origin[1]!, w.origin[0]!, w.origin[1]!])), d0 = px([ox, oy, ox, oy]);
       const turned = (p: Plane, c: Box) => sample(p, c[0] - m * S * (u[0] + v[0]), c[1] - m * S * (u[1] + v[1]), u, v, W, H);   // (its own frame, m pt round)
       const local = (b: readonly number[]): Box => [(b[0]! + m) * S, (b[1]! + m) * S, (b[2]! + m) * S, (b[3]! + m) * S];
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, lw: w.lw, raised: w.raised, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, lw: w.lw, raised: w.raised, edited: !!w.edited, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
         sides: { printedText: turned(P().text, at0), printedLines: turned(P().lines, at0), drawnText: turned(f.drawn.text, d0), drawnGraphics: turned(f.drawn.graphics, d0) } };
     }
     const r = checkText(t);

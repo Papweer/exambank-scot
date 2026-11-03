@@ -22,7 +22,9 @@
 // widths' drift; along only on a line of SAME_SHARE in their own design, not tracked, without Trebuchet MS's).
 // Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
-// foot). Circled numbers are not checked: sqa-font's rings are another size by design.
+// foot). Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is accounted for at
+// both ends: printed letters past the last drawn one, or drawn letters past the last printed one, fail the text (but
+// one a text override changed; : a last word deleted was flagged 0 times in 111).
 
 import { and, andNot, at, blobs, crop, dilate, inkRows, mask, or, overlap, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import type { Word } from "../../site/js/core/layout.js";
@@ -100,6 +102,7 @@ export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
   lw?: string;                       // each printed letter bold ("1") or not: none in a work file made before it (not weighed so)
+  edited?: boolean;                  // the course's text overrides changed it: its letters are not counted against the print's
   raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
   sides: InkSides; scale: number;    // px/pt
   printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px
@@ -153,7 +156,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
   const S = t.scale, out: WordBad[] = [], carried: { line: number; box: number[] }[] = [];
   type At = { x: number; y: number; base: number; s: number };   // (a re-set letter: its move, px, along less its size's drift)
   const atLine = new Map<number, { x0: number; wi: number; at: At[]; down: number[]; first: number[]; same: number; ms: boolean; text: string; box: number[]; ends: [number, number]; sz: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
-  let n = 0, j = 0;
+  let n = 0, j = 0, last: { text: string; box: number[] } | null = null;
   for (const [l, line] of t.words.entries()) for (const [wi, word] of line.entries()) {
     const js: number[] = [];
     for (const c of word.chars) js.push(c.c.trim() ? j++ : -1);
@@ -166,6 +169,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
     const big = Math.max(...letters.map((l) => sizeOf(l.k))), em = Math.max(MIN_EM, big) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
     const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
+    last = { text: word.text, box: box.map(r2) };
     const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k) && sizeOf(l.k) >= SCRIPT * big);
     if (house) {
       const pb = letters.map((l) => t.printedPx(t.lb.slice(4 * l.k, 4 * l.k + 4)));
@@ -219,6 +223,10 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
     else { const heavy = boldness(word.text, letters, t.lw) ?? weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) });
       else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
+  }
+  if (!t.edited && j !== t.lh.length && last) {      // (both ends: a word lost at the end, or one drawn the print has not)
+    const d = t.lh.length - j;
+    out.push({ id: t.id, text: last.text, box: last.box, why: d > 0 ? `${d} printed letter${d > 1 ? "s" : ""} not drawn after "${last.text}"` : `${-d} drawn letter${d < -1 ? "s" : ""} not printed, to "${last.text}"` });
   }
   const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)
   for (const [l, { at, down, first, same, ms, text, box, ends, sz }] of atLine) lines.push({ l, n: at.length, size: median(sz), move: [median(first) / S, median(down.length ? down : at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box, ends: [ends[0] / S, ends[1] / S] });

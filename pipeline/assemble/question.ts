@@ -182,9 +182,10 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
  *  whole text, once in the piece), runs (text runs and line breaks put in after it, or in its place), why}]}; nothing
  *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
  *  Q8's scheme headed with question 7's number and words), before re-setting; the frame grows under the text
- *  (compact.js) -> those whose words are not found once (stale) */
-function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): string[] {
-  const stale: string[] = [];
+ *  (compact.js) -> those whose words are not found once (stale), and the texts they changed (their letters no longer the
+ *  print's one for one: the comparison takes them as known) */
+function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): { stale: string[]; edited: Set<ObjIR> } {
+  const stale: string[] = [], edited = new Set<ObjIR>();
   const fixes = readJsonOr<Record<string, { piece: string; after?: string; was?: string; runs: Run[] }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
   for (const fix of fixes) {
     const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
@@ -197,8 +198,9 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
     t.h = r2(h);
+    edited.add(t);
   }
-  return stale;
+  return { stale, edited };
 }
 
 /** the question's sides assembled and re-set, before they are written: what the writer reads */
@@ -212,6 +214,7 @@ interface Assembled {
   atOf: Map<ObjIR, number[]>;                       // (where each object printed in its frame: before re-setting)
   figureOf: Map<number, { s: Side; f: FigureObj }>;
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
+  edited: Set<ObjIR>;                               // (the texts the course's text overrides changed)
   fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
 }
 
@@ -241,7 +244,7 @@ function assembleSides(ctx: QuestionContext): Assembled {
   for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
   const held = (t: TextIR) => { const b = boxes.get(t); return !!b && heldAlong(t, b.lh); };   // (a text the comparison holds to its
                                                                                               //  printed places along: re-setting too)
-  const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
+  const { fills, stale } = applyCorrections(ctx, sided, letters), { stale: lost, edited } = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
   const ticking = spec.type === "mcq" && !!course.series(spec.paper).ticks;
@@ -272,7 +275,7 @@ function assembleSides(ctx: QuestionContext): Assembled {
     const got = tickOptions(f, tickSquares(ctx, f), course.options);
     if (got.length) { ticks.set(f, got); work.options = { kind: "ticks", keys: got.map((t) => t.key) }; }
   }
-  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, ticks };
+  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, edited, ticks };
 }
 
 /** the assembled frames as the format writes them: each object with its id in reading order and its work entry, each
@@ -311,12 +314,12 @@ class QuestionWriter {
 
   /** an object as the format writes it, its id in reading order */
   object(o: ObjIR, region: number): Json {
-    const { work, atOf, letters, boxes, fills, figureOf } = this.a, id = `o${this.next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
+    const { work, atOf, letters, boxes, fills, edited, figureOf } = this.a, id = `o${this.next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
     this.ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
-      ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
+      ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(edited.has(o) ? { edited: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
       ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => readingOrder(xs, this.textSize).map((c) => this.object(c, region));
     switch (o.t) {

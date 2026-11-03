@@ -292,7 +292,7 @@
      "replace": "a factor that affects the rate of a"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -320,7 +320,7 @@
      "replace": "The graph shows the distribution of kinetic energies for a reaction involving two"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -598,7 +598,7 @@
      "replace": "A consumer product such as a"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -626,7 +626,7 @@
      "replace": "position to move to the"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -654,7 +654,7 @@
      "replace": "The table shows first three ionisation"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -682,7 +682,7 @@
      "replace": "Which equation represents reaction which"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -830,7 +830,7 @@
      "replace": "penalised once in any"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -858,7 +858,7 @@
      "replace": "Which of the following equations represents the first ionisation energy of"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -1130,7 +1130,7 @@
      "replace": "it is an addition"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -1162,7 +1162,7 @@
      "replace": "(atomic numbers not"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -1684,7 +1684,7 @@
      "replace": "‘This is an excellent model for visualising how a small"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -1712,7 +1712,7 @@
      "replace": "Determine the distance, in light-years, of Proxima Centauri from"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -1988,7 +1988,7 @@
      "replace": "0·30 m from the"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2016,7 +2016,7 @@
      "replace": "Use your knowledge of physics to discuss this"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2072,7 +2072,7 @@
      "replace": "State what is by "
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2216,7 +2216,7 @@
      "replace": "Accept 0.03, 0.0289,"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2248,7 +2248,7 @@
      "replace": "Do not accept"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2536,7 +2536,7 @@
      "replace": "allows particles to"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -2568,7 +2568,7 @@
      "replace": "3 Marks – good understanding of"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -3155,7 +3155,7 @@
      "replace": "and the ages of the readers of the"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3183,7 +3183,7 @@
      "replace": "Calculate the median and semi-interquartile range for these"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3463,7 +3463,7 @@
      "replace": "Correct answer without"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3497,7 +3497,7 @@
      "replace": "1. Correct answer without working award"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3871,7 +3871,7 @@
      "replace": "The data from the file is imported into an array of"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -3899,7 +3899,7 @@
      "replace": "The SnapLizard includes cache for instructions and"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -4183,7 +4183,7 @@
      "replace": "describes mechanism for integrity"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -4215,7 +4215,7 @@
      "replace": "SET count to count"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
