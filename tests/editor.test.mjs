@@ -1397,9 +1397,10 @@ async function sources() {
     const { added, refused } = await bkImport([file]);
     return { added, refused };
   });
-  const restored = await srcs();
+  const restored = await srcs(), printed = await page.evaluate(() => [BK.recs.get(C.mine[0].id).q.source?.q, C.mine[0].source.q]);
   check(saved.join() === "source:D,source:E" && back.added === 1 && !back.refused && restored.join() === saved.join(),
         "sources: a copy keeps its sources through a backup and its import", JSON.stringify({ saved, back, restored }));
+  check(printed.join() === "30,30", "a copy keeps its paper's number through a backup and its import", printed.join());
   await page.evaluate(() => go("library"));
   await page.waitForSelector(".lb");
   const paper = await page.evaluate(async () => {

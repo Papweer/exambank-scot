@@ -319,8 +319,9 @@ function bkVersionsOf(q, list) {                            // a backup's versio
 // ---------- a question from a file, checked before it is kept: a file can be anyone's, and nothing in it may run on the
 // site. Every field the pages write into HTML must be of the format's kind (an id, a unit, a topic, a
 // part's label, a key: BK_KEY; a question's frame key: BK_FRAME), a frame's objects of the format's types, a picture a
-// data URL, and each formula's SVG is cut down to what MathJax draws -> the question, its id, origin and source left to
-// the taker, or null ----------
+// data URL, and each formula's SVG is cut down to what MathJax draws; a copy's source (its paper and number, which it
+// prints: ) kept where it is of the format's kind -> the question, its id and origin left to the taker, or
+// null ----------
 const BK_KEY = /^[\w.@+-]{1,80}$/, BK_REL = /^[^<>"&`]{1,120}$/;   // (a relationship's name is a formula: "n=m/GFM", "l'=l√(1-v²/c²)")
 const BK_FRAME = /^(source:)?[\w.@+-]{1,80}$/;              // (docs/format.md's frame keys: stem, a part's label, a source's "source:A": )
 const BK_MATHS = /^\d+\.\d\d[\w./]*\|[^]{1,4000}$/;     // (a formula's key, core/maths.js's mathsKey: a lookup, never written into the page)
@@ -351,6 +352,9 @@ function bkObjectOk(o) {
 }
 const bkFrameOk = f => !!f && typeof f === "object" && (f.same != null && f.objects == null ? BK_FRAME.test(f.same)   // (a part printed in another's frame: that one's key)
   : Array.isArray(f.objects) && f.objects.every(bkObjectOk) && ["w", "h", "x0"].every(k => f[k] == null || Number.isFinite(f[k])) && (f.same == null || BK_FRAME.test(f.same)));
+const bkSource = s => s && typeof s === "object" && BK_KEY.test(s.paper) && [s.ms, s.section].every(v => v == null || v === "" || BK_KEY.test(v))
+  && Number.isFinite(s.q) && s.q > 0 && (s.label == null || s.label === "" || BK_REL.test(s.label))
+  ? { paper: s.paper, ...(s.ms ? { ms: s.ms } : {}), section: s.section || "", q: s.q, label: s.label || "" } : undefined;
 function bkClean(q) {
   const key = v => v == null || (typeof v === "string" && BK_KEY.test(v)), keys = (v, re = BK_KEY) => v == null || (Array.isArray(v) && v.every(x => typeof x === "string" && re.test(x)));
   const frames = (fs, re = BK_KEY) => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => re.test(k) && bkFrameOk(f)));
@@ -367,6 +371,6 @@ function bkClean(q) {
     const svg = typeof v.svg === "string" && bkSvg(v.svg);
     if (svg) maths[k].svg = svg;
   }
-  return { ...structuredClone(q), maths, id: undefined, origin: undefined, source: undefined,
+  return { ...structuredClone(q), maths, id: undefined, origin: undefined, source: bkSource(q.source),
            derived_from: q.derived_from ? { id: q.derived_from.id, hash: typeof q.derived_from.hash === "string" ? q.derived_from.hash : null } : undefined };
 }
