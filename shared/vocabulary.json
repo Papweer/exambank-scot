@@ -251,7 +251,8 @@
   },
   {
    "text": "[END OF",
-   "where": "start"
+   "where": "start",
+   "until": "]"
   },
   {
    "text": "END OF SOLUTIONS",
@@ -438,7 +439,8 @@
   },
   {
    "text": "(An additional",
-   "where": "start"
+   "where": "start",
+   "until": ")"
   },
   {
    "text": "ADDITIONAL SPACE FOR ANSWERS",

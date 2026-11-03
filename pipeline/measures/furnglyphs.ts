@@ -4,13 +4,13 @@
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
-import { compact, matchFixed, type Fixed } from "../core/vocabulary.ts";
+import { compact, matchFixed, matchFixedWhole, setUpNumbers, type Fixed } from "../core/vocabulary.ts";
 import { covers } from "../pdf/covers.ts";
 import { isBlack, isFallback, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { textOf } from "../text/rows.ts";
-import { allBold, BANDS, codePoints, Furn, HEADER_TOP, inBands, MARGIN_SIDE, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
+import { textOf, wordsOf } from "../text/rows.ts";
+import { allBold, BANDS, codePoints, continues, Furn, HEADER_TOP, inBands, MARGIN_SIDE, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
 
 /** "MARKS" just left of the top of a side-band upright: the title of a margin column that starts part way down */
 function headsMargin(pg: PageModel, wb: Box): boolean {
@@ -22,7 +22,31 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
   return false;
 }
 
-const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
+/** a row ends with its phrase's terminator, or with a stop after it ("… Page thirty-eight).") */
+const ends = (t: string, until: string) => t.endsWith(until) || t.endsWith(until + ".");
+const SCRIPT = 0.8, SCRIPT_OVER = 6;
+const HEADING_WORDS = 3;            // the margin heading's words printed together, this many of them different, make it
+const NEAR = 2;                     // of a word's size: its words stand this near one another
+
+/** the words of the page's margin heading, "DO NOT WRITE IN THIS MARGIN" (by their first glyphs): its words in capitals,
+ *  printed together, HEADING_WORDS of them different or more, right of the body or turned up the page's edge. A word of
+ *  it standing alone is content: a scheme's "… correct use of IN", AH Physics 2019 Q11's drawn sign "IN EMERGENCY",
+ *  pseudocode's "DO"; a scheme prints no heading, so none is taken there */
+function marginHeading(f: DocCtx, pg: PageModel, segs: readonly Seg[]): Set<number> {
+  const out = new Set<number>(), g = pg.glyphs;
+  if (f.doc.course.parse(f.doc.source).kind === "ms") return out;
+  const ws = segs.flatMap((s) => s.words).map((w) => ({ w, t: textOf(pg, w), b: boxOf(g.box, w) }))
+    .filter(({ w, t, b }) => isUpper(t) && f.margin.has(stripDots(t.toLowerCase(), ".")) && (b[0] > pg.w * BANDS[3] || g.dir[w[0]!] !== 0));
+  const group = ws.map((_, i) => i), root = (i: number): number => (group[i] === i ? i : (group[i] = root(group[i]!)));
+  for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) {
+    const a = ws[i]!.b, b = ws[j]!.b, d = NEAR * g.size[ws[i]!.w[0]!]!;
+    if (b[0] - a[2] <= d && a[0] - b[2] <= d && b[1] - a[3] <= d && a[1] - b[3] <= d) group[root(i)] = root(j);
+  }
+  const words = new Map<number, Set<string>>();
+  ws.forEach(({ t }, i) => (words.get(root(i)) ?? words.set(root(i), new Set()).get(root(i))!).add(t.toLowerCase()));
+  ws.forEach(({ w }, i) => { if (words.get(root(i))!.size >= HEADING_WORDS) out.add(w[0]!); });
+  return out;
+}   // of the line's size: a script; pt: how far past the line's end one can stand
 
 const TEXT_HEAD = /^section\p{Nd}{1,2}[—–-]text[a-z]$/u;   // (a row's compact text: a page's own heading over a text a question offers, N5 Media's "SECTION 2 — TEXT A": no section's, it labels what is under it)
 const TWO_NAMED = /^attemptallquestionson(?:either)?.+?orallquestionson(.+?)\.?$/;   // (a row's compact text: the second name's heading, and an "or" over it, are a choice's, Higher Philosophy's "HUME")
@@ -48,25 +72,42 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   const inBody = (words: number, c: string) => (n.seenBody.get(c) ?? 0) >= (words >= SENTENCE ? 1 : REPEATS);   // (content
                                     // repeated at pages' tops: printed in the body too)
   for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
-  let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
+  let prev: { why: FurnReason; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
   const contents = new Set(paper ? page.rows.filter((r) => v.re.contents.test(compact(textOf(pg, r.ids)))).flatMap((r) => r.ids) : []);   // (a list of parts and pages,
                                     // N5 Modern Studies' "Part A … page 02": its row whole, its words split far apart)
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
+  let kept: { box: Box; t: string } | null = null;   // (and that row)
+  const joined = new Set<number>();     // (a row a fixed phrase printed over two rows took with the row above)
   let begun = false;                    // (a paper's page: a line of its text, or its "(continued)" heading, is above this row)
   let choosing: number | null = null;   // (the foot of a choice's list of questions so far, from its "Attempt EITHER")
   const second = paper ? page.rows.map((r) => TWO_NAMED.exec(compact(textOf(pg, r.ids)))?.[1]).find(Boolean) : undefined;
+  /** a question's number heads the line the row stands on, left of it, the two overlapping by half the lower's height
+   *  or more (N5 Economics 2023's "UK Inflation", 2.7 pt off "1."'s row: ) */
+  const numbered = page.rows.filter((r) => questionRow(pg, wordsOf(pg, r.ids), v));
+  const besideNumber = (b: Box) => numbered.some((r) => r.box[2] < b[0]
+    && Math.min(r.box[3], b[3]) - Math.max(r.box[1], b[1]) >= 0.5 * Math.min(r.box[3] - r.box[1], b[3] - b[1]));
+  /** the row sets up questions, as the index's setUp reads it ("In your answers to Questions 8, 9 and 10 you …", audit
+   *  ): content, so no section's instructions */
+  const setsUp = (ws: readonly (readonly number[])[]) => { const t = ws.map((w) => textOf(pg, w)); return t.some((_, k) => setUpNumbers(v, t.slice(k)) !== null); };
+  const heading = marginHeading(f, pg, page.segs);
+  const twice = (c: string) => page.segs.filter((s) => s.c === c).length >= 2;
   const headingUnder = (b: Box) => page.rows.some((r) => 0 < r.box[1] - b[3] && r.box[1] - b[3] < OR_REACH && compact(textOf(pg, r.ids)) === second);
-  for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
+  for (const [i, { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside }] of page.segs.entries()) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
     if (paper && (acknowledged || v.re.acknowledgements.test(c)) && b[1] < fy) { acknowledged = true; set(row, Furn.ACKNOWLEDGEMENTS); continue; }
     const lone = titles && !beside && b[1] >= BANDS[0] * pg.h && !n.known.has(c) && !(ws.length > 1 && c.startsWith("question"))   // (a row of titles
       && !(prev && (prev.why === Furn.HEADER || prev.why === Furn.REPEATED) && b[1] - prev.bottom < 2 * sz);                  //  in one run: N5 History 2014 MS's)
     let why: FurnReason = Furn.NONE, fixed: Fixed | undefined;
-    // (a sentence in a scheme's table, or its last line, is that row's, however many questions print it at one place on
-    //  their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its titles are not)
+    // (a sentence in a scheme's table, or a row under its last line, is that row's, however many questions print it at one
+    //  place on their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its
+    //  titles are not; and in a table or not, a row going on with a sentence kept: AH History's schemes' "… interpreting
+    //  points from an / individual source.")
     const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
+    const goesOn = () => kept !== null && continues(b, kept, sz);
+    const next = page.segs[i + 1];          // (a phrase over this row and the next: both taken)
+    const two = !joined.has(i) && next && !matchFixed(v, c) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
     // (a row of the top band under them is the page's own, however many pages print it up there, the margin column's and
     //  side margin's apart: N5 Modern Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)")
     const underText = () => begun && b[1] < BANDS[0] * pg.h && b[0] < pg.w * MARGIN_SIDE && b[2] >= pg.w * BANDS[2];
@@ -77,28 +118,35 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
     else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c) && !OWN_NUMBER.test(t)) why = Furn.CHOICE;   // (the list itself, the question it
                                                                   // names in regular type, its bold heading printed below: N5 Psychology's)
-    else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
+    else if (b[1] >= fy && v.re.footer.test(t)) {
+      why = Furn.FOOTER;
+      const own = matchFixed(v, c);            // (a phrase running on from the footer's band: "[END OF SECTION 1 … / … BOOKLET]")
+      if (own?.until && !ends(t, own.until)) runsOn = { until: own.until, bottom: b[3] };
+    }
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
     else if (paper && TEXT_HEAD.test(c)) why = Furn.NONE;
     else if (second && (c === second || (c === v.choice.toLowerCase() && headingUnder(b)))) why = Furn.FIXED;
-    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (a heading's letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
+    else if (joined.has(i)) why = Furn.FIXED;
+    else if (two) { why = Furn.FIXED; joined.add(i + 1); }
+    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && (!/\p{Lu}\W*$/u.test(t) || twice(c)))) {   // (a heading's letter a
+                                               // capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript;
+                                               // and printed once on its page: twice, it labels, AH Engineering's program listings)
       why = Furn.FIXED;
-      runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
+      runsOn = fixed.until && !ends(t, fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
-      why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
-      runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
+      why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …", "[END OF
+      runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
-    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !headline(c, ws.length, t) && !(paper && SAYS_WHAT.test(c))) {
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !besideNumber(b)
+        && !setsUp(ws) && !headline(c, ws.length, t) && !(paper && SAYS_WHAT.test(c))) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
-                                               // its first question's row: old Higher Biology schemes' Section C, "1A";
-                                               // N5 Geography's "Question 8" heading)
-    } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
-        && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
-      why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
-    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !underText()) {
+                                               // its first question's row, or a row beside its number: old Higher Biology
+                                               // schemes' Section C, "1A"; N5 Geography's "Question 8" heading; N5
+                                               // Economics 2023's "UK Inflation"; nor a line setting up questions)
+    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
-        && !inBody(ws.length, c) && !inTable() && !underText()) {
+        && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText()) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
@@ -118,19 +166,19 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
         for (const o of lead) set(o.ids, Furn.CONTINUED);                                                   //  cells of its own)
         continued.push(boxOf(pg.glyphs.box, [...row, ...lead.flatMap((o) => o.ids)]));
       }
-      prev = { why, c, bottom: b[3] };
+      prev = { why, bottom: b[3] };
       continue;
     }
     prev = null;
     sentence = ws.length >= SENTENCE ? b[3] : null;
+    kept = ws.length >= SENTENCE ? { box: b, t } : null;
     if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
-    const sideways = g.dir[row[0]!] !== 0;
     for (const w of ws) {                      // header and margin words, word by word
       const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
       if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
           || (ws.length === 1 && (wb[0] + wb[2]) / 2 > pg.w * BANDS[3])))   // (alone on its row, over the marks column: old
                                                                         //  Higher Physics Section B's, from x 505)
-        || (isUpper(wt) && f.margin.has(low) && (wb[0] > pg.w * BANDS[3] || sideways))) set(w, Furn.HEADER);
+        || heading.has(w[0]!)) set(w, Furn.HEADER);
     }
     if (!paper && ws.some((w) => textOf(pg, w).toLowerCase() === v.continued)) {
       let lead: number[][] = [];               // "12. (b) continued": the label of a row continued from a page before
@@ -161,8 +209,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     if (page.segs.some(on)) set(s.ids, Furn.FIXED);
   }
   if (paper) for (const { words: ws } of page.segs) for (const w of ws) {
-    const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
-    if (g.dir[w[0]!] === 0 && ((isUpper(wt) && f.margin.has(low) && wb[0] > pg.w * BANDS[3]) || (low === "marks" && headsMargin(pg, wb)))) heads.push(wb);
+    const wb = boxOf(pg.glyphs.box, w), low = stripDots(textOf(pg, w).toLowerCase(), ".");
+    if (g.dir[w[0]!] === 0 && ((heading.has(w[0]!) && wb[0] > pg.w * BANDS[3]) || (low === "marks" && headsMargin(pg, wb)))) heads.push(wb);
   }
   const marginHead = heads.length ? { box: heads.reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]),
     line: Math.max(...heads.map((b) => b[3] - b[1])) } : null;   // (its words' box, and a word's height)

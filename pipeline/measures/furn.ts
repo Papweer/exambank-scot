@@ -103,6 +103,16 @@ export interface Counts {
   seenMargin: Map<string, number>; seenColumn: Map<number, number>; info: PageInfo[]; known: Set<string>;
 }
 
+const COLUMN = 1.0;                 // pt: a line stands at the column of the line above it, left edges or centres, this near
+const ENDED = /[.!?:;]["'’”)\]]*$/u;   // a line that ends its sentence
+/** the row continues the line above (audit group F's one continuation test): at its column, left-aligned or centred
+ *  alike, one line pitch under it (its top less than two sizes under the line's foot), the line above not having ended
+ *  its sentence */
+export function continues(b: Box, above: { box: Box; t: string }, sz: number): boolean {
+  return b[1] > above.box[1] && b[1] - above.box[3] < 2 * sz && !ENDED.test(above.t.trim())
+    && (Math.abs(b[0] - above.box[0]) <= COLUMN || Math.abs((b[0] + b[2]) - (above.box[0] + above.box[2])) / 2 <= COLUMN);
+}
+
 /** a row of a table: an upright rule runs through its height (anywhere: a landscape scheme's cells are wide), or it is set
  *  on shading (a header band with no uprights of its own: N5 History 2014 MS's) */
 export function tabled(pg: PageModel, b: Box): boolean {

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compact, matchFixed, matchTitles, vocabulary } from "../../core/vocabulary.ts";
+import { compact, matchFixed, matchFixedWhole, matchTitles, setUpNumbers, vocabulary } from "../../core/vocabulary.ts";
+import { continues } from "../../measures/furn.ts";
 
 test("fixed phrases match compact text as furniture.FIXED did", () => {
   const v = vocabulary();
@@ -19,4 +20,22 @@ test("titles: whole, or a title's lines", () => {
   assert.ok(matchTitles(v, ["Expected", "response", "Max", "mark"]));
   assert.ok(matchTitles(v, ["Max"]) && matchTitles(v, ["mark"]));            // ("Max" over "mark")
   assert.ok(!matchTitles(v, ["Expected", "answer", "here"]));
+});
+
+test("a phrase over two rows matches their text whole; a line setting up questions reads its numbers (audit group F)", () => {
+  const v = vocabulary();
+  assert.ok(matchFixedWhole(v, compact("DO NOT ANSWER THIS QUESTION IF YOU HAVE") + compact("ALREADY ANSWERED QUESTION 5")));
+  assert.equal(matchFixedWhole(v, compact("Turn over") + compact("Time (hours)")), null);
+  assert.deepEqual(setUpNumbers(v, "Questions 8, 9 and 10 you should give".split(" ")), [8, 9, 10]);
+  assert.deepEqual(setUpNumbers(v, ["Questions", "24", "to", "26", "refer"]), [24, 25, 26]);
+  assert.equal(setUpNumbers(v, ["Questions", "8", "and", "9", "are"]), null);   // (no set-up verb)
+  assert.equal(setUpNumbers(v, ["Question", "8", "you"]), null);
+});
+
+test("a line continues the line above at its column, a line under it, the sentence not ended (audit group F)", () => {
+  const above = { box: [56, 100, 400, 111] as [number, number, number, number], t: "for interpreting points from an" };
+  assert.ok(continues([56, 113, 120, 124], above, 11));
+  assert.ok(!continues([56, 113, 120, 124], { ...above, t: "from an individual source." }, 11));   // (ended)
+  assert.ok(!continues([90, 113, 160, 124], above, 11));       // (another column)
+  assert.ok(!continues([56, 140, 120, 151], above, 11));       // (a line further down)
 });

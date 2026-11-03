@@ -9,7 +9,7 @@
 
 import { isSpace, strip } from "../core/chars.ts";
 import { roundEven } from "../core/geom.ts";
-import { vocabulary } from "../core/vocabulary.ts";
+import { setUpNumbers, vocabulary } from "../core/vocabulary.ts";
 import { divider, empty, inkTop, linesOf, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import type { Anchor, Candidate } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
@@ -128,22 +128,17 @@ function overGutter(words: IxWord[], x: number): boolean {
 }
 
 export function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
-  const v = vocabulary(ix.course).index, verbs = new Set(v.setupVerbs);
+  const voc = vocabulary(ix.course), v = voc.index;
   const partOf = (p: number, y: number) => (anchors.find((a) => a.page > p || (a.page === p && a.y >= y)) ?? anchors[anchors.length - 1])?.part ?? 1;
   for (let p = 0; p < ix.pages; p++) {
     const ws = [...ix.page(p).words].filter((w) => strip(w.text) && !w.furn).sort((a, b) => roundEven(a.box[1] / 4) - roundEven(b.box[1] / 4) || a.box[0] - b.box[0]);
     for (let k = 0; k < ws.length; k++) {
       const w = ws[k]!;
       if (w.text.toLowerCase() !== v.setupHead.toLowerCase()) continue;   // (N5 Modern Studies 2018's "In your answers to questions 1, 2 and 3 you should …")
-      const nums: number[] = [];
-      let range = false, j = k + 1;
-      while (j < ws.length && Math.abs(ws[j]!.box[1] - w.box[1]) < 3 && /^(?:and|to|,|\p{Nd}{1,2},?)$/u.test(ws[j]!.text)) {
-        const t = ws[j]!.text.replace(/,$/, "");
-        if (t === "to") range = true;
-        else if (/^\p{Nd}+$/u.test(t)) { const n = Number(t); if (range && nums.length) for (let q = nums[nums.length - 1]! + 1; q <= n; q++) nums.push(q); else nums.push(n); range = false; }
-        j++;
-      }
-      if (nums.length < 2 || j >= ws.length || !verbs.has(ws[j]!.text)) continue;
+      let j = k + 1;
+      while (j < ws.length && Math.abs(ws[j]!.box[1] - w.box[1]) < 3) j++;
+      const nums = setUpNumbers(voc, ws.slice(k, j + 1).map((x) => x.text));   // (its line, and the next line's first word)
+      if (!nums) continue;
       const x = w.box[0], y = w.box[1], part = partOf(p, y);
       const qs = new Map(questions.filter((q) => q.part === part && nums.includes(q.q)).map((q) => [q.q, q]));
       const first = qs.get(nums[0]!);

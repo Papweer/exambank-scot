@@ -44,7 +44,7 @@ export interface VocabularyFile {
 }
 type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "contents" | "workingNote";
 export interface Vocabulary extends VocabularyFile {
-  fixedPatterns: { entry: Fixed; re: RegExp }[];
+  fixedPatterns: { entry: Fixed; re: RegExp; whole: RegExp }[];   // (whole: the phrase and nothing more, for one over two rows)
   anyFixed: RegExp;                               // any of them (most rows match none)
   titleWords: string[][];                         // titles, lower case
   titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
@@ -93,7 +93,7 @@ export function vocabulary(course?: Course): Vocabulary {
   const file = merge(shared, course?.config.vocabulary);
   v = {
     ...file,
-    fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry) })),
+    fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry), whole: phrase({ ...entry, where: "whole" }) })),
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
@@ -106,6 +106,29 @@ export function vocabulary(course?: Course): Vocabulary {
 
 export function matchFixed(v: Vocabulary, c: string): Fixed | null {
   return v.anyFixed.test(c) ? v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null : null;
+}
+
+/** the phrase two rows print together, the text of both its whole and nothing more (old Higher Geography's "DO NOT ANSWER
+ *  THIS QUESTION IF YOU HAVE / ALREADY ANSWERED QUESTION 5") */
+export function matchFixedWhole(v: Vocabulary, c: string): Fixed | null {
+  return v.fixedPatterns.find((p) => p.whole.test(c))?.entry ?? null;
+}
+
+/** G8's grammar, a line setting up several questions ("Questions 24 and 25 refer to …", "In your answers to Questions 8, 9
+ *  and 10 you should …"): from its head word, two numbers or more ("and", "to" and commas between), then a set-up verb ->
+ *  the numbers, else null. words: the head's and those after it on its line, then the next line's first (the verb may
+ *  wrap); shared by the index's setUp and furniture's section chain, which keeps such a line */
+export function setUpNumbers(v: Vocabulary, words: readonly string[]): number[] | null {
+  const ix = v.index;
+  if (words[0]?.toLowerCase() !== ix.setupHead.toLowerCase()) return null;
+  const nums: number[] = [];
+  let range = false, j = 1;
+  for (; j < words.length && /^(?:and|to|,|\p{Nd}{1,2},?)$/u.test(words[j]!); j++) {
+    const t = words[j]!.replace(/,$/, "");
+    if (t === "to") range = true;
+    else if (/^\p{Nd}+$/u.test(t)) { const n = Number(t); if (range && nums.length) for (let q = nums[nums.length - 1]! + 1; q <= n; q++) nums.push(q); else nums.push(n); range = false; }
+  }
+  return nums.length >= 2 && j < words.length && ix.setupVerbs.includes(words[j]!) ? nums : null;
 }
 
 const LONG_TITLE = 6, MIDDLE_WORDS = 3;   // words: a title this long may print its middle words on a line of their own, this many

@@ -278,3 +278,37 @@ test("a question's own number under an \"OR\" is no entry in a choice's list (N5
   for (let k = 0; k < g.n; k++) if (g.box[4 * k + 1]! > 95 && g.box[4 * k + 3]! < 115 && g.c[k]!.trim()) { row++; assert.equal(f.glyph[k], Furn.NONE); }
   assert.ok(row >= 5);
 });
+
+/** a document's furniture, its pages' text by reason */
+const reasons = (id: string, source: string, p: number) => {
+  const c = loadCourse(id), doc = loadDoc(c, source as never, buildNames(c)), fu = furniture(doc, profile(doc));
+  return byReason(doc.page(p), fu.pages[p]!.glyph);
+};
+
+test("a line going on with a sentence kept is content, in a table or not (AH History 2019 MS's \"individual source.\")", () => {
+  assert.ok(!(reasons("ah-history", "modern_2019_ms", 42).get(Furn.REPEATED) ?? "").includes("individualsource."));
+});
+
+test("a phrase runs on to its terminator from a footer row; no bracket closes a row under \"[Turn over\" (N5 Chemistry 2017, old Higher Biology 2014)", () => {
+  assert.ok((reasons("n5-chemistry", "modern_2017_paper", 5).get(Furn.FIXED) ?? "").includes("ANSWERBOOKLET]"));
+  assert.ok(!(reasons("higher-biology", "old_higher_2014_paper", 2).get(Furn.FIXED) ?? "").includes("Time(hours)"));
+});
+
+test("a phrase printed over two rows is fixed whole (old Higher Geography 2010's \"DO NOT ANSWER … / ALREADY ANSWERED QUESTION 5\")", () => {
+  assert.ok((reasons("higher-geography", "old_higher_2010_paper", 6).get(Furn.FIXED) ?? "").includes("ALREADYANSWEREDQUESTION5"));
+});
+
+test("a section's rubric setting up questions, and a title beside a question's number, are no section instructions (N5 Modern Studies 2023, N5 Economics 2023)", () => {
+  assert.ok(!(reasons("n5-modern-studies", "modern_2023_paper", 5).get(Furn.FIXED) ?? "").includes("Inyouranswers"));
+  assert.ok(!(reasons("n5-economics", "modern_2023_paper", 1).get(Furn.FIXED) ?? "").includes("UKInﬂation"));
+});
+
+test("the margin heading's words are taken only together; one alone is content, and a scheme takes none (AH Physics 2019 P22, N5 Computing Science 2024 MS)", () => {
+  assert.ok(!(reasons("ah-physics", "modern_2019_paper", 22).get(Furn.HEADER) ?? "").includes("IN"));
+  assert.ok([...reasons("ah-physics", "modern_2019_paper", 22).values()].join("").includes("MARGIN"));   // (the heading itself stays furniture)
+  assert.ok(!(reasons("n5-computing-science", "modern_2024_ms", 3).get(Furn.HEADER) ?? "").includes("DO"));
+});
+
+test("a section letter printed twice on a page labels something (AH Engineering Science 2016 P26)", () => {
+  assert.ok(!(reasons("ah-engineering-science", "modern_2016_paper", 26).get(Furn.FIXED) ?? "").includes("SectionA"));
+});

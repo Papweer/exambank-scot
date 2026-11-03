@@ -867,7 +867,7 @@ for content, and the header bands; furniture is visible to the index but never c
 | `BARCODE` | 1 | a row of the barcode family's glyphs |
 | `FOOTER` | 2 | at or below the footer line, matching `footer` |
 | `WORKING_NOTE` | 3 | "Space for working and answer" |
-| `FIXED` | 4 | a fixed phrase, and the lines it runs on to; a section heading's second line; the bold instructions under a section heading; a bracketed phrase's second line |
+| `FIXED` | 4 | a fixed phrase, and the lines it runs on to; one printed over two rows; a section heading's second line; the bold instructions under a section heading |
 | `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading; never a box's side (`boxSide`: an upright within `CORNER`, 1 pt, of body rules ending at both its ends, AH History 2026's source boxes, drawn at one place on many pages, left with three sides) |
 | `HEADER` | 6 | a scheme's column titles, in a table (an upright rule through their row: free-standing, over a box, they stay in the frame, old Higher Mathematics 2010-12); "MARKS"; the margin note; drawings in a header band; a row free of the page's other content within `HEADING_GAP` (2 sizes) over a scheme's header band (`headingsOver`: the "Section 1" over its table, which trailed the page before's last question); a row in the shading a scheme's titles are set on, though no title (`underTitles`: "Give one mark for each •") |
 | `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it |
@@ -899,19 +899,25 @@ exact halves are common on a 0.01 grid).
 4. footer: its top at or below the footer line, matching `footer`;
 5. working note;
 6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the
-   terminator;
+   terminator, or in it and a stop ("[END OF SECTION 1. … / … ANSWER BOOKLET]", "(An additional … / … Page
+   thirty-eight)."), and so are they under a footer row the phrase matches; a phrase printed over a row and the next
+   that continues it (`continues()`, below), matching the two rows' text whole and nothing more (old Higher Geography's
+   "DO NOT ANSWER THIS QUESTION IF YOU HAVE / ALREADY ANSWERED QUESTION 5"); a "SECTION @" phrase (a letter) only
+   printed once on its page: twice, it labels something (AH Engineering Science's program listings);
 7. a section heading's end (papers: `headingEnd`, "—20 marks");
 8. bold rows within 3 em under a section heading or the instructions under it so far (not titles, nor a row whose
    first word is its question's number, "1", "1." or "1A": old Higher Biology schemes' Section C under its heading, or
-   a heading's "Question 8", its number glued to a dash or not: N5 Geography's under its section's rubric);
+   a heading's "Question 8", its number glued to a dash or not: N5 Geography's under its section's rubric; nor a row
+   on a question number's line, left of it and overlapping it by half the lower's height: N5 Economics 2023's "UK
+   Inflation", 2.7 pt off "1."'s row; nor a row setting up questions as the index's `setUp` reads it,
+   `setUpNumbers()`: N5 Modern Studies' "In your answers to Questions 8, 9 and 10 you should …");
    the instructions go on through fixed phrases and such bold rows, the margin's header rows read between them, up to
    a rubric sending the reader on ("Read through the following information, then answer the questions which follow.":
    what follows is the passage, its title first) and never over a headline, three words or more in capitals (N5
    Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"),
    leaving them be, and end at any other row (old Biology's "Both questions in this section…" down to "Labelled
    diagrams may be used where appropriate.");
-9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;
-10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
+9. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
     seen 3+ times, 6 characters or more. Neither when the body prints it too: once for a sentence of `SENTENCE` (6)
     words or more, on `REPEATS` pages for a shorter row (a scheme's "Commonly Observed Responses:" under a continued
     row, its top 0.3 pt inside the band: AH Maths 2026 MS). Nor a scheme's sentence of `SENTENCE` words in its table
@@ -919,8 +925,11 @@ exact halves are common on a 0.01 grid).
     question, at one place on their pages, it is that row's (Higher History 2025 MS's "Award up to 6 marks …"). Nor, on
     a paper, a row of the top band under a line of the page's text or its "(continued)" heading, however many pages
     print it up there, the margin column's and side margin's apart: a running heading stands over the page (N5 Modern
-    Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)");
-11. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
+    Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)"). Nor, in a table or not, a row
+    going on with a sentence kept (`continues()`: at its column, left edges or centres within 1 pt, its top less than
+    2 em under the sentence's foot, the sentence not ended by . ! ? : ;): AH History's schemes' "… interpreting points
+    from an / individual source.", ;
+10. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
     words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
     capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a
     title run elsewhere, not just under a header row).
@@ -928,7 +937,9 @@ exact halves are common on a 0.01 grid).
 Then word by word on the rest: "MARKS" in the top 9% or the right band, alone on its row with its middle in the right
 band (old Higher Physics' Section B title, from x 505), or just left of the top of a side-band upright (a margin column
 that starts part way down) (papers); the margin note's words in capitals in
-the right band or turned; "continued" with its label run (schemes); "(n)" within one em of the totals column (papers),
+the right band or turned, only where the page prints the heading's words together (`marginHeading()`: three different
+words of it or more, each within 2 sizes of another), never on a scheme: a word of it alone is content (a scheme's "…
+correct use of IN", AH Physics 2019's drawn sign "IN EMERGENCY"); "continued" with its label run (schemes); "(n)" within one em of the totals column (papers),
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:
