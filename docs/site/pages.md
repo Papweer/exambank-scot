@@ -1043,7 +1043,7 @@ My library is one page with both lists, each course's own.
 - **Delete** comes with Undo, which stays until its toast is closed and brings back drafts too (`bkDelete`). Deleting
   more than one asks first ("Delete 2 questions?"), and so does deleting a question a paper uses, which takes it out of
   those papers too.
-- **Where your questions are kept.** A line says your questions are stored on this device, with Download Backup (all
+- **Where your questions are kept.** A line says your questions are stored on this device, with Download backup (all
   courses): every course's questions with their versions, and every course's saved papers, in one file
   (`bkBackup`, "My questions (date).json"), and that a
   backup and Import move them to another device. On Safari, the line says that Safari deletes them after 7 days of not
