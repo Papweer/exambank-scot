@@ -605,7 +605,7 @@ in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids`
 | Command | What it runs |
 |---|---|
 | `npm test` | Among the site's pages (`tests/site.test.mjs`), a brief walk of the editor: a copy edited and saved. |
-| `npm run test:editor` | `tests/editor.test.mjs`: the whole editor in Higher Physics, a few minutes. Firefox by default; `BROWSER=chromium` for Chromium (the run machines, trinity and neo, have only Playwright's Chromium). `ONLY=picking,tables` runs some sections. |
+| `npm run test:editor` | `tests/editor.test.mjs`: the whole editor in Higher Physics, a few minutes. Firefox where Playwright has it, else Chromium (the run machines, trinity and neo, have only Playwright's Chromium); `BROWSER=chromium` or `firefox` to choose. `ONLY=picking,tables` runs some sections. |
 
 `editor.test.mjs`'s sections: `picking` (clicks, a click again, Shift, a rectangle, Pick several, moving with snapping,
 resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the compact bar), `formulas` (MathLive,

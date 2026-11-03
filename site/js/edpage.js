@@ -231,7 +231,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
   const asPrinted = JSON.stringify(ED.q.pieces?.stem ?? null) === JSON.stringify(ED.orig?.pieces?.stem ?? null);   // (a stem as it opened: as printed, "Question 2" on its own line)
   if (!asPrinted && ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty, or one the editor made: folded away)
-  const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap();
+  const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap(), q = ED.q;
   ED.saving = true;
   clearTimeout(edDraftTimer);
   edDraftSeq++;                                             // (a draft being written now is not wanted)
@@ -240,6 +240,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   try { res = await bkSave(ED.q, from); } catch {} finally { ED.saving = false; }   // (a throw: not saved, Save works again)
   if (!res) { edRefreshChrome(); return toast("Not saved: something went wrong. Your changes are still here; try Save again."); }
   const { id, ok } = res;
+  if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written: )
   if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
   if (first) {                                              // (the copy is yours now: the address names it, a reload opens it)
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });

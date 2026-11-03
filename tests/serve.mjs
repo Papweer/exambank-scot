@@ -3,6 +3,7 @@
 // copy, tests/out/build-<pid>/, linked to the build's files (instant, no space): a build run meanwhile (another
 // session's) deletes and writes the build's files afresh, so the copy keeps the ones the test started with.
 import { execFileSync, spawn } from "node:child_process";
+import { firefox } from "playwright";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -28,6 +29,14 @@ async function snapshot() {
     await pause(1000);
   }
   console.error("No build: run .venv/bin/python site/build.py first"); process.exit(1);
+}
+
+// the browser a suite runs in: BROWSER=chromium or firefox, else Firefox where Playwright has it and Chromium where it
+// has not (trinity: ), said once
+export function useChromium() {
+  const want = process.env.BROWSER || (fs.existsSync(firefox.executablePath()) ? "firefox" : "chromium");
+  if (!process.env.BROWSER) console.log(`(in ${want}: BROWSER=chromium or firefox to choose)`);
+  return want === "chromium";
 }
 
 export async function serveBuild() {

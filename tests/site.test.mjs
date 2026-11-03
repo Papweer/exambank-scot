@@ -1,5 +1,5 @@
 // End-to-end check of the website (site/build/, made by `.venv/bin/python site/build.py`) in a headless browser:
-//   npm test                          (Firefox; BROWSER=chromium npm test for Chromium)
+//   npm test                          (Firefox where Playwright has it, else Chromium, as on trinity; BROWSER=chromium or firefox to choose)
 // Serves the build on a free local port (site/serve.py: the page at every address, as a host serves it), walks every
 // page (Browse, a question's page by its address, Back and Forward, Practice in both modes and a shared set, the paper
 // builder with its covers, marking instructions, export and a share link, a question's credits on its page and on a built
@@ -8,11 +8,11 @@
 import { chromium, firefox } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
-import { serveBuild } from "./serve.mjs";
+import { serveBuild, useChromium } from "./serve.mjs";
 
 const { base, out: OUT, close } = await serveBuild();
 
-const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
+const browser = await (useChromium() ? chromium : firefox).launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const problems = [];
 let failed = 0, attacking = false, blocked = 0;
@@ -193,6 +193,7 @@ check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starr
   for (const p of [one, two]) { watch(p); await p.goto(at); await p.waitForFunction(() => typeof C !== "undefined" && C && document.querySelector("#b-q"), null, { timeout: 30000 }); }
   const ids = await one.evaluate(() => C.entries.slice(0, 2).map(e => e.id));
   await one.evaluate(id => { toggleStar(id); noteTry(id, 1, 2); }, ids[0]);
+  await two.waitForFunction(id => !!recOf(id), ids[0], { timeout: 5000 }).catch(() => {});   // (Chromium's storage reaches another tab's process a moment later)
   await two.evaluate(id => { toggleStar(id); noteTry(id, 2, 2); }, ids[1]);
   await one.waitForFunction(id => B.starred.has(id), ids[1], { timeout: 5000 }).catch(() => {});
   const both = await one.evaluate(([a, b]) => ({ stored: (store.get("starred")[C.id] || []).length, tries: [a, b].filter(x => store.get("record")[C.id]?.[x]).length,
@@ -1762,6 +1763,7 @@ await page.goto(`${base}n5-computing-science/question/modern_2026_p1_q1`);
 await until(() => document.querySelector(".main .sheet") && document.querySelector('.ph-actions [data-act="edit"]'));
 const schemeGaps = await page.evaluate(async () => {
   const c = document.createElement("canvas").getContext("2d"), s = "Marking instructions: WAVE", gaps = [];
+  c.textRendering = "geometricPrecision";                       // (as the site sets its text: Chromium's canvas otherwise rounds each advance)
   for (const [b, i] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
     c.font = `${i ? "italic" : "normal"} ${b ? "bold" : "normal"} 1000px "sqa-scheme"`;
     await document.fonts.load(c.font);

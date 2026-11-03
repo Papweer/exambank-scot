@@ -4,14 +4,14 @@
 // (MathLive, MathJax); tables and
 // options; the question's details and its parts; saving (a copy, a draft over a reload, versions, Cancel), My
 // questions, a new question, the bank's question changed, Browse's filter for your own, the builder taking your copy.
-//   npm run test:editor               (Firefox; BROWSER=chromium for Chromium; ONLY=tables,details for some)
+//   npm run test:editor               (Firefox where Playwright has it, else Chromium; BROWSER= to choose; ONLY=tables,details for some)
 // A few minutes: npm test (tests/site.test.mjs) walks the editor briefly; this is the whole of it.
 import { chromium, firefox } from "playwright";
 import fs from "node:fs";
-import { serveBuild } from "./serve.mjs";
+import { serveBuild, useChromium } from "./serve.mjs";
 
 const { base, close } = await serveBuild();
-const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
+const browser = await (useChromium() ? chromium : firefox).launch();
 const problems = [];
 let failed = 0;
 const check = (ok, label, info = "") => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && info ? `: ${info}` : ""}`); };
