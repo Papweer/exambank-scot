@@ -73,29 +73,3 @@ export function mathsBox(run, sz) {
   if (!m && miss) { m = miss(run, sz); if (m) cache.set(key, m); }
   return m || null;
 }
-
-// A formula as words, for a screen reader: fractions "a over b", roots, powers and subscripts said, the
-// commands of letters and signs by their names, the rest of the markup left out
-const SAY = { times: "times", cdot: "times", div: "divided by", pm: "plus or minus", mp: "minus or plus", le: "less than or equal to",
-              leq: "less than or equal to", ge: "greater than or equal to", geq: "greater than or equal to", neq: "not equal to", ne: "not equal to",
-              approx: "approximately", propto: "proportional to", rightarrow: "gives", to: "to", rightleftharpoons: "is in equilibrium with",
-              varepsilon: "epsilon", varphi: "phi", vartheta: "theta", varrho: "rho", varsigma: "sigma", varpi: "pi",
-              infty: "infinity", degree: "degrees", circ: "degrees", partial: "partial", sum: "the sum of", int: "the integral of", prime: "prime" };
-export function texSpeech(tex) {
-  let s = ` ${tex} `;
-  const arg = "\\{([^{}]*)\\}";
-  for (let k = 0; k < 8; k++) {                            // (innermost first: a fraction in a root, and so on)
-    const was = s;
-    s = s.replace(new RegExp(`\\\\[dt]?frac\\s*${arg}\\s*${arg}`, "g"), " $1 over $2 ")
-         .replace(new RegExp(`\\\\sqrt\\s*\\[([^\\]]*)\\]\\s*${arg}`, "g"), " the $1th root of $2 ")
-         .replace(new RegExp(`\\\\sqrt\\s*${arg}`, "g"), " the square root of $1 ")
-         .replace(new RegExp(`\\^\\s*${arg}`, "g"), " to the power $1 ").replace(new RegExp(`_\\s*${arg}`, "g"), " sub $1 ")
-         .replace(new RegExp(`\\\\(?:mathrm|text|mathbf|mathit|operatorname|boldsymbol|mathsf|textrm|vec|bar|hat|overline|cancel)\\s*${arg}`, "g"), " $1 ");
-    if (s === was) break;
-  }
-  s = s.replace(/\^\s*(\S)/g, " to the power $1 ").replace(/_\s*(\S)/g, " sub $1 ")
-       .replace(/\\(left|right|big|Big|bigg|Bigg)\b/g, " ").replace(/\\[,;:! ]/g, " ")
-       .replace(/\\([A-Za-z]+)/g, (_, name) => ` ${SAY[name] ?? name} `)
-       .replace(/[{}&]/g, " ").replace(/\s+/g, " ").trim();
-  return s;
-}

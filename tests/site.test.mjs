@@ -989,6 +989,10 @@ await page.evaluate(async () => {                          // (a question of AH 
 await until(() => document.querySelector(".main .sheet .maths[aria-label]"));
 const said = await page.$eval(".main .sheet .maths[aria-label]", el => [el.getAttribute("role"), el.getAttribute("aria-label")]);
 check(said[0] === "img" && said[1].length > 0 && !/\\/.test(said[1]), "a formula is an image named in words", said.join(": "));
+await page.evaluate(async () => { await loadCourse("higher-physics"); go("question", "modern_2024_p2_q7"); });   // (its two photographs: )
+await until(() => document.querySelectorAll(".main .sheet .group.figure").length === 2);
+const figs = await page.$$eval(".main .sheet .group.figure", els => els.map(el => `${el.getAttribute("role")}: ${el.getAttribute("aria-label")}`));
+check(figs.every(f => f === "img: Figure"), "a figure is an image named as a figure, with the words printed in it", figs.join("; "));
 
 // ---------- an address naming no course or no page says so ----------
 await page.goto(`${base}higher-physics/nopage`);

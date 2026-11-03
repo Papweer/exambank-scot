@@ -6,8 +6,13 @@
 // the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
 import { place, size, first, scriptShift, tracking, paraStyle } from "./layout.js";
-import { mathsBox, mathsStandIn, texSpeech } from "./maths.js";
+import { mathsBox, mathsStandIn } from "./maths.js";
 import { frameHeight } from "./frame.js";
+
+// What a screen reader is told of a formula and a figure: nothing until the site sets its
+// reader (core/speech.js, by ui.js), which no core module imports
+let speech = null;
+export function setSpeech(s) { speech = s; }
 
 // How far below a run's top the browser puts its baseline. Browsers round the font's ascent and descent to whole
 // pixels and snap the baseline, so it is measured (once per face and size) rather than taken from the metrics.
@@ -76,8 +81,8 @@ function formula(run, x, baseline, sz) {
   const m = mathsBox(run, sz), ph = !m || !m.svg ? run._ph || m || mathsStandIn(run, sz) : null, dy = run.dy ?? 0;
   const el = document.createElement("span");
   el.className = "maths";
-  el.setAttribute("role", "img");                        // (said as words: )
-  el.setAttribute("aria-label", texSpeech(run.tex));
+  const said = speech?.formula(run.tex);
+  if (said) { el.setAttribute("role", "img"); el.setAttribute("aria-label", said); }   // (said as words: )
   el.dataset.h = String(m && m.svg ? m.h - dy : ph.h);  // (its height over its line's baseline: the comparison's)
   if (ph) {                                              // not typeset: its printed box (or a stand-in), marked
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - ph.h}px`,
@@ -198,6 +203,8 @@ function renderGroup(obj, style, opts) {
   const el = document.createElement("div");
   el.className = `group ${obj.role || ""}`;
   Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px` });
+  const said = obj.role === "figure" && speech?.figure(obj);
+  if (said) { el.setAttribute("role", "img"); el.setAttribute("aria-label", said); }   // (a figure named, with the words printed in it)
   for (const child of obj.children || []) el.appendChild(renderObject(child, style, opts));
   return el;
 }

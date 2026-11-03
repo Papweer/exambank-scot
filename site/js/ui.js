@@ -8,6 +8,7 @@ const { addMaths } = CORE.maths;
 const { renderPiece } = CORE.piece;
 const { closeSpaces } = CORE.frame;
 const { renderScheme } = CORE.scheme;
+CORE.piece.setSpeech(CORE.speech.speech);                  // (what a screen reader is told of formulas and figures: core/speech.js)
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
 // Qualifications Scotland's wording, carried wherever its questions are reproduced

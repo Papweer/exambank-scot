@@ -1,10 +1,12 @@
 // The site core's shared modules, in Node: the layout model (layout.js) against its golden placements
-// (tests/layout_golden.json), compaction (compact.js) and re-breaking (rebreak.js) on small made-up frames and texts.
-//   node tests/core.test.mjs   (run first by npm test; under a second)
+// (tests/layout_golden.json), compaction (compact.js) and re-breaking (rebreak.js) on small made-up frames and texts,
+// and what a screen reader is told of a formula and a figure (speech.js), over every formula in site/data.
+//   node tests/core.test.mjs   (run first by npm test; about two seconds)
 import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
 import { place, textBox, wordsOf } from "../site/js/core/layout.js";
 import { addMaths } from "../site/js/core/maths.js";
+import { texSpeak, texSpeech, figureWords } from "../site/js/core/speech.js";
 import { compact } from "../site/js/core/compact.js";
 import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
 
@@ -145,6 +147,40 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   o.w = 1000;
   txReflow(o, STYLE);
   check(place(o, STYLE).length === 2, "rebreak: made wide, one line to the forced break", JSON.stringify(o.paras[0].runs));
+}
+
+// speech.js: a formula said from its structure: a middle dot between digits a decimal point, markup
+// unsaid, a root, a column, an integral's limits
+{
+  const said = [["6\\cdot02\\times10^{23}", "6.02 times 10 to the power 23"], ["\\dfrac{2\\cdot48}{0\\cdot775}", "2.48 over 0.775"],
+    ["\\sqrt[3]{x}", "the cube root of x"], ["\\surd(41{·}5\\div5)", "root ( 41.5 divided by 5 )"], ["12\\cdot\\dot{3}", "12.3 recurring"],
+    ["\\overrightarrow{\\mathrm{TB}}=\\left(\\begin{gathered}15\\\\[-0.14em]15\\\\[-0.13em]6\\end{gathered}\\kern0.15em\\right)", "vector TB equals ( 15; 15; 6 )"],
+    ["\\mathop{\\displaystyle\\int}\\limits_{0}^{3}x^{2}dx", "the integral of from 0 to 3 x squared d x"], ["10^{2}\\cdot3", "10 squared times 3"],
+    ["\\dfrac{9}{2}\\left(\\rule[-0.56em]{0em}{1.62em}\\text{unit}\\mathrm{s}^{2}\\right)", "9 over 2 ( unit s squared )"]].filter(([t, w]) => texSpeech(t) !== w);
+  check(!said.length, "speech: formulas said from their structure", said.map(([t]) => `${t} -> ${texSpeech(t)}`).join("; "));
+}
+// a figure named with the words printed in it, its formulas said
+{
+  const fig = { t: "group", role: "figure", children: [{ t: "img" }, { t: "text", paras: [{ runs: [{ s: "Source " }, { s: "D", b: 1 }] }] },
+    { t: "group", children: [{ t: "text", paras: [{ runs: [{ tex: "v=\\dfrac{d}{t}" }] }] }] }] };
+  check(figureWords(fig) === "Source D v equals d over t", "speech: a figure's words, its formulas said", figureWords(fig));
+}
+// every formula in the bank (site/data): no command it does not know, no markup said, every dot between digits a decimal
+{
+  const DATA = new URL("../site/data/", import.meta.url), tex = new Set(), unknown = new Map(), leaks = [];
+  for (const c of fs.readdirSync(DATA)) {
+    const dir = new URL(`${c}/q/`, DATA);
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith(".json"))
+      for (const m of fs.readFileSync(new URL(f, dir), "utf8").matchAll(/"tex":\s*("(?:[^"\\]|\\.)*")/g)) tex.add(JSON.parse(m[1]));
+  }
+  for (const t of tex) {
+    const { words, unknown: u } = texSpeak(t);
+    for (const c of u) unknown.set(c, (unknown.get(c) || 0) + 1);
+    const dots = (t.match(/\d\s*(\\cdot\s*|·|\{·\})\s*\d/g) || []).length;
+    if (/\\|\b(begin|end|rule|kern|displaystyle|mathop|mathrm)\b|\d+(\.\d+)?em\b|undefined/.test(words) || (words.match(/\d\.\d/g) || []).length < dots) leaks.push(`${t} -> ${words}`);
+  }
+  check(tex.size > 0 && !unknown.size && !leaks.length, `speech: the bank's ${tex.size} formulas, every command known, no markup said, decimals as decimals`,
+        `${[...unknown].map(([c, k]) => `\\${c} ${k}`).join(", ")} ${leaks.slice(0, 3).join("; ")}`);
 }
 
 console.log(bad ? `${bad} of ${n} failed` : `core: all ${n} passed`);
