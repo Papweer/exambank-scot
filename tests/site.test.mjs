@@ -178,6 +178,20 @@ await until(() => document.querySelector(".ph-title") && document.querySelector(
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
 check(await page.evaluate(id => document.title === pageTitle() && document.title.startsWith(`${C.title} ${titleOf(C.byId[id])}`), qid), "the tab's title names the course and the question", await page.title());
 check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
+{                                                               // (the browser's print, : the page's title and its sheet
+  const printedQ = () => page.evaluate(() => {                  //  at its printed size, nothing of the app's, in the light scheme's ink)
+    const s = $(".main .desk > .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";
+    return { title: shown($(".ph-title")), sheet: shown(s), width: s.getBoundingClientRect().width / Math.min(PRINT * s._fit.w, PRINT_ROOM.w),
+             app: [".navbar", ".qbar", ".ph-actions", ".side > .panel:not(.q-sheets)"].filter(q => shown($(q))), ink: getComputedStyle($(".app")).color }; });
+  await page.emulateMedia({ media: "print" });
+  const light = await printedQ();
+  await page.evaluate(() => { document.documentElement.dataset.scheme = THEMES.dark[0][0]; });
+  const dark = await printedQ();
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => applyTheme());
+  check(light.title && light.sheet && Math.abs(light.width - 1) < 0.01 && !light.app.length && light.ink === dark.ink && dark.ink === "rgb(22, 24, 27)",
+        "printed, a question's page is its title and its sheet at its printed size, black on white in a dark scheme too", JSON.stringify([light, dark]));
+}
 const at = await page.evaluate(() => location.pathname);
 await page.evaluate(() => go("question", "no_such_id"));
 await until(() => state.page === "browse" && document.querySelector("#toasts .toast"));
@@ -369,6 +383,10 @@ const printed = await page.evaluate(() => {                     // (the print vi
            a4: sheets.every(r => Math.abs(r.width - 793.7) < 0.5 && Math.abs(r.height - 1122.5) < 0.5) };
 });
 check(printed.sheets === printed.pages && printed.a4, "the print view: every page of them, each on an A4 sheet", JSON.stringify(printed));
+await page.emulateMedia({ media: "print" });
+const onlyView = await page.evaluate(() => [...document.body.children].filter(el => getComputedStyle(el).display !== "none").map(el => el.id || el.tagName).join());
+await page.emulateMedia({ media: null });
+check(onlyView === "printview", "while the print view is in the page, nothing else prints", onlyView);
 if (process.env.BROWSER === "chromium") {                      // (Chromium's print to PDF: the sheets as A4 pages, the site's fonts embedded)
   const mupdf = await import("mupdf");
   const doc = mupdf.Document.openDocument(await page.pdf({ preferCSSPageSize: true }), "application/pdf"), fonts = new Set();
@@ -1190,6 +1208,10 @@ else {
   const side = await page.evaluate(id => ({ tabs: $$(".q-sheets [data-act=q-sheet]").length, sheets: $$(".q-sheets .src-desk > .sheet").length, n: C.byId[id].sources.length,
     drawn: $("#desk .qdraw").children.length, own: Object.keys(C.q[id].pieces).filter(k => !k.startsWith("source:")).length }), named);
   check(side.tabs === 0 && side.sheets === side.n && side.drawn === side.own, "a question's short sources beside it one after another, not in its drawing", JSON.stringify(side));
+  await page.emulateMedia({ media: "print" });
+  const printedSrc = await page.evaluate(() => $$(".q-sheets .src-desk > .sheet").filter(s => s.getBoundingClientRect().height > 0).length);
+  await page.emulateMedia({ media: null });
+  check(printedSrc === side.n, "printed, its sources come under it", `${printedSrc} of ${side.n}`);
   await page.evaluate(id => { state.basket = [id]; }, named);
   await visit(["build"], () => document.querySelector(".bd-page[data-kind='questions']"));
   const order = await page.evaluate(id => bdDocs()[0].book.pages.flatMap(pg => pg.blocks || []).filter(b => b.item === id).map(b => b.part.split(":")[0]), named);

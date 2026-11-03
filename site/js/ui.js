@@ -558,10 +558,20 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
   inner.appendChild(el);
   if (note) inner.insertAdjacentHTML("beforeend", `<div class="q-adapted">${esc(ADAPTED[note])}</div>`);
   outer.appendChild(inner);
+  outer.style.setProperty("--sw", w + 2 * pad);             // (its width at a point a pixel: its size in print, structure.css)
   if (zoom) outer.insertAdjacentHTML("beforeend", zmBtns());
   outer._fit = { w: w + 2 * pad, h: h == null ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
+// In print a sheet's frames and scheme rows are kept whole on a page (structure.css), but for one taller than a page,
+// which would leave a page empty over it and be cut anyway: marked as it goes to print, at the sheet's printed size
+const PRINT_ROOM = { w: 703, h: 1031 };                    // (A4 less structure.css's print margins, in CSS px)
+addEventListener("beforeprint", () => {
+  for (const s of $$(".desk > .sheet")) {
+    const z = Math.min(PRINT, PRINT_ROOM.w / s._fit.w);    // (as structure.css's print sizes it)
+    for (const p of $$(":is(.qdraw, .scheme) > .piece", s)) p.classList.toggle("pv-tall", p.offsetHeight * z > PRINT_ROOM.h);
+  }
+});
 
 // ---------- page parts ----------
 function pagehead(title, sub, actions = "", { crumb = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]

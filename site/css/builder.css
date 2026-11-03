@@ -338,10 +338,12 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 
 /* ---------- the print view (bdPrintView): each page on its own A4 sheet, scaled from pt to CSS px (1 pt = 4/3 px, 210 by
    297 mm); laid out off screen, so its fonts and pictures load, and shown only in print, where the app is not. What
-   marks a page on screen only is left out. ---------- */
+   marks a page on screen only is left out. Its sheets are pages of their own name, with no margin: every other page
+   prints with the site's (structure.css), and while a print view is in the page nothing else prints. ---------- */
 #printview { position: fixed; left: -10000px; top: 0; }
-.pv-sheet { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+.pv-sheet { width: 210mm; height: 297mm; overflow: hidden; break-after: page; page: sheet; }
 .pv-sheet:has(> .bd-land) { width: 297mm; height: 210mm; page: land; }   /* (a page turned printed on one turned) */
+@page sheet { size: A4; margin: 0; }
 @page land { size: A4 landscape; margin: 0; }
 .pv-sheet > .bd-page { transform: scale(calc(4 / 3)); transform-origin: 0 0; box-shadow: none; filter: none; }
 #printview.pv-raw .pv-sheet { width: auto; height: auto; }   /* (for the PDF, pdf.js: a point a pixel) */
@@ -350,10 +352,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 #printview .bd-space { outline: none; }
 #printview .bd-givenblock::before, #printview .bd-page[data-kind="cover"]::after { content: none; }
 #printview .bd-givenblock .bd-given .text { background: none; box-shadow: none; }
-@page { size: A4; margin: 0; }
 @media print {
-  html, body { margin: 0; background: #fff; }
-  body > :not(#printview) { display: none !important; }
+  body:has(> #printview) > :not(#printview) { display: none !important; }
   #printview { position: static; }
   #printview * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* (the grey edges, the grid's pink rows) */
 }

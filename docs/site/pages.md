@@ -394,6 +394,11 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 - **Credits.** The question's credits are under its sheet.
 - **A dated question** (`dated_note`) says what has changed over its sheet and its scheme's (`.q-dated`): here, in
   Browse's window and in Practice, wherever `sheetInto` draws it. A built paper does not print it.
+- **Printed** (the browser's print, Ctrl+P): the head's label, the tab's sheet at its printed size (narrowed to the page
+  where it is wider), its credits, its sources or sheet as shown beside it, and the foot's wording, on A4 with a margin
+  and in the default light scheme. Its frames and scheme rows are kept whole on a page, but for one taller than a page
+  (structure.css's print, ui.js's `PRINT_ROOM`). Every other page prints as shown, without the bar and
+  the app's controls; the builder's print view prints alone.
 
 Settings has the question size; the question zooms in place ([Zoom](#zoom-and-full-screen-zoomjs)). An unknown id goes to Browse in place of its
 address, saying the question is not on the site ([overview.md](overview.md#addresses-and-routing)).

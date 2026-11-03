@@ -88,9 +88,9 @@ const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 // there Surface 0), and what is pointed at there Mantle.
 const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
   .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course`;
-function thRule([mode, id, , , , , , more = {}]) {
+function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
-  return `[data-scheme="${id}"] { color-scheme: ${mode};
+  return `${on} { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
   --faint: ${p.faint}; --ok-ink: ${p["ok-ink"]}; --bad-ink: ${p["bad-ink"]}; --warn-ink: ${p["warn-ink"]};
@@ -101,10 +101,11 @@ function thRule([mode, id, , , , , , more = {}]) {
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};
   --shadow-pop: ${light ? `0 4px 12px ${a(sh, 14)}, 0 16px 40px ${a(sh, 18)}` : `0 16px 40px ${a(sh, 70)}`}; }${more.flip ? `
-[data-scheme="${id}"] :is(${TH_FLIPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);
+${on} :is(${TH_FLIPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);
   --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page); --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }` : ""}`;
 }
-document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
+// (in print every scheme is the default light one: black on white paper, structure.css's print)
+document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(t => thRule(t)).join("\n")}\n@media print { ${thRule(TH_ALL[0], ":root[data-scheme]")} }</style>`);
 
 // ---------- which scheme shows: the theme menu's mode (light, dark, as the device is set) and the scheme for each ----------
 const thChosen = store.get("scheme", {});                  // (only what was chosen in the menu, so a new default shows)

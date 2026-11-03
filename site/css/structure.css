@@ -364,7 +364,28 @@ body.sheet-open { overflow: hidden; }
 .zm-reset[hidden] { display: none; }
 .zm-reset:hover { background: var(--hover-btn, var(--surface0)); }
 .zm-reset svg { width: 16px; height: 16px; }
-@media print { .zm-reset { display: none !important; } }
+
+/* ---------- print: every page on A4 within a margin, in the default light scheme (themes.js), with none of
+   the app's own controls; a question or its scheme on its sheet, at its printed size or the page's width where it is
+   wider (703 px: A4's 210 mm less the margins, ui.js's PRINT_ROOM; --sw the sheet's width at a point a pixel, ui.js's
+   sheet), each of its frames and scheme rows whole on a page. A question's page prints its title, the sheet with its
+   credits, its source or sheet as shown beside it, and the foot's wording. The builder's print view has pages of its
+   own (builder.css). ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body, .app { background: #fff; }
+  :is(.navbar, .bottomnav, .toasts, #layer, .skip, .zm-reset, .crumb, .ph-actions, .q-cut-show) { display: none !important; }
+  .main { padding: 0; }
+  .desk { padding: 0; background: none; border-radius: 0; }
+  .desk > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; }
+  .desk > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
+  :is(.qdraw, .scheme) > .piece:not(.pv-tall) { break-inside: avoid; }   /* (one taller than a page: ui.js) */
+  .scheme { height: auto !important; }
+  .scheme > .piece { position: relative !important; top: auto !important; }   /* (stacked as drawn: each row's top the heights over it) */
+  .layout.side-right > .side > :not(.q-sheets), .qbar, .b-sheets-bar { display: none !important; }   /* (a question's source or sheet as shown: under it) */
+  .q-sheets { padding: 0; border: 0; background: none; box-shadow: none; }
+  .site-foot p:has(> .sf-about) { display: none; }
+}
 
 /* full screen (zoom.js: .full on the root): the bar, the phone's tabs, the foot and a page's head gone, the main's
    padding small; each page's own in its stylesheet */
