@@ -373,6 +373,15 @@ await shared.close();
 await visit(["build"], () => document.querySelector(".bd-canvas .empty"));
 check(await page.evaluate(() => !state.basket.length && !bdPaperList().length), "the builder starts on an empty paper, no paper saved");
 check(/Not saved yet/.test(await page.textContent(".bd-saveline")), "a paper never saved says so");
+{                                                               // (axe's rules: )
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.waitForTimeout(300);
+  const unnamed = await page.evaluate(() => $$("button").filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden")
+    .filter(b => !(b.getAttribute("aria-label") || b.innerText || b.title || "").trim()).map(b => b.dataset.act || b.className));
+  await page.setViewportSize({ width: 1400, height: 900 });
+  const dim = await page.evaluate(() => TH_ALL.filter(([, id]) => ["base", "mantle"].some(k => thContrast(TH_PAL[id].subtext0, TH_PAL[id][k]) < 4.5)).map(t => t[1]));
+  check(!unnamed.length && !dim.length, "at 360 px every button of the builder has a name, and a zero count's chip reads at 4.5:1 in every scheme", JSON.stringify({ unnamed, dim }));
+}
 await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
   state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);

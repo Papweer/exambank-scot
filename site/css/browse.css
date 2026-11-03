@@ -31,7 +31,7 @@
                                     background: var(--text); color: var(--base); font-size: 12.5px; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal;
                                     box-shadow: var(--shadow-pop); pointer-events: none; }
 .b-reset { margin-left: auto; padding: 0; border: 0; background: none; color: var(--subtext0); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
-.chip.zero { color: var(--overlay1); border-style: dashed; }
+.chip.zero { color: var(--subtext0); border-style: dashed; }   /* (Subtext 0: 4.5:1 in every scheme, themes.js; Overlay 1 was 3.4:1 in some) */
 .b-quick { margin-top: 2px; }
 .b-subchips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .b-subchips .fgroup-title { margin: 0; }
@@ -178,7 +178,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-tagmore[data-act] { cursor: pointer; }
 .b-modal-box .desk { padding: 16px 10px; }
 .b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
-@container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { display: none; } }   /* (narrow: its icons, named on hover) */
+@container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (narrow: its icons, named on hover) */
 /* Question and Marking scheme at the question's foot's left, Open in new tab and Add to paper at the window's foot's
    right (with sheets beside the question, under them, with their switch at their left): floating over what scrolls
    (sticky in it: the window, or a column), at its foot where it is short, under it at its end; their shadows small
@@ -194,7 +194,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
 .b-pv-sheets { display: flex; flex-direction: column; gap: 10px; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
-@container app (max-width: 599px) { .b-pv-acts .btn { width: var(--ctl); padding: 0; } .b-pv-acts .btn .lbl { display: none; } }   /* (a phone: their icons, named on hover) */
+@container app (max-width: 599px) { .b-pv-acts .btn { width: var(--ctl); padding: 0; } .b-pv-acts .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (a phone: their icons, named on hover) */
 
 /* ---------- narrower sites: the sidebar becomes a sheet from the bottom ---------- */
 @container app (max-width: 1023px) {

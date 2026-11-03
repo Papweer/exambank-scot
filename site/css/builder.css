@@ -230,7 +230,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 }
 @container app (max-width: 719px) {
   .bd-canvas { margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding: 8px 4px; }
-  .bd-float .btn:not(.primary) .lbl { display: none; }
+  .bd-float .btn:not(.primary) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bd-float .btn:not(.primary) { width: var(--ctl); padding: 0; }
 }
 

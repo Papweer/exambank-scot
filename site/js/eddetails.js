@@ -74,7 +74,7 @@ function dtSkillsHtml(key) {
 const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""} title="Fewer than half of candidates get it right"`, "Challenging");
 function dtRelsTags(key) {
   const rels = dtGet(ED.q, key, "formulas");
-  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
+  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" role="img" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
 }
 function dtRelsPop(key) {                                   // the course's relationships, by unit, those used ticked; a search over them
   const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(C.tax.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };

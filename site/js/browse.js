@@ -534,7 +534,7 @@ function renderQuestion(main, id) {
       <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
-        ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
+        ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" role="img" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse());   // (its parts off the current course cut)

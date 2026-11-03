@@ -29,7 +29,7 @@ function lbPaper(p) {
 }
 function lbQuestion(e) {
   const key = `q:${e.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key), warn = dtWarnings(C.q[e.id]).map(w => w.text).join("; ");
-  const badge = warn ? `<span class="lb-badge" title="${esc(warn)}" aria-label="${esc(warn)}">${icon("info")}</span>` : "";
+  const badge = warn ? `<span class="lb-badge" role="img" title="${esc(warn)}" aria-label="${esc(warn)}">${icon("info")}</span>` : "";
   return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div>${badge}</div>
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>

@@ -46,6 +46,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .app :where(h1, h2, h3, p) { margin: 0; }                  /* (as weak as one class, so a class's own margin wins) */
 .icon { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* (a button's label hidden for room is hidden so, never by display: none, so it still names its button: ) */
 .skip { position: fixed; left: 8px; top: -60px; z-index: 1000; padding: 8px 14px; border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .skip:focus { top: 8px; }                                    /* (the keyboard's first stop: past the bar to the page) */
 .main:focus, .main h1:focus { outline: none; }          /* (a page's heading takes the focus as it is shown: ui.js focusHeading) */
@@ -94,8 +95,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tabs.choice button { height: calc(var(--ctl-sm) - 4px); padding-inline: calc(var(--ctl-sm) * .36); }
 .tabs.full { display: flex; width: 100%; }
 .tabs.full button { flex: 1; padding-inline: 4px; }
-.tabs.icons-only .lbl { display: none; }
-.tabs.icons-only button { width: calc(var(--ctl-sm) - 4px); padding: 0; }
+.tabs.icons-only .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tabs.icons-only button { width: max(24px, calc(var(--ctl-sm) - 4px)); height: max(24px, calc(var(--ctl-sm) - 4px)); padding: 0; }   /* (a target 24 px at least: WCAG 2.5.8) */
 
 /* ---------- inputs: filled ---------- */
 .field { position: relative; display: flex; align-items: center; gap: 8px; height: var(--ctl); padding: 0 calc(var(--ctl) * .3); border: 1px solid transparent;

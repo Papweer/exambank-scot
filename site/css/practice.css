@@ -81,7 +81,7 @@
 /* the run bar is the page's top: the sheets, Share and End after Next (their icons only where the bar is short of room);
    the question's head one line, the sheet close under it: as much of the question in view as the screen allows */
 .pr-onetools { display: flex; align-items: center; gap: 4px; }
-@container app (max-width: 1099px) { .pr-onetools .btn.ghost .lbl { display: none; } .pr-onetools .btn.ghost { width: var(--ctl); padding: 0; } }
+@container app (max-width: 1099px) { .pr-onetools .btn.ghost .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .pr-onetools .btn.ghost { width: var(--ctl); padding: 0; } }
 .pr-qhead { flex: none; min-height: 0; padding-top: 6px; gap: 10px; }
 .pr-one .pr-spanel .pr-desk { padding-top: 8px; }
 /* the answer column: the scheme scrolling on its own above the marks */
