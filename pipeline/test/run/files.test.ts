@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { removeQuestion, writeQuestion } from "../../run/files.ts";
+import { clearTemporary, removeQuestion, writeQuestion } from "../../run/files.ts";
 
 test("files: a question's stale figures go only when this run wrote its question file", () => {
   const exp = fs.mkdtempSync(path.join(os.tmpdir(), "export-")), dir = path.join(exp, "q", "x");
@@ -23,5 +23,15 @@ test("files: a question no longer in its course goes from the export, its neighb
   for (const f of ["x.json", "x.work.json", "x/fig-0.svg", "x2.json"]) fs.writeFileSync(path.join(q, f), "{}");
   removeQuestion(exp, "x");
   assert.deepEqual(fs.readdirSync(q), ["x2.json"]);
+  fs.rmSync(exp, { recursive: true });
+});
+
+test("files: the temporary files a killed run left are cleared, a figure folder's too", () => {
+  const exp = fs.mkdtempSync(path.join(os.tmpdir(), "export-")), dir = path.join(exp, "q", "x");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of ["q/x.json", "q/x.work.json.1084304.0.ktdyvx.tmp", "q/x/fig-0.svg", "q/x/fig-0.svg.1.2.abc.tmp"]) fs.writeFileSync(path.join(exp, f), "");
+  assert.equal(clearTemporary(exp), 2);
+  assert.deepEqual([fs.readdirSync(path.join(exp, "q")).sort(), fs.readdirSync(dir)], [["x", "x.json"], ["fig-0.svg"]]);
+  assert.equal(clearTemporary(path.join(exp, "none")), 0);
   fs.rmSync(exp, { recursive: true });
 });

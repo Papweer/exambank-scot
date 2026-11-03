@@ -249,6 +249,14 @@ def stamp_pattern():
 
 
 def save_json(path, data, indent=1):
+    """written whole or not at all: a temporary file beside it, then replaced (a kill or a full disk mid-write left a
+    labels file cut short)"""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=indent)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=indent)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)

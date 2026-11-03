@@ -261,7 +261,10 @@ are made by replay on every export.
 names the data files it is made from as well: `core/stamp.ts` `DATA` holds the shared ones (`shared/vocabulary.json`,
 `site/fonts/metrics.json`, `shared/chars.json`), and the name table's digest stands for the votes,
 `shared/glyph_keys.json`, the accepted outline readings and the face table. A cache made from a new data file must stamp
-it. Deleting any cache is always safe: the next run makes it again.
+it. Deleting any cache is always safe: the next run makes it again. A damaged SQLite cache fails its questions with an
+error naming the file, which is then deleted by hand. A new cache's switch to WAL fails at once on a lock, whatever the
+busy wait, so `openWal` tries it again for as long as the wait would have been (several workers open a new course's
+caches together).
 
 **The document stamp.** A module stamp follows value imports only, and most stages receive the page model as a type
 (`import type { DocModel }`), so a cache's own code never holds the reader. Every cache made from a document model
@@ -296,8 +299,10 @@ on the comparison. The **side digest** of the review list is a digest of what on
 | `compare` | `qid` | `body` (the comparison's report, JSON), `digest` (the compare key), `checker`, `run` |
 | `todo` | `qid` | `body` (the review list entry, JSON), `run` |
 
-A convert first deletes the rows and export files of questions no longer in the course (gone from the index, left out, or
-merged), which nothing would convert again. A convert killed, or a machine gone down, leaves `ended` empty and its
+A convert first deletes the temporary files a killed run left in the course's export (`*.tmp`: one in a figure folder
+would be published) and the rows and export files of questions no longer in the course (gone from the index, left out, or
+merged), which nothing would convert again, naming them. A paper with a classification but no index file stops the
+convert: its exports are never retired for a missing file. A convert killed, or a machine gone down, leaves `ended` empty and its
 unreached questions pending: `export-site` refuses the course and `convert --failed` resumes it. A report keeps failures only, each with a cause code (the codes are listed per check in
 [6_checks.md](6_checks.md#the-checks)); the codes of `core/errors.ts` (`timeout`, `thrown`, `bad-input`,
 `replay-drift`, `fonts`) can stand in any stage. Useful queries (`sqlite3 -readonly …`):

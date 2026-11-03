@@ -19,11 +19,11 @@
 
 import crypto from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
-import { DatabaseSync, type StatementSync } from "node:sqlite";
+import type { DatabaseSync, StatementSync } from "node:sqlite";
 import type { Report } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
 import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+import { openWal } from "../core/store.ts";
 
 /** the converter's code and data as a run starts: what a question's reports were made by */
 export const converterStamp = (): string =>
@@ -49,10 +49,8 @@ export class Reports {
   private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync; compare: StatementSync; reached: StatementSync };
 
   constructor(file: string) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    this.db = new DatabaseSync(file);
-    // (the wait first: WAL itself takes a lock; readers meanwhile: the workers' review entries, tools)
-    this.db.exec("PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;" + SCHEMA);
+    this.db = openWal(file);       // (readers meanwhile: the workers' review entries, tools)
+    this.db.exec(SCHEMA);
     this.put = {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),

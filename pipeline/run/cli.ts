@@ -189,7 +189,7 @@ function sample(ids: readonly string[], costs: ReadonlyMap<string, number>): str
  *  reports open */
 async function questionTasks(values: Values, names: readonly string[], stages: string[], failedStage: string | undefined): Promise<{ tasks: Task[]; dbs: Map<string, Reports> }> {
   const { Reports } = await import("./reports.ts");
-  const { removeQuestion } = await import("./files.ts");
+  const { clearTemporary, removeQuestion } = await import("./files.ts");
   const tasks: Task[] = [], dbs = new Map<string, Reports>(), wanted = new Set(names), found = new Set<string>();
   const indexed = (course: ReturnType<typeof loadCourse>, id: string) => {
     const m = /_p(\d+)_q(\d+)$/.exec(id)!, part = Number(m[1]), q = Number(m[2]);
@@ -197,7 +197,10 @@ async function questionTasks(values: Values, names: readonly string[], stages: s
   };
   for (const c of courses(values)) {
     const course = loadCourse(c), db = new Reports(course.path.reports), all = course.ids(), costs = db.costs();
-    for (const id of db.retire(all)) removeQuestion(course.path.export, id);
+    const tmp = clearTemporary(course.path.export), gone = db.retire(all);
+    if (tmp) process.stderr.write(`convert: ${c}: ${tmp} temporary files a stopped run left in the export removed\n`);
+    for (const id of gone) removeQuestion(course.path.export, id);
+    if (gone.length) process.stderr.write(`convert: ${c}: ${gone.length} questions no longer in the course (left out, merged or gone from the index), their reports and exports removed: ${gone.join(" ")}\n`);
     let ids = all;
     if (wanted.size) ids = all.filter((id) => wanted.has(id));
     else if (values.failed) { const ran = db.ran(), failed = new Set(db.failed(failedStage)), pending = db.pending(); ids = all.filter((id) => failed.has(id) || !ran.has(id) || pending.has(id)); }

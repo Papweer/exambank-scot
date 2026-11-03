@@ -4,6 +4,8 @@
 //     now a PNG) removed, once this run wrote its question file: a run without the export stage, or whose export
 //     threw, keeps the files its JSON names
 //   removeQuestion(exp, id): a question no longer in its course, its files gone from the export
+//   clearTemporary(exp) -> how many: the temporary files a killed run left (core/json.ts writeAtomic's *.tmp), removed
+//     before a convert: one in a figure folder would be published
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,4 +20,11 @@ export function writeQuestion(exp: string, id: string, files: readonly { path: s
 
 export function removeQuestion(exp: string, id: string): void {
   for (const f of [`${id}.json`, `${id}.work.json`, id]) fs.rmSync(path.join(exp, "q", f), { recursive: true, force: true });
+}
+
+export function clearTemporary(exp: string): number {
+  if (!fs.existsSync(exp)) return 0;
+  const left = (fs.readdirSync(exp, { recursive: true }) as string[]).filter((f) => f.endsWith(".tmp"));
+  for (const f of left) fs.rmSync(path.join(exp, f), { force: true });
+  return left.length;
 }

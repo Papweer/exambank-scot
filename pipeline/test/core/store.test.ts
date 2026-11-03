@@ -21,3 +21,11 @@ test("a stale record is missed, not wiped; a record made again replaces it", () 
   assert.deepEqual([...(other.get("k1", "x") ?? [])], [9]);
   fs.rmSync(dir, { recursive: true });
 });
+
+test("a damaged cache's error names its file", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "store-"));
+  const file = path.join(dir, "damaged.sqlite");
+  fs.writeFileSync(file, Buffer.alloc(8192, 7));              // (no database: what a cut or zeroed file reads as)
+  assert.throws(() => new Store(file, "things"), (e: Error) => e.message.startsWith(`${file}: `));
+  fs.rmSync(dir, { recursive: true });
+});

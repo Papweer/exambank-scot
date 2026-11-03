@@ -222,11 +222,14 @@ export class Course {
     return this.idList;
   }
 
-  /** a paper's questions, from its index file */
+  /** a paper's questions, from its index file (none before its first index; a classified paper without one is an error,
+   *  or a convert would retire its exports: ) */
   indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; section?: number | null; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {
       const file = path.join(this.path.index, `${paper}.json`);
+      if (!fs.existsSync(file) && fs.existsSync(path.join(this.path.classification, `${paper}_paper.json`)))
+        throw new Error(`${this.id} ${paper}: classified, but no index file ${path.relative(ROOT, file)} (cli.ts index writes it)`);
       this.indexed.set(paper, (qs = fs.existsSync(file) ? readJson<{ questions: { part: number; q: number }[] }>(file).questions : []));
     }
     return qs;
