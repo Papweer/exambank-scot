@@ -318,9 +318,11 @@ function bkVersionsOf(q, list) {                            // a backup's versio
 
 // ---------- a question from a file, checked before it is kept: a file can be anyone's, and nothing in it may run on the
 // site. Every field the pages write into HTML must be of the format's kind (an id, a unit, a topic, a
-// part's label, a key: BK_KEY), a frame's objects of the format's types, a picture a data URL, and each formula's SVG
-// is cut down to what MathJax draws -> the question, its id, origin and source left to the taker, or null ----------
+// part's label, a key: BK_KEY; a question's frame key: BK_FRAME), a frame's objects of the format's types, a picture a
+// data URL, and each formula's SVG is cut down to what MathJax draws -> the question, its id, origin and source left to
+// the taker, or null ----------
 const BK_KEY = /^[\w.@+-]{1,80}$/, BK_REL = /^[^<>"&`]{1,120}$/;   // (a relationship's name is a formula: "n=m/GFM", "l'=l√(1-v²/c²)")
+const BK_FRAME = /^(source:)?[\w.@+-]{1,80}$/;              // (docs/format.md's frame keys: stem, a part's label, a source's "source:A": )
 const BK_MATHS = /^\d+\.\d\d[\w./]*\|[^]{1,4000}$/;     // (a formula's key, core/maths.js's mathsKey: a lookup, never written into the page)
 const BK_SVG = new Set(["svg", "g", "use", "rect", "line", "path"]);   // (MathJax's elements, and a copy's glyphs drawn as paths)
 const BK_SVG_ATTRS = new Set(["xmlns", "width", "height", "viewBox", "stroke", "fill", "stroke-width", "transform", "x", "y", "x1", "y1", "x2", "y2", "d", "preserveAspectRatio", "style", "href"]);
@@ -347,17 +349,17 @@ function bkObjectOk(o) {
     && (o.cells || []).every(c => Number.isInteger(c?.r) && Number.isInteger(c?.c) && (c.children || []).every(bkObjectOk));
   return true;
 }
-const bkFrameOk = f => !!f && typeof f === "object" && (f.same != null && f.objects == null ? BK_KEY.test(f.same)   // (a part printed in another's frame: that one's key)
-  : Array.isArray(f.objects) && f.objects.every(bkObjectOk) && ["w", "h", "x0"].every(k => f[k] == null || Number.isFinite(f[k])) && (f.same == null || BK_KEY.test(f.same)));
+const bkFrameOk = f => !!f && typeof f === "object" && (f.same != null && f.objects == null ? BK_FRAME.test(f.same)   // (a part printed in another's frame: that one's key)
+  : Array.isArray(f.objects) && f.objects.every(bkObjectOk) && ["w", "h", "x0"].every(k => f[k] == null || Number.isFinite(f[k])) && (f.same == null || BK_FRAME.test(f.same)));
 function bkClean(q) {
   const key = v => v == null || (typeof v === "string" && BK_KEY.test(v)), keys = (v, re = BK_KEY) => v == null || (Array.isArray(v) && v.every(x => typeof x === "string" && re.test(x)));
-  const frames = fs => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => BK_KEY.test(k) && bkFrameOk(f)));
+  const frames = (fs, re = BK_KEY) => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => re.test(k) && bkFrameOk(f)));
   const part = p => p && typeof p === "object" && BK_KEY.test(p.label) && key(p.parent) && (p.marks == null || Number.isFinite(p.marks)) && (p.space == null || Number.isFinite(p.space))
     && key(p.meta?.topic) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string" || typeof r?.tex === "string"));
   const m = q?.meta || {};
   if (!q || typeof q !== "object" || !["mcq", "written"].includes(q.type) || !Number.isFinite(q.marks ?? 0) || !key(q.section) || (q.answer != null && !/^[A-Z]$/.test(q.answer))
       || !key(m.unit) || !keys(m.topics) || !key(m.kind) || !keys(m.formulas, BK_REL) || !keys(m.commands) || (m.summary != null && typeof m.summary !== "string")
-      || !frames(q.pieces) || !frames(q.ms) || (q.ms_head != null && !bkFrameOk(q.ms_head)) || !(q.parts == null || Array.isArray(q.parts) && q.parts.every(part))
+      || !frames(q.pieces, BK_FRAME) || !frames(q.ms) || (q.ms_head != null && !bkFrameOk(q.ms_head)) || !(q.parts == null || Array.isArray(q.parts) && q.parts.every(part))
       || (q.derived_from != null && !key(q.derived_from.id))) return null;
   const maths = {};
   for (const [k, v] of Object.entries(q.maths || {})) if (BK_MATHS.test(k) && v && typeof v === "object") {

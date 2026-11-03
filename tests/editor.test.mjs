@@ -1347,10 +1347,43 @@ async function newParts() {
   await ctx.close();
 }
 
+// a question with sources (History's): a copy saved keeps them through a backup and its import, and a paper file
+// holding it brings it in; one a file breaks is left out and Import says so
+async function sources() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(() => loadCourse("n5-history"));
+  await open(page, "modern_2023_p1_q30");
+  await page.evaluate(() => edChange(q => { q.meta.summary = "Sources D and E"; }));
+  await page.keyboard.press("Control+s");
+  await page.waitForFunction(() => C.mine.length === 1 && location.pathname.includes("/edit/local-"));
+  const srcs = () => page.evaluate(() => C.mine.map(e => Object.keys(BK.recs.get(e.id).q.pieces).filter(k => k.startsWith("source:")).join()));
+  const saved = await srcs();
+  const back = await page.evaluate(async () => {
+    const file = new File([JSON.stringify(bkBackup())], "backup.json");
+    bkDelete([C.mine[0].id]);
+    const { added, refused } = await bkImport([file]);
+    return { added, refused };
+  });
+  const restored = await srcs();
+  check(saved.join() === "source:D,source:E" && back.added === 1 && !back.refused && restored.join() === saved.join(),
+        "sources: a copy keeps its sources through a backup and its import", JSON.stringify({ saved, back, restored }));
+  await page.evaluate(() => go("library"));
+  await page.waitForSelector(".lb");
+  const paper = await page.evaluate(async () => {
+    const own = C.mine[0].id, file = bdFileOf({ ...bdSnap(), title: "Sources", basket: ["modern_2023_p1_q29", own] });
+    file.questions.push({ ...file.questions[0], id: "local-broken", type: "essay" });
+    $("#toasts").innerHTML = "";
+    await lbImported([new File([JSON.stringify(file)], "Sources.paper.json")]);
+    return { said: $("#toasts").textContent, n: bdPaperList().find(p => p.title === "Sources")?.snap.basket.length };
+  });
+  check(paper.n === 2 && /1 question this site cannot read left out/.test(paper.said), "sources: a paper file holding it comes in whole, and a question it cannot read is said", JSON.stringify(paper));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

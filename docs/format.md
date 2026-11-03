@@ -501,7 +501,8 @@ the site:
 
 - each question (`bkClean`): its type, marks, section, answer, unit, topics, kind, part labels and every object's ids
   and keys of the format's kind (`BK_KEY`; a relationship's name, a formula, without `< > " &` and backticks:
-  `BK_REL`), a frame's objects of the format's types with numbers where numbers go, a picture a `data:image/` URL;
+  `BK_REL`), its frames' keys and `same` pointers of the frame keys' forms, a source's `source:A` among them
+  (`BK_FRAME`), a frame's objects of the format's types with numbers where numbers go, a picture a `data:image/` URL;
   each formula's SVG cut down to what MathJax draws (`bkSvg`: `svg`, `g`, `use`, `rect`, `line`, `path`, their
   drawing attributes, `href` only to `#…`). A question failing is left out, and Import says how many;
 - every question kept gets a new id (`local-…`, `bkTake`); one here already as it is is not kept twice, and a paper

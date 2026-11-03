@@ -524,10 +524,10 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
 const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
                                             questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
 const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
-async function bdImportPaper(data) {                       // -> {title, course, id} or null (not a paper of a course here)
+async function bdImportPaper(data) {                       // -> {title, course, id, refused (its questions left out)} or null (not a paper of a course here)
   const course = SITE.courses.find(c => c.id === data?.course), raw = bdCleanSnap(data?.paper);
   if (!course || !raw) return null;
-  const { map } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? id;
+  const { map, refused } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? id;
   const keyed = ([k, v]) => { const [id, part] = k.split("|"); return [`${own(id)}|${part}`, v]; };
   const snap = { ...raw, basket: raw.basket.map(own), keep: raw.keep.map(([id, ls]) => [own(id), ls]), given: raw.given.map(keyed), space: raw.space.map(keyed),
                  breaks: raw.breaks.map(own), pbreaks: raw.pbreaks.map(k => keyed([k])[0]) };
@@ -540,7 +540,7 @@ async function bdImportPaper(data) {                       // -> {title, course,
     BK.papers.set(course.id, rec);
     await bkWrite("papers", st => st.put(rec), { key: course.id });
   }
-  return { title: snap.title, course, id: entry.id };
+  return { title: snap.title, course, id: entry.id, refused };
 }
 function bdShareWindow() {
   const own = bdOwnQuestions(), link = own ? "" : bdLink();
