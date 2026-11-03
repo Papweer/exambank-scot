@@ -25,7 +25,6 @@ import { checkFormulas, checkRows, type RowItem } from "./formulas.ts";
 import { checkLines, checkPictures } from "./lines.ts";
 import { checkText, type LineMove, type TextInput } from "./words.ts";
 
-export { AREA } from "./words.ts";
 const TURN_MARGIN = 1;              // em round a turned text's own frame
 /** a run's width with a formula at its printed width (its placeholder's: the formulas' widths are theirs to report) */
 const printedWidth: Measure = (run, style) => { const r = run as { tex?: string; _ph?: { w: number } }; return r.tex !== undefined && r._ph ? r._ph.w : layout.runWidth(run, style); };

@@ -1,22 +1,20 @@
 // Boxes and matrices, in doubles. A box is [x0, y0, x1, y1] (PDF points, y down unless said); a matrix is MuPDF's
 // [a, b, c, d, e, f], mapping (x, y) to (a·x + c·y + e, b·x + d·y + f).
 //   transformRect(box, m): the box around the transformed box (MuPDF's fz_transform_rect)
-//   intersect(a, b): the common box; empty when x0 > x1 or y0 > y1; union(a, b); area(b); isEmpty(b)
+//   intersect(a, b): the common box; empty when x0 > x1 or y0 > y1; union(a, b); isEmpty(b)
 //   meets(a, b, pad): the boxes overlap or touch (b grown by pad)
-//   centre(b), midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): edges in; centreAt(boxes,
+//   midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): edges in; centreAt(boxes,
 //     i, rect, pad): centreIn for item i of 4n boxes
 //   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
 //   segmentDistance(x, y, s): from a point to the segment [x0, y0, x1, y1]
 //   r2(v): rounded to 0.01, halves up (what the stages write); roundEven(x, n), r2Even(x): the exact double rounded to n
 //     decimals, halves to even (what the page model holds, and reading, its measures and the index compare: the
 //     other rounding would move every coordinate on .125 or .625 pt)
-//   NO_CLIP: the window of a page with no clip in force
 //   BASELINE: what makes two glyphs one row, for reading and every stage after it
 
 export type Box = readonly [number, number, number, number];
 export type Matrix = readonly [number, number, number, number, number, number];
 
-export const NO_CLIP: Box = [-Infinity, -Infinity, Infinity, Infinity];
 export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
 
 export function transformRect(r: Box, m: Matrix): Box {
@@ -34,10 +32,8 @@ export function intersect(a: Box, b: Box): Box {
 }
 
 export const union = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-export const area = (b: Box): number => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
 export const isEmpty = (b: Box): boolean => b[0] >= b[2] || b[1] >= b[3];
 export const meets = (a: Box, b: Box, pad = 0): boolean => a[0] <= b[2] + pad && b[0] - pad <= a[2] && a[1] <= b[3] + pad && b[1] - pad <= a[3];
-export const centre = (b: Box): [number, number] => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 export const midY = (b: Box): number => (b[1] + b[3]) / 2;
 export const pointIn = (x: number, y: number, r: Box, pad = 0): boolean => r[0] - pad <= x && x <= r[2] + pad && r[1] - pad <= y && y <= r[3] + pad;
 export const centreIn = (b: Box, r: Box, pad = 0): boolean => pointIn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, r, pad);

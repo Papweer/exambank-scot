@@ -15,7 +15,6 @@ import { ROOT } from "./root.ts";
 export type SourceName = string;
 export type PaperKey = string;
 export type QuestionId = string;
-export type Side = "paper" | "ms";
 export type SourceKind = "paper" | "ms" | "supp";
 
 export interface Series {
