@@ -82,7 +82,7 @@ const edTextTools = () => `${btn("Done", "check", { kind: "primary", sm: true, a
   ${btn("Formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="A formula at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="× · − ° Ω μ and the like, as the papers print them"' })}${btn("Size and colour", "", { kind: "ghost", attrs: 'data-tx="char" title="The size, colour and scale of the words highlighted, and where a paragraph\'s lines after the first start"' })}${edSep()}
   <div class="tabs ed-talign">${[["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]].map(([v, ic, t]) =>
     `<button data-tx="align" data-v="${v}" aria-selected="false" title="${t}">${icon(ic)}</button>`).join("")}</div>
-  <button class="btn ghost ed-tb ed-aids" data-tx="aids" aria-pressed="false" title="· between digits, ^ raised, _ lowered, x10^ for × 10 with a power">${icon("check")}<span class="lbl">Typing aids</span></button>${edSep()}
+  ${edSep()}
   ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"')}
   <span class="ed-tnote" data-ed-tnote></span>`;
 const edT = (ic, l, act, extra = "") => `<button class="btn ghost" data-ed="${act}" ${extra} title="${esc(l)}">${icon(ic)}<span class="lbl">${esc(l)}</span></button>`;
@@ -144,7 +144,6 @@ function edPageChrome() {                                   // (the title; typin
       const k = b.dataset.tx;
       if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(k === "font" ? txFaced(t.st) : !!t.st[k]));
       if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
-      if (k === "aids") b.setAttribute("aria-pressed", String(TX.aids));
     }
     const note = $("[data-ed-tnote]");
     note.textContent = t.note;

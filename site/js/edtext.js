@@ -7,11 +7,10 @@
 // where the printed one is, so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation
 // work; the editor still makes every change (it re-breaks the lines and draws the copy again). The text's tools are in
 // the toolbar's row; words highlighted bring a compact bar of them. Formulas open in a visual editor (MathLive), what
-// they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids (TX.aids): "." between digits is the
-// papers' decimal point "·"; ^ and _ start a raised or lowered run (to a space); "-" in a raised run is the papers'
-// minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
+// they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids, always on (no switch since 2026-11-03,
+// ): "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run (to a space);
+// "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
 
-const TX = { aids: store.get("ed-aids", true) };
 const { textWidth, size: txSize, paraStyle } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
@@ -111,7 +110,7 @@ function txInsertText(str) {
     str.split("\n").forEach((line, k) => { if (k) txSplit(); if (line) txInsertText(line); });
     return;
   }
-  if (TX.aids && str.length === 1 && txAid(o, str)) return;
+  if (str.length === 1 && txAid(o, str)) return;
   const A = txMin(ET.a, ET.f), first = !txCollapsed() && txAtoms(o.paras[A.p]).atoms[A.i];   // (over a selection: its first character's style)
   const st = first && "c" in first && !ET.style ? { ...first.st } : txStyleAt(o, A);
   txInsertAtoms(txChars(str).map(c => ({ c, st })));
@@ -608,7 +607,6 @@ document.addEventListener("click", ev => {
     case "maths": return txFormula(null);
     case "undo": return txUndo();
     case "redo": return txRedo();
-    case "aids": TX.aids = !TX.aids; store.set("ed-aids", TX.aids); return edRefreshChrome();
     case "align": return txEdit(o => { for (const p of o.paras) { if (d.v === "l") delete p.align; else p.align = d.v; } });
     case "sym": return edPop(t, `<div class="pop-pad">${TX_SYMBOLS.map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
       .map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}</div>`, "ed-sympop");

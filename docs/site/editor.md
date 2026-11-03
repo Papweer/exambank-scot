@@ -88,7 +88,7 @@ sets `maximum-scale=1` on its viewport, so iOS does not zoom into a text being t
 ## The page
 
 ```
-the site's bar
+the site's bar (none on a touch screen)
 ┌ way back · the question's name · saved state ── Show original · Versions · Discard changes · Save ┐
 │ Add: Text Formula Picture Table Part │ Edit: Undo Redo Duplicate Delete │ Arrange: Pick several    │
 │ Group Ungroup │ View: Snap, zoom − Fit + │                                    Parts · Properties   │
@@ -107,7 +107,8 @@ the site's bar
   there (the maintainer, 2026-10-26). While a text is typed in, the text's tools take that row and it says what is typed in
   ("Typing in the marking for (b)(i)"). The row keeps the tools' height (`edPageChrome`), so the question under the bar
   stays still as typing starts and ends. Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
-  keeps its label).
+  keeps its label). On a touch screen the site's bar is not shown over the editor (`setBare`, nav.js: the maintainer,
+  2026-11-03): the way back is the editor's own, and a tablet gets back the height the bar took.
 - **The sidebar** at the left is the parts' outline ([Parts](#parts)); ‹ folds it to a strip (`ed-parts` in
   localStorage).
 - **The middle** holds the line opening the question's details ([details](#the-questions-details)), then a sheet per
@@ -271,7 +272,7 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Tab | In a table's cell: the next cell |
 
 **The text tools** (`edTextTools`, edpage.js): Done, B, I, U, Raised, Lowered, Code (a computing course only:
-`C.profile.family === "computing"`), Formula, Symbols, Size and colour, alignment, Typing aids, Undo, Redo, and a note. Highlighted
+`C.profile.family === "computing"`), Formula, Symbols, Size and colour, alignment, Undo, Redo, and a note. Highlighted
 words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
 where the system's own menu is above: `txSelBar`). A style toggled with nothing highlighted applies to what is typed
 next.
@@ -279,7 +280,7 @@ next.
 - **Code** sets the words in sqa-code (`font: "code"`). On words already in a face of their own (`font: "serif"`) it
   sets them as plain text. `font: "scheme"` is no such face: sqa-font's drawings on the widths the document printed, it
   is plain text to the editor (`txFaced`), Code off, typing in it keeping it. Code taken off words gives plain sqa-font.
-- **Typing aids** (on by default, `ed-aids`): "." between two digits becomes "·" where the question prints decimal
+- **Typing aids**, always on (their switch went 2026-11-03, the maintainer's choice): "." between two digits becomes "·" where the question prints decimal
   points so (its own text: more `d·d` than `d.d`; with neither, its paper's year, 2020 or earlier); "^" raises and "_"
   lowers what follows until a space ("^" or "_" typed twice gives the character); "-" in a raised or lowered run is
   "−"; "3x10^", "3 x 10^" or "3*10^" becomes "3 × 10" with a raised power to come. Ctrl+Z after an aid puts back what
@@ -601,7 +602,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 
 The editor's scripts are plain scripts in the site's shared scope, bundled apart as `edit.js` (`EDITOR` in
 `site/build.py`) and loaded when the editor is first opened (`loadEditor`, app.js); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `orderedPieces`
-in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids` and `ed-fxtab`.
+in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts` and `ed-fxtab`.
 
 ## Tests
 

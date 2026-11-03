@@ -303,7 +303,7 @@ says so, and the site test fails on any request that is.
 | | `record` | The practice record: `{course: {id: {got, of, at}}}`, each question's last try. |
 | | `scheme` | The theme mode, the scheme chosen for light and for dark, and the font. Only what was chosen in the menu is kept, so a new default reaches everyone who has not chosen. |
 | | `bdview` | The builder's one page or two pages across. |
-| | `ed-snap`, `ed-parts`, `ed-aids`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
+| | `ed-snap`, `ed-parts`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
 
 Kept for the visit only, in memory: every page's filters and choices.
 

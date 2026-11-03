@@ -159,9 +159,8 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tb[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 .ed-tb sup, .ed-tb sub { font-size: .7em; }
 .ed-talign button { padding-inline: 7px; }
-.ed-aids[aria-pressed="false"] .icon { opacity: 0; }
 .ed-tnote { flex: 1 1 200px; min-width: 0; font-size: .86em; color: var(--subtext0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
-@container app (max-width: 999px) { .ea-ttools .btn.ed-tb .lbl, .ea-ttools .ed-aids .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .ed-tnote { flex-basis: 100%; text-align: left; } }
+@container app (max-width: 999px) { .ea-ttools .btn.ed-tb .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .ed-tnote { flex-basis: 100%; text-align: left; } }
 .ed-sympop { width: auto; }
 .ed-charpop { width: min(320px, calc(100vw - 16px)); }
 .ed-charpop .ed-grid3 + .ed-fld { margin-top: 10px; }
@@ -488,11 +487,11 @@ body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: non
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .ed-orow, .ed-gapz { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
-/* a touch screen shows no tooltips: each tool keeps its name, under its icon, and Typing aids says what it is; a part
+/* a touch screen shows no tooltips: each tool keeps its name, under its icon; a part
    row's grip is a finger's width (the maintainer's choice of 2026-10-26) */
 @media (pointer: coarse) {
   .ea-grp .btn { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
-  .ea-grp .btn .lbl, .ea-ttools .ed-aids .lbl { display: block !important; font-size: .68em; line-height: 1.1; }
+  .ea-grp .btn .lbl { display: block !important; font-size: .68em; line-height: 1.1; }
   .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
   .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
 }

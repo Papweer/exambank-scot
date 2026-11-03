@@ -391,6 +391,7 @@ body.sheet-open { overflow: hidden; }
 /* full screen (zoom.js: .full on the root): the bar, the phone's tabs, the foot and a page's head gone, the main's
    padding small; each page's own in its stylesheet */
 .full :is(.navbar, .bottomnav, .site-foot) { display: none !important; }
+.bare .navbar { display: none !important; }              /* (the editor on a touch screen: setBare, nav.js) */
 .full .main { padding: 8px; }
 .full .main > .pagehead { display: none; }
 /* a page's words as written for search engines (build.py's write_pages), until the app takes over as it starts: hidden

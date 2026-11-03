@@ -66,6 +66,14 @@ function navbar() {
   setActiveNav();
   requestAnimationFrame(measureNav);
 }
+// The editor on a touch screen has no site bar: its own bars and its way back are enough, and the page gets back the
+// height the bar took of a tablet's
+function setBare(on) {
+  const root = document.documentElement;
+  if (root.classList.contains("bare") === on) return;
+  root.classList.toggle("bare", on);
+  measureNav();
+}
 function measureNav() {                                   // (after the bar is drawn, and as the site's width changes)
   fitCourse();
   const root = document.documentElement.style;

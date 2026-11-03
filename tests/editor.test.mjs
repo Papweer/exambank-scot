@@ -147,6 +147,9 @@ async function picking() {
 async function touch() {
   const { ctx, page } = await fresh({ touch: true, viewport: { width: 820, height: 1180 } });
   await open(page, "modern_2025_p1_q4");
+  const bars = () => page.evaluate(() => ({ site: !!$("#navbar").offsetHeight, top: Math.round($(".ea-bar")?.getBoundingClientRect().top ?? -1) }));
+  const bare = await bars();                                // (the site's bar gone, the editor's at the top: )
+  check(!bare.site && bare.top === 0, "touch: the editor has no site bar, its own bar at the top", JSON.stringify(bare));
   const p = await where(page, "o7");
   await page.touchscreen.tap(p.x, p.y);
   check(await picked(page) === "o3", "touch: a tap picks the figure", await picked(page));
@@ -176,6 +179,9 @@ async function touch() {
     return { k: row.dataset.k, tools: $$("button", acts).map(b => b.dataset.pt).join(), under: [".ed-olbl", ".ed-omarks"].filter(s => under($(s, row))) };
   });
   check(row.tools === "rowmenu" && !row.under.length, "touch: a picked part's row has one ⋯, its label and marks in view", JSON.stringify(row));
+  await page.evaluate(() => go("browse"));
+  await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
+  check((await bars()).site, "touch: the site bar is back on leaving the editor");
   await ctx.close();
   const phone = await fresh({ viewport: { width: 390, height: 800 } });
   await phone.page.evaluate(() => loadEditor().then(() => editQuestion("modern_2025_p1_q4")));
@@ -979,11 +985,12 @@ async function fixes() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q4");
   const runs = id => page.evaluate(id => edFind(edObjects("q:stem"), id).paras.flatMap(p => p.runs), id);
-  await page.evaluate(() => { TX.aids = true; txBegin({ fk: "q:stem", id: "o2" }, null); const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
+  await page.evaluate(() => { txBegin({ fk: "q:stem", id: "o2" }, null); const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
   for (const k of " 4 x10^6 m") { await page.keyboard.type(k); await pause(150); }
   let r = await runs("o2");
   const sup = r.findIndex(x => x.sup && x.s === "6");
   check(sup > 0 && /4 × 10$/.test(r[sup - 1].s || ""), "fixes: x10^ writes × 10 and raises the power", JSON.stringify(r.slice(-4)));
+  check(!await page.$('[data-tx="aids"]'), "fixes: the typing aids are always on, no switch for them");
   const four = await page.evaluate(() => { const o = txObj(); for (let p = 0; p < o.paras.length; p++) { const s = txAtoms(o.paras[p]).atoms.map(a => a.c ?? "\u0000").join(""), i = s.indexOf("four"); if (i >= 0) return { p, i }; } return null; });
   await page.evaluate(at => { ET.a = { p: at.p, i: at.i }; ET.f = { p: at.p, i: at.i + 4 }; txDraw(); }, four);
   await page.keyboard.type("six");

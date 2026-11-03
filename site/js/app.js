@@ -617,6 +617,7 @@ function render() {
     return;
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
+  setBare(state.page === "edit" && state.mode !== "phone" && matchMedia("(pointer: coarse)").matches);   // (a phone's says it needs a bigger screen)
   const draw = () => ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
   const same = drawn === `${state.page}|${state.arg}`;
