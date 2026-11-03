@@ -191,7 +191,9 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       for (const w of lead) set(w, Furn.CONTINUED);
       if (lead.length) continued.push(boxOf(pg.glyphs.box, lead.flat()));
     }
-    const edge = f.prof.totals[(p % 2) as 0 | 1];
+    const edge = f.prof.totals[(p % 2) as 0 | 1] ?? f.prof.totals[(1 - (p % 2)) as 0 | 1];   // (a parity printing too few
+                                                    // totals to measure takes the other's: old Higher Geography 2012 Paper 2's
+                                                    // even pages, one total; a mirrored page's column stands apart, unmatched)
     if (paper && edge !== undefined) {
       for (const w of ws) {                    // totals: "(9)" at the totals column
         const m = TOTAL.exec(textOf(pg, w));

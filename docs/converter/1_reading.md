@@ -939,7 +939,7 @@ band (old Higher Physics' Section B title, from x 505), or just left of the top 
 that starts part way down) (papers); the margin note's words in capitals in
 the right band or turned, only where the page prints the heading's words together (`marginHeading()`: three different
 words of it or more, each within 2 sizes of another), never on a scheme: a word of it alone is content (a scheme's "…
-correct use of IN", AH Physics 2019's drawn sign "IN EMERGENCY"); "continued" with its label run (schemes); "(n)" within one em of the totals column (papers),
+correct use of IN", AH Physics 2019's drawn sign "IN EMERGENCY"); "continued" with its label run (schemes); "(n)" within one em of the totals column (papers; a parity printing too few totals to measure takes the other parity's column, old Higher Geography 2012 Paper 2's one on an even page),
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:

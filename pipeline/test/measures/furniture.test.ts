@@ -322,3 +322,7 @@ test("what starts under the rule closing a scheme's header is its first row's; t
   assert.equal(drawingAt("higher-mathematics", "old_higher_2013_ms", 11, [320.2, 73.8, 326.7, 73.8]), Furn.NONE);   // (Q23's √3 bar)
   assert.equal(drawingAt("higher-human-biology", "modern_2019_ms", 13, [42.2, 70.3, 69.7, 71.0]), Furn.HEADER);   // (the thin stroke under the thick)
 });
+
+test("a total on a page of the parity printing too few to measure stands at the other's column, a total (old Higher Geography 2012 Paper 2, page 16)", () => {
+  assert.equal(reasons("higher-geography", "old_higher_2012_paper", 16).get(Furn.TOTAL), "(50)");
+});
