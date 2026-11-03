@@ -1,8 +1,9 @@
 // The comparison's report (docs/converter/6_checks.md, "The comparison"): a question's frames as drawn against their
 // prints, failures only.
 //   checker(chromium) -> the stamp of what makes a comparison: this code and what it imports (the checks, the ink
-//     primitives, the planes by replay, the site's core), the comparison's page, the site's fonts, MuPDF's and
-//     Chromium's versions; a report made with another is stale
+//     primitives, the planes by replay, the site's core), the comparison's page, the site's fonts, the data that code
+//     reads (sqa-font's sources, the face table, the character classes), MuPDF's and Chromium's versions; a report made
+//     with another is stale
 //   compareQuestion(ctx, meta, pngs, stamps, hooks?) -> CompareReport: {digest, checker, frames: {key: checks}, objects: {n, cleared}}
 // A frame's drawn planes are its clip of its column's capture; its printed ones are made by replay when a check
 // first wants them, from what the question writer kept in the work file (each region's selections, each letter's box
@@ -12,7 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { ROOT } from "../core/root.ts";
 import { crop, type Plane } from "../look/ink.ts";
 import { MUPDF_VERSION } from "../pdf/mupdf.ts";
@@ -33,7 +34,8 @@ import { walk } from "../../site/js/core/frame.js";
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
 export function checker(chromium: string): string {
-  return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fontStamps(), fileStamp(SOURCES_FILE), MUPDF_VERSION, chromium).slice(0, 16);
+  return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fontStamps(), fileStamp(SOURCES_FILE),
+    fileStamp(DATA.vocabulary), fileStamp(DATA.chars), MUPDF_VERSION, chromium).slice(0, 16);   // (the data its code reads: the face table, the character classes)
 }
 
 /** how deep a frame's print runs (frame coordinates): its foot, or its last region's objects' print below it (a re-set
