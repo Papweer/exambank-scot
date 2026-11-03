@@ -77,6 +77,11 @@ check(await footWords() === "", "Practice's setup, which shows no question, has 
 await visit(["about"], () => document.querySelector(".ab"));
 check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length),
       "About gives the contact address, the privacy note and the fonts' licences");
+const lic = await page.evaluate(async () => {                  //
+  const texts = await Promise.all(SITE.software.map(([, , at]) => fetch(at).then(r => r.ok ? r.text() : ""))), lib = await fetch("pdf-lib/pdf-lib.min.js").then(r => r.text());
+  return { all: texts.every(Boolean), pako: texts.some(t => /pako 1\./.test(t) && /Jean-loup Gailly/.test(t)), map: /sourceMappingURL/.test(lib) };
+});
+check(lic.all && lic.pako && !lic.map, "every library's licence is served, what the PDF libraries roll in (pako, zlib) among them, and no source map is named", JSON.stringify(lic));
 await page.evaluate(() => go("home"));
 await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);

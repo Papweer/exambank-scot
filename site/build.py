@@ -507,8 +507,9 @@ def package(path):
 
 
 def copy_scripts(out):
-    """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts and the QR code maker,
-    as the packages lay them out (npm install puts them in node_modules)."""
+    """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts, the QR code maker and
+    pdf-lib with fontkit, as the packages lay them out (npm install puts them in node_modules); a script's line naming a
+    source map is taken out, as no map is served (: the host would answer it with the page)."""
     for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE), ("pdf-lib", PDFLIB)]:
         for src, dst in files:
             a, b = package(src), out / folder / dst
@@ -516,7 +517,10 @@ def copy_scripts(out):
                 shutil.copytree(a, b, dirs_exist_ok=True)
             else:
                 b.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(a, b)
+                if a.suffix == ".js":
+                    b.write_bytes(re.sub(rb"\n?//# sourceMappingURL=\S*\s*$", b"\n", a.read_bytes()))
+                else:
+                    shutil.copyfile(a, b)
 
 
 def write_licences(out):
@@ -543,7 +547,9 @@ def write_licences(out):
              ("pdf-lib", f"pdf-lib {pkg('pdf-lib')['version']}", "MIT License", (nm / "pdf-lib" / "LICENSE.md").read_text()),
              ("fontkit", f"@pdf-lib/fontkit {pkg('@pdf-lib/fontkit')['version']}", "MIT License",
               f"MIT License\n\nCopyright (c) Devon Govett (fontkit) and Andrew Dillon (@pdf-lib/fontkit), as the package names them\n\n{mit}"),
-             ("qrcode", f"QR Code Generator for JavaScript {pkg('qrcode-generator')['version']}", "MIT License", f"{qr_head}\n\n{mit}")]
+             ("qrcode", f"QR Code Generator for JavaScript {pkg('qrcode-generator')['version']}", "MIT License", f"{qr_head}\n\n{mit}"),
+             ("pdf-bundles", "What pdf-lib's and fontkit's files roll in (pako, zlib, tslib, Node's buffer and stream for the browser, and others)",
+              "MIT, Zlib, ISC, BSD-3-Clause and Apache 2.0 Licenses", (SITE / "licences" / "pdf-bundles.txt").read_text())]   #
     (out / "licences").mkdir()
     listed = []
     for name, what, licence, text in items:
