@@ -131,6 +131,13 @@ test("runs: a Times sign printed in the heavier design (its ink set lower) is sq
   }
 });
 
+test("runs: a letter slanted by its matrix, its face upright, is set italic as one whose face is italic (Word's italic Symbol λ)", () => {
+  const pg = page(set("λ = 5", 100, () => 0)), ln = pg.lines();
+  pg.glyphs.slant[0] = 1;
+  const out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), ctx);
+  assert.deepEqual(out.filter((r) => r.s?.trim()).map((r) => [r.s, r.i]), [["λ ", 1], ["= 5", undefined]]);   // (its space the run's before it)
+});
+
 test("runs: a Word equation's word in a text is set as its letters, bold or italic, in the serif it printed like", () => {
   const pg = page(set("𝑘𝐽 𝐚𝐧𝐝", 100, () => 0)), ln = pg.lines();
   const out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), { ...ctx, hasChar: (c) => c.codePointAt(0)! < 0x1d400 }).filter((r) => r.s?.trim());

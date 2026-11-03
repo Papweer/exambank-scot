@@ -66,7 +66,7 @@ function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run
   const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim());
   const base = gs.length ? Math.max(...gs.map((k) => g.y[k]!)) : sl.box[3], size = gs.length ? Math.max(...gs.map((k) => g.size[k]!)) : style.size;
   const letters = gs.filter((k) => isAlnum(g.c[k]!));   // (a label's brackets may stand upright round its italic letter)
-  const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(letters.length && letters.every((k) => g.italic[k]) ? { i: 1 as const } : {}),
+  const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(letters.length && letters.every((k) => g.italic[k] || g.slant[k]) ? { i: 1 as const } : {}),
     ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}) };
   return { run, base, size };
 }

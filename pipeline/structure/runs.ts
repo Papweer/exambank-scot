@@ -155,7 +155,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const attrs = (k: number): Attrs => {
     const a: Attrs = {};
     if (g.bold[k]) a.b = 1;
-    if (g.italic[k]) a.i = 1;
+    if (g.italic[k] || g.slant[k]) a.i = 1;          // (slanted by its matrix as by its face: Word's italic Symbol λ)
     const f = fontOf(k);
     if (f) a.font = f;
     if (lv(k) > 0) a.sup = 1; else if (lv(k) < 0) a.sub = 1;

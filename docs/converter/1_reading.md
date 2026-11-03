@@ -416,8 +416,9 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
   |m[0]·m[3] − m[1]·m[2]| / size²` (1 unless the glyph is squashed or stretched; free of a slant's shear).
 - A glyph the right way up whose upright leans forward along its advance by `SLANT` (0.1-0.6 per unit up,
   `(m[0]·m[2] + m[1]·m[3]) / −det`), in an upright face, is `slant`: MathType slants Symbol's Greek by its matrix, not
-  by a face. A formula reads it italic (MathJax's italic π, θ, λ); text keeps its upright face, nearer the print's
-  slanted upright letter than the house italic's.
+  by a face. A formula reads it italic (MathJax's italic π, θ, λ), and so does a text's run (`structure/runs.ts`): kept
+  upright before, 347 text objects drew upright what printed slanted; set italic, the 17 courses printing
+  such letters compare no worse.
 - The origin is `glyphOrigin()`; `adv = kind.adv × size` (0 for a ligature's later letter).
 - With `asc` the font's share: `y0 = oy − asc·size`, `y1 = oy + (1 − asc)·size`, or the other way up when the glyph
   is flipped (`(m[3] > 0 and |dir.x| = 1)` or `(m[1] ≠ 0 and m[1] = −m[2])`). The box `[ox, y0, ox + adv, y1]` is
