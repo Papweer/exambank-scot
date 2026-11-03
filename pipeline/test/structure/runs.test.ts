@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
 import { metrics } from "../../core/site.ts";
-import type { FontInfo } from "../../pdf/page.ts";
-import { asPrinted, docKern, kerning, paraKern, runs, track, type RunCtx } from "../../structure/runs.ts";
+import { buildNames } from "../../pdf/names.ts";
+import { loadDoc, type FontInfo } from "../../pdf/page.ts";
+import { asPrinted, docKern, kerning, lifted, paraKern, runs, track, type RunCtx } from "../../structure/runs.ts";
 import { page, width, type Spec } from "../text/glyphs.ts";
 
 const font: FontInfo = { name: "Trebuchet2010", family: "house", role: "text", encoding: null, bold: false, italic: false, mono: false, asc: 0.8 };
@@ -142,4 +144,16 @@ test("runs: a Word equation's word in a text is set as its letters, bold or ital
   const pg = page(set("𝑘𝐽 𝐚𝐧𝐝", 100, () => 0)), ln = pg.lines();
   const out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), { ...ctx, hasChar: (c) => c.codePointAt(0)! < 0x1d400 }).filter((r) => r.s?.trim());
   assert.deepEqual(out.map((r) => [r.s, r.b, r.i, r.font]), [["kJ", undefined, 1, "serif"], ["and", 1, undefined, "serif"]]);
+});
+
+test("lifted: a chunk's level is its full-size glyphs', a step's number raised over its bullet aside (Higher Mathematics 2019 scheme Q7's \"at •⁵.\" under a numerator's line)", () => {
+  const course = loadCourse("higher-mathematics"), pg = loadDoc(course, "modern_2019_ms", buildNames(course)).page(38), g = pg.glyphs;
+  const at = Array.from({ length: g.n }, (_, k) => k).filter((k) => Math.abs(g.y[k]! - 401) < 5 && g.x[k]! > 393 && g.x[k]! < 420);
+  assert.ok(at.some((k) => g.c[k] === "•") && at.some((k) => g.c[k] === "5"), JSON.stringify(at.map((k) => g.c[k])));
+  assert.equal(lifted(pg, at)?.shift, -1);
+  // a sign printed larger than its text is no measure of it: N5 Chemistry 2014 Q13's "mol l⁻¹", its "-" at 14.65 pt
+  const chem = loadCourse("n5-chemistry"), cp = loadDoc(chem, "modern_2014_paper", buildNames(chem)).page(26), cg = cp.glyphs;
+  const mol = Array.from({ length: cg.n }, (_, k) => k).filter((k) => Math.abs(cg.y[k]! - 229) < 4 && cg.x[k]! > 164 && cg.x[k]! < 199);
+  assert.ok(mol.some((k) => cg.c[k] === "-" && cg.size[k]! > 14), JSON.stringify(mol.map((k) => cg.c[k])));
+  assert.equal(lifted(cp, mol), null);
 });

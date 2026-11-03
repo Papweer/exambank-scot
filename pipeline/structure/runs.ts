@@ -28,7 +28,7 @@ import { median } from "../core/stats.ts";
 import { isHouse, isTrebuchetMS, lookOf, TIMES, type Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { BINARY, LOOKALIKES, TWINS } from "../pdf/symbols.ts";
-import type { Lines } from "../text/rows.ts";
+import { SCRIPT_SIZE, type Lines } from "../text/rows.ts";
 import { KERN_TOL } from "../measures/textprofile.ts";
 import { UNDER } from "./decorations.ts";
 import { itemView, type Placeholder } from "../text/chunks.ts";
@@ -124,7 +124,12 @@ const ON_FORMULA = 0.5;             // pt: text this near a formula's baseline s
  *  with it, 2021 AH scheme Q4's "state dy/dt"), else its lowest level's, and how far its levels shift (a text all raised
  *  or lowered is set where it printed: a figure's "(b)" no superscript, N5 Chemistry 2014 Q8); null where it has one */
 export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): { base: number; shift: number; formula: boolean } | null {
-  const v = itemView(pg, ph), printed = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), levels = printed.map((k) => v.lv(k));
+  // (its full-size glyphs' levels, against its median size: a step's number raised over its bullet is no level of the
+  // chunk's, Higher Mathematics 2019 scheme Q7's "at •⁵.", its ⁵ at the line's level 0, a numerator's, the words under
+  // it set as a subscript: ; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
+  // "mol l⁻¹")
+  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), mid = glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0;
+  const printed = glyphs.filter((k) => v.size(k) >= SCRIPT_SIZE * mid), levels = printed.map((k) => v.lv(k));
   if (!levels.length || levels.includes(0)) return null;
   const own = chunk.filter((k) => k < 0).map((k) => v.y(k));
   if (own.length) return { base: median(own), shift: 0, formula: true };

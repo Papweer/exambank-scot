@@ -425,7 +425,10 @@ edge for the page's parity, its drawings and vertical rules, and the drawn lines
 - Each line is cut into chunks (`text/chunks.ts` `chunks`: at a tab's jump, a vertical rule, a stroke or a line
   crossing it, a raised glyph; in a multiple-choice piece also at the lines' starts; [1_reading.md](1_reading.md)).
   Each chunk's runs ([Runs](#runs)) make a **record**: its glyphs, runs, baseline (a chunk with nothing on its line's
-  baseline takes its own: `lifted`), `x0`, `x1`, top, bottom, direction.
+  baseline takes its own: `lifted`, judged by its full-size glyphs, those `SCRIPT_SIZE` (0.88) of its median size or
+  more: a step's number raised over its bullet is no level of it, Higher Mathematics 2019 scheme Q7's "at •⁵." under
+  a numerator's line, ; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
+  "mol l⁻¹"), `x0`, `x1`, top, bottom, direction.
 - **Alone:** a record is alone when its line has one chunk, or it is the line's first and the others lie beyond a
   vertical rule or are marks right of it (`MARKLIKE`: "1", "½", "(2)", "2•"). Only alone records join others.
 - **Its right edge** is known before building. In a table cell (by its centre), the cell's right less the line's
