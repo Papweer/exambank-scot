@@ -1437,6 +1437,22 @@ await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
 await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket = []; });   // (off its page first: its desks draw from the run)
+{                                                               // (paper marking: every part's mark bar beside the row drawing it, parts
+  await page.evaluate(async () => {                             //  marked in another's row among them: )
+    await loadCourse("ah-biology");
+    startRun([C.byId.modern_2016_p2_q11], { mode: "paper", timer: "off", name: "Bars" });
+    PR.run.finished = true;
+    go("practice", "mark");
+  });
+  await until(() => $$(".pr-gitem").length && $$(".pr-gitem").every(b => getComputedStyle(b).visibility === "visible"));
+  const bars = await page.evaluate(() => {
+    const q = C.q.modern_2016_p2_q11, desk = $(".pr-msdesk"), items = $$(".pr-gitem");
+    const merged = items.filter(b => q.ms[b.dataset.part]?.same), off = merged.filter(b => Math.abs(b.getBoundingClientRect().top - rowOf(desk, q, b.dataset.part).getBoundingClientRect().top) > 60);
+    return { n: items.length, of: markParts(PR.run.items[0]).length, shown: items.filter(b => b.getBoundingClientRect().height > 0).length, merged: merged.length, off: off.length };
+  });
+  check(bars.n === bars.of && bars.shown === bars.n && bars.merged > 0 && !bars.off, "marking a paper: every part's mark bar shows, a part marked in another's row beside that row", JSON.stringify(bars));
+  await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); });
+}
 await buildIn("higher-applications-of-mathematics");
 const sheeted = await page.evaluate(async () => {
   const on = C.entries.find(e => e.id === "modern_2026_p1_q11"), bad = C.entries.some(e => suppsOf(e.id).some(s => /\s{2}|\t|^\d/.test(suppShort(s))));

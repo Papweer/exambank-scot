@@ -174,7 +174,6 @@
 .pr-msdesk { flex: 1; min-width: 0; }
 .pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 31px + 112px); }   /* (the joined bar, then the Question button) */
 .pr-gitem { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; visibility: hidden; }   /* (shown once placed by its row) */
-.pr-gitem[hidden] { display: none; }
 .pr-gitem .pr-nums { flex-wrap: nowrap; }
 .pr-shownq { display: flex; flex-direction: column; gap: 8px; }
 .pr-shownq-head { display: flex; align-items: center; gap: 10px; }

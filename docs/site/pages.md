@@ -490,7 +490,9 @@ The site's own steppers are used; number boxes show no browser arrows.
   chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
 - **Marking** (`/practice/mark`) sets out the marking scheme as the papers do. Section 1's answers are one table,
   with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each
-  part's mark bar beside its row (`placeGutter`), with a button that shows the part's question in a window.
+  part's mark bar beside the row that draws it (`placeGutter`, `rowOf`: its own, the row it is printed in, a part's
+  over it, one under it, or the question's), bars sharing a row one under another, each with a button that shows the
+  part's question in a window. A part no row draws has its bar under the one before: no bar is hidden.
 - **The rail.** A rail of numbered dots at the left follows the question being marked (`spy`), and a click goes to a
   question. A bar that stays in view counts the parts left and has See the results.
 

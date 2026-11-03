@@ -218,16 +218,25 @@ function drawDesk(desk) {
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
   }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
 }
-function placeGutter(desk) {                               // each part's mark and Question button beside its row of the scheme
+// Each part's mark and Question button beside the row of the scheme that draws it, resolved as the scheme
+// resolves it: its own row, or the row it is printed in (`same`), else a part's over it, else one under it, else the
+// question's; bars sharing a row one under another. A part no row draws (its scheme row missing) goes under the bar
+// before it: a bar is never hidden while its part is counted
+function rowOf(desk, q, l) {
+  const ms = q.ms || {}, byLabel = partsByLabel(q), at = k => k ? $(`[data-piece="${k}"]`, desk) : null, drawn = k => at(ms[k]?.same ?? k);
+  if (l === "q") return $("[data-piece]", desk);
+  for (let k = l; k; k = byLabel[k]?.parent) { const r = drawn(k); if (r) return r; }
+  const sub = (q.parts || []).find(p => p.label.startsWith(`${l}.`) && drawn(p.label));
+  return sub ? drawn(sub.label) : at("q");
+}
+function placeGutter(desk) {
   const gut = desk.nextElementSibling;
   if (!gut || getComputedStyle(gut).position !== "relative") return;
-  const top = gut.getBoundingClientRect().top;
+  const q = C.q[PR.run.items[+desk.dataset.i].id], top = gut.getBoundingClientRect().top;
   let last = -Infinity;
   for (const b of $$(".pr-gitem", gut)) {
-    const row = $(`[data-piece="${b.dataset.part}"]`, desk) || (b.dataset.part === "q" ? $("[data-piece]", desk) : null);
-    b.hidden = !row;
-    if (!row) continue;
-    const y = Math.max(row.getBoundingClientRect().top - top + 2, last + 4);
+    const row = q && rowOf(desk, q, b.dataset.part);
+    const y = Math.max(row ? row.getBoundingClientRect().top - top + 2 : 0, last + 4);
     b.style.top = `${y}px`;
     b.style.visibility = "visible";
     last = y + b.offsetHeight;
