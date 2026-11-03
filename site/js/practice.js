@@ -719,11 +719,11 @@ document.addEventListener("click", ev => {
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
     case "pr-go": R.seen.add(R.i); R.i = Math.max(0, Math.min(R.items.length - 1, +d.i)); render(); return window.scrollTo(0, 0);
     case "pr-choose": {
-      const it = R.items[R.i], e = C.byId[it.id];
+      const it = R.items[R.i];
       if (R.chosen[it.id]) return;
       const held = document.activeElement?.closest(".q-opt, .answer-opt");   // (the keyboard's: its button goes with the drawing)
       R.chosen[it.id] = d.v; R.done[it.id] = true;
-      noteTry(it.id, d.v === e.answer ? 1 : 0, 1);
+      noteScore(it);                                       // (at its marks: old Higher Mathematics' are 2)
       answered();
       const desk = $('.pr-one .pr-desk[data-draw="q"]');   // (the question again, its answer boxed)
       if (desk) { desk.classList.remove("drawn"); drawDesk(desk); }

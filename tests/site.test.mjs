@@ -1466,6 +1466,11 @@ check(mcRun.join() === "2,0,2,1", "Practice marks it at its 2 marks, in the pape
 await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
+await page.evaluate(({ mc }) => startRun([C.byId[mc[2]]], { mode: "one", timer: "off", name: "One" }), oldHigher);   // (one at a time: )
+await until(() => document.querySelector('.pr-one [data-act="pr-choose"]'));
+await page.click(`.pr-one [data-act="pr-choose"][data-v="${await page.evaluate(({ mc }) => C.byId[mc[2]].answer, oldHigher)}"]`);
+const oneMc = await page.evaluate(({ mc }) => recOf(mc[2]), oldHigher);
+check(oneMc?.got === 2 && oneMc?.of === 2, "one at a time, it is recorded at its 2 marks", JSON.stringify(oneMc));
 await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket = []; });   // (off its page first: its desks draw from the run)
 {                                                               // (paper marking: every part's mark bar beside the row drawing it, parts
   await page.evaluate(async () => {                             //  marked in another's row among them: )
