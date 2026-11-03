@@ -668,6 +668,25 @@ test("a box drawn round a formula meets none of its modulus bars; a wire ending 
   assert.ok(!texs(gs, [upright(102), upright(111), stroke(102, 104.5, 102, 120), stroke(111, 104.5, 111, 120)], 12).join("").includes("|"));
 });
 
+test("a drawn modulus is one formula whatever stands between its bars, and a bracket may stand beside a bar (old Higher 2010 scheme Q4's |k| > 1, old AH 2013 Q13's |f(x + h)|)", () => {
+  const upright = (x: number): D => ({ box: [x, 326.04, x, 339.48], kind: "v", lines: [[x, 326.04, x, 339.48]] });
+  const k: G[] = [...word("with", 207.36, { y: 335.28, sz: 9.99 }), { c: "k", x: 233.76, y: 335.28, sz: 9.99, w: 4.43 },
+    { c: ">", x: 242.76, y: 335.28, sz: 9.99, f: SYM, w: 5.48 }, { c: "1", x: 250.32, y: 335.28, sz: 9.99, f: UP, w: 5 }];
+  const ks = texs(k, [upright(232.2), upright(239.28)], 10);
+  assert.equal(ks.length, 1, JSON.stringify(ks));
+  assert.equal(ks[0], "\\bigl|\\mathrm{k}\\bigr|>1");
+  const f: G[] = [{ c: "f", x: 104, y: 101, sz: 12, f: IT, w: 4 }, { c: "(", x: 108.5, y: 101, sz: 12, f: UP, w: 4 }, { c: "x", x: 113, y: 101, sz: 12, f: IT, w: 6 },
+    { c: "+", x: 120, y: 101, sz: 12, f: SYM, w: 6 }, { c: "h", x: 127, y: 101, sz: 12, f: IT, w: 6 }, { c: ")", x: 133.5, y: 101, sz: 12, f: UP, w: 4 }];
+  const bar = (x: number): D => ({ box: [x, 91.5, x, 104.5], kind: "v", lines: [[x, 91.5, x, 104.5]] });
+  assert.equal(texs(f, [bar(102), bar(139.5)], 12).join(" "), "\\bigl|f(x+h)\\bigr|");   // (the h 6.5 pt off the closing bar)
+  // a cell diagram's bars, words between them, are no modulus to reach across (old AH Chemistry 2010 Q23's Ni | Ni²⁺(aq) || …)
+  const cell: G[] = [...word("Ni", 94, { y: 101, sz: 12, w: 6 }), ...word("aq", 110, { y: 101, sz: 12, w: 6 }), ...word("Cu", 126, { y: 101, sz: 12, w: 6 })];
+  assert.ok(!texs(cell, [bar(108), bar(124)], 12).some((t) => t.includes("a")), JSON.stringify(texs(cell, [bar(108), bar(124)], 12)));
+  // nor a span holding more than its opening bar: Higher Chemistry 2016 Q12's bonds beside its carbons' ① and ②
+  const bonds: G[] = [{ c: "①", x: 104, y: 101, sz: 12, f: UP, w: 9 }, { c: "②", x: 134, y: 101, sz: 12, f: UP, w: 9 }];
+  assert.ok(!texs(bonds, [bar(102), bar(132)], 12).some((t) => t.includes("①") && t.includes("②")), JSON.stringify(texs(bonds, [bar(102), bar(132)], 12)));
+});
+
 test("a dashed upright is a table's rule, no modulus's bar", () => {
   const gs: G[] = [{ c: "T", x: 484.9, y: 320.3, sz: 9.9, f: UP, w: 6 }, { c: "6", x: 486.2, y: 333.8, sz: 9.9, f: UP, w: 5 }];
   const rule = (x: number): D => ({ box: [x, 309.6, x, 353], kind: "v", dash: 1 });

@@ -195,6 +195,10 @@ function takesBack(ln: readonly Item[], kinds: readonly Kind[], i: number, last:
 function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item[], input: ReadInput): { i: number; last: number; end: Item | null } {
   const start = i, widest = input.widest;
   let last = grownRight(ln, kinds, i, widest);
+  // a formula never ends at a drawn modulus's opening bar: it reaches the bar's partner over maths or a lone letter (old
+  // Higher 2010 scheme Q4's |k|, its upright k a text's letter; old AH 2013 Q13's |f(x + 2)|, its bar 5.6 pt off the
+  // f), and grows on from there; never over a word, a cell diagram's Ni²⁺(aq) between its bars
+  for (let p = partnerOf(ln, kinds, last); p > last; p = partnerOf(ln, kinds, last)) last = grownRight(ln, kinds, p, widest);
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && takesBack(ln, kinds, i, last, widest)) { i--; text.pop(); }
   const n = functionBefore(ln, i, text);
   if (n) { text.splice(text.length - n, n); i -= n; }   // (a function name set against it: "sinθ")
@@ -205,6 +209,24 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   const stop = (m: number) => STOPS.includes(ch(ln[m]!)) && spacedOff(m - 1) && !(m + 1 < ln.length && inNumber(ln[m]!, ln[m + 1]!));
   while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!) && !stop(last + 1)) last++;
   return { i, last, end: b.end };
+}
+
+/** the closing partner of a drawn modulus's opening bar at ln[at], with only maths or a lone letter between them, or -1:
+ *  a line's drawn bars pair in order, the first of each pair opening (drawnCharacters keeps only bars with a partner on
+ *  their line: |u||v|'s four) */
+function partnerOf(ln: readonly Item[], kinds: readonly Kind[], at: number): number {
+  const letter = (m: number) => m >= 0 && m < ln.length && !isCon(ln[m]!) && isAlpha(ch(ln[m]!));
+  const lone = (m: number) => letter(m) && lvOf(ln[m]!) === 0 && !(letter(m - 1) && touch(ln[m - 1]!, ln[m]!)) && !(letter(m + 1) && touch(ln[m]!, ln[m + 1]!));
+  const bar = (m: number) => { const t = ln[m]!; return !isCon(t) && !!t.drawn && t.c === "|"; };
+  if (!bar(at)) return -1;
+  let n = 0;
+  for (let k = 0; k < at; k++) if (bar(k)) n++;
+  if (n % 2 === 1) return -1;                         // (a closing bar)
+  for (let k = at + 1; k < ln.length; k++) {
+    if (bar(k)) return k;
+    if (!(sp(ln[k]!) || kinds[k] !== null || lone(k))) return -1;
+  }
+  return -1;
 }
 
 /** ln[k] starts a word at a script's level: three letters or more set against each other, no function's name. No construct's

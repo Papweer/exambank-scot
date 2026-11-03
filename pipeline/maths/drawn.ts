@@ -239,11 +239,12 @@ function doubled(drawn: readonly MG[], sh: Shapes, ss: number): MG[] {
 }
 
 /** an upright stroke as a modulus's bar: a character tall or a determinant's rows (0.8 to MODULUS_TALL em of the glyphs
- *  beside it: old AH 2014 scheme Q5's three rows), a letter or digit within half an em of it along most of its height */
+ *  beside it: old AH 2014 scheme Q5's three rows), a letter, digit or bracket within half an em of it along most of its
+ *  height (old AH 2013 Q13's |f(x + h)|, only its ")" beside the closing bar) */
 function modulus(near: Near, r: Box, d: number, n: number, ss: number): MG | null {
   const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size
     && overlapY(g.box, r) >= 0.5 * (g.box[3] - g.box[1]));
-  if (!beside.some((g) => isAlnum(g.c))) return null;
+  if (!beside.some((g) => isAlnum(g.c) || "()[]".includes(g.c))) return null;
   const sz = median(beside.map((g) => g.size));
   if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= MODULUS_TALL * sz)) return null;
   // its baseline the text's beside it, not a power's: old 2013 AH scheme Q10's |z − 1|²

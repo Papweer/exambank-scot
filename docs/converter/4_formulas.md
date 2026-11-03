@@ -211,7 +211,7 @@ is that glyph's shadow or outline, never a character.
 | Character | Shape | Becomes |
 |---|---|---|
 | bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign (a brace, `BRACE_ITEMS` pieces or more and its stem at its middle a quarter of the way out: "{" or "}"); paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
-| modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page, by their paths within `JOIN` (0.75 pt; whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two; a box drawn round a formula holds its bars and touches none, old Higher Mathematics 2007 P2 Q1's \|u\|\|v\|); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
+| modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter, digit or bracket within half an em along most of its height (old AH 2013 Q13's \|f(x + h)\|, only its ")" beside the closing bar), touching no other drawing of the page, by their paths within `JOIN` (0.75 pt; whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two; a box drawn round a formula holds its bars and touches none, old Higher Mathematics 2007 P2 Q1's \|u\|\|v\|); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
 | arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, or one filled outline of seven lines, a flat end at its left and one point at its right, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
 
@@ -533,6 +533,12 @@ From each seed or maths item, a formula's span:
 - **closes its brackets**, round or square: it runs on to close a bracket it opened; a bracket it cannot close is the text's
   ("563×10⁻⁹(m)"); a bracket it closes, with only the text's digits, signs and spaces between ("(16)^{3/2}", "[(3 – 2x)"), is taken; the text's brackets round a whole formula
   ("(s–t)") are left out; it never ends inside a number.
+- **never ends at a drawn modulus's opening bar**: a line's drawn bars pair in order (`drawnCharacters` keeps only bars
+  with a partner on their line), and a span ending at an opening one runs on to its partner over maths or a lone
+  letter, never a word (a cell diagram's bars, old AH Chemistry 2010 Q23's Ni | Ni²⁺(aq) || Cu²⁺(aq) | Cu), then grows
+  on from there (`partnerOf`); one holding more than its bar stops where it does (Higher Chemistry 2016 Q12's bonds
+  beside its carbons' ① and ②, read as bars): old Higher Mathematics 2010 scheme Q4's |k| > 1, its upright k a text's letter, and old AH
+  2013 Q13's |f(x + 2)|, its bar 5.6 pt off the f, were each two formulas.
 
 ### The record (`record`, `formulaSize`)
 
