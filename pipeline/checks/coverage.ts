@@ -1,6 +1,7 @@
 // Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
 // ledger.
 //   coverage(ctx) -> { failures, counts }; borders(ctx) -> its border failures alone
+//   foreignMaterial(question) -> its paper words' material numbers of another question (the export stage's)
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
 // that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
@@ -23,6 +24,8 @@ import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
 import { claimedSides } from "../structure/region.ts";
 import { Furn } from "../measures/furn.ts";
 import { inkFailures } from "./ink.ts";
+import type { ExportQuestion } from "../assemble/exported.ts";
+import { walk } from "../../site/js/core/frame.js";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
@@ -135,4 +138,22 @@ export function borders(ctx: QuestionContext): StageFailure[] {
     if (cut.length) out.push({ code: "border", side: "paper", message: `${pieces[a.i]!.key} and ${pieces[b.i]!.key} part on page ${a.r.page} at y ${y.toFixed(1)}, through ${plural(cut.length, "printed upright")} (${cut.slice(0, 6).join(", ")})` });
   }
   return out;
+}
+
+/** a material number ("Q1A", "Q7": a map's or a diagram's, as the papers number them) in the question's paper words that
+ *  is another question's: a region given to the wrong question (: Higher Geography 2016's maps, passed as
+ *  ok). Keyed on the numbering alone, not on the word before it, so a quartile "Q3" or a quarter "Q1" is listed too (AH
+ *  Statistics 2021-22 Q1, N5 Economics 2021 Q2): a verdict clears them */
+const MATERIAL = /(?<![\w.])Q(\d{1,2})[A-Z]?(?!\w)/g;
+export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): StageFailure[] {
+  const found = new Set<string>(), ids: string[] = [];
+  let piece: string | undefined;
+  for (const [key, frame] of Object.entries(q.pieces)) for (const [o] of walk(frame.objects ?? [])) {
+    if (o.t !== "text" || !o.id) continue;
+    const s = (o.paras ?? []).flatMap((p) => p.runs.map((r) => r.s ?? "")).join(""), mine = [...s.matchAll(MATERIAL)].filter((m) => Number(m[1]) !== q.source.q);
+    if (!mine.length) continue;
+    for (const m of mine) found.add(m[0]);
+    ids.push(o.id); piece ??= key;
+  }
+  return found.size ? [{ code: "foreign", side: "paper", ...(piece ? { piece } : {}), ids, message: `material numbered for another question (${[...found].join(", ")}) in question ${q.source.q}: a region given to the wrong question?` }] : [];
 }

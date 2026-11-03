@@ -41,7 +41,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 |---|---|---|
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
-| `export` | `correction`, `figure` | `bytes`, `pieces`, `objects` |
+| `export` | `correction`, `figure`, `foreign` | `bytes`, `pieces`, `objects` |
 | `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `border`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
@@ -61,7 +61,11 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   a `correction` failure, "a correction matches nothing (stale)". A figure file a browser would draw wrong is a `figure`
   failure (`svgFaults()`, `render/svg.ts`): a reference to an id the file lacks, or a pattern whose tile paints nothing
   (a hatching drawn as nothing; : its first finds, 36 files, were the page's other figures' tiles, which
-  the replay no longer writes into a figure).
+  the replay no longer writes into a figure). A material number of another question in the question's paper words
+  ("Map Q1A" in question 2) is a `foreign` failure, malformed: a region given to the wrong question (`foreignMaterial`,
+  `checks/coverage.ts`; , Higher Geography 2016's maps passed as ok). It keys on the numbering alone, never
+  on the word before it, so a quartile's "Q3" (AH Statistics 2021, 2022 Q1, 2025 P2 Q2) and a quarter's "Q1" (N5
+  Economics 2021 Q2) are listed too, each cleared once by a verdict.
 
 ### coverage
 
