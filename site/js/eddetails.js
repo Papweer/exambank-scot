@@ -35,7 +35,7 @@ function dtDerive(q) {                                      // the question's ow
   }
   const leaves = dtLeaves(q), most = f => { const by = {}; for (const p of leaves) { const v = f(p); if (v) by[v] = (by[v] || 0) + (p.marks || 0) + 0.001; }
     return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null; };
-  q.marks = sum(leaves, p => p.marks || 0);
+  q.marks = partsMarks(q, leaves);                          // (an either/or's: one alternative's)
   m.topics = uniq(leaves.flatMap(p => [p.meta?.topic, ...(p.meta?.skills || [])]));
   m.unit = most(p => !dtIsSkill(p.meta?.topic) && p.meta?.topic?.split(".")[0]) ?? m.unit ?? null;
   m.kind = most(p => p.meta?.kind);

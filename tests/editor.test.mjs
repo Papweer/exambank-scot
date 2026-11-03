@@ -1414,10 +1414,29 @@ async function sources() {
   await ctx.close();
 }
 
+// a copy keeps what its pages need: its paper's supplementary sheets (N5 Geography's map) and its
+// either/or (AH Biology's A or B), marked out of one alternative
+async function copyNeeds() {
+  const { ctx, page } = await fresh();
+  const copyOf = async (course, id) => {
+    await page.evaluate(c => loadCourse(c), course);
+    await open(page, id);
+    await page.evaluate(() => edChange(q => { (q.meta ||= {}).summary = "Mine"; }));
+    await page.keyboard.press("Control+s");
+    await page.waitForFunction(() => location.pathname.includes("/edit/local-"));
+    return page.evaluate(from => { const e = C.byId[ED.id], d = structuredClone(ED.q); dtDerive(d);
+      return { sheets: suppsOf(ED.id).map(s => s.title).join(), bank: suppsOf(from).map(s => s.title).join(), alts: (e.alternatives || []).join(), marks: [e.marks, d.marks, C.byId[from].marks].join() }; }, id);
+  };
+  const geo = await copyOf("n5-geography", "modern_2026_p1_q1"), bio = await copyOf("ah-biology", "modern_2026_p2_q12");
+  check(geo.sheets && geo.sheets === geo.bank, "copies: a copy keeps its paper's supplementary sheets", JSON.stringify(geo));
+  check(bio.alts === "A,B" && new Set(bio.marks.split(",")).size === 1, "copies: a copy keeps its either/or, marked out of one alternative", JSON.stringify(bio));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

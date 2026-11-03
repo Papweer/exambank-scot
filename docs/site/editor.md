@@ -60,6 +60,11 @@ What a save does (`edSave`, `bkSave`):
 - **What is missing** is said in the save's toast ("with 2 things to finish"), listed over the question and badged on
   the card in My questions ([details](#the-questions-details)). Nothing is required to save.
 
+Each of yours is given an index entry like the bank's (`bkEntry`), with what its pages need: its
+material's use (`meta.material`), its either/or (`alternatives`, its marks one alternative's: `dtDerive` through
+`partsMarks`), its sources and their height together (`sources_h`, as the build stacks short ones), and a copy's
+supplementary sheets, those of the bank question it was copied from (`derived_from`), its paper's.
+
 A copy is no longer the original: wherever it is drawn, a small faint line in the sheet's lower corner says it is
 modified from an original © Qualifications Scotland (`isAdapted`, `ADAPTED`, ui.js). A built paper lists such
 questions at its end instead ([pages.md](pages.md)). A question made from scratch has no line.

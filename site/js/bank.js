@@ -119,8 +119,8 @@ const bkRuns = runs => runs.reduce((out, r, k) => {
 const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects || []).flatMap(function words(o) {
   return o.t === "text" ? o.paras.map(p => bkRuns(p.runs)) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
 }).join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
-function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs)
-  const m = q.meta || {}, created = new Date(q.created);
+function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs): what its pages need
+  const m = q.meta || {}, created = new Date(q.created), bank = C?.byId[q.derived_from?.id], srcs = Object.keys(q.pieces || {}).filter(k => k.startsWith("source:"));
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
     skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
     ...(p.meta?.material ? { material: p.meta.material } : {}), depends_on: p.depends_on || [], given: p.given ?? null }));
@@ -129,8 +129,10 @@ function bkEntry(q) {                                       // an index entry, a
            section: q.section ?? C?.byId[q.derived_from?.id]?.section ?? null,
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
            in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], ...(m.dated_note ? { dated_note: m.dated_note } : {}),
+           ...(m.material ? { material: m.material } : {}), ...(q.alternatives ? { alternatives: q.alternatives } : {}),
+           ...(bank?.supp ? { supp: bank.supp } : {}),          // (a copy's supplementary sheets, its paper's: the bank question's)
            answer: q.answer ?? null, ...(q.ticks ? { ticks: true } : {}), parts,
-           sources: Object.keys(q.pieces || {}).filter(k => k.startsWith("source:")).map(k => k.slice(7)).sort() };
+           sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)) };
 }
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
   if (!C) return;
