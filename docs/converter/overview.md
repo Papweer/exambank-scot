@@ -257,8 +257,8 @@ commit it on its own, never with code.
   above 11 pt (`HOUSE_SIZE`); formulas keep their printed size and texts their printed first baselines. A text over
   its room takes a negative tracking of up to 5% (`TRACK_MAX`), then one scale for its figure or table, a re-break,
   or a shrink no smaller than 0.85 (`GROUP_MIN`), else it is flagged ([5_assembly.md](5_assembly.md)).
-- **AH Mathematics is shown as printed** on the site but stays in every measurement and comparison: its
-  formulas are the hardest test of the converter.
+- **AH Mathematics stays in every measurement and comparison**: its formulas are the hardest test of the
+  converter.
 - **One course per call** for convert and compare: a worker keeps every course's documents it has seen, and nine
   courses in one call exhausted a 15 GB machine.
 - **No compatibility code.** The site is not public: a format change is made everywhere at once, with no migration.

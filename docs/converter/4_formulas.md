@@ -963,8 +963,7 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 - **No model and no hand answers.** The rules read every formula; one they cannot read is flagged for review and
   converted later by a person. `courses/<course>/maths_model.json` (paid readings from an earlier converter) is kept
   untouched and never read by the run; it may serve to validate a rule, checked against the page first.
-- **Formulas are LaTeX drawn by MathJax**, never the printed glyphs (but a course shown as printed, outside the
-  editor). The bar is the printed content exactly and a close look.
+- **Formulas are LaTeX drawn by MathJax**, never the printed glyphs. The bar is the printed content exactly and a close look.
 - **Chemistry equations typed as text stay text runs** (their arrows in sqa-font), not mhchem; a formula only where the
   paper set one as a formula.
 - **The formula glyphs are traced from the papers' designs** (Times New Roman, Symbol, MT Extra, Trebuchet MS), not left
@@ -992,4 +991,4 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 - **Formulas keep their printed size** when a document is re-set.
 - **Targets are floors.** The aim is every formula as printed: as wide, its glyphs where printed, its look; the
   thresholds stay tight. What counts as malformed is what a reader sees broken, not spacing or size.
-- **AH Mathematics is in every measurement**, though shown as printed.
+- **AH Mathematics is in every measurement** and comparison.

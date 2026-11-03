@@ -77,7 +77,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's own furniture (a header's, repeated, a margin's or column rule: `PAGE_FURNITURE`; not a figure's piece hidden under its later fills, unseen in print too), so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error), but for a part's own heading, which a question's `context` names; one failure per row of it |
-| `border` | Paper side: two of the question's pieces whose regions meet across a printed upright that is not furniture (`UPRIGHT`, 1.5 pt wide at most, running `CROSSED`, 3 pt, past the border either way): a ruled table or a figure cut between two parts. A reason and malformed |
+| `border` | Paper side: two of the question's pieces whose regions meet across a printed upright that is not furniture (`UPRIGHT`, 1.5 pt wide at most, running `SHARE`, 6 pt, past the border either way): a ruled table or a figure cut between two parts. A reason and malformed |
 | `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice); a total alone on its line right under another, nothing between in the column, is its section's and not counted ("(4)" over "(20)", old AH Biology's units), and so is one under a part's last question equal to its part's sum (old Higher History's "(30)" closing each Special Topic) |
 
 `outside` is found on every question of the page, as the text belongs to none of them.
@@ -707,8 +707,8 @@ print, re-set sides, and formulas a little unlike their print where MathJax cann
   re-set overlaps: look at such frames by eye.
 - **A re-set side's words are not judged against the page.** A whole block moved by re-setting passes; only a line
   off its neighbours or a word off its line fails.
-- **A capture is reused** whenever the drawer stamp and the export digest match, `--force` or not: `--force` compares
-  again, it does not draw again. To draw a question again, remove its files from the course's `cache/captures/`.
+- **A capture is reused** whenever the drawer stamp and the export digest match, except under `--force`, which draws
+  every question it takes again and compares it again (`compare --force <id>` for one question).
 - **Thresholds are measured on the papers.** Loosening one to clear a flag hides real differences (a single small
   mark, 0.03 to 0.05 em², can be a lost minus sign): find the cause instead.
 

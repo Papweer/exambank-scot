@@ -51,7 +51,7 @@ pipeline/             the converter: pdf/, text/, measures/ (reading), index/, s
 tools/                the Python: classification, course reports, item statistics, answer spaces, fonts; the MathJax
                       fits (fit-mathjax.ts, fit-fences.ts); devsite/ (the review page)
 site/                 the website: js/ (the app; core/ the rendering core the converter shares), css/, page.html,
-                      data/ (the dataset, in git), fonts/ (sqa-font, sqa-code, sqa-serif); build.py, serve.py,
+                      data/ (the dataset, in git), fonts/ (sqa-font, sqa-scheme, sqa-code, sqa-serif); build.py, serve.py,
                       publish.py and wrangler.jsonc (Cloudflare Workers), hide.py and hidden.json
 tests/                the website's and the editor's browser tests, the core's layout cases (layout_golden.json)
 docs/                 how it all works (docs/README.md)
@@ -80,7 +80,7 @@ COURSE=C .venv/bin/python tools/check.py                      # the classificati
 COURSE=C .venv/bin/python tools/reports.py --show             # the course reports read part by part
 COURSE=C .venv/bin/python tools/itemstats.py                  # the schemes' item statistics
 COURSE=C .venv/bin/python tools/answer_space.py               # a booklet course's answer spaces
-.venv/bin/python tools/sqa_font.py                            # sqa-font, sqa-code, sqa-serif and their metrics
+.venv/bin/python tools/sqa_font.py                            # sqa-font, sqa-scheme, sqa-code, sqa-serif and their metrics
 .venv/bin/python tools/trace_font.py                          # the traced fonts they are built from (rarely)
 ```
 

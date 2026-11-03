@@ -73,7 +73,7 @@ Contents:
 | [converter/2_index.md](converter/2_index.md) | Stage 2: the index: questions and their regions, the scheme, part labels and trees, marks and facts, supplementary sheets, credits, overrides, the gate |
 | [converter/3_structure.md](converter/3_structure.md) | Stage 3: structure: the claim order and ledger, merged parts, slots, tables, underlines, answer space, text sections and runs (tracking, kerning, spaces), figures, option letters |
 | [converter/4_formulas.md](converter/4_formulas.md) | Stage 4: formulas: the reader, LaTeX, each formula's own settings, a document's equation style, MathJax and its tuning, the maths check, the fits |
-| [converter/5_assembly.md](converter/5_assembly.md) | Stage 5: frames, answer space, scheme frames, corrections and text overrides, options, re-setting, the question and work files, figure files and originals, the site export |
+| [converter/5_assembly.md](converter/5_assembly.md) | Stage 5: frames, answer space, scheme frames, corrections and text overrides, options, re-setting, the question and work files, figure files, the site export |
 | [converter/6_checks.md](converter/6_checks.md) | Stage 6: the checks and their codes, the comparison, the review list, the review page, verdicts and digests, how a flag is cleared |
 | [courses/adding_a_course.md](courses/adding_a_course.md) | Adding a course step by step: what a course owns, `course.json`, the index, conversion, the classification, the export and the site |
 | [courses/subjects.md](courses/subjects.md) | The SQA subjects: what the site leaves out, the courses in the bank, what other subjects need, the order of work, where the papers are, permission |

@@ -38,7 +38,7 @@ Contents:
   each figure file's sha256, goes into the reports database: `compare` tells by it which questions changed since they
   were compared ([run_and_tools.md](run_and_tools.md)). A correction that matches nothing fails the stage.
 - **The run** (`cli.ts convert`) writes each question's files under `courses/<c>/pipeline/export/` (only those whose
-  bytes changed), removes the files of `q/<id>/` it no longer writes (`pruneFigures`), and stores the reports and the
+  bytes changed), removes the files of `q/<id>/` it no longer writes (`run/files.ts` `writeQuestion`), and stores the reports and the
   digest in `reports.sqlite` ([run_and_tools.md](run_and_tools.md)).
 - **The site export** (`cli.ts export-site --course C | --all-courses`) runs after `convert` and the classification,
   and writes `site/data/<c>/` ([The site export](#the-site-export)).
@@ -66,7 +66,7 @@ Contents:
 | `tools/export-site.ts` | `exportSite`: the site's dataset for a course |
 | `tools/sitequestion.ts` | `siteQuestion`, `indexEntry`, `labelsOf`, `commandWords`, `plainText`: a question as the site gets it |
 | `tools/glyphsheet.ts` | `GlyphSheet`: a course's formula glyphs, once |
-| `tools/sheets.ts` | `sheetPage`: a sheet's page as the site gets it, its SVG (`sheetSvg`) or image (`sheetImage`), and its text layer (`sheetText`) |
+| `tools/sheets.ts` | `sheetPage`: a sheet's page as the site gets it, its SVG (`sheetSvg`) and its text layer (`sheetText`) |
 | `site/js/core/compact.js`, `rebreak.js`, `layout.js`, `frame.js` | The site's core, which re-setting uses: compaction, re-breaking, line placing ([../site/rendering.md](../site/rendering.md)) |
 
 ## The question writer, step by step

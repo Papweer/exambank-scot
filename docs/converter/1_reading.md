@@ -164,7 +164,7 @@ glyphs set alone on a scratch display list, and its ascender share is read from 
 | A course's PDF | `courses/<c>/pipeline/cache/raw/<source>-<key>.bin` |
 | A shared voter (`shared/font_sources/*.pdf`) | `cache/pipeline/raw/shared_<name>-<key>.bin` at the repository root |
 
-`rawKey(pdf)` is 16 hex digits of a stamp of the PDF's bytes, `MUPDF_VERSION`, `TRACE_VERSION` (3) and the module
+`rawKey(pdf)` is 16 hex digits of a stamp of the PDF's bytes, `MUPDF_VERSION`, `TRACE_VERSION` (4) and the module
 stamp of `trace.ts` with everything it imports (`colour.ts`, `glyphkeys.ts`, `mupdf.ts`, `core/root.ts`). Writing a new
 key deletes the source's other files, so the cache holds one trace a PDF. An unreadable file is traced again with a
 warning. The file is `core/packed.ts`'s format: a JSON header with each typed array replaced by its dtype, length and
@@ -364,7 +364,8 @@ names and proposes them again, a check of the tool.
 BMP and a range list above it. JavaScript's own classes differ ("²" and "①" are digits to Python; U+001C-U+001F and
 U+0085 are spaces to Python, U+FEFF is not). `cls(cp)` gives the bits, `CLS` names them; `isAlpha()`, `isDigit()`,
 `isAlnum()`, `isSpace()`, `isUpper()`, `isLower()` work on whole strings; `strip()` and `split()` use Python's
-spaces. It also has the mathematical alphanumerics: `mathAlnum()`, `mathItalic()` ("h" is ℎ), `mathBold()`, and
+spaces. It also has the mathematical alphanumerics: `mathAlnum()` (a mathematical letter or digit as its plain
+character, bold and italic: ℎ is an italic "h"), `mathBold()`, and
 `isSelector()` (a variation selector, part of the character before it). The table is data: no generator is kept.
 
 ## Characters

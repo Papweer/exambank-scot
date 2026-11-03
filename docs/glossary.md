@@ -174,8 +174,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 
 ## E
 
-- **Edit file**: a question's `q/<id>.edit.<v>.json` in the build: the converted formulas and drawings only the editor
-  needs, for a question shown as printed. [site/overview.md](site/overview.md#the-build)
 - **`eq`**: which equation style a formula run is drawn in: absent, the paper's; 1, the scheme's.
   [format.md](format.md#formula-run)
 - **Equation style** (`maths_styles`): a document's MathJax style: the shared style with what its own formulas show its

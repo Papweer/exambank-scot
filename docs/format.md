@@ -451,9 +451,8 @@ supplementary sheets it uses) where it has any.
 
 **What the build makes of it.** `site/build.py` turns each course's dataset into what the site fetches: a
 `course.json` (the index, search text, taxonomy, relationships, profile, sheets, supplementary sheets and every question
-file's version), a file per question in full with its drawings, and for a question shown as printed an edit file with
-what only the editor needs. Its index entries keep fewer fields and gain `v`, the hash of the
-question's file, which a copy's `derived_from` compares. Details: [site/overview.md](site/overview.md#the-build).
+file's version) and a file per question in full with its drawings. Its index entries keep fewer fields and gain `v`,
+the hash of the question's file, which a copy's `derived_from` compares. Details: [site/overview.md](site/overview.md#the-build).
 
 ## What the browser keeps: the bank format
 
