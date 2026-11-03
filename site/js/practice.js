@@ -171,16 +171,25 @@ const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, g
 const elapsed = () => { const R = PR.run; return Math.floor((Date.now() - R.start - R.paused - (R.pausedAt ? Date.now() - R.pausedAt : 0)) / 1000); };
 const clock = s => { s = Math.abs(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(x).padStart(2, "0")}`; };
 const minutes = s => { const t = Math.max(1, Math.round(s / 60)), h = Math.floor(t / 60); return h ? `${h} h${t % 60 ? ` ${t % 60} min` : ""}` : `${t} min`; };   // (rounded first: 7,170 s is 2 h)
+const timeLeft = () => PR.run.limit - elapsed();
+const timeCls = left => `pr-time${left < 0 ? " over" : left < 300 ? " low" : ""}`;
+const timeWords = left => left < 0 ? `Time's up · +${clock(left)}` : `${clock(left)} left`;
 function timerHtml() {
-  const R = PR.run, left = R.limit - elapsed();
-  return `<span class="pr-time${left < 0 ? " over" : left < 300 ? " low" : ""}">${icon("clock")}<b>${left < 0 ? `Time's up · +${clock(left)}` : `${clock(left)} left`}</b></span>
+  const R = PR.run, left = timeLeft();
+  return `<span class="${timeCls(left)}">${icon("clock")}<b>${timeWords(left)}</b></span>
     ${iconbtn(R.pausedAt ? "play" : "pause", R.pausedAt ? "Carry on" : "Pause", 'data-act="pr-pause"', "pr-pausebtn")}`;
 }
+// Each second only the clock's words change: Pause keeps its place and its focus; pressed, it is
+// changed where it is. Time's up is said once, in a toast (a live region)
 let prTick = 0;
 function tick() {
-  const el = $("#pr-timer");
-  if (!el || !PR.run || PR.run.finished) { clearInterval(prTick); prTick = 0; return; }
-  el.innerHTML = timerHtml();
+  const el = $("#pr-timer"), R = PR.run;
+  if (!el || !R || R.finished) { clearInterval(prTick); prTick = 0; return; }
+  const left = timeLeft(), time = $(".pr-time", el), b = $(".pr-pausebtn", el), name = R.pausedAt ? "Carry on" : "Pause";
+  time.className = timeCls(left);
+  time.querySelector("b").textContent = timeWords(left);
+  if (b.getAttribute("aria-label") !== name) { b.innerHTML = icon(R.pausedAt ? "play" : "pause"); b.setAttribute("aria-label", name); b.title = name; }
+  if (left < 0 && !R.saidUp) { R.saidUp = true; toast("Time's up: carry on, or finish and mark"); }
 }
 
 // ---------- drawing: a question with the parts shown, its scheme, one part's question ----------

@@ -329,6 +329,8 @@ await page.evaluate(() => { PR.mode = "paper"; PR.timer = "exam"; go("practice")
 await until(() => document.querySelector('[data-act="pr-start"]'));
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-pq").length > 0 && document.querySelector("#pr-timer"));
+const pauseHeld = await page.evaluate(async () => { const b = $(".pr-pausebtn"); b.focus(); await new Promise(r => setTimeout(r, 1300)); return document.activeElement === b && b.isConnected; });
+check(pauseHeld, "a timed paper's Pause keeps its place and its focus as the clock ticks");
 await page.evaluate(() => { PR.run.used = 60; PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelectorAll(".pr-section").length > 0);
 check(true, "Practice as a paper, timed, then marked");
