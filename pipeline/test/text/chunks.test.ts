@@ -54,12 +54,16 @@ test("an operator binds a gap up to an em after it", () => {
   assert.deepEqual(cut([...plus, ...word("energy", end(plus) + 1.2 * SZ)]), ["E +", "energy"]);
 });
 
-test("a vertical rule between two glyphs cuts; one off the line or through a glyph's edge does not", () => {
+test("a vertical rule between two glyphs cuts; one off the line, through a glyph's edge or between a word's letters set tight does not", () => {
   const a = word("12", 100), b = word("34", end(a) + 0.3 * SZ), mid = (end(a) + b[0]!.x) / 2;
   const rule = (x: number, y0: number, y1: number): Box => [x - 0.25, y0, x + 0.25, y1];
   assert.deepEqual(cut([...a, ...b], { vrules: [rule(mid, 80, 120)] }), ["12", "34"]);
   assert.deepEqual(cut([...a, ...b], { vrules: [rule(mid, 40, 80)] }), ["1234"]);
   assert.deepEqual(cut([...a, ...b], { vrules: [rule(end(a) - 0.5, 80, 120)] }), ["1234"]);
+  const exe = word("exe", 100), rcise = word("rcise", end(exe) + 0.01 * SZ);   // (old AH Biology 2012's "exercise", a rule
+  assert.deepEqual(cut([...exe, ...rcise], { vrules: [rule(end(exe), 80, 120)] }), ["exercise"]);   // through it)
+  const of = word("of", 100), dev = word("Developing", end(of) + 0.05 * SZ);   // (AH History 2016's scheme: two cells' lines
+  assert.deepEqual(cut([...of, sp(end(of)), ...dev], { vrules: [rule(end(of) + 0.025 * SZ, 80, 120)] }), ["of", "Developing"]);   //  flush to their column rule)
 });
 
 test("a drawn line crossing the letters' height in a gap of a tenth of an em or more cuts (a structural formula's bond); one above them, or in a tighter gap, does not", () => {
