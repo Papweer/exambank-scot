@@ -270,8 +270,8 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .ea-body { display: grid; grid-template-columns: 284px minmax(0, 1fr) 300px; gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
 .ea[data-parts="folded"] .ea-body { grid-template-columns: 44px minmax(0, 1fr) 300px; }
-.ea-desk .desk { min-height: 60vh; padding: 18px 12px; }
-.ea-side, .ea-parts { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 16px); max-height: calc(100vh - var(--sticky-top) - var(--ea-bar-h, 96px) - 32px);
+.ea-desk .desk { min-height: 60svh; padding: 18px 12px; }
+.ea-side, .ea-parts { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 16px); max-height: calc(100dvh - var(--sticky-top) - var(--ea-bar-h, 96px) - 32px);
                       overflow-y: auto; overscroll-behavior-y: none; padding: 12px; }
 .ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
                 margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
@@ -366,7 +366,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .pop.dt-markpop { min-width: 0; }                        /* (a part's marks over where they print: ) */
 .dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .ed-poph { font-weight: 600; }
-.dt-rellist { display: flex; flex-direction: column; gap: 8px; max-height: min(320px, 50vh); overflow: auto; }
+.dt-rellist { display: flex; flex-direction: column; gap: 8px; max-height: min(320px, 50dvh); overflow: auto; }
 .dt-relgroup { display: flex; flex-direction: column; gap: 1px; }
 .dt-relunit { font-size: .8em; font-weight: 600; color: var(--subtext0); }
 .dt-rel { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-radius: 5px; cursor: pointer; }

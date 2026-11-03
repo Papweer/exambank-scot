@@ -243,7 +243,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 
 /* ---------- choosing parts, in a window ---------- */
 .bd-pwin { width: min(560px, 100%); }
-.bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; overscroll-behavior-y: none; }
+.bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60dvh; overflow-y: auto; overscroll-behavior-y: none; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
 .bd-prow:hover { background: var(--hover-row, var(--surface0)); }
 .bd-prow .check-label b { font-weight: 600; }
@@ -261,7 +261,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 .b-adding > .icon { color: var(--subtext0); }
 
 /* a row's preview, beside the contents (as wide as the question drawn) */
-.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
+.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62dvh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
             background: var(--mantle); box-shadow: var(--shadow-pop); pointer-events: none; }
 .bd-rowpv.over { z-index: 96; }                       /* (beside the parts window, over its scrim: ) */
 .bd-rowpv .bd-pvon { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }

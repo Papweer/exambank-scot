@@ -73,9 +73,9 @@
 .pop-layer.as-sheet { display: flex; align-items: flex-end; background: var(--scrim); }
 .pop-layer.as-screen { background: var(--scrim); }
 .theme-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--surface0); }
-.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior-y: none; padding: 6px; background: var(--base);
+.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior-y: none; padding: 6px; background: var(--base);
        border: 1px solid var(--surface1); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
-.as-sheet .pop { position: relative; width: 100% !important; max-width: none; max-height: 86vh; border-radius: var(--r-panel) var(--r-panel) 0 0; border: 0;
+.as-sheet .pop { position: relative; width: 100% !important; max-width: none; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0; border: 0;
                  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); animation: sheet-in .18s ease-out; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes sheet-in { from { transform: translateY(30px); opacity: .6; } }
@@ -104,7 +104,7 @@
 .pop.cp { display: flex; flex-direction: column; overflow: hidden; padding: 12px 12px 0; background: var(--mantle); }
 .as-sheet .pop.cp { padding-bottom: 0; }
 .pop.cp.screen-pop { inset: 20px; width: auto; max-width: none; max-height: none; padding: 16px 20px 0; }
-.as-sheet .pop.cp.screen-pop { inset: auto; max-height: 86vh; padding: 12px 12px 0; }   /* (a sheet from the foot: its own height, the subjects scrolling) */
+.as-sheet .pop.cp.screen-pop { inset: auto; max-height: 86dvh; padding: 12px 12px 0; }   /* (a sheet from the foot: its own height, the subjects scrolling) */
 .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 10px; font-size: 1.15em; }
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding-bottom: 12px; }
 

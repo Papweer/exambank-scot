@@ -74,7 +74,7 @@
 .cv-covers { min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 10px; border-radius: var(--r-panel); background: var(--mantle); }
 .cv-fig { position: relative; margin: 0; }
 .cv-ppage { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
-@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .cv-side { max-height: 30vh; } }
+@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .cv-side { max-height: 30dvh; } }
 /* narrow: the title and buttons on one row, the hint under them; the covers one under another, or one at
    a time with a switch (cvSize: data-lay) */
 @media (max-width: 720px) { .cv-whead { flex-wrap: wrap; } .cv-whead .dialog-title { margin-right: auto; } .cv-hint { order: 3; flex-basis: 100%; } }

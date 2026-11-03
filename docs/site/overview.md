@@ -219,6 +219,9 @@ Conventions:
 - The layout follows the app's width, not the window's. `MODES` in `nav.js` sets the bar's mode: desktop from 1024 px,
   tablet from 720 px, phone below that. The stylesheets use `@container app` queries at 1280, 1024 and 720 px (and a few
   others), with `(pointer: coarse)` for larger controls on touch screens.
+- A height taken from the screen's is in `dvh`, never `vh`: Safari's bars take part of an iPad's screen and shrink or
+  grow as the page scrolls, and `vh` is the height without them, so a window, a menu or a sticky panel sized by it ran
+  under the bars. A least height that should not move as they do is in `svh` (the editor's desk).
 - Each page's state is one object: `state` (app.js), `B` (Browse), `PR` (Practice), `BD` (the builder), `CV` (covers),
   `LB` (My library), `ED` (the editor).
 - The keyboard's focus is kept: a page drawn again finds the control that had it by what it does (its id, or its
