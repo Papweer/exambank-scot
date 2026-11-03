@@ -130,7 +130,7 @@ function thTabIcon(p) {
     + `<path d="${SITE.logo.fold}" fill="none" stroke="${bg}"/><path d="${SITE.logo.e}" fill="${bg}"/></g></svg>`)}`;
 }
 function setCorners(v) { thChoose({ corners: v }); applyTheme(); refillPop(themePop()); }   // (the menu kept open, as for a font)
-const thChoose = changes => { Object.assign(TH, changes); Object.assign(thChosen, changes); store.set("scheme", thChosen); };
+const thChoose = changes => { Object.assign(TH, changes); store.change("scheme", {}, v => Object.assign(v, changes), thChosen); };   // (another tab's choices kept)
 thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
 function setTheme(mode) { thChoose({ mode }); applyTheme(); navbar(); }
 function setScheme(id) {                                   // (the scheme for its mode, shown at once)

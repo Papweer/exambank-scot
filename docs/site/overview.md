@@ -307,7 +307,10 @@ says so, and the site test fails on any request that is.
 
 Kept for the visit only, in memory: every page's filters and choices.
 
-`store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows,
+`store` (ui.js) wraps localStorage and says nothing when storage is refused. A value every tab shares (the practice
+record, the starred questions and courses, the sets in hand, the theme's choices) is changed where it stands, not as
+the tab last read it (`store.change`: one course's entry, one question's), and each tab hears the others' writes
+(`store.watch`, the storage event), so two tabs never wipe each other's. Without IndexedDB (some private windows,
 blocked site data), your questions last for the visit (`bkLoad`), and My library and the editor say so. A write that
 fails says so once a visit (`bkWrite`), and a save that fails is "Not saved", its changes still to save (`edSave`).
 Tabs of the site hear each other (a `BroadcastChannel`): a question or a course's papers kept in one is read again in

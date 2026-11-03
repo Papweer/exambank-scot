@@ -62,14 +62,15 @@ const B = {
 };
 // the starred questions, kept in this browser for each course: {course: [id]}
 const starredQs = store.get("starred", {});
-function toggleStar(id) {
-  if (B.starred.has(id)) B.starred.delete(id); else B.starred.add(id);
-  starredQs[C.id] = [...B.starred];
-  store.set("starred", starredQs);
+function toggleStar(id) {                                  // (on the stars as stored: another tab's kept)
+  store.change("starred", {}, v => { const on = new Set(v[C.id] || []); if (on.has(id)) on.delete(id); else on.add(id); v[C.id] = [...on]; }, starredQs);
+  B.starred = new Set(starredQs[C.id]);
 }
+store.watch("starred", {}, v => { refill(starredQs, v); if (C) B.starred = new Set(starredQs[C.id]); });
 onCourse(browseFilters);
 perCourse(B, () => ({ q: "", sel: {}, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
                       full: new Set(), starred: new Set(starredQs[C.id]), scrollY: 0 }));   // (a course's first time: nothing chosen)
+onCourse(() => { B.starred = new Set(starredQs[C.id]); });   // (as stored: another tab may have starred since this course was last shown)
 const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];

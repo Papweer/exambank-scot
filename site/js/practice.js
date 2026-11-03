@@ -36,15 +36,15 @@ function prCustom() {
 // or a tab the browser dropped, finds it again: written after each click, key or change on Practice and when the page
 // is hidden. A set not finished comes back with its clock stopped where it was last kept, until Carry on.
 const prRuns = store.get("practice", {});
+store.watch("practice", {}, v => refill(prRuns, v));       // (another tab's sets, each course's its own: )
 function prKept() {
   const R = prRuns[C.id], items = R?.items.filter(it => C.byId[it.id]);
   if (!items?.length) return null;
   return { ...R, items, i: Math.min(R.i, items.length - 1), seen: new Set(R.seen), pausedAt: R.finished ? R.pausedAt : R.pausedAt ?? R.keptAt };
 }
-function prKeep() {
-  if (!PR.run) delete prRuns[C.id];
-  else prRuns[C.id] = { ...PR.run, seen: [...PR.run.seen], keptAt: Date.now() };
-  store.set("practice", prRuns);
+function prKeep() {                                        // (this course's set only: the others as stored)
+  const run = PR.run && { ...PR.run, seen: [...PR.run.seen], keptAt: Date.now() };
+  store.change("practice", {}, v => { if (run) v[C.id] = run; else delete v[C.id]; }, prRuns);
 }
 const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };

@@ -183,8 +183,8 @@ document.addEventListener("click", ev => {
       return refillCourse();
     case "cp-star": {
       const k = courseKey(d.level, d.subject);
-      if (state.starred.has(k)) state.starred.delete(k); else state.starred.add(k);
-      store.set("starred-courses", [...state.starred]);
+      const v = store.change("starred-courses", [], list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else list.push(k); });   // (as stored: )
+      state.starred = new Set(v);
       return refillCourse();
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();

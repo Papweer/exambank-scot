@@ -170,16 +170,16 @@ const findWords = q => [...searchNorm(q).matchAll(/["“”]([^"“”]*)["“�
 // The practice record: each question's last try (the mark entered, or none), kept in this browser for each course;
 // Practice writes it, Browse filters by it
 const record = store.get("record", {});
+store.watch("record", {}, v => refill(record, v));         // (another tab's tries: )
 const recOf = id => record[C.id]?.[id];
 function noteTry(id, got, of) {                            // got: the mark entered, or null (tried, no mark)
-  (record[C.id] ||= {})[id] = { got, of, at: Date.now() };
-  store.set("record", record);
+  store.change("record", {}, r => { (r[C.id] ||= {})[id] = { got, of, at: Date.now() }; }, record);
 }
 function clearRecord() {                                   // (Settings: this course's record forgotten, Undo bringing it back: )
   const was = record[C.id];
   if (!was || !Object.keys(was).length) return toast("Nothing to clear: no practice kept for this course");
-  delete record[C.id]; store.set("record", record); redraw();
-  toast(`Your practice record for ${C.name} is cleared`, () => { record[C.id] = was; store.set("record", record); redraw(); });
+  store.change("record", {}, r => { delete r[C.id]; }, record); redraw();
+  toast(`Your practice record for ${C.name} is cleared`, () => { store.change("record", {}, r => { r[C.id] = { ...was, ...r[C.id] }; }, record); redraw(); });
 }
 const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
@@ -551,6 +551,7 @@ const state = {
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (builder.js)
 };
+store.watch("starred-courses", [], v => { state.starred = new Set(v); });   // (another tab's: )
 function go(page, arg = null) {                           // (to a page of the course shown; the same address: drawn again)
   const url = addressOf(page, arg);
   if (url === location.pathname) return route();

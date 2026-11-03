@@ -181,6 +181,19 @@ await until(() => document.querySelector(".ph-title") && document.querySelector(
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
 check(await page.evaluate(id => document.title === pageTitle() && document.title.startsWith(`${C.title} ${titleOf(C.byId[id])}`), qid), "the tab's title names the course and the question", await page.title());
 check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
+{                                                               // (two tabs: each writes on what is stored, not on its own copy, and
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }), at = `${base}${await page.evaluate(() => C.id)}/browse`;   //  hears the
+  const [one, two] = [await ctx.newPage(), await ctx.newPage()];   //  other's: )
+  for (const p of [one, two]) { watch(p); await p.goto(at); await p.waitForFunction(() => typeof C !== "undefined" && C && document.querySelector("#b-q"), null, { timeout: 30000 }); }
+  const ids = await one.evaluate(() => C.entries.slice(0, 2).map(e => e.id));
+  await one.evaluate(id => { toggleStar(id); noteTry(id, 1, 2); }, ids[0]);
+  await two.evaluate(id => { toggleStar(id); noteTry(id, 2, 2); }, ids[1]);
+  await one.waitForFunction(id => B.starred.has(id), ids[1], { timeout: 5000 }).catch(() => {});
+  const both = await one.evaluate(([a, b]) => ({ stored: (store.get("starred")[C.id] || []).length, tries: [a, b].filter(x => store.get("record")[C.id]?.[x]).length,
+    heard: B.starred.has(b) && !!recOf(b) }), ids);
+  check(both.stored === 2 && both.tries === 2 && both.heard, "two tabs: each one's stars and tries kept, and heard by the other", JSON.stringify(both));
+  await ctx.close();
+}
 {                                                               // (the browser's print, : the page's title and its sheet
   const printedQ = () => page.evaluate(() => {                  //  at its printed size, nothing of the app's, in the light scheme's ink)
     const s = $(".main .desk > .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";

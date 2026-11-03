@@ -36,7 +36,19 @@ const creditsHtml = cs => `<div class="q-credits"><b>${CREDITS_HEAD}</b>${cs.map
 const store = {                                            // the browser's storage (quiet where there is none)
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); } catch {} },
+  // A value every tab of the site shares, changed where it stands now, not as this tab last read it (another tab may
+  // have written since: ); `into`, this tab's copy, made the stored value. -> the value stored
+  change(key, fallback, fn, into = null) {
+    const v = this.get(key, fallback);
+    fn(v);
+    this.set(key, v);
+    if (into) refill(into, v);
+    return v;
+  },
+  // fn(value) when another tab writes key (the storage event: never for this tab's own writes)
+  watch(key, fallback, fn) { addEventListener("storage", ev => { if (ev.key === `qb-${key}`) fn(this.get(key, fallback)); }); },
 };
+const refill = (obj, from) => { for (const k of Object.keys(obj)) delete obj[k]; Object.assign(obj, from); };   // (an object's contents another's, the object kept)
 
 // ---------- helpers ----------
 const $ = (sel, el = document) => el.querySelector(sel);
