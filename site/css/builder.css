@@ -133,6 +133,9 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-qtools[hidden], .bd-stools[hidden] { display: none; }
 .bd-qtools { z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); box-shadow: var(--shadow-pop); }
 .bd-qtools .btn[aria-pressed="true"] { background: var(--surface1); color: var(--text); }   /* (New page while on) */
+.bd-qtools.narrow { flex-wrap: wrap; }                 /* (a page narrower than its words: icons, named for the ear and the pointer) */
+.bd-qtools.narrow .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bd-qtools.narrow .btn { width: var(--ctl-sm); padding: 0; }
 .bd-qlabel { min-width: 24px; padding: 0 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .bd-stools { z-index: 6; pointer-events: none; }

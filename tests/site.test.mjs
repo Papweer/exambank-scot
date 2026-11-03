@@ -396,6 +396,24 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
   await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(300);
   check(!wide && !phone, "a toast stands clear of the builder's floating tools, on a desktop and a phone", wide || phone);
 }
+{                                                               //
+  const tools = () => page.evaluate(() => {
+    const id = paperItems().written[0], first = $(`.bd-block[data-item="${id}"][data-first]`);
+    first.scrollIntoView({ block: "center" }); BD.hov = id; bdTools();
+    const q = $(".bd-qtools"), t = q.getBoundingClientRect(), pg = first.closest(".bd-page").getBoundingClientRect();
+    const out = { inside: t.left >= pg.left && t.right <= pg.right, narrow: q.classList.contains("narrow"), named: $$(".btn", q).every(b => b.textContent.trim()) };
+    BD.hov = null; bdTools();
+    return out;
+  });
+  const wide = await tools();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => { BD.layOpen = true; redraw(); }); await page.waitForTimeout(300);
+  const narrow = await tools();
+  await page.evaluate(() => { BD.layOpen = false; redraw(); });
+  await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(300);
+  check(wide.inside && !wide.narrow && narrow.inside && narrow.narrow && narrow.named,
+        "a question's tools stay on its page: with their words where they fit, icons still named where the page is narrow (1024 px, Layout open)", JSON.stringify({ wide, narrow }));
+}
 check(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
   return slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions stands right under the paper's end mark");
 check(await page.evaluate(() => !!$(".bd-contents .bd-caddrow[data-act='bd-addq']")), "and at the foot of the contents");

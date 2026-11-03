@@ -657,7 +657,9 @@ step is every change the pages are drawn again for, up to 100 back. A paper open
 
 - **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
   above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯, New page shown pressed
-  while the question starts a new page (the maintainer's bug list, 2026-10-29). A click picks the question.
+  while the question starts a new page (the maintainer's bug list, 2026-10-29). A click picks the question. The bar
+  stays on the question's page as the canvas shows it, at the question's right; a page narrower than its words (a phone,
+  1024 px with Layout open) shows its icons alone, named still.
 - **Answer spaces.** The space under a part shows dashed, in the builder only. Pointed at or tapped, it shows:
   - a handle on its bottom edge, dragged by half lines (`BD_SNAP`, 10.5 pt);
   - − and + buttons, which change a ruled space by its lines (the paper's pitch) and any other by 21 pt (`BD_LINE`);

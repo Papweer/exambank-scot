@@ -739,7 +739,11 @@ function bdTools() {                                       // what the tools sho
   if (!q || !s) return;
   const id = BD.hov || BD.sel, key = BD.sp;                // (on touch, the question tapped)
   q.hidden = !id || !$(`:is(.bd-block, .bd-msblock)[data-item="${id}"][data-first]`);
-  if (!q.hidden && q.dataset.id !== id) { q.innerHTML = bdToolsHtml(id); q.dataset.id = id; }
+  if (!q.hidden && q.dataset.id !== id) {
+    q.innerHTML = bdToolsHtml(id); q.dataset.id = id;
+    q.classList.remove("narrow"); Object.assign(q.style, { maxWidth: "", left: "0px" });
+    q.dataset.w = q.offsetWidth;                           // (its width with its words, nothing limiting it: bdPlaceTools)
+  }
   s.hidden = !key || !bdSpaceEl(key);
   for (const el of $$(".bd-space.on")) el.classList.remove("on");
   if (!s.hidden) bdSpaceEl(key).classList.add("on");
@@ -750,9 +754,16 @@ function bdPlaceTools() {
   const canvas = $(".bd-canvas"), q = $(".bd-qtools"), s = $(".bd-stools");
   if (!canvas || !q) return;
   const c = canvas.getBoundingClientRect();
-  if (!q.hidden) {
-    const first = $(`:is(.bd-block, .bd-msblock)[data-item="${q.dataset.id}"][data-first]`);
-    if (first) { const r = first.getBoundingClientRect(); Object.assign(q.style, { left: `${Math.max(4, r.right - c.left - q.offsetWidth + 6)}px`, top: `${r.top - c.top - q.offsetHeight - 3}px` }); }
+  if (!q.hidden) {                                         // (over the question's first block, at its right, inside its page as
+    const first = $(`:is(.bd-block, .bd-msblock)[data-item="${q.dataset.id}"][data-first]`);   //  the canvas shows it: on a narrow
+    if (first) {                                           //  page its words go, its icons keeping their names)
+      const r = first.getBoundingClientRect(), pg = first.closest(".bd-page").getBoundingClientRect();
+      const lo = Math.max(pg.left, c.left) + 4, hi = Math.min(pg.right, c.right) - 4;
+      q.classList.toggle("narrow", +q.dataset.w > hi - lo);
+      q.style.maxWidth = `${Math.max(0, hi - lo)}px`;
+      const w = q.offsetWidth;
+      Object.assign(q.style, { left: `${Math.max(lo, Math.min(hi - w, r.right + 6 - w)) - c.left}px`, top: `${r.top - c.top - q.offsetHeight - 3}px` });
+    }
   }
   if (!s.hidden) {
     const sp = bdSpaceEl(s.dataset.key);
