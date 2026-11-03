@@ -381,7 +381,8 @@ picked, typed in, moved and deleted as any text is, can sit over the lines anywh
 again by a click. The row's height follows what it holds: after every change each row of its table is its least height
 (as printed; a question of your own: as it opened), or, where what its cells hold needs more, that and the cells'
 bottom margin under it (`edFitRows`, `ED_CELL_FOOT`: 4.3 pt, the space the papers' rows leave under the text that fills
-them). A row printed with room keeps its height while typed lines fit in it. Things in two columns are each in their cell's list, so they are not
+them), or the row's own printed margin where that is tighter (`edRowSpace`, measured as the question opens, its formulas
+drawn), so a row nothing changed in keeps its printed height. A row printed with room keeps its height while typed lines fit in it. Things in two columns are each in their cell's list, so they are not
 grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:

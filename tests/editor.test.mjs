@@ -1450,6 +1450,13 @@ async function copyNeeds() {
   check(stats.marks === "9,9,9" && !stats.warns, "copies: a part marked over its sub-parts keeps its marks, and they lack none", JSON.stringify(stats));
   const worded = await copyOf("n5-fashion-and-textile-technology", "modern_2026_p1_q2");
   check(worded.stem, "copies: saved, a stem printing only \"Question 2\" keeps its line", JSON.stringify(worded));
+  await page.evaluate(() => loadCourse("n5-applications-of-mathematics"));   // (its marking rows printed tighter than the papers' margin)
+  await open(page, "modern_2026_p2_q6");
+  const rows = () => page.evaluate(() => JSON.stringify(Object.values(ED.q.ms).flatMap(f => (f.objects || []).filter(o => o.t === "table").map(t => t.rows))));
+  const printedRows = await rows();
+  await page.evaluate(() => edChange(q => { (q.meta ||= {}).summary = "Changed elsewhere"; }));
+  const nowRows = await rows();
+  check(nowRows === printedRows, "copies: a first change elsewhere leaves the marking rows as printed", `${printedRows} -> ${nowRows} (${await page.evaluate(() => `${ED.id} ${C.id}`)})`);
   await ctx.close();
 }
 

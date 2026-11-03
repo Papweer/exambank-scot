@@ -89,10 +89,10 @@ function edOpen(id) {                                       // a question to edi
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
                       undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
   ED.saved = edSnap();
-  ED.rowSpace = new Map();
-  for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) if (t.t === "table") edRowSpace(fk, t);   // (as opened)
   addMaths(q.maths);
   edIndexMaths(q);
+  ED.rowSpace = new Map();                                  // (as opened, its formulas measured as drawn: after their drawings are in)
+  for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) if (t.t === "table") edRowSpace(fk, t, edStyle(fk, q));
   edDraftBack();
 }
 const edDirty = () => edSnap() !== ED.saved;
@@ -141,22 +141,27 @@ function edFeet(t, h) {                                     // each row's: the f
     return f;
   });
 }
-function edRowSpace(fk, t) {                                // a table's rows' least heights: as printed, or as first seen
+// A table's rows as the question opened: each row's least height (as printed, or as first seen) and the space it keeps
+// under what it holds: the papers' margin, or the row's own where it was printed tighter, so a row nothing changed in
+// keeps its printed height (: the first change anywhere regrew 7,253 printed rows by up to 14 pt)
+function edRowSpace(fk, t, style) {                         // -> {floor, margin}
   const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
-  if (had?.length === t.rows.length) return had;
-  const printed = !ED.isNew && edFind(edObjects(fk, ED.orig), t.id);
-  const floor = printed?.t === "table" && printed.rows.length === t.rows.length ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
-  (ED.rowSpace ||= new Map()).set(key, floor);
-  return floor;
+  if (had?.floor.length === t.rows.length) return had;
+  const printed = !ED.isNew && edFind(edObjects(fk, ED.orig), t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length;
+  const floor = asPrinted ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
+  const feet = edFeet(asPrinted ? printed : t, m => edTall(m, style));
+  const space = { floor, margin: floor.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
+  (ED.rowSpace ||= new Map()).set(key, space);
+  return space;
 }
 const edFramesOf = q => [...Object.entries(q.pieces || {}).map(([k, f]) => [`q:${k}`, f]), ...Object.entries(q.ms || {}).map(([k, f]) => [`ms:${k}`, f])];
 function edFitRows(q = ED.q, only = null) {                 // (every marking row's tables; only: one table typed in, wherever it is)
   if (!q || q !== ED.q) return;
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
-    const style = edStyle(fk, q), floor = edRowSpace(fk, t);
+    const style = edStyle(fk, q), { floor, margin } = edRowSpace(fk, t, style);
     edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
-      const h = round2(Math.max(floor[r], ft == null ? 0 : ft + ED_CELL_FOOT));
+      const h = round2(Math.max(floor[r], ft == null ? 0 : ft + margin[r]));
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
   }
