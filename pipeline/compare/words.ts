@@ -7,7 +7,9 @@
 // A word printed in the house face at one size, on a frame in it, is compared whole: placed within SHIFT, TOL apart (ems
 // of its size), failing where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
 // placement's offset with the boxes' own, less what the formulas before it on its line moved it: carry, their widths
-// theirs to report); or drawn WEIGHT times heavier or lighter. Any other word letter by letter (a house word with
+// theirs to report); drawn regular where most of its letters printed bold, or bold where they printed regular (lw, the
+// print's own weight: by ink alone, a word losing its bold was missed half the time); or drawn WEIGHT
+// times heavier or lighter. Any other word letter by letter (a house word with
 // script letters too: under SCRIPT of its largest letter's size), each at its printed size (a re-set
 // text's, a scaled group's), within LETTER_SHIFT, TOL of its size apart: a letter in the design
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
@@ -97,6 +99,7 @@ export function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [n
 export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
+  lw?: string;                       // each printed letter bold ("1") or not: none in a work file made before it (not weighed so)
   raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
   sides: InkSides; scale: number;    // px/pt
   printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px
@@ -128,6 +131,13 @@ export const POS_DOWN = 1;          // pt down: a re-set word off its line, or a
 export const POS_DOWN_OTHER = 1.5;  // pt down: on a re-set line mostly in another design than printed (an old paper's Times re-set
                                     // in the house sans: its letters fitted 1.0-1.3 pt apart)
 
+/** a word drawn regular where most of its letters printed bold, or bold where most printed regular -> why (none without
+ *  the print's weights, lw) */
+function boldness(text: string, letters: readonly { k: number; ch: { f: string } }[], lw: string | undefined): string | null {
+  if (!lw) return null;
+  const printed = 2 * letters.filter((l) => lw[l.k] === "1").length > letters.length, drawn = 2 * letters.filter((l) => l.ch.f.includes("Bold")).length > letters.length;
+  return printed === drawn ? null : `"${text}" drawn ${drawn ? "bold" : "regular"} where printed ${printed ? "bold" : "regular"}`;
+}
 /** a word drawn WEIGHT times heavier or lighter than printed (its ink weighed where it has WEIGH_MIN at least) -> why */
 const weight = (text: string, inkP: number, inkD: number, em: number): string | null =>
   inkP >= WEIGH_MIN * em * em && (inkD > WEIGHT * inkP || inkD * WEIGHT < inkP) ? `"${text}" drawn ${inkD > inkP ? "heavier" : "lighter"} than printed (${r2(inkD / inkP)}× its ink)` : null;
@@ -166,7 +176,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       const own: [number, number] = [ink.off[0] - carryPx, ink.off[1]];
       if (bad) fail(`"${word.text}" drawn unlike its print (${ink.most} px unexplained)`, area);
       else if (apart(own, POS)) fail(`"${word.text}" drawn ${where(own, S)}`);
-      else { const heavy = weight(word.text, ink.inkP, ink.inkD, em); if (heavy) fail(heavy); else if (apart(ink.off, POS)) carried.push({ line: l, box: box.map(r2) }); }
+      else { const heavy = boldness(word.text, letters, t.lw) ?? weight(word.text, ink.inkP, ink.inkD, em); if (heavy) fail(heavy); else if (apart(ink.off, POS)) carried.push({ line: l, box: box.map(r2) }); }
       continue;
     }
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null, moved = false;
@@ -207,7 +217,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
-    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) });
+    else { const heavy = boldness(word.text, letters, t.lw) ?? weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) });
       else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
   }
   const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)

@@ -4,7 +4,10 @@
 # review lists, writing nothing of theirs; run it where they are, on the run machine; then SEEDS_RECORD=1 the test)
 # each seed one fault in one question export, on a side clean today, as edits to its JSON: text (nth occurrence of find
 # replaced), set (from -> to), drop (objects by id); classes: house-in-place, other-reset (printed in another face, drawn in
-# the house face), scheme, serif, script (a digit in a sub- or superscript run), formula, marks (paper), cut (scheme)
+# the house face), scheme, serif, script (a digit in a sub- or superscript run), formula, marks (paper), cut (scheme),
+# bold (a bold run drawn regular), picture (a figure with a grey fill losing a dark outline drawn over a white box, beside
+# the grey: edits to the figure's file, "file"); kinds added later are picked after the first ones, which keep their
+# questions
 import json, os, random, re, sqlite3, sys, collections
 OUT, COURSES = sys.argv[1], sys.argv[2:]; S = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "courses"); PER = 2
 def walk(objs, at):
@@ -16,6 +19,7 @@ def runs(o, at):
     for i, p in enumerate(o.get("paras") or []):
         for j, r in enumerate(p["runs"]): yield r, at + ["paras", i, "runs", j]
 PATH = re.compile(r"data-c=\"([0-9A-F]+)\" d=\"([^\"]*)\"")
+lum = lambda h: round(0.3 * int(h[1:3], 16) + 0.59 * int(h[3:5], 16) + 0.11 * int(h[5:7], 16)) if h and len(h) == 7 else None
 DIG = [f"{0x30+i:X}" for i in range(10)]
 import xml.etree.ElementTree as ET
 def powers(svg):
@@ -79,6 +83,10 @@ for course in COURSES:
                     fonts = {r.get("font") for r, _ in texts}
                     cls = {("1", None): "house-in-place" if house else None, ("0", None): "other-reset", ("m", "scheme"): "scheme", ("t", "serif"): "serif"}.get((t, next(iter(fonts)) if len(fonts) == 1 else "?"))
                     if not cls: continue
+                    for r, a in texts:                # (a bold word drawn regular)
+                        if r.get("b") and re.search(r"[A-Za-z]{3}", r["s"]):
+                            cand[("bold", "lost")].append({"id": id, "side": side, "what": f"{r['s'][:60]} bold -> regular", "edits": [{"at": a + ["b"], "op": "set", "from": r["b"], "to": None}]})
+                            break
                     for kind in ("digit", "letter", "del_mid", "del_last"):
                         r, a = (texts[-1] if kind == "del_last" else next(((r, a) for r, a in texts if re.search(r"[0-9]" if kind == "digit" else r"[a-z]{3}" if kind == "letter" else r"\S+ \S+ \S+ \S+", r["s"]) and not (r.get("sup") or r.get("sub"))), (None, None))) if texts else (None, None)
                         if r is None: continue
@@ -94,6 +102,15 @@ for course in COURSES:
                             if not re.search(r"\w", ws[j]): continue
                             new = " ".join(ws[:j] + ws[j+1:])
                         cand[(cls, kind)].append({"id": id, "side": side, "what": f"{s[:60]} -> {new[:60]}", "edits": [{"at": a + ["s"], "op": "text", "find": s, "nth": 0, "replace": new}]})
+            if side == "paper" and os.path.isdir(f"{Q}/{id}"):
+                for fig in sorted(f for f in os.listdir(f"{Q}/{id}") if f.endswith(".svg")):
+                    svg = open(f"{Q}/{id}/{fig}").read(); els = re.findall(r"<path [^>]*>", svg)
+                    grey = any(lum(m) is not None and 150 <= lum(m) <= 230 for e in els for m in re.findall(r'fill="(#[0-9a-f]{6})"', e))
+                    for i in range(1, len(els)) if grey else ():
+                        st = re.search(r'stroke="(#[0-9a-f]{6})"', els[i])
+                        if 'fill="none"' in els[i] and st and lum(st.group(1)) < 100 and 'fill="#ffffff"' in els[i - 1]:
+                            cand[("picture", "line_lost")].append({"id": id, "side": side, "what": f"{fig}: a dark outline over a white box gone", "edits": [{"file": fig, "op": "text", "find": els[i], "nth": svg[:svg.index(els[i])].count(els[i]), "replace": ""}]})
+                            break
             if side == "paper":
                 if any(p.get("marks") for p in q.get("parts") or []):
                     i = next(i for i, p in enumerate(q["parts"]) if p.get("marks"))
@@ -107,8 +124,8 @@ for course in COURSES:
                     texts = [o for o in last.get("objects") or [] if o.get("t") == "text" and o.get("y", 0) > 0.65 * h and len(" ".join(r.get("s", "") for p in o.get("paras") or [] for r in p["runs"]).split()) >= 3]
                     if texts and h >= 60 and len(last["objects"]) > len(texts):
                         cand[("cut", "ms")].append({"id": id, "side": side, "what": f"{k}: the lowest 35% of its text dropped ({len(texts)} texts)", "edits": [{"at": ["ms", k, "objects"], "op": "drop", "ids": [o["id"] for o in texts]}]})
-    used = set()
-    for key in sorted(cand):
+    used = set(); LATER = {("bold", "lost"), ("picture", "line_lost")}
+    for key in sorted(k for k in cand if k not in LATER) + sorted(k for k in cand if k in LATER):
         n = 0
         for s in cand[key]:
             if n >= PER or s["id"] in used: continue

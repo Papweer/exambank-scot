@@ -118,7 +118,7 @@ function sideGlyphs(ctx: QuestionContext, s: Side): GlyphAt {
   };
 }
 
-type LetterBoxes = { lb: number[]; lh: string; raised?: number[] };
+type LetterBoxes = { lb: number[]; lh: string; lw: string; raised?: number[] };
 /** each text's letters' glyphs as printed (the comparison pairs words by them), by their boxes about the baseline and
  *  their face: into letters and boxes */
 function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[], letters: Map<ObjIR, number[] | null>, boxes: Map<ObjIR, LetterBoxes>): void {
@@ -140,7 +140,7 @@ function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[],
       lb.push(r2(x0), r2(gl.y[k]! - A * sz), r2(x1), r2(gl.y[k]! + D * sz));
     }
     const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
-    boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
+    boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), lw: ks.map((k) => (gl.bold[k] ? "1" : "0")).join(""), ...(raised.length ? { raised } : {}) });
   }
 }
 

@@ -318,6 +318,9 @@ where both crops look, and each side's line art (grown by 2 px) is no word's ink
   letters' printed size, at least `MIN_EM` (9 pt);
 - **off its place** where it is drawn `POS` (0.75 pt) or more from its print, less what the formulas before it on its
   line moved it;
+- **regular or bold against its print** where most of its letters printed bold (the work file's `lw`) and it is
+  drawn regular, or the other way (any word, house or not; a work file made before `lw` is not weighed so). By ink
+  alone a word losing its bold was missed half the time;
 - **heavier or lighter** where its summed darkness (a stroke's weight, wherever its edge falls between pixels) is
   more than `WEIGHT` (1.3) times the print's, or the print's more than 1.3 times its (words with under 0.02 em² of
   ink are not weighed).
@@ -389,12 +392,17 @@ graphics plane in its drawn box, ink at `LIGHT_INK`. A picture printing under `M
 |---|---|
 | "picture drawn empty or faint" (malformed) | The drawing has under `PICTURE` (0.25) of the print's ink |
 | "picture drawn unlike its print" | Placed within ±3 px (ink within 2 px explaining ink), under `SHAPE` (0.8) of both sides' ink explained |
-| "a piece of the picture not drawn as printed" | An unexplained piece of `PIECE` (2 pt²) or more: an arrowhead, a leader |
+| "a piece of the picture not drawn as printed" | An unexplained piece of `PIECE` (2 pt²) or more: an arrowhead, a leader; or, in a vector figure, dark ink only a lighter shape explains, `DARK_PIECE` (20 pt²) of it |
 
 In a figure holding a raster picture (`raster` in the work file), a pixel counts as unexplained only where its print
 and the drawn pixel nearest in tone within one of it differ by more than `TONE` (40 grey levels), and pieces are taken
 after a pixel's erosion at half `PIECE`: a resampled, re-encoded picture's soft edges and mid-tones cross the threshold
-apart.
+apart. In a vector figure, dark ink (under `INK`, 140) is explained only by the other side's ink nearly as dark (under
+`INK` + `TONE`, 180) within the 2 px: by place alone a grey band's edge (188) explained a black outline lost beside it
+(Higher Computing Science 2026 Q16's fig-2). Such pieces count from `DARK_PIECE` (20 pt²), in the gap
+measured on five courses' stored compares: the print and the site draw a thin line's ends a little apart, 19 to 86 px;
+that outline is 2,208 px. Not every pixel is judged by its tone: the print draws a thin line darker than the site, and
+998 of 2,478 clean sides opened that way.
 
 ### Lines
 

@@ -2,18 +2,25 @@
 // - pictures: each figure's file drawn (some ink, at least PICTURE of the printed) and drawn as printed (SHAPE of
 //   both sides' ink explained, on the graphics and lines planes at LIGHT_INK, and no piece of PIECE pt² unexplained:
 //   an arrowhead, a leader; in a figure holding a picture, what a pixel's erosion leaves of it, half that: a
-//   resampled picture's soft edges cross the threshold a pixel or two apart).
+//   resampled picture's soft edges cross the threshold a pixel or two apart). A vector figure's dark ink is explained
+//   only by ink nearly as dark (darkApart): by place alone a grey band's edge explained a black line lost beside it.
 // - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
 //   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
 //   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more, or
 //   drawn there at another weight (thick against thin: RULE_THICK, RULE_THIN). On a
 //   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
 
-import { and, andNot, at, blobs, count, crop, dilate, erode, LIGHT_INK, mask, or, place, rectMask, rows, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, erode, INK, LIGHT_INK, mask, or, place, rectMask, rows, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { box2, cut, LINE_PIECE, LINE_TOL, LINES_INK, PICTURE, PIECE, RULE_THICK, RULE_THIN, SHAPE, type Box, type Checking } from "./checking.ts";
 
 const MIN_INK = 20;                 // px: a picture printing less is not compared (a white shape)
-const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
+const TOL_FIT = 2;                  // px: a picture's ink this near the other side's explains it
+const DARK_PIECE = 20;              // pt²: a vector figure's dark ink only a lighter shape explains, this much in one piece fails
+                                    // (in the measured gap: such pieces 19-86 px on five courses' stored compares, the print and the
+                                    // site drawing a thin line's ends a little apart; Higher Computing Science 2026 Q16's lost outline
+                                    // 2,208 px)
+const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained; a vector
+                                    // figure's dark ink by ink no lighter than INK + TONE
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
 const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
 /** of a picture's unexplained pixels, those whose print and drawing differ by more than TONE grey levels (the drawn
@@ -33,6 +40,14 @@ function toneApart(un: Mask, printed: Plane, drawn: Plane, dx: number, dy: numbe
   }
   return out;
 }
+/** of both sides' dark ink (under INK; the drawn placed by dx, dy), what no ink of the other side near as dark (under
+ *  INK + TONE) explains within tol: a vector figure's black line lost along a grey band's edge, which the band's ink
+ *  explains by place alone (: Higher Computing Science 2026 Q16's fig-2 lost a box outline beside a 188 grey
+ *  band). Not every pixel by its tone: the print draws a thin line darker than the site does */
+function darkApart(printed: Plane, drawn: Plane, dx: number, dy: number, tol: number): Mask {
+  const da = mask(printed, INK), db = mask(drawn, INK), na = mask(printed, INK + TONE), nb = mask(drawn, INK + TONE);
+  return or(andNot(da, shiftMask(dilate(nb, tol), dx, dy)), andNot(shiftMask(db, dx, dy), dilate(na, tol)));
+}
 /** the pictures */
 export function checkPictures(c: Checking): void {
   const { f, S, x0, px, toFrame, P, rep, all } = c;
@@ -45,11 +60,13 @@ export function checkPictures(c: Checking): void {
     if (na < MIN_INK) continue;
     rep.pictures.n++;
     if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)`, malformed: true }); continue; }
-    const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink), raster = !!f.work[o.id]!.raster;
-    const apart = raster ? toneApart(fit.unexplained, cut(P().lines, pb[0], pb[1], W, H), cut(f.drawn.graphics, db[0], db[1], W, H), fit.dx, fit.dy) : fit.unexplained;
-    const piece = blobs(raster ? erode(apart, 1) : apart, Math.ceil(PIECE * S * S * (raster ? 0.5 : 1)))[0];   // (a picture's soft edges
-                                    // cross the threshold apart where resampled: its pieces by what a pixel's erosion leaves)
-    f.onPicture?.({ id: o.id, printed: ma, drawn: shiftMask(mb, fit.dx, fit.dy), unexplained: fit.unexplained, failed: share < SHAPE || !!piece });
+    const fit = place(ma, mb, { dx: 3, dy: 3, tol: TOL_FIT }), share = 1 - fit.cost / Math.max(1, fit.ink), raster = !!f.work[o.id]!.raster;
+    const pp = cut(P().lines, pb[0], pb[1], W, H), dp = cut(f.drawn.graphics, db[0], db[1], W, H);
+    const dark = raster ? null : darkApart(pp, dp, fit.dx, fit.dy, TOL_FIT), apart = raster ? toneApart(fit.unexplained, pp, dp, fit.dx, fit.dy) : or(fit.unexplained, dark!);
+    const piece = raster ? blobs(erode(apart, 1), Math.ceil(PIECE * S * S * 0.5))[0]   // (a picture's soft edges cross the threshold
+      : blobs(fit.unexplained, Math.ceil(PIECE * S * S))[0] ?? blobs(dark!, Math.ceil(DARK_PIECE * S * S))[0];   //  apart where resampled:
+                                    // its pieces by what a pixel's erosion leaves; dark ink only a lighter shape explains, by DARK_PIECE)
+    f.onPicture?.({ id: o.id, printed: ma, drawn: shiftMask(mb, fit.dx, fit.dy), unexplained: apart, failed: share < SHAPE || !!piece });
     if (share < SHAPE) rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn unlike its print (${Math.round(share * 100)}% of its ink explained)` });
     else if (piece) rep.pictures.bad.push({ id: o.id, box: box2([(Math.floor(pb[0]) + piece.box[0]) / S + x0, (Math.floor(pb[1]) + piece.box[1]) / S, (Math.floor(pb[0]) + piece.box[2]) / S + x0, (Math.floor(pb[1]) + piece.box[3]) / S]),
       why: `a piece of the picture not drawn as printed (${piece.area} px)` });

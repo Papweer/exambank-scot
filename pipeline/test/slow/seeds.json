@@ -1349,6 +1349,96 @@
    "flagged": false
   },
   {
+   "course": "higher-chemistry",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2017_p1_q5",
+   "side": "paper",
+   "what": "not  bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "paras",
+      0,
+      "runs",
+      1,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "old_higher_2014_p1_q16",
+   "side": "paper",
+   "what": "only  bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      1,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "old_higher_2008_p1_q2",
+   "side": "paper",
+   "what": "fig-0.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-0.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,-98.21,613.17)\" stroke-width=\"1\" stroke-miterlimit=\"3.864\" fill=\"none\" stroke=\"#231f20\" d=\"M133.33 612.17H143.14V554.36H133.33Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2018_p2_q2",
+   "side": "paper",
+   "what": "fig-6.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-6.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,218.3265,73.731)\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0H35.19\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
    "course": "ah-physics",
    "cls": "formula",
    "kind": "digit",
@@ -2673,6 +2763,96 @@
    "flagged": false
   },
   {
+   "course": "ah-physics",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2026_p1_q1",
+   "side": "paper",
+   "what": "Figure 1A  bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "c",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2025_p1_q4",
+   "side": "paper",
+   "what": "Figure 4A bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      3,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2020_p1_q15",
+   "side": "paper",
+   "what": "fig-0.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-0.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,132.3425,107.0173)\" stroke-width=\"1\" stroke-miterlimit=\"10\" fill=\"none\" stroke=\"#231f20\" d=\"M0-9.02H35.6V0H0Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "old_ah_2012_p1_q2",
+   "side": "paper",
+   "what": "fig-0.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-0.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,319.477,98.7258)\" stroke-width=\"1.07\" stroke-miterlimit=\"10\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0C0-20.1-16.3-36.4-36.4-36.4H-251.74C-271.85-36.4-288.14-20.1-288.14 0-288.14 20.1-271.85 36.4-251.74 36.4H-36.4C-16.3 36.4 0 20.1 0 0Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
    "course": "n5-mathematics",
    "cls": "cut",
    "kind": "ms",
@@ -3570,15 +3750,1061 @@
     }
    ],
    "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2025_p2_q11",
+   "side": "paper",
+   "what": "area  bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "paras",
+      2,
+      "runs",
+      1,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2019_p2_q18",
+   "side": "ms",
+   "what": "Notes: bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2015_p2_q10",
+   "side": "paper",
+   "what": "fig-0.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-0.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,176.0378,135.593)\" stroke-width=\".5\" stroke-dasharray=\"2.955,2.955\" stroke-miterlimit=\"10\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0-81.76 128.33\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2015_p2_q9",
+   "side": "paper",
+   "what": "fig-0.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-0.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,204.9678,63.7144)\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0H-2.6V60.84H0Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2021_p1_q7",
+   "side": "paper",
+   "what": "The data from the file is imported into an array of records. -> The data from the file is imported into an array of",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The data from the file is imported into an array of records.",
+     "nth": 0,
+     "replace": "The data from the file is imported into an array of"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2017_p1_q15",
+   "side": "paper",
+   "what": "The SnapLizard includes cache for instructions and data. -> The SnapLizard includes cache for instructions and",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "b",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The SnapLizard includes cache for instructions and data.",
+     "nth": 0,
+     "replace": "The SnapLizard includes cache for instructions and"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2021_p1_q2",
+   "side": "paper",
+   "what": "State one other method of improving processor performance. -> State one other method improving processor performance.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "State one other method of improving processor performance.",
+     "nth": 0,
+     "replace": "State one other method improving processor performance."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2021_p1_q6",
+   "side": "paper",
+   "what": "Complete line 249 in the space below. -> Complete line 249 the space below.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Complete line 249 in the space below.",
+     "nth": 0,
+     "replace": "Complete line 249 the space below."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2016_p1_q2",
+   "side": "paper",
+   "what": "Nadia wishes to store a video clip that is 24 frames per sec -> Nadia wishes to store a video clip that is 74 frames per sec",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Nadia wishes to store a video clip that is 24 frames per second, duration is",
+     "nth": 0,
+     "replace": "Nadia wishes to store a video clip that is 74 frames per second, duration is"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2026_p1_q13",
+   "side": "paper",
+   "what": "3 bedrooms wallpapered -> 7 bedrooms wallpapered",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "cells",
+      18,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "3 bedrooms wallpapered",
+     "nth": 0,
+     "replace": "7 bedrooms wallpapered"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2023_p1_q5",
+   "side": "paper",
+   "what": "Complete the missing steps of the fetch-execute cycle. -> Cooplete the missing steps of the fetch-execute cycle.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Complete the missing steps of the fetch-execute cycle.",
+     "nth": 0,
+     "replace": "Cooplete the missing steps of the fetch-execute cycle."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2019_p1_q14",
+   "side": "paper",
+   "what": "The table below has the data flow completed for steps 1 and  -> The toble below has the data flow completed for steps 1 and ",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The table below has the data flow completed for steps 1 and 3 of the",
+     "nth": 0,
+     "replace": "The toble below has the data flow completed for steps 1 and 3 of the"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "marks",
+   "kind": "part",
+   "id": "modern_2026_p1_q14",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "marks",
+   "kind": "part",
+   "id": "modern_2018_p1_q15",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "marks",
+   "kind": "total",
+   "id": "modern_2015_p1_q8",
+   "side": "paper",
+   "what": "marks 2 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 2,
+     "to": 3
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "marks",
+   "kind": "total",
+   "id": "modern_2017_p1_q2",
+   "side": "paper",
+   "what": "marks 2 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 2,
+     "to": 3
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2021_p1_q5",
+   "side": "ms",
+   "what": "describes mechanism for integrity or -> describes mechanism for integrity",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "describes mechanism for integrity or",
+     "nth": 0,
+     "replace": "describes mechanism for integrity"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2019_p1_q15",
+   "side": "ms",
+   "what": "SET count to count +1 -> SET count to count",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "SET count to count +1",
+     "nth": 0,
+     "replace": "SET count to count"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2016_p1_q6",
+   "side": "ms",
+   "what": "Concept of different access rights -> Concept of access rights",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Concept of different access rights",
+     "nth": 0,
+     "replace": "Concept of access rights"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2023_p1_q13",
+   "side": "ms",
+   "what": "Award 1 mark for each bullet. -> Award 1 mark each bullet.",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Award 1 mark for each bullet.",
+     "nth": 0,
+     "replace": "Award 1 mark each bullet."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2016_p1_q3",
+   "side": "ms",
+   "what": "2nd mark. -> 7nd mark.",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      6,
+      "s"
+     ],
+     "op": "text",
+     "find": "2nd mark.",
+     "nth": 0,
+     "replace": "7nd mark."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2025_p1_q12",
+   "side": "ms",
+   "what": "wildcards or range (1/7/25-31/7/25). -> wildcards or range (7/7/25-31/7/25).",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      4,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "wildcards or range (1/7/25-31/7/25).",
+     "nth": 0,
+     "replace": "wildcards or range (7/7/25-31/7/25)."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2022_p1_q13",
+   "side": "ms",
+   "what": "A = nav -> A = nov",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "A = nav",
+     "nth": 0,
+     "replace": "A = nov"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2018_p1_q5",
+   "side": "ms",
+   "what": "Unicode can represent more -> Unocode can represent more",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Unicode can represent more",
+     "nth": 0,
+     "replace": "Unocode can represent more"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "script",
+   "kind": "digit",
+   "id": "modern_2022_p1_q1",
+   "side": "ms",
+   "what": "31",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "31",
+     "nth": 0,
+     "replace": "71"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "script",
+   "kind": "digit",
+   "id": "modern_2021_p1_q1",
+   "side": "ms",
+   "what": "7",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": "7",
+     "nth": 0,
+     "replace": "4"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "modern_2016_p1_q13",
+   "side": "paper",
+   "what": "SET list to [71,76,66,67,89,72] -> SET list to",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "SET list to [71,76,66,67,89,72]",
+     "nth": 0,
+     "replace": "SET list to"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "modern_2017_p1_q10",
+   "side": "paper",
+   "what": "FUNCTION calcAverage (ARRAY OF INTEGER list) RETURNS INTEGER -> FUNCTION calcAverage (ARRAY OF INTEGER list) RETURNS",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "c",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "FUNCTION calcAverage (ARRAY OF INTEGER list) RETURNS INTEGER",
+     "nth": 0,
+     "replace": "FUNCTION calcAverage (ARRAY OF INTEGER list) RETURNS"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "modern_2019_p1_q12",
+   "side": "paper",
+   "what": "Welcome to ScotDance. We offer children’s dance classes for  -> Welcome to ScotDance. We offer children’s classes for all ag",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Welcome to ScotDance. We offer children’s dance classes for all ages and levels.",
+     "nth": 0,
+     "replace": "Welcome to ScotDance. We offer children’s classes for all ages and levels."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "modern_2016_p1_q15",
+   "side": "paper",
+   "what": "SEND fastest TO “C:\\MyAthletes\\winner.txt” -> SEND fastest “C:\\MyAthletes\\winner.txt”",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "d",
+      "objects",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "SEND fastest TO “C:\\MyAthletes\\winner.txt”",
+     "nth": 0,
+     "replace": "SEND fastest “C:\\MyAthletes\\winner.txt”"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "modern_2022_p1_q16",
+   "side": "paper",
+   "what": "We aim to offer 100% customer service and 100% renewable ene -> We aim to offer 700% customer service and 100% renewable ene",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      4,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "We aim to offer 100% customer service and 100% renewable energy.",
+     "nth": 0,
+     "replace": "We aim to offer 700% customer service and 100% renewable energy."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "modern_2015_p1_q3",
+   "side": "paper",
+   "what": "FOR counter FROM 0 TO <End Of List> DO -> FOR counter FROM 7 TO <End Of List> DO",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "FOR counter FROM 0 TO <End Of List> DO",
+     "nth": 0,
+     "replace": "FOR counter FROM 7 TO <End Of List> DO"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "modern_2015_p1_q4",
+   "side": "paper",
+   "what": "human(einstein). -> homan(einstein).",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      2,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "human(einstein).",
+     "nth": 0,
+     "replace": "homan(einstein)."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "modern_2015_p1_q7",
+   "side": "paper",
+   "what": "SET found TO false -> SET feund TO false",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      2,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "SET found TO false",
+     "nth": 0,
+     "replace": "SET feund TO false"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2021_p1_q15",
+   "side": "ms",
+   "what": "1 mark  bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "bold",
+   "kind": "lost",
+   "id": "modern_2022_p1_q14",
+   "side": "paper",
+   "what": "Edit your proﬁle bold -> regular",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      2,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "b"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": null
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2026_p1_q16",
+   "side": "paper",
+   "what": "fig-2.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-2.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,88.3514,86.1581)\" stroke-width=\"1\" stroke-miterlimit=\"10\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0H-78.36V32.67H0Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-computing-science",
+   "cls": "picture",
+   "kind": "line_lost",
+   "id": "modern_2026_p1_q18",
+   "side": "paper",
+   "what": "fig-1.svg: a dark outline over a white box gone",
+   "edits": [
+    {
+     "file": "fig-1.svg",
+     "op": "text",
+     "find": "<path transform=\"matrix(1,0,0,-1,369.7209,91.1857)\" stroke-width=\".5\" stroke-miterlimit=\"10\" fill=\"none\" stroke=\"#231f20\" d=\"M0 0H-46.63V46.63H0Z\"/>",
+     "nth": 0,
+     "replace": ""
+    }
+   ],
+   "flagged": false
   }
  ],
  "controls": {
   "higher-chemistry": [
-   "modern_2017_p1_q5",
+   "modern_2017_p1_q4",
    "modern_2025_p1_q18",
-   "old_higher_2008_p1_q2",
    "old_higher_2010_p1_q25",
-   "old_higher_2014_p1_q16",
+   "old_higher_2012_p1_q1",
+   "revised_higher_2012_p1_q12",
    "revised_higher_2015_p1_q27"
   ],
   "ah-physics": [
@@ -3594,8 +4820,16 @@
    "modern_2014_p2_q13",
    "modern_2018_p2_q17",
    "modern_2019_p1_q3",
-   "modern_2019_p2_q18",
-   "modern_2021_p2_q7"
+   "modern_2021_p2_q7",
+   "modern_2023_p2_q1"
+  ],
+  "higher-computing-science": [
+   "modern_2017_p1_q5",
+   "modern_2019_p1_q10",
+   "modern_2019_p1_q17",
+   "modern_2023_p1_q10",
+   "modern_2024_p1_q4",
+   "modern_2025_p1_q9"
   ]
  }
 }

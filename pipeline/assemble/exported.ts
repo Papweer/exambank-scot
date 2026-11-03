@@ -31,10 +31,11 @@ export interface ExportQuestion {
 
 export interface WorkFormula { page: number; box: [number, number, number, number]; base: number; size: number; glyphs: number[]; drawings: number[] }
 export interface WorkObject {
-  at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
+  at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; lw?: string;
   fill?: { s?: string }; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true; formulas?: WorkFormula[];
 }                                   // (page, box, origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
-                                    // its printed corner, origin, along its line) and its face, faceCode's; raised: the letters printed as
+                                    // its printed corner, origin, along its line) and its face, faceCode's; lw: each one printed bold
+                                    // ("1": its face's weight or Word's fake bold) or not ("0"); raised: the letters printed as
                                     // a raised full stop and drawn as the middle dot they stand for (a decimal point: the papers' slip,
                                     // flagged for review))
 /** what a re-set side changed, with objects by id */

@@ -81,7 +81,8 @@ Contents:
 3. **Frames.** `buildFrame` for each paper piece; `schemeFrames` for the marking rows and the header row.
 4. **As printed.** Each object's box in its frame (the work file's `at`) and each frame's height are noted before
    anything moves. Each text's letters are paired with their glyphs (`printedLetters`), with each letter's box about
-   its baseline and its face (`faceCode`), for the comparison.
+   its baseline, its face (`faceCode`) and whether it printed bold (`lw`: its face's weight or Word's fake bold), for
+   the comparison.
 5. **Corrections and text overrides** ([below](#corrections-and-text-overrides)).
 6. **Multiple choice:** what each option holds is planned on the frames as printed (`planOptions`).
 7. **Re-setting the paper** where its document needs it: an old paper's label columns moved onto the newest paper's
