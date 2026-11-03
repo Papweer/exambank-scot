@@ -139,7 +139,7 @@ line). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where the course has none |
 | `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly takes each question's number edge from its own number (`assemble/frame.ts` `numberEdge()`) |
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
-| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13), `context` (in a paper with part headings: the titles of the section and part it is printed under, `{section, part}`; G15), `sources` (the sources it names, each `{n, regions}`: G16), `removed` (`true`: printed without its picture, left out: [below](#removed-for-copyright)) |
+| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13), `context` (in a paper with part headings: the titles of the section and part it is printed under, `{section, part}`; G15), `sources` (the sources it names, each `{n, regions}`: G16), `removed` (`true`: printed without its picture, left out: [below](#removed-for-copyright)), `part_totals` (its part's or section's printed totals in its regions, each `{page, box, value}`: [Totals](#marks-and-facts)) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
 | `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
 | `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
@@ -714,9 +714,14 @@ comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
   printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
   Biology prints them in Section C only, a total under a part's last question alone being the part's: old Higher
-  Business Management's "(50)"); a question's alternatives print one each, each its marks; a part's last
-  question may print its part's sum instead (old Higher History's "(30)" closing each Special Topic, whose questions
-  print none: the coverage check reads it so too). An alternative
+  Business Management's "(50)"); a question's alternatives print one each, each its marks. A part's printed total is
+  read once (`marks.ts`, audit group H): a total right under another, nothing between, is its section's
+  (`underTotal`: "(4)" over "(20)", old AH Biology's units), and the one total a part's last question prints is its
+  part's when it is the part's marks, or more than the question's own where a question has gone from the part for
+  copyright (`partTotal`: old Higher History's "(30)" and old AH History's "(40)" closing each part, whose questions
+  print none; old Higher Business Management 2013's "(50)", its Q1 gone). The facts record them in the question,
+  `part_totals` (page, box, value): the slots never take one as the question's mark, so it stays the page's, as
+  furniture, and the coverage check expects it. An alternative
   with no marks of its own takes the total printed in its own region (revised AH Biology 2013 Q11). Each part's sum must equal what the paper prints:
   its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
   whose heading says "attempt EITHER" without naming questions, the second of "Attempt EITHER Section 2 OR Section 3";

@@ -27,6 +27,7 @@ export interface QuestionSpec {
   pieces: PieceSpec[];
   msPieces: PieceSpec[];
   head?: SpecRegion;
+  partTotals?: { page: number; box: Box }[];   // its part's totals printed in its regions: no slot of its (H)
   others: { paper: SpecRegion[]; ms: SpecRegion[] };   // the paper's other questions' regions, each side's (membership's edge
 }                                                      // never takes from them)
 
@@ -92,6 +93,7 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     parts: (e.parts ?? []).map((p) => ({ label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks })),
     pieces, msPieces,
     ...(e.scheme?.head && msDoc ? { head: { doc: msDoc, page: e.scheme.head.page, rect: e.scheme.head.rect } } : {}),
+    ...(e.part_totals?.length ? { partTotals: e.part_totals.map((t) => ({ page: t.page, box: t.box })) } : {}),
     others: { paper: rest.flatMap((x) => on(paperDoc, x.regions)), ms: msDoc ? rest.flatMap((x) => (x.scheme ? on(msDoc, x.scheme.regions) : [])) : [] },
   };
 }

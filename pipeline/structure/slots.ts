@@ -122,9 +122,10 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     for (const p of spec.pieces) {                            //  the same words, old 2017 Q4 (a)(ii)-(iv)'s "(B) … 2")
       const regions = p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] }));
       const own = paperMarks(ix, regions, column), whole = !spec.parts.length || (isAlternative(p.key) && !p.key.includes(".") && !own.length);
-      const totals = whole ? paperMarks(ix, regions, column, true).filter((m) => regions.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])) : [];
+      const totals = whole ? paperMarks(ix, regions, column, true).filter((m) => regions.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])
+        && !spec.partTotals?.some((t) => t.page === m.page && Math.abs(t.box[0] - m.word.box[0]) < 0.5 && Math.abs(t.box[1] - m.word.box[1]) < 0.5)) : [];
       for (const m of [...own, ...totals]) {   // (a question without parts, or an alternative marked whole, prints its total:
-                                                    //  its own, never the next one's just under it, as the facts read it)
+                                                    //  its own, never the next one's just under it, nor its part's, as the facts read it)
         const at = `${m.page}:${m.word.ids[0]}`;
         if (m.word.size >= SCRIPT_MAX * body && !seen.has(at)) { seen.add(at); words.push(m); }
       }

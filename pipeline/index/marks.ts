@@ -2,11 +2,14 @@
 // parts, the facts and the converter's slots.
 //   marksColumn(ix): the current layout's marks edge per page parity, or the old layout's centre per page
 //   inMarksColumn(page, box, column): a word in it
-//   paperMarks(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in the
-//     regions' marks column, each its word and value; a region repeating an earlier one word for word counted once
+//   paperMarks(ix, regions, column, total?, under?) -> the marks (or, total, the old layout's question totals "(9)") in
+//     the regions' marks column, each its word and value; a region repeating an earlier one word for word counted once;
+//     a section's total printed right under another (underTotal) is none of them, given to under
+//   partTotal(totals, last, own, part, cut): a question's one printed total its part's (audit group H: the one reading
+//     the facts record, the slots and coverage ask)
 //   paperNumbers(...) -> their values
-//   schemeMarks(ms, regions) -> the "Max mark" column's numbers in a scheme's regions, each its word; schemeNumbers'
-//     their values, or the caps the column prints under them ("(Max 4)")
+//   schemeMarks(ms, regions) -> the "Max mark" column's numbers in a scheme's regions, each its word, never a graph's
+//     scale; schemeNumbers' their values, or the caps the column prints under them ("(Max 4)")
 
 import { strip } from "../core/chars.ts";
 import { midY as mid, type Box } from "../core/geom.ts";
@@ -140,7 +143,7 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
   return paperMarks(ix, regions, column, total).map((m) => m.value);
 }
 
-export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false): MarkWord[] {
+export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false, under?: MarkWord[]): MarkWord[] {
   const out: MarkWord[] = [], seen = new Set<string>();
   for (const r of regions) {
     const page = ix.page(r.page), [, y0, , y1] = r.rect, foot = total && y1 >= page.bottom - 1;   // (a total at a page's
@@ -160,8 +163,9 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
       const lined = !total && column.kind === "centres" && page.words.some((o) => o !== w && MARKS.test(strip(o.text)) && inMarksColumn(r.page, o.box, column) && Math.abs(o.box[2] - w.box[2]) <= ALIGNED);   // (right-aligned
                                                     // with a mark of the column: a single digit under two, old Higher Geography 2008 Paper 2 Q6's "8")
       if (!m || !(inColumn(w.box) || lined) || ws.some((o, i) => o.text === "Total" && /^marks?$/i.test(ws[i + 1]?.text ?? "") && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
-      if (total && underTotal(page, w)) continue;   // (a section's total, printed right under its last question's)
-      out.push({ word: w, page: r.page, value: total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0) });
+      const value = total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0);
+      if (total && underTotal(page, w)) { under?.push({ word: w, page: r.page, value }); continue; }   // (a section's total, printed
+      out.push({ word: w, page: r.page, value });   //  right under its last question's)
     }
   }
   return out;
@@ -176,6 +180,14 @@ function underTotal(page: IxPage, w: IxWord): boolean {
     && Math.abs((o.box[0] + o.box[2]) / 2 - (w.box[0] + w.box[2]) / 2) < 8);
   return over.some((o) => !page.words.some((x) => x !== o && x !== w && strip(x.text) && x.box[2] > Math.min(o.box[0], w.box[0]) - 20
     && o.box[3] - 0.5 < mid(x.box) && mid(x.box) < w.box[1] + 0.5));   // (in the column: "[End of Biotechnology questions" beside)
+}
+
+/** the one total a part's last question prints is its part's, not its question's, when it is the part's marks, or more
+ *  than the question's own where a question has gone from the part for copyright (old Higher History's "(30)" and old
+ *  AH History's "(40)" closing each part, its questions printing none; old Higher Business Management 2013's "(50)",
+ *  its Q1 gone): the facts record it (part_totals, with underTotal's), the slots never take it, coverage expects it */
+export function partTotal(totals: readonly number[], last: boolean, own: number, part: number, cut: boolean): boolean {
+  return last && totals.length === 1 && totals[0] !== own && (totals[0] === part || (cut && totals[0]! > own));
 }
 
 export function schemeNumbers(ms: IxDoc, regions: readonly Region[]): number[] {
@@ -208,7 +220,9 @@ export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
       if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
-        && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w) && !barred(ms.page(r.page).model, w)) out.push({ word: w, page: r.page, value: Number(t) });
+        && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w) && !barred(ms.page(r.page).model, w)
+        && !scaled(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });   // (a graph's axis under the
+                                                    // column: revised AH Physics 2013 Q13's and Q15's 30, old AH Biology 2013 Q4's 3)
     }
   }
   const bold = out.filter((m) => m.word.bold);     // (a column of bold marks: a regular digit in it is a worked response's,

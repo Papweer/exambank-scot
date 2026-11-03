@@ -4,15 +4,19 @@
 // checked too.
 //   readFacts(paper, ms, questions, schemes, parts, fixes) -> { facts, problems }
 
+import type { Box } from "../core/geom.ts";
 import type { IxDoc } from "./doc.ts";
-import { marksColumn, paperMarks, paperNumbers, schemeNumbers } from "./marks.ts";
+import { marksColumn, paperMarks, paperNumbers, partTotal, schemeNumbers, type MarkWord } from "./marks.ts";
 import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
 export interface PartFacts { label: string; marks: number | null }
-export interface QuestionFacts { part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[] }
+export interface QuestionFacts {
+  part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[];
+  partTotals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions (H)
+}
 export type Fixes = Record<string, Record<string, Record<string, number | null>>>;
 
 /** the marks a cover's total leaves out because the candidate answers one of two */
@@ -215,6 +219,9 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       }                                              //  revised AH Biology 2013 Q11)
       if (fixed === undefined && !onPaper.length && !inScheme.length) continue;   // (marked with another)
       let marks: number | null;
+      if (fixed !== undefined && fixed !== null && (onPaper.length || inScheme.length) && !(onPaper.length && fixed === sum(onPaper))
+        && !(inScheme.length && (fixed === sum(inScheme) || fixed === inScheme[0]))) problems.push(`${paper} ${key} ${label}: its marks override's ${fixed} is neither the paper's [${onPaper.join(", ")}] nor the scheme's [${inScheme.join(", ")}]`);   // (H: old
+                                                    // Higher Mathematics 2009 P2 Q5's (b) and (c) swapped by hand)
       if (fixed !== undefined) marks = fixed;
       else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme) || 2 * onPaper[0]! === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;   // (a total printed with its breakdown, N5 Art and Design's 8, 2 and 10)
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
@@ -233,9 +240,14 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     if (!f.marks) problems.push(`${paper} ${key}: no marks read`);   // (old AH Biology 2012 Q3's essay, its "(5)" missed, was
     out.push(f);                                    //  written as a question of none)
     const each = alts.size > 1 && totals !== null && totals.length === alts.size && totals.every((t) => t === f.marks);   // (a total under each alternative)
-    const ofPart = totals?.length === 1 && !questions.some((q) => q.part === e.part && q.q > e.q)   // (its part's total, under
-      && totals[0] === sum(out.filter((x) => x.part === e.part).map((x) => x.marks));                //  its last question: old
-                                                    // Higher History's "(30)" closing each Special Topic, its questions printing none)
+    const last = !questions.some((q) => q.part === e.part && q.q > e.q), partMarks = sum(out.filter((x) => x.part === e.part).map((x) => x.marks));
+    const ofPart = totals !== null && partTotal(totals, last, f.marks, partMarks, cut.has(e.part));
+    if (!modern) {                                  // (the part's totals the paper prints in its regions: H's one reading)
+      const under: MarkWord[] = [], mine = (m: MarkWord) => e.regions.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3]);   // (its
+      const printed = paperMarks(ix, e.regions, column, true, under).filter(mine);   //  own, never the next one's under it: as the slots read them)
+      const set = [...(partTotal(printed.map((m) => m.value), last, f.marks, partMarks, cut.has(e.part)) ? printed : []), ...under.filter(mine)];
+      if (set.length) f.partTotals = set.map((m) => ({ page: m.page, box: m.word.box, value: m.value }));
+    }
     if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each && !ofPart) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }
   const left = unanswered(choices, (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0);

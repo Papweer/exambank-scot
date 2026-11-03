@@ -97,27 +97,12 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
   }
   failures.push(...borders(ctx));
   const others = file.questions.filter((q) => q !== mine).flatMap((q) => q.regions);
-  // (a total alone on its line right under another, nothing between in the column, is its section's: "(4)" over
-  //  "(20)", old AH Biology's units; the index's paperMarks reads it so too)
-  const sectionTotal = (t: (typeof m.totals)[number]) => {
-    const g = ctx.page(doc, t.page).glyphs, h = t.box[3] - t.box[1], cy = (t.box[1] + t.box[3]) / 2;
-    const near = (k: number, y0: number, y1: number, x: number) => !isSpace(g.c[k]!) && g.box[4 * k + 2]! > x && y0 < (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2 && (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2 < y1;
-    for (let k = 0; k < g.n; k++) if (near(k, cy - h / 2, cy + h / 2, -Infinity) && (g.box[4 * k + 2]! < t.box[0] - 0.5 || g.box[4 * k]! > t.box[2] + 0.5)) return false;
-    return m.totals.some((o) => o !== t && o.page === t.page && o.box[3] <= t.box[1] + 1 && t.box[1] - o.box[3] < 1.5 * h
-      && Math.abs((o.box[0] + o.box[2]) / 2 - (t.box[0] + t.box[2]) / 2) < 8
-      && !Array.from({ length: g.n }, (_, k) => k).some((k) => near(k, o.box[3] - 0.5, t.box[1] + 0.5, Math.min(o.box[0], t.box[0]) - 20)));
-  };
   const marks = spec.type === "mcq" ? 1 : spec.marks, printed = m.totals.filter((t) => {
     const cx = (t.box[0] + t.box[2]) / 2, cy = (t.box[1] + t.box[3]) / 2;
     return (mine?.regions ?? []).some((r) => r.page === t.page && inside(cx, cy, r.rect, TOTALS_NEAR)) && !others.some((r) => r.page === t.page && inside(cx, cy, r.rect))
-      && !sectionTotal(t);
-  }).map((t) => t.value);
-  const lastOfPart = mine && !file.questions.some((q) => q.part === mine.part && q.q > mine.q), rest = lastOfPart ? file.questions.filter((q) => q.part === mine.part && q !== mine) : [];
-  const partTotal = lastOfPart ? rest.reduce((t, q) => t + q.marks, mine.marks) : null;   // (its part's total under its last question:
-                                                    // old Higher History's "(30)" closing each Special Topic; the index's facts read it so too)
-  const closing = lastOfPart && !m.totals.some((t) => rest.some((q) => q.regions.some((r) => r.page === t.page && inside((t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2, r.rect))));   // (the only one
-                                                    // of its part: old Higher Business Management 2013's "(50)", its Q1 gone from the sum)
-  if (!closing && printed.some((v) => v !== marks && v !== partTotal)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
+      && !mine?.part_totals?.some((p) => p.page === t.page && inside(cx, cy, p.box, 1));   // (its part's or section's, as the index
+  }).map((t) => t.value);                           //  reads them: old Higher History's "(30)", old AH Biology's "(4)" over "(20)")
+  if (printed.some((v) => v !== marks)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
   counts.totals = printed.length;
   return { failures, counts };
 }
