@@ -259,7 +259,33 @@ def additional(course, index, data):
     return {k: v for k, v in entries.items() if k in ids}
 
 
-def write_questions(data, index, out, gone=()):
+FACE_PREFIX = {"code": "Code", "serif": "Serif", "scheme": "Scheme"}   # (a run's face, as core/fontmetrics.js face names it)
+GLYPHS = {}                                                      # (each face's characters: site/fonts/metrics.json)
+
+
+def unglyphed(obj, found):
+    """Each character a question's text sets in a face with no glyph for it, which a browser would draw in the device's
+    own fallback font: found[(face, character)] counted"""
+    if not GLYPHS:
+        GLYPHS.update({f: set(m["adv"]) for f, m in json.loads((SITE / "fonts" / "metrics.json").read_text()).items()})
+    if isinstance(obj, dict):
+        runs = [r for k in ("runs", "given") if isinstance(obj.get(k), list) for r in obj[k]]   # (a paragraph's, a part's stated result)
+        for run in runs:
+            if isinstance(run, dict) and isinstance(run.get("s"), str):
+                b, i = bool(run.get("b")), bool(run.get("i"))
+                face = FACE_PREFIX.get(run.get("font"), "") + ("BoldItalic" if b and i else "Bold" if b else "Italic" if i else "Regular")
+                for ch in run["s"]:
+                    if ch not in GLYPHS.get(face, ()) and not ("\ufe00" <= ch <= "\ufe0f" or ch in "\n\t"):
+                        found[(face, ch)] = found.get((face, ch), 0) + 1
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                unglyphed(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            unglyphed(v, found)
+
+
+def write_questions(data, index, out, gone=(), missing=None):
     """One file per question, so a page fetches only the questions it draws: the question in full and
     its drawings ({q, figs: {src: drawing}}, a picture in gone removed). Each index entry gets its question's version
     (v): a copy of it in someone's bank knows from it when the bank's question has changed, the letters of its sources
@@ -283,6 +309,8 @@ def write_questions(data, index, out, gone=()):
         if q.get("ticks"):
             e["ticks"] = True
         drawings_of(q, srcs)
+        if missing is not None:
+            unglyphed(q, missing)
         figs = {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
         body = json.dumps({"q": q, "figs": figs}, ensure_ascii=False, separators=(",", ":")).encode()
         files[qid] = version(body)                       # (named by what it holds: a tab opened before a deploy never gets
@@ -508,7 +536,8 @@ def build_course(course, out):
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = without_notes(json.loads((data / "profile.json").read_text()))
-    files, size, largest = write_questions(data, index, out / "q", set(hidden.get("pictures", {})))
+    missing = {}
+    files, size, largest = write_questions(data, index, out / "q", set(hidden.get("pictures", {})), missing)
     glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
     if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
         (out / "glyphs.svg").write_bytes(glyphs)
@@ -534,7 +563,8 @@ def build_course(course, out):
     (out / f"course.{version(text)}.json").write_bytes(text)
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
           + f", {len(body['sheets'])} sheets"
-          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else ""))
+          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
+          + (f"; no glyph in its face (drawn in a fallback): " + ", ".join(f"{ch} U+{ord(ch):04X} ×{n} ({face})" for (face, ch), n in sorted(missing.items(), key=lambda x: -x[1])) if missing else ""))
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
     return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 
