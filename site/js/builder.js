@@ -27,6 +27,8 @@ const BD = {
   hov: null, hovTimer: 0,              // the question under the pointer
   sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
   inview: null,                        // the question being looked at on the pages
+  later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
+  eager: false,                        // every block drawn as the pages are made, as before  (a check: site.test.mjs)
   book: "1",                           // the booklet in view
   breaks: new Set(),                   // questions that start a new page
   pbreaks: new Set(),                  // "id|part": a new page after the part
@@ -1036,10 +1038,13 @@ function renderBuild(main) {
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
     </div><div class="bd-scrim" data-act="bd-close"></div></div>`;
   if (ms) for (const pg of bdSchemePages()) $(".bd-sheets", main).appendChild(pg);
-  else books.forEach((b, i) => {
-    const box = $$(".bd-sheets", main)[i];
-    b.pages.forEach((pg, k) => box.appendChild(bdPage(pg, k, k === b.pages.length - 1, b)));
-  });
+  else {
+    const later = BD.later = BD.eager ? null : [];          // (the questions' drawings: those in view first, bdDrawLater)
+    books.forEach((b, i) => {
+      const box = $$(".bd-sheets", main)[i];
+      b.pages.forEach((pg, k) => box.appendChild(bdPage(pg, k, k === b.pages.length - 1, b, later)));
+    });
+  }
   if (!ms && all.length) bdPlaceAddSlot(books, main);
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
   const exam = $("[data-bd-exam]", main);
@@ -1055,7 +1060,29 @@ function renderBuild(main) {
   bdPartsWindow();
   cvFit();
   bdStep();
+  queueMicrotask(bdDrawLater);                             // (after the page is scrolled back to where it was, before it is seen)
 }
+// Every change draws the pages again, and a question's blocks were most of that (a full exam's 68 pages: 57 of 71 ms
+// placing them, on the laptop, 2026-11-03). So the pages are made whole but for their questions' drawings, each block
+// its box at its place and size; the blocks in view, and a screen round them, are drawn at once, the rest a few at a
+// time after, in the background, a newer drawing of the pages ending an older's (the maintainer's choice).
+// bdDrawAll draws what is left at once; BD.eager draws everything as the pages are made, as before.
+const bdDrawBlock = ([wrap, b]) => { if (wrap.isConnected && !b.el) wrap.prepend(bdBlockEl(b)); };
+function bdDrawLater() {
+  const gen = ++BD.drawGen, list = BD.later || [];
+  const near = ([wrap]) => { const r = wrap.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < 2 * innerHeight; };
+  const now = list.filter(near);
+  BD.later = list.filter(x => !near(x));
+  now.forEach(bdDrawBlock);
+  const step = () => {
+    if (BD.drawGen !== gen) return;
+    const until = performance.now() + 8;
+    while (BD.later.length && performance.now() < until) bdDrawBlock(BD.later.shift());
+    if (BD.later.length) setTimeout(step, 0);
+  };
+  if (BD.later.length) setTimeout(step, 0);
+}
+function bdDrawAll() { for (const x of (BD.later || []).splice(0)) bdDrawBlock(x); }
 
 // ---------- changes to the paper ----------
 function bdSetSection(ids) {                               // a section's new order (a question stays in its section)

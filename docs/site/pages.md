@@ -831,6 +831,15 @@ pt ending at 499 pt on an answer page.
 
 ### Placing the questions (`place` in `bdBooklets`)
 
+- **Placed, then drawn**. A block is placed by its frame's height (`frameHeight`, as `renderPiece`
+  will draw it: `bdFrameH`) and drawn only when its page is (`bdBlockEl`; a block drawn smaller keeps its `scale` till
+  then). Every change draws the pages again, and drawing the questions was most of that (a full exam, 68 pages: 57 of
+  71 ms placing them, on the laptop). So `renderBuild` makes the pages whole but for their questions' drawings, each
+  block its box at its place and size; once the page is back where it was scrolled (a microtask), the blocks in view
+  and a screen round them are drawn, and the rest a few at a time after, in the background (`bdDrawLater`, 8 ms a
+  turn), a newer drawing of the pages ending an older's. `bdDrawAll` draws what is left at once; printing draws its
+  own pages whole. A change reached the screen in 95 ms against 138 ms drawn at once (that exam, 2026-11-03).
+  `BD.eager` draws everything as the pages are made: `site.test.mjs` checks the pages come out the same either way.
 - **Units.** A question is laid out in units. Each unit is a part with its answer space, plus what comes before the part
   (its sources, above it; the stem, a lead-in, a stated result).
 - **Whole questions stay whole** (the user, 2026-10-26: the SQA's way). A question that fits on a page is never split:

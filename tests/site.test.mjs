@@ -407,6 +407,19 @@ await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
 {                                                               //
+  const drawn = () => page.evaluate(() => $$(".bd-book .bd-page").map(p => p.outerHTML.replace(/blob:[^"]+/g, "blob:")).join("\n"));
+  const first = await page.evaluate(async () => { scrollTo(0, 0); redraw(); await Promise.resolve();
+    const blocks = $$(".bd-book .bd-block:not(.bd-space)"), done = blocks.filter(w => w.firstElementChild);
+    return { blocks: blocks.length, now: done.length, top: !!$(".bd-book .bd-block:not(.bd-space)")?.firstElementChild, left: BD.later.length }; });
+  await until(() => !BD.later.length);
+  const later = await drawn();
+  await page.evaluate(() => { BD.eager = true; redraw(); });
+  const eager = await drawn();
+  await page.evaluate(() => { BD.eager = false; redraw(); });
+  check(first.now > 0 && first.top && first.left > 0 && first.now + first.left === first.blocks && later === eager,
+        "a change draws the questions in view at once and the rest after; then every page is as if drawn at once", JSON.stringify(first));
+}
+{                                                               //
   const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-float").getBoundingClientRect();
     return t.bottom <= f.top || t.top >= f.bottom ? "" : JSON.stringify([t.top, t.bottom, f.top, f.bottom]); });
   const wide = await clear();
@@ -669,7 +682,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await page.evaluate(async () => { await loadCourse("n5-physics"); await need(["modern_2023_p2_q7", "modern_2022_p2_q9"]); });
   const tall = await page.evaluate(() => {
     Object.assign(state, { basket: ["modern_2023_p2_q7"] }); BD.keep.clear(); BD.space.clear(); Object.assign(BD.L, { space: true, booklets: true }, BD_EXAM);   // (the exam's pages)
-    const pages = bdBooklets().flatMap(b => b.pages).filter(p => p.kind === "questions"), space = pages.flatMap(p => p.blocks).find(b => !b.el && b.part === "a.i");
+    const pages = bdBooklets().flatMap(b => b.pages).filter(p => p.kind === "questions"), space = pages.flatMap(p => p.blocks).find(b => !b.el && !b.draw && b.part === "a.i");   // (a space: nothing to draw)
     return { over: pages.filter(p => p.over).length, space: space?.h, want: bdSpaceOf("modern_2023_p2_q7", "a.i") };
   });
   check(!tall.over && Math.abs(tall.space - tall.want) < 0.5, "a question taller than a page breaks between its parts, its space whole", JSON.stringify(tall));
@@ -995,7 +1008,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   check(/page \d+/.test(crefs.title), "a builder row says its question names a page as printed", JSON.stringify(crefs));
   await page.evaluate(async () => { await loadCourse("n5-physics"); state.basket = ["modern_2023_p2_q7"]; go("build"); });
   await until(() => document.querySelector(".bd-crow"));
-  const lineOf = () => $$(".bd-block").map(b => b.textContent).join(" ").match(/graph paper, if required, can be found on page \d+/)?.[0];
+  const lineOf = () => { bdDrawAll(); return $$(".bd-block").map(b => b.textContent).join(" ").match(/graph paper, if required, can be found on page \d+/)?.[0]; };   // (the questions drawn: bdDrawLater)
   const graph = await page.evaluate(`(() => { const lineOf = ${lineOf}; redraw(); const b = bdBooklets(false).at(-1), k = b.pages.findIndex(p => p.kind === "graph");
     return { k: k + 1, at: [...BD.backAt.values()], flag: !!$(".bd-crow .bd-crefs"), head: $('.bd-page[data-kind="graph"] .bd-backhead')?.textContent, svg: !!$('.bd-page[data-kind="graph"] .bd-graph'), text: lineOf() }; })()`);
   check(graph.k > 0 && graph.at.includes(graph.k) && !graph.flag && graph.svg && /^ADDITIONAL GRAPH PAPER FOR QUESTION 1 \(a\)\(i\)$/.test(graph.head) && graph.text?.endsWith(`page ${String(graph.k).padStart(2, "0")}`),
@@ -1005,11 +1018,11 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await page.evaluate(async () => { await loadCourse("higher-physics"); const ids = ["modern_2018_p2_q13", "modern_2018_p2_q12"]; await need(ids); state.basket = ids; go("build"); });
   await until(() => document.querySelector(".bd-crow") && document.querySelector('.bd-page[data-kind="graph"]'));
   const own = await page.evaluate(() => { const order = pages => pages.map(p => p.kind === "graph" ? (p.more ? "more" : "own") : p.kind === "questions" ? `q:${p.blocks?.some(b => b.item === "modern_2018_p2_q12") ? 12 : 13}` : "").filter(Boolean).join(" ");
-    const on = order(bdBooklets(false).at(-1).pages); BD.L.back = false; redraw(); const off = order(bdBooklets(false).at(-1).pages); BD.L.back = true; redraw(); return { on, off, text: $$(".bd-block").map(b => b.textContent).join(" ").match(/square-ruled paper on page \d+/)?.[0], page: bdBooklets(false).at(-1).pages.findIndex(p => p.kind === "graph" && !p.more) + 1 }; });
+    const on = order(bdBooklets(false).at(-1).pages); BD.L.back = false; redraw(); const off = order(bdBooklets(false).at(-1).pages); BD.L.back = true; redraw(); bdDrawAll(); return { on, off, text: $$(".bd-block").map(b => b.textContent).join(" ").match(/square-ruled paper on page \d+/)?.[0], page: bdBooklets(false).at(-1).pages.findIndex(p => p.kind === "graph" && !p.more) + 1 }; });
   check(/q:13 own q:12/.test(own.on) && / more$/.test(own.on) && /own/.test(own.off) && !/more/.test(own.off) && own.text?.endsWith(String(own.page).padStart(2, "0")), "a question's own graph paper comes straight after it, whatever the switch; only additional paper goes to the back", JSON.stringify(own));
   await page.evaluate(async () => { await loadCourse("n5-physics"); });
   const copy = await page.evaluate(async () => { const id = "modern_2025_p2_q13"; await need([id]); state.basket = [id]; redraw(); const pg = $('.bd-page[data-kind="additional"]'), k = bdBooklets(false).at(-1).pages.findIndex(p => p.kind === "additional") + 1;
-    const said = $$(".bd-block").map(b => b.textContent).join(" ").match(/An additional diagram, if required, can be found on page (\d+)/)?.[1]; BD.L.back = false; redraw(); const gone = !/additional diagram/.test($$(".bd-block").map(b => b.textContent).join(" ")); BD.L.back = true; redraw();
+    bdDrawAll(); const said = $$(".bd-block").map(b => b.textContent).join(" ").match(/An additional diagram, if required, can be found on page (\d+)/)?.[1]; BD.L.back = false; redraw(); bdDrawAll(); const gone = !/additional diagram/.test($$(".bd-block").map(b => b.textContent).join(" ")); BD.L.back = true; redraw();
     return { additional: C.q[id].additional, said: +said === k, gone, head: $('.bd-page[data-kind="additional"]')?.querySelector(".bd-backhead")?.textContent, drawn: !!$('.bd-page[data-kind="additional"]')?.querySelector("img, svg"), keptOut: (BD.keep.set(id, C.q[id].parts.filter(p => p.marks != null && p.label !== C.q[id].additional[0].part).map(p => p.label)), bdBooklets(false).some(b => b.pages.some(p => p.kind === "additional"))) }; });
   await page.evaluate(() => { BD.keep.clear(); state.basket = []; });
   check(copy.additional?.length && /^ADDITIONAL DIAGRAM FOR QUESTION 1 /.test(copy.head) && copy.drawn && !copy.keptOut && copy.said && copy.gone, "a diagram the paper offers again comes as a copy, while its part is kept, the question saying which page, and not with the switch off", JSON.stringify(copy));

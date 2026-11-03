@@ -354,9 +354,18 @@ function bdTall(g, need, over = null) {                     // -> g grown by nee
 }
 function bdShrunk(b, room) {                                // a block drawn smaller to fit its room (its gap kept), else as it is
   const h = b.h - (b.gap || 0);
-  if (h <= room + 0.5 || !b.el) return b;
-  scaleBox(b.el, room / h, parseFloat(b.el.style.width), parseFloat(b.el.style.height));
-  return { ...b, h: room + (b.gap || 0), scale: room / h };
+  if (h <= room + 0.5 || !(b.el || b.draw)) return b;
+  if (b.el) scaleBox(b.el, room / h, parseFloat(b.el.style.width), parseFloat(b.el.style.height));
+  return { ...b, h: room + (b.gap || 0), scale: room / h };   // (not drawn yet: so when it is, bdBlockEl)
+}
+// A question's blocks are placed by their frames' heights, as renderPiece will draw them, and drawn only when their page
+// is (bdBlockEl: drawing is most of a placing's cost, and the builder draws the pages in view first)
+const bdFrameH = (frame, style) => Math.ceil(CORE.frame.frameHeight(frame, style));
+function bdBlockEl(b) {
+  if (b.el || !b.draw) return b.el;
+  const el = b.draw(b.frame, b.top);
+  if (b.scale) scaleBox(el, b.scale, parseFloat(el.style.width), parseFloat(el.style.height));
+  return b.el = el;
 }
 function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat();
@@ -421,9 +430,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         return el;
       };
       slices.forEach(({ piece: part, space, note }, j) => {  // (a piece with spaces inside it: drawn in slices, each
-        const first = k === 0 && j === 0, el = draw(part, first), last = j === slices.length - 1, gap = last ? 8 : 0;   //  space between them a space of its own)
-        cur.push({ el, h: Math.ceil(el.frameHeight) + gap, gap, frame: part, draw: (p, top) => draw(p, top && first), item: id, first, part: key });
-        if (note) { const n = draw(note, false); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
+        const first = k === 0 && j === 0, last = j === slices.length - 1, gap = last ? 8 : 0;   //  space between them a space of its own)
+        cur.push({ el: null, h: bdFrameH(part, q.style) + gap, gap, frame: part, top: true, draw: (p, top) => draw(p, top && first), item: id, first, part: key });
+        if (note) cur.push({ el: null, h: bdFrameH(note, q.style), frame: note, top: false, draw: p => draw(p, false), item: id, part: key });
         if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space });
       });
       const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
@@ -448,14 +457,14 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       let cut = cuts.filter(c => y + c <= g.bottom + 0.5).at(-1);
       if (cut == null) {                                   // (nothing to cut at here: the next page, where it or a cut fits;
         if (y > g.top + 0.5) { newPage(isWritten); return putBlock(b); }   //  at the top of a page, the page opened for
-        if (g === G) { tallen((cuts.length ? Math.ceil(b.draw(bdCutAt(b.frame, cuts[0])[0], true).frameHeight) : h) - (g.bottom - y)); return putBlock(b); }   //  it (as drawn), then the
+        if (g === G) { tallen((cuts.length ? bdFrameH(bdCutAt(b.frame, cuts[0])[0], q.style) : h) - (g.bottom - y)); return putBlock(b); }   //  it (as drawn), then the
         if (!cuts.length) return at();                     //  first printed page's foot, drawn as small as it must be)
         cut = cuts[0];
       }
-      const [top, rest] = bdCutAt(b.frame, cut), a = b.draw(top, true), c = b.draw(rest, false);
-      page.blocks.push({ ...bdShrunk({ ...b, el: a, frame: top, h: Math.ceil(a.frameHeight), gap: 0 }, g.bottom - y), y });
+      const [top, rest] = bdCutAt(b.frame, cut);
+      page.blocks.push({ ...bdShrunk({ ...b, el: null, frame: top, top: true, h: bdFrameH(top, q.style), gap: 0 }, g.bottom - y), y });
       newPage(isWritten);
-      putBlock({ ...b, el: c, frame: rest, h: Math.ceil(c.frameHeight) + (b.gap || 0), first: false });
+      putBlock({ ...b, el: null, frame: rest, top: false, h: bdFrameH(rest, q.style) + (b.gap || 0), first: false });
     };
     const brk = units.findIndex(u => u.brk), head = brk < 0 ? units : units.slice(0, brk + 1);   // (kept whole to a new page
     if (BD.breaks.has(id) && placed()) breakPage(isWritten);                                      //  chosen after a part)
@@ -693,7 +702,7 @@ const BD_END = { gap: 34, near: 8, h: 13.5, foot: 17.5 };   // (the end mark, pt
 const BD_AB = { x0: 59.8, x1: 564.3, num: 63, head: 76.6 };   // (an answer booklet's spaces: from its margin's left rule
                                                               // to the right one's, the numbers in the margin, the first
                                                               // under its heading; the SQA's AH Mathematics booklets, pt)
-function bdPage(pg, k, last, book) {
+function bdPage(pg, k, last, book, later = null) {          // (later: its question blocks' drawings left to the caller, [block's box, block])
   const a4 = document.createElement("div"), g = pg.g, answers = book?.def.answers, n = k + 1;
   a4.className = `bd-page${answers ? " bd-ab" : ""}`;
   a4.dataset.kind = pg.kind;
@@ -704,13 +713,15 @@ function bdPage(pg, k, last, book) {
   if (pg.kind === "questions") {
     for (const b of pg.blocks) {
       const wrap = document.createElement("div"), wide = b.head === "section" || b.head === "end";
-      wrap.className = `bd-block${b.el ? "" : " bd-space"}${!b.el && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}${pg.spaces ? ` bd-abspace${b.y > g.top + 0.5 ? " bd-abrule" : ""}` : ""}`;
+      const el = later && !b.el && b.draw ? null : bdBlockEl(b), drawn = el || b.draw;
+      wrap.className = `bd-block${drawn ? "" : " bd-space"}${!drawn && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}${pg.spaces ? ` bd-abspace${b.y > g.top + 0.5 ? " bd-abrule" : ""}` : ""}`;
       if (b.item) wrap.dataset.item = b.item;
       if (b.part) wrap.dataset.part = b.part;
       if (b.first) wrap.dataset.first = "";
       Object.assign(wrap.style, pg.spaces ? { left: `${BD_AB.x0}px`, top: `${b.y}px`, width: `${BD_AB.x1 - BD_AB.x0}px`, height: `${b.h}px` }
         : { left: `${wide ? 0 : g.x}px`, top: `${b.y}px`, width: `${wide ? PAGE.w : (answers ? 532 : 540) - g.x}px`, height: `${b.h}px` });
-      if (b.el) wrap.appendChild(b.el);
+      if (el) wrap.appendChild(el);
+      else if (drawn) later.push([wrap, b]);
       else if (b.style && !pg.spaces) wrap.insertAdjacentHTML("beforeend", bdSpaceInk(b.style, b.h, b.dx));   // (ruled, boxed)
       if (b.style) wrap.dataset.dx = b.dx || 0;
       if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum" style="top:${Math.max(6, BD_AB.head - b.y)}px">${esc(b.num)}</b>`);
