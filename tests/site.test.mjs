@@ -187,6 +187,19 @@ await until(() => document.querySelector(".ph-title") && document.querySelector(
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
 check(await page.evaluate(id => document.title === pageTitle() && document.title.startsWith(`${C.title} ${titleOf(C.byId[id])}`), qid), "the tab's title names the course and the question", await page.title());
 check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
+{                                                               // (a write the browser refuses, its storage full: said once)
+  const refused = await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+    $("#toasts").innerHTML = "";
+    const kept = [store.set("zoom", 1), store.set("zoom", 1)];
+    Storage.prototype.setItem = set;
+    const said = $$("#toasts .toast").filter(t => /not keeping/.test(t.textContent)).length;
+    $("#toasts").innerHTML = "";
+    return { kept, said };
+  });
+  check(!refused.kept.some(Boolean) && refused.said === 1, "a write the browser's full storage refuses is said, once", JSON.stringify(refused));
+}
 {                                                               // (two tabs: each writes on what is stored, not on its own copy, and
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }), at = `${base}${await page.evaluate(() => C.id)}/browse`;   //  hears the
   const [one, two] = [await ctx.newPage(), await ctx.newPage()];   //  other's: )

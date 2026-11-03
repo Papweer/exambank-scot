@@ -33,9 +33,12 @@ const CREDITS_HEAD = "Acknowledgement of copyright";
 const creditsOf = (q, drawn = null) => (q?.credits || []).filter(c => !c.parts?.length || !drawn || c.parts.some(p => drawn.some(k => k === p || k.startsWith(`${p}.`))));
 const creditRef = (c, labelOf = label) => [(c.parts || []).map(labelOf).join(" and "), c.what].filter(Boolean).join(" ");   // "(b) Fig 4A"
 const creditsHtml = cs => `<div class="q-credits"><b>${CREDITS_HEAD}</b>${cs.map(c => `<p>${esc([creditRef(c), c.text].filter(Boolean).join(" – "))}</p>`).join("")}</div>`;
-const store = {                                            // the browser's storage (quiet where there is none)
+const store = {                                            // the browser's storage; a write it refuses (full, blocked) said once a visit
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); } catch {} },
+  set(key, value) {                                        // -> whether it was kept
+    try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); return true; }
+    catch { if (!this.said && $("#toasts")) { this.said = true; toast("This browser is not keeping your practice and settings: its storage is full or blocked", null, "", true); } return false; }
+  },
   // A value every tab of the site shares, changed where it stands now, not as this tab last read it (another tab may
   // have written since: ); `into`, this tab's copy, made the stored value. -> the value stored
   change(key, fallback, fn, into = null) {

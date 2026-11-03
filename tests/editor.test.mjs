@@ -1062,11 +1062,12 @@ async function storage() {
   await page.evaluate(() => { BK.db.transaction = () => { throw new Error("blocked"); }; });
   await page.click('[data-ed="save"]');
   await page.waitForFunction(() => /Not saved/.test(document.querySelector("#toasts").textContent));
-  check((await status(page)).includes("Unsaved") && await page.evaluate(() => !ED.saving), "storage: a failed write is not saved, the changes still to save", await status(page));
+  check((await status(page)).includes("Unsaved") && await page.evaluate(() => !ED.saving && location.pathname.endsWith("/edit/modern_2026_p1_q1")),
+        "storage: a failed write is not saved, the changes still to save, the address the bank question's", await status(page));
   await page.evaluate(() => { delete BK.db.transaction; });
   await page.click('[data-ed="save"]');
   await page.waitForFunction(() => (document.querySelector(".ed-status")?.textContent || "").includes("Saved"));
-  check(true, "storage: Save works again once the browser keeps it");
+  check(await page.evaluate(() => location.pathname.endsWith(`/edit/${ED.id}`) && ED.id.startsWith("local-")), "storage: Save works again once the browser keeps it, the address then your copy's");
   await other.waitForFunction(() => C.mine.length === 1, null, { timeout: 10000 }).then(() => check(true, "storage: a question saved in one tab is in the other"),
                                                                                     () => check(false, "storage: a question saved in one tab is in the other"));
   const id = await page.evaluate(() => ED.id);

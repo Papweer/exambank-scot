@@ -242,14 +242,14 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   const { id, ok } = res;
   if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written: )
   if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
-  if (first) {                                              // (the copy is yours now: the address names it, a reload opens it)
+  if (first) {                                              // (the copy is yours now)
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });
     ED.id = id;
     state.arg = id;
-    history.replaceState(null, "", addressOf("edit", id));
     if (ED.back?.page === "question" && ED.back.arg === was) ED.back.arg = id;   // (the way back: to your copy)
     if (ok) bkDropDraft(was);
   }
+  if ((ok || !BK.db) && location.pathname !== addressOf("edit", id)) history.replaceState(null, "", addressOf("edit", id));   // (the address names it, a reload opening it, once it is kept: )
   if (ok) bkDropDraft(id);
   edRefreshChrome();
   edPanels();
