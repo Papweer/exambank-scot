@@ -231,7 +231,8 @@ export const WORDS = 3;             // words: a segment of this many is text, ne
 export const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
 const WORD_TEXT = 0.85;             // of its base's size: a word set this large is text (a word in a script stands at 0.77 at most: a fraction's part)
-const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
+const WORD = /^(?:\p{Nd}{1,2}\.)?[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it (but a list's number
+                                    // before them: N5 Mathematics 2022 scheme Q12's "2. Accept"), at this share of its base's
                                     // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
                                     // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
 const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it

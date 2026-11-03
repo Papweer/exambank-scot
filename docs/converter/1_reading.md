@@ -753,7 +753,8 @@ the levels the whole page gave them.
    (`lines.script`): text beside a formula set larger ("Accept", 11 pt, by a 13 pt formula, its baseline half a point off; further off, a fraction's numerator or a matrix's row, a script of its line). An examiner's tick takes no script, a run of more than `PRESCRIPT` (3) glyphs at `RUN_SIZE` (0.7) of the base's size or more, within `LEVEL` of a base with a letter in it, wholly before it, is no prescript, and a closing bracket or stop alone is no script. Under `WORDED` (0.55) of the base's size, below MathType's
    58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
    legends) and stays a line of its own. A word of fewer than `WORDS` at `WORD_TEXT` (0.85) of the base's size or more, or as
-   large and under what it follows, is no script: a line of text by a fraction's numerator (Mechanics 2025 scheme Q6's "find … and",
+   large and under what it follows, is no script (a list's number before the word, "2.", counted with it: N5 Mathematics 2022
+   scheme Q12's "2. Accept" by a fraction's denominator): a line of text by a fraction's numerator (Mechanics 2025 scheme Q6's "find … and",
    0.55 em under a larger dy, took its line's baseline to the numerators, and the formulas on it 7.3 pt with it); a word in a
    fraction's part stands at 0.77 at most.
 4. **Chains**: levels summed along each chain to its root; each root is a line. Glyphs sorted along within a line;

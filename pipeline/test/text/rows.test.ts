@@ -68,3 +68,12 @@ test("a point between two digits a little off their baseline runs through them; 
   assert.deepEqual(lines(pg("·", "0", "2")), ["0·2"]);
   assert.deepEqual(lines(pg(".", "w", "h")).sort(), [".", "wh"]);
 });
+
+test("a list's number before full-size words keeps them text beside a fraction's denominator, not its superscript (N5 Mathematics 2022 scheme Q12's \"2. Accept 4/5(x+2) for the award of\")", () => {
+  const text = (s: string, x: number, w = 5.5) => s.split("").map((c, i) => ({ c, x: x + w * i, y: 229, sz: 11.04, w }));
+  const pg = page([{ c: "2", x: 47, y: 229, sz: 11.04, w: 5.8 }, { c: ".", x: 52.8, y: 229, sz: 11.04, w: 4.1 }, { c: " ", x: 56.9, y: 229, sz: 11.04, w: 4.3 }, ...text("Accept", 61.2), { c: "4", x: 101.7, y: 221.2, sz: 12.95, w: 6.8 }, { c: "5", x: 101.6, y: 237.2, sz: 12.95, w: 6.8 },
+    { c: "(", x: 111.3, y: 229, sz: 14.02, w: 4.6 }, { c: "x", x: 117.7, y: 228.6, sz: 14.13, w: 6.3 }, { c: "+", x: 126.9, y: 228.6, sz: 14.13, w: 7.8 },
+    { c: "2", x: 137.2, y: 228.6, sz: 12.95, w: 6.8 }, { c: ")", x: 144.4, y: 229, sz: 14.02, w: 4.6 }, ...text("for", 155.2)]);
+  const lv = buildLines(pg).lv;
+  assert.deepEqual([lv[3], lv[8], lv[lv.length - 1]], [0, 0, 0]);   // ("A", "t" of Accept, "r" of for)
+});
