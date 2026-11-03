@@ -243,13 +243,14 @@ different code replace single records rather than emptying each other's caches.
 | Cache (under `courses/<c>/pipeline/cache/`) | What | Stamp | Code |
 |---|---|---|---|
 | `raw/<source>-<key>.bin` | A PDF's raw trace (packed, zstd); a new key deletes the source's other files | the PDF's bytes, mupdf's version, `TRACE_VERSION`, `pdf/trace.ts` and its imports | `pdf/raw.ts` |
-| `measures.sqlite` (table `measures`) | Each document's measures: profile, text profile, furniture, totals, footer | the raw key, the name table's digest, `measures/document.ts` and its imports, `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `measures/document.ts` |
+| `measures.sqlite` (table `measures`) | Each document's measures: profile, text profile, furniture, totals, footer | the document stamp, `measures/document.ts` and its imports, `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `measures/document.ts` |
+| `ink.sqlite` (table `ink`) | Each document's lost ink, per page | the document stamp, `checks/ink.ts` and its imports, `measures/document.ts` and its imports (what is hidden is the furniture's), `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `checks/ink.ts` |
 | `votes.bin` | The course's merged votes on unnamed glyphs | `pdf/names.ts` and its imports, `shared/vocabulary.json` (the face table), the voters' raw keys | `pdf/names.ts` |
-| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts` and its imports, `shared/mathjax/{glyphs,advances,style}.json`, the PDF, `course.json`, the name table's digest, `shared/vocabulary.json`, `site/fonts/metrics.json`, MathJax's and its Termes font's `package.json` | `maths/styles.ts` |
-| `outlines/<source>.json` | Outline characters and pictures read | the raw key, `pdf/outlinereads.ts` and its imports, the name table's digest, `shared/vocabulary.json` (which pins the installed fonts' hashes), the four sqa-font and sqa-serif cuts read against | `pdf/outlinereads.ts` |
-| `grid.json` | The newest paper's label grid, for re-setting old papers | `reset/grid.ts` and its imports, the newest paper's PDF and index file, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json` | `reset/grid.ts` |
+| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts` and its imports, `shared/mathjax/{glyphs,advances,style}.json`, the document stamp, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json`, MathJax's and its Termes font's `package.json` | `maths/styles.ts` |
+| `outlines/<source>.json` | Outline characters and pictures read | the document stamp, `pdf/outlinereads.ts` and its imports, `shared/vocabulary.json` (which pins the installed fonts' hashes), the four sqa-font and sqa-serif cuts read against | `pdf/outlinereads.ts` |
+| `grid.json` | The newest paper's label grid, for re-setting old papers | `reset/grid.ts` and its imports, the newest paper's document stamp and index file, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json` | `reset/grid.ts` |
 | `captures/<id>.json`, `<id>-<k>.png` | The comparison's capture: the meta (written after its PNGs) and a PNG per column | the drawer stamp and the compare key, kept in the meta | `run/cli.ts` `compare` |
-| `site-res.json` | The site export's sheet page images, by PDF | the PDF, the rendering (`tools/sheets.ts` and its imports, `RENDER`: resolutions, JPEG share and quality, the cuts) and what the JSON is made from (a sheet's `course.json` entry, a paper's supplements in its index file) | `tools/export-site.ts` |
+| `site-res.json` | The site export's sheet page images, by PDF | the document stamp (a map's PDF, which has no text: its bytes), the rendering (`tools/sheets.ts` and its imports, `RENDER`: resolutions, JPEG share and quality, the cuts) and what the JSON is made from (a sheet's `course.json` entry, a paper's supplements in its index file) | `tools/export-site.ts` |
 
 The voters' traces (`shared/font_sources/`) are cached at the repository's root, in `cache/pipeline/raw/`. Two
 things have no disk cache: MathJax's typesets are memoised in the worker by style, settings and LaTeX; figure files
@@ -257,16 +258,22 @@ are made by replay on every export.
 
 **What a stamp covers.** A module stamp follows code, not the data files that code reads at run time, so each cache
 names the data files it is made from as well: `core/stamp.ts` `DATA` holds the shared ones (`shared/vocabulary.json`,
-`site/fonts/metrics.json`), and the name table's digest stands for the votes, `shared/glyph_keys.json`, the accepted
-outline readings and the face table. A cache made from a new data file must stamp it. Deleting any cache is always
-safe: the next run makes it again.
+`site/fonts/metrics.json`, `shared/chars.json`), and the name table's digest stands for the votes,
+`shared/glyph_keys.json`, the accepted outline readings and the face table. A cache made from a new data file must stamp
+it. Deleting any cache is always safe: the next run makes it again.
+
+**The document stamp.** A module stamp follows value imports only, and most stages receive the page model as a type
+(`import type { DocModel }`), so a cache's own code never holds the reader. Every cache made from a document model
+therefore stamps the document (`pdf/raw.ts` `docStamp(pdf, names)`): the raw key, the name table's digest, `pdf/page.ts`
+and its imports (the reader, rows, rule lines, the outline readings) and `shared/chars.json`. A reader edit remakes every
+document's measures, ink, styles, outline readings, the grid and the sheet images, as a cold convert.
 
 **The comparison's stamps** (`compare/browser.ts`, `compare/report.ts`), 16 hex digits each:
 
 | Stamp | Covers | A change means |
 |---|---|---|
 | drawer | `compare/browser.ts` and its imports, `tools/devsite/pieces.html`, the site core's `fontmetrics.js`, `piece.js`, `maths.js`, `scheme.js` and their imports, the site's fonts and metrics (`site/fonts/*.woff2`, `*.json`), Chromium's version | every question is drawn again |
-| checker | `compare/report.ts` and its imports (the frame checks, the ink primitives, the planes by replay, the site core they use: 55 files, none of the formula reader, structure or assembly, so changing those compares only the questions they change), `pieces.html`, the site's fonts, `shared/fonts/sqa-font-sources.json`, mupdf's version, Chromium's version | every question is compared again (its capture reused when the drawer is the same) |
+| checker | `compare/report.ts` and its imports (the frame checks, the ink primitives, the planes by replay, the site core they use: 41 files, none of the page model, the formula reader, structure or assembly, so changing those compares only the questions they change; a test holds it so), `pieces.html`, the site's fonts, `shared/fonts/sqa-font-sources.json`, mupdf's version, Chromium's version | every question is compared again (its capture reused when the drawer is the same) |
 
 **Digests.** The **export digest** is the sha256 of the question's JSON and of each of its figure files (16 hex
 digits), stored on the `export` report. The **compare key** is `<export digest>:<work file's sha256, 12 hex>`, stored
