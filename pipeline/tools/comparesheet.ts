@@ -19,7 +19,7 @@ import type { DrawMeta } from "../compare/browser.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, all: { type: "boolean" }, word: { type: "string" }, collisions: { type: "boolean" }, lines: { type: "boolean" }, pictures: { type: "boolean" }, frame: { type: "string" }, most: { type: "string" }, out: { type: "string" } } });
 if (!values.course || !values.out) { process.stderr.write("usage: comparesheet.ts --course C [ids…] [--all] [--most 80] --out sheet.png\n"); process.exit(2); }
-const course = loadCourse(values.course), dir = path.join(course.path.cache, "captures"), most = Number(values.most ?? 80), env = workerEnv();
+const course = loadCourse(values.course), dir = course.path.captures, most = Number(values.most ?? 80), env = workerEnv();
 const ids = positionals.length ? positionals : fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
 const rows: { label: string; p: Mask; d: Mask; u: Mask; pl?: Mask; dl?: Mask }[] = [];
 for (const id of ids) {

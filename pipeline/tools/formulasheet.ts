@@ -103,7 +103,7 @@ function casesOf(course: Course, change: Change, words: RegExp | null): Case[] {
 
 /** a case's row: the print and the capture, each with PAD round its formula */
 function row(c: Case): string {
-  const dir = path.join(c.course.path.export, "q"), id = c.change.id, captures = path.join(c.course.path.cache, "captures");
+  const dir = path.join(c.course.path.export, "q"), id = c.change.id, captures = c.course.path.captures;
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as { source: Record<string, string> };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as Work;
   const meta = JSON.parse(fs.readFileSync(path.join(captures, `${id}.json`), "utf8")) as DrawMeta;

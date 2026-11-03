@@ -225,8 +225,9 @@ to load, the peak worker and the process's peak memory; `progress.txt` keeps thi
 - `ctx.failedAt` names the node an error came from; `ctx.files` holds what the stages write; `ctx.digest` is the
   export digest once exported.
 - `PIPELINE_FREEZE=1` deep-freezes every node's value, to catch a stage changing another's.
-- `PIPELINE_OUT=<dir>` puts a run's export, reports and snapshots in `<dir>/<course>` instead of the course's
-  `pipeline/` (the determinism test's own copy); its caches stay the course's.
+- `PIPELINE_OUT=<dir>` puts a run's export, reports, snapshots and the comparison's captures (drawn from the export) in
+  `<dir>/<course>` instead of the course's `pipeline/` (the determinism and seeded-fault tests' own copies); its caches
+  stay the course's.
 
 `explain` builds the same context in-process, with the same caches, so it agrees with a run, but where formulas are
 drawn: it does not start MathJax ([explain](#explain)).

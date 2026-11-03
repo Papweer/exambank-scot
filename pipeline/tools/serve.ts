@@ -240,7 +240,7 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
 /** the comparison's capture of a question where it drew the export and work file on disk now (its compare key): each
  *  frame's place in its column, and each column's ink (255 less its darkest plane), or null */
 function captured(c: string, id: string): { frames: Map<string, FrameMeta>; columns: { w: number; h: number; ink: Uint8Array }[] } | null {
-  const at = path.join(loadCourse(c).path.cache, "captures", id), file = path.join(courseDir(c), "pipeline", "reports.sqlite");
+  const at = path.join(loadCourse(c).path.captures, id), file = path.join(courseDir(c), "pipeline", "reports.sqlite");
   if (!fs.existsSync(`${at}.json`) || !fs.existsSync(file)) return null;
   const meta = JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as DrawMeta & { key?: string };
   const db = new DatabaseSync(file, { readOnly: true });

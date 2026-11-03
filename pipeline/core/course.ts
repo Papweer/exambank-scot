@@ -3,8 +3,8 @@
 //   loadCourse(id), allCourses()
 // Naming is the project's (common.py): sources "<folder>_<year>_<paper|ms|supp>", papers "<folder>_<year>",
 // questions "<folder>_<year>_p<part>_q<n>".
-// PIPELINE_OUT=<dir> puts a run's export, reports and snapshots in <dir>/<course> (the determinism test's own copy); its
-// caches stay the course's.
+// PIPELINE_OUT=<dir> puts a run's export, reports, snapshots and the comparison's captures (made from the export) in
+// <dir>/<course> (the determinism and seeded-fault tests' own copies); its caches stay the course's.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -59,7 +59,7 @@ export interface CourseConfig {
 
 export interface CoursePaths {
   dir: string; papers: string; index: string; classification: string;
-  pipeline: string; cache: string; export: string; reports: string; snapshots: string;
+  pipeline: string; cache: string; export: string; reports: string; snapshots: string; captures: string;
 }
 
 export interface ParsedSource { folder: string; year: number; kind: SourceKind }
@@ -90,6 +90,7 @@ export class Course {
       classification: path.join(this.dir, "classification"), pipeline,
       cache: path.join(own, "cache"), export: path.join(pipeline, "export"),
       reports: path.join(pipeline, "reports.sqlite"), snapshots: path.join(pipeline, "snapshots"),
+      captures: process.env.PIPELINE_OUT ? path.join(pipeline, "captures") : path.join(own, "cache", "captures"),
     };
   }
 

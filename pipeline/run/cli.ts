@@ -343,7 +343,7 @@ async function staleQuestions(values: Values, names: readonly string[], stampNow
     const ids = [...keys.keys()].filter((id) => values.force || compared.get(id)?.digest !== keys.get(id) || compared.get(id)?.checker !== stampNow);   //  selections it replays)
     if (!ids.length) { db.close(); continue; }
     dbs.set(c, db);
-    const captures = path.join(course.path.cache, "captures");
+    const captures = course.path.captures;
     fs.mkdirSync(captures, { recursive: true });
     todo.push({ c, course, dir, captures, ids, digests, keys });
   }
