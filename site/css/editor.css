@@ -438,6 +438,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 @media (pointer: coarse) {
   .ed-orow { --row: 40px; }
   .ed-orow[aria-selected="true"] > .ed-ogrip, .ed-orow[aria-selected="true"] > .ed-oacts { display: flex; }
+  .ed-orow > .ed-oacts { position: static; padding-left: 2px; transform: none; background: none !important; }   /* (its ⋯ after the marks, nothing under it) */
   .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; }
   .ed-oacts .iconbtn { width: 32px; height: 32px; }
 }

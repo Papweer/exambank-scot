@@ -549,8 +549,9 @@ const PT_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"]];   // (
 function ptActs(row, again = false) {                        // a row's tools, made when it is pointed at (or picked), each saying what it makes
   const box = row.querySelector(".ed-oacts");                //  (again: a part's bar on the page, kept through changes of the parts)
   if (!box || (box.dataset.made && !again)) return;
-  const k = box.dataset.k;
-  box.innerHTML = (box.closest(".ed-plabel") ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])] : PT_ACTS).map(([d, ic, l]) => {   // (on the page, room for them)
+  const k = box.dataset.k, page = box.closest(".ed-plabel");
+  box.innerHTML = (page ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])]   // (on the page, room for them;
+                   : edCoarse() ? [] : PT_ACTS).map(([d, ic, l]) => {   //  a sidebar row on a touch screen: ⋯ alone, its label and marks in view)
     const r = ptWould(PT_OPNAMES[d](k));
     const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partNamer(ptParts())(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
     return `<button class="iconbtn" data-pt="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;

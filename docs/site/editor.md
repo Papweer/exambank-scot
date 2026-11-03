@@ -421,8 +421,9 @@ one copies its neighbour's size and lines (`tbInsert`). A table keeps one row an
 fainter: its sub-parts' total). A lead-in folds. Question at the top picks the question. The row of the part in view is
 marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add parts on a question of none.
 
-- **A row's tools** show when it is pointed at (on a touch screen, on the picked row, with its grip): move up, move
-  down and ⋯, at the row's right edge (the maintainer, 2026-10-26: a click on the row's middle never lands on a tool).
+- **A row's tools** show when it is pointed at: move up, move down and ⋯, at the row's right edge (the maintainer,
+  2026-10-26: a click on the row's middle never lands on a tool). On a touch screen the picked row has its grip and ⋯
+  alone, after its marks, so its label and marks stay in view.
   ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level, Duplicate, Delete, each
   saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu. A
   part's bar over its piece on the page has the same tools at its right edge, with Add a part and Add a sub-part beside them as there is room, on hover (on a touch screen, on the part

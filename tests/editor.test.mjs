@@ -166,6 +166,16 @@ async function touch() {
   await page.click(".ed-scrim");
   await page.click('[data-ed="drawer"][data-v="parts"]');
   check(await page.$(".ea-parts.open .ed-orow") !== null, "touch: the parts open over the page");
+  await page.click(".ed-scrim");
+  await open(page, "modern_2026_p2_q6");                    // (a picked part's row: one ⋯, its label and marks in view)
+  await page.click('[data-ed="drawer"][data-v="parts"]');
+  await page.locator(".ed-orow[data-k]").nth(1).tap();
+  const row = await page.evaluate(() => {
+    const row = $('.ed-orow[aria-selected="true"][data-k]'), acts = $(".ed-oacts", row), a = acts.getBoundingClientRect();
+    const under = el => { const b = el.getBoundingClientRect(); return b.right > a.left && b.left < a.right; };
+    return { k: row.dataset.k, tools: $$("button", acts).map(b => b.dataset.pt).join(), under: [".ed-olbl", ".ed-omarks"].filter(s => under($(s, row))) };
+  });
+  check(row.tools === "rowmenu" && !row.under.length, "touch: a picked part's row has one ⋯, its label and marks in view", JSON.stringify(row));
   await ctx.close();
   const phone = await fresh({ viewport: { width: 390, height: 800 } });
   await phone.page.evaluate(() => loadEditor().then(() => editQuestion("modern_2025_p1_q4")));
