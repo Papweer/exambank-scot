@@ -10,8 +10,12 @@
 // a part left out stated before the part using it. Add questions goes to Browse with a bar back to the paper. The
 // paper is saved when you choose (Ctrl+S); each course keeps its own papers and the one being built.
 
-const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, back: true, pad: true, edges: true, relabel: true, source: false,
-                    grid: true, gridHow: true };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
+// A new paper is a test: the exam's pages (covers, the answer grid and its instructions, blank pages to a booklet's
+// fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question (the maintainer,
+// 2026-11-03); Exam pages in Layout turns the exam's on at once
+const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false, edges: false, relabel: true, source: false,
+                    grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
+const BD_EXAM = { cover: true, grid: true, gridHow: true, pad: true, edges: true, extra: 1 };   // (Exam pages on: the exam's, as printed)
 const BD = {
   title: "Untitled paper",
   zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
@@ -375,8 +379,27 @@ const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.
   `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
+// The exam's pages that the paper has room for: each a tick box under Exam pages, which is ticked with all of them,
+// shows − with some, and ticks them all (or, all ticked, none); its count folds them (kept: bdexam)
+function bdExamPieces() {
+  const L = BD.L, grid = paperItems().grid.length && L.space;
+  return [{ k: "cover", on: L.cover, l: "Covers", after: cvEditLink() },
+          ...grid ? [{ k: "grid", on: L.grid, l: "Multiple choice answer grid" }] : [], ...grid && L.grid ? [{ k: "gridHow", on: L.gridHow, l: "Answer grid instructions" }] : [],
+          { k: "pad", on: L.pad, l: `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>` },
+          ...bdHasEdges() ? [{ k: "edges", on: L.edges, l: `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>` }] : [],
+          ...L.space ? [{ k: "extra", on: L.extra > 0, l: "Extra answer pages" }] : []];   // (made only with answer space: )
+}
+function bdExamHtml() {
+  const L = BD.L, ps = bdExamPieces(), n = ps.filter(p => p.on).length, open = store.get("bdexam") === "open";
+  const piece = p => p.k === "extra" ? `${checkbox(`data-bd-extra ${p.on ? "checked" : ""}`, p.l)}${p.on ? `<div class="bd-examcount">${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 1], ["More", L.extra < 6])}</div>` : ""}`
+    : `<div class="bd-setrow">${checkbox(`data-bd-set="${p.k}" ${p.on ? "checked" : ""}`, p.l)}${p.after || ""}</div>`;
+  return `<div class="bd-group bd-exam"><div class="bd-setrow">${checkbox(`data-bd-exam ${n === ps.length ? "checked" : ""} data-mixed="${n && n < ps.length ? 1 : 0}"`, "<b>Exam pages</b>")}
+      <button class="bd-link bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Fold them" : "Each of them"}">${n} of ${ps.length}${icon(open ? "up" : "down")}</button></div>
+    ${open ? `<div class="bd-exampieces">${ps.map(piece).join("")}</div>` : ""}</div>`;
+}
+function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
-// right), the switches in two groups (Pages, Questions)
+// right), then Exam pages, what the questions use (each sheet and the graph paper: the maintainer, 2026-11-03), Questions
 function bdLayout() {
   const L = BD.L, hand = BD.space.size, time = bdTime(), typed = CV.words.time?.trim();   // (typed: the cover's own words for it, which the marks no longer reach)
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
@@ -388,14 +411,9 @@ function bdLayout() {
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
-    ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
-      ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
-      ${paperItems().grid.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, "Multiple choice answer grid")
-        + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "Answer grid instructions") : "") : ""}
-      ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
-      ${bdHasEdges() ? bdSwitch('data-bd-set="edges"', L.edges, `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>`) : ""}
-      ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}
-      ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
+    ${bdExamHtml()}
+    ${C.sheets.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+      ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}`) : ""}
     ${group("Questions", `${bdFormat().numbering ? "" : row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
       ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
@@ -1024,6 +1042,8 @@ function renderBuild(main) {
   });
   if (!ms && all.length) bdPlaceAddSlot(books, main);
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
+  const exam = $("[data-bd-exam]", main);
+  if (exam) exam.indeterminate = exam.dataset.mixed === "1";   // (some of the exam's pages: −)
   $("#bd-rowpv")?.remove();
   bdObs.disconnect();
   const scroll = $(".bd-scroll", main);
@@ -1235,7 +1255,8 @@ document.addEventListener("click", ev => {
     }
     case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space back to the exam's", () => { BD.space = before; redraw(); }); }
-    case "bd-extra": BD.L.extra = Math.max(0, Math.min(6, BD.L.extra + +d.d)); return redraw();
+    case "bd-extra": BD.L.extra = Math.max(1, Math.min(6, BD.L.extra + +d.d)); return redraw();   // (none: its tick box)
+    case "bd-examfold": store.set("bdexam", store.get("bdexam") === "open" ? "folded" : "open"); return redraw();
     case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)
     case "bd-zoom": {
       const p = BD.z / PRINT;
@@ -1312,6 +1333,8 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   const d = ev.target.dataset || {};
   if (d.bdSet) return bdApply({ [d.bdSet]: ev.target.checked });
+  if ("bdExam" in d) return bdExamAll(ev.target.checked);
+  if ("bdExtra" in d) return bdApply({ extra: ev.target.checked ? Math.max(1, BD.L.extra) : 0 });
   if (d.bdSheet) return bdApply({ sheets: { ...BD.L.sheets, [d.bdSheet]: ev.target.checked } });
   if (d.bdPrint) { if (ev.target.checked) BD.printing.add(d.bdPrint); else BD.printing.delete(d.bdPrint); return; }
   if (d.bdPart) { const [id, part] = d.bdPart.split("|"); bdSetPart(id, part, ev.target.checked); }

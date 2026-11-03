@@ -63,6 +63,10 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-group .fgroup-title { margin: 0; }
 .bd-setrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-height: var(--ctl-sm); }   /* (the control under its name where both don't fit) */
 .bd-setrow .tabs.choice button { padding-inline: 6px; }   /* (narrow enough for its row beside a scrollbar) */
+.bd-examfold { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }   /* (Exam pages: its count folds them) */
+.bd-examfold .icon { width: 14px; height: 14px; }
+.bd-exampieces { display: flex; flex-direction: column; gap: 2px; padding-left: 28px; }
+.bd-examcount { padding-left: 28px; }
 .bd-setnote { margin-top: -2px; color: var(--subtext0); font-size: .88em; }
 .bd-setsub { display: block; color: var(--subtext0); font-size: .88em; line-height: 1.3; }
 .bd-field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }

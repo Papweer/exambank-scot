@@ -384,6 +384,25 @@ check(/Not saved yet/.test(await page.textContent(".bd-saveline")), "a paper nev
 }
 await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
   state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
+await until(() => document.querySelector(".bd-book .bd-page"));
+{                                                               // (a new paper is a test; Exam pages turns the exam's on: )
+  const exam = () => page.evaluate(() => { const box = $("[data-bd-exam]"); return { on: box.checked, mixed: box.indeterminate, count: $(".bd-examfold").textContent.trim() }; });
+  const test = await page.evaluate(() => ({ first: $(".bd-page").dataset.kind, firstQ: !!$(".bd-page .bd-block[data-first]"), sheets: $$('.bd-page:is([data-kind="sheet"], [data-kind="cover"])').length }));
+  const none = await exam();
+  await page.click(".bd-exam > .bd-setrow > .check");
+  await until(() => document.querySelector('.bd-page[data-kind="cover"]'));
+  const all = await exam();
+  if (!(await page.$(".bd-exampieces"))) await page.click(".bd-examfold");
+  await page.click('.bd-exampieces .check:has([data-bd-set="cover"])');
+  const some = await exam();
+  await page.click(".bd-exam > .bd-setrow > .check");
+  const again = { ...await exam(), cover: await page.evaluate(() => BD.L.cover) };
+  check(test.first === "questions" && test.firstQ && !test.sheets && !none.on && !none.mixed && /^0 of \d/.test(none.count),
+        "a new paper is a test: no covers, sheets or exam pages, its first page a question's", JSON.stringify({ test, none }));
+  check(all.on && !all.mixed && some.mixed && !some.on && /^5 of 6/.test(some.count) && again.on && again.cover,
+        "Exam pages ticks the exam's pages at once; one of them left out shows −, and a tick brings them all", JSON.stringify({ all, some, again }));
+  await page.evaluate(() => bdApply({ sheets: Object.fromEntries(C.sheets.map(s => [s.id, !s.separate])) }));   // (as an exam has them, for what follows)
+}
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
@@ -649,7 +668,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await page.evaluate(async () => { await loadCourse("n5-physics"); await need(["modern_2023_p2_q7", "modern_2022_p2_q9"]); });
   const tall = await page.evaluate(() => {
-    Object.assign(state, { basket: ["modern_2023_p2_q7"] }); BD.keep.clear(); BD.space.clear(); Object.assign(BD.L, { space: true, booklets: true });
+    Object.assign(state, { basket: ["modern_2023_p2_q7"] }); BD.keep.clear(); BD.space.clear(); Object.assign(BD.L, { space: true, booklets: true }, BD_EXAM);   // (the exam's pages)
     const pages = bdBooklets().flatMap(b => b.pages).filter(p => p.kind === "questions"), space = pages.flatMap(p => p.blocks).find(b => !b.el && b.part === "a.i");
     return { over: pages.filter(p => p.over).length, space: space?.h, want: bdSpaceOf("modern_2023_p2_q7", "a.i") };
   });
@@ -768,6 +787,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   await page.evaluate(() => {
     const on = C.entries.filter(e => e.in_spec !== "no" && e.source.paper === "modern_2024_paper");
     state.basket = ["core", "database", "web"].flatMap(k => on.filter(e => e.section === k).slice(0, 2)).map(e => e.id);
+    Object.assign(BD.L, BD_EXAM);                              // (its covers)
     go("build");
   });
   await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0);
@@ -887,7 +907,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   check(await page.$eval(".q-credits", el => /^Acknowledgement of copyright\(b\)\(ii\) – Image is taken from /.test(el.textContent)).catch(() => false),
         "a question's page shows its credits under it, a part's with its label");
   const last = () => page.$$eval(".bd-book .bd-page", els => [els.at(-1).dataset.kind, els.at(-1).textContent]);
-  await page.evaluate(id => { state.basket = [id]; BD.keep.clear(); go("build"); }, id);
+  await page.evaluate(id => { state.basket = [id]; BD.keep.clear(); Object.assign(BD.L, BD_EXAM); go("build"); }, id);   // (the exam's pages: its blank ones)
   await until(() => document.querySelector(".bd-book .bd-page[data-kind='credits']"));
   const [kind, text] = await last();
   check(kind === "credits" && /Acknowledgement of copyright\s*Question 1 \(b\)\(ii\)\s*Image is taken from/.test(text),
@@ -1513,6 +1533,7 @@ const buildIn = async course => {                            // (the course's bu
     const ids = courseSections().flatMap(([k]) => C.entries.filter(e => sectionOf(e) === k && e.type === "written").slice(0, 2)).map(e => e.id);
     await need(ids);
     state.basket = ids;
+    Object.assign(BD.L, BD_EXAM);                            // (an exam's covers and pages, which these are about)
   });
 };
 await buildIn("ah-mathematics");
@@ -1870,7 +1891,7 @@ const yourWords = await page.evaluate(() => bkWords({ pieces: { stem: { objects:
 check(yourWords === "In your CO2 3 × 10^8 m per cm3 90°", "a question of yours reads as the bank's search text: runs meet as printed, a number raised on a number a power", yourWords);
 
 await page.evaluate(() => loadCourse("higher-fashion-and-textile-technology"));
-await page.evaluate(async () => { state.basket = C.entries.filter(e => e.id.startsWith("modern_2023_p")).map(e => e.id); await need(state.basket); go("build"); });
+await page.evaluate(async () => { state.basket = C.entries.filter(e => e.id.startsWith("modern_2023_p")).map(e => e.id); await need(state.basket); Object.assign(BD.L, BD_EXAM); go("build"); });
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0 && document.querySelector('.bd-page[data-kind="cover"]'));
 const numbered = await page.evaluate(() => ({ cover: document.querySelector('.bd-page[data-kind="cover"]').innerText.replace(/\s+/g, " "), heads: [...document.querySelectorAll(".bd-section b:first-child")].map(b => b.textContent),
   groups: [...document.querySelectorAll(".bd-cgroup .fgroup-title")].map(h => h.firstChild.textContent) }));

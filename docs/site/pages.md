@@ -684,19 +684,26 @@ bring back; a phone has no room for them (`bdBarTools` in the bar's `#nb-tools`,
 The settings are one list, compact enough to sit beside the pages without scrolling on most screens. A setting with one
 control is a row, its name at the left and the control at the right.
 
+A new paper is a test: the exam's pages and the sheets are off, so it opens on its first question (the maintainer,
+2026-11-03). **Exam pages** is a tick box over the exam's pages the paper has room for (Covers, the
+answer grid and its instructions, blank pages, grey edges, extra answer pages: `bdExamPieces`): ticked with all of
+them, − with some, a click ticking them all (all ticked: none, `bdExamAll`, `BD_EXAM`). Its count ("5 of 6") folds and
+opens their tick boxes, folded at first and kept as left (`bdexam`). The sheets and the graph paper stay switches of
+their own under For the questions, off in a new paper.
+
 | Setting | Values | Notes |
 |---|---|---|
 | Time allowed | A stepper in 5 minutes | Worked out from the marks at the exam's pace (`bdMarksTime`), until changed: "Set by hand · Use the marks" says so, and stepping back to the marks' time goes back to the marks. Time typed on the cover says "Set by hand on the cover", the stepper off until Use the marks clears it. Of two sections the candidate chooses between, the longer counts. |
 | Booklets | Two or One | Not shown for a family printed as one booklet (`single`: the technologies, Computing Science). |
 | Answer space | As in the exam, or None | Changing it, or choosing the exam's again, with spaces changed by hand asks first. Keeping them changes nothing. |
-| Pages: Covers | On/off, with Edit | Edit opens the cover editor. |
-| Pages: each of the course's sheets | On/off | |
-| Pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
-| Pages: Grey edges | On/off (on) | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
-| Pages: Multiple choice answer grid | On/off (on) | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has answer space and multiple-choice questions a grid can take: a course's with a section of it, not a tick-box question's (answered on its printed box), nor Higher Mathematics' old papers', which have no such section and are answered on the question as any other. |
-| Pages: Answer grid instructions | On/off (on) | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
-| Pages: Additional graph paper and diagrams | On/off (on) | What questions bring to their booklet's back (`bdBackOf`): off, those pages go, and the line in the question saying where they are, what stood under it closing up. A question's own graph paper is not one of them. Only where the paper has any, with answer space. |
-| Pages: Extra answer pages | 0–6 | |
+| Exam pages: Covers | On/off, with Edit | Edit opens the cover editor. |
+| Exam pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
+| Exam pages: Grey edges | On/off | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
+| Exam pages: Multiple choice answer grid | On/off | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has answer space and multiple-choice questions a grid can take: a course's with a section of it, not a tick-box question's (answered on its printed box), nor Higher Mathematics' old papers', which have no such section and are answered on the question as any other. |
+| Exam pages: Answer grid instructions | On/off | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
+| Exam pages: Extra answer pages | On/off, then 1–6 | A tick box like the others (people trying the builder missed a stepper's −), its count under it while on. Only with answer space, the only time they are made. |
+| For the questions: each of the course's sheets | On/off (off) | |
+| For the questions: Additional graph paper and diagrams | On/off (on) | What questions bring to their booklet's back (`bdBackOf`): off, those pages go, and the line in the question saying where they are, what stood under it closing up. A question's own graph paper is not one of them. Only where the paper has any, with answer space. |
 | Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
 | Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |
 | Questions: Show where each question is from | On/off | |
