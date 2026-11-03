@@ -186,6 +186,17 @@ async function touch() {
     return { k: row.dataset.k, tools: $$("button", acts).map(b => b.dataset.pt).join(), under: [".ed-olbl", ".ed-omarks"].filter(s => under($(s, row))) };
   });
   check(row.tools === "rowmenu" && !row.under.length, "touch: a picked part's row has one ⋯, its label and marks in view", JSON.stringify(row));
+  await page.click(".ed-scrim").catch(() => {});
+  await open(page, "modern_2025_p1_q25");                    // (the formula editor over the page, from the bar to the keyboard: )
+  const fq = await seen(page, "o3");
+  await page.touchscreen.tap(fq.x, fq.y); await pause(450); await page.touchscreen.tap(fq.x, fq.y);
+  await page.waitForSelector(".ed-fx math-field", { timeout: 30000 }); await pause(500);
+  const dock = await page.evaluate(() => { const p = $(".ed-fxpop").getBoundingClientRect(), bar = $(".ea-bar").getBoundingClientRect().bottom;
+    const kb = Math.min(window.mathVirtualKeyboard?.visible ? mathVirtualKeyboard.boundingRect.top : innerHeight, visualViewport.offsetTop + visualViewport.height);
+    return { left: p.left, width: Math.round(p.width), screen: innerWidth, top: Math.round(p.top - bar), gap: Math.round(kb - p.bottom) }; });
+  check(dock.left === 8 && dock.width === dock.screen - 16 && dock.top >= 0 && dock.top <= 12 && dock.gap >= 0 && dock.gap <= 12,
+        "touch: the formula editor fills the page's room, from the editor's bar to the keyboard", JSON.stringify(dock));
+  await page.click('[data-fx="cancel"]');
   await page.evaluate(() => go("browse"));
   await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
   check((await bars()).site, "touch: the site bar is back on leaving the editor");
@@ -389,6 +400,20 @@ async function formulas() {
     await page.click('[data-fx="done"]');
     await pause(300);
     check(await formulaOf(f) === f.tex && await page.evaluate(() => ED.undo.length) === 0, "formulas: opened and closed, it is untouched", await formulaOf(f));
+    {                                                         // (clear of the formula, wherever it stands, on a laptop's
+      await page.setViewportSize({ width: 1400, height: 720 });   //  height too: )
+      await pause(400);                                       // (the sheets fitted to it again first)
+      const y0 = await page.evaluate(() => scrollY), mid = await seen(page, f.id);
+      await page.mouse.dblclick(mid.x, mid.y);
+      await page.waitForSelector(".ed-fx .ed-fxpre svg", { timeout: 30000 }); await pause(300);
+      const over = await page.evaluate(id => { const p = $(".ed-fxpop").getBoundingClientRect();
+        for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) { const r = sf.el.getBoundingClientRect(), l = r.left + b.x, t = r.top + b.y;
+          return { over: p.left < l + b.w && p.right > l && p.top < t + b.h && p.bottom > t, pop: [Math.round(p.top), Math.round(p.bottom)], formula: [Math.round(t), Math.round(t + b.h)] }; } } }, f.id);
+      await page.click('[data-fx="cancel"]'); await pause(300);
+      await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y0);
+      await page.setViewportSize({ width: 1400, height: 1000 }); await pause(400);
+      check(!over.over, "formulas: the formula editor opens clear of a formula in the middle of the screen", JSON.stringify(over));
+    }
     await page.mouse.dblclick(f.x, f.y);
     await page.waitForSelector(".ed-fx math-field");
     await page.focus(".ed-fx math-field");

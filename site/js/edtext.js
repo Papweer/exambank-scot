@@ -717,7 +717,8 @@ function txFormula(target) {                                // target: null (a n
           at0: at, snap0: edSnap(), undo0: ED.undo.length, shown: at ? JSON.stringify([tex.trim(), own]) : null };   //  as it opened, and as shown: txFxApply)
   txFxAll();
   txFxPlace(at);
-  $(".ed-fxmore", pop).addEventListener("toggle", () => txFxPlace(at));   // (taller open: placed again, in view)
+  FX.grown = new ResizeObserver(txFxAgain);                 // (MathLive come, a fold opened: placed again, in view)
+  FX.grown.observe(pop);
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
     if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxEnd(false); }
@@ -732,6 +733,7 @@ function txFormula(target) {                                // target: null (a n
     mf.smartMode = false;
     mf.value = fxInto(tex);
     FX.mf = mf;
+    if (!txFxAgain.heard) { window.mathVirtualKeyboard?.addEventListener?.("geometrychange", txFxAgain); txFxAgain.heard = true; }
     if (at) FX.shown = JSON.stringify([txFxTex(), FX.own]);   // (as the field writes it: opening changes nothing)
     mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); txFxOwn(); });
     mf.addEventListener("selection-change", () => txFxOwn());
@@ -740,20 +742,41 @@ function txFormula(target) {                                // target: null (a n
   }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor could not load: change the LaTeX below.</span>`; $(".ed-fxlatex", pop).open = true; });
   txFxKeys(pop);
 }
-function txFxPlace(at) {                                    // (under the formula or the caret; on a touch screen, near the top,
-  const a = txAnchor(at), pop = FX.pop, pw = pop.offsetWidth, ph = pop.offsetHeight;   //  clear of the formula keyboard)
-  const top = edCoarse() ? 12 : innerHeight - a.y >= ph + 12 ? a.y + 4 : Math.max(8, a.y - ph - 40);
-  pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, a.x))}px`;
-  pop.style.top = `${top}px`;
+// Where the formula editor stands (the maintainer, 2026-11-03). With a mouse: clear of the formula, under
+// it where it fits, else over it; where neither holds it, the page scrolled to bring the formula up under the editor's
+// bar, then under it; beside it only where no height does. On a touch screen: over the page, from the editor's bar to
+// the keyboard (the system's, or MathLive's formula keyboard), as wide as the screen, the formula left under it.
+function txFxPlace(at) {
+  const pop = FX.pop, bar = ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + 8;
+  if (edCoarse()) {
+    const vv = window.visualViewport, kb = window.mathVirtualKeyboard?.visible ? mathVirtualKeyboard.boundingRect.top : innerHeight;
+    const top = Math.max(bar, (vv?.offsetTop ?? 0) + 8), bottom = Math.min(kb, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
+    Object.assign(pop.style, { left: "8px", top: `${top}px`, width: `${innerWidth - 16}px`, height: `${Math.max(160, bottom - top)}px`, maxHeight: "none" });
+    return;
+  }
+  const pw = pop.offsetWidth, ph = pop.offsetHeight, fits = a => innerHeight - a.bottom >= ph + 12 || a.top - bar >= ph + 8;
+  let a = txAnchor(at);
+  if (!fits(a) && a.top > bar + 12) { window.scrollBy({ top: a.top - bar - 12, behavior: "instant" }); a = txAnchor(at); }
+  let left = Math.max(8, Math.min(innerWidth - pw - 8, a.left)), top;
+  if (innerHeight - a.bottom >= ph + 12) top = a.bottom + 4;
+  else if (a.top - bar >= ph + 8) top = a.top - ph - 4;
+  else {                                                    // (no height holds it: beside, at the right where there is room)
+    top = Math.max(bar, Math.min(innerHeight - ph - 8, a.top));
+    left = innerWidth - a.right >= pw + 16 ? a.right + 8 : Math.max(8, a.left - pw - 8);
+  }
+  Object.assign(pop.style, { left: `${left}px`, top: `${top}px` });
 }
-function txAnchor(at) {                                     // where the formula editor opens: under the formula or the caret
-  const P = FX?.place, psf = P && edSurfaceOf(P), pfr = psf?.frames.find(f => f.fk === P.fk);   // (a new one placed: under its place)
-  if (pfr) { const b = pfr.el.getBoundingClientRect(); return { x: b.left + P.x * psf.s, y: b.top + P.y * psf.s + 24 }; }
+const txFxAgain = () => { if (FX?.pop.isConnected) txFxPlace(FX.target); };   // (the keyboard come or gone, the editor grown)
+window.visualViewport?.addEventListener("resize", txFxAgain);
+function txAnchor(at) {                                     // the formula, or the place it goes: {left, right, top, bottom} on the screen
+  const P = FX?.place, psf = P && edSurfaceOf(P), pfr = psf?.frames.find(f => f.fk === P.fk);   // (a new one placed: its place)
+  const box = (left, top, w, h) => ({ left, top, right: left + w, bottom: top + h });
+  if (pfr) { const b = pfr.el.getBoundingClientRect(); return box(b.left + P.x * psf.s, b.top + P.y * psf.s, 20, 24); }
   const F = ET ? txFrame() : null;
-  if (at?.ref) { const sf = edSurfaceOf(at.ref), b = sf && edBoxOf(sf, at.ref), r = sf?.el.getBoundingClientRect(); return b ? { x: r.left + b.x, y: r.top + b.y + b.h } : { x: 100, y: 200 }; }
-  if (F) { const G = txGeom(), pos = at || ET.f, L = txLineOf(G, pos), x = txX(L, pos.i, G.st), r = F.sf.el.getBoundingClientRect();
-    return { x: r.left + F.x + x * F.s - 20, y: r.top + F.y + (L.baseline + txDesc(G.st)) * F.s + 6 }; }
-  return { x: 100, y: 200 };
+  if (at?.ref) { const sf = edSurfaceOf(at.ref), b = sf && edBoxOf(sf, at.ref), r = sf?.el.getBoundingClientRect(); return b ? box(r.left + b.x, r.top + b.y, b.w, b.h) : box(100, 180, 20, 20); }
+  if (F) { const G = txGeom(), pos = at || ET.f, L = txLineOf(G, pos), x = txX(L, pos.i, G.st), r = F.sf.el.getBoundingClientRect(), y = r.top + F.y;   // (the caret's line)
+    return { left: r.left + F.x + x * F.s - 20, right: r.left + F.x + x * F.s + 20, top: y + (L.baseline - txAsc(G.st)) * F.s - 4, bottom: y + (L.baseline + txDesc(G.st)) * F.s + 6 }; }
+  return box(100, 180, 20, 20);
 }
 async function txFxKeys(pop) {                              // (the keys drawn by MathJax, as they will print)
   for (const k of $$(".ed-fxk:empty", pop)) {
@@ -933,6 +956,7 @@ function txFxEnd(keep) {                                    // the session ended
   const S = FX;
   if (!S) return;
   S.mf?.blur();
+  S.grown?.disconnect();
   window.mathVirtualKeyboard?.hide?.();
   FX = null;
   edPopClose();

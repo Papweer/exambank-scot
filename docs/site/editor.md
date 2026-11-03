@@ -331,6 +331,13 @@ own, Ctrl+M, or Formula in the Add group or the text tools opens the formula edi
 - **This formula**, folded away: the whole formula's settings (below).
 - **Remove**, **Cancel** (or Esc) and **Done** (or Enter).
 
+**Where it stands** (`txFxPlace`; the maintainer, 2026-11-03). With a mouse it stays clear of the
+formula: under it where it fits, else over it; where neither holds it, the page scrolls the formula up under the
+editor's bar and it opens under it; beside it only where no height does. On a touch screen it fills the page's room,
+from the editor's bar to the keyboard (the system's, by `visualViewport`, or MathLive's formula keyboard, by its
+`geometrychange`), as wide as the screen, the formula left under it. It is placed again as it grows (MathLive loaded,
+a fold opened) and as a keyboard comes or goes.
+
 **Live** (the maintainer's bug list, 2026-10-26). Each change that compiles goes into the question at once, as "Prints
 as" is drawn (`txFxApply`): a new formula is placed, or put in at the caret, with its first, then changed in place; one
 left with a gap or a mistake keeps its last good form. The session is one undo step (`txFxEnd`: the question and its
