@@ -819,8 +819,8 @@ document.addEventListener("keydown", ev => {
     if (j >= 0 && j < R.items.length) { ev.preventDefault(); $(`.pr-onebar [data-act="pr-go"][data-i="${j}"]`)?.click(); }
     return;
   }
-  const k = ev.key.toUpperCase();
-  if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
+  const k = ev.key.toUpperCase();                          // (a letter answers only while an answer has the focus: WCAG 2.1.4)
+  if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k) || !ev.target.closest?.('[data-act="pr-choose"]')) return;
   const e = C.byId[R.items[R.i].id];
   if (e.type === "mcq" && !e.ticks && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });

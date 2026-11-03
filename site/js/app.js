@@ -465,6 +465,7 @@ function shell() {
   $("#app").innerHTML = `<a class="skip" href="#main" data-act="skip">Skip to the page</a><header class="navbar" id="navbar"></header><main class="main" id="main" tabindex="-1"></main><footer class="site-foot" id="sitefoot"></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
+  layerObs.observe($("#layer"), { childList: true });       // (a window closed: focus back where it was, ui.js)
 }
 
 // ---------- page parts ----------
@@ -618,7 +619,7 @@ function render() {
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
   const same = drawn === `${state.page}|${state.arg}`;
   drawn = `${state.page}|${state.arg}`;
-  if (same) keepingFocus(main, draw); else draw();          // (the same page again: its control keeps the focus)
+  if (same) keepingFocus(main, draw); else { draw(); focusHeading(main); }   // (the same page again: its control keeps the focus, ; a new one says so)
   setActiveNav();
   setFoot();
   fit(main);

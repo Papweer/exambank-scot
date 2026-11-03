@@ -641,6 +641,21 @@ function keepingCaret(root, draw) {                          // (draw replaces w
   return !!f;
 }
 const giveFocusBack = el => { if (el?.isConnected && el !== document.body) el.focus({ preventScroll: true }); };
+// Whatever closes a window (#layer: Esc, its buttons, its scrim, a page change), focus goes back to what last had it
+// outside the window, never to the body; a page drawn anew takes it on its heading, unless it has put it
+// inside itself, so a screen reader says where it is (render)
+let focusOutside = null;
+document.addEventListener("focusin", ev => { if (!ev.target.closest?.("#layer")) focusOutside = ev.target; });
+const layerObs = new MutationObserver(([m]) => {
+  const at = document.activeElement;
+  if (!m.target.childElementCount && (!at || at === document.body || !at.isConnected)) giveFocusBack(focusOutside);
+});
+function focusHeading(main) {
+  if (main.contains(document.activeElement)) return;
+  const h = $("h1", main) || main;
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+}
 function dialog(title, body, actions = [["Close", "primary", null]]) {
   const layer = $("#layer"), opener = document.activeElement;
   layer.innerHTML = `<div class="scrim-layer" data-close="1"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">

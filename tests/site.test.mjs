@@ -993,6 +993,31 @@ await page.focus('[data-act="pr-count"][data-v="5"]');
 await page.keyboard.press("Enter");
 check(await page.evaluate(() => document.activeElement?.dataset?.act === "pr-count" && document.activeElement.dataset.v === "5"), "a redraw keeps the focus on the control pressed");
 await page.evaluate(() => { PR.count = "10"; });
+{                                                               // (the keyboard: )
+  await page.evaluate(() => go("browse"));
+  await until(() => document.querySelector("#b-q"));
+  await page.focus('#navbar a.nb-link[data-go="practice"]');
+  await page.keyboard.press("Enter");
+  await until(() => state.page === "practice" && document.querySelector("#main h1"));
+  const onHead = await page.evaluate(() => document.activeElement === $("#main h1"));
+  await page.evaluate(() => startRun(C.entries.filter(e => e.type === "mcq" && !e.ticks).slice(0, 2), { mode: "one", timer: "off", name: "Keys" }));
+  await until(() => document.querySelector('.pr-one [data-act="pr-choose"]'));
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press("a");
+  const stray = await page.evaluate(() => PR.run.chosen[PR.run.items[0].id] ?? null);
+  await page.focus('.pr-one [data-act="pr-choose"]');
+  await page.keyboard.press("b");
+  const meant = await page.evaluate(() => PR.run.chosen[PR.run.items[0].id] ?? null);
+  await page.focus('.pr-onetools [data-act="pr-end"]');
+  await page.keyboard.press("Enter");
+  await until(() => document.querySelector("#layer .dialog"));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("#layer .dialog"));
+  const back = await page.evaluate(() => document.activeElement?.dataset?.act ?? document.activeElement?.tagName);
+  check(onHead && !stray && meant === "B" && back === "pr-end", "keyboard: a new page takes the focus on its heading, a letter answers only from the answers, Esc gives the focus back",
+        JSON.stringify({ onHead, stray, meant, back }));
+  await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); });
+}
 
 // ---------- a screen reader: a formula is an image named in words ----------
 await page.evaluate(async () => {                          // (a question of AH Physics with a formula in its text)
