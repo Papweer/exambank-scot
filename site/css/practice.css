@@ -168,6 +168,7 @@
 .pr-auto[data-ok="true"] { color: var(--ok-ink); }
 .pr-auto[data-ok="false"] { color: var(--bad-ink); }
 .pr-tick { min-height: 0; }
+@media (pointer: coarse) { .pr-tick, .pr-topic a.tag { position: relative; } :is(.pr-tick, .pr-topic a.tag)::before { content: ""; position: absolute; inset: -5px 0; } }   /* (their reach: structure.css) */
 /* Section 2: each question's scheme, the parts' marks and Question buttons beside their rows, the total under it */
 .pr-mi-q { display: flex; flex-direction: column; gap: 10px; }
 .pr-mi-row { display: flex; align-items: stretch; gap: 10px; }

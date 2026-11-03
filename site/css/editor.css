@@ -17,6 +17,7 @@
 .ed-cname:hover { background: var(--surface0); }
 .ed-cname.lead { color: var(--subtext0); font-weight: 600; }
 .ed-cname.lead::after { content: "›"; margin-left: 2px; }
+@media (pointer: coarse) { .ed-cname { position: relative; } .ed-cname::before { content: ""; position: absolute; inset: -5px 0; } }   /* (its reach: structure.css) */
 .ed-block.ed-on > .ed-sheet, .ed-block.ed-on > .ed-answer { box-shadow: 0 0 0 2px var(--accent), var(--shadow-paper); }
 .ed-block.ed-on > .ed-plabel .ed-cname b { color: var(--accent); }
 .ed-block.ed-pulse > .ed-sheet { animation: ed-pulse 1.8s ease-out; }
@@ -499,6 +500,7 @@ body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: non
   .ea .ea-tools .ea-grp .btn .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; font-size: .68em; line-height: 1.1; }   /* (over the narrow widths' icons only) */
   .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
   .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
+  .ed-orow > :is(.ed-ofold, .ed-ogrip)::before { content: ""; position: absolute; inset: -6px -3px; }   /* (their reach, in the row's 40 px: structure.css) */
 }
 /* a picked block's walls: each a check and its thickness (tbPanelHtml) */
 .ed-walls { display: grid; gap: 4px; }

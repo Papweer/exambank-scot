@@ -74,6 +74,7 @@
 .range2-ends { display: flex; justify-content: space-between; color: var(--faint); font-size: .86em; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) { .range2-thumb { width: 26px; height: 26px; margin: -13px 0 0 -13px; } .range2-track { height: 36px; } }
 /* touch: an info button and a result's reference at least 24 px each way (WCAG 2.5.8) */
+@media (pointer: coarse) { .b-reset { position: relative; } .b-reset::before { content: ""; position: absolute; inset: -6px -4px; } }   /* (its reach: structure.css) */
 @media (pointer: coarse) { .b-info { width: 26px; height: 26px; } .card-ref a, .b-tref a { display: inline-block; min-height: 24px; padding-block: 3px; } }
 
 /* ---------- the All filters window ---------- */

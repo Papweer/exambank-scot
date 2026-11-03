@@ -254,6 +254,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .crumb { flex-basis: 100%; display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-bottom: -4px; color: var(--subtext0); font-weight: 500; }
 .crumb:hover { color: var(--text); }
 .crumb .icon { --icon: 15px; }
+/* touch: a small text control reaches 24 px at least each way (WCAG 2.5.8), past its box, so nothing moves: the way back
+   here, Browse's Clear, the builder's links, the editor's piece names and its parts' fold and grip, Practice's Got it
+   right and the results' parts (each stylesheet's own) */
+@media (pointer: coarse) { .crumb { position: relative; } .crumb::before { content: ""; position: absolute; inset: -6px -4px; } }
 .ph-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ph-title { font-size: calc(var(--fs) * 1.75); font-weight: 600; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 .ph-sub { color: var(--subtext0); }
