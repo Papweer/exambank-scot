@@ -17,6 +17,7 @@
    "layout": "current",
    "parts": 1,
    "mcq": 0,
+   "sections": ["written", "written", "written"],
    "label": "N5 {year} Q{q}",
    "name": "N5 (2018 on)",
    "short": "N5 2018–"

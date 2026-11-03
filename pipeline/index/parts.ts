@@ -122,13 +122,17 @@ function leadIns(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn):
     if (!nxt || nxt.label.startsWith(p.label + ".")) return;
     const labelPage = segs[p.seg]!.page, labelFace = faceAt(ix, labelPage, p.box);
     let cut: [number, number] | null = null, own = false;
+    const spaced = ix.course.config.answer_space === "ruled" && p.regions.some((r) => regionContents(ix, r.page, r.rect, 1).spaces.length > 0);
     for (let ri = 0; ri < p.regions.length && !cut; ri++) {
       const r = p.regions[ri]!, ws = wordsIn(ix.page(r.page), r.rect, { all: true }).filter((w) => strip(w.text)).sort((a, b) => (a.box[1] + a.box[3]) - (b.box[1] + b.box[3]));
       const rows: { m: number; ws: typeof ws }[] = [];
       for (const w of ws) { const m = (w.box[1] + w.box[3]) / 2, last = rows[rows.length - 1]; if (last && Math.abs(m - last.m) < 3) last.ws.push(w); else rows.push({ m, ws: [w] }); }
       for (let li = 0; li < rows.length; li++) {
         const line = rows[li]!.ws.sort((a, b) => a.box[0] - b.box[0]), y = Math.min(...line.map((w) => w.box[1]));
-        if (!own) { own = r.page === labelPage && y >= p.box[3] - 1; if (!own) continue; }
+        if (!own) { own = (r.page > labelPage && !spaced) || (r.page === labelPage && y >= p.box[3] - 1); if (!own) continue; }   // (its rows on
+                                                    // a later page too, where no answer space ends it (a ruled one, afterSpaces' to
+                                                    // end): one line at a page's foot, the next part's set-up over the page, N5
+                                                    // Applications 2022 Q4)
         const para = [line];
         for (const nr of rows.slice(li + 1, li + PARA_LINES)) { if (Math.abs(Math.min(...nr.ws.map((w) => w.box[0])) - line[0]!.box[0]) >= 1) break; para.push([...nr.ws].sort((a, b) => a.box[0] - b.box[0])); }
         const first = line[0]!;
@@ -174,21 +178,24 @@ function headed(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn): 
 
 /** what a paper prints after a part's ruled or boxed answer space and before the next part's label is the next
  *  part's (a ruled course): not where more answer space or a mark follows, nor into the part's own sub-part */
-function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
+/** a region's glyphs and drawings, and the answer spaces (ruled lines or boxes) it prints (pad: drawings from this far
+ *  above its top; labelled: lines with a label before them count) */
+function regionContents(ix: IxDoc, p: number, rect: Region["rect"], pad: number, labelled = false) {
   const ruled = ix.course.config.answer_space === "ruled";
-  const contents = (p: number, rect: Region["rect"], pad: number, labelled = false) => {   // (pad: drawings from this far above
-                                                      // the top; labelled: lines with a label before them count)
-    const pg = ix.doc.page(p), g = pg.glyphs, ds = pg.drawings, [, y0, , y1] = rect;
-    const glyphs: number[] = [], drawings: number[] = [];
-    for (let k = 0; k < g.n; k++) { const cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (y0 <= cy && cy <= y1) glyphs.push(k); }
-    for (let d = 0; d < ds.n; d++) if (y0 - pad <= ds.box[4 * d + 1]! && ds.box[4 * d + 3]! <= y1 + 1) drawings.push(d);
-    const fu = ix.measures.furniture[p]!, free = drawings.filter((d) => !fu.drawing[d]);
-    // (a ruled table's rules first, as structure claims them before answer space: an empty cell is no answer box,
-    // Higher CS 2023 Q5's fetch-execute table)
-    const inRect = new Set(free), words = glyphs.filter((k) => !isSpace(g.c[k]!)).map((k) => boxOf(g.box, [k]));
-    const tables = new Set(grids(pg, rect as Box, (d) => inRect.has(d), (d) => inRect.has(d), words, false).flatMap((t) => t.drawings));
-    return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables, labelled).filter((f) => clearRun(pg, f, free)) };
-  };
+  const pg = ix.doc.page(p), g = pg.glyphs, ds = pg.drawings, [, y0, , y1] = rect;
+  const glyphs: number[] = [], drawings: number[] = [];
+  for (let k = 0; k < g.n; k++) { const cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (y0 <= cy && cy <= y1) glyphs.push(k); }
+  for (let d = 0; d < ds.n; d++) if (y0 - pad <= ds.box[4 * d + 1]! && ds.box[4 * d + 3]! <= y1 + 1) drawings.push(d);
+  const fu = ix.measures.furniture[p]!, free = drawings.filter((d) => !fu.drawing[d]);
+  // (a ruled table's rules first, as structure claims them before answer space: an empty cell is no answer box,
+  // Higher CS 2023 Q5's fetch-execute table)
+  const inRect = new Set(free), words = glyphs.filter((k) => !isSpace(g.c[k]!)).map((k) => boxOf(g.box, [k]));
+  const tables = new Set(grids(pg, rect as Box, (d) => inRect.has(d), (d) => inRect.has(d), words, false).flatMap((t) => t.drawings));
+  return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables, labelled).filter((f) => clearRun(pg, f, free)) };
+}
+
+function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
+  const contents = (p: number, rect: Region["rect"], pad: number, labelled = false) => regionContents(ix, p, rect, pad, labelled);
   tree.slice(0, -1).forEach((p, k) => {
     const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
     if (!nxt || nxt.label.startsWith(p.label + ".") || !p.regions.length) return;

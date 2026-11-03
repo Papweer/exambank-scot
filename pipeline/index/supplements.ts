@@ -182,7 +182,8 @@ function spread(pa: PageModel, pb: PageModel): boolean {
 export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string, (string | null)[]> {
   const out = new Map<string, (string | null)[]>(), column = marksColumn(ix);
   for (const e of questions) {
-    const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
+    // (its lead's words too: N5 Environmental Science 2018's Section 2 introduction names the booklet)
+    const text = [...e.regions, ...(e.sources ?? []).flatMap((x) => x.regions)].flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
       .map((w) => w.text).join(" ").replace(SPACES, " ");
     for (const m of text.matchAll(PRE_RELEASE)) {    // (a pre-release document, by its title)
       const key = `${e.part}_${e.q}`, list = out.get(key) ?? [];

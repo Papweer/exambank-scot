@@ -123,14 +123,17 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
   const out: Study[] = [], held = questions.flatMap((q) => (q.sources ?? []).flatMap((x) => x.regions));
   for (const s of starts) {
     const first = questions.find((q) => q.section === s.n), r = first?.regions[0];
-    if (!r || r.page !== s.page) continue;
-    if (studies.some((b) => b.to?.page === s.page && s.y <= b.to.y && b.to.y <= r.rect[3])) continue;
-    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && l.y < r.rect[1] - 1 && l.words.some((w) => !w.furn && strip(w.text))
-      && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]) && !l.words.some((w) => w.box[3] > first!.box[1]));   // (never its number's line, a title taller than the number)
-    if (!lines.length) continue;
+    if (!r || r.page < s.page) continue;
+    const later = r.page > s.page;                  // (the lead fills the heading's page, its question on a later one: N5
+                                                    //  Environmental Science 2018-19's Section 2 introduction)
+    if (studies.some((b) => b.to && (b.to.page > s.page || (b.to.page === s.page && s.y <= b.to.y)) && (b.to.page < r.page || (b.to.page === r.page && b.to.y <= r.rect[3])))) continue;
+    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && (later || l.y < r.rect[1] - 1) && l.words.some((w) => !w.furn && strip(w.text))
+      && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]) && (later || !l.words.some((w) => w.box[3] > first!.box[1])));   // (never its number's line, a title taller than the number)
+    if (!lines.length || (later && lines.some((l) => PAGE_REF.test(l.text.trim())))) continue;   // (a page listing the section's
+                                                    // questions by page is no lead: N5 Geography 2014-17's Section 3)
     const top = leadTop(ix, ix.page(s.page), s.y, lines[0]!.y);
-    if (NAMED_ABOVE.test(first!.text)) r.rect[1] = top;
-    else out.push({ from: { page: s.page, y: top }, to: { page: s.page, y: r.rect[1] }, closed: false });
+    if (!later && NAMED_ABOVE.test(first!.text)) r.rect[1] = top;
+    else out.push({ from: { page: s.page, y: top }, to: { page: r.page, y: r.rect[1] }, closed: false });
   }
   return out;
 }
