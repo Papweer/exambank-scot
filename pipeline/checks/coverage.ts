@@ -2,6 +2,7 @@
 // ledger.
 //   coverage(ctx) -> { failures, counts }; borders(ctx) -> its border failures alone
 //   foreignMaterial(question) -> its paper words' material numbers of another question (the export stage's)
+//   overprinted(question, work) -> its texts with letters printed one over another (the export stage's)
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
 // that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
@@ -24,7 +25,7 @@ import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
 import { claimedSides } from "../structure/region.ts";
 import { Furn } from "../measures/furn.ts";
 import { inkFailures } from "./ink.ts";
-import type { ExportQuestion } from "../assemble/exported.ts";
+import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import { walk } from "../../site/js/core/frame.js";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
@@ -156,4 +157,26 @@ export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): S
     ids.push(o.id); piece ??= key;
   }
   return found.size ? [{ code: "foreign", side: "paper", ...(piece ? { piece } : {}), ids, message: `material numbered for another question (${[...found].join(", ")}) in question ${q.source.q}: a region given to the wrong question?` }] : [];
+}
+
+/** two letters or digits printed one over the other by OVERPRINT of the narrower's width, on one baseline (as the
+ *  drawn text's characters pair with the printed letters, in order): a label printed twice, a copy over the other,
+ *  read as two ("11000" for 100: revised AH Biology 2014 Q1) */
+const OVERPRINT = 0.75;             // (in the empty gap: of 10.8 million such pairs in the bank, that label's at 0.85-0.94, the
+                                    // next a condensed "mi" at 0.59)
+export function overprinted(q: Pick<ExportQuestion, "pieces" | "ms" | "ms_head">, work: Work): StageFailure[] {
+  const out: StageFailure[] = [];
+  for (const [side, frames] of [["paper", q.pieces], ["ms", { ...(q.ms ?? {}), ...(q.ms_head ? { head: q.ms_head } : {}) }]] as const)
+    for (const [piece, frame] of Object.entries(frames)) for (const [o] of walk(frame.objects ?? [])) {
+      const lb = o.t === "text" && o.id ? work.objects[o.id]?.lb : undefined;
+      if (!lb) continue;
+      const cs = [...(o.paras ?? []).flatMap((p) => p.runs.map((r) => r.s ?? "")).join("")].filter((c) => c.trim());
+      if (cs.length !== lb.length / 4) continue;      // (not paired one for one: an override's)
+      for (let i = 0; i + 1 < cs.length; i++) {
+        if (!/[\p{L}\p{N}]/u.test(cs[i]!) || !/[\p{L}\p{N}]/u.test(cs[i + 1]!) || Math.abs(lb[4 * i + 3]! - lb[4 * i + 7]!) > 1) continue;
+        const w = Math.min(lb[4 * i + 2]! - lb[4 * i]!, lb[4 * i + 6]! - lb[4 * i + 4]!), over = Math.min(lb[4 * i + 2]!, lb[4 * i + 6]!) - Math.max(lb[4 * i]!, lb[4 * i + 4]!);
+        if (w > 0.5 && over >= OVERPRINT * w) { out.push({ code: "overprinted", side, piece, ids: [o.id!], message: `"${cs.join("")}": letters printed one over another, read as two` }); break; }
+      }
+    }
+  return out;
 }

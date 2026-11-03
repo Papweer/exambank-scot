@@ -18,7 +18,7 @@ import { claimedSides } from "../structure/region.ts";
 import { assembleQuestion } from "../assemble/question.ts";
 import { canonical } from "../core/json.ts";
 import type { QuestionContext } from "./context.ts";
-import { coverage, foreignMaterial } from "../checks/coverage.ts";
+import { coverage, foreignMaterial, overprinted } from "../checks/coverage.ts";
 import { layoutCheck } from "../checks/layout.ts";
 import { structureCheck } from "../checks/structure.ts";
 import { resetCheck } from "../checks/reset.ts";
@@ -78,7 +78,8 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     const count = (f: Frames = {}) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
     const failures = [...(work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a correction matches nothing (stale): ${t.what}` })),   // (corrections.json)
       ...(work.figures ?? []).map((f) => ({ code: "figure", side: f.side, message: `${f.file} ${f.faults.join("; ")}` })),   // (a figure a browser draws wrong)
-      ...foreignMaterial(question)];                  // (another question's material in its words: checks/coverage.ts)
+      ...foreignMaterial(question), ...overprinted(question, work)];   // (another question's material in its words; letters
+                                                    //  printed one over another: checks/coverage.ts)
     return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces).length, objects: count(question.pieces) + count(question.ms) } };
   },
   coverage, layout: layoutCheck, spacing: spacingCheck, structure: structureCheck, reset: resetCheck, maths: mathsCheck,
