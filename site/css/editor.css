@@ -252,7 +252,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-bar { position: sticky; top: var(--sticky-top); z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 10px var(--gutter) 8px;
           background: var(--base); border-bottom: 1px solid var(--surface1); }
 .ea-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.ea-crumb { flex-basis: auto; margin: 0; }
 .ea-title { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .ea-title h1 { font-size: 1.3em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ea-acts { display: flex; gap: 6px; }

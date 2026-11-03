@@ -251,7 +251,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .sf-in p { margin: 0; }
 .sf-in a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: var(--gap-lg); }
-.crumb { flex-basis: 100%; display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-bottom: -4px; color: var(--subtext0); font-weight: 500; }
+.ph-crumb { display: flex; flex-basis: 100%; margin-bottom: -4px; }     /* (the way back's own line; the link as wide as its words: a tap beside it stays) */
+.crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--subtext0); font-weight: 500; }
 .crumb:hover { color: var(--text); }
 .crumb .icon { --icon: 15px; }
 /* touch: a small text control reaches 24 px at least each way (WCAG 2.5.8), past its box, so nothing moves: the way back
@@ -383,7 +384,7 @@ body.sheet-open { overflow: hidden; }
 @page { size: A4; margin: 12mm; }
 @media print {
   body, .app { background: #fff; }
-  :is(.navbar, .bottomnav, .toasts, #layer, .skip, .zm-reset, .crumb, .ph-actions, .q-cut-show) { display: none !important; }
+  :is(.navbar, .bottomnav, .toasts, #layer, .skip, .zm-reset, .crumb, .ph-crumb, .ph-actions, .q-cut-show) { display: none !important; }
   .main { padding: 0; }
   .desk { padding: 0; background: none; border-radius: 0; }
   .desk > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; }
