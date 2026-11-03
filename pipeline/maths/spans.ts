@@ -59,6 +59,12 @@ const letterBase = (ln: readonly Item[], i: number) => !isCon(ln[i]!) && lvOf(ln
 const sameScript = (a: Item, b: Item) => !sp(a) && lvOf(a) !== 0 && lvOf(a) === lvOf(b) && touch(a, b) && !(!isCon(a) && !isCon(b) && isAlpha(a.c) && isAlpha(b.c));
 /** ln[i-1] a letter of its own against a bracket: what it takes, E(X), V(3X), P(A): AH Statistics 2024 scheme Q7's */
 const nameOf = (ln: readonly Item[], i: number) => !isCon(ln[i]!) && ch(ln[i]!) === "(" && lvOf(ln[i]!) === 0 && ownLetter(ln, i - 1) && touch(ln[i - 1]!, ln[i]!);
+/** ln[i] a prime set against ln[i-1], a letter of its own or a maths letter on the line, or a closing bracket: its base,
+ *  the letter a formula starting at the prime left in the text (old Higher 2008 scheme Q6's A′(t), old AH 2007 scheme
+ *  Q6's xf′(0), its italic f: ); never an upright word's last letter, its quote opening a formula (AH 2024
+ *  scheme Q4's "of 'y = …'") */
+const primeOn = (ln: readonly Item[], kinds: readonly Kind[], i: number) => !isCon(ln[i]!) && "'′″‴’".includes(ch(ln[i]!)) && !isCon(ln[i - 1]!)
+  && ((onLineLetter(ln[i - 1]!) && (ownLetter(ln, i - 1) || kinds[i - 1] !== null || (ln[i - 1] as MG).it)) || ch(ln[i - 1]!) === ")") && touch(ln[i - 1]!, ln[i]!);
 /** ln[i-1] a script set against ln[i] with nothing before it that claims it: its base, the scripts between them its too */
 const prescript = (ln: readonly Item[], i: number) => {
   const a = ln[i - 1]!, b = ln[i]!;
@@ -181,7 +187,7 @@ function takesBack(ln: readonly Item[], kinds: readonly Kind[], i: number, last:
   if (stepNumber(ln, i - 1) || stepBullet(ln, i - 1)) return false;
   if (inNumber(a, b)) return true;
   if (markWeight(a, ln.slice(i, last + 1))) return false;
-  return baseOf(a, b) || prescript(ln, i) || stackedOn(a, b) || letterBase(ln, i) || sameScript(a, b) || nameOf(ln, i) || signAgainst(ln, kinds, i, widest);
+  return baseOf(a, b) || prescript(ln, i) || stackedOn(a, b) || letterBase(ln, i) || sameScript(a, b) || nameOf(ln, i) || primeOn(ln, kinds, i) || signAgainst(ln, kinds, i, widest);
 }
 
 /** the formula a seed or maths glyph at ln[i] starts: grown right, then back left over what is set against it (the glyphs

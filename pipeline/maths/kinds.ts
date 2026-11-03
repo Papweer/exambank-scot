@@ -47,6 +47,7 @@ export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);
   // a step's number in any face: Times in 2015 Higher's "•¹⁰ T = 9·8"
   ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });
+  stepByBullet(ln, input).forEach((m) => { kinds[m] = null; });
   return kinds;
 }
 
@@ -259,6 +260,25 @@ function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, nu
     if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !(letter(k - 1) && touch(ln[k - 1]!, ln[k]!)) && next < ln.length && kinds[next] !== null && !STOPS.includes(ch(ln[next]!))
         && along(ln[next]!)[0] - along(ln[j - 1]!)[1] <= FUNCTION_ROOM * ln[next]!.size) out.push([k, j]);
     k = j;
+  }
+  return out;
+}
+
+/** a step's number by its bullet anywhere in the region, as the constructs' and axis' page-pool tests take it (its first
+ *  digit's left edge within half a bullet of the bullet's right, within a bullet's height), its digits smaller than the
+ *  line's text: the bullet off the formula's line (Higher Mathematics 2015 scheme Q5's •⁸, the formula set 5 pt over its
+ *  bullet), or no smaller than its number (Q8's •⁶, both 6.96 pt), ; a full-size digit by a bullet is the
+ *  formula's (2017 scheme Q10's "0") -> the digits' indexes */
+function stepByBullet(ln: readonly Item[], input: ReadInput): number[] {
+  const g = input.pg.glyphs, bullets = input.glyphs.filter((k) => STEP.includes(g.c[k]!));
+  const text = ln.filter((t): t is MG => !isCon(t) && !sp(t) && lvOf(t) === 0 && !isDigit(t.c)).map((t) => t.size).sort((a, b) => a - b);
+  if (!bullets.length || !text.length) return [];
+  const size = text[text.length >> 1]!, small = (t: Item): t is MG => !isCon(t) && isDigit(t.c) && t.size < SCRIPT_SIZE * size, out: number[] = [];
+  for (let m = 0; m < ln.length; m++) {
+    const t = ln[m]!;
+    if (!small(t) || (m > 0 && small(ln[m - 1]!) && touch(ln[m - 1]!, t))) continue;   // (a number's first digit)
+    if (!bullets.some((b) => Math.abs(t.box[0] - g.box[4 * b + 2]!) <= 0.5 * g.size[b]! && Math.abs(t.y - g.y[b]!) <= g.size[b]!)) continue;
+    for (let j = m; j < ln.length && small(ln[j]!) && (j === m || touch(ln[j - 1]!, ln[j]!)); j++) out.push(j);
   }
   return out;
 }

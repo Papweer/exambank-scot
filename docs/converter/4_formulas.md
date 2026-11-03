@@ -515,9 +515,16 @@ From each seed or maths item, a formula's span:
   stacked script, a "between" item touching it (`TOUCH`, 0.15 em: "−9.8", "(2×"; a bold mark by the weight rule only), or a sign in a formula face within
   reach of a construct or a formula-face glyph (MathType's "γ = [fraction]"; never a text face's "=" before Word's
   formula); and over a function name before it within `FUNCTION_ROOM` as one inside a formula is taken ("cos θ" at
-  0.16 em, "sinθ", "sin⁻¹ x": `functionBefore`; min and max only set against it).
+  0.16 em, "sinθ", "sin⁻¹ x": `functionBefore`; min and max only set against it); and over the letter, or closing
+  bracket, a prime at its start is set against (`primeOn`: old Higher 2008 scheme Q6's A′(t) and old AH 2007 scheme
+  Q6's italic xf′(0), left in the text): a letter of its own, a maths or an italic one, never an
+  upright word's last letter, whose quote opens a formula (AH 2024 scheme Q4's "of 'y = …'").
 - **leaves a step out**: a scheme's step, a bullet with its number after it in small digits ("•⁴"), is the text's in
-  any face (2015 Higher's numbers are Times); a bullet alone is a sign ("a • b").
+  any face (2015 Higher's numbers are Times); a bullet alone is a sign ("a • b"). A bullet off the formula's line counts
+  too (`stepByBullet`: the number's first digit within half a bullet of its right, within a bullet's height, as the
+  constructs' and axis' page-pool tests take it), the number's digits smaller than the line's text, never the bullet:
+  Higher Mathematics 2015 scheme Q5's •⁸ under a formula set 5 pt up, Q8's •⁶ the bullet's own size; 2017 scheme
+  Q10's full-size "0" by its bullet stays the formula's.
 - **closes its brackets**, round or square: it runs on to close a bracket it opened; a bracket it cannot close is the text's
   ("563×10⁻⁹(m)"); a bracket it closes, with only the text's digits, signs and spaces between ("(16)^{3/2}", "[(3 – 2x)"), is taken; the text's brackets round a whole formula
   ("(s–t)") are left out; it never ends inside a number.
@@ -551,7 +558,8 @@ where the formula is claimed; the run, the maths check and the export share it.
 | What | Printed |
 |---|---|
 | an italic letter | the letter (a variable) |
-| upright letters | one word: a function name `\sin` (MathJax's own) or `\operatorname{cosec}` (`min`, `max` and `det` so too: TeX's would set a script over them in a display); names run together as MathType sets them ("lnsin"); a word of three letters or more `\text{}`, else `\mathrm{}`; a letter with scripts `\mathrm{m}`; a name set against what follows (within `TYPED`, 0.03 em: typed text, Word's "mg sinθ") `\mathrm{sin}`, unspaced |
+| upright letters | one word: a function name `\sin` (MathJax's own) or `\operatorname{cosec}` (`min`, `max` and `det` so too: TeX's would set a script over them in a display); names run together as MathType sets them ("lnsin"); a name printed with a gap in it, the letters on both sides spelling it, one name, its gap a kern (`\operatorname{cos\kern0.13em ec}`, typed against its argument `\mathrm{t\kern0.08em an}`: no pitch parts it from "rad s"); a word of three letters or more `\text{}`, else `\mathrm{}`, an apostrophe between its letters, within `APOSTROPHE` (0.15 em) of the next, its own ("candidate's"); a letter with scripts `\mathrm{m}`; a name set against what follows (within `TYPED`, 0.03 em: typed text, Word's "mg sinθ") `\mathrm{sin}`, unspaced |
+| a quote | one opening the formula and the next closing it (set against no prime, before no bracket or letter): `\text{'}` each ('5x', 'f(3)' = …); any other ' a prime |
 | upright Greek | `\mathrm{λ}` (lower case); italic or capitals as the letter |
 | bold | `\boldsymbol{}` (italic) or `\mathbf{}` |
 | a symbol | `SYMBOL_TEX` (× `\times`, → `\rightarrow`, ° `^{\circ}`, √ `\surd`, " `\text{"}`, an orbital box's harpoons…), else the character |

@@ -1172,3 +1172,36 @@ test("a line of brackets and dots alone is sized by its brackets, never by its p
   assert.equal(got.length, 1);
   assert.ok(Math.abs(got[0]!.size - 12.12) < 0.2, `${got[0]!.size} ${got[0]!.tex}`);
 });
+
+test("a gap inside a function's name, the letters on both sides spelling it, keeps one name and its gap as a kern (AH Mathematics 2024 scheme Q1's cos ec²3x, old AH 2013 Q6's t an)", () => {
+  const up = (s: string, x: number, ws: number[]) => s.split("").map((c, i) => ({ c, x: x + ws.slice(0, i).reduce((a, b) => a + b, 0), y: 120, sz: 12, f: UP, w: ws[i]! }));
+  const gs: G[] = [...up("cos", 100, [5.3, 6, 4.7]), ...up("ec", 117.56, [5.3, 5.3]), { c: "2", x: 128.4, y: 114, sz: 7, f: UP, w: 3.5 },
+    { c: "3", x: 134, y: 120, sz: 12, f: UP, w: 6 }, { c: "x", x: 140, y: 120, sz: 12, f: IT, w: 6 }];
+  const tex = texs(gs).join(" ");
+  assert.ok(/\\operatorname\{cos\\kern0\.1\dem ec\}\^\{2\}/.test(tex), tex);
+});
+
+test("a step's small number by its bullet off the formula's line is no digit of the formula (Higher Mathematics 2015 scheme Q5's •⁸ (x−3)²…)", () => {
+  const gs: G[] = [...word("state", 40, { y: 125, sz: 12 }), { c: "•", x: 90, y: 125, sz: 12, f: SYM, w: 5 }, { c: "8", x: 95.5, y: 120, sz: 7, f: UP, w: 3.5 },
+    { c: "(", x: 102, y: 120, sz: 12, f: UP, w: 4 }, { c: "x", x: 106, y: 120, sz: 12, f: IT, w: 6 }, { c: "−", x: 113, y: 120, sz: 12, f: SYM, w: 7 },
+    { c: "3", x: 121, y: 120, sz: 12, f: UP, w: 6 }, { c: ")", x: 127, y: 120, sz: 12, f: UP, w: 4 }, { c: "=", x: 134, y: 120, sz: 12, f: SYM, w: 7 },
+    { c: "5", x: 143, y: 120, sz: 12, f: UP, w: 6 }];
+  const tex = texs(gs).join(" ").replace(/\\left|\\right/g, "");
+  assert.equal(tex, "(x-3)=5");
+});
+
+test("an apostrophe in a word is the word's, and a quote opening a formula and the one closing it are text, not primes (N5 Chemistry's candidate's GFM, AH Mathematics 2023 scheme's '5x')", () => {
+  const den = word("candidate's", 100, { y: 132, sz: 11, f: UP }), num = word("28", 128, { y: 116, sz: 11, f: UP });
+  const frac = texs([...num, ...den], [bar(99, 160, 120.5)]).join(" ");
+  assert.ok(frac.includes("candidate's") && !frac.includes("}'"), frac);
+  const quoted = [{ c: "'", x: 100, y: 120, sz: 12, f: UP, w: 2.5 }, { c: "5", x: 103, y: 120, sz: 12, f: UP, w: 6 }, { c: "x", x: 109, y: 120, sz: 12, f: IT, w: 6 },
+    { c: "'", x: 115.5, y: 120, sz: 12, f: UP, w: 2.5 }];
+  assert.deepEqual(texs(quoted), ["\\text{'}5x\\text{'}"]);
+});
+
+test("a formula starting at a prime takes back the letter the prime is set against (old Higher 2008 scheme Q6's A′(t))", () => {
+  const gs: G[] = [...word("so ", 80, { y: 120, sz: 9.5 }), { c: "A", x: 100, y: 120, sz: 9.5, f: TEXT, w: 6.3 }, { c: "'", x: 106.3, y: 120, sz: 9.5, f: UP, w: 2 },
+    { c: "(", x: 108.5, y: 120, sz: 9.5, f: UP, w: 3.2 }, { c: "t", x: 111.7, y: 120, sz: 9.5, f: IT, w: 2.7 }, { c: ")", x: 114.4, y: 120, sz: 9.5, f: UP, w: 3.2 }];
+  const tex = texs(gs).join(" ");
+  assert.ok(/A\}?'\(t\)/.test(tex.replace(/\\left|\\right/g, "")), tex);
+});

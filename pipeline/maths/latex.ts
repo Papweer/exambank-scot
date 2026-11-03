@@ -126,9 +126,12 @@ function upright(word: string, text = true, typed = false): string {
   return (text && word.length >= 3 ? "\\text{" : "\\mathrm{") + word + "}";
 }
 
-const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !!m && FUNCTIONS.has(m[1] ?? m[2] ?? ""); };
-const endsInName = (piece: string | undefined) => !!piece && (isFunction(piece) || FUNCTIONS.has(/\\(?:operatorname\{)?([a-z]+)\}?$/.exec(piece)?.[1] ?? ""));
-const startsWithName = (piece: string | undefined) => !!piece && FUNCTIONS.has(/^\\(?:operatorname\{)?([a-z]+)/.exec(piece)?.[1] ?? "");
+const QUOTE_MARKS = "'’‘", PRIMES = "′″‴";
+const APOSTROPHE = 0.15;            // em: an apostrophe this near the letter after it is the word's (its box narrower than its advance: N5 Chemistry's "candidate's")
+const KERNED = /\\kern-?[\d.]+em /g;   // (a name printed with a gap in it keeps it as a kern: \operatorname{cos\kern0.13em ec})
+const isFunction = (piece: string) => { const m = FUNCTION.exec(piece.replace(KERNED, "")); return !!m && FUNCTIONS.has(m[1] ?? m[2] ?? ""); };
+const endsInName = (piece: string | undefined) => !!piece && (isFunction(piece) || FUNCTIONS.has(/\\(?:operatorname\{)?([a-z]+)\}?$/.exec(piece.replace(KERNED, ""))?.[1] ?? ""));
+const startsWithName = (piece: string | undefined) => !!piece && FUNCTIONS.has(/^\\(?:operatorname\{)?([a-z]+)/.exec(piece.replace(KERNED, ""))?.[1] ?? "");
 
 /** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
 const reach = (g: MG): number => Math.max(g.box[2], g.ink[2]);
@@ -230,12 +233,14 @@ class Printer {
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
     let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre: Pre = null, typed = false, afterTall = false;
+    let gapIn: { at: number; em: number } | null = null;   // (a gap printed inside a function's name: "cos ec", "t an")
     // an upright word, its prescripts round it: ⁴₂He; typed text's names as words, unspaced
     const flush = (post = "") => {
       if (!run.length) return;
-      const w = upright(run.join(""), true, typed);
+      const whole = run.join(""), kerned = gapIn && FUNCTIONS.has(whole) ? `${whole.slice(0, gapIn.at)}\\kern${gapIn.em.toFixed(2)}em ${whole.slice(gapIn.at)}` : null;
+      const w = kerned ? (typed ? `\\mathrm{${kerned}}` : `\\operatorname{${kerned}}`) : upright(whole, true, typed);   // (typed: unspaced, as upright sets it)
       out.push((runPre ? preWrap(runPre, w) : w) + post);
-      run.length = 0; runPre = null; typed = false;
+      run.length = 0; runPre = null; typed = false; gapIn = null;
     };
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     // the median gap between upright letters side by side: its letter pitch
@@ -245,6 +250,29 @@ class Printer {
     const pitchAfter = (c: string | null) => {        // (then a letter's own, where it recurs: every t of "reflectivity" stands 0.08 em past its box in that face, no space)
       const own = boxesOff ? pairs.filter((p) => p[0] === c).map((p) => p[1]) : [];
       return own.length > 1 ? Math.max(letterGap, median(own)) : letterGap;
+    };
+    // the quote closing one that opens the formula: the next mark set against no prime, before no bracket or letter
+    const quotes = new Set<number>(), markAt = (m: number) => { const t = atoms[m]?.base; return !!t && !isCon(t) && QUOTE_MARKS.includes(t.c) && !atoms[m]!.sup && !atoms[m]!.sub; };
+    const closeOf = (k: number) => {
+      for (let m = k + 1; m < atoms.length; m++) {
+        if (!markAt(m)) continue;
+        const before = atoms[m - 1]!.base, after = atoms[m + 1]?.base;
+        if (before && !isCon(before) && PRIMES.includes(before.c)) continue;
+        if (after && !isCon(after) && (asciiAlpha(after.c) || after.c === "(")) continue;
+        return m;
+      }
+      return -1;
+    };
+    // the run's letters and the upright letters from atom n on, a word's, spell one of FUNCTIONS
+    const nameAcross = (n: number, em: number) => {
+      let word = run.join("");
+      for (let m = n; m < atoms.length && uprightLetter(atoms[m]!.base) && !atoms[m]!.presup && !atoms[m]!.presub; m++) {
+        if (m > n && ends[m]![0] - ends[m - 1]![1] > pitchAfter((atoms[m - 1]!.base as MG).c) + WORD_SPACE * em) break;
+        word += (atoms[m]!.base as MG).c;
+        if (FUNCTIONS.has(word)) return true;
+        if (atoms[m]!.sup || atoms[m]!.sub) break;
+      }
+      return false;
     };
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
       && ends[n]![0] - ends[n - 1]![1] < TIGHT * em && ends[n + 1]![0] - ends[n]![1] < TIGHT * em;
@@ -262,7 +290,10 @@ class Printer {
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
         const inWord = joins && run.length > 0 && gap > pitchAfter(prevC) + WORD_SPACE * em;
         const space = spaceOf(gap, em, inWord || (!isCon(b!) && !!b!.spaced), c, prevC, n === 1 && !at, false);
-        if (space) { flush(); out.push(space); }
+        // a gap inside a function's name, the letters on both sides spelling it (no pitch parts "cos ec²" from "rad s":
+        // AH Mathematics 2024 and 2025, Mechanics 2017, old AH 2013 Q6's "t an"): one name, its gap a kern
+        if (space && inWord && !gapIn && nameAcross(n, em)) gapIn = { at: run.length, em: (gap - pitchAfter(prevC)) / em };
+        else if (space) { flush(); out.push(space); }
         if (afterTall && !space) { flush(); out.push(tallGap(b!)); }
       }
       afterTall = false;
@@ -293,6 +324,17 @@ class Printer {
       else this.add(want(b), at, b, true, true);
       if (b.acc && b.acc.c !== STRUCK) this.add(canon(b.acc.c), join(at, "over"), b.acc, onItsLine(b.acc, b), false);
       const up = asciiAlpha(b.c) && !italic(b) && !b.acc && b.cancel === undefined && !bold(b);
+      // an apostrophe in a word ("candidate's") is the word's, a quote opening the formula and the one closing it text, as
+      // printed ('5x', 'f(3)' = 27 − …); any other mark a prime (TeX reads ' as one: )
+      const mark = QUOTE_MARKS.includes(b.c) && !pre && !a.sup && !a.sub;
+      if (mark && run.length && uprightLetter(atoms[n + 1]?.base ?? null) && ends[n + 1]![0] - b.box[2] < APOSTROPHE * b.size) {
+        run.push("'"); prevC = b.c; prevEnd = b.box[2];
+        return;
+      }
+      if (mark && (quotes.has(n) || (n === 0 && !at && closeOf(0) > 0 && !!quotes.add(closeOf(0))))) {
+        flush(); out.push("\\text{'}"); prevC = b.c; prevEnd = b.box[2];
+        return;
+      }
       const post = this.scripts(a, at);
       if (up) {
         if (pre) { flush(); runPre = pre; }
