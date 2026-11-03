@@ -53,6 +53,8 @@ function renderAbout(main) {
         Qualifications Authority). ${esc(QS_WORDS)}</p>
       <p>Photographs, extracts and other material the papers credit to others are credited under each question, and at the end of a paper you build, as the
         papers credit them.</p>
+      <p>Which questions are labelled challenging draws on Qualifications Scotland's grade statistics and course reports, where a year has them (how many
+        candidates gained the marks, and what the markers saw). Where a year has none, the label is the site's own estimate.</p>
 </section>
     ${SITE.contact ? `<section class="ab-sec"><h2>Contact</h2><p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p></section>` : ""}
     <section class="ab-sec"><h2>Privacy</h2>

@@ -26,8 +26,8 @@ function browseFilters() {
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
-      opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
-      info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." }] : []),
+      opts: [["yes", "Challenging", "One that most candidates find hard"], ["no", "Normal", "One that most candidates manage"]],   // (an estimate where a year has no report: )
+      info: "How candidates do on a part: from Qualifications Scotland's statistics and course reports where they say, else the site's estimate. Challenging: most find it hard. Normal: most manage it." }] : []),
     ...(labelled("routine") ? [{ id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
              ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],

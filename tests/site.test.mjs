@@ -75,8 +75,9 @@ const footWords = () => page.evaluate(() => [...document.querySelectorAll(".site
 await visit(["practice"], () => document.querySelector(".pr-setup"));
 check(await footWords() === "", "Practice's setup, which shows no question, has no wording in its foot");
 await visit(["about"], () => document.querySelector(".ab"));
-check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length),
-      "About gives the contact address, the privacy note and the fonts' licences");
+check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length
+        && /Qualifications Scotland's grade statistics and course reports/.test(el.textContent)),
+      "About gives the contact address, the privacy note, the fonts' licences and the reports' credit");
 const lic = await page.evaluate(async () => {                  //
   const texts = await Promise.all(SITE.software.map(([, , at]) => fetch(at).then(r => r.ok ? r.text() : ""))), lib = await fetch("pdf-lib/pdf-lib.min.js").then(r => r.text());
   return { all: texts.every(Boolean), pako: texts.some(t => /pako 1\./.test(t) && /Jean-loup Gailly/.test(t)), map: /sourceMappingURL/.test(lib) };
