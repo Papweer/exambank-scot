@@ -41,7 +41,7 @@ export function checkCollisions(c: Checking): void {
  *  where the print's text is over no part of the same line within an em (one window round every box, an em more: the
  *  lines are where they printed on both sides) */
 function textCollision(c: Checking, id: string, w: WorkObject, db: Box, fd: readonly Box[]): void {
-  const { f, S, px, toFrame, P, rep } = c, em = f.style.size * S, tolPx = Math.round(TOL * S), near = Math.round(em);
+  const { f, S, px, toFrame, P, rep } = c, em = f.style.size * S, tolPx = Math.round(TOL * f.style.size * S), near = Math.round(em);
   const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, pb = px(toFrame(w, w.box));
   const fp = fd.length ? w.formulas!.map((pf) => { const pad = PRINT_PAD * pf.size; return px(toFrame(w, [pf.box[0]! - pad, pf.box[1]! - pad, pf.box[2]! + pad, pf.box[3]! + pad])); }) : [];
   const boxes = [db, pb, ...fd, ...fp], wx = Math.floor(Math.min(...boxes.map((b) => b[0]))) - near, wy = Math.floor(Math.min(...boxes.map((b) => b[1]))) - near;

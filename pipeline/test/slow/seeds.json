@@ -1070,7 +1070,7 @@
      "replace": "727"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -2414,7 +2414,7 @@
      "replace": "7"
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",

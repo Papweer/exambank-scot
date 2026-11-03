@@ -4,11 +4,12 @@
 //     explains, both sides' ink (an ink primitive for words and letters)
 //   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter; a re-set text's
 //     lines' moves (LineMove)
-// A word printed in the house face, on a frame in it, is compared whole: placed within SHIFT, TOL apart, failing
-// where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
+// A word printed in the house face at one size, on a frame in it, is compared whole: placed within SHIFT, TOL apart (ems
+// of its size), failing where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
 // placement's offset with the boxes' own, less what the formulas before it on its line moved it: carry, their widths
-// theirs to report); or drawn WEIGHT times heavier or lighter. Any other word letter by
-// letter, each at its printed size (a re-set text's, a scaled group's), within LETTER_SHIFT: a letter in the design
+// theirs to report); or drawn WEIGHT times heavier or lighter. Any other word letter by letter (a house word with
+// script letters too: under SCRIPT of its largest letter's size), each at its printed size (a re-set
+// text's, a scaled group's), within LETTER_SHIFT, TOL of its size apart: a letter in the design
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
 // by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
@@ -32,13 +33,20 @@ import { median } from "../core/stats.ts";
 export const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
 export const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
 export const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in another design (the formula look's)
-export const SHIFT = [2, 0.67] as const, TOL = 0.67;   // pt: a word's placement across and down; ink this close explains ink
+export const SHIFT = [0.18, 0.061] as const, TOL = 0.061;   // em of the word's (a letter's) size: a word's placement across and
+                                    // down; ink this close explains ink (2 and 0.67 pt at the house body's 11 pt: in points, one
+                                    // digit's ink explained another's in a script)
+export const SCRIPT = 0.85;         // a letter printed under this share of its word's largest letter's size is a script's (in
+                                    // the empty gap: of 495,000 house letters of N5 Biology, Higher Chemistry and N5 Physics, as
+                                    // shares of their text's tallest, scripts' 0.66-0.78, none from 0.78 to 0.90, then 0.90 up)
 export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
 export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
 export const POS_MS = 2;            // pt along its line: a letter printed in Trebuchet MS, drawn on Trebuchet 2010's widths (up to
                                     // 0.1 em a letter apart) on its paragraph's tracking, mid-line (N5 CS 2016's, 1.0-1.7 pt off)
 export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
 export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
+export const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing (TOL at AH Physics 2019 Q11's 2 pt label is
+                                    // under a pixel; at a 6.6 pt script, 1 px, where 0.67 pt let one digit's ink explain another's)
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
 const PAD = 3;                      // px round a box
 const LINE_PAD = 2;                 // px: line art, grown by this, is no word's ink
@@ -146,13 +154,13 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     const apart = (off: [number, number], along: number) => Math.abs(off[0]) >= along * S || Math.abs(off[1]) >= POS * S;
     const sizeOf = (k: number) => (t.lb[4 * k + 3]! - t.lb[4 * k + 1]!) / (t.A + t.D);
     const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
-    const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
+    const big = Math.max(...letters.map((l) => sizeOf(l.k))), em = Math.max(MIN_EM, big) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
     const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
-    const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
+    const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k) && sizeOf(l.k) >= SCRIPT * big);
     if (house) {
       const pb = letters.map((l) => t.printedPx(t.lb.slice(4 * l.k, 4 * l.k + 4)));
       const a: Box = [Math.min(...pb.map((b) => b[0])), Math.min(...pb.map((b) => b[1])), Math.max(...pb.map((b) => b[2])), Math.max(...pb.map((b) => b[3]))];
-      const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]), { search: [Math.round(SHIFT[0] * S), Math.round(SHIFT[1] * S)], tol: Math.round(TOL * S) });
+      const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]), { search: [Math.round(SHIFT[0] * big * S), Math.round(SHIFT[1] * big * S)], tol: Math.max(TOL_PX, Math.round(TOL * big * S)) });
       const area = ink.most / (em * em), bad = ink.most >= Math.max(1, AREA * em * em);
       t.onWord?.({ id: t.id, text: word.text, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: bad });
       const own: [number, number] = [ink.off[0] - carryPx, ink.off[1]];
@@ -173,7 +181,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       const same = sameDesign(t.lh[k]!, ch.c, ch.f) && !t.raised?.includes(k), psz = sizeOf(k), lem = Math.max(MIN_EM, psz) * S;
       const near = [letters[i - 1], letters[i + 1]].filter((l) => l !== undefined);
       const ink = compareInk(t.sides, pBox(k), dBox(ch),
-        { search: [Math.round(LETTER_SHIFT * psz * S), Math.round(LETTER_SHIFT * psz * S)], tol: Math.round((same ? TOL : FAR * psz) * S),
+        { search: [Math.round(LETTER_SHIFT * psz * S), Math.round(LETTER_SHIFT * psz * S)], tol: Math.max(TOL_PX, Math.round((same ? TOL : FAR) * psz * S)),
           r: !t.sameFace && Math.abs(psz / (ch.size * (ch.sy ?? 1)) - 1) > 0.02 ? psz / (ch.size * (ch.sy ?? 1)) : 1, own: true,   // (re-set: at the printed size; in place, as drawn)
           besideA: near.map((l) => pBox(l.k)), besideB: near.map((l) => dBox(l.ch)) });
       const area = ink.most / (lem * lem), limit = same ? AREA_LETTER : AREA_OTHER;

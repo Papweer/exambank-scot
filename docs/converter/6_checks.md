@@ -306,9 +306,12 @@ sqa-serif, Courier in sqa-code, and the house face, Trebuchet MS, Symbol and the
 (sqa-font's drawings on Trebuchet MS's widths, looked up by its style without the family's prefix), where
 `shared/fonts/sqa-font-sources.json` says its glyph was traced from that face.
 
-**A house word** (the frame in place, every letter printed in the house face and in its own design, none drawn as
-another character) is compared whole: its drawn ink placed on its printed within `SHIFT` (±2 pt across, ±0.67 pt
-down), ink within `TOL` (0.67 pt) of the other side's explaining it. Each side's ink counts only in its own box and
+**A house word** (the frame in place, every letter printed in the house face and in its own design at one size, none
+drawn as another character) is compared whole: its drawn ink placed on its printed within `SHIFT` (±0.18 em across,
+±0.061 em down, of its size), ink within `TOL` (0.061 em: 0.67 pt at 11 pt, a pixel at least, `TOL_PX`) of the other
+side's explaining it. A word with a letter printed under `SCRIPT` (0.85) of its largest letter's size, a script's, is
+compared letter by letter (below): whole, at its largest letter's em, one digit's ink explained another's (;
+`SCRIPT` stands in the empty gap of the house letters' sizes, 0.78 to 0.90 of their text's tallest). Each side's ink counts only in its own box and
 where both crops look, and each side's line art (grown by 2 px) is no word's ink. It fails:
 
 - **unlike its print** where what neither side explains holds a blob of `AREA` (0.004) of the word's em², the em its
@@ -323,8 +326,8 @@ A word in place only because a formula before it is drawn wider or narrower than
 its line's formulas get one "formula drawn N pt wider than printed, carrying M words of the line along".
 
 **Any other word** is compared letter by letter, each at its printed size (sampled at the printed scale where the
-frame is re-set), placed by the ink in its own box within `LETTER_SHIFT` (0.15 em), its neighbours' overlapping boxes
-left out:
+frame is re-set), placed by the ink in its own box within `LETTER_SHIFT` (0.15 em), ink within `TOL` of its size (a
+pixel at least) explaining ink, its neighbours' overlapping boxes left out:
 
 - a letter in its own design fails at `AREA_LETTER` (0.006 em²) or, in place, by its place: `POS`, or `POS_MS`
   (2 pt) along its line for a letter printed in Trebuchet MS (drawn on Trebuchet 2010's widths with its paragraph's
