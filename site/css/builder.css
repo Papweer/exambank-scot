@@ -259,6 +259,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 /* a row's preview, beside the contents (as wide as the question drawn) */
 .bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
             background: var(--mantle); box-shadow: var(--shadow-pop); pointer-events: none; }
+.bd-rowpv.over { z-index: 96; }                       /* (beside the parts window, over its scrim: ) */
+.bd-rowpv .bd-pvon { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 /* a stated result, marked on screen (printed plain) */
 .bd-givenblock .bd-given .text { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }

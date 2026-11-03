@@ -1903,6 +1903,16 @@ await until(() => document.querySelector(".toast"));
 const droppedParts = await page.evaluate(id => [BD.keep.get(id)?.join(), $(".toast").textContent, $(".bd-pwin") ? 1 : 0], q7);
 await page.evaluate(() => $(".toast .btn").click());
 check(droppedParts[0] === "a.i,b" && /\(a\)\(ii\) removed/.test(droppedParts[1]) && await page.evaluate(id => !BD.keep.has(id), q7), "a part's × takes it out where it stands, with Undo", JSON.stringify(droppedParts));
+{                                                               //
+  await page.evaluate(id => { BD.choosing = id; bdPartsWindow(); }, q7);
+  const row = await page.evaluate(() => { const r = $$(".bd-pwin .bd-prow")[1].getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; });
+  await page.mouse.move(row[0], row[1]); await page.mouse.move(row[0] + 2, row[1] + 1);
+  const pv = await page.evaluate(() => { const b = $("#bd-rowpv"), w = $(".bd-pwin").getBoundingClientRect(), r = b?.getBoundingClientRect();
+    return { shown: !!r?.width, clear: !!r && (r.left >= w.right || r.right <= w.left), over: !!b?.classList.contains("over"), part: b && $(".bd-pvon", b)?.dataset.key }; });
+  await page.evaluate(() => { BD.choosing = null; bdPartsWindow(); });
+  check(pv.shown && pv.clear && pv.over && ["a.ii", "a"].includes(pv.part) && !(await page.$("#bd-rowpv")),
+        "the parts window: a part pointed at shows the question beside it, that part outlined; gone with the window", JSON.stringify(pv));
+}
 const keptPlace = await page.evaluate(id => { const at = () => $(`:is(.bd-block, .bd-msblock)[data-item="${id}"]`).getBoundingClientRect().top; $(`.bd-block[data-item="${id}"]`).scrollIntoView({ block: "center" }); const was = at(); $('[data-act="bd-scheme"]').click(); return [was, at()]; }, q7);
 check(Math.abs(keptPlace[0] - keptPlace[1]) < 2, "changing to the marking scheme keeps the question where it was on the screen", JSON.stringify(keptPlace));
 const barAt = await page.evaluate(id => { const b = $(`.bd-msblock[data-item="${id}"]`), r = b.getBoundingClientRect(); return [r.x + 40, r.y + 8]; }, q7);

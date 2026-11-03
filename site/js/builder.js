@@ -236,7 +236,7 @@ function bdPartsList(id) {
 }
 function bdPartsWindow() {                                 // (redrawn as parts are ticked; the pages update behind it)
   const id = BD.choosing, layer = $("#layer");
-  if (!id || !state.basket.includes(id)) { if ($(".bd-pwin")) layer.innerHTML = ""; return; }
+  if (!id || !state.basket.includes(id)) { if ($(".bd-pwin")) { layer.innerHTML = ""; $("#bd-rowpv")?.remove(); } return; }
   const y = $(".bd-plist")?.scrollTop || 0, typing = document.activeElement?.dataset?.bdGiven, caret = document.activeElement?.selectionStart;
   layer.innerHTML = `<div class="scrim-layer" data-act="bd-pdone" data-scrim="1"><div class="dialog bd-pwin" role="dialog" aria-modal="true" aria-labelledby="bd-pwin-t">
     <h2 class="dialog-title" id="bd-pwin-t">Parts of Q${bdNumbers()[id]} (${esc(shortLabel(C.byId[id]))})</h2>
@@ -283,19 +283,32 @@ function bdContents() {
     <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("")
     + `<button class="bd-caddrow" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`;
 }
-// a row pointed at: the question drawn small beside the contents (at its own width)
+// a row pointed at: the question drawn small beside the contents (at its own width); a part's row in the parts window:
+// the question beside the window, over its scrim, the part outlined and in view (the maintainer, 2026-11-03)
 const bdPreviews = new Map();
 function bdRowPreview(row) {
   let box = $("#bd-rowpv");
-  if (!row || bdDrag?.on || !C.q[row.dataset.id] || $("#app").clientWidth < 1024) { box?.remove(); return; }
+  const win = row?.closest(".bd-pwin"), id = win ? BD.choosing : row?.dataset.id;
+  if (!row || bdDrag?.on || !C.q[id] || $("#app").clientWidth < 1024) { box?.remove(); return; }
   if (!box) { box = document.createElement("div"); box.id = "bd-rowpv"; box.className = "bd-rowpv"; box.setAttribute("aria-hidden", "true"); $("#app").appendChild(box); }
-  const id = row.dataset.id, key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}`;   // (yours: as last saved)
+  const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}`;   // (yours: as last saved)
   if (box.dataset.id !== key) {
     box.dataset.id = key;
     box.innerHTML = "";
     let s = bdPreviews.get(key);
     if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14, zoom: false }); scaleBox(s.firstChild, 0.6, s._fit.w, s._fit.h); bdPreviews.set(key, s); }
     box.appendChild(s);
+  }
+  box.classList.toggle("over", !!win);
+  for (const p of $$(".bd-pvon", box)) p.classList.remove("bd-pvon");
+  if (win) {                                               // (a part printed in its lead-in's piece: that piece)
+    let part = $("input", row).dataset.bdPart.split("|")[1], piece = null;
+    for (; part && !piece; part = part.split(".").slice(0, -1).join(".")) piece = $(`[data-key="${part}"]`, box);
+    piece?.classList.add("bd-pvon");
+    const w = win.getBoundingClientRect(), bw = box.offsetWidth;
+    Object.assign(box.style, { left: `${innerWidth - w.right >= bw + 20 ? w.right + 12 : Math.max(8, w.left - bw - 12)}px`, top: `${Math.max(8, Math.min(w.top, innerHeight - box.offsetHeight - 8))}px` });
+    if (piece) box.scrollTop += piece.getBoundingClientRect().top - box.getBoundingClientRect().top - 24;
+    return;
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();
   Object.assign(box.style, { left: `${side.right + 12}px`, top: `${Math.max(8, Math.min(r.top - 12, innerHeight - box.offsetHeight - 8))}px` });
@@ -901,7 +914,7 @@ document.addEventListener("dblclick", ev => {                // (a double-click 
 // pointer can reach their tools; over the contents: a row's preview
 document.addEventListener("pointermove", ev => {
   if (state.page !== "build" || ev.pointerType !== "mouse" || bdDrag?.on || bdSpaceDrag) return;
-  bdRowPreview(ev.target.closest?.(".bd-crow"));
+  bdRowPreview(ev.target.closest?.(".bd-crow, .bd-pwin .bd-prow"));
   const near = el => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return ev.clientX > r.left - 10 && ev.clientX < r.right + 10 && ev.clientY > r.top - 10 && ev.clientY < r.bottom + 10; };
   if (near($(".bd-pdrop"))) { clearTimeout(BD.pxTimer); BD.pxTimer = 0; return; }        // (on a part's ×)
   bdPartHover(ev);

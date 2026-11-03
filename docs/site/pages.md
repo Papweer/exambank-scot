@@ -705,7 +705,9 @@ control is a row, its name at the left and the control at the right.
   (`bdKeepShown`): parts Browse's filters or the current course left out stay out, and parts brought back with Show stay
   in.
 - **Choosing parts.** Parts are chosen in a window, as a list (`bdPartsWindow`). A part left out is not drawn. With
-  Relabel parts on, each kept part's new label shows. A question keeps at least one part.
+  Relabel parts on, each kept part's new label shows. A question keeps at least one part. A part's row pointed at shows
+  the question drawn small beside the window, over its scrim, that part outlined and in view (`bdRowPreview`, as the
+  contents' rows; a part printed in its lead-in's piece outlines that piece: the maintainer, 2026-11-03).
 - **Stated results.** A kept part that uses one left out gets that part's result stated before it: the bank's `given`,
   editable in the window ("(b) uses the answer to (a), which is left out. Printed before (b) instead:") or on the page
   ("Printed before (b) in place of (a)", with Original wording), and marked on screen (`bdGivenPop`). It is typed the

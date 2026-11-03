@@ -412,6 +412,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     });
     sizeFrame(p, piece, left);
     p.style.marginBottom = `${gap}px`;
+    p.dataset.key = key;                                   // (which piece: the builder's preview outlines a part's)
     el.appendChild(p);
     w = Math.max(w, piece.w - left + marksRoom(fills, q.style));   // (the marks reach a little past the column)
     h += Math.ceil(p.frameHeight) + gap;
