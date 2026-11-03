@@ -1,0 +1,3601 @@
+{
+ "seeds": [
+  {
+   "course": "higher-chemistry",
+   "cls": "cut",
+   "kind": "ms",
+   "id": "old_higher_2009_p2_q15",
+   "side": "ms",
+   "what": "b: the lowest 35% of its text dropped (1 texts)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b",
+      "objects"
+     ],
+     "op": "drop",
+     "ids": [
+      "o121"
+     ]
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "cut",
+   "kind": "ms",
+   "id": "old_higher_2011_p2_q14",
+   "side": "ms",
+   "what": "c: the lowest 35% of its text dropped (3 texts)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "c",
+      "objects"
+     ],
+     "op": "drop",
+     "ids": [
+      "o177",
+      "o186",
+      "o195"
+     ]
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "old_higher_2008_p2_q9",
+   "side": "ms",
+   "what": "\\dfrac{2\\times180}{2\\times96500}=0.00187: 32 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.08e1r0.35n0.99t|\\dfrac{2\\times180}{2\\times96500}=0.00187",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"32\" d=\"M201 619Q202 619 205 619Q209 619 212 619Q216 619 220 619Q223 619 225 619Q226 619 228 619Q230 619 231 619Q293 612 337 569Q363 543 374 513Q385 482 383 445Q380 411 366 377Q363 371 360 364Q356 357 352 349Q349 342 345 335Q320 291 281 245Q278 241 274 237Q270 232 266 228Q262 223 257 218Q252 212 244 204Q150 101 119 71L115 68H207Q239 68 260 68Q281 68 292 68Q303 68 304 68Q316 68 324 69Q331 70 337 70Q342 71 347 73Q371 78 387 94Q391 99 395 104Q399 108 402 115L404 117H412H420L419 115Q419 115 418 110Q416 105 413 97Q410 89 406 79Q402 68 398 56L378 0H199H20V8V17L28 24Q98 89 149 142Q200 195 232 238Q299 327 306 402Q307 413 307 425Q306 436 304 447Q298 488 269 517Q242 543 209 549Q196 551 181 551Q167 551 153 547Q136 543 120 534Q104 525 92 512Q80 500 71 485Q61 470 55 452L54 448H46Q42 448 40 448Q37 448 37 448Q37 449 37 451Q38 453 38 455Q38 457 39 459Q44 491 56 517Q67 544 84 564Q98 580 116 592Q152 617 201 619ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "modern_2017_p2_q10",
+   "side": "paper",
+   "what": "\\dfrac{\\text{Component}\\ \\text{peak}\\ \\text{area}}{\\text{Total}\\ \\text{peak}\\ \\text{area}}\\times100: 31 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.00b0.21n1.00l|\\dfrac{\\text{Component}\\ \\text{peak}\\ \\text{area}}{\\text{Total}\\ \\text{peak}\\ \\text{area}}\\times100",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"31\" d=\"M282 655 286 658H299H312V329V0H268H223V251V503L158 462Q145 453 132 446Q120 439 111 433Q102 427 97 424Q91 421 91 420L90 419V461V503L94 505Q146 532 203 578Q253 618 282 655ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2026_p2_q6",
+   "side": "paper",
+   "what": "GFM: 1D43A -> 1D402",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00|GFM",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D43A\" d=\"M481 677Q484 677 489 677Q494 677 500 677Q505 677 510 677Q515 677 517 677Q536 676 553 673Q570 671 586 667Q592 665 598 663Q604 661 610 659Q616 657 624 654Q634 650 641 648Q648 646 653 645Q658 644 663 645Q672 646 679 650Q683 653 688 659Q693 665 699 673L701 677H710Q715 677 717 677Q719 677 719 677Q720 677 720 677Q720 677 719 671Q717 666 715 656Q712 647 709 634Q707 621 703 605Q699 590 695 573Q691 556 687 541Q684 525 681 512Q678 499 675 490Q673 480 672 475Q670 469 670 469Q670 469 670 469Q669 469 667 469Q666 469 661 469H652V470Q652 472 653 477Q653 481 654 487Q654 493 655 499Q655 505 656 509Q656 512 656 515Q656 519 656 523Q656 526 656 529Q656 532 656 534Q654 547 650 558Q646 568 639 579Q634 586 628 594Q622 601 615 607Q607 614 600 619Q558 646 493 645Q488 645 485 644Q481 644 478 644Q475 644 470 643Q388 636 323 584Q274 544 235 480Q180 388 174 279Q171 244 175 214Q182 147 216 95Q219 91 221 88Q224 85 226 82Q255 45 301 31Q333 21 370 22Q380 22 389 23Q397 24 406 25Q415 27 424 29Q434 32 446 35Q449 36 453 37Q457 39 461 40Q465 42 469 43Q473 44 476 45Q478 46 478 46Q478 46 479 52Q481 57 484 66Q486 75 489 85Q492 93 495 104Q498 115 501 127Q505 140 508 152Q512 164 515 175Q519 189 521 199Q524 210 527 217Q529 225 530 230Q531 235 532 239Q533 242 533 245Q534 248 535 251Q536 259 536 266Q537 273 537 277Q535 289 527 296Q522 302 511 306Q500 310 485 312Q481 312 477 313Q474 313 469 313Q464 313 457 313Q450 313 447 313Q444 313 444 314Q444 314 445 316Q445 318 446 322Q447 325 448 327Q449 330 449 331L449 333H587Q615 333 636 333Q657 333 672 333Q687 333 696 333Q706 333 712 333Q717 333 720 333Q723 333 724 332Q725 332 725 332Q725 332 724 329Q723 327 722 323Q721 319 720 317Q720 314 720 314Q720 313 719 313Q717 313 712 313Q692 312 680 310Q667 307 659 301Q654 298 649 293Q644 289 640 283Q636 278 634 272Q626 257 613 213Q612 211 611 206Q609 200 606 191Q604 182 600 170Q597 159 593 146Q589 132 585 118Q580 101 575 85Q571 69 567 58Q564 46 562 39Q560 33 560 32Q560 32 557 31Q553 29 548 27Q542 25 536 22Q530 20 523 17Q517 15 511 13Q495 6 481 2Q468 -2 455 -5Q442 -8 429 -11Q410 -14 389 -15Q368 -16 347 -15Q325 -15 305 -12Q284 -9 266 -4Q241 1 220 11Q199 21 180 34Q129 70 102 124Q89 151 81 179Q72 208 70 235Q69 249 70 265Q70 281 72 297Q73 313 76 329Q82 357 91 383Q100 410 114 437Q128 466 145 490Q162 514 182 536Q185 539 188 543Q192 547 196 551Q201 556 205 560Q209 564 213 567Q235 586 259 603Q282 619 307 631Q349 653 392 664Q435 675 481 677ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D402\" d=\"M388 677Q391 677 395 677Q400 677 405 677Q410 677 415 677Q419 677 422 677Q447 675 473 670Q498 665 525 656Q529 654 533 653Q537 652 541 650Q545 648 552 646Q568 640 579 636Q590 632 597 631Q604 629 608 629Q623 630 634 642Q640 647 643 655Q646 664 648 676V677H658H667V562V448H658H648V449Q648 449 647 451Q647 453 646 455Q639 484 627 510Q615 535 599 555Q586 570 571 583Q556 596 538 606Q521 616 503 623Q479 630 452 633Q449 633 445 633Q440 633 436 633Q431 633 427 633Q422 633 420 633Q393 630 369 622Q346 614 324 599Q270 563 245 502Q221 443 216 374Q215 355 215 334Q215 313 217 292Q219 271 222 252Q226 222 233 194Q241 167 250 146Q251 143 253 138Q255 134 258 130Q260 126 261 124Q288 76 332 53Q353 42 380 36Q406 30 437 31Q440 31 444 31Q447 31 449 31Q475 33 497 39Q520 45 542 56Q554 62 564 68Q575 75 586 84Q618 109 652 147L656 152V124V95L648 87Q637 76 628 68Q618 60 608 51Q585 34 562 22Q540 9 515 1Q491 -6 463 -11Q441 -14 418 -15Q394 -16 370 -14Q346 -13 323 -9Q292 -4 262 6Q232 16 205 31Q179 45 156 63Q137 79 121 97Q104 116 92 137Q70 171 58 209Q45 247 41 285Q40 303 40 322Q40 340 42 358Q49 425 83 487Q136 585 233 636Q270 655 308 665Q347 675 388 677ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2020_p2_q8",
+   "side": "paper",
+   "what": "GFM: 1D43A -> 1D402",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00|GFM",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D43A\" d=\"M481 677Q484 677 489 677Q494 677 500 677Q505 677 510 677Q515 677 517 677Q536 676 553 673Q570 671 586 667Q592 665 598 663Q604 661 610 659Q616 657 624 654Q634 650 641 648Q648 646 653 645Q658 644 663 645Q672 646 679 650Q683 653 688 659Q693 665 699 673L701 677H710Q715 677 717 677Q719 677 719 677Q720 677 720 677Q720 677 719 671Q717 666 715 656Q712 647 709 634Q707 621 703 605Q699 590 695 573Q691 556 687 541Q684 525 681 512Q678 499 675 490Q673 480 672 475Q670 469 670 469Q670 469 670 469Q669 469 667 469Q666 469 661 469H652V470Q652 472 653 477Q653 481 654 487Q654 493 655 499Q655 505 656 509Q656 512 656 515Q656 519 656 523Q656 526 656 529Q656 532 656 534Q654 547 650 558Q646 568 639 579Q634 586 628 594Q622 601 615 607Q607 614 600 619Q558 646 493 645Q488 645 485 644Q481 644 478 644Q475 644 470 643Q388 636 323 584Q274 544 235 480Q180 388 174 279Q171 244 175 214Q182 147 216 95Q219 91 221 88Q224 85 226 82Q255 45 301 31Q333 21 370 22Q380 22 389 23Q397 24 406 25Q415 27 424 29Q434 32 446 35Q449 36 453 37Q457 39 461 40Q465 42 469 43Q473 44 476 45Q478 46 478 46Q478 46 479 52Q481 57 484 66Q486 75 489 85Q492 93 495 104Q498 115 501 127Q505 140 508 152Q512 164 515 175Q519 189 521 199Q524 210 527 217Q529 225 530 230Q531 235 532 239Q533 242 533 245Q534 248 535 251Q536 259 536 266Q537 273 537 277Q535 289 527 296Q522 302 511 306Q500 310 485 312Q481 312 477 313Q474 313 469 313Q464 313 457 313Q450 313 447 313Q444 313 444 314Q444 314 445 316Q445 318 446 322Q447 325 448 327Q449 330 449 331L449 333H587Q615 333 636 333Q657 333 672 333Q687 333 696 333Q706 333 712 333Q717 333 720 333Q723 333 724 332Q725 332 725 332Q725 332 724 329Q723 327 722 323Q721 319 720 317Q720 314 720 314Q720 313 719 313Q717 313 712 313Q692 312 680 310Q667 307 659 301Q654 298 649 293Q644 289 640 283Q636 278 634 272Q626 257 613 213Q612 211 611 206Q609 200 606 191Q604 182 600 170Q597 159 593 146Q589 132 585 118Q580 101 575 85Q571 69 567 58Q564 46 562 39Q560 33 560 32Q560 32 557 31Q553 29 548 27Q542 25 536 22Q530 20 523 17Q517 15 511 13Q495 6 481 2Q468 -2 455 -5Q442 -8 429 -11Q410 -14 389 -15Q368 -16 347 -15Q325 -15 305 -12Q284 -9 266 -4Q241 1 220 11Q199 21 180 34Q129 70 102 124Q89 151 81 179Q72 208 70 235Q69 249 70 265Q70 281 72 297Q73 313 76 329Q82 357 91 383Q100 410 114 437Q128 466 145 490Q162 514 182 536Q185 539 188 543Q192 547 196 551Q201 556 205 560Q209 564 213 567Q235 586 259 603Q282 619 307 631Q349 653 392 664Q435 675 481 677ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D402\" d=\"M388 677Q391 677 395 677Q400 677 405 677Q410 677 415 677Q419 677 422 677Q447 675 473 670Q498 665 525 656Q529 654 533 653Q537 652 541 650Q545 648 552 646Q568 640 579 636Q590 632 597 631Q604 629 608 629Q623 630 634 642Q640 647 643 655Q646 664 648 676V677H658H667V562V448H658H648V449Q648 449 647 451Q647 453 646 455Q639 484 627 510Q615 535 599 555Q586 570 571 583Q556 596 538 606Q521 616 503 623Q479 630 452 633Q449 633 445 633Q440 633 436 633Q431 633 427 633Q422 633 420 633Q393 630 369 622Q346 614 324 599Q270 563 245 502Q221 443 216 374Q215 355 215 334Q215 313 217 292Q219 271 222 252Q226 222 233 194Q241 167 250 146Q251 143 253 138Q255 134 258 130Q260 126 261 124Q288 76 332 53Q353 42 380 36Q406 30 437 31Q440 31 444 31Q447 31 449 31Q475 33 497 39Q520 45 542 56Q554 62 564 68Q575 75 586 84Q618 109 652 147L656 152V124V95L648 87Q637 76 628 68Q618 60 608 51Q585 34 562 22Q540 9 515 1Q491 -6 463 -11Q441 -14 418 -15Q394 -16 370 -14Q346 -13 323 -9Q292 -4 262 6Q232 16 205 31Q179 45 156 63Q137 79 121 97Q104 116 92 137Q70 171 58 209Q45 247 41 285Q40 303 40 322Q40 340 42 358Q49 425 83 487Q136 585 233 636Q270 655 308 665Q347 675 388 677ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "modern_2015_p1_q17",
+   "side": "paper",
+   "what": "H=-349: 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00|H=-349",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "old_higher_2015_p2_q8",
+   "side": "ms",
+   "what": "\\prescript{60}{27}{\\mathbf{C}}\\mathbf{o}\\rightarrow\\prescript{60}{28}{\\mathbf{N}}\\mathbf{i}+\\prescript{0}{-1}{\\mathbf{β}}: 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.42/0.59e1r0.34l|\\prescript{60}{27}{\\mathbf{C}}\\mathbf{o}\\rightarrow\\prescript{60}{28}{\\mathbf{N}}\\mathbf{i}+\\prescript{0}{-1}{\\mathbf{β}}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "modern_2017_p2_q7",
+   "side": "ms",
+   "what": "\\dfrac{0\\cdot02\\times14\\cdot55}{\\mathrm{n}_{1}}=\\dfrac{\\mathrm{C}_{\\mathrm{F}\\mathrm{e}^{2+}}\\times25\\cdot0}{\\mathrm{n}_{2}}: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.30/0.58e1n1.00|\\dfrac{0\\cdot02\\times14\\cdot55}{\\mathrm{n}_{1}}=\\dfrac{\\mathrm{C}_{\\mathrm{F}\\mathrm{e}^{2+}}\\times25\\cdot0}{\\mathrm{n}_{2}}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "old_higher_2012_p1_q39",
+   "side": "paper",
+   "what": "\\prescript{2}{1}{\\mathrm{H}}+\\prescript{3}{1}{\\mathrm{H}}\\rightarrow\\prescript{4}{2}{\\mathrm{He}}+\\prescript{1}{0}{\\mathrm{n}}: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "10.00/0.76r0.34b0.33t|\\prescript{2}{1}{\\mathrm{H}}+\\prescript{3}{1}{\\mathrm{H}}\\rightarrow\\prescript{4}{2}{\\mathrm{He}}+\\prescript{1}{0}{\\mathrm{n}}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "power",
+   "id": "old_higher_2010_p2_q3",
+   "side": "ms",
+   "what": "3.125\\times10^{-4}\\left(0.00031\\right): 34 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.03/0.64e1b0.10n1.00t|3.125\\times10^{-4}\\left(0.00031\\right)",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"34\" d=\"M295 619 296 619H320H345V422V224H386H427V192V160H386H345V80V0H308H271V80V160H143H14V189V218L154 418Q174 445 192 470Q209 496 225 518Q241 541 254 559Q266 577 276 591Q285 604 290 611Q295 618 295 619ZM271 224Q271 224 271 231Q271 239 271 253Q271 267 271 286Q271 304 271 327Q271 350 271 374V525L165 374L58 224H165Q182 224 198 224Q214 224 227 224Q241 224 251 224Q261 224 266 224Q271 224 271 224ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "formula",
+   "kind": "power",
+   "id": "old_higher_2014_p2_q15",
+   "side": "ms",
+   "what": "=1\\times10^{-5}: 35 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.04/0.63e1r0.41b0.37n1.00|=1\\times10^{-5}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"35\" d=\"M73 500V658H236H399V620V582H279H158V503V423L159 424Q167 430 176 434Q199 445 229 447Q233 448 239 448Q245 448 251 447Q258 447 263 447Q321 442 359 414Q378 400 392 380Q423 336 428 267Q429 263 429 260Q429 256 429 253Q430 250 430 246Q430 242 430 236Q430 228 429 221Q429 214 429 208Q428 201 428 194Q423 149 410 113Q390 58 346 27Q302 -4 234 -8Q129 -15 62 38Q60 40 59 41Q58 42 58 42Q58 42 59 45Q61 49 65 57Q68 65 75 79Q78 86 81 93Q84 100 87 105Q89 110 90 113Q92 116 92 116L92 117L95 114Q139 80 180 71Q198 66 218 67Q258 69 285 88Q289 91 293 95Q298 100 302 103Q317 121 325 147Q329 160 332 174Q334 188 335 207Q335 209 335 212Q336 216 336 220Q336 224 336 229Q336 233 335 236Q335 239 335 241Q334 264 330 281Q326 298 319 312Q309 334 291 347Q267 367 229 371Q224 371 219 371Q214 372 209 372Q204 372 200 371Q162 367 129 343Q125 340 122 338Q119 335 116 332Q113 329 109 325L103 320L88 330L73 341ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2026_p1_q19",
+   "side": "paper",
+   "what": "a factor that affects the rate of a reaction? -> a factor that affects the rate of a",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "a factor that affects the rate of a reaction?",
+     "nth": 0,
+     "replace": "a factor that affects the rate of a"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2019_p1_q24",
+   "side": "paper",
+   "what": "The graph shows the distribution of kinetic energies for a r -> The graph shows the distribution of kinetic energies for a r",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The graph shows the distribution of kinetic energies for a reaction involving two gases.",
+     "nth": 0,
+     "replace": "The graph shows the distribution of kinetic energies for a reaction involving two"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2018_p2_q5",
+   "side": "paper",
+   "what": "Many chemical compounds are related to each other by their s -> Many chemical compounds are related each other by their stru",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Many chemical compounds are related to each other by their structural",
+     "nth": 0,
+     "replace": "Many chemical compounds are related each other by their structural"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2025_p1_q3",
+   "side": "paper",
+   "what": "How many moles of Fe -> How many of Fe",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      7,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "How many moles of Fe",
+     "nth": 0,
+     "replace": "How many of Fe"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2024_p2_q4",
+   "side": "paper",
+   "what": "Approximately 25% of keratin is made from the amino acid cys -> Approximately 75% of keratin is made from the amino acid cys",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Approximately 25% of keratin is made from the amino acid cysteine.",
+     "nth": 0,
+     "replace": "Approximately 75% of keratin is made from the amino acid cysteine."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2023_p1_q13",
+   "side": "paper",
+   "what": "Two flasks, A and B, were placed in a water bath at 40°︀C. -> Two flasks, A and B, were placed in a water bath at 70°︀C.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Two flasks, A and B, were placed in a water bath at 40°︀C.",
+     "nth": 0,
+     "replace": "Two flasks, A and B, were placed in a water bath at 70°︀C."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2025_p1_q14",
+   "side": "paper",
+   "what": "Which of the following diagrams shows the distribution of ki -> Whoch of the following diagrams shows the distribution of ki",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Which of the following diagrams shows the distribution of kinetic energies for the molecules",
+     "nth": 0,
+     "replace": "Whoch of the following diagrams shows the distribution of kinetic energies for the molecules"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2026_p2_q8",
+   "side": "paper",
+   "what": "Proteins are formed by joining together amino acids. -> Preteins are formed by joining together amino acids.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Proteins are formed by joining together amino acids.",
+     "nth": 0,
+     "replace": "Preteins are formed by joining together amino acids."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "marks",
+   "kind": "part",
+   "id": "old_higher_2008_p2_q4",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "marks",
+   "kind": "part",
+   "id": "old_higher_2011_p2_q4",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "marks",
+   "kind": "total",
+   "id": "old_higher_2011_p2_q11",
+   "side": "paper",
+   "what": "marks 4 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 4,
+     "to": 5
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "marks",
+   "kind": "total",
+   "id": "revised_higher_2014_p2_q10",
+   "side": "paper",
+   "what": "marks 3 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 3,
+     "to": 4
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "del_last",
+   "id": "old_higher_2009_p1_q31",
+   "side": "paper",
+   "what": "A consumer product such as a textile, -> A consumer product such as a",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      2,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "A consumer product such as a textile,",
+     "nth": 0,
+     "replace": "A consumer product such as a"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "del_last",
+   "id": "old_higher_2010_p1_q33",
+   "side": "paper",
+   "what": "position to move to the left? -> position to move to the",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      4,
+      "s"
+     ],
+     "op": "text",
+     "find": "position to move to the left?",
+     "nth": 0,
+     "replace": "position to move to the"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "del_mid",
+   "id": "old_higher_2010_p1_q10",
+   "side": "paper",
+   "what": "The table shows the first three ionisation -> The table shows first three ionisation",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The table shows the first three ionisation",
+     "nth": 0,
+     "replace": "The table shows first three ionisation"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "del_mid",
+   "id": "old_higher_2012_p1_q20",
+   "side": "paper",
+   "what": "Which equation represents a reaction which -> Which equation represents reaction which",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Which equation represents a reaction which",
+     "nth": 0,
+     "replace": "Which equation represents reaction which"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "digit",
+   "id": "old_higher_2015_p1_q7",
+   "side": "paper",
+   "what": ", between 10 and 20 s? -> , between 70 and 20 s?",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      3,
+      "paras",
+      0,
+      "runs",
+      6,
+      "s"
+     ],
+     "op": "text",
+     "find": ", between 10 and 20 s?",
+     "nth": 0,
+     "replace": ", between 70 and 20 s?"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "digit",
+   "id": "revised_higher_2012_p2_q11",
+   "side": "paper",
+   "what": "Stage 1 Addition Reaction -> Stage 7 Addition Reaction",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Stage 1 Addition Reaction",
+     "nth": 0,
+     "replace": "Stage 7 Addition Reaction"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "letter",
+   "id": "old_higher_2007_p2_q1",
+   "side": "paper",
+   "what": "Atoms of different elements have different attractions for b -> Atems of different elements have different attractions for b",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Atoms of different elements have different attractions for bonded electrons.",
+     "nth": 0,
+     "replace": "Atems of different elements have different attractions for bonded electrons."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "other-reset",
+   "kind": "letter",
+   "id": "modern_2016_p2_q8",
+   "side": "ms",
+   "what": "mass of reactants -> moss of reactants",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.ii",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      3,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "mass of reactants",
+     "nth": 0,
+     "replace": "moss of reactants"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2019_p2_q9",
+   "side": "ms",
+   "what": "penalised once in any paper). -> penalised once in any",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      8,
+      "s"
+     ],
+     "op": "text",
+     "find": "penalised once in any paper).",
+     "nth": 0,
+     "replace": "penalised once in any"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2015_p1_q2",
+   "side": "paper",
+   "what": "Which of the following equations represents the first ionisa -> Which of the following equations represents the first ionisa",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Which of the following equations represents the first ionisation energy of fluorine?",
+     "nth": 0,
+     "replace": "Which of the following equations represents the first ionisation energy of"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2015_p1_q10",
+   "side": "paper",
+   "what": "Enzymes are involved in the browning of cut fruit. -> Enzymes are involved in browning of cut fruit.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Enzymes are involved in the browning of cut fruit.",
+     "nth": 0,
+     "replace": "Enzymes are involved in browning of cut fruit."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2017_p2_q4",
+   "side": "ms",
+   "what": "Pentanol is not acceptable. -> Pentanol is acceptable.",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Pentanol is not acceptable.",
+     "nth": 0,
+     "replace": "Pentanol is acceptable."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2016_p2_q4",
+   "side": "ms",
+   "what": "1 mark:   -> 7 mark:  ",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "1 mark:  ",
+     "nth": 0,
+     "replace": "7 mark:  "
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2026_p2_q12",
+   "side": "ms",
+   "what": "For any response other than 4.4, a -> For any response other than 7.4, a",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "For any response other than 4.4, a",
+     "nth": 0,
+     "replace": "For any response other than 7.4, a"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2015_p1_q11",
+   "side": "paper",
+   "what": "Which of the following statements is correct for ketones? -> Whoch of the following statements is correct for ketones?",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Which of the following statements is correct for ketones?",
+     "nth": 0,
+     "replace": "Whoch of the following statements is correct for ketones?"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2022_p2_q5",
+   "side": "ms",
+   "what": "3-methylbutan-1-ol -> 3-mothylbutan-1-ol",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "3-methylbutan-1-ol",
+     "nth": 0,
+     "replace": "3-mothylbutan-1-ol"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "script",
+   "kind": "digit",
+   "id": "old_higher_2009_p2_q16",
+   "side": "ms",
+   "what": "227",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "227",
+     "nth": 0,
+     "replace": "727"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "script",
+   "kind": "digit",
+   "id": "modern_2026_p1_q4",
+   "side": "paper",
+   "what": "1",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      0,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "1",
+     "nth": 0,
+     "replace": "7"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "old_higher_2008_p2_q16",
+   "side": "ms",
+   "what": "it is an addition reaction -> it is an addition",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "c",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      6,
+      "s"
+     ],
+     "op": "text",
+     "find": "it is an addition reaction",
+     "nth": 0,
+     "replace": "it is an addition"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "old_higher_2010_p2_q6",
+   "side": "ms",
+   "what": "(atomic numbers not required) -> (atomic numbers not",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      8,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "(atomic numbers not required)",
+     "nth": 0,
+     "replace": "(atomic numbers not"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "old_higher_2009_p2_q4",
+   "side": "ms",
+   "what": "absorbs (harmful) UV radiation  -> absorbs (harmful) radiation ",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "absorbs (harmful) UV radiation ",
+     "nth": 0,
+     "replace": "absorbs (harmful) radiation "
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "old_higher_2010_p2_q10",
+   "side": "ms",
+   "what": ", entry delivery tubes must be below surface of concentrated -> , entry delivery tubes must below surface of concentrated",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      5,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": ", entry delivery tubes must be below surface of concentrated",
+     "nth": 0,
+     "replace": ", entry delivery tubes must below surface of concentrated"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "old_higher_2010_p2_q14",
+   "side": "ms",
+   "what": "1 mol KOH = 56.1 g -> 7 mol KOH = 56.1 g",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      13,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "1 mol KOH = 56.1 g",
+     "nth": 0,
+     "replace": "7 mol KOH = 56.1 g"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "old_higher_2009_p2_q17",
+   "side": "ms",
+   "what": "butan-2-ene -> butan-7-ene",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.i",
+      "objects",
+      0,
+      "cells",
+      1,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "butan-2-ene",
+     "nth": 0,
+     "replace": "butan-7-ene"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "old_higher_2007_p2_q4",
+   "side": "ms",
+   "what": "Synthesis gas (syn gas) -> Syothesis gas (syn gas)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      8,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Synthesis gas (syn gas)",
+     "nth": 0,
+     "replace": "Syothesis gas (syn gas)"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "higher-chemistry",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "old_higher_2010_p2_q1",
+   "side": "ms",
+   "what": "metallic (or metal) -> motallic (or metal)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "metallic (or metal)",
+     "nth": 0,
+     "replace": "motallic (or metal)"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "modern_2018_p1_q4",
+   "side": "paper",
+   "what": "T^{2}=\\dfrac{4π^{2}}{GM}r^{3}: 32 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "10.97/0.58e1r0.20n1.00|T^{2}=\\dfrac{4π^{2}}{GM}r^{3}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"32\" d=\"M184 667Q188 667 194 667Q200 667 206 667Q212 667 217 666Q288 662 333 630Q386 592 393 523Q394 519 394 516Q394 513 395 509Q395 506 395 501Q395 496 395 493Q394 491 394 488Q394 485 393 481Q390 450 375 412Q360 374 334 330Q333 329 332 327Q331 325 329 323Q328 320 325 316Q323 312 319 305Q315 299 309 289Q303 280 294 266Q286 253 274 235Q263 217 248 193L177 81H305H434V40V0H232H31V9V18L134 175Q153 204 167 226Q182 249 193 266Q204 282 211 295Q219 307 225 315Q230 323 233 328Q237 333 239 336Q240 339 241 340Q243 342 243 343Q243 344 244 346Q266 380 280 412Q294 444 298 471Q303 496 300 517Q297 538 288 553Q278 570 259 579Q240 589 212 591Q209 591 205 591Q201 591 197 591Q193 591 191 591Q177 590 164 587Q152 583 139 577Q125 570 114 561Q103 551 94 541Q92 537 89 533Q86 529 85 525L84 524L78 529Q76 531 72 534Q68 538 62 542Q56 547 50 552Q44 557 39 561Q34 565 31 568Q28 570 28 571L26 572L27 574Q28 577 30 581Q32 585 34 589Q36 593 38 595Q57 627 95 646Q107 652 119 656Q134 661 150 664Q166 666 184 667ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "modern_2016_p1_q8",
+   "side": "paper",
+   "what": "ΔxΔp_{x}\\ge\\dfrac{h}{4π}: 34 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.98/0.58r0.31|ΔxΔp_{x}\\ge\\dfrac{h}{4π}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"34\" d=\"M362 657 363 658H379H395V453V248H428H461V213V179H428H395V90V0H352H310V90V179H161H11V204V230L186 442Q206 467 226 491Q245 514 263 536Q280 557 295 575Q310 594 323 609Q335 624 344 634Q352 645 357 650Q362 656 362 657ZM310 248Q310 248 310 254Q310 260 310 270Q310 281 310 295Q310 310 310 327Q310 345 310 364V480L214 363L117 248H214Q229 248 244 248Q258 248 270 248Q282 248 291 248Q300 248 305 248Q310 248 310 248ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2019_p1_q11",
+   "side": "paper",
+   "what": "ω: 1D714 -> 1D41C",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00|ω",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D714\" d=\"M322 442Q322 442 324 442Q325 442 327 442H330V441Q330 441 328 438Q327 434 326 429Q324 424 323 421Q322 417 322 417Q322 417 321 417Q319 417 318 417Q288 415 264 405Q200 380 164 303Q124 217 116 143Q115 136 114 131Q114 126 114 121Q113 115 113 109Q113 99 114 91Q114 83 116 75Q119 61 125 50Q131 39 141 32Q150 24 162 21Q170 20 180 20Q190 20 200 22Q258 36 311 127L313 131L313 137Q313 140 313 145Q312 149 312 155Q312 161 312 166Q312 168 311 172Q311 177 311 182Q311 187 311 192Q311 197 311 201Q312 206 312 208Q312 228 315 245Q317 261 321 277Q325 295 332 311Q338 327 345 338Q361 364 381 368Q386 369 392 369Q397 369 403 367Q408 366 411 363Q413 362 415 360Q417 358 417 357Q423 349 423 332Q422 296 397 242Q387 218 373 191Q358 164 339 134L335 127L335 122Q338 98 344 81Q351 63 360 51Q362 49 364 46Q367 43 369 41Q372 39 374 38Q394 22 422 23Q426 23 429 24Q432 24 436 25Q463 29 486 49Q488 51 491 54Q494 57 497 60Q500 62 501 64Q510 75 518 87Q526 99 533 114Q541 129 548 148Q576 215 583 276Q584 289 584 300Q585 312 585 321Q584 331 583 338Q577 384 538 404Q520 413 497 417Q495 417 493 417Q492 417 492 417Q492 417 493 419Q493 421 494 424Q495 427 496 430Q497 433 497 435Q498 437 498 437Q498 437 499 437Q500 437 502 437Q573 429 611 394Q617 388 623 381Q628 375 633 367Q638 359 642 352Q662 313 661 266Q660 227 649 190Q642 163 628 135Q615 107 597 82Q556 22 502 1Q489 -4 476 -7Q463 -10 448 -11Q446 -11 442 -11Q438 -12 434 -12Q429 -12 426 -11Q422 -11 420 -11Q406 -10 395 -7Q385 -4 375 0Q356 10 343 26Q342 27 341 29Q339 32 337 34Q336 37 335 39Q329 49 324 63Q320 77 318 92Q317 96 317 97Q317 99 316 98Q316 98 315 96Q311 89 305 81Q300 74 295 66Q290 59 284 53Q270 36 254 22Q212 -13 164 -12Q119 -11 87 16Q64 35 52 61Q39 88 36 124Q35 136 35 149Q35 163 37 176Q39 197 43 218Q48 238 56 258Q63 278 73 297Q83 315 94 332Q103 343 111 353Q120 362 130 372Q141 381 153 390Q191 419 225 429Q244 435 268 438Q292 441 322 442ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D41C\" d=\"M244 470Q248 470 253 470Q258 470 264 470Q269 470 273 469Q331 465 366 434Q401 404 407 368Q409 353 406 340Q403 326 396 316Q395 315 393 313Q392 312 390 310Q388 308 387 307Q372 295 349 294Q319 293 299 313Q297 315 296 317Q294 319 292 321Q281 339 277 372Q277 374 276 376Q276 378 276 381Q274 398 270 409Q266 420 258 427Q251 434 242 436Q240 436 238 436Q235 436 233 436Q230 436 229 436Q221 434 214 430Q212 429 210 427Q208 425 205 423Q194 412 186 395Q170 358 170 296Q170 236 188 181Q201 138 222 110Q228 103 235 96Q242 89 248 84Q262 74 278 69Q294 63 312 64Q334 64 354 75Q361 78 368 83Q375 87 382 94Q390 101 399 110L406 118L414 112Q417 109 419 108Q421 106 421 106Q421 105 420 103Q418 101 417 97Q415 94 413 91Q383 41 339 15Q303 -7 263 -12Q252 -14 241 -14Q230 -14 219 -13Q208 -12 197 -10Q152 0 117 30Q115 31 113 34Q110 36 107 39Q104 42 102 44Q100 47 98 49Q84 64 74 83Q44 132 39 194Q38 206 38 219Q38 232 39 245Q44 315 80 372Q138 466 244 470ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2026_p1_q4",
+   "side": "paper",
+   "what": "T^{2}=3.12\\times10^{-16}\\times r^{3}: 1D447 -> 1D41C",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.47r0.27n0.96|T^{2}=3.12\\times10^{-16}\\times r^{3}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D447\" d=\"M146 662Q146 662 147 662Q148 662 152 662Q156 662 163 662Q170 662 183 662Q195 662 213 662Q232 662 258 662Q284 662 318 662Q353 662 398 662Q444 662 480 662Q516 662 542 662Q569 662 587 662Q606 662 618 662Q630 662 637 662Q644 662 647 662Q649 662 649 662Q649 662 647 655Q645 648 641 636Q638 625 633 609Q628 593 623 576Q617 558 613 542Q608 527 604 515Q600 502 598 496Q596 489 596 488L595 486H586Q582 486 580 486Q578 486 577 486Q577 486 577 487Q577 487 577 490Q578 492 579 495Q579 498 580 500Q581 503 581 505Q584 526 585 544Q586 562 584 573Q581 589 573 600Q572 601 570 603Q568 605 566 607Q564 608 563 609Q558 614 546 617Q534 620 517 621Q512 622 507 622Q501 622 495 622Q489 623 480 623Q471 623 457 623H426V622Q426 622 424 614Q422 607 418 594Q414 580 409 562Q403 543 397 521Q391 499 384 474Q376 450 369 424Q362 398 354 372Q347 345 339 320Q332 295 325 272Q319 249 313 229Q308 209 303 194Q299 178 296 169Q293 159 292 156Q271 83 271 62Q270 51 275 42Q277 38 281 34Q286 30 290 27Q301 21 320 19Q322 19 325 19Q327 19 330 18Q332 18 336 18Q340 18 346 18Q356 18 360 18Q364 18 364 18Q364 18 363 15Q362 12 361 9L358 0H214Q179 0 155 0Q130 0 113 0Q97 0 87 0Q78 0 74 0Q70 0 70 0Q70 0 71 2Q71 4 72 7Q73 10 73 12Q74 15 75 16L75 18H87Q92 18 97 18Q101 19 103 19Q118 20 129 23Q140 26 148 31Q156 36 164 47Q171 57 177 72Q187 93 199 136Q200 137 202 146Q205 156 210 173Q215 189 221 212Q228 235 236 262Q244 289 253 320Q262 351 271 383Q281 416 290 447Q299 477 307 504Q314 530 321 552Q327 574 332 589Q336 605 339 614Q341 622 341 622Q341 623 339 623Q337 623 331 623Q325 623 313 623Q305 623 299 623Q292 623 288 622Q284 622 281 622Q278 622 275 622Q272 622 268 621Q242 619 222 612Q203 606 186 595Q163 580 147 557Q130 531 118 487V486H109Q105 486 103 486Q101 486 101 486Q100 486 100 487Q100 487 102 494Q104 500 107 513Q110 525 115 541Q119 556 124 574Q128 592 132 608Q136 624 139 636Q143 648 145 655Q146 662 146 662ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D41C\" d=\"M244 470Q248 470 253 470Q258 470 264 470Q269 470 273 469Q331 465 366 434Q401 404 407 368Q409 353 406 340Q403 326 396 316Q395 315 393 313Q392 312 390 310Q388 308 387 307Q372 295 349 294Q319 293 299 313Q297 315 296 317Q294 319 292 321Q281 339 277 372Q277 374 276 376Q276 378 276 381Q274 398 270 409Q266 420 258 427Q251 434 242 436Q240 436 238 436Q235 436 233 436Q230 436 229 436Q221 434 214 430Q212 429 210 427Q208 425 205 423Q194 412 186 395Q170 358 170 296Q170 236 188 181Q201 138 222 110Q228 103 235 96Q242 89 248 84Q262 74 278 69Q294 63 312 64Q334 64 354 75Q361 78 368 83Q375 87 382 94Q390 101 399 110L406 118L414 112Q417 109 419 108Q421 106 421 106Q421 105 420 103Q418 101 417 97Q415 94 413 91Q383 41 339 15Q303 -7 263 -12Q252 -14 241 -14Q230 -14 219 -13Q208 -12 197 -10Q152 0 117 30Q115 31 113 34Q110 36 107 39Q104 42 102 44Q100 47 98 49Q84 64 74 83Q44 132 39 194Q38 206 38 219Q38 232 39 245Q44 315 80 372Q138 466 244 470ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "modern_2023_p1_q10",
+   "side": "paper",
+   "what": "y=8.24\\times10^{-3}\\sin2\\mathrm{π}\\left(\\rule[-0.98em]{0em}{2.45em}55.︀1t-\\dfrac{x}{6.00}\\right): 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.99|y=8.24\\times10^{-3}\\sin2\\mathrm{π}\\left(\\rule[-0.98em]{0em}{2.45em}55.︀1t-\\dfrac{x}{6.00}\\right)",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "old_ah_2009_p1_q8",
+   "side": "ms",
+   "what": "\\dfrac{4\\times π\\times10^{-7}\\times I}{2\\times π\\times0\\cdot25}: 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "10.98/0.63e1n1.00t|\\dfrac{4\\times π\\times10^{-7}\\times I}{2\\times π\\times0\\cdot25}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "modern_2016_p1_q1",
+   "side": "paper",
+   "what": "v=0\\cdot135t^{2}+1\\cdot26t: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.97/0.63|v=0\\cdot135t^{2}+1\\cdot26t",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "modern_2024_p1_q14",
+   "side": "paper",
+   "what": "B=\\dfrac{μ_{0}INR^{2}}{2\\left(R^{2}+x^{2}\\right)^{\\tfrac{3}{2}}}: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00s0.66r0.30b0.24|B=\\dfrac{μ_{0}INR^{2}}{2\\left(R^{2}+x^{2}\\right)^{\\tfrac{3}{2}}}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "power",
+   "id": "modern_2019_p1_q2",
+   "side": "ms",
+   "what": "F=\\dfrac{mv^{2}}{r}: 32 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.09/0.63e1|F=\\dfrac{mv^{2}}{r}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"32\" d=\"M184 667Q188 667 194 667Q200 667 206 667Q212 667 217 666Q288 662 333 630Q386 592 393 523Q394 519 394 516Q394 513 395 509Q395 506 395 501Q395 496 395 493Q394 491 394 488Q394 485 393 481Q390 450 375 412Q360 374 334 330Q333 329 332 327Q331 325 329 323Q328 320 325 316Q323 312 319 305Q315 299 309 289Q303 280 294 266Q286 253 274 235Q263 217 248 193L177 81H305H434V40V0H232H31V9V18L134 175Q153 204 167 226Q182 249 193 266Q204 282 211 295Q219 307 225 315Q230 323 233 328Q237 333 239 336Q240 339 241 340Q243 342 243 343Q243 344 244 346Q266 380 280 412Q294 444 298 471Q303 496 300 517Q297 538 288 553Q278 570 259 579Q240 589 212 591Q209 591 205 591Q201 591 197 591Q193 591 191 591Q177 590 164 587Q152 583 139 577Q125 570 114 561Q103 551 94 541Q92 537 89 533Q86 529 85 525L84 524L78 529Q76 531 72 534Q68 538 62 542Q56 547 50 552Q44 557 39 561Q34 565 31 568Q28 570 28 571L26 572L27 574Q28 577 30 581Q32 585 34 589Q36 593 38 595Q57 627 95 646Q107 652 119 656Q134 661 150 664Q166 666 184 667ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "formula",
+   "kind": "power",
+   "id": "modern_2023_p1_q11",
+   "side": "ms",
+   "what": "d=\\dfrac{967\\times10^{-9}}{4\\times1.︀38}: 39 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "13.02e1r0.19n1.00y0.92|d=\\dfrac{967\\times10^{-9}}{4\\times1.︀38}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"39\" d=\"M212 667Q216 667 222 667Q227 667 233 667Q239 667 244 666Q337 660 385 595Q424 542 435 450Q436 439 437 429Q437 419 438 408Q438 397 438 384Q438 379 438 375Q438 371 438 368Q438 365 438 362Q437 359 437 355Q429 252 358 144Q311 72 260 32Q253 27 246 22Q239 17 232 13Q211 0 190 -7Q187 -8 184 -9Q180 -10 178 -11Q175 -11 175 -11Q175 -11 173 -9Q170 -6 166 -2Q162 3 158 8Q153 13 148 18Q144 23 140 27Q137 30 136 32L132 37L132 37Q136 38 140 41Q144 43 149 46Q167 58 191 82Q214 105 244 141Q278 181 298 213Q319 246 325 269Q326 272 327 274Q327 277 328 279Q328 281 328 281Q328 281 327 280Q327 280 326 279Q318 272 309 266Q299 261 289 256Q272 250 250 247Q229 245 205 247Q145 251 104 284Q42 334 34 428Q34 432 34 436Q34 440 33 444Q33 448 33 454Q33 460 33 463Q34 467 34 471Q34 474 34 478Q39 547 75 594Q89 612 106 627Q124 641 143 650Q175 665 212 667ZM238 591Q235 591 232 591Q229 591 226 591Q223 591 222 591Q175 588 148 548Q125 513 125 458Q125 429 132 404Q141 372 162 350Q185 327 217 323Q222 322 230 322Q238 322 246 323Q253 323 261 325Q298 331 318 357Q344 389 344 451Q344 533 306 567Q280 589 238 591ZZ\"",
+     "nth": 1,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2020_p1_q5",
+   "side": "paper",
+   "what": "‘This is an excellent model for visualising how a small obje -> ‘This is an excellent model for visualising how a small",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      4,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "‘This is an excellent model for visualising how a small object",
+     "nth": 0,
+     "replace": "‘This is an excellent model for visualising how a small"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2026_p1_q6",
+   "side": "paper",
+   "what": "Determine the distance, in light-years, of Proxima Centauri  -> Determine the distance, in light-years, of Proxima Centauri ",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a.ii",
+      "objects",
+      0,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Determine the distance, in light-years, of Proxima Centauri from Earth.",
+     "nth": 0,
+     "replace": "Determine the distance, in light-years, of Proxima Centauri from"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2022_p1_q6",
+   "side": "paper",
+   "what": "State an implication of this relationship for a quantum part -> State an implication of this for a quantum particle.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "State an implication of this relationship for a quantum particle.",
+     "nth": 0,
+     "replace": "State an implication of this for a quantum particle."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2019_p1_q3",
+   "side": "paper",
+   "what": "With arms extended, the gymnast can be approximated as a uni -> With arms extended, the gymnast can approximated as a unifor",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "With arms extended, the gymnast can be approximated as a uniform rod.",
+     "nth": 0,
+     "replace": "With arms extended, the gymnast can approximated as a uniform rod."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2020_p1_q2",
+   "side": "paper",
+   "what": "A constant linear speed of 6·7 m s -> A constant linear speed of 7·7 m s",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "A constant linear speed of 6·7 m s",
+     "nth": 0,
+     "replace": "A constant linear speed of 7·7 m s"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2026_p1_q14",
+   "side": "paper",
+   "what": "The drop has a mass of 9.58  -> The drop has a mass of 7.58 ",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "b",
+      "objects",
+      1,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The drop has a mass of 9.58 ",
+     "nth": 0,
+     "replace": "The drop has a mass of 7.58 "
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2026_p1_q2",
+   "side": "paper",
+   "what": "At the maximum height, the tension in the rope is 0 N. -> At toe maximum height, the tension in the rope is 0 N.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a.i",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "At the maximum height, the tension in the rope is 0 N.",
+     "nth": 0,
+     "replace": "At toe maximum height, the tension in the rope is 0 N."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2017_p1_q14",
+   "side": "paper",
+   "what": "Explain how the use of a capacitor and an inductor allows: -> Exolain how the use of a capacitor and an inductor allows:",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Explain how the use of a capacitor and an inductor allows:",
+     "nth": 0,
+     "replace": "Exolain how the use of a capacitor and an inductor allows:"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "marks",
+   "kind": "part",
+   "id": "revised_ah_2013_p1_q4",
+   "side": "paper",
+   "what": "part 0 marks 2 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 2,
+     "to": 3
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "marks",
+   "kind": "part",
+   "id": "revised_ah_2013_p1_q7",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "marks",
+   "kind": "total",
+   "id": "revised_ah_2013_p1_q16",
+   "side": "paper",
+   "what": "marks 3 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 3,
+     "to": 4
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "marks",
+   "kind": "total",
+   "id": "revised_ah_2013_p1_q14",
+   "side": "paper",
+   "what": "marks 6 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 6,
+     "to": 7
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "del_last",
+   "id": "old_ah_2015_p1_q9",
+   "side": "paper",
+   "what": "0·30 m from the conductor. -> 0·30 m from the",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      4,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "0·30 m from the conductor.",
+     "nth": 0,
+     "replace": "0·30 m from the"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "del_last",
+   "id": "revised_ah_2013_p1_q3",
+   "side": "paper",
+   "what": "Use your knowledge of physics to discuss this statement. -> Use your knowledge of physics to discuss this",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      4,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Use your knowledge of physics to discuss this statement.",
+     "nth": 0,
+     "replace": "Use your knowledge of physics to discuss this"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "del_mid",
+   "id": "revised_ah_2013_p1_q6",
+   "side": "paper",
+   "what": "Detailed observations of sunspots have been obtained by the  -> Detailed observations of sunspots have obtained by the Royal",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Detailed observations of sunspots have been obtained by the Royal Greenwich",
+     "nth": 0,
+     "replace": "Detailed observations of sunspots have obtained by the Royal Greenwich"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "del_mid",
+   "id": "old_ah_2013_p1_q13",
+   "side": "paper",
+   "what": "State what is meant by  -> State what is by ",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "State what is meant by ",
+     "nth": 0,
+     "replace": "State what is by "
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "digit",
+   "id": "revised_ah_2015_p1_q10",
+   "side": "paper",
+   "what": "Y using the apparatus shown in Figure 10A. -> Y using the apparatus shown in Figure 70A.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "Y using the apparatus shown in Figure 10A.",
+     "nth": 0,
+     "replace": "Y using the apparatus shown in Figure 70A."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "digit",
+   "id": "revised_ah_2015_p1_q2",
+   "side": "paper",
+   "what": "Figure 2 shows the relative positions of Earth, a massive ob -> Figure 7 shows the relative positions of Earth, a massive ob",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "b",
+      "objects",
+      1,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Figure 2 shows the relative positions of Earth, a massive object and a distant",
+     "nth": 0,
+     "replace": "Figure 7 shows the relative positions of Earth, a massive object and a distant"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "letter",
+   "id": "revised_ah_2013_p1_q9",
+   "side": "paper",
+   "what": "Calculate the wavelength of this wave. -> Caoculate the wavelength of this wave.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Calculate the wavelength of this wave.",
+     "nth": 0,
+     "replace": "Caoculate the wavelength of this wave."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "other-reset",
+   "kind": "letter",
+   "id": "old_ah_2010_p1_q9",
+   "side": "paper",
+   "what": "State the frequency of the wave. -> Stote the frequency of the wave.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "State the frequency of the wave.",
+     "nth": 0,
+     "replace": "Stote the frequency of the wave."
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2022_p1_q2",
+   "side": "ms",
+   "what": "Accept 0.03, 0.0289, 0.02889 -> Accept 0.03, 0.0289,",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Accept 0.03, 0.0289, 0.02889",
+     "nth": 0,
+     "replace": "Accept 0.03, 0.0289,"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2020_p1_q14",
+   "side": "ms",
+   "what": "Do not accept ‘down’. -> Do not accept",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Do not accept ‘down’.",
+     "nth": 0,
+     "replace": "Do not accept"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2019_p1_q13",
+   "side": "ms",
+   "what": "The mark for substitution to -> The mark substitution to",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The mark for substitution to",
+     "nth": 0,
+     "replace": "The mark substitution to"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2020_p1_q6",
+   "side": "ms",
+   "what": "Or consistent with (b)(i) -> Or consistent (b)(i)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.ii",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Or consistent with (b)(i)",
+     "nth": 0,
+     "replace": "Or consistent (b)(i)"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2023_p1_q2",
+   "side": "ms",
+   "what": "Accept: 1, 1.26, 1.262 -> Accept: 7, 1.26, 1.262",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.i",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Accept: 1, 1.26, 1.262",
+     "nth": 0,
+     "replace": "Accept: 7, 1.26, 1.262"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2017_p1_q6",
+   "side": "ms",
+   "what": "(electron) neutrino (1) and positron -> (electron) neutrino (7) and positron",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "(electron) neutrino (1) and positron",
+     "nth": 0,
+     "replace": "(electron) neutrino (7) and positron"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2020_p1_q3",
+   "side": "ms",
+   "what": "Final answer must be shown -> Fioal answer must be shown",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      5,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "Final answer must be shown",
+     "nth": 0,
+     "replace": "Fioal answer must be shown"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2026_p1_q10",
+   "side": "ms",
+   "what": "(Division of) amplitude -> (Dioision of) amplitude",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "(Division of) amplitude",
+     "nth": 0,
+     "replace": "(Dioision of) amplitude"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "script",
+   "kind": "digit",
+   "id": "revised_ah_2014_p1_q4",
+   "side": "ms",
+   "what": "8",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "c.i",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      4,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": "8",
+     "nth": 0,
+     "replace": "7"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "script",
+   "kind": "digit",
+   "id": "old_ah_2010_p1_q4",
+   "side": "ms",
+   "what": "2",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b.i",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      5,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": "2",
+     "nth": 0,
+     "replace": "7"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "revised_ah_2015_p1_q7",
+   "side": "ms",
+   "what": "allows particles to escape -> allows particles to",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      3,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "allows particles to escape",
+     "nth": 0,
+     "replace": "allows particles to"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "del_last",
+   "id": "revised_ah_2014_p1_q14",
+   "side": "ms",
+   "what": "3 Marks – good understanding of analysis -> 3 Marks – good understanding of",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "3 Marks – good understanding of analysis",
+     "nth": 0,
+     "replace": "3 Marks – good understanding of"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "revised_ah_2015_p1_q4",
+   "side": "ms",
+   "what": "This is an open-ended question. -> This is open-ended question.",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "This is an open-ended question.",
+     "nth": 0,
+     "replace": "This is open-ended question."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "del_mid",
+   "id": "revised_ah_2014_p1_q10",
+   "side": "ms",
+   "what": "Coloured fringes are produced by  -> Coloured fringes are by ",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Coloured fringes are produced by ",
+     "nth": 0,
+     "replace": "Coloured fringes are by "
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "revised_ah_2015_p1_q3",
+   "side": "ms",
+   "what": "b =︀ 3·9 ×︀ 10 -> b =︀ 7·9 ×︀ 10",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "b =︀ 3·9 ×︀ 10",
+     "nth": 0,
+     "replace": "b =︀ 7·9 ×︀ 10"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "digit",
+   "id": "old_ah_2009_p1_q6",
+   "side": "ms",
+   "what": "(½) for 0·1 (A) -> (½) for 7·1 (A)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      1,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      6,
+      "s"
+     ],
+     "op": "text",
+     "find": "(½) for 0·1 (A)",
+     "nth": 0,
+     "replace": "(½) for 7·1 (A)"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "revised_ah_2014_p1_q9",
+   "side": "ms",
+   "what": "Division of wave front -> Dioision of wave front",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Division of wave front",
+     "nth": 0,
+     "replace": "Dioision of wave front"
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "ah-physics",
+   "cls": "serif",
+   "kind": "letter",
+   "id": "old_ah_2008_p1_q9",
+   "side": "ms",
+   "what": "frequency increased (with moving observer) -> foequency increased (with moving observer)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a.i",
+      "objects",
+      0,
+      "cells",
+      0,
+      "children",
+      3,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "frequency increased (with moving observer)",
+     "nth": 0,
+     "replace": "foequency increased (with moving observer)"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "cut",
+   "kind": "ms",
+   "id": "modern_2017_p2_q6",
+   "side": "ms",
+   "what": "q: the lowest 35% of its text dropped (11 texts)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects"
+     ],
+     "op": "drop",
+     "ids": [
+      "o68",
+      "o70",
+      "o72",
+      "o74",
+      "o76",
+      "o78",
+      "o80",
+      "o82",
+      "o84",
+      "o86",
+      "o88"
+     ]
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "cut",
+   "kind": "ms",
+   "id": "modern_2022_p2_q10",
+   "side": "ms",
+   "what": "q: the lowest 35% of its text dropped (4 texts)",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects"
+     ],
+     "op": "drop",
+     "ids": [
+      "o85",
+      "o91",
+      "o95",
+      "o96"
+     ]
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "modern_2019_p2_q15",
+   "side": "paper",
+   "what": "\\dfrac{4}{x-2}-\\dfrac{3}{x+5},: 34 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00b0.10|\\dfrac{4}{x-2}-\\dfrac{3}{x+5},",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"34\" d=\"M362 657 363 658H379H395V453V248H428H461V213V179H428H395V90V0H352H310V90V179H161H11V204V230L186 442Q206 467 226 491Q245 514 263 536Q280 557 295 575Q310 594 323 609Q335 624 344 634Q352 645 357 650Q362 656 362 657ZM310 248Q310 248 310 254Q310 260 310 270Q310 281 310 295Q310 310 310 327Q310 345 310 364V480L214 363L117 248H214Q229 248 244 248Q258 248 270 248Q282 248 291 248Q300 248 305 248Q310 248 310 248ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "digit",
+   "id": "modern_2023_p1_q5",
+   "side": "paper",
+   "what": "f\\left(x\\right)=4x^{2}+6x-1.: 34 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.99|f\\left(x\\right)=4x^{2}+6x-1.",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"34\" d=\"M362 657 363 658H379H395V453V248H428H461V213V179H428H395V90V0H352H310V90V179H161H11V204V230L186 442Q206 467 226 491Q245 514 263 536Q280 557 295 575Q310 594 323 609Q335 624 344 634Q352 645 357 650Q362 656 362 657ZM310 248Q310 248 310 254Q310 260 310 270Q310 281 310 295Q310 310 310 327Q310 345 310 364V480L214 363L117 248H214Q229 248 244 248Q258 248 270 248Q282 248 291 248Q300 248 305 248Q310 248 310 248ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2024_p2_q8",
+   "side": "paper",
+   "what": "3x^{2}+8x+1=0.: 1D465 -> 1D401",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.97b0.20|3x^{2}+8x+1=0.",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D465\" d=\"M109 431Q122 433 134 435Q145 437 154 438Q163 440 168 441Q173 442 173 442Q173 442 175 440Q177 438 180 434Q191 421 200 408Q208 396 212 384Q215 376 219 365Q223 353 228 337Q232 321 237 304Q237 302 238 301Q238 299 238 299Q238 299 241 303Q244 308 249 315Q254 322 260 331Q266 341 271 347Q275 354 278 358Q281 362 282 365Q284 367 286 369Q287 371 289 373Q296 382 305 391Q313 400 323 408Q332 416 341 423Q351 429 359 434Q374 442 392 442Q405 442 416 437Q422 434 427 429Q433 423 436 415Q438 407 438 397Q437 393 436 389Q435 386 434 383Q433 381 431 379Q429 377 427 375Q415 366 401 366Q396 366 390 367Q385 368 377 370Q365 374 357 376Q350 378 346 378Q343 378 338 376Q336 376 333 374Q329 373 327 371Q295 349 250 273L246 266L266 182Q271 161 275 145Q278 130 281 119Q284 109 285 102Q287 96 288 92Q289 87 289 85Q290 83 291 81Q293 70 296 63Q299 56 301 53Q302 51 304 49Q307 47 308 46Q310 45 311 45Q312 44 315 44Q317 44 319 45Q321 45 324 47Q330 49 335 53Q340 57 348 64Q358 74 366 86Q375 98 383 113L384 114L389 112Q390 111 393 110Q396 108 397 107L401 105L400 104Q398 99 396 96Q395 93 393 91Q391 88 389 85Q374 61 355 40Q354 39 351 36Q349 33 346 30Q343 27 340 24Q337 22 335 21Q319 6 307 -2Q294 -9 284 -11Q282 -12 279 -12Q277 -12 274 -11Q271 -11 270 -11Q260 -9 252 -3Q250 -2 248 1Q245 4 243 6Q240 9 238 14Q235 18 233 22Q228 33 219 69Q209 104 196 164Q195 169 194 174Q193 179 192 180Q192 181 192 182Q192 183 192 183Q192 183 191 181Q190 180 189 178Q163 133 140 99Q117 64 98 42Q91 33 83 25Q75 17 69 12Q41 -11 15 -12Q-4 -12 -19 -1Q-23 2 -26 5Q-29 9 -31 13Q-34 19 -35 25Q-36 31 -35 37Q-34 43 -31 48Q-30 51 -28 53Q-27 56 -24 58Q-20 62 -16 65Q-11 67 -5 68Q-2 69 2 69Q6 69 9 68Q14 67 19 64Q21 63 24 62Q26 60 29 58Q32 56 36 53Q43 46 48 44Q52 42 55 42Q57 42 62 44Q65 46 69 49Q74 53 79 59Q88 67 98 81Q108 94 121 113Q134 132 150 157Q161 175 169 190Q178 206 182 215L184 219L180 235Q172 265 167 286Q161 308 157 322Q154 336 152 341Q151 346 148 352Q146 357 143 363Q141 368 138 373Q134 377 130 381Q126 386 123 389Q115 395 104 398Q93 401 78 402Q74 402 68 402Q62 402 56 402Q50 402 45 401H43V410V419H44Q44 419 49 420Q54 421 63 423Q72 424 84 426Q96 428 109 431ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D401\" d=\"M21 653V662H193Q240 662 273 662Q306 662 327 662Q349 662 360 662Q371 662 373 662Q379 662 384 661Q388 661 392 661Q395 661 399 660Q457 657 490 646Q495 644 500 642Q504 640 510 637Q556 614 582 570Q597 543 601 514Q605 479 592 449Q585 433 575 419Q564 406 550 396Q515 369 450 353Q448 352 447 352Q445 351 445 351Q445 351 447 351Q449 350 451 350Q471 345 490 339Q508 333 523 327Q539 321 551 315Q559 311 566 306Q573 302 579 296Q618 264 628 217Q631 206 632 194Q632 181 631 169Q630 156 627 145Q624 128 616 113Q612 104 607 97Q602 90 595 82Q594 80 591 78Q589 75 586 72Q583 69 581 67Q578 64 576 63Q511 7 390 1Q387 0 384 0Q381 0 377 0Q373 0 367 0Q360 0 351 0Q342 0 328 0Q314 0 296 0Q277 0 252 0Q227 0 194 0H21V9V18H29Q44 19 55 20Q66 21 74 23Q82 25 89 30Q95 34 100 40Q105 45 107 51Q109 56 110 66Q112 75 112 91Q112 92 112 100Q112 109 113 124Q113 139 113 158Q113 178 113 202Q113 225 113 251Q113 277 113 304Q113 331 113 358Q113 385 113 411Q113 437 113 460Q113 484 113 504Q113 523 113 538Q112 553 112 562Q112 570 112 572Q112 586 110 596Q109 606 107 611Q105 617 101 622Q97 627 91 631Q85 635 79 638Q75 639 70 640Q64 641 59 642Q55 643 49 643Q43 644 37 644Q31 644 25 644H21ZM296 625Q294 625 289 625Q284 625 279 625H267V495V364H271Q274 364 279 364Q283 364 288 365Q292 365 295 365Q340 368 366 378Q372 381 379 385Q386 389 392 393Q408 406 419 423Q438 453 438 500Q437 510 436 518Q436 526 434 534Q426 566 405 587Q392 601 374 609Q369 612 363 614Q358 616 351 617Q340 620 327 622Q313 624 296 625ZM290 326Q287 326 282 326Q278 326 275 326H267V211Q267 192 267 174Q267 157 267 142Q267 126 267 115Q267 104 267 97Q267 90 267 89Q267 85 267 83Q267 81 267 79Q269 65 275 55Q276 54 278 52Q280 50 282 48Q284 46 286 45Q291 42 296 40Q302 38 310 37Q311 37 314 36Q317 36 321 36Q325 36 328 36Q332 37 334 37Q364 40 389 52Q418 67 436 93Q446 108 452 127Q458 142 459 160Q461 177 459 195Q455 235 434 268Q418 292 394 305Q382 312 367 316Q353 320 333 323Q314 325 290 326ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "letter",
+   "id": "modern_2025_p2_q13",
+   "side": "paper",
+   "what": "\\dfrac{5x+1}{2}=\\dfrac{4x}{3}+1.: 1D465 -> 1D401",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.00n1.00|\\dfrac{5x+1}{2}=\\dfrac{4x}{3}+1.",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"1D465\" d=\"M109 431Q122 433 134 435Q145 437 154 438Q163 440 168 441Q173 442 173 442Q173 442 175 440Q177 438 180 434Q191 421 200 408Q208 396 212 384Q215 376 219 365Q223 353 228 337Q232 321 237 304Q237 302 238 301Q238 299 238 299Q238 299 241 303Q244 308 249 315Q254 322 260 331Q266 341 271 347Q275 354 278 358Q281 362 282 365Q284 367 286 369Q287 371 289 373Q296 382 305 391Q313 400 323 408Q332 416 341 423Q351 429 359 434Q374 442 392 442Q405 442 416 437Q422 434 427 429Q433 423 436 415Q438 407 438 397Q437 393 436 389Q435 386 434 383Q433 381 431 379Q429 377 427 375Q415 366 401 366Q396 366 390 367Q385 368 377 370Q365 374 357 376Q350 378 346 378Q343 378 338 376Q336 376 333 374Q329 373 327 371Q295 349 250 273L246 266L266 182Q271 161 275 145Q278 130 281 119Q284 109 285 102Q287 96 288 92Q289 87 289 85Q290 83 291 81Q293 70 296 63Q299 56 301 53Q302 51 304 49Q307 47 308 46Q310 45 311 45Q312 44 315 44Q317 44 319 45Q321 45 324 47Q330 49 335 53Q340 57 348 64Q358 74 366 86Q375 98 383 113L384 114L389 112Q390 111 393 110Q396 108 397 107L401 105L400 104Q398 99 396 96Q395 93 393 91Q391 88 389 85Q374 61 355 40Q354 39 351 36Q349 33 346 30Q343 27 340 24Q337 22 335 21Q319 6 307 -2Q294 -9 284 -11Q282 -12 279 -12Q277 -12 274 -11Q271 -11 270 -11Q260 -9 252 -3Q250 -2 248 1Q245 4 243 6Q240 9 238 14Q235 18 233 22Q228 33 219 69Q209 104 196 164Q195 169 194 174Q193 179 192 180Q192 181 192 182Q192 183 192 183Q192 183 191 181Q190 180 189 178Q163 133 140 99Q117 64 98 42Q91 33 83 25Q75 17 69 12Q41 -11 15 -12Q-4 -12 -19 -1Q-23 2 -26 5Q-29 9 -31 13Q-34 19 -35 25Q-36 31 -35 37Q-34 43 -31 48Q-30 51 -28 53Q-27 56 -24 58Q-20 62 -16 65Q-11 67 -5 68Q-2 69 2 69Q6 69 9 68Q14 67 19 64Q21 63 24 62Q26 60 29 58Q32 56 36 53Q43 46 48 44Q52 42 55 42Q57 42 62 44Q65 46 69 49Q74 53 79 59Q88 67 98 81Q108 94 121 113Q134 132 150 157Q161 175 169 190Q178 206 182 215L184 219L180 235Q172 265 167 286Q161 308 157 322Q154 336 152 341Q151 346 148 352Q146 357 143 363Q141 368 138 373Q134 377 130 381Q126 386 123 389Q115 395 104 398Q93 401 78 402Q74 402 68 402Q62 402 56 402Q50 402 45 401H43V410V419H44Q44 419 49 420Q54 421 63 423Q72 424 84 426Q96 428 109 431ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"1D401\" d=\"M21 653V662H193Q240 662 273 662Q306 662 327 662Q349 662 360 662Q371 662 373 662Q379 662 384 661Q388 661 392 661Q395 661 399 660Q457 657 490 646Q495 644 500 642Q504 640 510 637Q556 614 582 570Q597 543 601 514Q605 479 592 449Q585 433 575 419Q564 406 550 396Q515 369 450 353Q448 352 447 352Q445 351 445 351Q445 351 447 351Q449 350 451 350Q471 345 490 339Q508 333 523 327Q539 321 551 315Q559 311 566 306Q573 302 579 296Q618 264 628 217Q631 206 632 194Q632 181 631 169Q630 156 627 145Q624 128 616 113Q612 104 607 97Q602 90 595 82Q594 80 591 78Q589 75 586 72Q583 69 581 67Q578 64 576 63Q511 7 390 1Q387 0 384 0Q381 0 377 0Q373 0 367 0Q360 0 351 0Q342 0 328 0Q314 0 296 0Q277 0 252 0Q227 0 194 0H21V9V18H29Q44 19 55 20Q66 21 74 23Q82 25 89 30Q95 34 100 40Q105 45 107 51Q109 56 110 66Q112 75 112 91Q112 92 112 100Q112 109 113 124Q113 139 113 158Q113 178 113 202Q113 225 113 251Q113 277 113 304Q113 331 113 358Q113 385 113 411Q113 437 113 460Q113 484 113 504Q113 523 113 538Q112 553 112 562Q112 570 112 572Q112 586 110 596Q109 606 107 611Q105 617 101 622Q97 627 91 631Q85 635 79 638Q75 639 70 640Q64 641 59 642Q55 643 49 643Q43 644 37 644Q31 644 25 644H21ZM296 625Q294 625 289 625Q284 625 279 625H267V495V364H271Q274 364 279 364Q283 364 288 365Q292 365 295 365Q340 368 366 378Q372 381 379 385Q386 389 392 393Q408 406 419 423Q438 453 438 500Q437 510 436 518Q436 526 434 534Q426 566 405 587Q392 601 374 609Q369 612 363 614Q358 616 351 617Q340 620 327 622Q313 624 296 625ZM290 326Q287 326 282 326Q278 326 275 326H267V211Q267 192 267 174Q267 157 267 142Q267 126 267 115Q267 104 267 97Q267 90 267 89Q267 85 267 83Q267 81 267 79Q269 65 275 55Q276 54 278 52Q280 50 282 48Q284 46 286 45Q291 42 296 40Q302 38 310 37Q311 37 314 36Q317 36 321 36Q325 36 328 36Q332 37 334 37Q364 40 389 52Q418 67 436 93Q446 108 452 127Q458 142 459 160Q461 177 459 195Q455 235 434 268Q418 292 394 305Q382 312 367 316Q353 320 333 323Q314 325 290 326ZZ\""
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "modern_2022_p2_q9",
+   "side": "ms",
+   "what": "\\sin x=-\\dfrac{2}{3}\\rightarrow221.︁8,318.︁2: 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.70e1n1.00|\\sin x=-\\dfrac{2}{3}\\rightarrow221.︁8,318.︁2",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "minus",
+   "id": "modern_2016_p2_q14",
+   "side": "paper",
+   "what": "+\\ 5=-4: 2212 -> 2B",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.00r0.40|+\\ 5=-4",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "modern_2022_p1_q13",
+   "side": "ms",
+   "what": "10+6\\sqrt{5}: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "9.97e1b0.38n1.00y1.19|10+6\\sqrt{5}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "plus",
+   "id": "modern_2017_p2_q1",
+   "side": "ms",
+   "what": "18^{2}+\\left(-14\\right)^{2}+3^{2}: 2B -> 2212",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.44/0.64e1n1.00|18^{2}+\\left(-14\\right)^{2}+3^{2}",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"2B\" d=\"M251 396V513H275H299V396V279H415H531V256V232H415H299V116V0H275H251V116V232H135H18V256V279H135H251ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"2212\" d=\"M18 257V281H274H531V257V233H274H18ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "power",
+   "id": "modern_2026_p2_q3",
+   "side": "ms",
+   "what": "\\left(\\dfrac{8}{12}\\right)^{3}\\times540: 33 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "12.13e1b0.37|\\left(\\dfrac{8}{12}\\right)^{3}\\times540",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"33\" d=\"M195 667Q196 667 201 667Q205 667 209 667Q214 667 218 667Q222 667 223 667Q255 665 280 657Q306 649 328 634Q348 621 363 604Q378 587 386 568Q393 554 396 539Q399 525 399 508Q400 483 394 461Q388 438 376 419Q368 405 357 393Q346 380 335 371Q327 365 318 360Q309 355 300 352Q299 351 299 351Q299 351 299 351Q299 351 299 350Q300 350 301 350Q308 348 315 345Q323 342 330 338Q337 334 343 330Q360 319 373 305Q394 284 406 258Q418 231 420 199Q421 191 421 181Q421 171 420 160Q419 150 418 141Q408 81 367 43Q320 1 242 -7Q232 -8 223 -9Q214 -9 203 -9Q199 -9 196 -9Q192 -9 190 -9Q188 -9 186 -8Q183 -8 180 -8Q151 -5 123 5Q111 9 99 15Q87 20 77 26Q72 29 67 32Q62 36 58 39Q53 43 50 45L49 47L70 81Q76 90 81 98Q86 106 89 110Q92 115 92 115Q92 115 93 114Q94 112 97 111Q103 103 110 98Q117 92 125 88Q151 72 184 68Q195 67 207 67Q218 67 230 69Q242 70 251 73Q279 81 298 99Q312 114 320 137Q323 147 325 159Q327 171 327 185Q328 203 325 218Q321 234 314 247Q310 256 305 263Q299 270 292 278Q262 308 215 312Q212 313 209 313Q207 313 204 314Q201 314 196 314H188V350V386H195Q205 387 214 387Q222 388 229 390Q261 396 279 414Q283 418 286 421Q289 424 291 429Q304 450 305 483Q306 499 303 513Q301 526 297 538Q278 585 216 590Q198 592 181 590Q164 589 150 583Q139 579 129 572Q119 566 110 557Q108 555 107 554Q106 553 106 553Q105 553 103 557Q100 561 95 568Q91 575 85 583L66 613L67 615Q88 641 120 654Q133 658 148 662Q163 665 181 666Q182 666 184 667Q187 667 190 667Q192 667 195 667ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "formula",
+   "kind": "power",
+   "id": "modern_2021_p2_q3",
+   "side": "paper",
+   "what": "3a^{2}-75.: 32 -> 30",
+   "edits": [
+    {
+     "at": [
+      "maths",
+      "11.97|3a^{2}-75.",
+      "svg"
+     ],
+     "op": "text",
+     "find": "data-c=\"32\" d=\"M184 667Q188 667 194 667Q200 667 206 667Q212 667 217 666Q288 662 333 630Q386 592 393 523Q394 519 394 516Q394 513 395 509Q395 506 395 501Q395 496 395 493Q394 491 394 488Q394 485 393 481Q390 450 375 412Q360 374 334 330Q333 329 332 327Q331 325 329 323Q328 320 325 316Q323 312 319 305Q315 299 309 289Q303 280 294 266Q286 253 274 235Q263 217 248 193L177 81H305H434V40V0H232H31V9V18L134 175Q153 204 167 226Q182 249 193 266Q204 282 211 295Q219 307 225 315Q230 323 233 328Q237 333 239 336Q240 339 241 340Q243 342 243 343Q243 344 244 346Q266 380 280 412Q294 444 298 471Q303 496 300 517Q297 538 288 553Q278 570 259 579Q240 589 212 591Q209 591 205 591Q201 591 197 591Q193 591 191 591Q177 590 164 587Q152 583 139 577Q125 570 114 561Q103 551 94 541Q92 537 89 533Q86 529 85 525L84 524L78 529Q76 531 72 534Q68 538 62 542Q56 547 50 552Q44 557 39 561Q34 565 31 568Q28 570 28 571L26 572L27 574Q28 577 30 581Q32 585 34 589Q36 593 38 595Q57 627 95 646Q107 652 119 656Q134 661 150 664Q166 666 184 667ZZ\"",
+     "nth": 0,
+     "replace": "data-c=\"30\" d=\"M238 667Q239 667 242 667Q246 667 250 667Q254 667 258 667Q261 667 262 667Q278 666 290 664Q303 661 316 657Q371 639 404 589Q444 529 451 398Q452 387 452 374Q453 361 453 348Q453 334 453 322Q453 309 452 299Q450 254 444 216Q438 178 427 145Q418 118 405 94Q393 71 378 53Q376 50 372 47Q369 43 365 39Q362 36 359 33Q319 -2 263 -8Q251 -9 237 -9Q224 -9 211 -7Q188 -5 167 2Q136 13 111 34Q100 43 91 54Q81 65 74 77Q34 143 29 296Q29 308 28 319Q28 330 28 341Q28 351 28 361Q29 371 29 378Q31 419 38 454Q44 489 56 520Q65 543 77 564Q89 585 102 601Q150 659 224 666Q230 667 238 667ZM252 591Q241 592 230 590Q207 588 188 575Q164 559 148 526Q123 474 119 380Q118 369 118 356Q118 343 118 330Q118 316 118 303Q119 290 120 278Q127 147 170 98Q171 96 173 93Q175 91 178 89Q180 86 182 85Q196 74 213 70Q215 69 218 69Q221 68 224 68Q226 68 228 67Q231 67 234 67Q237 67 240 67Q243 68 245 68Q267 69 284 78Q291 81 298 86Q304 90 310 97Q322 108 330 124Q339 140 345 161Q364 226 363 350Q363 367 363 382Q363 396 362 409Q361 422 360 434Q359 451 357 465Q355 479 352 491Q349 503 345 514Q323 576 272 588Q263 590 252 591ZZ\""
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2023_p1_q9",
+   "side": "paper",
+   "what": "and the ages of the readers of the newspaper. -> and the ages of the readers of the",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "b",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "and the ages of the readers of the newspaper.",
+     "nth": 0,
+     "replace": "and the ages of the readers of the"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "del_last",
+   "id": "modern_2019_p1_q5",
+   "side": "paper",
+   "what": "Calculate the median and semi-interquartile range for these  -> Calculate the median and semi-interquartile range for these",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "a",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Calculate the median and semi-interquartile range for these temperatures.",
+     "nth": 0,
+     "replace": "Calculate the median and semi-interquartile range for these"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2023_p1_q6",
+   "side": "paper",
+   "what": "Calculate the length of AB. -> Calculate the of AB.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Calculate the length of AB.",
+     "nth": 0,
+     "replace": "Calculate the of AB."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "del_mid",
+   "id": "modern_2021_p2_q4",
+   "side": "paper",
+   "what": "Calculate the size of acute angle PQR. -> Calculate the size acute angle PQR.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      4,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Calculate the size of acute angle PQR.",
+     "nth": 0,
+     "replace": "Calculate the size acute angle PQR."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2023_p2_q3",
+   "side": "paper",
+   "what": "AB is an arc of a circle, centre C, radius 9.15 metres. -> AB is an arc of a circle, centre C, radius 7.15 metres.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      4,
+      "paras",
+      1,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "AB is an arc of a circle, centre C, radius 9.15 metres.",
+     "nth": 0,
+     "replace": "AB is an arc of a circle, centre C, radius 7.15 metres."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "digit",
+   "id": "modern_2021_p2_q15",
+   "side": "paper",
+   "what": "The rectangle has an area of 20 square centimetres. -> The rectangle has an area of 70 square centimetres.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "b",
+      "objects",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "The rectangle has an area of 20 square centimetres.",
+     "nth": 0,
+     "replace": "The rectangle has an area of 70 square centimetres."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2023_p2_q5",
+   "side": "paper",
+   "what": "A logo consists of an H shape and a regular decagon. -> A lego consists of an H shape and a regular decagon.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "A logo consists of an H shape and a regular decagon.",
+     "nth": 0,
+     "replace": "A lego consists of an H shape and a regular decagon."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "house-in-place",
+   "kind": "letter",
+   "id": "modern_2018_p1_q11",
+   "side": "paper",
+   "what": "Give your answer in its simplest form. -> Gioe your answer in its simplest form.",
+   "edits": [
+    {
+     "at": [
+      "pieces",
+      "stem",
+      "objects",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Give your answer in its simplest form.",
+     "nth": 0,
+     "replace": "Gioe your answer in its simplest form."
+    }
+   ],
+   "flagged": true
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "marks",
+   "kind": "part",
+   "id": "modern_2025_p1_q15",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "marks",
+   "kind": "part",
+   "id": "modern_2025_p1_q7",
+   "side": "paper",
+   "what": "part 0 marks 1 -> +1",
+   "edits": [
+    {
+     "at": [
+      "parts",
+      0,
+      "marks"
+     ],
+     "op": "set",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "marks",
+   "kind": "total",
+   "id": "modern_2021_p1_q2",
+   "side": "paper",
+   "what": "marks 2 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 2,
+     "to": 3
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "marks",
+   "kind": "total",
+   "id": "modern_2018_p2_q6",
+   "side": "paper",
+   "what": "marks 2 -> +1",
+   "edits": [
+    {
+     "at": [
+      "marks"
+     ],
+     "op": "set",
+     "from": 2,
+     "to": 3
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2017_p1_q1",
+   "side": "ms",
+   "what": "Correct answer without working -> Correct answer without",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      2,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Correct answer without working",
+     "nth": 0,
+     "replace": "Correct answer without"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "del_last",
+   "id": "modern_2018_p1_q10",
+   "side": "ms",
+   "what": "1. Correct answer without working award 0/3 -> 1. Correct answer without working award",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      0,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "1. Correct answer without working award 0/3",
+     "nth": 0,
+     "replace": "1. Correct answer without working award"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2016_p2_q4",
+   "side": "ms",
+   "what": "Correct answer without working  award 2/2 -> Correct answer without  award 2/2",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      0,
+      "paras",
+      1,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "Correct answer without working  award 2/2",
+     "nth": 0,
+     "replace": "Correct answer without  award 2/2"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "del_mid",
+   "id": "modern_2019_p2_q3",
+   "side": "ms",
+   "what": "Correct answer without working -> Correct answer working",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      0,
+      "paras",
+      1,
+      "runs",
+      2,
+      "s"
+     ],
+     "op": "text",
+     "find": "Correct answer without working",
+     "nth": 0,
+     "replace": "Correct answer working"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2024_p2_q14",
+   "side": "ms",
+   "what": "1.  Correct answer with no working -> 7.  Correct answer with no working",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "b",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      1,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "1.  Correct answer with no working",
+     "nth": 0,
+     "replace": "7.  Correct answer with no working"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "digit",
+   "id": "modern_2025_p2_q14",
+   "side": "ms",
+   "what": "(a) 68, 112, 248 -> (a) 78, 112, 248",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      6,
+      "children",
+      29,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "(a) 68, 112, 248",
+     "nth": 0,
+     "replace": "(a) 78, 112, 248"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2024_p1_q8",
+   "side": "ms",
+   "what": "Commonly Observed Responses: -> Coomonly Observed Responses:",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "a",
+      "objects",
+      0,
+      "cells",
+      7,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "Commonly Observed Responses:",
+     "nth": 0,
+     "replace": "Coomonly Observed Responses:"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "scheme",
+   "kind": "letter",
+   "id": "modern_2023_p2_q7",
+   "side": "ms",
+   "what": "or equivalent -> or eouivalent",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      4,
+      "children",
+      5,
+      "paras",
+      0,
+      "runs",
+      0,
+      "s"
+     ],
+     "op": "text",
+     "find": "or equivalent",
+     "nth": 0,
+     "replace": "or eouivalent"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "script",
+   "kind": "digit",
+   "id": "modern_2021_p1_q19",
+   "side": "ms",
+   "what": "1",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      0,
+      "cells",
+      3,
+      "children",
+      0,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": "1",
+     "nth": 0,
+     "replace": "7"
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "course": "n5-mathematics",
+   "cls": "script",
+   "kind": "digit",
+   "id": "modern_2025_p1_q3",
+   "side": "ms",
+   "what": "1",
+   "edits": [
+    {
+     "at": [
+      "ms",
+      "q",
+      "objects",
+      16,
+      "paras",
+      0,
+      "runs",
+      1,
+      "s"
+     ],
+     "op": "text",
+     "find": "1",
+     "nth": 0,
+     "replace": "7"
+    }
+   ],
+   "flagged": false
+  }
+ ],
+ "controls": {
+  "higher-chemistry": [
+   "modern_2017_p1_q5",
+   "modern_2025_p1_q18",
+   "old_higher_2008_p1_q2",
+   "old_higher_2010_p1_q25",
+   "old_higher_2014_p1_q16",
+   "revised_higher_2015_p1_q27"
+  ],
+  "ah-physics": [
+   "modern_2017_p1_q12",
+   "modern_2017_p1_q7",
+   "modern_2022_p1_q8",
+   "modern_2024_p1_q16",
+   "modern_2025_p1_q3",
+   "modern_2026_p1_q15"
+  ],
+  "n5-mathematics": [
+   "modern_2014_p1_q10",
+   "modern_2014_p2_q13",
+   "modern_2018_p2_q17",
+   "modern_2019_p1_q3",
+   "modern_2019_p2_q18",
+   "modern_2021_p2_q7"
+  ]
+ }
+}
