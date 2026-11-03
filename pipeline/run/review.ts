@@ -35,11 +35,12 @@ type Frame = ExportFrame | MergedFrame;
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
-export interface SideTodo { why: string[]; marks?: Mark[]; digest: string; malformed?: string[] }   // (malformed:
+export interface SideTodo { why: string[]; marks?: Mark[]; digest: string; kinds: string[]; malformed?: string[] }   // (malformed:
                                     // what a reader sees broken, the review's first look: the user, 2026-10-25)
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
-const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy"] as const;   // (tracking is invisible by design)
+const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy",   // (tracking is invisible by design)
+  "eq", "ss", "ss2", "rel", "bin", "num", "vec", "arrow", "digits", "letters", "word", "dy"] as const;   // (a formula's own settings)
 
 /** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header. In the export's order
  *  (keys sorted), so a question as converted and as read back from its file (the comparison's) give one review entry */
@@ -63,9 +64,15 @@ function seen(o: Obj): unknown {
   }
 }
 
-/** what a side's digest covers, frame by frame (for a look at what changed) */
+/** what a side's digest covers, frame by frame (for a look at what changed), and what the side tells beside them: its
+ *  parts' marks and spaces, the question's marks, key and space, and the entries of its style its runs read (its size
+ *  and spacing; the scripts' where a run is one), not the whole style, which would reopen sides on any drift (audit
+ *  : marks, the key, a subscript's size and a formula's settings changed under verdicts that held) */
 export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
-  const out: unknown[] = [];
+  const style = (side === "paper" ? q.style : q.ms_style) as unknown as Record<string, unknown> | undefined, runs: Run[] = [];
+  for (const f of Object.values(framesOf(q, side))) for (const [o] of walk(f.objects ?? [])) for (const p of o.paras ?? []) runs.push(...p.runs);
+  const out: unknown[] = [["question", q.marks ?? null, q.answer ?? null, q.space ?? null, (q.parts ?? []).map((p) => [p.label, p.marks ?? null, p.space ?? null]),
+    ["size", "lf", "ps", ...(runs.some((r) => r.sup) ? ["sup"] : []), ...(runs.some((r) => r.sub) ? ["sub"] : [])].map((k) => style?.[k] ?? null)]];
   for (const [key, f] of Object.entries(framesOf(q, side))) {
     out.push([key, f.marks ?? null, [...(f.objects ?? [])].map(seen).sort((a, b) => (canonical(a) < canonical(b) ? -1 : 1)),
       (f.spaces ?? []).map((s) => [s.k, Math.round(s.y), Math.round(s.h)])]);
@@ -74,6 +81,12 @@ export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
 }
 
 export const sideDigest = (q: Question, side: "paper" | "ms"): string => crypto.createHash("sha256").update(canonical(sideContent(q, side))).digest("hex").slice(0, 16);
+
+/** a reason's kind: its words without its measures and the texts it quotes, which move on every run */
+export const kindOf = (why: string): string => why.replace(/"[^"]*"/g, '"…"').replace(/[-+]?\d+(?:\.\d+)?/g, "N");
+/** a side's reasons' kinds, each a short hash, sorted: a verdict keeps them, and a kind not among them reopens it (audit
+ *  : an OK verdict outranked every reason found after it) */
+export const kindsOf = (why: readonly string[]): string[] => [...new Set(why.map((w) => crypto.createHash("sha256").update(kindOf(w)).digest("hex").slice(0, 6)))].sort();
 
 /** where things are drawn on one side: each frame's text lines (placed by the layout model) and its objects' boxes */
 class Places {
@@ -172,7 +185,7 @@ export function reviewEntry(q: Question, work: Reviewed, reports: ReadonlyMap<st
     else comparisonReasons(out, side, compared as Compared, isReset);
     objectReasons(out, frames, work);
     const { why, marks, malformed } = out;
-    todo[side] = { why, ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side) };
+    todo[side] = { why, ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side), kinds: kindsOf([...why, ...malformed]) };
   }
   return { id: q.id, type: q.type, marks: q.marks, paper: q.source.paper, ...(q.source.ms ? { ms: q.source.ms } : {}), reset, todo };
 }

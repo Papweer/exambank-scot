@@ -425,10 +425,12 @@ either general and rare (keep it) or one question's fix in disguise (replace it 
 
 ### verdicts
 
-`node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5]` counts a course's paper and scheme verdicts
-by state: **holds** (its digest is the side's current one), **changed**, **not converted** (no review entry) or
-**unknown** (no digest), and lists the first changed ones. Labels verdicts judge the classification and are not
-counted.
+`node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]` counts a course's paper
+and scheme verdicts by state: **holds** (its digest is the side's current one and no kind of reason is new to it),
+**changed**, **not converted** (no review entry) or **unknown** (no digest), and lists the first changed ones. Labels
+verdicts judge the classification and are not counted. `--gate` lists, course by course, the Wrong verdicts and the
+malformed sides no holding OK verdict clears; `--strict` exits 1 when there is any (on 2026-11-03, 103 sides). It reads
+the laptop's `review.json` and copied-back reports, so it runs there.
 
 ### The development server
 

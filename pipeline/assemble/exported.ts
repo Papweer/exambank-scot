@@ -24,7 +24,8 @@ export interface ExportFrame { w: number; h: number; x0?: number; source: Source
 export interface MergedFrame { same: string; objects?: undefined; source?: undefined; marks?: undefined; spaces?: undefined }
 export type Frames = Record<string, ExportFrame | MergedFrame>;
 export interface ExportQuestion {
-  id: string; type?: string; marks?: number; source: { paper: string; ms?: string; q: number }; parts?: { label: string; marks?: number | null }[];
+  id: string; type?: string; marks?: number; answer?: string; space?: number; source: { paper: string; ms?: string; q: number };
+  parts?: { label: string; marks?: number | null; space?: number }[];
   pieces: Frames; ms?: Frames; ms_head?: ExportFrame;
   maths?: Record<string, MathsBox>; style: Style; ms_style?: Style;
 }

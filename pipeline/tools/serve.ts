@@ -8,8 +8,9 @@
 //   GET /api/courses                    every course with a review list, where its sides stand: [{id, name, sides, ok,
 //                                       wrong, cleared, open, changed, malformed}]
 //   GET /api/questions/<course>         {items: its review list (the todo rows), each side with its verdict's state:
-//                                       "holds" when the side shows what the verdict judged (its digest), else
-//                                       "changed", which also leads the side's reasons; verdicts: review.json's}
+//                                       "holds" when the side shows what the verdict judged (its digest) and no
+//                                       kind of reason it did not see (its kinds), else "changed", which also leads
+//                                       the side's reasons; verdicts: review.json's}
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
 //                                       each frame's regions rendered by MuPDF at SCALE, stacked as the page stacks the
 //                                       converted frames, each region grown to all its
@@ -19,9 +20,11 @@
 //                                       over each other, frame by frame, at the capture's scale (X-Scale): ink in both
 //                                       dark, in the original only red, in the converted only blue; 404 where no capture
 //                                       of the export and work file now on disk
-//   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
-//                                       recorded in courses/<course>/review.json under "question" with the side's
-//                                       current digest, the file written whole (the server its only writer)
+//   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note, digest,
+//                                       kinds (the side's as the page drew it)}:
+//                                       recorded in courses/<course>/review.json under "question" with the digest
+//                                       and kinds the page sent (else the side's current ones), the file written
+//                                       whole (the server its only writer)
 //   GET /api/outlines/<course>          the characters drawn as outlines or printed as pictures, read (pdf/outlinereads.ts)
 //                                       on a thread of its own (tools/outlineread.ts): 202 {done, total} while it reads,
 //                                       asked again until 200: per source with any, each cluster's place, em, picture
@@ -66,8 +69,8 @@ const SERVED = ["site", path.join("tools", "devsite"), "courses"].map((d) => pat
 const NAME = /^[a-z0-9-]+$/, ID = /^[a-z0-9_]+$/;
 
 type Json = Record<string, unknown>;
-type Verdict = { status: string; note?: string; when?: string; digest?: string };
-type Entry = { id: string; todo?: Record<string, { why: string[]; malformed?: string[]; digest?: string; verdict?: string }> } & Json;
+type Verdict = { status: string; note?: string; when?: string; digest?: string; kinds?: string[] };
+type Entry = { id: string; todo?: Record<string, { why: string[]; malformed?: string[]; digest?: string; kinds?: string[]; verdict?: string }> } & Json;
 type Review = { items: Entry[]; verdicts: Record<string, Verdict> };
 
 type OutlineReads = [source: string, clusters: ReadCluster[]][];
@@ -126,9 +129,10 @@ export function questionList(c: string, file: string): Review | null {
   for (const it of items) for (const [side, t] of Object.entries(it.todo ?? {})) {
     const v = verdicts[`${it.id}:${side}`];
     if (!v) continue;
-    const judged = v.digest, now = digestNow(c, it, it.id, side);
-    t.verdict = judged && now && judged !== now ? "changed" : "holds";
-    if (t.verdict === "changed") t.why = ["changed since your verdict", ...t.why];
+    const judged = v.digest, now = digestNow(c, it, it.id, side), seen = new Set(v.kinds ?? []);
+    const moved = !!(judged && now && judged !== now), fresh = !!v.kinds && (t.kinds ?? []).some((k) => !seen.has(k));   // (a kind of reason
+    t.verdict = moved || fresh ? "changed" : "holds";                                                                //  found since it)
+    if (t.verdict === "changed") t.why = [moved ? "changed since your verdict" : "a new kind of reason since your verdict", ...t.why];
   }
   return { items, verdicts };
 }
@@ -358,13 +362,15 @@ const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v &&
 const stamp = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 export function recordVerdict(c: string, file: string, body: unknown): void {
-  const b = body as { key?: unknown; status?: unknown; note?: unknown };
+  const b = body as { key?: unknown; status?: unknown; note?: unknown; digest?: unknown; kinds?: unknown };
   const key = String(b.key ?? ""), status = String(b.status ?? "");
   if (!["ok", "wrong", ""].includes(status) || !/^[a-z0-9_-]+:(paper|ms|labels)$/.test(key)) throw new Error("bad verdict");
   const data = (readJson(file) as { question?: Record<string, Verdict> } | null) ?? {}, entries = (data.question ??= {});
   if (status) {
-    const [id, side] = key.split(":") as [string, string], digest = digestNow(c, todos(c)?.get(id), id, side);
-    entries[key] = { status, note: String(b.note ?? "").slice(0, 500), when: stamp(), ...(digest ? { digest } : {}) };
+    const [id, side] = key.split(":") as [string, string];   // (what the page drew and showed: the server's may have moved since)
+    const digest = typeof b.digest === "string" && /^[0-9a-f]{16}$/.test(b.digest) ? b.digest : digestNow(c, todos(c)?.get(id), id, side);
+    const kinds = Array.isArray(b.kinds) && b.kinds.every((k) => typeof k === "string" && /^[0-9a-f]{6}$/.test(k)) ? (b.kinds as string[]) : todos(c)?.get(id)?.todo?.[side]?.kinds;
+    entries[key] = { status, note: String(b.note ?? "").slice(0, 500), when: stamp(), ...(digest ? { digest } : {}), ...(kinds ? { kinds } : {}) };
   } else delete entries[key];
   writeReview(file, data);
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canonical } from "../../core/json.ts";
-import { reviewEntry, sideDigest } from "../../run/review.ts";
+import { kindsOf, reviewEntry, sideDigest } from "../../run/review.ts";
 import type { Report } from "../../run/stages.ts";
 
 const q = { id: "modern_2024_p1_q1", source: { paper: "modern_2024_paper", ms: "modern_2024_ms" }, pieces: { stem: { objects: [] } }, ms: { q: { objects: [] } }, style: {}, ms_style: {} };
@@ -93,4 +93,21 @@ test("review: the side digest sees a rule lost or thickened, and a shape's strok
   const thick = table(ruled);
   (thick.pieces.a.objects[1] as { stroke: number }).stroke = 2;
   assert.notEqual(sideDigest(thick as never, "paper"), d);
+});
+
+test("review: a side's digest moves with its parts' marks, the key, a formula's settings and the style its runs read, not the rest", () => {
+  const side = (extra: object, runs: object[] = [{ s: "x" }], style: object = { size: 11, lf: 1.2, ps: 5, sub: { size: 0.67, down: 0.25 } }) => sideDigest({ ...q,
+    parts: [{ label: "a", marks: 2 }], answer: "B", style, pieces: { stem: { objects: [{ id: "o1", t: "text", x: 0, y: 0, paras: [{ runs }] }] } }, ...extra } as never, "paper");
+  const base = side({});
+  assert.notEqual(side({ parts: [{ label: "a", marks: 3 }] }), base);
+  assert.notEqual(side({ answer: "C" }), base);
+  assert.notEqual(side({}, [{ tex: "x=1", rel: 0.2 }]), side({}, [{ tex: "x=1", rel: 0.3 }]));
+  assert.equal(side({}, [{ s: "x" }], { size: 11, lf: 1.2, ps: 5, sub: { size: 0.6, down: 0.25 } }), base);   // (no subscript: its style unread)
+  assert.notEqual(side({}, [{ s: "2", sub: 1 }], { size: 11, lf: 1.2, ps: 5, sub: { size: 0.6, down: 0.25 } }), side({}, [{ s: "2", sub: 1 }]));
+});
+
+test("review: a reason's kind holds through its measures and quoted words, a new kind differs", () => {
+  assert.deepEqual(kindsOf(['look: "x2" drawn 1.5 pt below its print']), kindsOf(['look: "y7" drawn 2.25 pt below its print']));
+  assert.notDeepEqual(kindsOf(['look: "x2" drawn 1.5 pt below its print']), kindsOf(['look: "x2" drawn heavier than printed (1.4× its ink)']));
+  assert.equal(kindsOf(["a 1", "a 2"]).length, 1);
 });

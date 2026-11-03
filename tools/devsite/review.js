@@ -127,7 +127,7 @@ function judge(status, note = $("note").value.trim()) {
   else { delete course.verdicts[k]; note = $("note").value = ""; }
   if (t?.verdict === "changed") { t.verdict = "holds"; t.why = t.why.filter(w => w !== CHANGED); }   // (it judges what shows now)
   kept.add(k);
-  save(`/api/review/${course.id}`, { key: k, status, note });
+  save(`/api/review/${course.id}`, { key: k, status, note, ...(t?.digest ? { digest: t.digest } : {}), ...(t?.kinds ? { kinds: t.kinds } : {}) });   // (what it drew: )
   paintVerdict(e.it, side);
   paintProgress();
   paintFilters();

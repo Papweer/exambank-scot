@@ -645,23 +645,27 @@ show as dashed cards, confirmed by accepting them again ([1_reading.md](1_readin
 ## Verdicts and digests
 
 A verdict judges one side as it was shown. `POST /api/review/<course>` with `{key: "<id>:<paper|ms|labels>", status:
-"ok" | "wrong" | "", note}` records it in `courses/<course>/review.json`:
+"ok" | "wrong" | "", note, digest, kinds}` records it in `courses/<course>/review.json`:
 
 ```
-{"question": {"<id>:<side>": {"status": "ok" | "wrong", "note": "…", "when": "YYYY-MM-DD HH:MM", "digest": "<side digest>"}},
+{"question": {"<id>:<side>": {"status": "ok" | "wrong", "note": "…", "when": "YYYY-MM-DD HH:MM", "digest": "<side digest>", "kinds": ["<kind>", …]}},
  "outlines": {"<source>:<cluster key>": {"status": "wrong", "note": "<reason>", "when": "…"}}}
 ```
 
-An empty status removes it; a note is cut at 500 characters. The digest is the side's current one (its review entry's,
-else computed from its export); a labels verdict has none.
+An empty status removes it; a note is cut at 500 characters. The digest and the kinds are those the page drew and
+showed (the side's current ones where the page sends none; : the server's could have moved between the page's
+load and the verdict); a labels verdict has none.
 
-**The side digest** (`run/review.ts` `sideDigest`, 16 hex digits) is a sha256 of what the side shows, frame by frame
-(the paper's pieces; the scheme's frames and header): each frame's marks and answer spaces (kind, top, height to
-1 pt), and each object, sorted:
+**The side digest** (`run/review.ts` `sideDigest`, 16 hex digits) is a sha256 of what the side shows and tells: the
+question's marks, key and answer space, each part's marks and space, and the entries of the side's style its runs read
+(size and spacing, and the scripts' where a run is one: not the whole style, whose drift would reopen sides for nothing);
+then frame by frame (the paper's pieces; the scheme's frames and header) each frame's marks and answer spaces (kind,
+top, height to 1 pt), and each object, sorted (: 86% of the questions changed between two snapshots had
+kept every side's digest, among them marks, keys and every subscript of a question re-sized):
 
 | Object | What counts |
 |---|---|
-| text | its box's top left corner to 1 pt (and its right edge where a paragraph has an alignment: else the width shows nothing), size, rotation, and each paragraph's alignment and runs: text, LaTeX, bold, italic, underline, superscript, subscript, size, colour, font, `sx`, `sy`; line breaks and tabs |
+| text | its box's top left corner to 1 pt (and its right edge where a paragraph has an alignment: else the width shows nothing), size, rotation, and each paragraph's alignment and runs: text, LaTeX, bold, italic, underline, superscript, subscript, size, colour, font, `sx`, `sy`, and a formula's own settings (`eq`, `ss`, `ss2`, `rel`, `bin`, `num`, `vec`, `arrow`, `digits`, `letters`, `word`, `dy`); line breaks and tabs |
 | slot | its corner, kind and part |
 | table | its corner, column widths and row heights to 1 pt, each cell's place, spans and contents, its rules (each line's place and width, as written) and stroke |
 | shape | its `k`, box, stroke, fill, colour, dash and ends |
@@ -673,10 +677,16 @@ thickened does. Tracking is
 left out (invisible by design), and a figure's file bytes too (two writers' files differ for one drawing; how a figure
 looks is the comparison's).
 
-**A verdict holds** while its digest equals the side's current one (the server takes a verdict without a digest to
-hold). When it does not, the server marks the side `changed` and puts "changed since your verdict" first among its
-reasons, and the page lists the question first with an amber ring, the verdict kept beside it. A new verdict on it judges what shows now. `node pipeline/tools/verdicts.ts
---course C` counts verdicts that hold, changed, not converted, or without a digest.
+**A side's reason kinds** (`kindsOf`): each reason's words with its measures and quoted texts taken out, as a short
+hash, sorted. A verdict keeps the kinds it saw.
+
+**A verdict holds** while its digest equals the side's current one and the side has no kind of reason the verdict did
+not see (the server takes a verdict without a digest, or without kinds, to hold by them). When it does not, the server
+marks the side `changed` and puts "changed since your verdict", or "a new kind of reason since your verdict", first
+among its reasons (: an OK verdict outranked every reason found after it), and the page lists the question first with an amber ring, the verdict kept beside it. A new verdict on it judges what shows now. `node pipeline/tools/verdicts.ts
+--course C` counts verdicts that hold, changed, not converted, or without a digest; with `--gate` it lists what stops
+a course being published: its Wrong verdicts and its malformed sides no holding OK verdict clears (`--strict`: exit 1 on
+any, the publish step's, which runs where `review.json` and the reports are, never on the run machine).
 
 ## How a flag is cleared
 
