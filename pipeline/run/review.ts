@@ -225,7 +225,7 @@ function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<s
     malformed.push(`${f.text ?? "a formula"}: ${f.measure}`);
   }
   const resets = new Set(mine(reports.get("reset")));
-  for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...resets]) {
+  for (const f of [...mine(reports.get("export")), ...cov.filter((x) => x.code === "foreign" || x.code === "overprinted"), ...mine(reports.get("structure")), ...resets]) {
     if (!resets.has(f)) malformed.push(f.message);   // (re-setting's: a text past its room, often a little, or objects' boxes
                                                      //  meeting, as often a power beside its letter; the collisions are by ink)
     why.push(f.message);

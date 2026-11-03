@@ -41,8 +41,8 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 |---|---|---|
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
-| `export` | `correction`, `figure`, `foreign`, `overprinted` | `bytes`, `pieces`, `objects` |
-| `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `border`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
+| `export` | `correction`, `figure` | `bytes`, `pieces`, `objects` |
+| `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `border`, `totals`, `foreign`, `overprinted` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
 | `structure` | `cell`, `origin`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
@@ -62,11 +62,13 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   failure (`svgFaults()`, `render/svg.ts`): a reference to an id the file lacks, or a pattern whose tile paints nothing
   (a hatching drawn as nothing; : its first finds, 36 files, were the page's other figures' tiles, which
   the replay no longer writes into a figure). A material number of another question in the question's paper words
-  ("Map Q1A" in question 2) is a `foreign` failure, malformed: a region given to the wrong question (`foreignMaterial`,
+  ("Map Q1A" in question 2) is a `foreign` failure, the coverage stage's, as review reasons are (the export stage's own
+  failures stop export-site: a reason a verdict clears must not), malformed: a region given to the wrong question (`foreignMaterial`,
   `checks/coverage.ts`; , Higher Geography 2016's maps passed as ok). It keys on the numbering alone, never
   on the word before it, so a quartile's "Q3" (AH Statistics 2021, 2022 Q1, 2025 P2 Q2) and a quarter's "Q1" (N5
-  Economics 2021 Q2) are listed too, each cleared once by a verdict. A text whose letters or digits stand one over
-  another by `OVERPRINT` (0.75) of the narrower's width, on one baseline, is `overprinted`, malformed: a label printed
+  Economics 2021 Q2) and a charge's "Q1" (AH Physics' Q₁ and Q₂) are listed too, each cleared once by a verdict. A text
+  whose letters or digits stand one over another by `OVERPRINT` (0.75) of the narrower's width, on one baseline, is
+  `overprinted` (coverage's too), malformed: a label printed
   twice and read as two ("11000" for 100: revised AH Biology 2014 Q1). The drawn text's characters pair
   with the printed letters in order; 0.75 stands in the empty gap of the bank's 10.8 million such pairs (that label's
   0.85-0.94, the next a condensed "mi" at 0.59).

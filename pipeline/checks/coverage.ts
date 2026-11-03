@@ -1,8 +1,8 @@
 // Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
 // ledger.
 //   coverage(ctx) -> { failures, counts }; borders(ctx) -> its border failures alone
-//   foreignMaterial(question) -> its paper words' material numbers of another question (the export stage's)
-//   overprinted(question, work) -> its texts with letters printed one over another (the export stage's)
+//   foreignMaterial(question) -> its paper words' material numbers of another question (the coverage stage's)
+//   overprinted(question, work) -> its texts with letters printed one over another (the coverage stage's)
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
 // that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
