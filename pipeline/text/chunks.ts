@@ -299,11 +299,13 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
           // spaces stretch: old Higher Chemistry 2010 Q4's "D the minimum …"; or one landing where the option's next
           // line starts: old 2012 Q24's "D Benzene undergoes …")
       }
-      if (!cut && vrules && v.dir(k) === 0 && (jump >= CROSS_GAP * sz || sp[cur[cur.length - 1]!]) && vrules.between(end, a, v.y(k), sz)) {
-        cut = true; why = "chunks.rule";              // (only where there is room for it between the letters, as a crossing
-      }                                               //  needs, or a word space: a rule passing a word's letters cut 64 words
-                                                      //  in 30 questions, ; AH History 2016's scheme sets its
-                                                      //  cells' lines flush to the column rule, 0.05 em apart, a space between)
+      if (!cut && vrules && v.dir(k) === 0) {         // (only where there is room for it between the letters, as a crossing
+        if (jump >= CROSS_GAP * sz || sp[cur[cur.length - 1]!]) {   //  needs, or a word space: a rule passing a word's letters
+          if (vrules.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.rule"; }   //  cut 64 words in 30 questions, audit
+        } else if (TRACING && vrules.between(end, a, v.y(k), sz)) {   //  ; AH History 2016's scheme sets its cells' lines
+          trace("chunks.ruleTight", [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz });
+        }                                             //  flush to the column rule, 0.05 em apart, a space between)
+      }
       if (!cut && v.dir(k) === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
         let p = cur.length - 1;                       //  in its corner, N5 CS 2014 Q17's "w" and "2")
         while (p > 0 && sp[cur[p]!]) p--;
