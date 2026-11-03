@@ -6,8 +6,9 @@ import { strip } from "../core/chars.ts";
 import { pastMark } from "./aftermarks.ts";
 import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import type { SectionStart } from "./headings.ts";
-import type { MarksColumn } from "./marks.ts";
-import { COVER_TOTAL } from "./numbers.ts";
+import { marksColumn, paperMarks, type MarksColumn } from "./marks.ts";
+import { vocabulary } from "../core/vocabulary.ts";
+import { COVER_TOTAL, PAGE_REF } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 import { STUDY_REMOVED } from "./removed.ts";
 import { cutRegion } from "./sources.ts";
@@ -107,7 +108,7 @@ export function afterLastMarks(ix: IxDoc, questions: Question[], column: MarksCo
   questions.forEach((q, i) => {
     const next = questions[i + 1];
     if (!next || next.part !== q.part || next.section !== q.section) return;
-    const past = pastMark(ix, q.regions, column);
+    const past = pastMark(ix, q.regions, column, [], q.q);
     if (!past) return;
     q.regions = past.keep;
     const first = next.regions[0]!, last = past.rest.at(-1)!, meets = first.page === last.page && first.rect[1] - last.rect[3] < 1;
@@ -172,14 +173,29 @@ function pictureTop(page: IxPage, y: number): number {
 }
 
 export function leadIns(ix: IxDoc, questions: Question[]): void {
+  const column = marksColumn(ix), names = new RegExp(`\\b${vocabulary(ix.course).index.questionWord}\\s+(\\p{Nd}{1,2})\\b(?!\\s*(?:\\(|(?:,|and|to)\\s*\\p{Nd}))`, "giu");   // (one
+                                                    // question, no list after it nor a part: "In question 2, ONE mark …")
+  /** a line of words furniture left, past the question before's last mark, naming the next question by its number alone:
+   *  how that question is marked, its lead (old Higher Biology's "In question 2, ONE mark is available for coherence …",
+   *  audit decision 4); the paper's other directions are furniture by then, its phrases' */
+  const namesNext = (p: number, line: ReturnType<typeof linesOf>[number], next: Question, last: Question | undefined) => {
+    const own = line.words.filter((w) => !w.furn && strip(w.text)), said = [...own.map((w) => w.text).join(" ").matchAll(names)].map((m) => Number(m[1]));
+    if (!last || last.part !== next.part || own.length !== line.words.filter((w) => strip(w.text)).length || said.length !== 1 || said[0] !== next.q) return false;
+    if (PAGE_REF.test(line.text.trim())) return false;   // (a list's entry, its page named: N5 Geography's "Question 9 — Climate Change (Page 11)")
+    const top = Math.min(...own.map((w) => w.box[1])), foot = Math.max(...own.map((w) => w.box[3]));
+    if (p === next.page && top < next.box[3] && foot > next.box[1]) return false;   // (the question's own number row, its heading:
+                                                    // "Question 8 — Tourism", G13)
+    const mark = paperMarks(ix, last.regions, column).at(-1);
+    return !!mark && (p > mark.page || (p === mark.page && line.y > mark.word.box[3]));
+  };
   for (let p = 1; p < ix.pages; p++) {
     const page = ix.page(p);
     for (const line of linesOf(page)) {
-      const t = line.text.trim(), below = PICTURE_BELOW.test(t);
-      if (!(STUDY_OPENS.test(t) && STUDY_ONE.test(t)) && !PICTURE_FOR.test(t) && !SELECT_ONE.test(t) && !below) continue;
+      const t = line.text.trim(), below = PICTURE_BELOW.test(t), opens = (STUDY_OPENS.test(t) && STUDY_ONE.test(t)) || PICTURE_FOR.test(t) || SELECT_ONE.test(t) || below;
       const y = below ? pictureTop(page, line.y) : line.y - 2, i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y));
       const next = questions[i], last = questions[i - 1];
-      if (!next || (last && Number(STUDY_PART.exec(t)?.[1]) === last.q)) continue;   // (Higher Care 2019's, between 5 (a) and (b): it stays in 5)
+      if (!next || !(opens || namesNext(p, line, next, last))) continue;
+      if (last && Number(STUDY_PART.exec(t)?.[1]) === last.q) continue;   // (Higher Care 2019's, between 5 (a) and (b): it stays in 5)
       if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]))
         .filter((r, k) => k === 0 || r.page !== p || !empty(ix, p, r.rect));   // (a page's strip over the lead, nothing printed there: Higher Photography 2021 Q11's)
       if (next.page === p) next.regions[0]!.rect[1] = Math.min(next.regions[0]!.rect[1], y);
