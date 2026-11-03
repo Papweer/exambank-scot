@@ -156,7 +156,8 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
     ["\\sqrt[3]{x}", "the cube root of x"], ["\\surd(41{·}5\\div5)", "root ( 41.5 divided by 5 )"], ["12\\cdot\\dot{3}", "12.3 recurring"],
     ["\\overrightarrow{\\mathrm{TB}}=\\left(\\begin{gathered}15\\\\[-0.14em]15\\\\[-0.13em]6\\end{gathered}\\kern0.15em\\right)", "vector TB equals ( 15; 15; 6 )"],
     ["\\mathop{\\displaystyle\\int}\\limits_{0}^{3}x^{2}dx", "the integral of from 0 to 3 x squared d x"], ["10^{2}\\cdot3", "10 squared times 3"],
-    ["\\dfrac{9}{2}\\left(\\rule[-0.56em]{0em}{1.62em}\\text{unit}\\mathrm{s}^{2}\\right)", "9 over 2 ( unit s squared )"]].filter(([t, w]) => texSpeech(t) !== w);
+    ["\\dfrac{9}{2}\\left(\\rule[-0.56em]{0em}{1.62em}\\text{unit}\\mathrm{s}^{2}\\right)", "9 over 2 ( unit s squared )"],
+    ["-\\operatorname{cos\\kern0.13em ec}^{2}3x", "minus cosec squared 3 x"]].filter(([t, w]) => texSpeech(t) !== w);   // (a name's printed gap unsaid)
   check(!said.length, "speech: formulas said from their structure", said.map(([t]) => `${t} -> ${texSpeech(t)}`).join("; "));
 }
 // a figure named with the words printed in it, its formulas said

@@ -40,7 +40,7 @@ they are. The `.d.ts` files beside them give the converter's TypeScript their ty
 | `compact.js` | What lies under a thing that grew moves down with it | the editor (`edPlace`) | `assemble/question.ts` (text overrides), `reset/reset.ts` |
 | `piece.js` | A piece drawn: text, formulas, tables, groups, drawings, slots, answer spaces | every drawing | the comparison's page, `tools/devsite/pieces.html`, drawn in Chromium |
 | `scheme.js` | A question's marking rows stacked as printed, their slots filled | every scheme | `compare/frame.ts` (`filled`) |
-| `speech.js` | What a screen reader is told: a formula said from its structure (`texSpeak`: a decimal point for a middle dot between digits, nothing for markup that draws nothing, an environment row by row, commands it does not know left out and counted by `tests/core.test.mjs` over the bank), a figure named with the words printed in it (`figureWords`). piece.js asks it through `setSpeech` (ui.js sets it) and says nothing without it | every drawing | none: no core module imports it, so its wording is outside the converter's stamps |
+| `speech.js` | What a screen reader is told: a formula said from its structure (`texSpeak`: a decimal point for a middle dot between digits, nothing for markup that draws nothing (a kern's length, in a name too: `\operatorname{cos\kern0.13em ec}` is "cosec"), an environment row by row, commands it does not know left out and counted by `tests/core.test.mjs` over the bank), a figure named with the words printed in it (`figureWords`). piece.js asks it through `setSpeech` (ui.js sets it) and says nothing without it | every drawing | none: no core module imports it, so its wording is outside the converter's stamps |
 
 ## The layout model (layout.js)
 

@@ -63,6 +63,12 @@ export function texSpeak(tex) {                           // -> {words, unknown:
   const T = texLex(tex), unknown = new Set();
   let i = 0;
   const skip = () => { while (T[i]?.sp) i++; };
+  const pastKern = j => {                                  // (j: after a kern's command -> after its length, 0.13em, -0.115em: unsaid)
+    while (T[j]?.sp) j++;
+    while (T[j]?.ch && /^[-+.\d]$/.test(T[j].ch)) j++;
+    for (let n = 0; n < 2 && T[j]?.ch && /^[a-z]$/.test(T[j].ch); n++) j++;
+    return T[j]?.sp ? j + 1 : j;                           // (the one space ending a length, TeX's: no gap said in "cos\kern0.13em ec")
+  };
   const at = c => { skip(); return T[i]?.ch === c; };
   const nest = items => items.map(x => ({ ...x, d: (x.d ?? 0) + 1 }));
   const word = w => ({ w });
@@ -75,6 +81,7 @@ export function texSpeak(tex) {                           // -> {words, unknown:
       const t = T[i];
       if (t.ch === open) depth++;
       if (t.ch === close && !depth--) { i++; break; }
+      if (KERNS.has(t.cmd)) { i = pastKern(i + 1) - 1; continue; }   // (a gap in a name as printed, "cos\kern0.13em ec": cosec)
       s += t.sp ? " " : t.ch ?? (t.cmd ? SAY[t.cmd] ?? (t.cmd.length === 1 ? t.cmd : "") : "");
     }
     return s;
@@ -112,7 +119,7 @@ export function texSpeak(tex) {                           // -> {words, unknown:
     return [...(/^[vV]matrix$/.test(name) ? [word("the determinant of")] : []), ...said.flatMap((r, k) => k ? [word(";"), ...r] : r)];
   };
   const optionalDimen = () => { if (at("[")) raw(); };
-  const kern = () => { skip(); for (const re = /^[-+.\d]$/; T[i]?.ch && re.test(T[i].ch);) i++; for (let n = 0; T[i]?.ch && /^[a-z]$/.test(T[i].ch) && n < 2; n++) i++; };
+  const kern = () => { i = pastKern(i); };
   let op = false;                                          // (the last thing said an integral or a sum: its scripts are its limits)
   function item() {
     const t = T[i++];
