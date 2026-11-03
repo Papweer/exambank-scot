@@ -859,7 +859,7 @@ async function details() {
   await page.fill(".dt-relpop [data-dt-find]", "hf");
   const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.dataset.name));
   check(shown.length >= 2 && shown.every(s => s.toLowerCase().includes("hf")), "details: a search narrows the relationships", shown.join(" "));
-  await page.check('.dt-relpop input[value="E=hf"]');
+  await page.check('.dt-relpop label:has(input[value="E=hf"])');   // (the site's tick box: its label, the input under its box)
   await page.click('.dt-relpop [data-dt-act="close"]');
   check((await Q()).parts.find(p => p.label === "a.i").meta.formulas.includes("E=hf"), "details: a relationship ticked");
   await page.click('.ed-orow[data-k="b"] .ed-olbl');

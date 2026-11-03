@@ -81,7 +81,7 @@ function dtRelsPop(key) {                                   // the course's rela
   return `<div class="dt-pop dt-relpop"><b class="ed-poph">${C.profile.rels.used} in ${esc(dtWhose(key))}</b>
     <label class="field search">${icon("search")}<input type="search" data-dt-find placeholder="Find one" aria-label="Find a relationship" autocomplete="off"></label>
     <div class="dt-rellist">${Object.entries(all).map(([u, rs]) => `<div class="dt-relgroup"><span class="dt-relunit">${esc(u)}</span>${rs.map(r =>
-      `<label class="dt-rel" data-name="${esc(`${r} ${relText(r)}`.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}>${relHtml(r)}</label>`).join("")}</div>`).join("")}</div>
+      `<label class="check dt-rel" data-name="${esc(`${r} ${relText(r)}`.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}><span class="box">${icon("check")}</span>${relHtml(r)}</label>`).join("")}</div>`).join("")}</div>
     <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
 function dtDepsHtml(key) {                                  // the earlier parts it depends on, and what a paper prints for them
@@ -145,7 +145,7 @@ function dtEveryHtml() {                                    // every part's deta
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
       ${demand ? `<td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>` : ""}
-      ${hard ? `<td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Fewer than half of candidates get it right"></td>` : ""}
+      ${hard ? `<td><label class="check" title="Fewer than half of candidates get it right"><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging"><span class="box">${icon("check")}</span></label></td>` : ""}
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
   return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${22 + free / 2}%"><col style="width: ${19 + free / 2}%">${demand ? '<col style="width: 20%">' : ""}${hard ? '<col style="width: 8%">' : ""}<col style="width: 5%"></colgroup>
