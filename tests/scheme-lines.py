@@ -23,13 +23,26 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("ﬁ", "fi").replace("ﬂ", "fl"))
 
 
+# TeX's named operators, which print their names (\sin as "sin"); every other command prints no letters of its own
+OPERATORS = {"arccos", "arcsin", "arctan", "arg", "cos", "cosh", "cot", "coth", "csc", "deg", "det", "dim", "exp", "gcd",
+             "hom", "inf", "ker", "lg", "lim", "liminf", "limsup", "ln", "log", "max", "min", "Pr", "sec", "sin", "sinh",
+             "sup", "tan", "tanh"}
+
+
+def tex_letters(tex):
+    """a formula's letters as drawn: an operator's name, \\operatorname's own (its braces), no kern's length"""
+    tex = re.sub(r"\\m?kern\s*[-+]?[\d.]+\s*[a-z]{2}\s?", "", tex)   # (cos\kern0.13em ec: cosec)
+    tex = re.sub(r"\\operatorname\*?", "", tex)
+    return re.sub(r"\\([a-zA-Z]+)", lambda m: m.group(1) if m.group(1) in OPERATORS else "", tex)
+
+
 def words(o, acc):
     """the text a question's scheme holds: its runs' and its formulas' letters"""
     if isinstance(o, dict):
         if isinstance(o.get("s"), str):
             acc.append(o["s"])
         if isinstance(o.get("tex"), str):
-            acc.append(re.sub(r"\\[a-z]+", "", o["tex"]))
+            acc.append(tex_letters(o["tex"]))
         for v in o.values():
             words(v, acc)
     elif isinstance(o, list):
