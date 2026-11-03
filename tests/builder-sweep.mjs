@@ -28,7 +28,8 @@ for (const course of courses) {
     const r = await page.evaluate(async ids => {
       Object.assign(state, { basket: ids });
       for (const m of [BD.keep, BD.space, BD.breaks, BD.pbreaks]) m.clear();
-      Object.assign(BD.L, { space: true, booklets: true });
+      Object.assign(BD.L, { space: true, booklets: true, sheets: Object.fromEntries(C.sheets.map(s => [s.id, !s.separate])) }, BD_EXAM);   // (the exam whole:
+                                                              //  its sheets, grid and pages, which a new paper has none of)
       await need(ids);
       const out = { bad: [], small: [], opened: 0, msOpened: 0 }, short = id => id.replace(/^.*_(p\d_q\d+)$/, "$1"), pc = s => `${Math.round(s * 1000) / 10}%`;
       for (const answers of [false, ...bdAnswerBooks() ? [true] : []]) for (const b of bdBooklets(answers)) b.pages.forEach((pg, k) => {
@@ -37,7 +38,7 @@ for (const course of courses) {
         if (pg.kind !== "questions") return;
         if (pg.g.lift != null) out.opened++;
         for (const bl of pg.blocks) {
-          if (!bl.el && bl.item && !pg.spaces && b.def.answers && bl.h < Math.min(bdSpaceOf(bl.item, bl.part), bdMaxSpace()) - 0.5) out.bad.push(`${at}: ${short(bl.item)} (${bl.part})'s space cut`);
+          if (!bl.el && !bl.draw && bl.item && !pg.spaces && b.def.answers && bl.h < Math.min(bdSpaceOf(bl.item, bl.part), bdMaxSpace()) - 0.5) out.bad.push(`${at}: ${short(bl.item)} (${bl.part})'s space cut`);
           if (bl.scale) out.small.push(`${at}: ${short(bl.item)} (${bl.part}) drawn at ${pc(bl.scale)}`);
           const end = bl.y + bl.h - (bl.gap || 0);
           if (end > pg.g.bottom + 0.5 && bl.head !== "end") out.bad.push(`${at}: ${bl.item ? `${short(bl.item)} (${bl.part})` : bl.head} runs ${Math.round(end - pg.g.bottom)} pt past the foot`);
