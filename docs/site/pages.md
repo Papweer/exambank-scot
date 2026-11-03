@@ -974,7 +974,7 @@ A cover in the booklets lights up on hover with a pencil in its centre. On touch
 Enter or Space opens the editor from the keyboard. A click on a cover, or Edit beside Covers in the layout, opens one window with
 the covers of the booklets in view:
 
-- **The window.** It fills the screen. Its head holds the title, a hint, Reset to Exam (with Undo) and Done.
+- **The window.** It fills the screen. Its head holds the title, a hint, Reset to the exam (with Undo) and Done.
 - **The covers** fill the space beside the list at whatever size that is (`cvSize`), larger than printed on a big
   screen, and are fitted again whenever that space changes: side by side, or one under another where that draws them
   larger (a portrait tablet); where either would draw them under 45% of print (a phone), one at a time, as wide as the

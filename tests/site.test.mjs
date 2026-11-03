@@ -569,7 +569,7 @@ await page.reload();
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 check(await page.evaluate(ids => paperItems().all.join() === ids && bdPaperList().length === 1, saved) && /Saved/.test(await page.textContent(".bd-saveline")),
       "after a reload: the saved paper, and the paper in hand as saved");
-// Rename; the covers' Reset to Exam with Undo; a question's answer spaces from its ⋯ by keyboard
+// Rename; the covers' Reset to the exam with Undo; a question's answer spaces from its ⋯ by keyboard
 //; no answer space: no "Answer grid" in the booklet's name and no extra pages
 await page.click('[data-act="bd-papers"]');
 await page.click('.pop [data-act="bd-rename"]');
@@ -999,7 +999,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
   check(custom.fields.length === 3 && custom.fields.every(v => v > 0) && !/^0 questions/.test(custom.sum), "a course of named sections: Custom starts with marks in each section", JSON.stringify(custom));
   await page.evaluate(() => { PR.count = "10"; });
 }
-// a builder row says where its question names a page as printed; the covers' Reset to Exam has Undo;
+// a builder row says where its question names a page as printed; the covers' Reset to the exam has Undo;
 // a Practice link says what it lost, and leaves your own questions out; the practice record clears
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await page.evaluate(async () => { await loadCourse("n5-chemistry"); state.basket = ["modern_2025_p2_q4"]; go("build"); });
@@ -1033,7 +1033,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await until(() => document.querySelector(".bd"));
   const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
     document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
-  check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to Exam has Undo", JSON.stringify(reset));
+  check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to the exam has Undo", JSON.stringify(reset));
   const apart = await page.evaluate(() => {                  // (a sheet the SQA issues apart, as course.json's separate marks one: )
     const s = C.sheets[0]; if (!s) return null;
     s.separate = true; const was = BD.L.sheets[s.id]; delete BD.L.sheets[s.id];
