@@ -250,7 +250,8 @@ function bdAdditional(pg) {
   return el;
 }
 const BD_BACK = { top: 90, w: 460, h: 650 };                 // (a diagram's copy on its page, pt: its top, the room it has)
-const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
+const bdKept = new WeakMap();                              // (a keep list -> what it draws, keptParts: its lead-ins and what its marks cover)
+const bdKeeps = (id, label) => { const k = BD.keep.get(id); if (!k) return true; if (!bdKept.has(k)) bdKept.set(k, new Set(keptParts(C.byId[id], k))); return bdKept.get(k).has(label); };
 const bdTopic = id => { const k = BD.keep.get(id); return (k && bdLeaves(id).find(p => k.includes(p.label))?.topic) || C.byId[id].topics[0]; };   // (its first part kept's)
 const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
 const bdMarksOf = ids => sum(ids, bdMarks);
@@ -395,7 +396,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
                     ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
     const on = new Set(rest.map(([k]) => k));
     const frames = BD.keep.has(id) ? carrySlots(q.pieces, orderedPieces(q).map(([k]) => k).filter(k => !k.startsWith("source:")), k => on.has(k),
-                                                withLeadIns(C.byId[id], BD.keep.get(id))) : q.pieces;   // (a label or the number printed in a part left out)
+                                                keptParts(C.byId[id], BD.keep.get(id))) : q.pieces;   // (a label or the number printed in a part left out)
     const units = [];
     let cur = [];
     pieces.forEach(([key, piece], k) => {
@@ -750,7 +751,7 @@ const bdRowKept = (id, k) => k === "q" || bdKeeps(id, k);    // (a question's ro
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
   const ms = C.q[id].ms, all = CORE.scheme.schemeRows(C.q[id]);
-  return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
+  return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), keptParts(C.byId[id], BD.keep.get(id))) : ms;
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
   const ms = bdMsFrames(id);

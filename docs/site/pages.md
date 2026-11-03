@@ -333,7 +333,11 @@ challenging, Geography, Design and Manufacture and Graphic Communication routine
 ### Parts hidden
 
 Parts are hidden where they are off the current course, unless a topic of the unit off the course is chosen, or
-where a part filter leaves them out (`partsShown`, `browseKeep`). Questions wholly off the course (`in_spec: "no"`) are
+where a part filter leaves them out (`partsShown`, `browseKeep`). Wherever parts are kept alone (these filters, Choose
+parts, the builder's `bdKeeps`, the editor's marked parts `dtLeaves`) one rule says what a kept part brings (`keptParts`,
+app.js): the lead-ins it sits under, and every unmarked part its mark covers, the parts under it (a mark
+printed over them) and the unmarked parts just before it at its level (a mark printed once over a run, on its last
+part). A question none of whose parts carries a mark is marked as a whole (`dtMarkedWhole`). Questions wholly off the course (`in_spec: "no"`) are
 listed only when such a topic is chosen; the off-course parts it matches then show, the others cut by the filters (the
 maintainer's decision, 2026-10-26):
 

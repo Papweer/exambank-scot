@@ -1294,7 +1294,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   // P2 Q5 with (b)(i) and (ii) left out)
   const col = await page.evaluate(async () => {
     const id = "modern_2022_p2_q5", e = C.byId[id]; await need([id]);
-    const keep = withLeadIns(e, leafParts(e).map(p => p.label).filter(l => l !== "b.i" && l !== "b.ii")), s = drawScheme(C.q[id], keep, { cut: partsCut(e) });
+    const keep = keptParts(e, leafParts(e).map(p => p.label).filter(l => l !== "b.i" && l !== "b.ii")), s = drawScheme(C.q[id], keep, { cut: partsCut(e) });
     return [...s.el.querySelector('[data-piece="b.iii"]').querySelectorAll(".cell")].map(c => [parseFloat(c.style.left), c.textContent.trim()]).filter(([, t]) => /^\((b|iii)\)$/.test(t));
   });
   check(col.length === 2 && col[0][1] === "(b)" && col[1][1] === "(iii)" && col[0][0] < col[1][0], "a carried label goes in its own column of the row", JSON.stringify(col));
@@ -1469,6 +1469,18 @@ await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket 
   });
   check(bars.n === bars.of && bars.shown === bars.n && bars.merged > 0 && !bars.off, "marking a paper: every part's mark bar shows, a part marked in another's row beside that row", JSON.stringify(bars));
   await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); });
+}
+{                                                               // (a part marked over unmarked sub-parts, kept alone: its sub-parts and
+  const alone = await page.evaluate(async () => {               //  its scheme with it, in Browse's and Practice's drawing and the
+    await loadCourse("ah-statistics");                          //  builder's: )
+    await need(["modern_2017_p1_q7"]);
+    const q = C.q.modern_2017_p1_q7, e = C.byId[q.id], keep = keptParts(e, ["b"]), d = drawQuestion(q, { keep, cut: partsCut(e) }), s = drawScheme(q, keep);
+    BD.keep.set("modern_2019_p1_q11", ["b"]);
+    const built = ["b", "b.i", "b.ii"].every(l => bdKeeps("modern_2019_p1_q11", l)) && !bdKeeps("modern_2019_p1_q11", "a");
+    BD.keep.delete("modern_2019_p1_q11");
+    return { keep: keep.sort().join(), cut: [...d.el.querySelectorAll(".q-cut")].map(c => c.textContent).join(), rows: s ? s.el.querySelectorAll("[data-piece]").length : 0, built };
+  });
+  check(alone.keep === "b,b.i,b.ii" && /^Part \(a\) hidden/.test(alone.cut) && !/\(b\)/.test(alone.cut) && alone.rows > 0 && alone.built, "a part marked over its sub-parts, kept alone, keeps them and its scheme, in the builder too", JSON.stringify(alone));
 }
 await buildIn("higher-applications-of-mathematics");
 const sheeted = await page.evaluate(async () => {

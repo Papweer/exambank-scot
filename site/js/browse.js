@@ -567,12 +567,7 @@ function partsShown(e, match, onCourse = false) {
     grew = false;
     for (const l of [...keep]) if (!byLabel[l]?.given) for (const d of byLabel[l]?.depends_on || []) if (byLabel[d] && !keep.has(d)) { keep.add(d); grew = true; }
   }
-  return leaves.every(p => keep.has(p.label)) ? null : withLeadIns(e, [...keep]);
-}
-function withLeadIns(e, labels) {                          // marked parts with the lead-ins they sit under, as drawn
-  const byLabel = partsByLabel(e), keep = new Set(labels);
-  for (const l of labels) for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
-  return [...keep];
+  return leaves.every(p => keep.has(p.label)) ? null : keptParts(e, [...keep]);
 }
 const keptMarks = (e, keep) => keep ? partsMarks(e, e.parts.filter(p => keep.includes(p.label))) : e.marks;
 // what a cut line says: the parts left out, and why (off the course, or the filters); a part whose marked parts are all

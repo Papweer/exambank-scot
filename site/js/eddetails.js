@@ -11,7 +11,7 @@
 const DT = { top: false, more: null };                      // (the details' window open; the table row opened for the rest)
 
 // ---------- a marked part's labels (key: its label, or "q" for a multiple-choice question; dtLeaves: bank.js) ----------
-const dtKeys = (q = ED.q) => q.type === "mcq" || ptWhole(q) ? ["q"] : dtLeaves(q).map(p => p.label);   // (a question of no parts: its own)
+const dtKeys = (q = ED.q) => q.type === "mcq" || ptWhole(q) || dtMarkedWhole(q) ? ["q"] : dtLeaves(q).map(p => p.label);   // (a question of no parts, or marked whole: its own)
 const dtPart = (q, key) => q.parts?.find(p => p.label === key);
 const dtIsSkill = t => t?.startsWith("SKILLS.");
 function dtGet(q, key, f) {
@@ -28,7 +28,7 @@ function dtSet(q, key, f, v) {
 }
 function dtDerive(q) {                                      // the question's own labels, from its parts'
   const m = q.meta ||= {}, uniq = a => [...new Set(a.filter(Boolean))];
-  if (q.type === "mcq" || ptWhole(q)) {                     // (its own details: a multiple-choice question's 1 mark, 2 in old Higher Mathematics; one of no parts' its own)
+  if (q.type === "mcq" || ptWhole(q) || dtMarkedWhole(q)) {   // (its own details: a multiple-choice question's 1 mark, 2 in old Higher Mathematics; one of no parts' or marked whole its own)
     if (q.type === "mcq") q.marks ||= 1;
     m.unit = dtGet(q, "q", "topic")?.split(".")[0] ?? m.unit ?? null;
     return;
@@ -95,7 +95,7 @@ function dtDepsHtml(key) {                                  // the earlier parts
 function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
                                                            // relationships where the course has them: none in Computing Science)
   const q = ED.q, fld = (l, body) => `<div class="ed-fld"><span>${l}</span>${body}</div>`;
-  return `${key === "q" && !ptWhole(q) ? "" : fld("Marks", dtMarksHtml(key))}
+  return `${key === "q" && !ptWhole(q) && !dtMarkedWhole(q) ? "" : fld("Marks", dtMarksHtml(key))}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
     ${Object.keys(C.tax.topics).some(t => t.startsWith("SKILLS.")) ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
@@ -132,7 +132,7 @@ function dtCardHtml() {                                   // the window's: the q
   const acts = ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`;
   return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span><span class="grow"></span>${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
     <div class="ed-details dt-wide"><div class="dt-wcol">${facts}${answer}${acts}</div><div class="dt-wcol">${dtWarnHtml(q)}${summary}</div>
-      ${mcq || ptWhole(q) ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>${mcq || ptWhole(q) ? "" : dtEveryHtml()}</section>`;
+      ${mcq || ptWhole(q) || dtMarkedWhole(q) ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>${mcq || ptWhole(q) || dtMarkedWhole(q) ? "" : dtEveryHtml()}</section>`;
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
   const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);

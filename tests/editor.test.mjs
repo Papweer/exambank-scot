@@ -1425,11 +1425,13 @@ async function copyNeeds() {
     await page.keyboard.press("Control+s");
     await page.waitForFunction(() => location.pathname.includes("/edit/local-"));
     return page.evaluate(from => { const e = C.byId[ED.id], d = structuredClone(ED.q); dtDerive(d);
-      return { sheets: suppsOf(ED.id).map(s => s.title).join(), bank: suppsOf(from).map(s => s.title).join(), alts: (e.alternatives || []).join(), marks: [e.marks, d.marks, C.byId[from].marks].join() }; }, id);
+      return { sheets: suppsOf(ED.id).map(s => s.title).join(), bank: suppsOf(from).map(s => s.title).join(), alts: (e.alternatives || []).join(), marks: [e.marks, d.marks, C.byId[from].marks].join(),
+               warns: dtWarnings(d).map(w => w.text).join("; ") }; }, id);
   };
-  const geo = await copyOf("n5-geography", "modern_2026_p1_q1"), bio = await copyOf("ah-biology", "modern_2026_p2_q12");
+  const geo = await copyOf("n5-geography", "modern_2026_p1_q1"), bio = await copyOf("ah-biology", "modern_2026_p2_q12"), stats = await copyOf("ah-statistics", "modern_2019_p1_q11");
   check(geo.sheets && geo.sheets === geo.bank, "copies: a copy keeps its paper's supplementary sheets", JSON.stringify(geo));
   check(bio.alts === "A,B" && new Set(bio.marks.split(",")).size === 1, "copies: a copy keeps its either/or, marked out of one alternative", JSON.stringify(bio));
+  check(stats.marks === "9,9,9" && !stats.warns, "copies: a part marked over its sub-parts keeps its marks, and they lack none", JSON.stringify(stats));
   await ctx.close();
 }
 

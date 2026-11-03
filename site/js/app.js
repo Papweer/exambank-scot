@@ -134,6 +134,23 @@ const labelled = k => !C.profile.unlabelled?.includes(k);
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const partsByLabel = q => Object.fromEntries((q.parts || []).map(p => [p.label, p]));
 const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
+// The parts a keep list draws (one rule wherever parts are kept alone: Browse's and Practice's filters, Choose parts,
+// the builder, the editor's marked parts): those kept, the lead-ins they sit under, and every unmarked
+// part a kept part's mark covers: the parts under it (a mark printed over them), and the unmarked parts just before it
+// at its level (a mark printed once over a run, on its last part). e: an index entry or a question
+function keptParts(e, labels) {
+  const parts = e.parts || [], byLabel = partsByLabel(e), keep = new Set(labels), under = l => parts.filter(c => c.label.startsWith(`${l}.`));
+  const unmarked = p => p.marks == null && !under(p.label).some(c => c.marks != null);
+  for (const l of labels) {
+    const p = byLabel[l];
+    if (p?.marks == null) continue;
+    const level = parts.filter(s => (s.parent ?? null) === (p.parent ?? null)), covered = [l];
+    for (let j = level.indexOf(p) - 1; j >= 0 && unmarked(level[j]); j--) covered.push(level[j].label);
+    for (const k of covered) { keep.add(k); for (const c of under(k)) keep.add(c.label); }
+  }
+  for (const l of [...keep]) for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
+  return [...keep];
+}
 const marksOf = ids => sum(ids, id => C.byId[id].marks);
 // An either/or question ("Attempt either A or B": e.alternatives, ["A", "B"], its parts labelled "A", "A.i") is answered
 // in one alternative: its marks are one alternative's, never both (the maintainer, 2026-10-28)

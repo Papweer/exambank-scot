@@ -154,7 +154,17 @@ const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q
 
 // ---------- what one still lacks (the plan: marks, an answer, a part's marking): My library's badges and the editor's
 // details (eddetails.js); q the editor's question (ED) by default ----------
-const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
+// A question marked as a whole over parts none of which carries a mark (its marks, or a row of its own: N5 Modern
+// Studies' source questions, Higher Geography's 12 marks over (a) and (b)) has its own marks and details, as one of no
+// parts does
+const dtMarkedWhole = q => q.type !== "mcq" && !!(q.parts || []).length && !q.parts.some(p => p.marks != null) && (q.marks > 0 || !!q.ms?.q);
+// the parts that carry the marks or still need them: each marked part, and each part with none under it that no mark
+// covers (keptParts: a mark printed over its sub-parts, or once over a run of them)
+const dtLeaves = (q = ED.q) => {
+  if (q.type === "mcq" || dtMarkedWhole(q)) return [];
+  const parts = q.parts || [], covered = new Set(keptParts(q, parts.filter(p => p.marks != null).map(p => p.label)));
+  return parts.filter(p => p.marks != null || (!covered.has(p.label) && !parts.some(c => c.parent === p.label)));
+};
 // whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
 // empty cells are no marking: a new part's row)
 const dtHolds = list => list.some(o => (o.t === "text" && o.paras?.some(p => p.runs.some(r => r.s?.trim() || "tex" in r))) || o.t === "img" || o.t === "group" ||   // (an empty text, a new row's, is nothing yet)
@@ -162,15 +172,15 @@ const dtHolds = list => list.some(o => (o.t === "text" && o.paras?.some(p => p.r
 function dtWarnings(q = ED.q) {
   const out = [];
   if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
-  if (!(q.parts || []).length) {                            // (a question of no parts: its own marks and marking)
+  if (!(q.parts || []).length || dtMarkedWhole(q)) {        // (a question of no parts, or marked as a whole: its own marks and marking)
     if (!q.marks) out.push({ key: "q", text: "The question has no marks" });
-    if (!q.ms?.q || !dtHolds(q.ms.q.objects || [])) out.push({ key: "q", text: "The question's marking is empty" });
+    if (!(dtMarkedWhole(q) ? Object.values(q.ms || {}) : [q.ms?.q]).some(r => r && dtHolds(r.objects || []))) out.push({ key: "q", text: "The question's marking is empty" });   // (marked whole: any of its rows)
     return out;
   }
   for (const p of dtLeaves(q)) {
     if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
-    const own = q.ms?.[p.label], ms = own?.same ? q.ms[own.same] : own;   // (a part marked in another's row: that row)
-    if (!ms || !dtHolds(ms.objects || [])) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
+    const rows = keptParts(q, [p.label]).map(k => q.ms?.[k]).map(r => r?.same ? q.ms[r.same] : r);   // (its own row, the one it is printed in, those of what its mark covers)
+    if (!rows.some(r => r && dtHolds(r.objects || []))) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
   }
   return out;
 }

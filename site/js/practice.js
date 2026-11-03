@@ -94,7 +94,7 @@ const prOnCourse = () => PR.src ? PR.src.onCourse ?? true : filterOnCourse(PR);
 // a question's parts shown (partsShown, browse.js); a paper is practised as it was made, with the parts it keeps
 // (BD.keep: what Browse's filters or the course left out when it was added, or the parts chosen; the maintainer's bug
 // list, 2026-10-29: an off-course part left out of the paper was practised)
-const prParts = (e, match) => PR.src?.parts ? (PR.src.parts[e.id] ? withLeadIns(e, PR.src.parts[e.id]) : null) : partsShown(e, match, prOnCourse());
+const prParts = (e, match) => PR.src?.parts ? (PR.src.parts[e.id] ? keptParts(e, PR.src.parts[e.id]) : null) : partsShown(e, match, prOnCourse());
 const shownMarks = (e, match) => keptMarks(e, prParts(e, match));
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
@@ -211,7 +211,7 @@ function drawDesk(desk) {
     const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
     desk.innerHTML = "";
     if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, ...cutsOf(id, ps) }));
-    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : withLeadIns(q, [desk.dataset.part])), { num: n, answer, wrong }));
+    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong }));
     else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
     fit(desk);
     widthObs.observe(desk);
