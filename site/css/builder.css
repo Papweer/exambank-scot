@@ -165,7 +165,7 @@ body.bd-resizing .bd-shsize { display: block; }
 body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select: none; }
 .bd-pdrop { position: absolute; z-index: 7; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--surface1); border-radius: 50%; background: var(--base); color: var(--subtext0); cursor: pointer; box-shadow: var(--shadow-pop); }
 .bd-pdrop[hidden] { display: none; }
-.bd-pdrop:hover { border-color: var(--red); color: var(--red); }
+.bd-pdrop:hover { border-color: var(--bad); color: var(--bad-ink); }
 .bd-pdrop .icon { --icon: 12px; }   /* (a part's ×, beside it as it is pointed at: bdPartHover) */
 body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
 
