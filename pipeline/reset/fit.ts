@@ -44,22 +44,28 @@ const text = (r: Run) => r.s ?? "";
 const isText = (r: Run) => r.s !== undefined;
 
 /** a model line: where it starts, its natural width, its letters (their sizes summed, for tracking), whether its paragraph
- *  is justified (fitted: every line but the last stretched to the text's width) and its spaces */
-export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; spaces: number }
+ *  is justified (fitted: every line but the last stretched to the text's width), its spaces, and where the site draws its
+ *  end (a justified line stretched to the text's width; end: lines() only) */
+export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; stretched: boolean; spaces: number; end: number }
 
-/** a paragraph's lines, measured in st: the one measure every step of the fit reads */
+/** a paragraph's lines as the site draws them: measured in its paragraph style, its tracking and its kerning (a paragraph
+ *  printed unkerned is drawn so, : the fit had measured it kerned); the one measure every step of the fit reads */
 function paraLines(p: TextIR["paras"][number], st: Style): ModelLine[] {
-  const hang = p.hang ?? 0;
-  return layout.linesOf(p).map((ln, n) => ({
-    x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), fitted: p.align === "ja", justified: !!p.align,
-    chars: ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st) * [...text(r as Run)].length : 0), 0),
-    spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0),
-  }));
+  const hang = p.hang ?? 0, ps = layout.paraStyle(st, p) as Style, lns = layout.linesOf(p);
+  return lns.map((ln, n) => {
+    const x = n > 0 ? hang : 0, w = layout.lineWidth(ln, hang, ps);
+    return {
+      x, w, end: x + w, fitted: p.align === "ja", justified: p.align === "j" || p.align === "ja",
+      stretched: p.align === "ja" || (p.align === "j" && n < lns.length - 1),
+      chars: ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, ps) * [...text(r as Run)].length : 0), 0),
+      spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0),
+    };
+  });
 }
 
 export function lines(t: TextIR, style: Style): ModelLine[] {
-  const st = ownStyle(t, style);
-  return t.paras.flatMap((p) => paraLines(p, st));
+  const st = ownStyle(t, style), placed = layout.place(t, style);   // (its drawn ends: where what follows a line stands)
+  return t.paras.flatMap((p) => paraLines(p, st)).map((l, i) => (placed[i] ? { ...l, end: placed[i]!.x + placed[i]!.width } : l));
 }
 
 export function over(t: TextIR, style: Style, limits: readonly number[]): number {
@@ -180,11 +186,13 @@ export function squeezed(t: TextIR, style: Style): boolean {
   return lines(t, style).some((l) => l.justified && l.x + l.w > t.w + SQUEEZED);
 }
 
-/** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
+/** a text's width once fitted: its lines held, a justified one's spread lines up to SLACK over it (the site draws them at
+ *  the width, their spaces squeezed that little: old Higher Biology 2008 Q17's line 0.4 pt over, widening its text had
+ *  drawn "behavioural" off its print); its narrowest room not crossed (an old paper's text moved onto the newest grid has
+ *  that much less, Higher 2007 Q5's 9.8 pt) */
 function settleWidth(t: TextIR, style: Style, limits: readonly number[]): void {
-  const ends = lines(t, style).map((l) => l.x + l.w);   // (a justified one's too: never past its narrowest room, an old
-  t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));   //  paper's text moved onto the newest grid has that much
-                                                                        //  less, Higher 2007 Q5's 9.8 pt)
+  const ls = lines(t, style), ends = ls.map((l) => l.x + l.w - (l.stretched ? SLACK : 0));
+  t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));
 }
 
 export function fitText(f: Fitting, style: Style): Step {

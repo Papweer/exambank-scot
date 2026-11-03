@@ -149,7 +149,7 @@ export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number
     if (!was || now.length !== to.src.lines.length || beside(to, was) !== s || drawn(s)) continue;
     const gap = s.x - (to.x - (moved.get(to) ?? 0) + was.x1 - to.src.x);   // (from the line's printed end)
     if (gap < -1 || gap > SET_WITH * ownStyle(to, style).size) continue;
-    const x = r2(to.x + now[k]!.x + now[k]!.w + Math.max(0, gap));
+    const x = r2(to.x + now[k]!.end + Math.max(0, gap));   // (after the line as drawn: a fitted one stretched)
     moved.set(s, x - s.x);
     s.x = x;
   }

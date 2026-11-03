@@ -356,6 +356,10 @@ level a little apart from where the newest paper does. Each level's text column 
 ### The fit
 
 `fitText(f, style)` (`reset/fit.ts`) tries, per text, in this order. A line may run `TOL` (0.25 pt) past its limit.
+Every step measures a line as the site draws it (`lines()`, one record per line from `paraLines`): its natural width in
+its paragraph's style (`layout.paraStyle`: its tracking, and its kerning, a paragraph printed unkerned measured
+unkerned: 38,761 lines had been measured kerned), and where `layout.place()` draws its end (a justified
+line at the text's width).
 
 | Step | When | What happens |
 |---|---|---|
@@ -373,7 +377,10 @@ that fits them, which every text of it takes (but code), so sizes never mix insi
 `GROUP_MIN` (0.85). A text no scale down to `GROUP_MIN` fits sizes nothing and is listed `overflow`. A text the fit
 had tracked drops that tracking where the size alone fits it (never the tracking it printed with).
 
-A text's `w` afterwards holds its lines and never crosses its narrowest room: it is where the editor re-wraps it.
+A text's `w` afterwards holds its lines and never crosses its narrowest room: it is where the editor re-wraps it. A
+justified text's spread lines may stand up to `SLACK` over it, drawn there with their spaces squeezed that little (old
+Higher Biology 2008 Q17's line, 0.4 pt over once measured unkerned, had widened its text and drawn "behavioural" off its
+print).
 
 **A line fitted by its spaces** (`ja`, [3_structure.md](3_structure.md)) keeps them, on every question, re-set or not (`holdSpaces`): where its
 letters printed narrower than the site sets them, a graph's label in Times or Calibri, or where tracking measured from a line with no
@@ -390,7 +397,8 @@ close. They close by `SHRINK` (a third of a word space, TeX's) at most; tracking
 - **Set with a line** (`alongLines`): a rider printed within `SET_WITH` (1 em of the text's size: a space or two) after
   its line's end, the first thing printed beside it (`nextBeside`: nothing drawn between, as a structure's bond is),
   and no drawing meeting it (`drawnAt`: an atom on its bond, a label on its leader, stands where the drawing puts it),
-  was set with it, and keeps that gap to the line's re-set end, moving along as the line is set narrower or wider; a
+  was set with it, and keeps that gap to the line's re-set end as the site draws it (a justified line's stretched end,
+  not its natural width: 24 collisions, "radius SR.how"), moving along as the line is set narrower or wider; a
   chain link by link, left to right (old AH Chemistry 2011 Q12's equation "C₆H₅CHO + CH₃CHO", its arrow and its
   product three texts: the arrow had stood 21.5 pt off the equation re-set in the house face, 2.6 pt in print, audit
   ). Not after a line the comparison holds to its printed place (`heldAlong`, text/design.ts: the frame within
