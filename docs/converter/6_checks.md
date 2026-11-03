@@ -299,10 +299,12 @@ overrun; the formula look's `INK` 170.
 
 `compare/words.ts`, for every word of every text on every frame. Each printed letter's box about its baseline and its
 face code (`lh` in the work file) are known. Face codes: `1` the house face, `b` its Black, `m` Trebuchet MS, `t`
-Times New Roman, `c` Courier New, `y` Symbol, `d` a dingbat face, `0` another. A letter is **in its own design**
-(`sameDesign`) where the site draws it from that face's traced design: Times in sqa-serif, Courier in sqa-code, and
-the house face, Trebuchet MS, Symbol and the dingbats in sqa-font where `shared/fonts/sqa-font-sources.json` says its
-glyph was traced from that face.
+Times New Roman, `c` Courier New, `y` Symbol, `d` a dingbat face, `0` another (among them a face the document does
+not embed, which prints in the builtin drawing it: [1_reading.md](1_reading.md#fonts-a-document-does-not-embed)). A
+letter is **in its own design** (`sameDesign`) where the site draws it from that face's traced design: Times in
+sqa-serif, Courier in sqa-code, and the house face, Trebuchet MS, Symbol and the dingbats in sqa-font, or in sqa-scheme
+(sqa-font's drawings on Trebuchet MS's widths, looked up by its style without the family's prefix), where
+`shared/fonts/sqa-font-sources.json` says its glyph was traced from that face.
 
 **A house word** (the frame in place, every letter printed in the house face and in its own design, none drawn as
 another character) is compared whole: its drawn ink placed on its printed within `SHIFT` (±2 pt across, ±0.67 pt

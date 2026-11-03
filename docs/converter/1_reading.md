@@ -239,7 +239,27 @@ What the stages ask of a font is answered here and nowhere else:
 `fontInfo()` (`pdf/page.ts`) gives each font row its `FontInfo`: `name` (tag stripped), `family`, `role`, `encoding`,
 `bold` (MuPDF's flag, or "bold" or "black" in the name: MuPDF's flags are incomplete), `italic` (flag, or "italic" or
 "oblique"), `mono`, and `asc`, the ascender share asc/(asc − dsc) from structured text (0.8 when none was measured;
-under 0.001 it is 0.9, as PyMuPDF takes it). MuPDF's serif flag is unreliable and is not read.
+under 0.001 it is 0.9, as PyMuPDF takes it). MuPDF's serif flag is unreliable and is not read. `substitute` names the
+builtin that draws a font the document does not embed (below).
+
+### Fonts a document does not embed
+
+A font a PDF names but does not embed is drawn by the viewer's own, and by MuPDF with its builtins: Nimbus Sans for a
+sans, Nimbus Roman for a serif, Nimbus Mono, each glyph stretched along its line to the width the PDF gives it. So what
+prints is the builtin's design, not the named face's. Higher Mathematics' 2015 and 2016 schemes name Trebuchet MS,
+regular, bold and italic, without embedding it, and print Helvetica; so do six more documents (N5 Applications of
+Mathematics 2016's scheme, N5 Business Management's, N5 Economics' and N5 Media's 2019 schemes, Higher and N5 Art and
+Design's 2015 papers). Ghostscript did the same when it re-made the old Biology schemes from Word without Arial: it
+embedded Nimbus Sans under Arial's name.
+
+MuPDF tells no font's embedding, and a PDF's font dictionaries cannot be paired with the fonts it draws by name (Word
+writes a simple and a CID Trebuchet MS that MuPDF both names "TrebuchetMS"). So `pdf/substitutes.ts` reads it from the
+trace's own outlines: a font row whose letters (up to six, two at least) are each a builtin's outline, every point at the
+same height and its distance along in one ratio, is drawn by that builtin (`FontInfo.substitute`: `helvetica`, `times`,
+`courier`). Over the bank's 1,772 documents it reads 790 font rows so, every one a font pdffonts lists as not embedded
+or Ghostscript's Nimbus Sans, and every source with a Trebuchet MS not embedded. What it changes is the comparison's
+face code (`faceCode`): a face drawn by a builtin of another design is another face, `0`, while Times New Roman drawn
+in Times and Courier New in Courier, their clones, keep theirs.
 
 `course.json` adds two font settings ([../courses/adding_a_course.md](../courses/adding_a_course.md)):
 `"code_faces": ["times"]` names an older series' code face by a name the face table maps (Computing Science

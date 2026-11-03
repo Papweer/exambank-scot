@@ -16,6 +16,7 @@ import { rawDoc, rawOf } from "./raw.ts";
 import { buildRules, type RuleLines } from "./rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { equationObjects } from "./objects.ts";
+import { substitutes, type Builtin } from "./substitutes.ts";
 import { readGlyphs } from "./read.ts";
 import { atPlace, OUTLINE_FONTS, rulesRead, withOutlines, type RuleRead } from "./outlinereads.ts";
 import type { Encoding } from "./symbols.ts";
@@ -26,6 +27,7 @@ export interface FontInfo {
   family: Family; role: Role; encoding: Encoding;
   bold: boolean; italic: boolean; mono: boolean;
   asc: number;                      // ascender share asc/(asc − dsc): structured text's, 0.8 when it showed none
+  substitute?: Builtin;             // not embedded: the builtin that draws it, its design what prints (substitutes.ts)
 }
 
 export interface Glyphs {           // one row per glyph as read (after the readings)
@@ -75,7 +77,7 @@ export interface DocModel {
 
 const DEFAULT_ASC = 0.8;
 
-export function fontInfo(raw: RawDoc, row: number): FontInfo {
+export function fontInfo(raw: RawDoc, row: number, substitute: Builtin | null = null): FontInfo {
   const name = baseName(raw.fonts.name[row]!), family = familyOf(name), low = name.toLowerCase(), flags = raw.fonts.flags[row]!;
   const asc = raw.fonts.asc[row]!;
   return {
@@ -84,6 +86,7 @@ export function fontInfo(raw: RawDoc, row: number): FontInfo {
     italic: (flags & FontFlag.ITALIC) !== 0 || low.includes("italic") || low.includes("oblique"),
     mono: (flags & FontFlag.MONO) !== 0,
     asc: Number.isNaN(asc) ? DEFAULT_ASC : asc < 0.001 ? 0.9 : asc,   // (PyMuPDF: an ascender under 0.001 is 0.9 of 1)
+    ...(substitute ? { substitute } : {}),
   };
 }
 
@@ -91,7 +94,7 @@ export function fontInfo(raw: RawDoc, row: number): FontInfo {
  *  booklet, the relationships sheet), traced into the course's cache as a source is */
 export function loadDoc(course: Course, source: SourceName, names: NameTable, file?: string): DocModel {
   const raw = file ? rawOf(file, path.join(course.path.cache, "raw"), source) : rawDoc(course, source);
-  const fonts = Array.from({ length: raw.fonts.n }, (_, row) => fontInfo(raw, row));
+  const drawnBy = substitutes(raw), fonts = Array.from({ length: raw.fonts.n }, (_, row) => fontInfo(raw, row, drawnBy[row]));
   const outlines = Object.entries(names.outlines?.[source] ?? {}), extra = new Map<string, number>();   // (characters read from
   for (const [, cl] of outlines) for (const ch of cl.chars) if (!extra.has(ch.family)) {               //  outlines, accepted: their
     extra.set(ch.family, fonts.length);                                                                 //  faces after the document's

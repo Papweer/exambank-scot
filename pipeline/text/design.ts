@@ -3,7 +3,8 @@
 // only where the frame keeps its sizes and the line is in its printed design; re-setting moves what follows a line
 // (reset.ts' alongLines) only where it is not, so the two never pull a line two ways.
 //   faceCode(font) -> a printed letter's face: "1" the house face, "b" its Black, "m" Trebuchet MS, "t" Times New
-//     Roman, "c" Courier New, "y" Symbol, "d" a dingbat face, "0" another
+//     Roman, "c" Courier New, "y" Symbol, "d" a dingbat face, "0" another (a face not embedded, drawn by a builtin of
+//     another design, among them)
 //   sameDesign(code, c, f) -> a letter printed in the face code codes, drawn as c in the site's face f, in its design
 //   heldAlong(t, lh) -> a text whose lines are held to their printed places along (the comparison's along): untracked,
 //     no Trebuchet MS letter, SAME_SHARE of its letters in their printed design
@@ -27,8 +28,11 @@ export const SET_WITH = 1.0;        // em: a thing printed this close after the 
 
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
- *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face */
+ *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face. A
+ *  face the document does not embed prints in the builtin that draws it: another face, but where that builtin is its
+ *  clone (Times New Roman in Times, Courier New in Courier); Higher Mathematics 2015-16's Trebuchet MS prints Helvetica */
 export function faceCode(f: FontInfo): string {
+  if (f.substitute && !(f.substitute === "times" && isTimesNewRoman(f.name)) && !(f.substitute === "courier" && isCourierNew(f.name))) return "0";
   if (isHouse(f)) return isBlack(f.name) ? "b" : "1";
   if (isTrebuchetMS(f)) return "m";
   if (isTimesNewRoman(f.name)) return "t";
@@ -45,14 +49,17 @@ const SOURCES = readJson<{ styles: Record<string, Record<string, string>> }>(SOU
 const OF_FACE: Record<string, readonly string[]> = { "1": ["2010", "ms", "made", "derived"], m: ["2010", "ms", "derived"], y: ["symbol"],
   d: ["dingbats", "wingdings", "wingdings2", "mtextra", "arial"] };
 const drawnDesign = (f: string) => (f.startsWith("Code") ? "code" : f.startsWith("Serif") ? "serif" : "font");
+/** a drawn face's style, its family's prefix off: sqa-scheme draws sqa-font's glyphs on Trebuchet MS's widths, so
+ *  "SchemeBold" is traced from where "Bold" is (: looked up whole, a scheme's letters were another design) */
+const styleOf = (f: string) => f.replace(/^(Code|Serif|Scheme)/, "");
 /** a letter printed in the face lh codes drawn in its design: Times in sqa-serif, Courier in sqa-code, the house face,
- *  Trebuchet MS, Symbol and the dingbats in sqa-font where its glyph is traced from that face (a sign's variant, "×" and
- *  its selector, by its own source) */
+ *  Trebuchet MS, Symbol and the dingbats in sqa-font or sqa-scheme where its glyph is traced from that face (a sign's
+ *  variant, "×" and its selector, by its own source) */
 export function sameDesign(code: string, c: string, f: string): boolean {
   const d = drawnDesign(f);
   if (code === "t") return d === "serif";
   if (code === "c") return d === "code";
-  return d === "font" && (OF_FACE[code]?.includes(SOURCES[f]?.[c] ?? "") ?? false);
+  return d === "font" && (OF_FACE[code]?.includes(SOURCES[styleOf(f)]?.[c] ?? "") ?? false);
 }
 
 /** a text whose lines the comparison holds to their printed places along: not tracked, no letter printed in Trebuchet
