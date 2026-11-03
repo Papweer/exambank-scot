@@ -17,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium, type Browser, type CDPSession, type Page } from "playwright";
+import { loadCourse } from "../core/course.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { pathToFileURL } from "node:url";
@@ -40,11 +41,13 @@ export function drawer(chromium: string): string {
   return stamp(moduleStamp(new URL("./browser.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...core, ...fontStamps(), chromium).slice(0, 16);
 }
 
+/** a page's request as a file: the repository's site/ and tools/devsite/, and a course's export (its PIPELINE_OUT copy's
+ *  where one is set: the seeded-fault suite's figure files), never outside them */
 function local(url: string): string | null {
   const p = decodeURIComponent(new URL(url).pathname);
-  const m = /^\/export\/([a-z0-9-]+)\/(.+)$/.exec(p);
-  const file = m ? path.join(ROOT, "courses", m[1]!, "pipeline", "export", m[2]!) : p.startsWith("/site/") || p.startsWith("/tools/devsite/") ? path.join(ROOT, p) : null;
-  return file && !path.relative(ROOT, file).startsWith("..") && fs.existsSync(file) ? file : null;
+  const m = /^\/export\/([a-z0-9-]+)\/(.+)$/.exec(p), base = m ? loadCourse(m[1]!).path.export : ROOT;
+  const file = m ? path.join(base, m[2]!) : p.startsWith("/site/") || p.startsWith("/tools/devsite/") ? path.join(ROOT, p) : null;
+  return file && !path.relative(base, file).startsWith("..") && fs.existsSync(file) ? file : null;
 }
 
 export class Pieces {
