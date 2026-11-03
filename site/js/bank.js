@@ -280,9 +280,13 @@ function bkDelete(ids) {                                    // -> undo: puts the
 
 // ---------- files: a backup, a question or a few to share; importing them ----------
 const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.map(id => BK.recs.get(id)?.q).filter(Boolean), assets: {} });
-// a backup: every course's questions of yours with their versions, each going back to its own course
+// a backup: every course's questions of yours with their versions, each going back to its own course,
+// and every course's saved papers (: restored as paper files are)
 const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...BK.recs.values()].map(r => r.q),
-                          versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])), assets: {} });
+                          versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])),
+                          papers: [...new Set([...BK.papers.keys(), ...(bdShelfOf ? [bdShelfOf] : [])])].flatMap(course =>
+                            (course === bdShelfOf ? bdPaperList() : BK.papers.get(course)?.papers || []).map(p => ({ course, title: p.title, snap: p.snap }))),
+                          assets: {} });
 const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
 async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other, courses}
   let added = 0, refused = 0, other = 0;
@@ -295,6 +299,7 @@ async function bkImport(files) {                            // -> {added, refuse
     if (!Array.isArray(qs)) { other++; continue; }
     const took = await bkTake(qs, data.course, data.versions);
     added += took.added; refused += took.refused;
+    for (const p of Array.isArray(data.papers) ? data.papers : []) papers.push({ course: p?.course, paper: p?.snap, questions: [], known: took.map });   // (a backup's papers)
     for (const [c, n] of Object.entries(took.courses)) courses[c] = (courses[c] || 0) + n;
   }
   return { added, refused, papers, other, courses };

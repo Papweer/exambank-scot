@@ -1015,14 +1015,17 @@ My library is one page with both lists, each course's own.
   more than one asks first ("Delete 2 questions?"), and so does deleting a question a paper uses, which takes it out of
   those papers too.
 - **Where your questions are kept.** A line says your questions are stored on this device, with Download Backup (all
-  courses): every course's questions with their versions, in one file (`bkBackup`, "My questions (date).json"), and that a
+  courses): every course's questions with their versions, and every course's saved papers, in one file
+  (`bkBackup`, "My questions (date).json"), and that a
   backup and Import move them to another device. On Safari, the line says that Safari deletes them after 7 days of not
   visiting. Where the
   browser keeps nothing (blocked site data, some private windows), it says so: download them before you leave.
 - **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
   questions, each under a new id, one here already as it is not kept twice; each goes to its own course, and the toast
-  names the courses other than this one ("2 questions to H Physics's"). A backup's versions come with its questions. A paper file goes into its course's saved
-  papers with the questions of your own it holds, and the toast offers Open. Everything a file brings is checked first,
+  names the courses other than this one ("2 questions to H Physics's"). A backup's versions come with its questions, and
+  its papers go back as paper files do. A paper file goes into its course's saved papers with the questions of your own
+  it holds, every field naming one of them renamed to its new id (`bdRenamed`, `BD_ID_FIELDS`), one here already as it
+  is not kept twice, and the toast offers Open. Everything a file brings is checked first,
   and a question that fails is left out and counted ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
 
 Your questions are the editor's ([editor.md](editor.md)) and the saved papers the builder's, both kept in IndexedDB

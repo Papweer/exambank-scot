@@ -524,17 +524,30 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
 const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
                                             questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
 const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
-async function bdImportPaper(data) {                       // -> {title, course, id, refused (its questions left out)} or null (not a paper of a course here)
+// A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
+// (one list, so a question taken under a new id is renamed everywhere in a paper: )
+const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
+function bdRenamed(snap, own) {
+  const key = k => { const i = k.indexOf("|"); return `${own(k.slice(0, i))}${k.slice(i)}`; }, one = { id: own, key };
+  return { ...snap, ...Object.fromEntries(Object.entries(BD_ID_FIELDS).map(([f, how]) => {
+    const [kind, pair] = how.split(" ");
+    return [f, (snap[f] || []).map(v => pair ? [one[kind](v[0]), v[1]] : one[kind](v))];
+  })) };
+}
+// a paper file's paper into its course's saved papers, with the questions of your own it holds (data.known: ids already
+// renamed, a backup's) -> {title, course, id, refused (its questions left out), same (one here already as it is)} or null
+// (not a paper of a course here)
+async function bdImportPaper(data) {
   const course = SITE.courses.find(c => c.id === data?.course), raw = bdCleanSnap(data?.paper);
   if (!course || !raw) return null;
-  const { map, refused } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? id;
-  const keyed = ([k, v]) => { const [id, part] = k.split("|"); return [`${own(id)}|${part}`, v]; };
-  const snap = { ...raw, basket: raw.basket.map(own), keep: raw.keep.map(([id, ls]) => [own(id), ls]), given: raw.given.map(keyed), space: raw.space.map(keyed),
-                 breaks: raw.breaks.map(own), pbreaks: raw.pbreaks.map(k => keyed([k])[0]) };
-  const entry = { id: `paper-${Date.now()}`, title: snap.title, at: Date.now(), snap };
-  if (course.id === bdShelfOf) { bdPaperList().push(entry); await bdKeepNow(); }
+  const { map, refused } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? data.known?.get(id) ?? id;
+  const snap = bdRenamed(raw, own), here = course.id === bdShelfOf;
+  const rec = here ? null : BK.papers.get(course.id) || { course: course.id, papers: bdShelves[course.id]?.papers || [], hand: null };
+  const list = here ? bdPaperList() : rec.papers, same = list.find(p => JSON.stringify(p.snap) === JSON.stringify(snap));
+  if (same) return { title: snap.title, course, id: same.id, refused, same: true };
+  const entry = { id: `paper-${Date.now()}${list.length}`, title: snap.title, at: Date.now(), snap };
+  if (here) { list.push(entry); await bdKeepNow(); }
   else {                                                   // (another course's: into its record, read when it is next shown)
-    const rec = BK.papers.get(course.id) || { course: course.id, papers: bdShelves[course.id]?.papers || [], hand: null };
     if (bdShelves[course.id] && !bdShelves[course.id].papers) bdShelves[course.id].papers = rec.papers;
     rec.papers.push(entry);
     BK.papers.set(course.id, rec);

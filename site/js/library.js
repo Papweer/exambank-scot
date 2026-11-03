@@ -93,7 +93,7 @@ async function lbImported(files) {
   const { added, refused: alone, papers, other, courses } = await bkImport(files), took = [];
   for (const data of papers) took.push(await bdImportPaper(data));
   const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too: )
-  const here =took.filter(t => t?.course.id === C.id), there = took.filter(t => t && t.course.id !== C.id), bad = took.filter(t => !t).length + other;
+  const fresh = took.filter(t => t && !t.same), here = fresh.filter(t => t.course.id === C.id), there = fresh.filter(t => t.course.id !== C.id), bad = took.filter(t => !t).length + other;
   const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);   //
   const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} this site cannot read left out` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),

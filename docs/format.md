@@ -485,7 +485,8 @@ one's `ms_style`) copied from the course's newest written question, `pieces`, `m
 
 **A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
 (`bkFile`). **A backup** is a bank file of every course's questions of yours, with their saved versions,
-`"versions": {id: [{at, snap}]}` (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question
+`"versions": {id: [{at, snap}]}`, and every course's saved papers, `"papers": [{course, title, snap}]`, restored as paper
+files are (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question
 (any object with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the
 file's, else the course shown), and a backup's versions come with it, each checked as the question is
 (`bkTake`, `bkVersionsOf`).

@@ -1085,6 +1085,20 @@ async function storage() {
     return C.mine.map(e => BK.recs.get(e.id).versions.length);
   }, id);
   check(restored.length === 1 && restored[0] === 3, "storage: Import brings a backup's versions back", JSON.stringify(restored));
+  const papersBack = await page.evaluate(async () => {         // (its saved papers too, under its questions' new ids: )
+    const mine = C.mine[0].id, snap = { ...bdBlank(), title: "With mine", basket: [mine], breaks: [mine], msbreaks: [mine] };
+    bdPaperList().push({ id: "paper-t", title: snap.title, at: Date.now(), snap });
+    await bdKeepNow();
+    const file = new File([JSON.stringify(bkBackup())], "backup.json"), held = JSON.parse(await file.text()).papers.length;
+    bkDelete([mine]); bdPaperList().length = 0; await bdKeepNow();
+    await lbImported([file]);
+    const now = C.mine[0]?.id, p = bdPaperList().find(x => x.title === "With mine");
+    await lbImported([file]);
+    const again = bdPaperList().filter(x => x.title === "With mine").length;
+    bdPaperList().length = 0; await bdKeepNow();               // (gone again: the checks after it count questions alone)
+    return { held, renamed: !!now && now !== mine && [p?.snap.basket, p?.snap.breaks, p?.snap.msbreaks].every(l => l?.join() === now), again };
+  });
+  check(papersBack.held === 1 && papersBack.renamed && papersBack.again === 1, "storage: a backup holds the saved papers, restored with every field under its questions' new ids, once", JSON.stringify(papersBack));
   await open(page, await page.evaluate(() => C.mine[0].id));
   const db = await page.evaluate(() => { window._db = BK.db; BK.db = null; return true; });
   await page.click('.ed-answer [data-v="B"]');
