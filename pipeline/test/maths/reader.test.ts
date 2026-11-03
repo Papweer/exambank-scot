@@ -1157,3 +1157,18 @@ test("a gap wider than a row's letter pitch is a space between upright words (AH
   const name = [{ c: "=", x: 90, y: 100, f: SYM, sz: 12, w: 6 }, ...spaced("powerfor", { 0: 1.5, 1: 1.5, 2: 1.5, 3: 0, 4: 1.5, 5: 1.5, 6: 1.5 })];
   assert.ok(!texs(name).some((t) => t.includes("\\ ")), texs(name).join(" "));
 });
+
+test("a fraction its size leaves in doubt, raised after its base, is its power, set \\tfrac (old Higher 2014 scheme Q5's (3t+4)^{1/2})", () => {
+  const gs: G[] = [{ c: "(", x: 100, y: 120, sz: 12.3, f: UP, w: 4.1 }, { c: "3", x: 104.1, y: 120, sz: 12.3, f: UP, w: 6.2 }, { c: "t", x: 110.3, y: 120, sz: 12.3, f: IT, w: 3.4 },
+    { c: "+", x: 115, y: 120, sz: 12.3, f: SYM, w: 6.9 }, { c: "4", x: 123.2, y: 120, sz: 12.3, f: UP, w: 6.2 }, { c: ")", x: 129.4, y: 120, sz: 12.3, f: UP, w: 4.1 },
+    { c: "1", x: 134.6, y: 107.7, sz: 10.02, f: UP, w: 5 }, { c: "2", x: 134.6, y: 118.2, sz: 10.02, f: UP, w: 5 }];
+  assert.deepEqual(texs(gs, [bar(134, 140.2, 109.2)]).map((t) => t.replace(/\\left|\\right/g, "")), ["(3t+4)^{\\tfrac{1}{2}}"]);
+});
+
+test("a line of brackets and dots alone is sized by its brackets, never by its power's digits (Higher Mathematics 2015 scheme Q8's (...)^{1/2})", () => {
+  const gs: G[] = [{ c: "(", x: 100, y: 120, sz: 12.12, f: UP, w: 4.1 }, ...[0, 1, 2].map((k) => ({ c: ".", x: 104 + 3.05 * k, y: 120, sz: 12.12, f: UP, w: 3.05 })),
+    { c: ")", x: 113.1, y: 120, sz: 12.12, f: UP, w: 4.1 }, { c: "1", x: 118, y: 106.5, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 118.1, y: 116.3, sz: 7, f: UP, w: 3.5 }];
+  const got = read(gs, [bar(117.6, 122, 109.5)]);
+  assert.equal(got.length, 1);
+  assert.ok(Math.abs(got[0]!.size - 12.12) < 0.2, `${got[0]!.size} ${got[0]!.tex}`);
+});

@@ -206,7 +206,10 @@ function formulaSize(base: Item[], input: ReadInput): number {
   const own = plain.filter(numberGlyph), numbers = (own.length ? own : full.filter(numberGlyph)).map((g) => g.size);
   // a stretched bracket keeps the formula's size: "(1)", its digits full size
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));
-  let sz = maths.length ? median(maths) : fences.length ? Math.max(median(fences.map((g) => g.size)), top)
+  // a line of brackets and dots alone, its constructs small (a power's), "(...)^{½}": its brackets' size, never its
+  // power's digits (Higher Mathematics 2015 scheme Q8); a lone point is no measure, N5 Applications'
+  const bracketed = !plain.some((g) => !POINTS.includes(g.c)) && base.filter(isCon).every((c) => c.small) ? glyphs.filter((g) => "()[]".includes(g.c)).map((g) => g.size) : [];
+  let sz = bracketed.length ? median(bracketed) : maths.length ? median(maths) : fences.length ? Math.max(median(fences.map((g) => g.size)), top)
     : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));
   // a big operator alone at full size, its limits small: the text's size it is set larger than, as its limits are read:
   // old AH 2007 scheme Q4's 18 pt ∫ over its own line, 12 pt

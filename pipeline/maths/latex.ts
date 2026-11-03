@@ -401,7 +401,8 @@ class Printer {
         const share = (r: Row) => partShare(r, this.cut);
         const big = Math.min(share(n.num), share(n.den)) >= this.cut;
         const num = this.offCentre(n.num, c, this.line(n.num, join(at, "num"))), den = this.offCentre(n.den, c, this.line(n.den, join(at, "den")));
-        if (big) return `\\dfrac{${num}}{${den}}`;
+        if (big) return `${script ? "\\tfrac" : "\\dfrac"}{${num}}{${den}}`;   // (a power's in its script's size: old Higher 2014
+                                                    //  scheme Q5's (3t+4)^{1/2})
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
         // a pile's rows are set in display style: a \frac would draw full size, old Higher 2009 scheme Q7
         return `${(script && top >= TFRAC * this.size) || at.includes("row") ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;

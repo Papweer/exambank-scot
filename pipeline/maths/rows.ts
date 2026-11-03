@@ -211,7 +211,10 @@ function smallLevels(order: readonly Item[], lv: Levels, main: readonly Item[], 
     const was = order[b], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;
     // a fraction by its full-size glyphs, its size a median of them and their powers: old AH 2014 scheme Q2's beside its binomial
     const large = t.node.k === "frac" ? Math.max(...[...glyphsOf(t)].map((g) => g.size)) : t.size;
-    if (!((t.node.k === "sqrt" ? t.small && t.size < share * against : t.small) || large < share * em)) return;
+    // a fraction its size leaves in doubt, its digits under the line's main size, is its base's power where its bar
+    // stands RAISED over the line: old Higher 2014 scheme Q5's (3t+4)^{1/2}, its digits 10.02 pt on a 12.3 pt line
+    const raised = t.node.k === "frac" && !!was && large < MAIN * em && t.axis < base - RAISED * em;
+    if (!((t.node.k === "sqrt" ? t.small && t.size < share * against : t.small) || large < share * em || raised)) return;
     let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
     if (l < 0 && !closes(order[k - 1])) l = 0;
     const before = order.slice(0, k).reverse().find((h): h is MG => !isCon(h) && !!lv.get(h) && t.box[0] - h.box[2] <= NEAR_BASE * t.size && h.box[1] < t.box[3] && t.box[1] < h.box[3]);

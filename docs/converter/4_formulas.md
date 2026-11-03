@@ -411,7 +411,9 @@ against it, measured to what stands on that row: a power between them is no gap 
   what stands on the line (Word's `e^{−0·2t}`, its − smaller and high), and dots within `RISE_FULL` of it.
   Small letters and digits right after a letter on its own baseline, no larger than `LEVEL_SUB` (0.75) of it, are its
   subscript ("T_kelvin": `levelSubscripts`). A small construct whose axis stands `RAISED` (0.45 em) over the baseline is
-  an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level (`e^{∫…}`), but before a prescript, whose letter is on the line (∑ ¹³C_r). A drawn bar across the line's baseline is on it, whatever the size of what it stands beside (`|ᵥ r_P|²`).
+  an exponent, `LOWERED` (0.1 em) under it a subscript; so is a fraction its size leaves in doubt, its digits under
+  `MAIN` of the line, that stands `RAISED` over it after a base (old Higher 2014 scheme Q5's (3t+4)^{1/2}, its digits
+  10.02 pt on a 12.3 pt line). A big operator stands at its operand's level (`e^{∫…}`), but before a prescript, whose letter is on the line (∑ ¹³C_r). A drawn bar across the line's baseline is on it, whatever the size of what it stands beside (`|ᵥ r_P|²`).
 - **Scripts attach** to the base just before them when it ends within `NEAR_BASE` (0.6 em); a sign MathJax spaces, an
   arrow, a slash or a comma takes none, so scripts there wait for the next base as its **prescripts** (a nuclide's
   ²³⁸₉₂U). A prescript running on under its base continues the stack ("⁰₋₁e"). One with no letter to stand on, a
@@ -529,6 +531,9 @@ big operators left out. Its **size**, the size its LaTeX is set at:
 
 - the median size of its maths-face letters on its line (never a scaled glyph, a level subscript or a big operator),
   those within the script share of the largest; with none on its line, its constructs' full-size glyphs';
+- a line of brackets and dots alone whose constructs are small, a power's: its brackets' size ("(...)^{½}", Higher
+  Mathematics 2015 scheme Q8, never its power's digits; a lone point is no measure: N5 Applications 2018 scheme Q8's
+  15 pt ⋅ among 11 pt digits);
 - else its stretched brackets' size (a mark's digits in MathType's stretched brackets: "(1)");
 - else its numbers' size over `number` (MathType sets numbers at 11 pt in 12 pt maths);
 - a big operator alone at full size: its size over `DISPLAY`;
@@ -574,7 +579,8 @@ printed as a line.
 **Constructs**:
 
 - **Fractions.** `\dfrac` where both parts' largest glyphs are at least `SMALL_PARTS` (0.85) of the formula's size
-  (digits counted at their size over `number`; a fraction inside counted a script level up); else `\tfrac` where it is
+  (digits counted at their size over `number`; a fraction inside counted a script level up), `\tfrac` such a fraction
+  set as a script (a power, ); else `\tfrac` where it is
   set as a script with letters or digits at least `TFRAC` of the size (TFRAC is (s + s²)/2 of `style.json` `script` s,
   0.55); else `\frac`. Word sets a text fraction's parts larger than its scripts (0.73 against 0.63), so the cut is not
   the script share.
