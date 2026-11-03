@@ -275,7 +275,7 @@ function bdRow(id, num) {
   const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${refs.length
     ? `<span class="bd-cflag bd-crefs" title="It mentions ${esc(refs.join(", "))} as printed: check them against this paper, or edit a copy">${icon("info")}</span>` : ""}`;
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
-    <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i>${esc(shortTopic(bdTopic(id)))}</span></span>${flag}
+    <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
 }
 function bdContents() {
@@ -341,9 +341,9 @@ function bdTally() {
 function bdBalance() {
   const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const fig = n => { const h = Math.round(n * 2) / 2; return Math.abs(n - h) < 1e-6 ? markStr(h) : n.toFixed(1); };   // (an alternative's share: ½, or a third to a tenth)
-  const row = (l, n, cls = "bd-brow") => `<div class="${cls}"><span>${l}</span><b>${fig(n)}</b><small>${Math.round(100 * n / total)}%</small></div>`;
+  const row = (l, n, cls = "bd-brow", dot = "") => `<div class="${cls}"><span>${dot}<span class="oneline">${l}</span></span><b>${fig(n)}</b><small>${Math.round(100 * n / total)}%</small></div>`;
   return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${fig(units[u].marks)} mark${units[u].marks === 1 ? "" : "s"}"></i>`).join("")}</div>
-    <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
+    <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(esc(unitShort(u)), units[u].marks, "bd-brow", '<i class="dot"></i>')}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
     ${labelled("routine") ? `<h3 class="fgroup-title">Routine or non-routine</h3>

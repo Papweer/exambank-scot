@@ -56,6 +56,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .grow { flex: 1; }
+.oneline { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* (words cut short with an ellipsis: their own box, as a flex row's own text takes none) */
 .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { transition: none !important; animation: none !important; } }
 @container app (min-width: 1024px) { .narrow-only { display: none !important; } }

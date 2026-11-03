@@ -34,7 +34,7 @@ function lbQuestion(e) {
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div>${badge}</div>
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>
       ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The bank's question has changed</span>` : ""}
-      <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i>${esc(shortTopic(e.topics[0]))}</span>
+      <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i><span class="oneline">${esc(shortTopic(e.topics[0]))}</span></span>
       <span>${plural(e.marks, "mark")} · changed ${bdWhen(e.modified)}</span></div>
     <div class="lb-acts">${sel ? "" : `${btn("Edit", "edit", { sm: true, attrs: `data-act="edit" data-id="${e.id}"` })}${lbMore(key)}`}</div></div>`;
 }
