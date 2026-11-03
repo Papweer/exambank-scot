@@ -316,7 +316,9 @@ characters (a ligature named by place) is a name.
 
 One glyph has one outline in every subset of a font, so a glyph unnamed in one document is named by the documents
 whose text layer names its outline key. `voteSummary(raw)` counts, for every glyph with ink that the PDF names, a vote
-`{key: {char: n}}`, and lists the unnamed glyphs. `courseVotes(course)` merges the summaries of the course's papers and
+`{key: {char: n}}`, and lists the unnamed glyphs; a font's .notdef (glyph id 0, a box no character) casts none, nor is
+it proposed from or for by the naming tool (N5 Applications 2023's scheme voted its box "≃", the tool named another
+box from it: ). `courseVotes(course)` merges the summaries of the course's papers and
 schemes (not its supplementary sheets) and of every `shared/font_sources/*.pdf` (papers of other subjects, voters
 only), and caches them in `courses/<c>/pipeline/cache/votes.bin` under a stamp of `names.ts` and every voter's trace
 key (counting reads every trace: about 14 s a course, 0.1 s from the cache).

@@ -44,7 +44,8 @@ for (const id of allCourses()) {
     const raw = rawDoc(c, src);
     for (let k = 0; k < raw.kinds.n; k++) {
       const key = hex(raw.kinds.key[k]!);
-      if (refs.has(key) || hidden.has(key) || Number.isNaN(raw.kinds.ink[4 * k]!)) continue;
+      if (refs.has(key) || hidden.has(key) || Number.isNaN(raw.kinds.ink[4 * k]!) || raw.kinds.gid[k] === 0) continue;   // (nor a
+                                                    // font's .notdef, a box: MT Extra's named "≃" by another box)
       const ch = keys.keys[key]?.c ?? voted(votes, raw.kinds.key[k]!);
       if (!ch || [...ch].length !== 1 || !ch.trim()) continue;
       const shape = shapeOf(raw.kinds.outline[k]!);
@@ -73,7 +74,7 @@ for (const src of course.sources()) {
   raw.pages.forEach((page, p) => {
     for (let g = 0; g < page.glyphs.n; g++) {
       const kind = page.glyphs.kind[g]!;
-      if (kind < 0 || Number.isNaN(raw.kinds.ink[4 * kind]!)) continue;
+      if (kind < 0 || Number.isNaN(raw.kinds.ink[4 * kind]!) || raw.kinds.gid[kind] === 0) continue;
       const key = hex(raw.kinds.key[kind]!);
       if (targets.has(key)) continue;
       const frozen = keys.frozen[key]?.c;

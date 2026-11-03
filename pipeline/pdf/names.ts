@@ -95,6 +95,7 @@ export function voteSummary(raw: RawDoc): VoteSummary {
       const c = textName(raw, page, g);
       if (c === undefined) continue;
       const kind = page.glyphs.kind[g]!, key = inkedKey(raw, kind);
+      if (kind >= 0 && raw.kinds.gid[kind] === 0) continue;   // (a font's .notdef, a box no character: never voted)
       if (c === null) {
         const [x, y] = glyphOrigin(page, g);
         unnamed.push({ page: p, x, y, key, font: raw.fonts.name[page.glyphs.font[g]!]! });

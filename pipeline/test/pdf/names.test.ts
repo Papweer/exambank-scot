@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
-import { inkedKey, namesFrom, readGlyphKeys, textName } from "../../pdf/names.ts";
+import { inkedKey, namesFrom, readGlyphKeys, textName, voteSummary } from "../../pdf/names.ts";
 import { rawDoc } from "../../pdf/raw.ts";
 import { glyphOrigin } from "../../pdf/trace.ts";
 
@@ -37,4 +37,13 @@ test("a hand-named glyph is found by its new key: N5 Chemistry 2020 MS's Wingdin
     found++;
   }
   assert.equal(found, 1);
+});
+
+test("a font's .notdef, a box, is never voted for or named (old Higher Mathematics 2009 MS p3's, N5 Physics 2020 MS's in MT Extra)", () => {
+  for (const [c, src] of [["higher-mathematics", "old_higher_2009_ms"], ["n5-physics", "modern_2020_ms"]] as const) {
+    const raw = rawDoc(loadCourse(c), src), { votes } = voteSummary(raw), keys = readGlyphKeys().keys;
+    const boxes = Array.from({ length: raw.kinds.n }, (_, k) => k).filter((k) => raw.kinds.gid[k] === 0).map((k) => inkedKey(raw, k)).filter((k) => k !== null);
+    assert.ok(boxes.length, `${src} has a .notdef with ink`);
+    for (const k of boxes) { assert.ok(!votes.has(k)); assert.equal(keys[hex(k)], undefined); }
+  }
 });
