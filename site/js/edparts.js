@@ -34,9 +34,11 @@ function ptFind(list, key, parent = null) {
   return null;
 }
 const ptHeight = n => n.kids.length ? 1 + Math.max(...n.kids.map(ptHeight)) : 0;   // (levels under it)
-function ptLabels(roots) {                                   // part object -> the label its place gives it
-  const out = new Map();
-  const walk = (list, up, d) => list.forEach((n, k) => { const l = up ? `${up}.${partName(d, k)}` : partName(0, k); out.set(n.p, l); walk(n.kids, l, d + 1); });
+function ptLabels(roots) {                                   // part object -> the label its place gives it (each level lettered as the question's)
+  const out = new Map(), had = [];
+  (function seen(list) { for (const n of list) { if (n.p.label && !n.p.label.startsWith("+")) had.push(n.p.label); seen(n.kids); } })(roots);
+  const name = partNamer(had);
+  const walk = (list, up, d) => list.forEach((n, k) => { const l = up ? `${up}.${name(d, k)}` : name(0, k); out.set(n.p, l); walk(n.kids, l, d + 1); });
   walk(roots, null, 0);
   return out;
 }
@@ -133,7 +135,10 @@ function ptFresh(q, ids = null) {                            // a new part objec
 // their part objects; a part that changed level moved to its level's indent (its text and drawings, its marks left at
 // the column's edge); every part label placed again: a part's on its piece's first line, and a lead-in's with no piece
 // on the first line of the first piece under it, in its level's place; in the marking rows the same, each label in
-// its level's cell (two in one cell set one under the other), the question's number in the first row
+// its level's cell (two in one cell set one under the other), the question's number in the first row. Only the parts'
+// frames are written: every other frame (the stem, a source, the row of a question marked whole) stays as it was but
+// for the part it names. A part printed in another's frame (`same`) points at that frame by its new key, and that frame
+// prints its label too; the frame of a part gone goes to the first part printed in it
 function ptApply(q, roots) {
   const g = ptGrid(q), was = new Map((q.parts || []).map(p => [p, p.label])), now = ptLabels(roots);
   const map = new Map([...was].filter(([p]) => now.has(p)).map(([p, l]) => [l, now.get(p)]));   // old label -> new
@@ -153,11 +158,12 @@ function ptApply(q, roots) {
   const flat = [];
   const walk = (list, up) => list.forEach(n => { flat.push([n, up]); walk(n.kids, n); });
   walk(roots, null);
-  const pieces = q.pieces.stem ? { stem: q.pieces.stem } : {}, ms = q.ms?.q ? { q: q.ms.q } : {};
+  const owned = new Set(was.values()), others = fs => Object.fromEntries(Object.entries(fs || {}).filter(([k]) => !owned.has(k)));
+  const pieces = others(q.pieces), ms = others(q.ms);
   for (const [n] of flat) {
     const p = n.p, old = was.get(p), lbl = now.get(p), d = ptDepth(lbl);
     let pc = p._piece || (old != null ? q.pieces[old] : null), row = p._ms || (old != null ? q.ms?.[old] : null);
-    if (pc && old != null && !p._piece && ptDepth(old) !== d) {   // (a part moved to another level: its text to that level's indent)
+    if (pc?.objects && old != null && !p._piece && ptDepth(old) !== d) {   // (a part moved to another level: its text to that level's indent)
       const lbl = pc.objects.find(o => o.t === "slot" && o.k === "label" && o.part === old);
       const own = pc.objects.filter(o => o.t === "text" && (!lbl || o.x > lbl.x)).sort((a, b) => a.x - b.x)[0];
       const dx = g.t[d] - (own ? own.x : g.t[ptDepth(old)]);
@@ -172,7 +178,24 @@ function ptApply(q, roots) {
     if (up) p.parent = now.get(up.p); else delete p.parent;
     for (const f of ["_piece", "_ms", "_next"]) delete p[f];
   }
+  for (const [fs, old] of [[pieces, q.pieces], [ms, q.ms || {}]]) {   // (`same`: the frame it names by its new key)
+    const heir = new Map();                                  // (a frame whose part is gone: the key of the first part printed in it)
+    for (const [k, f] of Object.entries(fs)) {
+      if (f.same == null) continue;
+      const to = owned.has(f.same) ? map.get(f.same) ?? heir.get(f.same) : f.same;
+      if (to != null) { fs[k] = { ...f, same: to }; continue; }
+      const { same, ...rest } = f;
+      if (!old[same]?.objects) continue;
+      fs[k] = { ...rest, ...old[same], objects: ptDropSlots(old[same].objects, o => o.part === same) };
+      printed.set(fs[k], printed.get(old[same]));            // (its labels where they printed)
+      heir.set(same, k);
+    }
+  }
   q.parts = flat.map(([n]) => n.p);
+  if (q.alternatives) {                                      // (an either/or's: those still parts of their own)
+    const alts = q.alternatives.map(a => map.get(a)).filter(l => l && !l.includes("."));
+    if (alts.length > 1) q.alternatives = alts; else delete q.alternatives;
+  }
   for (const p of q.parts) if (p.depends_on) {
     p.depends_on = p.depends_on.map(l => map.get(l)).filter(l => l && l !== p.label);
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; }
@@ -181,10 +204,11 @@ function ptApply(q, roots) {
     if (o.t === "slot" && o.part) o.part = o.part === "+" ? null : map.get(o.part) ?? null;
     retarget(edKids(o));
   } };
-  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); if (k !== "stem") for (const o of pc.objects || []) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }   // (the text's: the question's own)
-  for (const [k, row] of Object.entries(ms)) { retarget(row.objects); const own = list => { for (const o of list) { if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; own(edKids(o) || []); } }; own(row.objects); }
-  q.pieces = pieces; q.ms = ms;
   const order = q.parts.map(p => p.label), lead = new Set(q.parts.filter(p => order.some(l => l.startsWith(`${p.label}.`))).map(p => p.label));
+  for (const f of Object.values(pieces)) if (f.part != null && owned.has(f.part)) { const to = map.get(f.part); if (to) f.part = to; else delete f.part; }   // (a source a part names: that part's)
+  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); if (order.includes(k)) for (const o of pc.objects || []) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }   // (the text's: the question's own)
+  for (const [k, row] of Object.entries(ms)) { retarget(row.objects); const own = list => { for (const o of list) { if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; own(edKids(o) || []); } }; own(row.objects || []); }
+  q.pieces = pieces; q.ms = ms;
   // the labels each piece prints: its own, and those of the lead-ins with no piece of their own it is the first under
   const prints = (has, k) => {
     const out = [];
@@ -192,10 +216,11 @@ function ptApply(q, roots) {
     if (has[k]) out.push(k);
     return out;
   };
+  const printsIn = (has, k) => order.filter(l => l === k || has[l]?.same === k).flatMap(l => prints(has, l));   // (and those printed in it)
   for (const [k, pc] of Object.entries(pieces)) {
-    if (k === "stem") continue;
+    if (!order.includes(k) || !pc.objects) continue;
     pc.objects = pc.objects.filter(o => !(o.t === "slot" && o.k === "label"));
-    pc.objects.unshift(...prints(pieces, k).map(l => { const was = asBefore(pc, l)?.[0];
+    pc.objects.unshift(...printsIn(pieces, k).map(l => { const was = asBefore(pc, l)?.[0];
       return { id: `${k}-l-${l}`, t: "slot", k: "label", part: l, x: was ? was.x : round2(ptLabelX(g, l)), y: was ? was.y : 0 }; }));
     if (!lead.has(k) && !pc.objects.some(o => o.t === "slot" && o.k === "marks")) pc.objects.push({ id: `${k}-m`, t: "slot", k: "marks", part: k, x: pc.w, y: 0 });
     if (lead.has(k)) pc.objects = pc.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
@@ -217,7 +242,7 @@ function ptApply(q, roots) {
       } else row.objects.push({ ...slot, x: at.x, y: at.y });
     };
     if (first && g.num) put({ id: `${k}-n`, t: "slot", k: "num" }, g.num);
-    for (const l of prints(ms, k)) { const at = g.ms[Math.min(ptDepth(l), PT_MAX)]; if (at) put({ id: `${k}-ml-${l}`, t: "slot", k: "label", part: l }, at); }
+    for (const l of printsIn(ms, k)) { const at = g.ms[Math.min(ptDepth(l), PT_MAX)]; if (at) put({ id: `${k}-ml-${l}`, t: "slot", k: "label", part: l }, at); }
     first = false;
   }
   let n = edMaxId(q);                                        // (the slots made here take ids of the question's kind)
@@ -256,6 +281,8 @@ function ptSplit(n) {                                        // a marked part ge
   return { p: { label: "+lead", marks: null, meta: {} }, kids: [{ p: n.p, kids: [] }] };
 }
 const ptAddBeside = (key, after) => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n) + after, 0, n); return n; };
+const ptDropSlots = (list, drop) => list.filter(o => !(o.t === "slot" && drop(o))).map(o => o.children ? { ...o, children: ptDropSlots(o.children, drop) }
+  : o.cells ? { ...o, cells: o.cells.map(c => ({ ...c, children: ptDropSlots(c.children || [], drop) })) } : o);   // (in groups and table cells too)
 const ptNoSlots = (list, kinds) => list.filter(o => !(o.t === "slot" && kinds.includes(o.k))).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: ptNoSlots(c.children || [], kinds) })) } : o);   // (in a table's cells too)
 const PT_OPS = {
   whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question's one part can be the question itself",
@@ -336,8 +363,10 @@ const PT_OPS = {
     const copy = node => {
       const p = JSON.parse(JSON.stringify(node.p)), old = node.p.label;
       const mine = list => { for (const o of list || []) { if (o.t === "slot" && o.part === old) o.part = `+${old}`; mine(edKids(o)); } };
-      if (q.pieces[old]) { p._piece = JSON.parse(JSON.stringify(q.pieces[old])); ptReId(p._piece.objects, next); mine(p._piece.objects); }
-      if (q.ms?.[old]) { p._ms = JSON.parse(JSON.stringify(q.ms[old])); ptReId(p._ms.objects, next); mine(p._ms.objects); }
+      const frame = fs => fs?.[old]?.same == null ? fs?.[old]   // (one printed in another's frame: a copy of that frame, with its own slots only)
+        : fs[fs[old].same]?.objects && { ...fs[fs[old].same], objects: ptDropSlots(fs[fs[old].same].objects, o => o.part && o.part !== old) };
+      if (frame(q.pieces)) { p._piece = JSON.parse(JSON.stringify(frame(q.pieces))); ptReId(p._piece.objects, next); mine(p._piece.objects); }
+      if (frame(q.ms)) { p._ms = JSON.parse(JSON.stringify(frame(q.ms))); ptReId(p._ms.objects, next); mine(p._ms.objects); }
       p.label = `+${old}`;
       return { p, kids: node.kids.map(copy) };
     };
@@ -523,7 +552,7 @@ function ptActs(row, again = false) {                        // a row's tools, m
   const k = box.dataset.k;
   box.innerHTML = (box.closest(".ed-plabel") ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])] : PT_ACTS).map(([d, ic, l]) => {   // (on the page, room for them)
     const r = ptWould(PT_OPNAMES[d](k));
-    const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partName(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
+    const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partNamer(ptParts())(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
     return `<button class="iconbtn" data-pt="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;
   }).join("") + iconbtn("more", `${label(k)}: duplicate, delete…`, `data-pt="rowmenu" data-k="${k}" aria-haspopup="true"`);
   box.dataset.made = "1";

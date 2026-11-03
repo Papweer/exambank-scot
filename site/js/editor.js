@@ -99,9 +99,15 @@ const edDirty = () => edSnap() !== ED.saved;
 
 // ---------- changes, undo, saving ----------
 function edChange(fn, { merge = null } = {}) {              // merge: a key; a change with the last one's key joins its step
-  const before = edSnap();
-  fn(ED.q);
-  edFitRows();
+  const before = edSnap(), was = { ...ED.q };
+  try { fn(ED.q); edFitRows(); }
+  catch (err) {                                            // (a change made whole or not at all: on a throw the copy as it was)
+    for (const k of Object.keys(ED.q)) if (!(k in was)) delete ED.q[k];
+    Object.assign(ED.q, was);
+    edRestore(before);
+    console.error(err);
+    return toast("That could not be done: your question is as it was");
+  }
   if (edSnap() === before) return;
   const now = Date.now();
   if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); ED.redo = []; }
@@ -342,7 +348,7 @@ function edCanvas(box) {
   const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
   const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) blocks.push({ id: `places:${after}|${before}`, sig: [h], make: () => html(h).firstChild }); };
   for (const [key] of pieces) {
-    if (placing && key !== "stem") {                        // (the place before a part: before the lead-ins whose label it prints)
+    if (placing && order.includes(key)) {                   // (the place before a part: before the lead-ins whose label it prints; none by a source)
       const b = ptCarried(key)[0] || key;
       places(order[order.indexOf(b) - 1] || null, b);
     }

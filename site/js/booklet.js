@@ -257,11 +257,11 @@ const bdMarksOf = ids => sum(ids, bdMarks);
 const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
 function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out
   if (!BD.keep.has(id) || !BD.L.relabel) return null;
-  const map = {}, count = {};
-  for (const p of (C.byId[id].parts || []).filter(p => bdKeeps(id, p.label))) {
+  const map = {}, count = {}, parts = C.byId[id].parts || [], name = partNamer(parts.map(p => p.label));   // (as the question letters each level)
+  for (const p of parts.filter(p => bdKeeps(id, p.label))) {
     const path = p.label.split("."), depth = path.length - 1, up = depth ? map[path.slice(0, -1).join(".")] : "";
     const n = count[`${up}|${depth}`] = (count[`${up}|${depth}`] ?? -1) + 1;
-    map[p.label] = (up ? `${up}.` : "") + partName(depth, n);
+    map[p.label] = (up ? `${up}.` : "") + name(depth, n);
   }
   return map;
 }

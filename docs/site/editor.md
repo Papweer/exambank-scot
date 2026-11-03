@@ -434,9 +434,17 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add
 
 - **Three levels at most**: (a), (i), (A) (`PT_MAX = 2`). A part goes at most one level deeper than the part above it
   and never inside itself; a refusal is said in a toast.
-- **Labels from the tree.** Every part is lettered again from its place (`ptLabels`: a, b … at the top; i, ii … under
-  it; A, B … under that). Pieces and marking rows go with their part, so a part keeps its content wherever it goes.
-  A part's `depends_on` follows the relabelling (a reference to a part that is gone is dropped, with its `given`).
+- **Labels from the tree.** Every part is lettered again from its place, each level as the question letters it (its
+  first label there: an either/or's A and B, Higher Philosophy's (i) at the top, Chemistry's (I) at the fourth level;
+  `ptLabels`, `partNamer`), else the house's: a, b … at the top; i, ii … under it; A, B … under that. Pieces and
+  marking rows go with their part, so a part keeps its content wherever it goes. A part's `depends_on` and an
+  either/or's `alternatives` follow the relabelling (a reference to a part that is gone is dropped, with its `given`;
+  an either/or left with one alternative is none).
+- **Only the parts' frames are written**. Every other frame stays as it was: the stem, a source
+  (`source:A`, its `part` following the relabelling, dropped with its part) and the row of a question marked whole. A
+  part printed in another's frame (`same`: merged marking rows, a part printed in the stem) points at that frame by its
+  new key, and that frame prints its label too; when the part whose frame it is goes, the frame goes to the first part
+  printed in it. A duplicate of such a part copies the frame it is printed in, with its own slots only.
 - **A part moved to another level** takes that level's indent: its text and drawings move by the difference (its marks
   stay at the column's edge). The indents are the question's own, learnt from its pieces (`ptGrid`: each level's median
   text edge and label place), else the house grid: (a)'s text 48.6 pt from the number edge, (i)'s 78.6 pt and (A)'s
@@ -524,6 +532,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 
 - **Undo** keeps snapshots of what a save keeps (`bkSnapOf`: the pieces, marking rows, parts, answer, meta and marks).
   Each change is one step (`edChange`); a gesture (a resize, a turn) is one step at its end (`edBegin`, `edCommit`).
+  A change is made whole or not at all: one that throws leaves the copy as it was and says so.
   Changes with the same key within 1.2 s join one step (a run of nudges, a field typed), a run of typing within 1.5 s
   (`txEdit`). 200 steps are kept.
 - **Drafts.** What is not saved is written as a draft 500 ms after each change (`edDraftSoon`), and at once when the

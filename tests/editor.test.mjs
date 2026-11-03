@@ -1347,12 +1347,45 @@ async function newParts() {
   await ctx.close();
 }
 
-// a question with sources (History's): a copy saved keeps them through a backup and its import, and a paper file
-// holding it brings it in; one a file breaks is left out and Import says so
+// the frames no part owns: a part added (the toolbar's Part, after the last) keeps a question's merged
+// marking rows (Higher Chemistry's, a part marked in another's row: one step, undone whole) and its sources (History's);
+// a change that throws leaves the copy as it was. A question with sources: a copy saved keeps them through a backup and
+// its import, and a paper file holding it brings it in; one a file breaks is left out and Import says so
 async function sources() {
   const { ctx, page } = await fresh();
+  const addLast = async () => {
+    const last = await page.evaluate(() => ED.q.parts.at(-1).label);
+    await page.click('[data-pt="addpart"]');
+    await page.click(`.ed-pslots .ed-slot[data-op="after"][data-k="${last}"]`);
+    await pause(200);
+    await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  };
+  const frames = () => page.evaluate(() => ({ parts: ED.q.parts.map(p => p.label).join(), pieces: Object.keys(ED.q.pieces).join(), undo: ED.undo.length,
+    ms: Object.entries(ED.q.ms).map(([k, f]) => f.same ? `${k}>${f.same}` : k).join(), alts: (ED.q.alternatives || []).join() }));
+  await page.evaluate(() => loadCourse("higher-chemistry"));
+  await open(page, "revised_higher_2012_p2_q1");
+  const merged0 = await frames();
+  await addLast();
+  const merged1 = await frames();
+  await page.keyboard.press("Control+z");
+  await pause(200);
+  check(merged0.ms.includes(">") && merged1.ms === `${merged0.ms},c` && merged1.parts === `${merged0.parts},c` && merged1.undo === 1 && JSON.stringify(await frames()) === JSON.stringify(merged0),
+        "parts: a part added beside merged marking rows keeps them, one step undone whole", JSON.stringify([merged0, merged1]));
+  const rolled = await page.evaluate(() => {
+    const was = edSnap(), steps = ED.undo.length, err = console.error;
+    console.error = () => {};
+    edChange(q => { q.parts.pop(); delete q.pieces.a; throw new Error("a test's"); });
+    console.error = err;
+    return edSnap() === was && ED.undo.length === steps && /as it was/.test($("#toasts").textContent);
+  });
+  check(rolled, "parts: a change that throws leaves the copy as it was, and says so");
   await page.evaluate(() => loadCourse("n5-history"));
   await open(page, "modern_2023_p1_q30");
+  const hist0 = await frames();
+  await addLast();
+  const hist1 = await frames();
+  check(hist0.pieces.includes("source:D,source:E") && hist1.pieces.includes("source:D,source:E") && hist1.parts === `${hist0.parts},c` && hist1.alts === hist0.alts && hist1.alts === "a,b",
+        "parts: a part added keeps the question's sources and its either/or", JSON.stringify([hist0, hist1]));
   await page.evaluate(() => edChange(q => { q.meta.summary = "Sources D and E"; }));
   await page.keyboard.press("Control+s");
   await page.waitForFunction(() => C.mine.length === 1 && location.pathname.includes("/edit/local-"));

@@ -142,9 +142,20 @@ const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
   `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
-// a part's letter at its depth, as the papers number them: (a), (i), (A)
+// a part's letter at its depth, as the papers number them: (a), (i), (A); partNamer(labels), as a question's parts letter
+// each level (its first label there: an either/or's A and B, Higher Philosophy's (i) at the top), the house's where it
+// has none
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
-const partName = (depth, k) => depth === 0 ? String.fromCharCode(97 + k) : depth === 1 ? ROMAN[k] || String(k + 1) : String.fromCharCode(65 + k);
+const LETTERING = { a: k => String.fromCharCode(97 + k), i: k => ROMAN[k] || String(k + 1), A: k => String.fromCharCode(65 + k),
+                    I: k => (ROMAN[k] || String(k + 1)).toUpperCase(), 1: k => String(k + 1) };
+const partName = (depth, k) => LETTERING[["a", "i", "A"][depth] || "A"](k);
+function partNamer(labels) {                               // (a level's first label: "i" and "I" can only be roman there)
+  const kind = l => ROMAN.includes(l) ? "i" : ROMAN.includes(l?.toLowerCase()) && l === l.toUpperCase() && l !== "V" && l !== "X" ? "I"
+    : /^[a-z]$/.test(l) ? "a" : /^[A-Z]$/.test(l) ? "A" : /^\d+$/.test(l) ? "1" : null;
+  const own = {};
+  for (const l of labels) { const path = l.split("."), d = path.length - 1; if (!(d in own)) own[d] = kind(path[d]); }
+  return (depth, k) => own[depth] ? LETTERING[own[depth]](k) : partName(depth, k);
+}
 // a day as the pages say it: "today", "12 Oct"
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayWord = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
