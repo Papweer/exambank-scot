@@ -81,6 +81,15 @@ test("tables: a scheme's frame split from a grid drawn inside one of its cells, 
   assert.deepEqual(gs.sort((a, b) => (a[1] as number[])[1]! - (b[1] as number[])[1]!), [[[250, 350], [100, 140, 180], false], [[50, 200, 500], [100, 300], true]]);
 });
 
+test("tables: a scheme's frame takes a column's rules each reaching a border, never a modulus bar in line with one in a row the column spans", () => {
+  const lines: Line[] = [{ h: [50, 500, 100] }, { h: [50, 500, 200] }, { h: [50, 500, 300] }, { v: [50, 100, 300] }, { v: [500, 100, 300] },
+    { v: [200, 100, 200] }, { v: [200, 240, 262] }];   // (the column ruled in the top row only, a bar under it in the row below)
+  const words: Box[] = [[60, 110, 70, 120], [210, 110, 220, 120], [60, 245, 70, 255], [205, 245, 215, 255]];
+  const frame = grids(page(lines), region, all, all, words, true).frame ?? [];
+  assert.ok(frame.includes(5));
+  assert.ok(!frame.includes(6));
+});
+
 test("tables: a joint too short for a rule, between a scheme's uprights, is the scheme's, never a figure's (Higher Fashion and Textile Technology 2022 MS)", () => {
   const lines: Line[] = [{ h: [50, 500, 100] }, { h: [50, 500, 200] }, { h: [50, 500, 300] }, { v: [50, 100, 200] }, { v: [500, 100, 200] },
     { v: [50, 200, 201.9] }, { v: [500, 200, 201.9] }, { v: [50, 201.9, 300] }, { v: [500, 201.9, 300] }];

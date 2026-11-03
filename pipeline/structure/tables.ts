@@ -19,6 +19,7 @@
 // across BORDER of its width, and the uprights reaching two) is split from what is drawn inside its cells.
 
 import { pale } from "../core/colours.ts";
+import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { UnionFind } from "../core/spatial.ts";
 import { clusters, median } from "../core/stats.ts";
@@ -158,8 +159,10 @@ function extensions(comp: readonly Rule[], hs: readonly Head[]): boolean {
 }
 
 /** a scheme table's own rules: its borders (across BORDER of its width, or where uprights across it end: a border
- *  outside the region) and the uprights at an x reaching two borders or more -> piece ids */
-function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
+ *  outside the region) and the uprights at an x reaching two borders or more, each reaching one itself (a modulus bar
+ *  in line with a column's rule reaches none: ) -> piece ids; those at such an x reaching none into
+ *  `unreached` */
+function frameOf(H: readonly Seg[], V: readonly Seg[], unreached: number[] = []): Set<number> {
   const out = new Set<number>();
   if (!H.length || !V.length) return out;
   const x0 = Math.min(...V.map((v) => v.at)), x1 = Math.max(...V.map((v) => v.at));
@@ -185,7 +188,7 @@ function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
   }
   for (const parts of byX.values()) {
     const all = new Set(parts.flatMap((p) => [...p.reached]));
-    if (all.size >= 2) for (const p of parts) for (const s of p.c) out.add(s.piece);
+    if (all.size >= 2) for (const p of parts) for (const s of p.c) if (p.reached.size) out.add(s.piece); else unreached.push(s.piece);
   }
   return out;
 }
@@ -422,7 +425,9 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   const out: Grid[] & { frame?: number[] } = [];
   if (scheme) {
     const all = rules.map((_, i) => i);
-    frame = frameOf(segsOf(all, 0), segsOf(all, 1));
+    const unreached: number[] = [];
+    frame = frameOf(segsOf(all, 0), segsOf(all, 1), unreached);
+    if (TRACING) for (const j of unreached) trace("tables.unreached", [drawingSubject(pg, P.drawing[j]!)]);
     const isFrame = (i: number) => rules[i]!.pieces.some((j) => frame.has(j));
     const cols = rules.filter((r, i) => r.axis === 1 && isFrame(i)).map((r) => r.at);
     const inner = (i: number) => rules[i]!.axis === 1 && !isFrame(i) && cols.every((x) => Math.abs(rules[i]!.at - x) > TOUCH);

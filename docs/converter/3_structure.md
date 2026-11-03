@@ -316,7 +316,9 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
 
 **A scheme's frame** (`frameOf`, scheme side only): its borders are the horizontals across `BORDER` (90%) of the
 uprights' span, and the joints where three or more uprights end across 90% of it; its uprights are those at an x
-reaching two borders or more. A group holding both the frame and rules drawn inside one of its cells is split in two,
+reaching two borders or more, each piece of the column reaching one itself: a modulus bar, a graph's grid line, a bond or
+a nature table's upright in line with a column's rule reaches none, and stays its formula's or figure's (;
+traced as `tables.unreached`). A group holding both the frame and rules drawn inside one of its cells is split in two,
 where the frame alone still makes a grid. A grid made only of the frame's rules is marked `frame`. `grids(…).frame`
 lists the frame's rules, the uprights reaching the region's edges, and the junctions (drawings at most `JUNCTION`,
 1 pt, wide and too short for a rule, touching two of the region's rules): the scheme's to draw, never a figure's.
