@@ -11,5 +11,8 @@
   },
   "workers_dev": true,                                   // (scot.exambank.workers.dev too, where a filter blocks the domain)
   "preview_urls": false,                                 // (no Version URLs: an old version would keep serving what a takedown removed)
-  "routes": [{ "pattern": "exambank.scot", "custom_domain": true }]   // (its zone in the same Cloudflare account)
+  "routes": [{ "pattern": "exambank.scot", "custom_domain": true }],  // (its zone in the same Cloudflare account)
+  "observability": {                                     // (Workers Logs, turned on by the maintainer 2026-11-03: kept here so a
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true }   //  deploy does not turn them off)
+  }
 }

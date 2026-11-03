@@ -336,6 +336,7 @@ format, and takes up to 100 rules.
 | `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file: the app's addresses. |
 | `workers_dev` | `true` | The workers.dev address serves the site as well as the domain, for networks whose filter blocks exambank.scot (the maintainer, 2026-10-28; off from the domain's switch-on until then). `npx wrangler triggers deploy -c site/wrangler.jsonc` applies a change to it or the routes without a new version. |
 | `routes` | `exambank.scot`, `custom_domain: true` | The domain, its zone active in the same account. |
+| `observability.logs` | `enabled`, `invocation_logs`, `persist`: `true` | Workers Logs, turned on in the dashboard by the maintainer (2026-11-03) and kept in the config so a deploy does not turn them off. |
 
 | Command | What it does |
 |---|---|
