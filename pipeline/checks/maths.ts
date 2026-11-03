@@ -33,6 +33,11 @@ export const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one tha
                                     // not set (the printer's loss:  arrow label); spacing, sizes and ink a
                                     // little otherwise are not (no ink measure tells a lost glyph from a limit or an arrow set
                                     // otherwise; the comparison's collisions find a part read apart that the formula runs into)
+export const SCRIPT_SIZE = 0.8, SCRIPT_OFF = 0.1;   // a glyph printed at this share of its drawn size or less and this far (em)
+                                    // off its line or more, drawn on its line (no script's place): printed as a script, set as
+                                    // text (E step 1). Each in the empty gap of the pairs drawn on their lines in
+                                    // the ten courses with size flags: off by 0.1 em or more, shares 0.58-0.75 (the misreadings)
+                                    // then 0.85 up; at 0.8 or less, offsets 0.089 then 0.126 up
 const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;   // a read glyph the printer must set (signs it may fold into a construct: 41 do)
 const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right(?![a-zA-Z])/;   // (never \rightarrow: "(→ B = 68)")
 const OPENS = "([", CLOSES = ")]", BRACES = "{}⎧⎨⎩⎪⎫⎬⎭";
@@ -160,6 +165,8 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
           if (part && Math.abs(part.dy) >= OFF.part * em) bad.push(`part ${part.place} ${(Math.abs(part.dy) / em).toFixed(2)} em off`);
           const by = pl.pairs.filter((p) => p.c !== "→").sort((a, b) => a.px - b.px), jump = worst(by.map((p, k) => ({ p, d: p.dx - median(by.slice(Math.max(0, k - NEIGHBOURS), k + NEIGHBOURS + 1).map((q) => q.dx)) })), (j) => Math.abs(j.d));
           if (jump && Math.abs(jump.d) >= OFF.along * em) bad.push(`"${jump.p.c}" ${(Math.abs(jump.d) / em).toFixed(2)} em from its neighbours`);
+          const script = pl.pairs.find((p) => p.size !== null && p.dy !== null && p.size <= SCRIPT_SIZE && Math.abs(p.dy) >= SCRIPT_OFF * em && !/(^|\/)(sup|sub)$/.test(p.place));
+          if (script) bad.push(`"${script.c}" printed as a script (${script.size!.toFixed(2)} of its drawn size, ${(script.dy! / em).toFixed(2)} em off its line), set on its line`);
           const sz = worst(pl.pairs.filter((p) => p.size !== null), (p) => Math.max(p.size!, 1 / p.size!));
           if (sz && Math.max(sz.size!, 1 / sz.size!) > SIZE) fail("maths-place", `"${sz.c}" printed ${sz.size!.toFixed(2)} times its drawn size`);
         }
