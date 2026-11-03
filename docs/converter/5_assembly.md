@@ -264,8 +264,9 @@ Both are applied to the frames as printed, before re-setting.
 - **`courses/<c>/text_overrides.json`**: words a printed paper lost or misprinted, put right by hand, `{id: [{piece,
   after | was, runs, why}]}`. `piece` is a paper piece's key or `ms.<key>` for a marking row; the runs (text runs and
   breaks) go in after the run ending with `after`, or in place of the run whose whole text is `was` (a misprint longer
-  or shorter than its correction, which `show` cannot give letter for letter), and that run must be found exactly once
-  in the piece. The text grows and its frame with it (`compact.js`). An entry found 0 or 2+ times is stale and fails
+  or shorter than its correction, which `show` cannot give letter for letter), or of a paragraph whose runs spell `was`
+  (a label printed twice and read letter by letter, revised AH Biology 2014 Q1's "11000"), and that run must be found
+  exactly once in the piece. The text grows and its frame with it (`compact.js`). An entry found 0 or 2+ times is stale and fails
   the stage.
 
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter

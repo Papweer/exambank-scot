@@ -1,0 +1,44 @@
+{
+ "revised_ah_2014_p2_q1": [
+  {
+   "piece": "stem",
+   "was": "8·.00",
+   "runs": [
+    {
+     "s": "8·0"
+    }
+   ],
+   "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
+  },
+  {
+   "piece": "stem",
+   "was": "2·.00",
+   "runs": [
+    {
+     "s": "2·0"
+    }
+   ],
+   "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
+  },
+  {
+   "piece": "stem",
+   "was": "11000",
+   "runs": [
+    {
+     "s": "100"
+    }
+   ],
+   "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
+  },
+  {
+   "piece": "stem",
+   "was": "-–11000",
+   "runs": [
+    {
+     "s": "–100"
+    }
+   ],
+   "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
+  }
+ ]
+}

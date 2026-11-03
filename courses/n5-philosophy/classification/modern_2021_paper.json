@@ -366,10 +366,21 @@
    },
    {
     "label": "j",
-    "marks": 8,
+    "marks": 6,
     "topic": "MORAL.other",
     "skills": [],
     "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "challenging": true
+   },
+   {
+    "label": "k",
+    "marks": 2,
+    "topic": "MORAL.other",
+    "skills": [],
+    "kind": "judgement",
     "relationships": [],
     "depends_on": [],
     "given": "",

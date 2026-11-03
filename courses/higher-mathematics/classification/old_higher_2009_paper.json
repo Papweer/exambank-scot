@@ -966,7 +966,7 @@
    },
    {
     "label": "b",
-    "marks": 6,
+    "marks": 5,
     "topic": "TRIG.equations",
     "skills": [],
     "kind": "technique",
@@ -990,7 +990,7 @@
    },
    {
     "label": "c",
-    "marks": 5,
+    "marks": 6,
     "topic": "CALC.areas",
     "skills": [],
     "kind": "problem",
