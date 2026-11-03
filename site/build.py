@@ -144,6 +144,19 @@ def drawing(path):
     return path.read_text() if path.suffix == ".svg" else data_uri(path.read_bytes(), "image/png")
 
 
+def without_notes(v):
+    """Data as the site reads it, without the notes kept in it for its makers (a key starting with "_", a profile's
+    "why"): the published files hold no internal notes"""
+    if isinstance(v, dict):
+        return {k: without_notes(x) for k, x in v.items() if not k.startswith("_") and k != "why"}
+    return [without_notes(x) for x in v] if isinstance(v, list) else v
+
+
+def css_without_comments(src):
+    """A stylesheet without its comments (they hold the site's notes and audit ids: ), its strings kept"""
+    return re.sub(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')|/\*.*?\*/', lambda m: m.group(1) or "", src, flags=re.S)
+
+
 def without_comments(src):
     """JavaScript without its comments (what the site publishes: a module's notes name the papers' fonts): strings,
     template literals (their ${…} inside them too) and regular expressions kept as they are; a / starts a regular
@@ -466,7 +479,7 @@ def build_course(course, out):
     index = [e for e in json.loads((data / "index.json").read_text()) if e["id"] not in off]
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
-    profile = json.loads((data / "profile.json").read_text())
+    profile = without_notes(json.loads((data / "profile.json").read_text()))
     files, size, largest = write_questions(data, index, out / "q", set(hidden.get("pictures", {})))
     glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
     if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
@@ -578,9 +591,9 @@ def write_app(courses, out):
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
+    js = "\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
                     *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)]).encode()
-    css = "\n".join([*faces, *ui_faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
+    css = "\n".join([*faces, *ui_faces, *(css_without_comments((SITE / "css" / f).read_text()) for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
     return version(js), version(css)

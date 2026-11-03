@@ -90,13 +90,15 @@ const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-table-wra
   .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course`;
 function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
+  // (--hover-on-mantle: what is filled Surface 0, pointed at, where that has turned Base: Mantle. --tab-on-mantle:
+  // Surface 0 on Base and on Mantle: in a light scheme Mantle and Base, a chosen tab on Base track its Surface 0)
   return `${on} { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
   --faint: ${p.faint}; --ok-ink: ${p["ok-ink"]}; --bad-ink: ${p["bad-ink"]}; --warn-ink: ${p["warn-ink"]};
   --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);
-  --hover-on-mantle: var(--${light ? "mantle" : "surface1"});        /* (what is filled Surface 0, pointed at, where that has turned Base: Mantle) */   /* (Surface 0 on Base and on Mantle: in */
-  --tab-on-mantle: var(--${light ? "surface0" : "base"});           /*  a light scheme Mantle and Base, a chosen tab on Base track its Surface 0) */
+  --hover-on-mantle: var(--${light ? "mantle" : "surface1"});
+  --tab-on-mantle: var(--${light ? "surface0" : "base"});
   ${p.units.map((c, i) => `--u-${i + 1}: ${c};`).join(" ")} --u-off: ${p.off};
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};

@@ -871,7 +871,7 @@ function txFxOwn() {                                        // the formula's own
     if (at.k === "num") {
       const full = FX.own.num != null;
       return `<div class="ed-fxset"><span class="ed-fxlbl">Numbers</span><div class="tabs ed-seg" role="radiogroup" aria-label="The numbers' size">
-        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than its letters, as MathType sets them (11 pt in 12 pt)">Smaller</button>
+        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than its letters, as the papers set them (11 pt in 12 pt)">Smaller</button>
         <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="As big as its letters">Full size</button></div></div>`;
     }
     const S = FX_STEP[at.k], v = FX.own[at.k] ?? S.std(at.c), mine = FX.own[at.k] != null;

@@ -183,5 +183,17 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
         `${[...unknown].map(([c, k]) => `\\${c} ${k}`).join(", ")} ${leaks.slice(0, 3).join("; ")}`);
 }
 
+// the published app (site/build, where built): no internal notes: no data note ("_"), no stylesheet
+// comment, no name of the papers' equation editor or fonts, no maintainer, no audit id
+{
+  const BUILD = new URL("../site/build/", import.meta.url), found = [];
+  if (fs.existsSync(new URL("app.js", BUILD))) for (const f of ["app.js", "edit.js", "app.css"]) {
+    const t = fs.readFileSync(new URL(f, BUILD), "utf8");
+    for (const re of [/"_":"/, /MathType|Cambria/, /the maintainer/, /\baudit [A-Z]{2,4}-\d/, ...(f.endsWith(".css") ? [/\/\*/] : [])])
+      if (re.test(t)) found.push(`${f}: ${re}`);
+  }
+  check(!found.length, "the published app holds no internal notes", found.join("; "));
+}
+
 console.log(bad ? `${bad} of ${n} failed` : `core: all ${n} passed`);
 process.exit(bad ? 1 : 0);
