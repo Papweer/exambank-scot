@@ -188,6 +188,34 @@ function dtPartHtml(key) {
 }
 const dtDepth = key => key.split(".").length - 1;
 
+// ---------- a part's marks changed where they print: a click or a tap on its printed marks opens − n + over them, each
+// step its marks (its marking row's max mark following: dtSetMarks), the whole one undo step; Enter or a click elsewhere
+// keeps them, Esc puts them back, the arrow keys step (the maintainer, 2026-11-03) ----------
+function dtMarksAt(rect, key) {
+  const now = () => (key === "q" ? ED.q : dtPart(ED.q, key))?.marks || 0;
+  edBegin();
+  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${iconbtn("minus", "One mark less", 'data-mk="-1"')}<output aria-live="polite"></output>${iconbtn("plus", "One mark more", 'data-mk="1"')}</span>`, "dt-markpop ed-ownkeys");
+  const out = $("output", pop), less = $('[data-mk="-1"]', pop);
+  const show = () => { out.textContent = plural(now(), "mark"); less.disabled = !now(); };
+  const step = d => { if (d < 0 && !now()) return; dtSetMarks(ED.q, key, d); edFitRows(); edRefresh(); show(); };
+  pop.onClose = edCommit;
+  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-mk]"); if (b && !b.disabled) step(+b.dataset.mk); });
+  pop.addEventListener("keydown", ev => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
+    if (d) { ev.preventDefault(); step(d); }
+    else if (ev.key === "Enter") { ev.preventDefault(); edPopClose(); }
+    else if (ev.key === "Escape") {                          // (back as they were: no step)
+      ev.preventDefault(); ev.stopPropagation();
+      const before = ED.gestBefore;
+      ED.gestBefore = null; pop.onClose = null;
+      edPopClose();
+      if (before) edRestore(before);
+    }
+  });
+  show();
+  $('[data-mk="1"]', pop).focus();
+}
+
 // ---------- the controls ----------
 function dtPopAt(t, content) { const pop = edPop(t, content, "dt-popw"); pop.querySelector("input[data-dt-find]")?.focus(); }
 document.addEventListener("click", ev => {

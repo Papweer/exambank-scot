@@ -527,6 +527,12 @@ topics their topics and skills; its unit the content unit with most marks; its k
 relationships all its parts'; routine when every marked part is; challenging when any is. A part's marks set its
 marking row's max mark (`dtSetMarks`).
 
+**Marks where they print** (`dtMarksAt`): a click or a tap on a part's printed marks (its piece's marks slot, or a
+question of no parts' own) opens − n + over them; a drag still moves them. Each step is the part's marks, its marking
+row's max mark following, and the whole is one undo step (`edBegin`, `edCommit`); Enter or a click elsewhere keeps
+them, Esc puts them back, the arrow keys step (the popover takes its own keys, `ed-ownkeys`). The maintainer,
+2026-11-03, .
+
 **What is missing** (`dtWarnings`): a multiple-choice question with no right answer; a marked part with no marks; a
 marked part whose marking row (or the row it is merged into) holds nothing to read (no text, picture or figure, in its
 table's cells either). Shown over the question, in the save's toast and on the card in My questions.

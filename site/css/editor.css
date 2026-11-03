@@ -363,6 +363,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
 .dt-givenp { display: block; padding: 4px 8px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: #fff; color: #000; }   /* (on paper: dtGivens) */
 .dt-popw { width: min(340px, calc(100vw - 16px)); }
+.pop.dt-markpop { min-width: 0; }                        /* (a part's marks over where they print: ) */
 .dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .ed-poph { font-weight: 600; }
 .dt-rellist { display: flex; flex-direction: column; gap: 8px; max-height: min(320px, 50vh); overflow: auto; }

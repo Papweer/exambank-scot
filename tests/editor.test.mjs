@@ -32,6 +32,8 @@ const open = async (page, id) => { await page.evaluate(id => loadEditor().then((
 const where = (page, id, fx = 0.5, fy = 0.5) => page.evaluate(([id, fx, fy]) => {
   for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) { const r = sf.el.getBoundingClientRect(); return { x: r.left + b.x + b.w * fx, y: r.top + b.y + b.h * fy }; } }
   return null; }, [id, fx, fy]);
+// the same, the object scrolled to the middle of the screen first
+const seen = async (page, id) => { await page.evaluate(id => { for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 2, behavior: "instant" }); } }, id); return where(page, id); };
 // the point on screen of a place in a piece (x and y: pt in its frame), scrolled to the middle first
 const inFrame = (page, fk, x, y) => page.evaluate(([fk, x, y]) => {
   const sf = edSurfaceOf({ fk }), fr = sf?.frames.find(f => f.fk === fk);
@@ -170,7 +172,12 @@ async function touch() {
   await page.click('[data-ed="drawer"][data-v="parts"]');
   check(await page.$(".ea-parts.open .ed-orow") !== null, "touch: the parts open over the page");
   await page.click(".ed-scrim");
-  await open(page, "modern_2026_p2_q6");                    // (a picked part's row: one ⋯, its label and marks in view)
+  await open(page, "modern_2026_p2_q6");
+  const mslot = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "slot" && o.k === "marks").id), mat = await seen(page, mslot);
+  await page.touchscreen.tap(mat.x, mat.y);
+  check(await page.isVisible(".dt-markpop"), "touch: a tap on a part's printed marks opens − n + over them");
+  await page.keyboard.press("Escape");
+  // (a picked part's row: one ⋯, its label and marks in view)
   await page.click('[data-ed="drawer"][data-v="parts"]');
   await page.locator(".ed-orow[data-k]").nth(1).tap();
   const row = await page.evaluate(() => {
@@ -797,6 +804,29 @@ async function details() {
     check(kept, "details: Layout opened stays open as the panel is drawn again");
     for (let k = 0; k < 3 && await page.evaluate(() => ED.sels.length || ED.part); k++) await page.keyboard.press("Escape");
     check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: nothing picked, the panel keeps the part last picked in");
+  }
+  {                                                           //
+    const slot = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "slot" && o.k === "marks").id);
+    const marks = () => page.evaluate(() => ({ part: ED.q.parts.find(p => p.label === "a.i").marks, ms: ED.q.ms["a.i"].marks, undo: ED.undo.length }));
+    const m0 = await marks();
+    let at = await seen(page, slot);
+    await page.mouse.click(at.x, at.y);
+    check(await page.isVisible(".dt-markpop"), "details: a click on a part's printed marks opens − n + over them");
+    await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp");
+    const m1 = await marks();
+    await page.keyboard.press("Escape");
+    const m2 = await marks();
+    check(m1.part === m0.part + 2 && m1.ms === String(m0.part + 2) && m2.part === m0.part && m2.undo === m0.undo && !(await page.$(".dt-markpop")),
+          "details: the arrow keys step them, the marking row's max mark following; Esc puts them back", JSON.stringify([m0, m1, m2]));
+    at = await seen(page, slot);
+    await page.mouse.click(at.x, at.y);
+    await page.click('.dt-markpop [data-mk="1"]');
+    await page.keyboard.press("Enter");
+    const m3 = await marks();
+    await page.keyboard.press("Control+z");
+    const m4 = await marks();
+    check(m3.part === m0.part + 1 && m3.undo === m0.undo + 1 && m4.part === m0.part && !(await page.$(".dt-markpop")), "details: + then Enter keeps a mark more, one undo step", JSON.stringify([m3, m4]));
+    for (let k = 0; k < 3 && await page.evaluate(() => ED.sels.length || ED.part); k++) await page.keyboard.press("Escape");   // (the panel: (a)(i)'s details again)
   }
   await page.click('.ea-side [data-dt-act="rels"]');
   await page.fill(".dt-relpop [data-dt-find]", "hf");

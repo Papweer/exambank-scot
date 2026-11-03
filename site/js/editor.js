@@ -784,6 +784,11 @@ function edPointerUp(ev) {
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
   const dbl = edLastTap && target && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target.id;
   edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
+  const mk = !p.shift && !p.alt && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them, ; a double click too)
+  if (mk) {
+    if (!p.onSel && p.type === "touch") { ED.inside = target.parent ? { fk: target.fk, id: target.parent } : null; edSelect({ fk: target.fk, id: target.id }, { keepInside: true }); }
+    return dtMarksAt(mk.rect, mk.key);
+  }
   if (dbl) {
     const b = edBoxOf(p.sf, target);
     if (b?.o.t === "text" && txFormulaAt(ev.clientX, ev.clientY)) return;   // (a formula in it: the formula)
@@ -813,6 +818,16 @@ function edPointerUp(ev) {
     if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
   }
   if (!p.hit && !p.shift) { ED.inside = null; edSelect([]); }  // (the paper: nothing picked, out of every group)
+}
+
+// the printed marks a click is on: whose they are (a marked part, or a question of no parts) and where on the screen
+function edMarksSlot(sf, ref) {
+  const b = edBoxOf(sf, ref);
+  if (b?.o.t !== "slot" || b.o.k !== "marks" || ED.showOrig || ptMcq()) return null;
+  const key = b.o.part ?? "q";
+  if (!edHasDetails(key) || ptLead(key)) return null;
+  const r = sf.el.getBoundingClientRect(), left = r.left + b.x, top = r.top + b.y;
+  return { key, rect: { left, top, right: left + b.w, bottom: top + b.h, width: b.w, height: b.h } };
 }
 
 // moving what is picked
@@ -991,6 +1006,7 @@ function edMenu(sf, at, cx, cy) {
 function edKey(ev) {                                        // (in the capture phase: before the site's own Esc, which then never sees
   const details = !!$("#layer .dt-win");                    //  one the editor took)
   if (state.page !== "edit" || !ED.q || ($("#layer .scrim-layer") && !details) || !$("#ed-canvas") || FX) return;
+  if (ev.target.closest?.(".ed-ownkeys")) return;           // (a popover with keys of its own: the marks' stepper, dtMarksAt)
   const esc = ev.key === "Escape" && !ev.target.closest?.(".ed-ce, .ed-poplayer");   // (Esc in the text typed in, or a popover: theirs)
   if (esc) ev.stopPropagation();
   // the question's details' window: Esc closes it (a popover over it first), Ctrl+S saves, and out of a field Ctrl+Z and
@@ -1446,7 +1462,12 @@ function edPop(anchor, content, cls = "") {
   pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
   return pop;
 }
-function edPopClose() { if (FX?.pop.isConnected) return txFxEnd(true); $(".ed-poplayer")?.remove(); }   // (the formula editor's: its session ended, its change kept)
+function edPopClose() {                                    // (the formula editor's: its session ended, its change kept; another's
+  if (FX?.pop.isConnected) return txFxEnd(true);            //  onClose: its own ending, the marks' stepper keeping its change)
+  const layer = $(".ed-poplayer");
+  layer?.remove();
+  layer?.firstChild.onClose?.();
+}
 
 // ---------- clicks on the editor's controls ----------
 function edAction(t) {
