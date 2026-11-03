@@ -339,8 +339,8 @@ format, and takes up to 100 rules.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. Where `/tmp` is held in memory (the maintainer's laptop), give it a folder on disk: `TMPDIR=~/.cache/exambank-publish`. |
-| `… publish.py --dry-run` | Builds and checks, uploading nothing. |
+| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It publishes nothing the checks stop: site/data with changes not committed, a course the export manifest (`site/data/manifest.json`) does not record or records as made by more than one converter, and the review's gate (`node pipeline/tools/verdicts.ts --all-courses --gate --strict`: a Wrong verdict, a malformed side no holding OK verdict clears); `--unchecked` publishes past them, saying so. Where `/tmp` is held in memory (the maintainer's laptop), give it a folder on disk: `TMPDIR=~/.cache/exambank-publish`. |
+| `… publish.py --dry-run` | Builds and checks, uploading nothing; what the checks found is said, and it goes on. |
 | `npx wrangler login` (once) | Signs Wrangler in. Alternatively, put an API token in `CLOUDFLARE_API_TOKEN`. |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | Lists the versions. |
 | `npx wrangler rollback -c site/wrangler.jsonc` | Goes back a version. |
