@@ -687,6 +687,40 @@ test("a drawn modulus is one formula whatever stands between its bars, and a bra
   assert.ok(!texs(bonds, [bar(102), bar(132)], 12).some((t) => t.includes("①") && t.includes("②")), JSON.stringify(texs(bonds, [bar(102), bar(132)], 12)));
 });
 
+test("a function's name read half italic is set upright, unless every letter reads italic (AH Mathematics 2023 scheme's s\\mathrm{in})", () => {
+  const name = (fs: number[]): G[] => [{ c: "s", x: 100, f: fs[0], w: 4.7 }, { c: "i", x: 104.7, f: fs[1], w: 3.3 }, { c: "n", x: 108, f: fs[2], w: 6 },
+    { c: "x", x: 116, f: IT, w: 5.5 }, { c: "=", x: 124, f: SYM, w: 6.5 }, { c: "0", x: 133, f: UP, w: 5.5 }];
+  assert.match(texs(name([IT, UP, UP]))[0]!, /^\\sin/);
+  assert.match(texs(name([IT, IT, IT]))[0]!, /^sin/);   // (printed italic throughout: as printed)
+  const tan: G[] = [{ c: "ta", x: 100, f: IT, w: 9.9 }, { c: "n", x: 108.7, f: UP, w: 7.3 }, { c: "x", x: 118, f: IT, w: 5.5 }];   // (AH 2023 P2 Q15's
+  assert.ok(!texs(tan).join(" ").includes("ta\\mathrm{n}"), texs(tan).join(" "));                                               //  "ta" one reading)
+});
+
+test("a bracket's top and foot printed apart, no extender between, are one bracket (Higher Mathematics 2023 scheme Q8's column)", () => {
+  const piece = (c: string, x: number, y0: number, y1: number): G => ({ c, x, y: y1 - 1, sz: 12, f: SYM, w: 4.7, box: [x, y0, x + 4.7, y1], ink: [x + 0.3, y0, x + 4.4, y1] });
+  const gs: G[] = [piece("⎛", 100, 516, 528.3), piece("⎜", 100, 528.3, 542.4), piece("⎝", 100, 542.4, 554.8),
+    { c: "1", x: 108, y: 525, sz: 12, f: UP, w: 6 }, { c: "−", x: 106, y: 551, sz: 12, f: SYM, w: 6.6 }, { c: "2", x: 113, y: 551, sz: 12, f: UP, w: 6 },
+    piece("⎞", 121, 516, 528.3), piece("⎠", 121, 542.4, 554.8)];
+  const [tex] = texs(gs, [], 12);
+  assert.ok(/\\right\)$/.test(tex!) && !/\)\\end/.test(tex!), tex!);
+});
+
+test("an arrow's label is what stands over it, whatever powers its line holds beside it (old AH Mathematics 2015 scheme Q10's \"goes to\")", () => {
+  const p = (c: string, x: number, f = UP): G => ({ c, x, y: 294, sz: 8, f, w: 3.6 });
+  const gs: G[] = [{ c: "e", x: 100, y: 300, sz: 12, f: IT, w: 5.3 }, p("4", 105.5), p("x", 109.3, IT),
+    ...[118, 122, 126, 130, 134].map((x) => ({ c: "⎯", x, y: 300, sz: 12, f: MTX, w: 4.1 })), { c: "→", x: 137.5, y: 300, sz: 12, f: MTX, w: 4.1 },
+    ...[..."goes"].map((c, i) => p(c, 118 + 3.6 * i)), ...[..."to"].map((c, i) => p(c, 134 + 3.6 * i)),
+    { c: "2", x: 146, y: 300, sz: 12, f: UP, w: 6 }, { c: "e", x: 152, y: 300, sz: 12, f: IT, w: 5.3 }, p("8", 157.5)];
+  const tex = texs(gs, [], 12).join(" | ");
+  assert.match(tex, /\\xrightarrow\{[^}]*g[^}]*o[^}]*e[^}]*s/, tex);
+});
+
+test("a word set letter-spaced, its letters at one pitch, is a word, no product of letters (Higher Environmental Science 2019 Q7's map label)", () => {
+  const spaced = (w: string, pitch: number): G[] => [...w].map((c, i) => ({ c, x: 100 + i * (5 + pitch * 10), y: 120, sz: 10, f: IT, w: 5 }));
+  assert.deepEqual(texs(spaced("Mediterranean", 0.3), [], 10), []);
+  assert.ok(texs(spaced("abcd", 0.3).map((g, i) => (i === 2 ? { ...g, x: g.x + 2 } : g)), [], 10).length);   // (gaps unlike: as before)
+});
+
 test("a dashed upright is a table's rule, no modulus's bar", () => {
   const gs: G[] = [{ c: "T", x: 484.9, y: 320.3, sz: 9.9, f: UP, w: 6 }, { c: "6", x: 486.2, y: 333.8, sz: 9.9, f: UP, w: 5 }];
   const rule = (x: number): D => ({ box: [x, 309.6, x, 353], kind: "v", dash: 1 });

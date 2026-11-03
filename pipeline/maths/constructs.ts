@@ -736,10 +736,11 @@ export class Builder {
       if (!near.length) continue;
       let first = near[0]!;
       for (const t of near) if (Math.abs(t.y - h.y) < Math.abs(first.y - h.y)) first = t;
-      const row = this.pool.filter((t) => Math.abs(t.y - first.y) < 0.5);
+      const row = this.pool.filter((t) => Math.abs(t.y - first.y) < 0.5), at = near.filter((t) => Math.abs(t.y - first.y) < 0.5);
       // a row of powers under the arrow, whatever their bases: N5 Applications 2024 scheme Q4's 11.4…²; a row of
-      // subscripts is a label's, 2016 Higher Physics Q10's "decay"
-      if (row.some((g) => scripted(g, this.pool) || (!isCon(g) && g.lv * side > 0))) continue;
+      // subscripts is a label's, 2016 Higher Physics Q10's "decay". What stands over it, not its line's powers beside
+      // it: old AH Mathematics 2015 scheme Q10's "goes to" over e⁴ˣ → 2e⁸ − 2
+      if (at.some((g) => scripted(g, this.pool) || (!isCon(g) && g.lv * side > 0))) continue;
       if (Math.abs(first.y - h.y) < TEXT_APART * sz || row.every((g) => x0 - sz <= centreX(g) && centreX(g) <= x1 + sz)) label[side < 0 ? "over" : "under"] = near.filter((t) => Math.abs(t.y - first.y) < 0.5);
     }
     if (!label.over.length && !label.under.length) return null;

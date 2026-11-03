@@ -22,13 +22,13 @@ import { BIG_OPS } from "../text/rows.ts";
 import { stretchedGlyph } from "./brackets.ts";
 import { Builder, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
-import { along, examinerMark, lvOf, pushTo, sp } from "./items.ts";
+import { along, examinerMark, lvOf, pushTo, sp, touch } from "./items.ts";
 import { NUMBER } from "./latex.ts";
 import { homeless, linesOf } from "./lines.ts";
 import { bars } from "./rules.ts";
 import { DISPLAY, levelSubscripts, markSpaces, rowOf, scriptShare, sized } from "./rows.ts";
 import { formulasOn } from "./spans.ts";
-import { accentOf, boxOfItems, conDrawings, conGlyphs, isCon, type Item, type MG, type Row } from "./tree.ts";
+import { accentOf, boxOfItems, conDrawings, conGlyphs, FUNCTIONS, isCon, type Item, type MG, type Row } from "./tree.ts";
 
 const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
                                     // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
@@ -157,9 +157,28 @@ const numberGlyph = (g: MG) => (isDigit(g.c) || ".,·".includes(g.c)) && g.role 
 
 /** a formula's record: its glyphs and drawings, box, baseline, size (its maths faces' on its line; none there, its
  *  fractions' and roots' full-size glyphs'; only numbers, theirs at the numbers' share of it), and its tree */
+/** a function's name printed in one face, read in two (an outline reading guesses each letter's face), set upright unless
+ *  every letter of it reads italic: AH Mathematics 2023 scheme's bold s\mathrm{in}, l\mathrm{n}y and ta\mathrm{n}^{-1}
+ *. The name starts a run of letters touching at one level, a reading's glyph holding one or more; the
+ *  longest name wins ("cosec") */
+function functionFaces(line: readonly Item[]): void {
+  const letter = (t: Item | undefined): t is MG => !!t && !isCon(t) && /^[A-Za-z]+$/.test(t.c);   // (a reading's "ta" one glyph)
+  for (let i = 0; i < line.length; i++) {
+    if (!letter(line[i]) || (letter(line[i - 1]) && lvOf(line[i - 1]!) === lvOf(line[i]!) && touch(line[i - 1]!, line[i]!))) continue;
+    let j = i + 1;
+    while (letter(line[j]) && lvOf(line[j]!) === lvOf(line[i]!) && touch(line[j - 1]!, line[j]!)) j++;
+    const word = line.slice(i, j) as MG[];
+    let spelt = "", n = 0;
+    for (let m = 0; m < word.length && spelt.length < 6; m++) { spelt += word[m]!.c; if (FUNCTIONS.has(spelt)) n = m + 1; }
+    const name = word.slice(0, n);
+    if (name.some((g) => g.it) && name.some((g) => !g.it)) for (const g of name) g.it = false;
+  }
+}
+
 function record(members: Item[], input: ReadInput): FormulaRead {
   markSpaces(members);                                // (its typed spaces, before its line leaves its space characters)
   const onLine = members.filter((t) => !sp(t));
+  functionFaces(onLine);
   const glyphs: MG[] = [], drawings = new Set<number>();
   for (const t of members) {
     if (isCon(t)) { for (const g of conGlyphs(t)) glyphs.push(g); for (const d of conDrawings(t)) drawings.add(d); continue; }

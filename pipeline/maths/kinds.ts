@@ -18,6 +18,8 @@ const PRODUCT = 3;                  // letters: an italic word this short set ag
                                     // but for these, in the text's face in every course (of 545 runs measured against formulas)
 const SMALL_WORDS = new Set(["all", "any", "and", "or", "as", "at", "by", "so", "if", "in", "is", "it", "of", "on", "to", "no", "an", "be", "we", "vs", "sf", "etc", "for", "AND", "OR"]);
 const UNITS = new Set(["kN", "mm", "Nm", "kNm", "Nmm", "MNm", "kg", "kgs", "km", "kJ", "kW", "kV", "mW", "MW", "mA", "µA", "nF", "pF", "µF", "ms", "ns", "kΩ", "mol", "Hz", "kHz", "MHz", "cm", "nm", "mV", "VM"]);
+const PITCH_LETTERS = 4;            // letters: a word set letter-spaced has this many at least (a map's label)
+const PITCH_ALIKE = 0.05;           // em: and its gaps alike within this (a tracked word's: its advance boxes a constant apart)
 const SAID = /^[a-z][aeiou][a-z]$/;   // a word's shape, said as one: "tie", "lac", "bit", "pos"; no letters' product but a power's base after a sign: "= ka^x"
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
@@ -37,6 +39,7 @@ export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const seeds = new Set([...italicSeeds(ln), ...italicProducts(ln), ...stacked(ln)]);
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
+  for (const [a, b] of pitchWords(ln)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
   // an ellipsis takes no script, no base: a step's number after it, N5 Applications 2021 scheme Q1's "…³"
   ln.forEach((t, m) => { const next = ln[m + 1]; if (!isCon(t) && t.c === "…" && next && lvOf(next) !== 0) kinds[m] = "between"; });
@@ -241,6 +244,31 @@ function setApartWords(line: readonly Item[], seeds: ReadonlySet<Item>): [number
     const w = line.slice(k, j).map(ch).join("");
     if (j - k >= 2 && apart(before) && apart(after) && !FUNCTIONS.has(w)) out.push([k, j]);
     k = j;
+  }
+  return out;
+}
+
+/** a word set letter-spaced: PITCH_LETTERS letters or more at one level and size, each apart from the next by gaps alike
+ *  within PITCH_ALIKE em, [start, end) runs (Higher Environmental Science 2019 Q7's map label "M e d i t e r r a n e a n",
+ *  read as a product of letters: ) */
+function pitchWords(line: readonly Item[]): [number, number][] {
+  const out: [number, number][] = [];
+  const letter = (t: Item | undefined): t is MG => !!t && !isCon(t) && isAlpha(t.c) && t.lv === 0;
+  for (let k = 0; k < line.length;) {
+    if (!letter(line[k])) { k++; continue; }
+    const run = [k], gaps: number[] = [];
+    let j = k + 1;
+    for (; j < line.length; j++) {
+      const t = line[j]!;
+      if (sp(t)) continue;
+      const prev = line[run[run.length - 1]!] as MG;
+      if (!letter(t) || Math.abs(t.size - prev.size) > 0.1) break;
+      const gap = (along(t)[0] - along(prev)[1]) / t.size;
+      if (touch(prev, t) || (gaps.length && Math.abs(gap - gaps[0]!) > PITCH_ALIKE)) break;
+      gaps.push(gap); run.push(j);
+    }
+    if (run.length >= PITCH_LETTERS && Math.max(...gaps) - Math.min(...gaps) <= PITCH_ALIKE) out.push([k, run[run.length - 1]! + 1]);
+    k = run.length > 1 ? run[run.length - 1]! + 1 : k + 1;
   }
   return out;
 }

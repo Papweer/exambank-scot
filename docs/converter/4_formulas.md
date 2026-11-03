@@ -346,7 +346,9 @@ numbers). A fraction whose largest glyph is under the script share of the text's
   letters wider than MathJax's serif), drawn, and each bracket kerned by what its ink stands off from the print's, from
   `PILE_ROOM` (0.1 em); a pile alone in its formula takes the printed bearing outside its brackets too, so what follows stays;
 - a tall bracket is a stack of bracket pieces ⎛⎜⎝ ⎡⎢⎣ ⎧⎨⎩ (`stacks`: a piece continues the stack at its x within 1.5
-  pt whose foot it starts at, from 1.5 em above to 0.5 em below), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
+  pt whose foot it starts at, from 1.5 em above to 0.5 em below; a foot continues its bracket's top with no foot yet
+  however far below, nothing of the bracket between: Higher Mathematics 2023 scheme Q8's ")", its top and foot 14.1 pt
+  apart, read as two, drew a ")" under −2), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
   its size, a bracket glyph in a maths or Symbol face printed stretched upright `STRETCHED` (1.05) times more than the
   median of the glyphs it stands among (MathType's fence template draws its normal glyph stretched; a line printed
   scaled as a whole is not), or a drawn modulus bar `TALL_BAR` (2 em) tall; a mark's brackets are the text's;
@@ -383,8 +385,10 @@ numbers). A fraction whose largest glyph is under the script share of the text's
 
 **Arrows** (`labelled`): a head with the extenders ⎯ set end to end with it (`growRun`) takes a label over and under:
 the nearest row whose baseline lies 0.3 to `ARROW_LABEL` (1.5 em) from the arrow's, centred within the arrow's span,
-nearer than `TEXT_APART` (0.8 em) or wholly within an em of its ends, and never another formula's scripts. A head with
-no label is an ordinary glyph.
+nearer than `TEXT_APART` (0.8 em) or wholly within an em of its ends, and never another formula's scripts: what stands
+over or under the arrow is no row of powers, its line's powers beside it aside (old AH Mathematics 2015 scheme Q10's
+"goes to" over its arrow between e⁴ˣ and 2e⁸, refused for them and lost). A head with no label is an
+ordinary glyph.
 
 **Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), or Word's stretched arrow, its head and U+20D7s overlapping along it (old Higher 2013 scheme's AT→), over glyphs less than 1.2 em under them;
 or one arrow in another face, or drawn, as wide as two or three capitals or italic maths-face letters under it and their subscripts (within 0.3 em each end, a stop or a
@@ -455,7 +459,7 @@ Each item of a line gets a kind:
 | maths (joins at either end) | other maths-role glyphs (upright Times letters and digits) |
 | between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol and MT Extra characters (MT Extra a symbol face as Symbol is: Word inserts from both into text, N5 Chemistry 2015 Q5's equation's ⇋, AH Chemistry's state "(ℓ)"); digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths ("name": spaced as an operator) |
 | object (joins at either end, makes no formula) | on a line of an equation object that holds a formula: what would be between, a name or none, a word, a mark, a stop or a quotation mark aside |
-| none (text) | everything else; quotation marks; a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
+| none (text) | everything else; quotation marks; a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style); a word set letter-spaced, `PITCH_LETTERS` (4) letters or more at one level and size a pitch apart, its gaps alike within `PITCH_ALIKE` (0.05 em) (`pitchWords`: Higher Environmental Science 2019 Q7's map label "M e d i t e r r a n e a n") |
 
 - **Equation objects** (`inObjects`): what was printed as one thing ([1_reading.md](1_reading.md#equation-objects)) is one
   formula on its line, in whatever faces: a formula's line of an object takes its digits and signs, a letter, a function's
@@ -543,7 +547,10 @@ From each seed or maths item, a formula's span:
 ### The record (`record`, `formulaSize`)
 
 A formula's glyphs are its items' and its constructs' (accents too); its drawings its constructs' and its glyphs'
-(drawn characters, cancels, rings); its box all of them; its typed spaces are marked (`markSpaces`). Its **baseline** is
+(drawn characters, cancels, rings); its box all of them; its typed spaces are marked (`markSpaces`). A function's name
+read in two faces (an outline reading guesses each letter's) is set upright unless every letter of it reads italic
+(`functionFaces`: the name starts a run of letters touching at one level, the longest wins): AH Mathematics 2023
+scheme's s\mathrm{in}, l\mathrm{n}y, ta\mathrm{n}^{-1}. Its **baseline** is
 the median baseline of its items at its lead item's level (its largest full-size glyph's, or its first construct's),
 big operators left out. Its **size**, the size its LaTeX is set at:
 

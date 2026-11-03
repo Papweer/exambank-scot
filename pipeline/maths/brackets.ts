@@ -18,11 +18,16 @@ export const stretchedGlyph = (g: MG, sy: number) => BRACKETS.includes(g.c) && [
 
 /** bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at its x
  *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the
- *  piece starts another (two brackets one under the other: N5 2022's four) */
+ *  piece starts another (two brackets one under the other: N5 2022's four); a foot continues a top of its bracket at
+ *  its x with no foot yet however far below, nothing of the bracket between (Higher Mathematics 2023 scheme Q8's ")",
+ *  its top and foot printed 14.1 pt apart with no extender: ) */
 export function stacks(pieces: readonly MG[]): MG[][] {
   const out: MG[][] = [];
+  const unfooted = (s: readonly MG[], g: MG) => FEET.includes(g.c) && TOPS.includes(s.at(-1)!.c) && BRACKET[s.at(-1)!.c] === BRACKET[g.c]
+    && g.box[1] >= Math.max(...s.map((h) => h.box[3])) - 0.5 * g.size;
   for (const g of [...pieces].sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])) {
-    const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && -1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size
+    const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && ((-1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size)
+      || unfooted(s, g))
       // a new one under a finished one: 2017 AH scheme Q16's two ∫ in a column
       && !((TOPS + "⌠").includes(g.c) && s.some((h) => (FEET + "⌡").includes(h.c))));
     if (st) st.push(g); else out.push([g]);

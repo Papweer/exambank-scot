@@ -87,7 +87,7 @@ const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));
 const greek = (c: string) => c >= "Ͱ" && c <= "Ͽ";
 // as MathJax names a bold glyph
 const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? mathBold(c) : c; };
-const asciiAlpha = (c: string) => /^[A-Za-z]$/.test(c);
+const asciiAlpha = (c: string) => /^[A-Za-z]+$/.test(c);   // (a reading's glyph may hold two: AH 2023 P2 Q15's "ta")
 const uprightLetter = (t: Item | null): t is MG => !!t && !isCon(t) && asciiAlpha(t.c) && !italic(t) && !bold(t);
 const join = (path: string, place: string) => (path ? `${path}/${place}` : place);
 type Pre = readonly [string, string] | null;          // a base's prescripts' LaTeX: [sup, sub]
