@@ -946,6 +946,16 @@ function bdUndo(dir) {
   Object.assign(H, { snap: sn, sig: bdSig() });
   redraw();
 }
+// Undo and Redo in the site's bar while the builder is open, on a tablet or a desktop (a phone has no room for them:
+// the maintainer, 2026-11-03), each greyed with nothing to take back or bring back
+function bdBarTools() {
+  const box = $("#nb-tools");
+  if (!box) return;
+  const H = BD.hist, on = state.page === "build" && state.mode !== "phone";
+  box.innerHTML = on ? `${iconbtn("undo", "Undo (Ctrl+Z)", `data-act="bd-undo" data-d="-1" ${H.back.length ? "" : "disabled"}`)}${iconbtn("redo", "Redo (Ctrl+Y)", `data-act="bd-undo" data-d="1" ${H.ahead.length ? "" : "disabled"}`)}<span class="nb-sep" aria-hidden="true"></span>` : "";
+}
+onRender(bdBarTools);
+onBar(bdBarTools);
 // The paper, its answer booklet or its marking scheme in turn: the question at the top of the view stays there
 function bdSwapView(change) {
   const line = $("#navbar").getBoundingClientRect().bottom + 8, pick = ":is(.bd-block, .bd-msblock)[data-item]";
@@ -1215,6 +1225,7 @@ document.addEventListener("click", ev => {
   if (d.scrim && ev.target !== t) return;                  // (a window's own clicks, not its backdrop's)
   switch (d.act) {
     case "bd-side": BD.sideOpen = !BD.sideOpen; return bdClass();
+    case "bd-undo": return bdUndo(+d.d);
     case "bd-lay": BD.layOpen = !BD.layOpen; $(".bd-laybtn")?.setAttribute("aria-pressed", String(BD.layOpen)); return bdClass();
     case "bd-close": BD.sideOpen = BD.layOpen = false; $(".bd-laybtn")?.setAttribute("aria-pressed", "false"); return bdClass();
     case "bd-set": {

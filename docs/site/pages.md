@@ -654,6 +654,9 @@ parts opens, for what to state instead. Choose parts brings a part back later.
 
 **Undo.** Ctrl+Z undoes the last change to the paper, whatever made it, and Ctrl+Y or Ctrl+Shift+Z does it again (`bdStep`, `bdUndo`): a
 step is every change the pages are drawn again for, up to 100 back. A paper opened starts afresh, and typing in a field keeps its own.
+Undo and Redo are in the site's bar too while the builder is open, on a tablet or a desktop, greyed with nothing to take back or
+bring back; a phone has no room for them (`bdBarTools` in the bar's `#nb-tools`, filled again as the bar is made again:
+`onBar`; the maintainer, 2026-11-03).
 
 - **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
   above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯, New page shown pressed

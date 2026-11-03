@@ -414,6 +414,20 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
   check(wide.inside && !wide.narrow && narrow.inside && narrow.narrow && narrow.named,
         "a question's tools stay on its page: with their words where they fit, icons still named where the page is narrow (1024 px, Layout open)", JSON.stringify({ wide, narrow }));
 }
+{                                                               //
+  const tools = () => page.evaluate(() => Object.fromEntries($$("#nb-tools [data-act='bd-undo']").map(b => [b.dataset.d, !b.disabled])));
+  const was = await page.evaluate(() => BD.L.edges);
+  await page.evaluate(() => bdApply({ edges: !BD.L.edges })); await page.waitForTimeout(300);
+  const changed = await tools();
+  await page.click('#nb-tools [data-d="-1"]'); await page.waitForTimeout(300);
+  const undone = { edges: await page.evaluate(() => BD.L.edges), ...await tools() };
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
+  const phone = await tools();
+  await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(400);
+  const back = await tools();
+  check(changed["-1"] && undone.edges === was && undone["1"] && !Object.keys(phone).length && back["1"],
+        "Undo and Redo in the site's bar on the builder: a change undone there, Redo then ready; none on a phone", JSON.stringify({ changed, undone, phone, back }));
+}
 check(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
   return slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions stands right under the paper's end mark");
 check(await page.evaluate(() => !!$(".bd-contents .bd-caddrow[data-act='bd-addq']")), "and at the foot of the contents");

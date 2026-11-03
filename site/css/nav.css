@@ -8,6 +8,8 @@
 .nb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .nb-center { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .nb-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; margin-left: auto; }
+.nb-tools { display: flex; align-items: center; gap: 2px; }   /* (a page's own: the builder's Undo and Redo) */
+.nb-tools:empty { display: none; }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; font-weight: 600; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--accent); color: var(--on-accent); --icon: 20px; }
 .brand-mark .logo { width: 20px; height: 20px; overflow: visible; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

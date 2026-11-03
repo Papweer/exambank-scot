@@ -54,16 +54,18 @@ function fitCourse() {                                     // the course in full
   if (c.scrollWidth > c.clientWidth && name) name.hidden = true;
 }
 
+const barHooks = [], onBar = fn => barHooks.push(fn);   // (a page's own tools in the bar, put back as the bar is made again)
 function navbar() {
   const phone = state.mode === "phone", head = $("#navbar");
   head.className = `navbar mode-${state.mode}`;
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
-    <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (the landing page: the pages and settings greyed, there being no course yet)
+    <div class="nb-right"><span class="nb-tools" id="nb-tools"></span>${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (the landing page: the pages and settings greyed, there being no course yet)
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
   setActiveNav();
+  for (const fn of barHooks) fn();
   requestAnimationFrame(measureNav);
 }
 // The editor on a touch screen has no site bar: its own bars and its way back are enough, and the page gets back the
