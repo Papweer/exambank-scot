@@ -51,8 +51,9 @@
 .ed-h::before { content: ""; position: absolute; inset: -6px; }   /* (a target larger than what shows) */
 .ed-h.nw { left: -5.5px; top: -5.5px; cursor: nwse-resize; } .ed-h.se { right: -5.5px; bottom: -5.5px; cursor: nwse-resize; }
 .ed-h.ne { right: -5.5px; top: -5.5px; cursor: nesw-resize; } .ed-h.sw { left: -5.5px; bottom: -5.5px; cursor: nesw-resize; }
-.ed-h.e, .ed-h.w { top: 50%; width: 7px; height: 18px; margin-top: -9px; border-radius: 4px; cursor: ew-resize; }
-.ed-h.e { right: -4.5px; } .ed-h.w { left: -4.5px; }
+.ed-h.e, .ed-h.w { top: 50%; width: 5px; height: 18px; margin-top: -9px; border-radius: 3px; cursor: ew-resize; }
+.ed-h.e { right: -10px; } .ed-h.w { left: -10px; }   /* (a text's width: thin, outside its box, the target too, so every point of the text is the text's: ) */
+.ed-h.e::before { inset: -6px -6px -6px -3px; } .ed-h.w::before { inset: -6px -3px -6px -6px; }
 .ed-h.rot { left: 50%; top: -30px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; cursor: grab; }
 .ed-h.rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 15px; margin-left: -.75px; background: var(--accent); }
 .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 36px); }
@@ -60,7 +61,8 @@
   .ed-h { width: 16px; height: 16px; border-radius: 50%; border-width: 2px; }
   .ed-h::before { inset: -14px; }
   .ed-h.nw { left: -9px; top: -9px; } .ed-h.se { right: -9px; bottom: -9px; } .ed-h.ne { right: -9px; top: -9px; } .ed-h.sw { left: -9px; bottom: -9px; }
-  .ed-h.e, .ed-h.w { width: 12px; height: 28px; margin-top: -14px; border-radius: 6px; } .ed-h.e { right: -7px; } .ed-h.w { left: -7px; }
+  .ed-h.e, .ed-h.w { width: 6px; height: 28px; margin-top: -14px; border-radius: 3px; } .ed-h.e { right: -14px; } .ed-h.w { left: -14px; }
+  .ed-h.e::before { inset: -10px -14px -10px -6px; } .ed-h.w::before { inset: -10px -6px -10px -14px; }   /* (a target 26 px wide, all outside) */
   .ed-h.rot { top: -40px; width: 20px; height: 20px; margin-left: -10px; } .ed-h.rot::after { height: 20px; }
   .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 46px); }
 }

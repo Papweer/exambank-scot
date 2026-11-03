@@ -190,7 +190,8 @@ type in a table's cell), Esc (let go of a popover, the thing being added or Pick
   place wins a near tie. Guides show what snapped; "As printed" shows when both axes are on the printed place.
 - **Handles** (`edHandles`): small squares for a mouse, larger rounds on a coarse pointer (a small thing on a touch
   screen gets one corner). A text has its two sides and a turning handle; a turned text only the turning handle. A
-  table and a slot have none.
+  text's sides are thin bars outside its box, their targets reaching outward only (26 px wide on a touch screen), so
+  every point of a short text is the text's. A table and a slot have none.
 - **Resizing**: a text's sides change its width and its lines are broken again to it (`txReflow`). A picture's corners
   keep its proportions while "Keep its proportions" is on (Shift the other way). A group's or a table's corners scale
   everything in it, positions, sizes and text sizes, proportions kept (`edScaleBody`). The size shows by the outline.

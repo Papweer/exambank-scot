@@ -153,6 +153,14 @@ async function touch() {
   await pause(450);
   await page.touchscreen.tap(p.x, p.y);
   check(await picked(page) === "o7", "touch: a second tap picks its label", await picked(page));
+  const q = await where(page, "o5");                         // ("not to scale", 87 by 20 px: a short text, a handle each side)
+  for (let k = 0; k < 2 && await picked(page) !== "o5"; k++) { await pause(450); await page.touchscreen.tap(q.x, q.y); }
+  const grabbed = await page.evaluate(() => {               // (a point of the text's own box taken by a handle: )
+    const sf = ED.surfaces.find(s => edBoxes(s).some(b => b.id === "o5")), b = edBoxes(sf).find(x => x.id === "o5"), r = sf.el.getBoundingClientRect(), y = r.top + b.y + b.h / 2;
+    const xs = Array.from({ length: Math.floor(b.w) - 1 }, (_, k) => r.left + b.x + 1 + k);
+    return { handles: $$(".ed-h.e, .ed-h.w").length, inside: xs.filter(x => document.elementFromPoint(x, y)?.closest(".ed-h")).length };
+  });
+  check(grabbed.handles > 0 && !grabbed.inside, "touch: a picked text's handles stand outside it, no point of the text theirs", JSON.stringify(grabbed));
   await page.click('[data-ed="drawer"][data-v="item"]');
   check(await page.$(".ea-side.open") !== null, "touch: the panel opens over the page");
   await page.click(".ed-scrim");
