@@ -1324,23 +1324,26 @@ function edPropsHtml() {
   }
   const o = edSelObj(), ref = edOne();
   if (!o) return "";
-  let body = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
+  // what it is and says first; where it stands, its size and its spacing under Layout, folded until opened (kept open
+  // or folded as last left: ed-layout)
+  let body = "", layout = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
     body += `<p class="hint">Filled in when the question goes into a paper; can be moved.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
-    body += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
-      <div class="ed-grid3">${edField("Size", "size", edNum(o.size || st.size))}${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>
+    body += `<div class="ed-grid2">${edField("Size", "size", edNum(o.size || st.size))}</div>
       <div class="ed-fld"><span>Alignment</span>${edSeg("align", p0.align || "l", [["l", "Left"], ["c", "Centre"], ["r", "Right"], ["j", "Justify"]])}</div>
       ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { sm: true, attrs: 'data-ed="open"' })}`;
+    layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
+      <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
   } else if (o.t === "img") {
-    body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
+    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
       ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep its proportions")}`;
   } else if (o.t === "group") {
     const kids = o.children || [];
-    body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
-      <p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>
+    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>
       ${btn("Go inside", "inside", { sm: true, attrs: 'data-ed="enter"' })}`;
+    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>`;
     if (o.role === "option" && ED.q.type === "mcq") {
       body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
       const others = optGroups().map(g => g.key).filter(k => k && k !== o.key);   // (its contents and another's swapped, the letters as printed)
@@ -1351,21 +1354,30 @@ function edPropsHtml() {
   }
   const changed = !ED.isNew && edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
+    <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 // The panels: the sidebar (the parts: edparts.js), the details over the question (eddetails.js), and the right panel,
-// what is picked: a thing's properties (and the way to its part's details), or a part's details, a part picked by its
-// name; nothing picked, a word on what to do
+// what is picked: a thing's properties (with its part's marks, and the way to its part's details), or a part's details,
+// a part picked by its name; nothing picked, the details of the part last picked or typed in (ED.lastPart, audit
+// ), or, before any, a word on what to do
+const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
-  if (ED.sels.length) return `${cur && cur !== "q" ? `<button class="ed-inpart" data-pt="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : ""}${edPropsHtml()}`;
-  if (ED.part && ED.part !== "q" && ED.q.parts?.some(p => p.label === ED.part)) return dtPartHtml(ED.part);
-  if (ED.part === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts, picked: its own details)
+  if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, k: cur };
+  if (ED.sels.length) {
+    const marked = cur && edHasDetails(cur) && !ptMcq() && !ptLead(cur);   // (a lead-in's sub-parts carry its marks)
+    return `${cur && cur !== "q" ? `<button class="ed-inpart" data-pt="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : ""}${marked ? `<div class="ed-fld ed-inmarks"><span>Marks for ${esc(dtWhose(cur))}</span>${dtMarksHtml(cur)}</div>` : ""}${edPropsHtml()}`;
+  }
+  const k = ED.part || (ED.lastPart?.id === ED.id ? ED.lastPart.k : null);
+  if (k && k !== "q" && edHasDetails(k)) return dtPartHtml(k);
+  if (k === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts: its own details)
   return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${ptMcq() ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
 }
+document.addEventListener("toggle", ev => { if (ev.target.dataset?.edFold) store.set(`ed-${ev.target.dataset.edFold}`, ev.target.open); }, true);   // (a fold left open or folded)
 let edPanelsBusy = false, edPanelsAgain = false;
 function edPanels() {                                       // every panel shown, filled again (the focused field kept)
   if (edPanelsBusy) { edPanelsAgain = true; return; }       // (a field's change fired by its own removal: drawn once more after)

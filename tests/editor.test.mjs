@@ -783,6 +783,21 @@ async function details() {
   await page.click('.ed-orow[data-k="a.i"] .ed-olbl');
   await pause(600);                                          // (the page scrolling to the part: a menu opened meanwhile closes)
   check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: a part picked in the sidebar, its details in the panel");
+  {                                                           //
+    const ai = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "text").id), at = await where(page, ai);
+    await page.mouse.click(at.x, at.y);
+    const props = await page.evaluate(() => ({ picked: ED.sels.map(r => r.id).join(), marks: !!$('.ea-side [data-dt-act="marks"][data-k="a.i"]'),
+      fold: $(".ea-side details[data-ed-fold]")?.open, x: $('.ea-side [data-ed-prop="x"]')?.checkVisibility(), size: $('.ea-side [data-ed-prop="size"]')?.checkVisibility() }));
+    check(props.picked === ai && props.marks && props.fold === false && !props.x && props.size,
+          "details: a text picked shows its part's marks and its size, its place and spacing folded under Layout", JSON.stringify(props));
+    await page.click(".ea-side details[data-ed-fold] > summary");
+    await page.evaluate(() => edPanels());
+    const kept = await page.evaluate(() => $(".ea-side details[data-ed-fold]").open && $('.ea-side [data-ed-prop="x"]').checkVisibility());
+    await page.click(".ea-side details[data-ed-fold] > summary");
+    check(kept, "details: Layout opened stays open as the panel is drawn again");
+    for (let k = 0; k < 3 && await page.evaluate(() => ED.sels.length || ED.part); k++) await page.keyboard.press("Escape");
+    check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: nothing picked, the panel keeps the part last picked in");
+  }
   await page.click('.ea-side [data-dt-act="rels"]');
   await page.fill(".dt-relpop [data-dt-find]", "hf");
   const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.dataset.name));

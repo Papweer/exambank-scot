@@ -118,9 +118,12 @@ the site's bar (none on a touch screen)
   (`edTopRuled`: drawn on its table, never kept); a multiple-choice question has its answer under the stem as
   buttons. Rows of parts with
   no piece of their own come last. The part worked on is outlined.
-- **The panel** at the right holds only what is picked: a thing's properties, or a part's details when a part is picked
-  by its name or its row, with "In (b)(i): its details" over a thing's properties. With nothing picked it says what
-  to do.
+- **The panel** at the right holds what is picked: a thing's properties, or a part's details when a part is picked by
+  its name or its row. Over a thing's properties: "In (b)(i): its details" and the part's marks; then what the thing
+  is and says (a text's size and alignment, an option's answer); where it stands, its size and its spacing are under
+  Layout, folded until opened, and kept open or folded as last left (`ed-layout`). With nothing picked it keeps the
+  details of the part last picked or typed in (`ED.lastPart`), and before any, says what to do (the maintainer,
+  2026-11-03).
 - **Narrow screens.** Below 1200 px of the app's width the panel opens over the page from Properties; below 900 px the
   sidebar does too, from Parts (container queries in `editor.css`).
 
@@ -602,7 +605,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 
 The editor's scripts are plain scripts in the site's shared scope, bundled apart as `edit.js` (`EDITOR` in
 `site/build.py`) and loaded when the editor is first opened (`loadEditor`, app.js); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `orderedPieces`
-in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts` and `ed-fxtab`.
+in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-layout` and `ed-fxtab`.
 
 ## Tests
 

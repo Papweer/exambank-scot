@@ -218,6 +218,9 @@ body.ed-dragging .ed-tag { display: none; }
 .dt-kids { display: flex; flex-direction: column; gap: 4px; }
 .dt-kid { align-items: baseline; background: none; }
 .ed-props, .ed-details { display: flex; flex-direction: column; gap: 11px; }
+.ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (a picked thing's Layout, folded: ) */
+.ed-fold[open] > summary { margin-bottom: 10px; }
+.ed-inmarks { margin: -4px 0 4px; }
 .ed-phead { display: flex; flex-direction: column; gap: 1px; }
 .ed-phead b { font-size: 1.05em; font-weight: 600; }
 .ed-phead .dim { font-size: .92em; }
