@@ -24,6 +24,3 @@ tests/out/
 site/build/
 site/.wrangler/
 
-# The maintainer's own papers in docs/, never committed
-/docs/self-certification*
-/docs/signature.png

@@ -394,8 +394,8 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    the same account, with a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`
    in `site/build.py` is contact@exambank.scot; the pages' foot and About show it.
-7. **Qualifications Scotland's form.** The maintainer sends Qualifications Scotland's self-certification form to
-   permissions@qualifications.gov.scot when the site is published ([../courses/subjects.md](../courses/subjects.md),
+7. **Qualifications Scotland's form.** Done: the maintainer sent Qualifications Scotland's self-certification form to
+   permissions@qualifications.gov.scot when the site was first published ([../courses/subjects.md](../courses/subjects.md),
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
    carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
    the pages' fonts' licences ship in `ui-fonts/`, the libraries', the KaTeX fonts' and the Termes glyphs' in `licences/`, all listed in

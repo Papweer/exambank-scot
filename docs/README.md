@@ -46,7 +46,7 @@ Contents:
 
 1. [site/overview.md](site/overview.md#going-live): going live step by step (Cloudflare Workers, the domain, the
    contact address), then [Hosting](site/overview.md#hosting) for publishing again and rolling back.
-2. The self-certification form for Qualifications Scotland, sent when the site is published, and the wording the site
+2. The self-certification to Qualifications Scotland (sent when the site was first published) and the wording the site
    carries:
    [courses/subjects.md](courses/subjects.md#permission) and
    [site/overview.md](site/overview.md#qualifications-scotlands-wording-and-credits).
@@ -81,7 +81,7 @@ Contents:
 | [fonts.md](fonts.md) | sqa-font, sqa-code and sqa-serif: why traced, the sources, tracing, building, signs at two widths, checking |
 
 Also in `docs/`, and not about the code: `bugs-and-issues.md` (the maintainer's own list of site bugs, which the docs'
-Known problems sections answer), the self-certification copyright forms and `signature.png`.
+Known problems sections answer).
 
 ## From a symptom to the file
 

@@ -561,9 +561,9 @@ annual gross revenue: none under £1,000. Whoever thinks their use is excepted c
 > endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.
 
 - A public website is digital reproduction, not teaching in an establishment: the site's way in is the
-  self-certification, free while it earns under £1,000 a year, with the wording wherever its questions appear. The
-  guidance also forbids content being "adapted" without consent: the editor's changed copies and the builder's
-  rearranged papers are worth naming on the form.
+  self-certification (sent when the site was first published), free while it earns under £1,000 a year, with the
+  wording wherever its questions appear. The guidance also forbids content being "adapted" without consent, as the
+  editor's changed copies and the builder's rearranged papers are.
 - Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to license:
   past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational establishment".
   The published papers already leave some out (N5 Media 2026, Higher Photography 2025, Art and Design N5 2018 and Higher
@@ -622,8 +622,8 @@ How the site carries the wording and the credits, and takes something down:
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,
   are hidden. Gaelic-medium papers are left out as near-identical translations.
-- **Permission:** do as the mirroring sites do. The maintainer sends the self-certification when the site is published
-  (Qualifications Scotland asks only for the form, not that a site wait for its reply: the maintainer, 2026-10-26);
+- **Permission:** do as the mirroring sites do. The maintainer sent the self-certification when the site was first
+  published (Qualifications Scotland asks only for the form, not that a site wait for its reply: the maintainer, 2026-10-26);
   third parties' material stays as the papers publish it (Geography's OS maps too: the maintainer, 2026-10-28); the site
   prints Qualifications Scotland's wording wherever its questions appear, gives a contact address, and can hide a
   question or its picture quickly if an owner asks.
