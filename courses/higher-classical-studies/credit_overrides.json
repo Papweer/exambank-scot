@@ -1,0 +1,12 @@
+{
+ "modern_2019_paper": {
+  "Section 3 Part A, Source A": {
+   "to": "Paper 2 Q1",
+   "why": "The acknowledgements page counts Paper 1's sections, so names Section 3 for Paper 2's Section 1 (which the paper heads SECTION 1): its Part A's Source A is Q1's, the only Part A question printing a picture."
+  },
+  "Section 3 Part B, Source A": {
+   "to": "Paper 2 Q4",
+   "why": "The acknowledgements page counts Paper 1's sections, so names Section 3 for Paper 2's Section 1 (which the paper heads SECTION 1): its Part B's Source A is Q4's, the only Part B question printing a picture."
+  }
+ }
+}
