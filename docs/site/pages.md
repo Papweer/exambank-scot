@@ -527,7 +527,8 @@ open in a side panel under the run bar, which keeps its width; the panel's top f
   Mathematics' "Honeybees"). A supplementary sheet's title is the one it prints at its head, inside its crop (every
   sheet's, checked 2026-10-26), so the panel does not repeat it.
 - **Supplementary sheets.** One at a time, a question's supplementary sheet opens by itself (`suppFollow`). Once closed
-  by hand it stays closed for the set.
+  by hand it stays closed for the set. The panel is open only on the set's own pages, where its buttons are: ending the
+  set, or going to the setup, closes it, so it never covers the results' or the setup's buttons.
 - **Sources** (History's) are tabs of the same panel, before the sheets ("Source B"), opening with their question as a
   supplementary sheet does; the bar's button is called by what it opens (Sources, Supplementary sheet: `sidesName`).
 

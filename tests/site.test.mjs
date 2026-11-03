@@ -1664,6 +1664,9 @@ const contextPr = await page.evaluate(() => ({ sheet: PR.sheet, btn: $('[data-ac
 await page.evaluate(id => { C.byId[id].material = "helps"; startRun([C.byId[id]], { mode: "one", name: "Material" }); }, matId);
 await until(() => PR.sheet);
 check(!contextPr.sheet && contextPr.btn === "Case study", "in Practice it stays closed, its button the tab; `helps` opens with the question", JSON.stringify(contextPr));
+await page.evaluate(() => { PR.run.finished = true; go("practice", "results"); });   // (the set ended with its panel open: )
+await until(() => state.arg === "results" && document.querySelector(".main .pagehead"));
+check(await page.evaluate(() => !PR.sheet && !$("#pr-sheets")), "a set ended with its source open: no panel over the results");
 check(await page.evaluate(id => {
   const e = C.byId[id], parts = e.parts, material = e.material;
   delete e.material;

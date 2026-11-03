@@ -271,11 +271,11 @@ const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", 
       { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${isSide(PR.sheet)}" title="${sidesName(ctxSupps())}"` }) : "");
 // One at a time, a question's source or supplementary sheet opens with it (the panel closed by hand stays closed for the set;
 // one that only sets the scene stays closed, its button the tab), and one of the question before closes
-function suppFollow() {
-  const R = PR.run, mine = ctxSupps();
-  if (!R || R.mode !== "one" || state.arg !== "do") return;
+function suppFollow() {                                   // (open only on a set's own pages, where its buttons are: never over the
+  const R = PR.run, mine = ctxSupps();                     //  setup's, the results' or the marking's)
+  if (!R || R.finished || state.arg !== "do") { PR.sheet = null; return; }
   if (isSide(PR.sheet) && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
-  if (mine.length && !PR.sheet && !R.suppClosed && !mine[0].closed) PR.sheet = mine[0].id;
+  if (R.mode === "one" && mine.length && !PR.sheet && !R.suppClosed && !mine[0].closed) PR.sheet = mine[0].id;
 }
 
 // ---------- the setup ----------
