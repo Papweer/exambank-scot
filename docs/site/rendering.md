@@ -367,8 +367,12 @@ rules) is [../converter/5_assembly.md](../converter/5_assembly.md).
 
 Inside a drawing 1 CSS px is 1 pt. Pages show a question at `z` px per pt with a CSS transform (`scaleBox`, ui.js:
 `transform: scale(z)` with the margins the scaled size needs); `PRINT` (4/3 px per pt) is the printed size. Never CSS
-`zoom`: WebKit (Safari, and every browser on an iPad) draws no zoomed text below 9 px, so a question drawn small had
-text too large for its lines. The editor scales its sheets the same way ([editor.md](editor.md#the-page)).
+`zoom` on screen: WebKit (Safari, and every browser on an iPad) draws no zoomed text below 9 px, so a question drawn small had
+text too large for its lines. The editor scales its sheets the same way ([editor.md](editor.md#the-page)). The one
+exception is the browser's print of a page (structure.css): there a sheet is zoomed to its printed size
+(at most 4/3), as a transform scales only what is painted and the page breaks would fall on the unscaled layout. In
+WebKit text under 6.75 pt (scripts) may then print at 9 px, a little large: not measured (WebKit does not run on the
+laptop), and to be seen in the print check on a real iPad (audit README, Before launch).
 
 ## Tests
 
