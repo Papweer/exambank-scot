@@ -88,8 +88,10 @@ export const stem = (name: string): string => name.toLowerCase().replace(/[-,].*
 
 export interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean }
 export interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
-export type Band = [number, number, number, number, number];   // (a header band: top, bottom, left, right, and its foot: the rule
-                                                         //  under its titles, or their shading's or their own foot)
+export type Band = [number, number, number, number, number, number];   // (a header band: top, bottom, left, right, its foot:
+                                                         //  the rule under its titles, or their shading's or their own foot, and
+                                                         //  that rule's foot, Infinity with none: what starts under the rule closing
+                                                         //  a header is its first row's)
 
 /** what the reasons ask of the document: its kind, vocabulary and faces */
 export interface DocCtx {

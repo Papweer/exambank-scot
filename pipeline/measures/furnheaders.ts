@@ -31,6 +31,7 @@ export const THIN = 1.5, LONG = 20; // pt: a rule's piece at most this thick; a 
 const ROW = 3;                      // pt: titles this level stand on one row
 const COLUMN = 0.9;                 // of the header's width: shading no wider is one column's
 const HEIGHT = 0.1;                 // pt: one rule's pieces stand this level (the header's own stands 0.48 over a nested table's)
+const STACKED = 0.5;                // pt: a rule's strokes drawn under each other stand this near (0.1 in Word's thick and thin)
 
 /** the bands of the page's header rows (rows within `join` pt one header), grown to
  *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
@@ -85,7 +86,12 @@ export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Bo
       if (lo - join <= s[1] && s[1] <= hi && hi < s[3] && s[3] <= reach && Math.min(s[2] - s[0], s[3] - s[1]) > 2 * frame
         && s[0] < right && s[2] > left && !texts.some((t) => centreIn(t, s))) { lo = Math.min(lo, s[1] - frame); hi = s[3] + frame; grow(s); }
     }
-    return [lo, hi, x0 - frame, x1 + frame, foot] as Band;   // (a frame's border beside its shading too)
+    let closed = under?.[3] ?? Infinity;            // (the rule closing it: its strokes stacked under each other, Word's thick
+    for (let more = under !== null; more;) {          //  and thin rule, Higher Human Biology 2019 MS's)
+      more = false;
+      for (const r of pieces) if (r[1] <= closed + STACKED && r[3] > closed && r[0] < right && r[2] > left) { closed = r[3]; more = true; }
+    }
+    return [lo, hi, x0 - frame, x1 + frame, foot, closed] as Band;   // (a frame's border beside its shading too)
   });
 }
 

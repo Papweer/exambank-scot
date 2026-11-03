@@ -970,7 +970,9 @@ Then:
   inside a band is header too. Titles side by side under the header, within one column's shading, are a table nested in that cell, wherever it prints them (N5 Art and Design's "Response | Mark | Reason"); a header reprinted lower down has one title to a column.
 - **Drawings**: inside a header band and across the header, its titles, the shading it grew to and the rules over and
   under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
-  twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
+  twice a content line's height, centred in that line: an overbar 2 pt into the band; and never one starting under the
+  rule that closes the header, its strokes stacked under each other with it within 0.5 pt, Word's thick and thin rule:
+  the first row's, old Higher Mathematics 2013 MS Q23's √3 bar and N5 Chemistry 2014 MS Q11's arrow) → header; a table's top rule
   printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated (but a rule's
   pieces: Rule pieces below; and on a scheme, what lies under a top header's foot (the rule under its titles, else
   their shading's or their own foot), within its width and above the footer line: the table the header heads, whose

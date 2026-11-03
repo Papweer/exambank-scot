@@ -121,7 +121,9 @@ export function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Ban
   }
   const inTable = (d: number) => !!table && box(d, 0) >= table[0] - 1 && box(d, 2) <= table[2] + 1 && box(d, 1) >= table[1] - 1 && box(d, 3) <= table[3] + 1;
   for (let d = 0; d < ds.n; d++) {
-    if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
+    if (bands.some(([y0, y1, x0, x1, , closed]) => y0 <= box(d, 1) && box(d, 1) <= closed && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }   // (never one
+                                                    //  starting under the rule closing the header: the first row's, old Higher
+                                                    //  Mathematics 2013 MS Q23's √3 bar, N5 Chemistry 2014 MS Q11's arrow)
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
     if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d) && !boxSide(pg, d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)

@@ -312,3 +312,13 @@ test("the margin heading's words are taken only together; one alone is content, 
 test("a section letter printed twice on a page labels something (AH Engineering Science 2016 P26)", () => {
   assert.ok(!(reasons("ah-engineering-science", "modern_2016_paper", 26).get(Furn.FIXED) ?? "").includes("SectionA"));
 });
+
+test("what starts under the rule closing a scheme's header is its first row's; that rule's strokes stacked under it are the header's (N5 Chemistry 2014 MS Q11's arrow, Higher Human Biology 2019 MS's thick and thin rule)", () => {
+  const drawingAt = (course: string, source: string, p: number, b: number[]) => {
+    const c = loadCourse(course), doc = loadDoc(c, source as never, buildNames(c)), ds = doc.page(p).drawings;
+    return furniture(doc, profile(doc)).pages[p]!.drawing[Array.from({ length: ds.n }, (_, d) => d).find((d) => b.every((v, j) => Math.abs(ds.box[4 * d + j]! - v) < 0.1))!];
+  };
+  assert.equal(drawingAt("n5-chemistry", "modern_2014_ms", 14, [171.05, 74.4, 222.85, 80.4]), Furn.NONE);     // (the arrow, 3 pt under the rule)
+  assert.equal(drawingAt("higher-mathematics", "old_higher_2013_ms", 11, [320.2, 73.8, 326.7, 73.8]), Furn.NONE);   // (Q23's √3 bar)
+  assert.equal(drawingAt("higher-human-biology", "modern_2019_ms", 13, [42.2, 70.3, 69.7, 71.0]), Furn.HEADER);   // (the thin stroke under the thick)
+});
