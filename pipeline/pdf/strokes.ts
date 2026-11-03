@@ -1,8 +1,8 @@
 // A drawing's path as geometry, for the stages that follow strokes (underlines, figures' parts, formulas' slashes).
 //   segments(pg, d): a drawing's path as straight segments; strokeEnds(pg, d): where its strokes end; loose(pg, drawings,
 //   end): no other stroke at the end; nearBox(pg, x, y, e, tol): the point is within tol of drawing e's box; onLine(pg, x,
-//   y, e, tol): the point lies on drawing e's line; diagonal(pg, d, tol, rising): every point of a drawing lies along its
-//   box's rising (or falling) diagonal
+//   y, e, tol): the point lies on drawing e's line; touches(pg, d, e, tol): drawing e's line passes by d's; diagonal(pg,
+//   d, tol, rising): every point of a drawing lies along its box's rising (or falling) diagonal
 
 import { segmentDistance } from "../core/geom.ts";
 import { Item } from "./paths.ts";
@@ -97,6 +97,20 @@ export const nearBox = (pg: PageModel, x: number, y: number, e: number, tol: num
 /** the point lies within tol of drawing e's line (geometry.joins) */
 export function onLine(pg: PageModel, x: number, y: number, e: number, tol: number): boolean {
   return nearBox(pg, x, y, e, tol) && segments(pg, e).some((s) => segmentDistance(x, y, s) <= tol);
+}
+
+/** drawing e's line passes within tol of drawing d's: paths, not boxes (a box drawn round a formula holds its modulus
+ *  bars and meets neither) */
+export function touches(pg: PageModel, d: number, e: number, tol: number): boolean {
+  const es = segments(pg, e);
+  return segments(pg, d).some((a) => es.some((b) => apart(a, b) <= tol));
+}
+
+/** the least distance between two segments: 0 where they cross */
+function apart(a: readonly number[], b: readonly number[]): number {
+  const side = (s: readonly number[], x: number, y: number) => Math.sign((s[2]! - s[0]!) * (y - s[1]!) - (s[3]! - s[1]!) * (x - s[0]!));
+  if (side(a, b[0]!, b[1]!) * side(a, b[2]!, b[3]!) < 0 && side(b, a[0]!, a[1]!) * side(b, a[2]!, a[3]!) < 0) return 0;
+  return Math.min(segmentDistance(a[0]!, a[1]!, b), segmentDistance(a[2]!, a[3]!, b), segmentDistance(b[0]!, b[1]!, a), segmentDistance(b[2]!, b[3]!, a));
 }
 
 /** every point of a drawing lies within tol of its box's rising diagonal (a slash: a stroke, or a thin filled band), or

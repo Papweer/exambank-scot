@@ -650,6 +650,24 @@ test("a numerator's power as large as its letter is still its power (2017 Higher
   assert.deepEqual(texs(gs, [bar(416, 431.5, 507.7)], 11), ["\\dfrac{x^{2}}{2}"]);
 });
 
+test("Word's underline of a raised run, from the fraction bar's end over it, is no bar of its own (old Higher Chemistry 2009 scheme Q14's 1×10⁻¹⁴ over 1×10⁻¹)", () => {
+  const n = (c: string, x: number, w: number, y: number, raised = false): G => ({ c, x, w, y: raised ? y - 4.98 : y, sz: raised ? 7.02 : 10.98, f: c === "×" ? SYM : UP });
+  const gs: G[] = [n("1", 269.81, 5.49, 157.56), n("×", 280.85, 6.03, 157.56), n("1", 292.37, 5.49, 157.56), n("0", 297.89, 5.49, 157.56),
+    n("-", 303.35, 2.34, 157.56, true), n("1", 305.7, 3.51, 157.56, true), n("4", 309.23, 3.51, 157.56, true),
+    n("1", 271.1, 5.49, 171.36), n("×", 282.11, 6.03, 171.36), n("1", 293.63, 5.49, 171.36), n("0", 299.14, 5.49, 171.36),
+    n("-", 304.61, 2.34, 171.36, true), n("1", 306.95, 3.51, 171.36, true)];
+  const tex = texs(gs, [{ box: [269.81, 158.76, 303.35, 159.3], kind: "h" }, { box: [303.35, 153.36, 312.71, 153.72], kind: "h" }], 11).join(" ");
+  assert.ok(/^\\dfrac\{1\\times10\^\{-14\}\}\{1\\times10\^\{-1\}\}$/.test(tex), tex);
+});
+
+test("a box drawn round a formula meets none of its modulus bars; a wire ending on them does (old Higher Mathematics 2007 P2 Q1's |u||v|)", () => {
+  const gs: G[] = [{ c: "u", x: 104, y: 101, sz: 12, f: IT, w: 6 }, { c: "=", x: 118, y: 101, sz: 12, f: UP, w: 7 }, { c: "2", x: 128, y: 101, sz: 12, f: UP, w: 6 }];
+  const upright = (x: number): D => ({ box: [x, 91.5, x, 104.5], kind: "v", lines: [[x, 91.5, x, 104.5]] });
+  const box: D = { box: [80, 80, 150, 115], kind: "shape", lines: [[80, 80, 150, 80], [150, 80, 150, 115], [150, 115, 80, 115], [80, 115, 80, 80]], stroke: 0 };
+  assert.ok(texs(gs, [upright(102), upright(111), box], 12).join("").includes("|"), texs(gs, [upright(102), upright(111), box], 12).join(""));
+  assert.ok(!texs(gs, [upright(102), upright(111), stroke(102, 104.5, 102, 120), stroke(111, 104.5, 111, 120)], 12).join("").includes("|"));
+});
+
 test("a dashed upright is a table's rule, no modulus's bar", () => {
   const gs: G[] = [{ c: "T", x: 484.9, y: 320.3, sz: 9.9, f: UP, w: 6 }, { c: "6", x: 486.2, y: 333.8, sz: 9.9, f: UP, w: 5 }];
   const rule = (x: number): D => ({ box: [x, 309.6, x, 353], kind: "v", dash: 1 });

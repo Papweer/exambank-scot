@@ -68,7 +68,7 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 |---|---|
 | `pipeline/maths/tree.ts` | The reader's data: `MG` (a glyph), `Con` (a finished construct), `Row`/`Atom`/`MathNode` (the tree), `Expect`; `glyphsOf`, `faceOf`, `digitsFace`; `FUNCTIONS`, `SIGNS_SPACED` |
 | `pipeline/maths/drawn.ts` | `Shapes` (a region's drawings, indexed); `drawnCharacters` (brackets, modulus bars and slashes drawn as shapes), `cancels`, `accents`, `overArrows`, `radicals` (roots drawn as line art), `drawnSurd` |
-| `pipeline/maths/rules.ts` | `bars` (the candidate bars), `runsOn`, `joined`, `headed` |
+| `pipeline/maths/rules.ts` | `bars` (the candidate bars), `runsOn`, `raisedUnderline`, `joined`, `headed` |
 | `pipeline/maths/axis.ts` | `homeOf`: the row a construct sits in; `rowsOf` |
 | `pipeline/maths/items.ts` | What the passes along a line share: `ch`, `sp`, `lvOf`, `along`, `touch`, `byRows`, `examinerMark` |
 | `pipeline/maths/brackets.ts` | `tallGlyph`, `stretchedGlyph`, `stacks` (bracket pieces), `delim`, `pairs` |
@@ -211,7 +211,7 @@ is that glyph's shadow or outline, never a character.
 | Character | Shape | Becomes |
 |---|---|---|
 | bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign (a brace, `BRACE_ITEMS` pieces or more and its stem at its middle a quarter of the way out: "{" or "}"); paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
-| modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
+| modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page, by their paths within `JOIN` (0.75 pt; whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two; a box drawn round a formula holds its bars and touches none, old Higher Mathematics 2007 P2 Q1's \|u\|\|v\|); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
 | arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, or one filled outline of seven lines, a flat end at its left and one point at its right, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
 
@@ -244,6 +244,11 @@ three tests from here:
 - `headed`: an arrowhead holds an end (a small filled shape within `AT_HEAD`, 1.5 pt, at least twice the bar's
   thickness tall, under `HEAD` 8 pt, no narrower than `HEAD_ASPECT` 0.6 of its height): the bar is an arrow's shaft.
 - `runsOn`: another rule at its height runs on from an end within a point (graph paper drawn a square at a time).
+- `raisedUnderline`: Word's underline of a raised run, a rule shorter and thinner than a bar it starts where that ends
+  (within `JOIN`), over it by no more than a numerator's `NUM` (1.1 em): old Higher Chemistry 2009 scheme Q14's
+  1×10⁻¹⁴ over 1×10⁻¹, the −14's underline 5.4 pt over the fraction's bar, 0.36 pt thick to its 0.54, read as a
+  fraction of its own. Neither a fraction nor an overline: the fraction it continues takes it with its bar, which MathJax
+  draws whole.
 - `joined`: an upright rule meets an end or crosses it within `JOIN` (0.5 pt), a shape hangs from an end (a short or
   long division's bracket, a table's rules), or a line drawn with no fill, wider than it is tall, hangs from anywhere along it (a ribosome's
   outline on an mRNA strand, the letters over and under the strand no fraction: Higher Biology 2024 P2 Q1; a
@@ -325,15 +330,15 @@ the figure).
   "minima)."); another bar beside it within `SIDE_BY_SIDE` (0.5 em) of height keeps its own parts.
 
 **The bar is no fraction** when: either part is empty or holds no letter or digit; it is an arrow's shaft (`headed`),
-runs on into another rule (`runsOn`) or meets an upright rule or hanging shape (`joined`); it is a piece of an underline
-broken at its spaces (`pieced`: another rule at its height within an em, the underlined line running on over the gap);
-it underlines text or rules a table (`ruled`: it cuts through the descenders of the line on it, or spans that line
-exactly within `EXACT` 0.03 em while the next line starts flush with it and stops `SHORT` 0.3 em of its end, with no
-row standing at its axis beside it; or a part holds a gap of `COLUMN` 1.5 em, a table's columns); a part stands past
-the bar by more than `OVERHANG` (0.25 em, at least a point); or the bar is longer than its widest part by more than its
-slack (1.5 em; for a fraction of small type, between 0.6 em and 1.5 em by 1.5 times its widest part: two labels over and
-under a long line are a structural formula's numbers). A fraction whose largest glyph is under the script share of the
-text's size is `small`.
+runs on into another rule (`runsOn`), is Word's underline of a raised run (`raisedUnderline`, as `underline`) or meets
+an upright rule or hanging shape (`joined`); it is a piece of an underline broken at its spaces (`pieced`: another rule
+at its height within an em, the underlined line running on over the gap); it underlines text or rules a table (`ruled`:
+it cuts through the descenders of the line on it, or spans that line exactly within `EXACT` 0.03 em while the next line
+starts flush with it and stops `SHORT` 0.3 em of its end, with no row standing at its axis beside it; or a part holds a
+gap of `COLUMN` 1.5 em, a table's columns); a part stands past the bar by more than `OVERHANG` (0.25 em, at least a
+point); or the bar is longer than its widest part by more than its slack (1.5 em; for a fraction of small type, between
+0.6 em and 1.5 em by 1.5 times its widest part: two labels over and under a long line are a structural formula's
+numbers). A fraction whose largest glyph is under the script share of the text's size is `small`.
 
 **Tall brackets** (`delims`, `pairs`, `fence`, `fenced`):
 
@@ -889,8 +894,9 @@ The comparison checks each formula again as the browser drew it, by the same loo
   formula's glyphs left out of it show there).
 - `node pipeline/tools/explain.ts --course C ID why SELECTOR` shows the rule decisions that touched a glyph, drawing or
   area: the trace points `constructs.bar` (each bar's parts), `constructs.bar.<test>` (the test that refused it: `partless`,
-  `crossed`, `headed`, `runsOn`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `cutsWord`, `pastBar`),
-  `constructs.fraction` (its length, widest part and slack) and `formulas.formula` (each formula and its size).
+  `crossed`, `headed`, `runsOn`, `underline`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `cutsWord`,
+  `pastBar`), `constructs.fraction` (its length, widest part and slack) and `formulas.formula` (each formula and its
+  size).
 
 See [run_and_tools.md](run_and_tools.md) for these and the rule census.
 

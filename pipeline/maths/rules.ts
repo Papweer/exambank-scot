@@ -6,6 +6,7 @@
 //   sign's strokes hold besides (one path holds the tick and the fraction bar under the vinculum); the bars read from
 //   the pictures its glyphs were read from (a formula printed as a bitmap: pg.rulesRead)
 //   runsOn(bar, sh): another rule at its height runs on from an end (graph paper drawn a square at a time)
+//   raisedUnderline(bar, bars, reach): Word's underline of a raised run, from a longer bar's end
 //   headed(bar, sh, taken): an arrowhead at an end (a reaction's arrow drawn as a rule and a head: AH Chemistry 2016 Q8),
 //   never a drawing a construct took (a root's sign under the bar's end: 2017 AH Q6's ∫ limit 1/√10)
 //   pieced(bar, ...): a piece of an underline broken at its spaces
@@ -63,6 +64,14 @@ export function runsOn(bar: Bar, sh: Shapes): boolean {
     const b = sh.box(e);
     return Math.abs((b[1] + b[3]) / 2 - bar.y) < 0.5 && (Math.abs(b[2] - bar.x0) < 1.0 || Math.abs(b[0] - bar.x1) < 1.0);
   });
+}
+
+/** Word's underline of a raised run: a rule shorter and thinner than a bar it starts where that ends (within JOIN), over
+ *  it by no more than reach, where its numerator stands (old Higher Chemistry 2009 scheme Q14's 1×10⁻¹⁴ over 1×10⁻¹: the
+ *  −14's underline 5.4 pt over the fraction's bar, 0.36 pt thick to its 0.54) */
+export function raisedUnderline(bar: Bar, bars: readonly Bar[], reach: number): boolean {
+  return bars.some((e) => e !== bar && Math.abs(bar.x0 - e.x1) <= JOIN && 0 < e.y - bar.y && e.y - bar.y <= reach
+    && bar.bottom - bar.top < e.bottom - e.top && bar.x1 - bar.x0 < e.x1 - e.x0);
 }
 
 /** a vertical rule reaching the bar's line at an end (within JOIN) or across it (a short division's "7⌊276" with its rule

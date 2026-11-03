@@ -20,7 +20,7 @@ import { delim, pairs, stacks, stretchedGlyph, tallGlyph } from "./brackets.ts";
 import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
 import { BRACKETS, byRows, ch, startsAfter, STOPS } from "./items.ts";
 import { marks } from "./marks.ts";
-import { headed, joined, runsOn, type Bar } from "./rules.ts";
+import { headed, joined, raisedUnderline, runsOn, type Bar } from "./rules.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
 import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, WORD_SPACE, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
@@ -189,7 +189,7 @@ export class Builder {
     if (!parts) return null;
     const { below, before, under, overIt } = parts, sh = this.ctx.sh;
     // an arrow over a label is no overline: Higher Chemistry 2015 Q3's "steam out"
-    if (under.length && !overIt.length && !before.length && !runsOn(bar, sh) && !headed(bar, sh))
+    if (under.length && !overIt.length && !before.length && !runsOn(bar, sh) && !headed(bar, sh) && !raisedUnderline(bar, this.ctx.bars, NUM * this.ctx.size))
       return this.onBody(this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null), under);
     const frac = this.fraction(bar, parts);
     if (frac) return frac;
@@ -334,6 +334,7 @@ export class Builder {
     if (this.crossed(bar, [...above, ...below])) return "crossed";
     if (headed(bar, sh, taken)) return "headed";
     if (runsOn(bar, sh)) return "runsOn";
+    if (raisedUnderline(bar, this.ctx.bars, NUM * this.ctx.size)) return "underline";
     if (joined(bar, sh, new Set([...taken, ...this.signs]))) return "joined";
     if (this.pieced(bar, above)) return "pieced";
     if (!worded(above) || !worded(below)) return "wordless";
@@ -367,7 +368,10 @@ export class Builder {
     if (x1 - x0 - wide > slack) return null;
     const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1), all = [...num, ...den];
     const small = Math.max(...all.map((t) => t.size)) < this.scriptCut();
-    return this.finish({ k: "frac", bar: [...bar.drawings], num: this.row(num), den: this.row(den), small }, all, [...bar.drawings], y, small, [], [[x0, x1]]);
+    // its bar with Word's underline of a raised run at its end: old Higher Chemistry 2009 scheme Q14's −14's, drawn by
+    // MathJax's bar, never a stroke of its own over it
+    const drawings = [...bar.drawings, ...this.ctx.bars.filter((e) => raisedUnderline(e, [bar], NUM * size)).flatMap((e) => e.drawings)];
+    return this.finish({ k: "frac", bar: drawings, num: this.row(num), den: this.row(den), small }, all, drawings, y, small, [], [[x0, x1]]);
   }
 
   /** what no bar no construct has taken stands over or under (within 1.2 em): a fraction's part, though its bar is to

@@ -15,7 +15,7 @@ import { median } from "../core/stats.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { diagonal, onLine } from "../pdf/strokes.ts";
+import { diagonal, onLine, touches } from "../pdf/strokes.ts";
 import { scriptShare } from "./rows.ts";
 import { centreX, centreY, SIGNS_SPACED, type MG } from "./tree.ts";
 
@@ -143,8 +143,9 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number): {
   let page: Shapes | null = null;                    // (every drawing of the page, made once a stroke needs them)
   const paged = () => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)));
   // a stroke meeting one is a diagram's, whoever has it, a circuit's junction or a hidden one: Higher Physics 2017
-  // Q12's wires
-  const meets = (r: Box, d: number) => paged().near(r, 0.5).some((e) => e !== d);
+  // Q12's wires; met by its path, not its box (a box drawn round a formula holds its bars: old Higher Mathematics 2007
+  // P2 Q1's |u||v|)
+  const meets = (r: Box, d: number) => paged().near(r, JOIN).some((e) => e !== d && touches(sh.pg, d, e, JOIN));
   let signs: Set<number> | null = null;
   const signStrokes = () => (signs ??= new Set(radicals(sh).flatMap((r) => r.drawings)));
   // a structural formula's bonds leaning the other way: found once a slash is in question, graph pages hold thousands;
