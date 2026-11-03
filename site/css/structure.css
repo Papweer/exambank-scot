@@ -316,7 +316,7 @@ body.sheet-open { overflow: hidden; }
 .dialog-body p + p { margin-top: .75em; }
 .share-link { display: flex; align-items: center; gap: 4px; }   /* (a share window's link and its copy button) */
 .share-link .field { flex: 1; width: auto; min-width: 0; }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--base); }
 
 /* a question's last try in Practice (app.js recTag), on Browse's results and Practice's lists */
