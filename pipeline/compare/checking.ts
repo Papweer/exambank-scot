@@ -36,6 +36,9 @@ export interface FrameInput {
   objects: Record<string, Box>;     // where the page drew each object (the frame's coordinates)
   work: Record<string, WorkObject>;
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
+  number?: string;                  // the question's printed number (a scheme's label printed with it: "1B", "10(a).")
+  marks?: ReadonlyMap<string, { first: string; printed: number; own: number | null }>;   // a paper frame: each part's marks
+                                    // slots' printed values added up, the slot first holding them, the mark the site gives it
   columns?: readonly [number, number][];   // a scheme frame's column boundaries the site moved, [x, dx] (labelcols.ts)
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
   onCollision?: (c: { id: string; printed: Mask; printedLines: Mask; drawn: Mask; drawnLines: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: each text over a line)

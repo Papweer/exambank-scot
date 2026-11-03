@@ -509,7 +509,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -530,7 +530,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-chemistry",
@@ -1901,7 +1901,7 @@
      "to": 3
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -1922,7 +1922,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "ah-physics",
@@ -3372,7 +3372,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3393,7 +3393,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3412,7 +3412,7 @@
      "to": 3
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -3431,7 +3431,7 @@
      "to": 3
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "n5-mathematics",
@@ -4092,7 +4092,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -4113,7 +4113,7 @@
      "to": 2
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -4132,7 +4132,7 @@
      "to": 3
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",
@@ -4151,7 +4151,7 @@
      "to": 3
     }
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "course": "higher-computing-science",

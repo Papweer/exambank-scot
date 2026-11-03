@@ -22,6 +22,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { fontStamps, type DrawMeta } from "./browser.ts";
 import type { FrameInput, FrameReport } from "./checking.ts";
 import { checkFrame, schemeFills } from "./frame.ts";
+import { paperMarks } from "./edges.ts";
 import { printedExtents, printedPlanes } from "./original.ts";
 import type { ExportFrame, ExportQuestion, Work, WorkFormula, WorkObject } from "../assemble/exported.ts";
 import type { SourceName } from "../core/course.ts";
@@ -71,6 +72,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
   const columns = pngs.map((b) => (b.length ? planes(b) : null)), out: CompareReport = { digest: stamps.digest, checker: stamps.checker, frames: {}, objects: { n: 0, cleared: 0 } };
   const source = q.source;
   let fills: Map<string, string> | null = null;
+  const marks = paperMarks(q, work);
   for (const fm of meta.frames) {
     const [sideKey, key] = fm.key.split("/") as [string, string], side = sideKey === "paper" ? "paper" : "ms";
     const frame = side === "paper" ? q.pieces[key] : key === "head" ? q.ms_head : q.ms?.[key];
@@ -86,7 +88,8 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
       formulaInk: frameInks(ctx, doc, frame, work.objects),
-      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(work.columns?.[fm.key] ? { columns: work.columns[fm.key] } : {}), ...hooks,
+      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(side === "paper" ? { marks } : {}), number: String(source.q),
+      ...(work.columns?.[fm.key] ? { columns: work.columns[fm.key] } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;
     out.frames[fm.key] = checks;

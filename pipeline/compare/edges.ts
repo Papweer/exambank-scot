@@ -1,9 +1,15 @@
 // The frame checks: slots and overruns (docs/converter/6_checks.md, "The comparison"), compare/frame.ts' summary.
-// - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
+// - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed, a label after the
+//   question's number printed with it ("1B" for (b)), or by its last level ("13(b)(ii)" for (ii)); a paper's marks: each part's printed marks slots added up against
+//   the mark the site shows there (its own, ui.js fillSlots: the print's fill is what the comparison draws, so nothing
+//   compared them).
+//   paperMarks(q, work) -> each part's marks slots on the paper (FrameInput.marks)
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 
 import type { Section } from "../../site/js/core/layout.js";
+import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import { r2 } from "../core/geom.ts";
+import { walk } from "../../site/js/core/frame.js";
 import { layout } from "../core/site.ts";
 import { count, crop, mask } from "../look/ink.ts";
 import { box2, DRIFT, LINE_INK, type Box, type Checking } from "./checking.ts";
@@ -20,14 +26,39 @@ export function checkSlots(c: Checking): void {
   // slots (a scheme's: what it shows against what it printed; a label in any case, the site's labels being the paper's,
   // an old scheme's "A" for (a) or a modern one's "(c)" for (C))
   const plain = (s: string) => s.replace(/\s/g, "").replace(/^\(|\)$/g, "").replace(/[.•●+]+$/, "").replace(/^\(|\)$/g, "");
+  const unnumbered = (s: string) => (f.number && s.replace(/\s/g, "").startsWith(f.number) && s.replace(/\s/g, "").length > f.number.length ? s.replace(/\s/g, "").slice(f.number.length) : s);
+  const at = (o: { id?: string; x?: number; y?: number }) => box2(f.objects[o.id!] ?? [o.x ?? 0, o.y ?? 0, o.x ?? 0, o.y ?? 0]);
   if (f.slotFill) for (const [o] of all) {
     if (o.t !== "slot" || !o.id || !f.work[o.id]?.fill) continue;
     const shown = f.slotFill.get(o.id) ?? "", printedText = f.work[o.id]!.fill!.s ?? "";
     if (o.k === "num" && !shown) continue;              // (a number shown once, in the first frame)
     rep.slots.n++;
-    const same = o.k === "label" ? plain(shown).toLowerCase() === plain(printedText).toLowerCase() : plain(shown) === plain(printedText);
-    if (!same) rep.slots.bad.push({ id: o.id, box: box2(f.objects[o.id] ?? [o.x ?? 0, o.y ?? 0, o.x ?? 0, o.y ?? 0]), why: `shows "${shown}", printed "${printedText}"` });
+    const label = (s: string) => plain(s).toLowerCase(), lastLevel = (s: string) => /\(([^()]*)\)[.:]?$/.exec(s.replace(/\s/g, ""))?.[1] ?? s;   // (the site shows a
+    const same = o.k === "label" ? [unnumbered(printedText), lastLevel(unnumbered(printedText))].some((p) => label(shown) === label(p)) : plain(shown) === plain(printedText);   //  label's last level)
+    if (!same) rep.slots.bad.push({ id: o.id, box: at(o), why: `shows "${shown}", printed "${printedText}"` });
   }
+  if (f.marks) for (const [o] of all) {                // (a paper's marks: once a part, at its first slot)
+    if (o.t !== "slot" || o.k !== "marks" || !o.id) continue;
+    const m = [...f.marks.values()].find((x) => x.first === o.id);
+    if (!m) continue;
+    rep.slots.n++;
+    if (m.own !== null && m.printed !== m.own) rep.slots.bad.push({ id: o.id, box: at(o), why: `marks ${m.own}, printed ${m.printed}` });
+  }
+}
+
+/** each part's marks slots on the paper ("q" or none: the question's), their printed values added up (a part none of whose
+ *  slots prints a number is left out), its first slot, and the mark the site shows: ui.js fillSlots' own */
+export function paperMarks(q: ExportQuestion, work: Work): Map<string, { first: string; printed: number; own: number | null }> {
+  const parts = new Map((q.parts ?? []).map((p) => [p.label, p.marks ?? null] as const)), out = new Map<string, { first: string; printed: number; own: number | null }>();
+  const own = (part: string | null | undefined) => (part === "q" ? q.marks ?? null : part != null ? parts.get(part) ?? null : q.parts?.length ? null : q.marks ?? null);
+  for (const frame of Object.values(q.pieces)) for (const [o] of walk(frame.objects ?? [])) {
+    if (o.t !== "slot" || o.k !== "marks" || !o.id) continue;
+    const v = Number((work.objects[o.id]?.fill?.s ?? "").replace(/[\s()[\]]/g, ""));
+    if (!Number.isFinite(v)) continue;
+    const k = o.part ?? "", had = out.get(k);
+    if (had) had.printed += v; else out.set(k, { first: o.id, printed: v, own: own(o.part) });
+  }
+  return out;
 }
 
 /** what is drawn past the frame's edge and its marks' room (the site's sheet clips at its margin, SHEET_PAD past that:

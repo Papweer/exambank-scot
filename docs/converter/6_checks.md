@@ -456,8 +456,14 @@ cell's rule.
 
 A scheme frame's slots (marks, labels, the number): what `filled()` shows in each (run under Node by
 `schemeFills`) against its printed text (`fill` in the work file), compared without spaces, outer brackets and
-trailing `.`, `•`, `●`, `+`; a label in any case (an old scheme's "A" against the site's "(a)"). A
+trailing `.`, `•`, `●`, `+`; a label in any case (an old scheme's "A" against the site's "(a)"), after the question's
+number printed with it ("1B", "10(a)."), or by its last level (the site shows "(ii)" for a printed "13(b)(ii)"). A
 number slot showing nothing is skipped: the number shows once, in the first frame. No pixels are needed.
+
+A paper's marks slots are drawn from the print's own fill, so the drawing cannot show a wrong mark. Instead each part's
+printed marks slots ("q" or none: the question's) are added up and set against the mark the site shows there (`ui.js`
+`fillSlots`' own: the part's marks, or the question's), "marks M, printed P" at the part's first slot (`paperMarks`;
+part marks seeded wrong were flagged 0 of 40).
 
 ### Overrun
 
