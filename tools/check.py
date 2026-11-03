@@ -18,6 +18,7 @@ def main():
     tax = taxonomy.load()
     topics, kinds, codes = set(tax["topics"]), set(tax["kinds"]), taxonomy.formula_codes()
     skills = {t for t in topics if t.startswith("SKILLS.")}
+    has_off = any(t.startswith("OFF.") for t in topics)
     shown = set(taxonomy.relationships())
     for c in sorted(codes - shown):
         problem(f"relationships.json: no LaTeX or words for {c}")
@@ -62,6 +63,16 @@ def main():
                     problem(f"{at} {p['label']}: a given, but it depends on no part")
             if e.get("on_course", "yes") not in ("yes", "partial", "no"):
                 problem(f"{at}: on_course {e['on_course']}")
+            # on_course against the parts' topics: "no" with a part on the course, "partial" with
+            # every marked part off it, anything but "yes" in a course whose taxonomy has no OFF topic
+            got = [p for p in e["parts"] if "topic" in p]
+            off = [p["topic"].startswith("OFF.") for p in got]
+            if e.get("on_course") in ("no", "partial") and not has_off:
+                problem(f"{at}: on_course {e['on_course']}, but the course's taxonomy has no OFF topic")
+            elif e.get("on_course") == "no" and got and not all(off):
+                problem(f"{at}: on_course no, but {[p['label'] for p, o in zip(got, off) if not o]} on the course")
+            elif e.get("on_course") == "partial" and got and all(o for p, o in zip(got, off) if p["marks"] > 0):
+                problem(f"{at}: on_course partial, but every marked part off it")
     # identical copies (identical.json): the same facts (type, marks, parts and their marks), and never two of one paper,
     # whose alternative sections print a question twice (AH Computing Science 2025's Database and Web): , the
     # 44 merges of questions that were not identical

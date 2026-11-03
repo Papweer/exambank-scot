@@ -219,7 +219,10 @@ All free. `classify.py report`:
   (`is_mcq`), its parts the index's in its order (a multiple-choice question has none), their marks adding up to the
   question's (each alternative's, for a question's alternatives);
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
-  `on_course` yes, partial or no;
+  `on_course` yes, partial or no, and as its parts' topics say: "no" with every labelled part an `OFF` topic, "partial"
+  with a marked part on the course, anything but "yes" only where the course's taxonomy has an `OFF` topic (audit
+  ; on 2026-11-03 it lists 182 to correct by hand, in 12 courses, the Biology courses and the two
+  Histories most);
 - every question the site keeps labelled;
 - every identical copy (`identical.json`) has its kept copy's facts (type, marks, its parts and their marks), and is
   never of the same paper (a paper's alternative sections each print it). Other wording or numbers it does not see (the
