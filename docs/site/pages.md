@@ -39,7 +39,9 @@ Contents:
 The bar has three modes, set by the app's width (`MODES`): desktop from 1024 px, tablet from 720 px (short labels:
 Browse, Practice, Paper, Library), and phone. On a phone the page links become tabs at the bottom (`#bottomnav`). The
 bar has no search box: search is on Browse. `measureNav()` sets `--nav-h` and `--bottom-h` for the pages'
-layout. It runs again once the site's font has loaded.
+layout. It runs again once the site's font has loaded. Toasts rise from the foot, over the phone's tabs, and stand clear
+of a bar a page floats there (`FOOT_BARS`: the builder's tools, a selection's bar, Practice's Start and marks on a
+phone), measured as each toast comes (`toastsClear`).
 
 ### The course picker (`coursePop`, `cpBody`)
 

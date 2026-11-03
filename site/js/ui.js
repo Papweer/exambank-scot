@@ -614,8 +614,17 @@ const tabs = (items, current, act, cls = "") =>
 const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="check${cls ? ` ${cls}` : ""}"><input type="checkbox" ${attrs}><span class="box">${icon("check")}</span><span class="check-label">${labelHtml}</span>${extra}</label>`;
 
 // ---------- overlays ----------
+// A toast stands clear of a bar a page floats at the screen's foot (the builder's tools, a selection's bar, Practice's
+// Start and marks on a phone: ), else 20 px over the foot (the phone's tabs above it)
+const FOOT_BARS = ".bd-float, .lb-bar, .b-bulkslot, .pr-startrow, .pr-marks-panel";
+function toastsClear() {
+  const nav = $("#bottomnav"), foot = nav.hidden ? innerHeight : nav.getBoundingClientRect().top;
+  const tops = $$(FOOT_BARS).map(b => b.getBoundingClientRect()).filter(r => r.height && r.top < foot && r.bottom > foot - 64).map(r => r.top);
+  $("#toasts").style.setProperty("--toast-up", `${tops.length ? Math.max(20, Math.ceil(foot - Math.min(...tops)) + 10) : 20}px`);
+}
 function toast(msg, undo, label = "Undo", stay = false) {  // (undo: what its button does; label: its word; stay: until closed)
   const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">${esc(label)}</span></button>` : ""}${stay ? iconbtn("x", "Close", "", "toast-x") : ""}</div>`).firstChild;
+  toastsClear();
   if (undo) t.querySelector(".btn").onclick = () => { undo(); t.remove(); };
   if (stay) { t.querySelector(".toast-x").onclick = () => t.remove(); $("#toasts").appendChild(t); return; }
   $("#toasts").appendChild(t);

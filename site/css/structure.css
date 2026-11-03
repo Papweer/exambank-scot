@@ -296,7 +296,7 @@ body.sheet-open { overflow: hidden; }
 .stat-value small { font-size: .45em; color: var(--subtext0); font-weight: 500; }
 
 /* ---------- overlays ---------- */
-.toasts { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;
+.toasts { position: fixed; left: 50%; bottom: calc(var(--toast-up, 20px) + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;   /* (--toast-up: clear of a bar at the foot, ui.js) */
           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 16px; border-radius: var(--r-panel); background: var(--surface0); color: var(--text);
          box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }

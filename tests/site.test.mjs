@@ -387,6 +387,15 @@ await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no")
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
+{                                                               //
+  const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-float").getBoundingClientRect();
+    return t.bottom <= f.top || t.top >= f.bottom ? "" : JSON.stringify([t.top, t.bottom, f.top, f.bottom]); });
+  const wide = await clear();
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+  const phone = await clear();
+  await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(300);
+  check(!wide && !phone, "a toast stands clear of the builder's floating tools, on a desktop and a phone", wide || phone);
+}
 check(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
   return slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions stands right under the paper's end mark");
 check(await page.evaluate(() => !!$(".bd-contents .bd-caddrow[data-act='bd-addq']")), "and at the foot of the contents");
