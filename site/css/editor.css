@@ -495,7 +495,7 @@ body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: non
    row's grip is a finger's width (the maintainer's choice of 2026-10-26) */
 @media (pointer: coarse) {
   .ea-grp .btn { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
-  .ea-grp .btn .lbl { display: block !important; font-size: .68em; line-height: 1.1; }
+  .ea .ea-tools .ea-grp .btn .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; font-size: .68em; line-height: 1.1; }   /* (over the narrow widths' icons only) */
   .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
   .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
 }
