@@ -7,7 +7,9 @@
 //   sheetText(pg, dirs, clip) -> { w, h, runs }: its text for the site's text layer (select, copy, find, read aloud): runs
 //     of one line, size and level, characters as the pipeline reads them (its glyph names), in reading order
 // A course's sheet (data sheet, relationships sheet) is cut above its printed "page NN" (the paper numbers its own
-// pages); a supplementary sheet above its footer and the copy's stamp in its bottom margin (scotpapers.com's).
+// pages), a booklet's kept (its pages cited by number); a supplementary sheet above its footer and the copy's stamp in
+// its bottom margin (scotpapers.com's); down to the foot of whatever of the page's own starts above them, the footer's
+// words then clipped out by their boxes.
 
 import * as mupdf from "mupdf";
 import { isSpace } from "../core/chars.ts";
@@ -23,27 +25,29 @@ export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
 const ABOVE = 6;                     // pt: the cut above the footer's top
 const OVER_BARCODE = 8;              // pt: above a barcode's: over the page's corner marks too, level with its top or nearly
+const HOLE = 0.5;                    // pt: a footer word taken out by its box and this much round it
 const GUTTER = 6;                    // pt: a gap down a region at least this wide parts its columns (or a table's)
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
 const BARCODE = /^\*[A-Z0-9]{6,}\*$/;  // (a paper's barcode, printed as its code between stars: it names a real paper, so never on a sheet shown or printed here)
 const STAMP = { site: vocabulary().stamp.site, first: vocabulary().stamp.start.split(" ")[0]! };   // (a supplementary sheet's copy
                                      // stamp: a word naming its site, or its first word)
-export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}/${OVER_BARCODE}`;   // (the cache key)
+export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}/${OVER_BARCODE}/holes${HOLE}`;   // (the cache key)
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** a page's words (split at spaces within each line), each with the top and foot of its box */
-function words(page: mupdf.Page): { text: string; y0: number; y1: number }[] {
-  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; y0: number; y1: number }[] = [];
-  let text = "", y0 = Infinity, y1 = -Infinity;
-  const end = () => { if (text) out.push({ text, y0, y1 }); text = ""; y0 = Infinity; y1 = -Infinity; };
+/** a page's words (split at spaces within each line), each with its box */
+function words(page: mupdf.Page): { text: string; x0: number; y0: number; x1: number; y1: number }[] {
+  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; x0: number; y0: number; x1: number; y1: number }[] = [];
+  let text = "", x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const end = () => { if (text) out.push({ text, x0, y0, x1, y1 }); text = ""; x0 = y0 = Infinity; x1 = y1 = -Infinity; };
   try {
     st.walk({
       onChar: (c, _o, font, _s, q) => {
         release(font);
         if (/\s/.test(c)) { end(); return; }
         text += c; y0 = Math.min(y0, q[1], q[3], q[5], q[7]); y1 = Math.max(y1, q[1], q[3], q[5], q[7]);
+        x0 = Math.min(x0, q[0], q[2], q[4], q[6]); x1 = Math.max(x1, q[0], q[2], q[4], q[6]);
       },
       endLine: end,
     });
@@ -57,34 +61,44 @@ export function textLength(page: mupdf.Page): number {
   try { return st.asText().trim().length; } finally { release(st); }
 }
 
-/** the part of a sheet's page the site shows: above its footer, its barcode (and a supplementary sheet's copy stamp), ABOVE over it,
- *  never through a word of the page's own that runs on into that gap: below it (a turned page's heading up its edge,
- *  its first letter 5 pt into the gap: AH GC 2026's sheet 1) */
-function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
+/** what of a sheet's page the site shows: box, above its footer, its barcode (and a supplementary sheet's copy stamp),
+ *  ABOVE over it, but down to the foot of anything of the page's own that starts above the footer (a word, a drawing
+ *  or a picture: a turned page's heading up its edge, AH GC 2026's sheet 1; its pictures 13.7 pt below, AH GC 2024's
+ *  sheets 3 and 4; a data booklet's table, Chemistry's page 8: ), the footer's own words then taken out
+ *  by their boxes (holes). A booklet (book: a file sheet, its pages cited by number) keeps its printed "page NN" (61
+ *  pages had lost them: ) */
+export interface Shown { box: Box; holes: Box[] }
+function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): Shown {
   const [, , pw, ph] = page.getBounds(), ws = words(page);
-  const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page" || BARCODE.test(w.text)
+  const foot = ws.filter((w) => w.y0 > ph * FOOT && ((how !== "book" && w.text === "page") || BARCODE.test(w.text)
     || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
   let cut = foot.length ? top - (foot.some((w) => BARCODE.test(w.text)) ? OVER_BARCODE : ABOVE) : ph;
-  for (let moved = true; moved;) {
-    moved = false;
-    for (const w of ws) if (!foot.includes(w) && w.y0 < cut && cut < w.y1 && w.y1 < top) { cut = Math.min(top, w.y1 + 0.5); moved = true; }
+  const items: Box[] = ws.filter((w) => !foot.includes(w)).map((w) => [w.x0, w.y0, w.x1, w.y1]);
+  if (pg) {
+    const ds = pg.drawings, ps = pg.pictures;
+    for (let d = 0; d < ds.n; d++) items.push([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!]);
+    for (let p = 0; p < ps.n; p++) items.push([ps.box[4 * p]!, ps.box[4 * p + 1]!, ps.box[4 * p + 2]!, ps.box[4 * p + 3]!]);
   }
-  return [0, 0, pw, cut];
+  for (const b of items) if (b[1] < top && b[3] > cut) cut = Math.max(cut, b[3] + 0.5);   // (one running off the page: to its edge)
+  cut = Math.min(cut, ph);
+  const holes = foot.filter((w) => w.y0 < cut).map((w): Box => [w.x0 - HOLE, w.y0 - HOLE, w.x1 + HOLE, w.y1 + HOLE]);
+  return { box: [0, 0, pw, cut], holes };
 }
 
 /** a sheet's page as MuPDF's SVG of its vectors, cut above its footer: glyph outlines to a thousandth of an em (their
  *  paths are in ems), the rest to a hundredth of a point; MuPDF's glyph ids ("font_1_83") renamed ("g1_83"), its
  *  data-text and Inkscape namespace dropped, so no word of a font is left in it; its pictures as the page draws them
  *  (pictures). Every page so, photographs and all (the maintainer: no page an image) */
-export function sheetSvg(page: mupdf.Page, how: "sheet" | "supp"): { bytes: Uint8Array; w: number; h: number } {
-  const clip = shown(page, how), w = r2(clip[2]), h = r2(clip[3]);
+export function sheetSvg(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): { bytes: Uint8Array; w: number; h: number } {
+  const { box: clip, holes } = shown(page, how, pg), w = r2(clip[2]), h = r2(clip[3]);
   const buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path"), cut = new mupdf.Path();
   let svg: string;
   try {
     const dev = writer.beginPage([0, 0, w, h]);
     cut.rect(0, 0, w, h);
-    dev.clipPath(cut, false, mupdf.Matrix.identity);
+    for (const [x0, y0, x1, y1] of holes) cut.rect(x0, y0, x1 - x0, y1 - y0);   // (the footer's words: out, even-odd)
+    dev.clipPath(cut, true, mupdf.Matrix.identity);
     page.run(dev, mupdf.Matrix.identity);
     dev.popClip();
     writer.endPage();
@@ -161,9 +175,10 @@ interface Line { runs: TextRun[]; box: Box; base: number }
  *  glyph for one or a word gap (rows.ts), the space at a run's end its own; a run's x and y its first glyph's origin on
  *  its baseline, w its length along its line, a its turn in degrees clockwise (only where not 0); lines in reading order
  *  (readingOrder) */
-export function sheetText(pg: PageModel, dirs: readonly number[], clip: Box): { w: number; h: number; runs: TextRun[] } {
+export function sheetText(pg: PageModel, dirs: readonly number[], { box: clip, holes }: Shown): { w: number; h: number; runs: TextRun[] } {
   const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => (ln.c.get(k) ?? g.c[k]!).replace(/\t/g, " ");
-  const inside = (k: number) => { const x = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, y = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; return clip[0] <= x && x <= clip[2] && clip[1] <= y && y <= clip[3]; };
+  const within = (x: number, y: number, b: Box) => b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3];
+  const inside = (k: number) => { const x = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, y = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; return within(x, y, clip) && !holes.some((h) => within(x, y, h)); };
   const lines: Line[] = [];
   for (let l = 0; l < ln.n; l++) {
     const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!)).filter((k) => inside(k) && ch(k) !== "\uFFFD");
@@ -230,7 +245,7 @@ function readingOrder(lines: readonly Line[]): Line[] {
 }
 
 /** a sheet's page as the site gets it: its SVG, and its text layer as JSON */
-export function sheetPage(page: mupdf.Page, pg: PageModel, dirs: readonly number[], how: "sheet" | "supp"): { bytes: Uint8Array; w: number; h: number; text: Uint8Array } {
-  const svg = sheetSvg(page, how), text = new TextEncoder().encode(JSON.stringify({ format: 1, ...sheetText(pg, dirs, shown(page, how)) }) + "\n");
+export function sheetPage(page: mupdf.Page, pg: PageModel, dirs: readonly number[], how: "sheet" | "book" | "supp"): { bytes: Uint8Array; w: number; h: number; text: Uint8Array } {
+  const svg = sheetSvg(page, how, pg), text = new TextEncoder().encode(JSON.stringify({ format: 1, ...sheetText(pg, dirs, shown(page, how, pg)) }) + "\n");
   return { ...svg, text };
 }

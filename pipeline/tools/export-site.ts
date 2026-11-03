@@ -211,7 +211,7 @@ function sheets(course: Course, out: Out, cache: Rendered, names: () => NameTabl
           const page = doc.loadPage(no);
           try {
             if (!sheet.pages && textLength(page) < 200) continue;          // (the file's cover)
-            const got = sheetPage(page, model.page(no), model.dirs, "sheet"), at = `res/${sheet.id}/page-${pages.length + 1}`, src = `${at}.svg`;
+            const got = sheetPage(page, model.page(no), model.dirs, sheet.file ? "book" : "sheet"), at = `res/${sheet.id}/page-${pages.length + 1}`, src = `${at}.svg`;
             files.push([src, got.bytes], [`${at}.text.json`, got.text]);
             pages.push({ w: got.w, h: got.h, text: `${at}.text.json`, objects: [{ id: "o1", t: "img", src, x: 0, y: 0, w: got.w, h: got.h }] });
           } finally { release(page); }
