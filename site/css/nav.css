@@ -83,6 +83,7 @@
 .pop-pad.stack { gap: 8px; align-items: stretch; }
 .pop-list { display: flex; flex-direction: column; gap: 1px; }
 .pop-sep { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--surface1); }
+.pop-sep:first-child { margin-top: 0; padding-top: 0; border-top: 0; }   /* (nothing over it to set apart: the builder's paper menu with no other papers) */
 .pop-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--ctl); padding: 6px 10px; border: 0; border-radius: var(--r-input); background: none;
             color: var(--text); text-align: left; cursor: pointer; }
 .pop-item:hover { background: var(--surface0); }
