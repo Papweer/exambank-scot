@@ -395,7 +395,9 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   - Parts: each part's label, topic, non-routine and challenging tags, and marks, with the total;
   - the relationships it uses, typeset as Browse's filter shows them.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
-- **Credits.** The question's credits are under its sheet.
+- **Credits.** The question's credits are under its sheet, and a supplementary sheet's under its pages (its booklet's
+  acknowledgements, "Source B – …", but those a page of it the site shows already prints: `unprinted`, build.py; audit
+  ), here, in Browse's window and in Practice's panel.
 - **A dated question** (`dated_note`) says what has changed over its sheet and its scheme's (`.q-dated`): here, in
   Browse's window and in Practice, wherever `sheetInto` draws it. A built paper does not print it.
 - **Printed** (the browser's print, Ctrl+P): the head's label, the tab's sheet at its printed size (narrowed to the page
@@ -875,8 +877,10 @@ question elsewhere on the site.
 ### The acknowledgements of copyright (`bdCreditPages`)
 
 On each booklet's last pages, as the papers print them, there is a row for each question and part a credit names,
-labelled as the paper labels it ("Question 3 (b)", "Section 2 Question 3"). Only the kept parts' credits are listed. A
-short list sits low on a blank page; a long one runs from the top over as many pages as it takes.
+labelled as the paper labels it ("Question 3 (b)", "Section 2 Question 3"), then a row for each supplementary sheet or
+worksheet the booklet prints whose acknowledgements its pages do not, by the name the paper gives it ("Supplementary
+sheet 1 Source A"). Only the kept parts' credits are listed. A short list sits low on a blank page; a long one runs from
+the top over as many pages as it takes.
 
 ### The marking instructions (`bdSchemePages`)
 

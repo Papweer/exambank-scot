@@ -358,6 +358,14 @@ def with_margin(box, w, h):
     return [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
 
 
+def unprinted(data, pages, credits):
+    """A supplementary sheet's acknowledgements but those a page of it the site shows already prints (Environmental
+    Science's source booklets end with theirs: shown again under the sheet, they were said twice), by its text layer"""
+    words = lambda t: re.sub(r"\W+", "", t).lower()
+    shown = "".join(words(json.dumps(json.loads((data / pg["text"]).read_text()), ensure_ascii=False)) for pg in pages if pg.get("text"))
+    return [c for c in credits if words(c["text"])[:40] not in shown]
+
+
 def copy_text(course, data, page, stem, out):
     """A sheet page's text layer (the export's res/…text.json: its runs of text, where on the page and how big, for the
     site to lay over the page invisibly: app.js sheetText) copied beside it: its address, or None where it has none"""
@@ -457,7 +465,7 @@ def write_sheets(course, data, order, out, off=()):
 def write_supps(course, data, out, off=(), gone=()):
     """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied
     beside the course's sheets: {paper: [{n, title, for, spread, map, pages: [{src: url?v=, full, text, crop, aspect,
-    turn, head, size}]}]}, but for a sheet only hidden questions use (gone: (paper, n)), and a page taken off the site (off)
+    turn, head, size}], credits}]}, but for a sheet only hidden questions use (gone: (paper, n)), and a page taken off the site (off)
     drawn as a grey box. A page's crop is what is printed with a little margin round it, as fractions of the page (a
     page of a spread keeps its edge at the fold, so its picture meets the other page's); head, where its printed
     heading is (fractions of the page: the builder prints its own over it, the paper's numbers being its own). A page
@@ -495,7 +503,9 @@ def write_supps(course, data, out, off=(), gone=()):
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
                                            round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {}),
                               **({"size": [pg["w"], pg["h"]]} if s.get("map") else {})})
-            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"map": True} if s.get("map") else {}), "pages": pages})
+            credits = unprinted(data, [pg for pg in s["pages"] if f"{path.stem}-{Path(pg['src']).stem}" not in off], s.get("credits") or [])   # (a page taken down prints nothing)
+            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"map": True} if s.get("map") else {}), "pages": pages,
+                           **({"credits": credits} if credits else {})})   # (the acknowledgements its booklet prints for it: )
         found[m["paper"]] = sheets
     return found
 

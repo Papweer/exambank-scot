@@ -362,7 +362,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
   const held = () => sectionKeys().filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
   let book = null, page = null, y = 0, G = null;
-  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [], ids: [], g: G }; books.push(book); page = null; };
+  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [], ids: [], sheets: [], g: G }; books.push(book); page = null; };
   const own = (kind, o = {}) => { book.pages.push({ kind, g: G, ...o }); page = null; };
   const ownGraph = [], ownGraphNow = () => { for (const x of ownGraph.splice(0)) own(x.kind, x); };   // (a question's graph paper: after it, on the page after what ends there)
   const newPage = (isWritten, o = {}) => { page = { kind: "questions", g: G, blocks: [], written: isWritten, ...o }; book.pages.push(page); y = G.top; };
@@ -498,6 +498,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
             done.add(`${sheet.paper}|${pg.page}`);
             own("supp", { pg, label: `Worksheet for question ${sheet.name}${j ? " (continued)" : ""}`, alt: sheet.s.title, more: bdOnPage(sheet, pg, sheets) });
           });
+          if (sheet.parts[0] === p.label) book.sheets.push({ s: sheet.s, name: `Worksheet for question ${sheet.name}` });   // (its acknowledgements at the booklet's end)
           return;
         }
         const h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace());
@@ -514,7 +515,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const { src } of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
     sections: () => { for (const k of held()) section(groupOf(k)); },   // (every section it holds, in order)
     spaces: () => { for (const k of held()) spaces(groupOf(k)); },
-    supps: () => { for (const x of bdSupps()) x.s.pages.forEach((pg, k) => own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title })); },
+    supps: () => { for (const x of bdSupps()) { x.s.pages.forEach((pg, k) => own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title })); book.sheets.push(x); } },
     mcqHow: () => { if (gridded().length && L.gridHow) own("mcqhow"); },
     grid: () => { const ids = gridded(); for (let k = 0; k < ids.length; k += BD_GRID_ROWS) own("grid", { ids: ids.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (Math.ceil(gridded().length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
@@ -527,7 +528,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     },
     marker: () => own("marker"),
     pad: () => {                                           // (its questions' acknowledgements of copyright on the last pages)
-      const credits = bdCreditPages(book.ids);
+      const credits = bdCreditPages(book.ids, book.sheets);
       if (!credits.length && book.pages.at(-1)?.g.down) own("blank");   // (the last page's notice over its number: not on a page opened down)
       if (L.pad) while ((book.pages.length + credits.length) % 4) own("blank");
       for (const c of credits) own("credits", c);
@@ -612,7 +613,7 @@ function bdSuppPage({ pg, label, alt, more = [] }) {
 // creditsOf). Pages of them: a short list low on a blank page, as the papers set it; a long one from the top, over as
 // many pages as it takes (each row's height from its length)
 const BD_CREDITS = { top: 74, low: 482, bottom: 740, chars: 60, line: 13, gap: 5 };   // pt; a line's characters, about
-function bdCreditRows(ids) {
+function bdCreditRows(ids, sheets = []) {                  // (sheets: the supplementary sheets and worksheets it printed, {s, name})
   const nums = bdNumbers(), rows = [];
   for (const id of ids) {
     const by = new Map(), sec = bdNumbering() === "sections" && sectioned() ? `${bdSecName(bdSecOf(id))} ` : "";
@@ -624,12 +625,17 @@ function bdCreditRows(ids) {
     }
     for (const [ref, texts] of by) rows.push({ ref: `${sec}Question ${nums[id]}${ref ? ` ${ref}` : ""}`, texts });
   }
+  for (const { s, name } of sheets) {                      // (a sheet's own, by its name in this paper: )
+    const by = new Map();
+    for (const c of s.credits || []) by.set(c.what || "", [...(by.get(c.what || "") || []), c.text]);
+    for (const [what, texts] of by) rows.push({ ref: `${name}${what ? ` ${what}` : ""}`, texts });
+  }
   return rows;
 }
-function bdCreditPages(ids) {
+function bdCreditPages(ids, sheets = []) {
   const B = BD_CREDITS, pages = [];
   let page = null, y = 0;
-  for (const r of bdCreditRows(ids)) {
+  for (const r of bdCreditRows(ids, sheets)) {
     const h = sum(r.texts, t => Math.ceil(t.length / B.chars) * B.line) + B.gap;
     if (!page || y + h > B.bottom) { page = { rows: [] }; pages.push(page); y = B.top + B.line + B.gap; }
     page.rows.push(r);

@@ -1764,6 +1764,17 @@ const realMaterial = await page.evaluate(() => {
   return [one("context") && state(one("context").id), one("uses") && state(one("uses").id), state(mixed.id, of("context")), state(mixed.id, of("helps"))].join();
 });
 check(realMaterial === "closed,open,closed,open", "a real course's material: a one-part question's own label reaches the page, and parts each have theirs", realMaterial);
+const sheetCredit = await page.evaluate(async () => {           // (a supplementary booklet's acknowledgements, : 2019's,
+  const id = "modern_2019_p1_q1", s = suppsOf(id)[0];             //  printed on a page the site does not show; 2021's Source B, a CC
+  await need([id]);                                               //  BY-SA photograph, on its last page, which it shows)
+  state.basket = [id];
+  const book = bdBooklets(false).find(b => b.def.key === "supps");
+  const rows = (book?.pages || []).filter(p => p.kind === "credits").flatMap(p => p.rows.map(r => `${r.ref}: ${r.texts.join(" ")}`));
+  state.basket = [];
+  return { panel: /Source A.*Ordnance Survey/.test(html(sheetPages(s)).textContent ?? ""), rows, twice: !!suppsOf("modern_2021_p1_q1")[0]?.credits };
+});
+check(sheetCredit.panel && sheetCredit.rows.some(r => /^Supplementary sheet Source A: .*Ordnance Survey/.test(r)) && !sheetCredit.twice,
+      "a supplementary sheet's acknowledgements show under it and on its built booklet's last page, but those its pages print", JSON.stringify(sheetCredit));
 
 await buildIn("n5-history");                                 // (the families' booklets, on History's questions)
 const familyBook = async (family, answers) => {
