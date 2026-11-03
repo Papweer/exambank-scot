@@ -29,9 +29,11 @@ export const HEIGHT = 0.1;          // em
 export const SIZE = 1.15;
 export const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one that does not compile, is set otherwise than
                                     // read, holds a glyph this far (em) off its printed level (a misreading: a power read as a
-                                    // denominator, limits as a subscript) or brackets round nothing; spacing, sizes and ink a
+                                    // denominator, limits as a subscript), brackets round nothing, or a letter or digit read and
+                                    // not set (the printer's loss:  arrow label); spacing, sizes and ink a
                                     // little otherwise are not (no ink measure tells a lost glyph from a limit or an arrow set
                                     // otherwise; the comparison's collisions find a part read apart that the formula runs into)
+const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;   // a read glyph the printer must set (signs it may fold into a construct: 41 do)
 const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right(?![a-zA-Z])/;   // (never \rightarrow: "(→ B = 68)")
 const OPENS = "([", CLOSES = ")]", BRACES = "{}⎧⎨⎩⎪⎫⎬⎭";
 export const OFF = { part: 0.75, along: 1.0, tall: 2.0, levels: 0.3 } as const;   // of a formula malformed, each measured on the bank (2026-10-31): a part
@@ -138,6 +140,9 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       const stray = strays(f, ctx.page(s.doc, f.page), ctx.measures(s.doc).furniture[f.page]!.glyph);
       if (stray.length) bad.push(`"${stray.join("")}" printed inside it`);
       if (against.has(f)) bad.push(`read apart from "${against.get(f)!.tex.slice(0, 40)}"`);
+      const set = new Set(f.expect.map((e) => e.k)), unset = f.glyphs.filter((g) => LETTER_OR_DIGIT.test(g.c) && !set.has(g.k));
+      if (unset.length) bad.push(`"${unset.map((g) => g.c).join("")}" printed but not set`);   // (the printer dropped what the reader
+                                                    //  held: both sides' places come from it, so nothing else sees it)
       if (!r.typeset.ok) { fail("maths-compile", `does not compile: ${r.typeset.error}`); bad.push("does not compile"); }
       else {
         const pl = places(f.expect, r.typeset, f.size, r.own.num ?? numberShare(r.style));
