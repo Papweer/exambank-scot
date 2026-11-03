@@ -323,8 +323,8 @@ My library says so and offers a backup (a bank file).
 
 The site is hosted on Cloudflare Workers as static assets only. There is no Worker script, so every request is for a
 file, and Cloudflare serves such requests free and without limit. The free plan takes up to 20,000 files per version,
-each up to 25 MiB (Cloudflare's limits page). The build has about 14,300 files and 1.1 GB, a file a question, for its 40 courses
-(2026-10-31: [](../../#hosting)); the largest, a Geography map, is 8 MB. `_headers` is Workers' own
+each up to 25 MiB (Cloudflare's limits page). The build has about 16,750 files and 1.3 GB, a file a question, for its 69 courses
+(2026-11-03: , `check_limits` its guard); the largest, a Geography map, is 8 MB. `_headers` is Workers' own
 format, and takes up to 100 rules.
 
 `site/wrangler.jsonc`:
@@ -339,7 +339,7 @@ format, and takes up to 100 rules.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It refuses to deploy without a `CONTACT` (a dry run goes ahead). Where `/tmp` is held in memory (the maintainer's laptop), give it a folder on disk: `TMPDIR=~/.cache/exambank-publish`. |
+| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. Where `/tmp` is held in memory (the maintainer's laptop), give it a folder on disk: `TMPDIR=~/.cache/exambank-publish`. |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing. |
 | `npx wrangler login` (once) | Signs Wrangler in. Alternatively, put an API token in `CLOUDFLARE_API_TOKEN`. |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | Lists the versions. |
@@ -355,8 +355,9 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
 1. **Cloudflare and Wrangler.** Set up a free Cloudflare account. Then run `npx wrangler login` once, or make an API token
    from the "Edit Cloudflare Workers" template and set it as `CLOUDFLARE_API_TOKEN`.
 2. **The first deploy.** Run `site/publish.py --dry-run`, then `site/publish.py`. The site is then at
-   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Done
-   2026-10-27: https://exambank.sqa-question-bank-tools.workers.dev, checked as below (the headers, a page's address
+   `<the Worker>.<the account's subdomain>.workers.dev` (Wrangler asks for the subdomain the first time): now
+   scot.exambank.workers.dev (the Worker renamed scot and the subdomain exambank by the maintainer, 2026-10-28). Done
+   2026-10-27, then at https://exambank.sqa-question-bank-tools.workers.dev, checked as below (the headers, a page's address
    reloaded, a missing data file answered with the page, versioned files kept a year and compressed, a Version URL
    answering 404). Anyone with
    the address can open it, but every answer says noindex (`LAUNCHED = False` in `site/build.py`), so search engines
@@ -468,9 +469,9 @@ it:
 
 | Command | What it runs |
 |---|---|
-| `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking, formulas said, the built app's notes), then `tests/hide.test.py` (the takedown route), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about 10 s on neo with Chromium. |
+| `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking, formulas said, the built app's notes), then `tests/hide.test.py` (the takedown route), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about a minute and a half on the laptop. |
 | `npm run test:editor` | `tests/editor.test.mjs`, the whole editor ([editor.md](editor.md)). It takes a few minutes. `ONLY=…` runs some of its sections. |
-| `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default where Playwright has it; the run machines (trinity, neo) have only Playwright's Chromium, which the suites then take by themselves (`useChromium`, tests/serve.mjs). Both pass in either; the comparison draws in Chromium. |
+| `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default where Playwright has it; the run machine (trinity; neo when it is back) has only Playwright's Chromium, which the suites then take by themselves (`useChromium`, tests/serve.mjs). Both pass in either; the comparison draws in Chromium. |
 | `node tests/builder-sweep.mjs [course,…]` | Every past exam of the courses named (default: all) built whole in the builder, with answer space and marking instructions. It fails on a space cut short, a grid row past its page, or anything running past a page's foot, and lists the pages opened for a single printed page taller than the builder's and what is drawn smaller even so ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)). A few minutes for every course: opt-in, not in `npm test`. |
 | `node tests/page-states.mjs TAG [BASE]` | What the pages draw, kept to compare: 116 states' DOM and screenshots from seven courses, a phone, a tablet and a dark theme, in `tests/out/states/`. A change meant to alter nothing is run with the state before it as `BASE`, and every state that differs is named. About 2.5 minutes, and a run repeats exactly. |
 | `.venv/bin/python tests/scheme-lines.py [course …]` | Every line a marking scheme prints against the site's text for that question (default: all courses, about 160,000 lines, some minutes). It sees what no comparison of objects can: a line simply absent, as Higher History's 53 lines of marking instructions were. Run it after an export; it fails on lines certainly lost. |

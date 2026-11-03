@@ -520,7 +520,7 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
 }
 
 // ---------- paper files: a paper as kept (bdSnap) with the questions of your own it holds, to share or keep; My library's
-// Import puts one in its course's saved papers (docs/format.md, "Paper files") ----------
+// Import puts one in its course's saved papers (docs/format.md, "What the browser keeps: the bank format": a paper file) ----------
 const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
                                             questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
 const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));

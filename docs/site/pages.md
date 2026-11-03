@@ -38,7 +38,7 @@ Contents:
 
 The bar has three modes, set by the app's width (`MODES`): desktop from 1024 px, tablet from 720 px (short labels:
 Browse, Practice, Paper, Library), and phone. On a phone the page links become tabs at the bottom (`#bottomnav`). The
-bar has no search box: search is on Browse. `measureNav()` sets `--nav-h`, `--bottom-h` and `--foot-h` for the pages'
+bar has no search box: search is on Browse. `measureNav()` sets `--nav-h` and `--bottom-h` for the pages'
 layout. It runs again once the site's font has loaded.
 
 ### The course picker (`coursePop`, `cpBody`)
@@ -1055,4 +1055,5 @@ Site-wide:
 
 ## Known problems
 
-None known here (2026-10-27); the editor's are in [editor.md](editor.md).
+The open ones are in [the audit list](../../#website): the paper builder redesign's (PB) and the site's
+own; the editor's are in [editor.md](editor.md).
