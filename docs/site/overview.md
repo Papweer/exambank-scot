@@ -34,7 +34,7 @@ Contents:
 | `npm test` | Runs the core's tests, the site test and the fonts check ([Tests](#tests)). |
 | `npm run test:editor` | Runs the whole question editor test. `ONLY=tables,details` runs some of its parts. |
 | `.venv/bin/python site/publish.py [--dry-run]` | Builds the site into a temporary folder and deploys it to Cloudflare Workers ([Hosting](#hosting)). |
-| `.venv/bin/python site/hide.py …` | Takes a question or its pictures off the site ([Taking something down](#taking-something-down)). |
+| `.venv/bin/python site/hide.py …` | Takes a question, its pictures or a sheet's pages off the site ([Taking something down](#taking-something-down)). |
 
 After a change, build again and reload. Questions only change when the dataset does: that is `cli.ts export-site
 --course C` ([../converter/run_and_tools.md](../converter/run_and_tools.md)), then a build.
@@ -438,24 +438,29 @@ follows:
 
 ## Taking something down
 
-When an owner asks, `site/hide.py` takes a question, or only its pictures, off the site. Publish again afterwards.
+When an owner asks, `site/hide.py` takes a question, only its pictures, or pages of a sheet (a data booklet's, a
+supplementary sheet's, a map's) off the site. Publish again afterwards.
 
 | Command | What it does |
 |---|---|
 | `.venv/bin/python site/hide.py COURSE ID [--why WORDS]` | Takes the question off every page. |
 | `… hide.py COURSE ID --pictures [fig-1 …] [--why WORDS]` | Takes off the pictures named, or all of them when none is named. |
 | `… hide.py COURSE ID --show` | Puts back the question and its pictures. |
+| `… hide.py COURSE --pages [NAME …] [--why WORDS \| --show]` | Takes off (or puts back) the sheet pages named, as the build names them (`data-3`, `modern_2025-supp-3-1`: `sheet_pages`); none named lists the course's. |
 | `… hide.py` | Lists what is hidden, with the date and why. |
 
 The id is the last part of the question's address. Each command lists the question's pictures (`fig-0`, `fig-1`…: its
 drawings under `site/data/<course>/q/<id>/`). The list is kept in `site/hidden.json`, `{course: {questions: {id: why},
-pictures: {src: why}}}`. The file exists only once something is hidden; commit it with the change. `site/build.py` reads
+pictures: {src: why}, pages: {name: why}}}`. The file exists only once something is hidden; commit it with the change. `site/build.py` reads
 it:
 
 - A hidden question is left out of the course's index, search and papers, as if it had never been in the data. A share
   link or a paper holding it skips it.
 - A hidden picture is drawn as a dashed grey box of its size, saying "Picture removed at its owner's request"
   (`removed()`).
+- A hidden sheet page is that box in its place (`copy_page`), with no text layer and no zoom copy; a supplementary sheet
+  or map that only hidden questions use is left out with them. `tests/hide.test.py` builds AH
+  Engineering Science with each hidden.
 - The dataset is left as it is, so putting something back is one command. Copies in people's own banks stay in their
   browsers.
 
@@ -463,7 +468,7 @@ it:
 
 | Command | What it runs |
 |---|---|
-| `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about 10 s on neo with Chromium. |
+| `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking, formulas said, the built app's notes), then `tests/hide.test.py` (the takedown route), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about 10 s on neo with Chromium. |
 | `npm run test:editor` | `tests/editor.test.mjs`, the whole editor ([editor.md](editor.md)). It takes a few minutes. `ONLY=…` runs some of its sections. |
 | `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default where Playwright has it; the run machines (trinity, neo) have only Playwright's Chromium, which the suites then take by themselves (`useChromium`, tests/serve.mjs). Both pass in either; the comparison draws in Chromium. |
 | `node tests/builder-sweep.mjs [course,…]` | Every past exam of the courses named (default: all) built whole in the builder, with answer space and marking instructions. It fails on a space cut short, a grid row past its page, or anything running past a page's foot, and lists the pages opened for a single printed page taller than the builder's and what is drawn smaller even so ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)). A few minutes for every course: opt-in, not in `npm test`. |

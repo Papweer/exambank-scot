@@ -35,8 +35,9 @@ share windows and Download PDF) do not, and are checked again.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
-Questions and pictures taken off the site at their owners' request (site/hidden.json, kept by site/hide.py) are left
-out: a question as if it had never been in the data, a picture as a grey box its size saying it was removed.
+Questions, pictures and sheet pages taken off the site at their owners' request (site/hidden.json, kept by site/hide.py)
+are left out: a question as if it had never been in the data (and a supplementary sheet or map only hidden questions
+use with it), a picture or a sheet's page as a grey box its size saying it was removed.
 """
 import base64
 import hashlib
@@ -76,7 +77,7 @@ DESCRIPTION = ("Past paper exam questions for Scottish National 5 (N5), Higher (
 # scheme's accent (nav.js, SITE.logo); write_icons draws it white on black for the tab and the home screen
 LOGO = {"sheet": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "fold": "M14 1v7h7",
         "e": "M10.62 15.53Q11.16 15.3 11.65 15.01Q12.14 14.71 12.51 14.37Q13.07 13.83 13.43 13.14Q13.79 12.44 13.79 11.63Q13.79 11.39 13.74 11.3Q13.68 11.21 13.56 11.21Q13.26 11.21 12.9 11.54Q12.54 11.86 12.19 12.4Q11.85 12.94 11.57 13.62Q11.29 14.31 11.11 15.04Q10.94 15.76 10.94 16.45Q10.94 17.28 11.27 17.56Q11.59 17.85 12.11 17.85Q12.44 17.85 13.02 17.61Q13.59 17.38 14.15 16.76L14.38 16.87Q14.08 17.35 13.58 17.79Q13.07 18.24 12.4 18.52Q11.72 18.8 10.9 18.8Q10.24 18.8 9.7 18.57Q9.16 18.34 8.84 17.89Q8.52 17.43 8.52 16.77Q8.52 15.96 8.78 15.14Q9.04 14.32 9.52 13.57Q9.99 12.81 10.66 12.22Q11.33 11.63 12.14 11.28Q12.94 10.94 13.88 10.94Q14.57 10.94 15.05 11.23Q15.52 11.53 15.52 12.15Q15.52 12.7 15.22 13.18Q14.92 13.66 14.4 14.06Q13.89 14.47 13.25 14.78Q12.61 15.1 11.94 15.33Q11.26 15.56 10.61 15.69Z"}
-HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
+HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}, pages: {name: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme", "speech"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "zoom.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js",
            "booklet.js", "builder.js", "pdf.js", "cover.js", "library.js", "home.js"]
@@ -375,7 +376,29 @@ def picture_px(path):
     raise ValueError(f"{path}: no size in its header")
 
 
-def write_sheets(course, data, order, out):
+def sheet_pages(data, order):
+    """Every page of a course's sheets and supplementary sheets, by the name the build gives it (its file's stem in res/:
+    "data-sheet-2", "modern_2026-supp-map-1"), as hidden.json's pages name them (site/hide.py)"""
+    names = []
+    for entry in order:
+        m = json.loads((data / "res" / f"{entry['id'] if isinstance(entry, dict) else entry}.json").read_text())
+        names += [f"{m['id']}-{n}" for n in range(1, len(m["pages"]) + 1)]
+    for path in sorted((data / "res").glob("*-supp.json")):
+        names += [f"{path.stem}-{Path(pg['src']).stem}" for s in json.loads(path.read_text())["sheets"] for pg in s["pages"]]
+    return names
+
+
+def copy_page(data, src, out, stem, off):
+    """A sheet's page copied into res/ as <stem> and its extension; one taken off the site (off: hidden.json's pages) a
+    grey box its size saying so, as a removed picture is (removed) -> its file's name"""
+    if stem in off:
+        (out / f"{stem}.svg").write_text(removed(data / src))
+        return f"{stem}.svg"
+    shutil.copyfile(data / src, out / f"{stem}{Path(src).suffix}")
+    return f"{stem}{Path(src).suffix}"
+
+
+def write_sheets(course, data, order, out, off=()):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
     them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, text, crop, aspect}]}]. A page's crop
     is the part of it Practice's sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's
@@ -390,9 +413,9 @@ def write_sheets(course, data, order, out):
         pages = []
         for n, page in enumerate(m["pages"], 1):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
-            name = f"{m['id']}-{n}{Path(src).suffix}"
-            shutil.copyfile(data / src, out / name)
-            pages.append((res_url(course, out, name), *ink_box(out / name), copy_text(course, data, page, f"{m['id']}-{n}", out)))
+            stem = f"{m['id']}-{n}"
+            name = copy_page(data, src, out, stem, off)
+            pages.append((res_url(course, out, name), *ink_box(out / name), None if stem in off else copy_text(course, data, page, stem, out)))
         x0, x1 = min(b[0] for _, b, _, _ in pages), max(b[2] for _, b, _, _ in pages)
         crops = []
         for url, (_, y0, _, y1), (w, h), text in pages:
@@ -403,10 +426,11 @@ def write_sheets(course, data, order, out):
     return sheets
 
 
-def write_supps(course, data, out):
+def write_supps(course, data, out, off=(), gone=()):
     """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied
     beside the course's sheets: {paper: [{n, title, for, spread, map, pages: [{src: url?v=, full, text, crop, aspect,
-    turn, head, size}]}]}. A page's crop is what is printed with a little margin round it, as fractions of the page (a
+    turn, head, size}]}]}, but for a sheet only hidden questions use (gone: (paper, n)), and a page taken off the site (off)
+    drawn as a grey box. A page's crop is what is printed with a little margin round it, as fractions of the page (a
     page of a spread keeps its edge at the fold, so its picture meets the other page's); head, where its printed
     heading is (fractions of the page: the builder prints its own over it, the paper's numbers being its own). A page
     that is a large picture is shown from a smaller copy (src; full, the picture: view_copy); a map's (Geography's
@@ -417,10 +441,11 @@ def write_supps(course, data, out):
         m = json.loads(path.read_text())
         sheets = []
         for s in m["sheets"]:
+            if (m["paper"], s["n"]) in gone:
+                continue
             pages, crops = [], []
             for k, pg in enumerate(s["pages"]):
-                name = f"{path.stem}-{Path(pg['src']).name}"
-                shutil.copyfile(data / pg["src"], out / name)
+                name = copy_page(data, pg["src"], out, f"{path.stem}-{Path(pg['src']).stem}", off)
                 ink, (w, h) = ink_box(out / name)
                 box = with_margin(ink, w, h)
                 if s["spread"]:                           # (the fold's edge kept: the picture runs across it)
@@ -430,7 +455,8 @@ def write_supps(course, data, out):
                 top, foot = min(c[0][1] for c in crops), max(c[0][3] for c in crops)    # to the foot: they meet)
                 crops = [([c[0][0], top, c[0][2], foot], *c[1:]) for c in crops]
             for pg, (crop, w, h, name) in zip(s["pages"], crops):
-                text, view = copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem)
+                hid = Path(name).stem in off
+                text, view = (None, None) if hid else (copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem))
                 url = lambda n: res_url(course, out, n)
                 if view:                                  # (a large picture's pixels across the page as shown: how far
                     pw, ph = picture_px(out / name)       #  it zooms, zoom.js docMax)
@@ -475,8 +501,10 @@ def build_course(course, out):
     cid, data = course["id"], SITE / "data" / course["id"]
     out = out / "data" / cid
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
-    off = set(hidden.get("questions", {}))
-    index = [e for e in json.loads((data / "index.json").read_text()) if e["id"] not in off]
+    off, pages_off = set(hidden.get("questions", {})), set(hidden.get("pages", {}))
+    full = json.loads((data / "index.json").read_text())
+    index = [e for e in full if e["id"] not in off]
+    uses = lambda es: {(e["source"]["paper"], n) for e in es for n in e.get("supp", [])}   # (the sheets questions use)
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = without_notes(json.loads((data / "profile.json").read_text()))
@@ -496,8 +524,8 @@ def build_course(course, out):
         "search": search,
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
         "relationships": taxonomy.get("relationships", {}),
-        "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
-        "supps": write_supps(cid, data, out / "res"),
+        "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res", pages_off),
+        "supps": write_supps(cid, data, out / "res", pages_off, uses(full) - uses(index)),   # (a map only a hidden question uses: gone with it)
         "files": files,
         **({"glyphs": version(glyphs)} if glyphs else {}),
         **({"principles": version(rules)} if rules else {}),
@@ -506,7 +534,7 @@ def build_course(course, out):
     (out / f"course.{version(text)}.json").write_bytes(text)
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
           + f", {len(body['sheets'])} sheets"
-          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
+          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else ""))
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
     return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 

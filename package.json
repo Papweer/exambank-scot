@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/core.test.mjs && node tests/site.test.mjs && node pipeline/tools/fontcheck.ts",
+    "test": "node tests/core.test.mjs && .venv/bin/python tests/hide.test.py && node tests/site.test.mjs && node pipeline/tools/fontcheck.ts",
     "test:editor": "node tests/editor.test.mjs",
     "check": "tsc -p tsconfig.json",
     "test:pipeline": "node pipeline/test/shards.ts",
