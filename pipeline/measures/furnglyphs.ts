@@ -61,6 +61,18 @@ const SAYS_WHAT = /(?:excerpt|extract)s?below/;   // (a row's compact text)
  *  Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"); instructions in capitals are fixed phrases */
 const headline = (c: string, words: number, t: string) => words >= 3 && c !== "" && !/\p{Ll}/u.test(t);
 
+/** a frame opening between a section's instructions and the row: a level rule, or a stroked frame's top edge, across the
+ *  row and under the instructions' foot. The row is the frame's (N5 Business Management's case studies, each in a box
+ *  titled in bold just under "Attempt BOTH questions": "Chocolates of Glenshiel", "GRO Coffee Ltd") */
+function framed(pg: PageModel, b: Box, above: number): boolean {
+  const ds = pg.drawings, at = (d: number, j: number) => ds.box[4 * d + j]!;
+  for (let d = 0; d < ds.n; d++) {
+    if (at(d, 0) > b[0] + 1 || at(d, 2) < b[2] - 1 || at(d, 1) < above || at(d, 1) > b[1]) continue;
+    if (ds.kind[d] === DrawKind.H || (ds.kind[d] === DrawKind.SHAPE && ds.stroke[d] !== -1 && at(d, 3) >= b[3])) return true;
+  }
+  return false;
+}
+
 /** a page's glyph reasons, segment by segment (the first reason that fits, in order), then its header
  *  and margin words, a scheme's continued labels and a paper's totals, word by word: the reasons, the rows a header band
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
@@ -138,11 +150,12 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
     else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !besideNumber(b)
-        && !setsUp(ws) && !headline(c, ws.length, t) && !(paper && SAYS_WHAT.test(c))) {
+        && !setsUp(ws) && !headline(c, ws.length, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section))) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
                                                // its first question's row, or a row beside its number: old Higher Biology
                                                // schemes' Section C, "1A"; N5 Geography's "Question 8" heading; N5
-                                               // Economics 2023's "UK Inflation"; nor a line setting up questions)
+                                               // Economics 2023's "UK Inflation"; nor a line setting up questions, nor
+                                               // one a frame opening under the instructions holds)
     } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6

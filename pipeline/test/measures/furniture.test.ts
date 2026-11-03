@@ -326,3 +326,8 @@ test("what starts under the rule closing a scheme's header is its first row's; t
 test("a total on a page of the parity printing too few to measure stands at the other's column, a total (old Higher Geography 2012 Paper 2, page 16)", () => {
   assert.equal(reasons("higher-geography", "old_higher_2012_paper", 16).get(Furn.TOTAL), "(50)");
 });
+
+test("a case study's bold title in a frame opening under the section's instructions is the frame's, no instruction (N5 Business Management 2026)", { skip: !fs.existsSync(loadCourse("n5-business-management").pdf("modern_2026_paper")) }, () => {
+  const fixed = reasons("n5-business-management", "modern_2026_paper", 1).get(Furn.FIXED) ?? "";
+  assert.ok(fixed.includes("AttemptBOTHquestions") && !fixed.includes("GROCoffeeLtd"), fixed);
+});

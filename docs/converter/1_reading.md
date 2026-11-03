@@ -910,7 +910,10 @@ exact halves are common on a 0.01 grid).
    a heading's "Question 8", its number glued to a dash or not: N5 Geography's under its section's rubric; nor a row
    on a question number's line, left of it and overlapping it by half the lower's height: N5 Economics 2023's "UK
    Inflation", 2.7 pt off "1."'s row; nor a row setting up questions as the index's `setUp` reads it,
-   `setUpNumbers()`: N5 Modern Studies' "In your answers to Questions 8, 9 and 10 you should …");
+   `setUpNumbers()`: N5 Modern Studies' "In your answers to Questions 8, 9 and 10 you should …", ; nor,
+   on a paper, a row a frame opening under the instructions holds, a level rule or a stroked frame's top edge across
+   it between the instructions' foot and its top: N5 Business Management's case studies, each boxed and titled in
+   bold under "Attempt BOTH questions", "GRO Coffee Ltd");
    the instructions go on through fixed phrases and such bold rows, the margin's header rows read between them, up to
    a rubric sending the reader on ("Read through the following information, then answer the questions which follow.":
    what follows is the passage, its title first) and never over a headline, three words or more in capitals (N5
