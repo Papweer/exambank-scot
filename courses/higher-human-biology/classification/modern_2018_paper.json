@@ -1212,7 +1212,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -1221,31 +1221,40 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.i",
@@ -1274,8 +1283,12 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (a)(i) to (a)(iii) need the terms epidemic, endemic and sporadic: the current specification does not list the terms for how a disease occurs in a population (sporadic, endemic, epidemic, pandemic). Parts (b)(i) and (b)(ii), herd immunity, are on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 7,

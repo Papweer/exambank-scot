@@ -460,20 +460,27 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks for the term pandemic: the current specification does not list the terms for how a disease occurs in a population (sporadic, endemic, epidemic, pandemic).",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 6,

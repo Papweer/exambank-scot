@@ -516,7 +516,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -525,7 +525,10 @@
     "depends_on": [],
     "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 23,

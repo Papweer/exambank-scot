@@ -18,7 +18,7 @@ reproduction and fertility treatments are `PHYS.reproduction` and `PHYS.fertilit
 `NEURO.nervous_system` when about the nervous system's divisions. Cholesterol, LDL and HDL and atherosclerosis are
 `PHYS.cvd`. Inheritance patterns in pedigrees are `PHYS.screening`; PKU's mutation `CELLS.mutations` when the part
 asks about the mutation, `PHYS.screening` when about its screening. Lactate and muscle fibres are `CELLS.energy`.
-Vaccines' clinical trials are `NEURO.trials`; herd immunity and epidemics `NEURO.immunisation`.
+Vaccines' clinical trials are `NEURO.trials`; herd immunity `NEURO.immunisation`; how a disease occurs in a population (sporadic, endemic, epidemic, pandemic) and the transmission and control of disease are not in the current specification (`OFF.other`).
 
 ### CELLS — Human cells
 - `CELLS.division` — Division and differentiation (somatic and germline cells, mitosis and meiosis; cellular differentiation by gene expression; embryonic stem cells pluripotent, tissue stem cells multipotent; therapeutic and research uses and the ethics of stem cells; cancer cells not responding to regulatory signals, tumours and secondary tumours)
@@ -47,7 +47,7 @@ Vaccines' clinical trials are `NEURO.trials`; herd immunity and epidemics `NEURO
 - `NEURO.neurons` — Neurons and neurotransmitters (dendrites, cell body, axon; the myelin sheath, myelination and its diseases; glial cells; synapses: vesicles, cleft, receptors; removal by enzymes or reuptake; excitatory and inhibitory signals; filtering of weak stimuli and summation; endorphins and dopamine; agonists, antagonists, enzyme and reuptake inhibitors; recreational drugs, the reward pathway, addiction and tolerance, sensitisation and desensitisation)
 - `NEURO.nonspecific` — Non-specific body defences (epithelial barriers and chemical secretions; the inflammatory response: mast cells, histamine, vasodilation, capillary permeability, clotting; phagocytes and phagocytosis, cytokines)
 - `NEURO.specific` — Specific cellular defences (lymphocytes and their antigen receptors; clonal selection; B lymphocytes and antibodies, antigen-antibody complexes; T lymphocytes destroying infected cells, apoptosis; tolerance of self antigens, autoimmunity, allergy; memory cells and the secondary response; HIV and AIDS)
-- `NEURO.immunisation` — Transmission of disease and immunisation (pathogens' transmission and its control; active immunity by vaccination, antigens and adjuvants; herd immunity and its threshold, why some cannot be vaccinated; epidemics and pandemics; antigenic variation)
+- `NEURO.immunisation` — Immunisation (active immunity by vaccination, antigens and adjuvants; herd immunity and its threshold, why some cannot be vaccinated; antigenic variation in influenza)
 - `NEURO.trials` — Clinical trials of vaccines and drugs (randomised, double-blind, placebo-controlled trials; group sizes and statistical significance; why each feature is used)
 
 ### SKILLS — Skills
