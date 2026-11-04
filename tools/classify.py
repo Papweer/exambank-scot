@@ -11,10 +11,15 @@ from relationships.json). Paid: within the maintainer's budget, through the Batc
                                   one Message Batches request per question (half price), the answers kept (--force:
                                   asked again where answered), after one ordinary request that puts the instructions in
                                   the cache; --dry shows the first request and the size of the run, calling nothing
-  python tools/classify.py run --review --force ids…   a review of questions labelled before: each asked with its
+  python tools/classify.py run --review --force [--lean] ids…   a review of questions labelled before: each asked with its
                                   current labels (its classification file's) and what tools/check.py finds wrong with
                                   them, to keep each label that is right and correct each that is wrong, saying what it
-                                  changed and why (review_note, kept in the run's answers, never merged)
+                                  changed and why (review_note, kept in the run's answers, never merged); --lean:
+                                  routine and challenging neither shown nor asked, kept as they stand
+  python tools/classify.py select [--sample F]   the questions a review asks, the course's: an older series' papers, those
+                                  not on the course, both copies of a repeat whose labels disagree, a fixed share of the rest
+  python tools/classify.py offcheck [--batch B]   a review's partial and no calls whose rarer words the whole
+                                  specification prints (its support notes too): the calls to read
   python tools/classify.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
   python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the maintainer's
                                   labels (review.json) and the course reports they disagree with, the free checks
@@ -102,11 +107,12 @@ UNLABELLED = set(CONFIG.get("unlabelled", []))
 MATERIALS = bool(CONFIG.get("materials"))              # (course.json: its questions draw on case studies, articles, booklets)
 DATES = bool(CONFIG.get("dates"))                      # (course.json: law, advice or current affairs its old answers rest on)
 MATERIAL = ["uses", "helps", "context"]
+LEAN_DROPS = {"routine", "sure", "why", "challenging", "challenging_sure", "challenging_why"}   # (a lean review leaves them)
 DROPPED = {f for g in UNLABELLED for f in {"routine": ("routine", "sure", "why"),
                                            "challenging": ("challenging", "challenging_sure", "challenging_why")}[g]}
 
 
-def schema(review=False):
+def schema(review=False, lean=False):
     """the answer's form; a course without skills topics or relationships (Computing Science has no relationships
     sheet) is asked for neither, and its answers take them empty (collect); one leaving routine or challenging out is
     not asked for them; a review says what it changed (review_note)"""
@@ -119,7 +125,7 @@ def schema(review=False):
             "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
             "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
             "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
-    part = {k: v for k, v in part.items() if k not in DROPPED}
+    part = {k: v for k, v in part.items() if k not in DROPPED and not (lean and k in LEAN_DROPS)}
     if MATERIALS:
         part["material"] = {"type": "string", "enum": MATERIAL + ["none"]}
     off = any(t.startswith("OFF.") for t in topics)      # (no off-the-course code: every question on it, fields.md; History's)
@@ -143,7 +149,10 @@ PART_FIELDS = [f for f in ["topic", "skills", "kind", "relationships", "depends_
                             "challenging", "challenging_sure", "challenging_why"] if f not in DROPPED] + (["material"] if MATERIALS else [])
 
 
-def system():
+def system(lean=False):
+    """the instructions; for a lean review (run --review --lean), without routine and challenging, which it leaves as
+    they stand"""
+    unl = UNLABELLED | ({"routine", "challenging"} if lean else set())
     fields = open(os.path.join(SHARED, "fields.md")).read()
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
     printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
@@ -165,20 +174,20 @@ The relationships as the course's relationships sheet prints them:
     if not codes:                                        # (the fields' section on relationships, which it has none of)
         fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
     for g, h in (("routine", "Routine or non-routine"), ("challenging", "Challenging")):
-        if g in UNLABELLED:                              # (and those on the labels it leaves out)
+        if g in unl:                              # (and those on the labels it leaves out)
             fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
     for on, h in ((MATERIALS, "Material"), (DATES, "Dated")):
         if not on:                                       # (and those on what the course is not asked)
             fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
-    if UNLABELLED >= {"routine", "challenging"}:
+    if unl >= {"routine", "challenging"}:
         fields = fields.replace(" Routine and challenging stay the parts' own: the site finds a question by its parts and "
                                 "shows which match.", "").replace(" what routine and challenging look like in it,", "")
-    asks = " and ".join(f"whether it is {g}" for g in ("routine", "challenging") if g not in UNLABELLED)
+    asks = " and ".join(f"whether it is {g}" for g in ("routine", "challenging") if g not in unl)
     labels = "".join(f"{h} in {name}:\n\n{section(vocab, h)}\n\n" for g, h in (("routine", "Routine or non-routine"),
-                     ("challenging", "Challenging")) if g not in UNLABELLED)
+                     ("challenging", "Challenging")) if g not in unl)
     judge = "".join(t for g, t in (("both", JUDGE_BOTH), ("routine", JUDGE_ROUTINE), ("challenging", JUDGE_CHALLENGING))
-                    if (not UNLABELLED if g == "both" else g not in UNLABELLED))
-    answers = [t for g, t in (("routine", ANSWER_ROUTINE), ("challenging", ANSWER_CHALLENGING)) if g not in UNLABELLED]
+                    if (not unl if g == "both" else g not in unl))
+    answers = [t for g, t in (("routine", ANSWER_ROUTINE), ("challenging", ANSWER_CHALLENGING)) if g not in unl]
     if MATERIALS:
         answers.append(ANSWER_MATERIAL)
     spec_path = os.path.join(COURSE_DIR, "reference", "course_spec.txt")   # (the current specification's assessed content:
@@ -190,7 +199,7 @@ content it lists is on it, whatever the paper's age):
 {spec}
 
 """ if spec else ""
-    return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
+    head = f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
 bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
 {"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out{", " + asks if asks else ""}; \
 for the whole question whether it is on the current course. Teachers filter \
@@ -229,7 +238,8 @@ instructions' answer to that part.
 - On the course: judge the whole question against the current course (the topics' off-the-course codes, and what is \
 still on the course).
 
-Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
+"""
+    return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
 for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed under "Parts to label", using exactly those labels:
 - {answer}
 - depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
@@ -455,16 +465,18 @@ def finding(e):
     return ""
 
 
-def review_text(qid):
-    """a question's current labels and the finding against them, for a review (run --review)"""
+def review_text(qid, lean=False):
+    """a question's current labels and the finding against them, for a review (run --review; --lean: routine and
+    challenging neither shown nor asked)"""
     e = current(qid)
     if e is None:
         return ""
     fields = ["on_course", "course_note"] + (["dated", "dated_note"] if DATES else [])
     out = ["", "", "THE CURRENT LABELS (from an earlier classification)",
            "Question: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in fields)]
+    shown = [f for f in LABELS if not (lean and f in LEAN_DROPS)]
     for p in e["parts"]:
-        out.append(f"Part {p['label']}: " + "; ".join(f"{f}: {json.dumps(p[f], ensure_ascii=False)}" for f in LABELS if f in p))
+        out.append(f"Part {p['label']}: " + "; ".join(f"{f}: {json.dumps(p[f], ensure_ascii=False)}" for f in shown if f in p))
     found = finding(e)
     out += ["", "WHAT IS WRONG WITH THEM: " + found if found else "No contradiction was found in them by rule.",
             "", "Review every label against the question, its marking instructions and the instructions: keep each one that "
@@ -475,10 +487,11 @@ def review_text(qid):
 
 # ---------- the run ----------
 
-def request(qid, text, effort=EFFORT, only=None, review=False):
+def request(qid, text, effort=EFFORT, only=None, review=False, lean=False):
+    form = only_schema() if only else schema(review, lean)
     return {"custom_id": qid, "params": {
-        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": only_schema() if only else schema(review)}},
-        "system": [{"type": "text", "text": only_system() if only else system(), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
+        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": form}},
+        "system": [{"type": "text", "text": only_system() if only else system(lean), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
         "messages": [{"role": "user", "content": text}]}}
 
 
@@ -537,11 +550,13 @@ def run(args):
         todo, waiting = to_ask(chosen(args, index), store(), labelled(), args.force)
     if waiting:
         print(f"left out, in a batch not collected yet: {', '.join(f'python tools/classify.py collect {b}' for b in waiting)}")
-    reqs = [request(e["id"], question_text(e, load_question(e["id"])) + (review_text(e["id"]) if args.review else ""), args.effort,
-                    args.only, args.review) for e in todo]
+    if args.lean and not args.review:
+        sys.exit("--lean is a review's: give --review too")
+    reqs = [request(e["id"], question_text(e, load_question(e["id"])) + (review_text(e["id"], args.lean) if args.review else ""), args.effort,
+                    args.only, args.review, args.lean) for e in todo]
     n = sum(len(units(e)) for e in todo)
     chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
-    instructions = only_system() if args.only else system()
+    instructions = only_system() if args.only else system(args.lean)
     print(f"{len(reqs)} questions, {n} parts; their text ~{chars / 3.5:.0f} tokens, the instructions "
           f"~{len(instructions) / 3.5:.0f} tokens each (cached)")
     if args.dry or not reqs:
@@ -557,7 +572,8 @@ def run(args):
     st = store()
     st["runs"].append({"batch": batch, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
                        "prompt": hashlib.sha1(instructions.encode()).hexdigest()[:10], "questions": [e["id"] for e in todo],
-                       **({"only": args.only} if args.only else {}), **({"review": True} if args.review else {})})
+                       **({"only": args.only} if args.only else {}), **({"review": True} if args.review else {}),
+                       **({"lean": True} if args.lean else {})})
     save_json(STORE, st)
     collect(batch, args.wait, reqs[0], keep_now=False)        # (just warmed up)
 
@@ -584,7 +600,8 @@ def first_request(batch_id):
     index = {e["id"]: e for e in catalogue()}
     qid = run_["questions"][0]
     e = index[qid]
-    return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT), run_.get("only"), run_.get("review", False))
+    return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT), run_.get("only"), run_.get("review", False),
+                   run_.get("lean", False))
 
 
 def collect(batch_id, wait=3600, req=None, keep_now=True):
@@ -595,6 +612,8 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         sys.exit(f"still running: python tools/classify.py collect {batch_id}")
     index = {e["id"]: e for e in catalogue()}
     only = next((x.get("only") for x in store()["runs"] if x["batch"] == batch_id), None)
+    lean = next((x.get("lean") for x in store()["runs"] if x["batch"] == batch_id), False)
+    before = store()["parts"]                          # (a lean review's routine and challenging: the answers as they stand)
     usage, problems, got, again = {}, [], {}, []
     for qid, reply in batches.results(b).items():
         if reply is None:
@@ -619,7 +638,9 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         for l in want:
             if l in answers:
                 a = answers[l]
-                got[f"{qid}:{l}"] = {only: a[only]} if only else {f: (lambda v: v.strip() if isinstance(v, str) else v)(a.get(f, [])) for f in PART_FIELDS}
+                kept = before.get(f"{qid}:{l}", {}) if lean else {}
+                got[f"{qid}:{l}"] = {only: a[only]} if only else {f: (lambda v: v.strip() if isinstance(v, str) else v)(
+                    kept[f] if lean and f in LEAN_DROPS and f in kept else a.get(f, [])) for f in PART_FIELDS}
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), None)
     if run_ is None:                                      # (a batch this file has no record of: one made for it)
@@ -636,6 +657,77 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         print("  " + p)
     if again:                                             # (asking again costs: only for what a run left unanswered)
         print(f"answered in part, to ask again: python tools/classify.py run {'--only ' + only if only else '--force'} {' '.join(sorted(again))}")
+
+
+REPEAT = 0.9                        # a question's words (a set) this like another's, same type and marks: a repeat
+SAMPLE = 0.05                       # of the questions left: a review's sample, to see what the rest would yield
+
+
+def select(sample=SAMPLE):
+    """the questions a review asks, the course's: those from an older series' papers (any folder
+    but the current papers'), those not on the course ("partial", "no"), both copies of a repeat whose labels disagree
+    (on_course or a part's topic), and a fixed share of the rest (the same each time: by each id's hash); never one
+    labelled by hand (a question whose parts have no answers) -> [(id, reason)]"""
+    st, entries = store(), catalogue()
+    now = {e["id"]: current(e["id"]) for e in entries}
+    answered = lambda e: all(f"{e['id']}:{l}" in st["parts"] for l, _ in units(e))
+    words = {}
+    for e in entries:
+        paper, part, q = re.match(r"(.+)_p(\d+)_q(\d+)$", e["id"]).groups()
+        x = next((x for x in load_paper_index(paper)["questions"] if x["part"] == int(part) and x["q"] == int(q)), {})
+        words[e["id"]] = set(re.findall(r"[a-z0-9]+", x.get("text", "").lower()))
+    labels = lambda qid: (now[qid].get("on_course"), tuple(p.get("topic") for p in now[qid]["parts"]))
+    out = {}
+    for e in entries:
+        if not answered(e) or now[e["id"]] is None:
+            continue
+        if not e["id"].startswith("modern_"):
+            out[e["id"]] = "older series"
+        elif now[e["id"]].get("on_course", "yes") != "yes":
+            out[e["id"]] = "not yes"
+    ids = [e for e in entries if answered(e) and now[e["id"]] is not None]
+    for i, a in enumerate(ids):                         # (repeats whose labels disagree: both copies)
+        for b in ids[i + 1:]:
+            wa, wb = words[a["id"]], words[b["id"]]
+            if a["type"] != b["type"] or a["marks"] != b["marks"] or not wa or len(wa & wb) / len(wa | wb) < REPEAT:
+                continue
+            if labels(a["id"]) != labels(b["id"]):
+                for e in (a, b):
+                    out.setdefault(e["id"], "repeat, labels differ")
+    for e in ids:
+        if e["id"] not in out and int(hashlib.sha1(e["id"].encode()).hexdigest()[:8], 16) / 0xffffffff < sample:
+            out[e["id"]] = "sample"
+    return sorted(out.items())
+
+
+def offcheck(batch=None):
+    """a review's off-the-course calls against the whole specification (reference/course_spec.pdf, its support notes too):
+    each question it answered partial or no, the rarer words of its note (one to three times in the specification) that
+    the specification prints, where (key areas or only the support notes) -> [(id, on_course, note, [(word, where)])],
+    the calls to read by hand"""
+    import subprocess
+    pdf = os.path.join(COURSE_DIR, "reference", "course_spec.pdf")
+    if not os.path.exists(pdf):
+        return []
+    full = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout.lower()
+    key_path = os.path.join(COURSE_DIR, "reference", "course_spec.txt")
+    key = open(key_path).read().lower() if os.path.exists(key_path) else ""
+    st = store()
+    run_ = next((r for r in reversed(st["runs"]) if (batch is None and r.get("review") and r.get("answers")) or r.get("batch") == batch), None)
+    if run_ is None:
+        return []
+    common = {"course", "current", "content", "specification", "question", "questions", "parts", "older", "which", "their",
+              "these", "there", "where", "would", "about", "under", "named", "names", "listed", "lists", "candidate", "candidates"}
+    out = []
+    for qid in run_["questions"]:
+        a = run_["answers"].get(qid, {})
+        if a.get("on_course") not in ("partial", "no"):
+            continue
+        ws = {w for w in re.findall(r"[a-z][a-z-]{5,}", a.get("course_note", "").lower()) if w not in common}
+        found = [(w, "key areas" if w in key else "support notes") for w in sorted(ws) if 1 <= full.count(w) <= 3]
+        if found:
+            out.append((qid, a["on_course"], a.get("course_note", ""), found))
+    return out
 
 
 def cost(usage, model=MODEL):
@@ -1022,6 +1114,7 @@ def main():
     r.add_argument("--effort", default=EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     r.add_argument("--force", action="store_true")
     r.add_argument("--review", action="store_true", help="each question with its current labels and what check.py finds wrong, to keep or correct")
+    r.add_argument("--lean", action="store_true", help="a review leaving routine and challenging as they stand (neither shown nor asked)")
     r.add_argument("--only", choices=["material"], help="this one field alone, kept apart from the paid labels")
     r.add_argument("--wait", type=int, default=3600)
     c = sub.add_parser("collect")
@@ -1037,6 +1130,10 @@ def main():
     h.add_argument("--stats", action="store_true", help="labels set by hand from the reports give way to the item statistics")
     h.add_argument("--set", nargs="*")
     h.add_argument("--keep", nargs="*")
+    sel = sub.add_parser("select", help="the questions a review asks: older series, not on the course, repeats that disagree, a sample")
+    sel.add_argument("--sample", type=float, default=SAMPLE)
+    off = sub.add_parser("offcheck", help="a review's off-the-course calls whose words the whole specification prints")
+    off.add_argument("--batch")
     args = ap.parse_args()
     if args.cmd == "run":
         run(args)
@@ -1048,6 +1145,17 @@ def main():
         merge()
     elif args.cmd == "challenging":
         challenging(args)
+    elif args.cmd == "select":
+        got = select(args.sample)
+        for qid, why in got:
+            print(qid, why)
+        counts = {}
+        for _, why in got:
+            counts[why] = counts.get(why, 0) + 1
+        print(f"# {len(got)} of {len(catalogue())}: {counts}", file=sys.stderr)
+    elif args.cmd == "offcheck":
+        for qid, on, note, found in offcheck(args.batch):
+            print(f"{qid} ({on}): {', '.join(f'{w} [{where}]' for w, where in found)}\n    {note}")
     else:
         report(args)
 

@@ -146,7 +146,21 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
 - **A review** (`run --review --force ids…`): each question also carries its labels as they stand (its classification
   file's) and what `tools/check.py` finds wrong with them, to resolve rather than restate, and answers every field
   with a `review_note` saying what it changed and why (kept in the run's answers; `merge` leaves it out). A course
-  whose taxonomy has no `OFF` topic is answered `yes` only (the schema).
+  whose taxonomy has no `OFF` topic is answered `yes` only (the schema). `--lean` leaves routine and challenging out:
+  neither shown nor asked, their sections gone from the instructions, and `collect` keeps each part's as its answers
+  stand, so its output is about two fifths smaller. Its answer is still the full form, every other label stated: an
+  answer of corrections alone was tried in the project's early days and the model misused it (the maintainer,
+  2026-11-04). The review of the 268 changed 44 challenging and 10 routine labels, every one marked unsure by the model
+  itself: the earlier labels were kept (`kept_before` in the run's record; ).
+- **Which questions a review asks** (`select`): an older series' papers (any folder but the current papers'), those
+  not on the course, both copies of a repeat whose labels disagree (words alike over `REPEAT`, 0.9, same type and
+  marks: ), and a fixed `SAMPLE` (5%) of the rest, the same each time (by each id's hash), to see what the
+  rest would yield; never a question labelled by hand.
+- **Checking its off-the-course calls** (`offcheck`): each question it answered partial or no, the rarer words of its
+  note (one to three times in the whole specification, `course_spec.pdf`) that the specification prints, and where:
+  in the key areas the model was given, or only in the course support notes, which also name assessable content. The
+  review of the 268 called three questions off for content the support notes name (Higher Human Biology's lysosomes,
+  PKU and Huntington's disease); this lists such calls to read, at no cost, instead of the notes in every prompt.
 - **The answer's schema** (`schema()`) fixes the vocabulary: a topic, kind or relationship the course does not have
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
