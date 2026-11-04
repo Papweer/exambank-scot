@@ -21,7 +21,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmosis in potato tissue in sucrose solutions (water potential and osmosis) is old Higher content that the current course does not name."
+  "course_note": "Osmosis in potato tissue in sucrose solutions (water potential, water movement into and out of cells) is old Higher content that the current Higher course specification does not name."
  },
  {
   "marks": 1,
@@ -30,7 +30,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -44,8 +44,8 @@
   ],
   "q": 2,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Limiting factors of photosynthesis (light intensity, CO2 concentration and temperature on the rate) are not named in the current Higher course specification; content from the old Higher."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -225,7 +225,7 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plant defence mechanisms (cellular defences against herbivory and disease) are not named in the current Higher Biology specification; this old-course content is off the course."
+  "course_note": "Plant defence mechanisms (cellular defences such as secretion of sticky resin) are not in the current Higher Biology specification; this is old-course content (plant defences against herbivory) that the current course dropped."
  },
  {
   "marks": 1,
@@ -247,7 +247,7 @@
   "q": 11,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Monohybrid inheritance and genetic crosses (dominant allele, probability of an affected child) are not in the current Higher Biology course; content from the old Higher genetics unit."
+  "course_note": "Monohybrid inheritance (a dominant allele, a heterozygous parent, the probability of an affected child) is not in the current Higher Biology specification; it was in the old Higher genetics unit."
  },
  {
   "marks": 1,
@@ -269,7 +269,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Monohybrid and dihybrid genetic crosses (genotypes of parents from an F1 phenotype ratio) are not in the current Higher Biology course; this content was in the old Higher's inheritance unit."
+  "course_note": "Dihybrid cross genetics (working out parental genotypes from an F1 phenotype ratio with dominant and recessive alleles) is not in the current Higher Biology course specification; it was in the old Higher's inheritance content."
  },
  {
   "marks": 1,
@@ -291,7 +291,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Linked genes, crossing over and non-disjunction in Drosophila crosses belong to the old Higher genetics content; the current Higher Biology course does not include them."
+  "course_note": "Linked genes, crossing over and non-disjunction in dihybrid Drosophila crosses are old Higher genetics content (inheritance, linkage); the current Higher Biology course does not include them."
  },
  {
   "marks": 1,
@@ -302,7 +302,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -313,7 +313,7 @@
   "q": 14,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Chromosome complements in abnormal gamete formation (non-disjunction in meiosis) and sex determination are not in the current Higher Biology course; the old Higher's meiosis and sex chromosome content was dropped."
+  "course_note": "Chromosome number and sex determination after non-disjunction in meiosis (abnormal gametes, XY complements, fertilisation giving the zygote's chromosome number and sex) is not in the current Higher Biology course, which has no meiosis, gamete formation or sex chromosome content."
  },
  {
   "marks": 1,
@@ -383,7 +383,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Transpiration in leafy twigs (potometer, porous pot control) is old Higher plant-physiology content that the current course does not name."
+  "course_note": "Transpiration in a leafy twig (potometer, porous pot control, effect of light on stomata and water loss) is old Higher plant-physiology content that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -405,7 +405,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Hydrophyte stem structure and xylem arrangement (plant adaptations to water environments) is old Higher content that the current course no longer has."
+  "course_note": "Hydrophyte stem structure and the arrangement of xylem (adaptations of aquatic plants) is not in the current course specification; it belongs to the old Higher's plant adaptations content."
  },
  {
   "marks": 1,
@@ -427,7 +427,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Intraspecific competition and territorial or lekking behaviour in birds belong to the old Higher ecology and animal behaviour content, which the current course does not name."
+  "course_note": "Intraspecific competition (territory defence, lekking displays versus interspecific competition and kleptoparasitism) is old Higher ecology content; the current course lists no content on competition between or within species outside weeds, invasive species and kin selection."
  },
  {
   "marks": 1,
@@ -449,7 +449,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Effect of grazing intensity on plant species diversity (competition and herbivory in ecosystems) was in the old Higher's ecology unit; the current course has no such key area."
+  "course_note": "The effect of grazing intensity on plant species diversity (herbivory and competition in an ecosystem) belongs to the old Higher's ecology content. The current course has no key area on it: biodiversity covers only genetic, species and ecosystem diversity, and the threats to it."
  },
  {
   "marks": 1,
@@ -458,7 +458,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.differentiation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -470,8 +470,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks where the meristem (the cambium, a lateral meristem) lies in a section through a woody twig. That needs the old course's plant tissue structure and secondary thickening. The current course names only meristems as a source of differentiated cells, not their position in a stem section."
  },
  {
   "marks": 1,
@@ -493,7 +493,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Phenylketonuria and the inability to convert phenylalanine to tyrosine is an old Higher human metabolic disorder topic that the current course specification does not name."
+  "course_note": "Part q: phenylketonuria, the inability to convert phenylalanine to tyrosine, is an old Higher human metabolic disorder topic. The current course specification does not name it, and its metabolic pathways content covers enzyme control in general, not this genetic disorder."
  },
  {
   "marks": 1,
@@ -503,10 +503,8 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "explanation",
+    "skills": [],
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -517,7 +515,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: apical dominance and the role of the plant growth substance IAA (auxin) in lateral bud growth is old Higher content that the current course does not name."
+  "course_note": "Whole question: apical dominance and the role of the plant growth substance IAA (auxin) in lateral bud growth is not in the current course specification (plant growth regulators are not listed)."
  },
  {
   "marks": 1,
@@ -526,7 +524,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -540,8 +538,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "IAA (auxin) and plant growth substances, from the old Higher's control of growth and development, are not in the current course; the percentage-change data skill is generic."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -585,7 +583,7 @@
   "q": 26,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Phototropism, a plant growth response to light, belongs to the old Higher's plant growth-regulator content (photoperiodism, etiolation, tropisms), which the current course does not have."
+  "course_note": "Phototropism (a plant growth movement towards light, with photoperiodism and etiolation as the other options) is plant growth-response content from the old Higher. The current course specification does not list it."
  },
  {
   "marks": 1,
@@ -607,7 +605,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Photoperiodism in short and long day plants (critical factor for flowering) is old Higher content that the current course no longer has."
+  "course_note": "Photoperiodism (the critical factor, light or dark period, for the onset of flowering in short and long day plants) is old Higher content that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -653,7 +651,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Density-dependent and density-independent limiting factors on populations are not named in the current Higher Biology specification (old Higher ecology content)."
+  "course_note": "Density-dependent and density-independent factors affecting populations are old Higher ecology content that the current specification does not list."
  },
  {
   "marks": 1,
@@ -675,7 +673,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Climax community (ecological succession: biomass, species diversity, food webs) is not in the current Higher Biology course; the question is old-course content."
+  "course_note": "Climax community (ecological succession: biomass, species diversity and food web complexity at climax) is not in the current Higher Biology specification; the single marked part tests this dropped content."
  },
  {
   "marks": 7,
@@ -745,7 +743,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "Whole question tests cell structure, organelles, membrane composition, osmosis and phagocytosis/lysosomal digestion from the old Higher cell biology; the current course does not teach these."
+  "course_note": "Every part tests old-course cell biology that the current Higher does not list: identifying organelles (mitochondrion, Golgi), membrane composition (protein and phospholipid), the selectively permeable membrane in osmosis, hypotonic/isotonic solutions, and food vacuoles with lysosomal digestion."
  },
  {
   "marks": 5,
@@ -840,7 +838,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "MET.pathways",
+    "topic": "MET.respiration",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -866,7 +864,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -954,7 +952,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -965,7 +963,7 @@
   "q": 5,
   "type": "written",
   "on_course": "no",
-  "course_note": "Sex-linkage crosses (genotype grids with X and Y chromosomes) and linkage maps from recombination frequencies are not in the current course; the whole question tests this old Higher genetics content."
+  "course_note": "Sex-linkage crosses (X and Y gamete and offspring grids) and gene mapping from recombination frequencies are not in the current course. Every part of the question tests this old Higher genetics content."
  },
  {
   "marks": 8,
@@ -1068,7 +1066,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "DNA.expression",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1082,7 +1080,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "DNA.expression",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1148,10 +1146,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "Gene mutation 1 is an insertion, gene mutation 2 is a deletion, gene mutation 3 is a substitution and gene mutation 4 is an inversion.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    }
@@ -1182,7 +1178,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1229,7 +1225,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Territorial behaviour in (a)(i), foraging economically (energy gained and lost) in (a)(ii), and the snail's avoidance behaviour in (b)(i) and (b)(ii) are old-course content. Co-operative hunting and group defence in herds are still on the course."
+  "course_note": "(a)(ii) foraging economically (energy gained and lost), (b)(i) naming avoidance behaviour and (b)(ii) the snail's withdrawal as protection from predators are old-course content the current course does not list. (a)(i) co-operative hunting and territorial behaviour is marked on co-operative hunting and competition, and (a)(iii) group defence in herds, both still on the course as social behaviour."
  },
  {
   "marks": 11,
@@ -1405,7 +1401,7 @@
   "q": 11,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test content the current course no longer has: arthropod growth by moulting and exoskeleton, and human hormones (growth hormone, TSH, thyroxine) in growth and development."
+  "course_note": "All parts test content the current course no longer has: arthropod growth by moulting and the exoskeleton (locust growth pattern), and human hormones in growth and development (growth hormone, TSH, the thyroid gland and thyroxine). None of this appears in the current specification."
  },
  {
   "marks": 5,
@@ -1489,7 +1485,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test mineral nutrients and vitamin D in plant and animal growth (membrane transport, chlorophyll, nucleic acids, blood clotting, rickets), which the current Higher Biology course does not name."
+  "course_note": "Both parts test the roles of mineral nutrients and vitamin D in growth and development (membrane transport, chlorophyll, nucleic acids, blood clotting, rickets and calcium absorption), which the current Higher Biology specification does not list."
  },
  {
   "marks": 6,
@@ -1559,7 +1555,7 @@
   "q": 14,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) to (c) test homeostasis of blood glucose and water balance (glucagon, adrenaline, ADH on the kidney), which the current course does not have. Parts (d)(i) and (d)(ii) on thermoregulation and endotherms are on the course."
+  "course_note": "Parts (a), (b) and (c) test content the current course does not list: where blood glucose and water concentration are monitored (pancreas, hypothalamus), glucagon and adrenaline breaking down stored carbohydrate in the liver, and ADH acting on kidney tubules. Parts (d)(i) and (d)(ii) on thermoregulation (vasoconstriction) and endotherms are on the course."
  },
  {
   "marks": 10,
@@ -1651,6 +1647,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part B (virus replication in host cells and the role of lymphocytes in cellular defence) is not in the current course. Part A (carbon fixation, Calvin cycle) is on the course."
+  "course_note": "Part B (production of new viruses after invasion of host cells, and the role of lymphocytes and antibodies in cellular defence) is not in the current course specification. Part A (carbon fixation, the Calvin cycle and its importance) is on the course."
  }
 ]

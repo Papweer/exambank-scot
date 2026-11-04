@@ -179,7 +179,7 @@
   "q": 8,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Post-translational modification of proteins (cutting and combining polypeptide chains, adding carbohydrate or phosphate groups) is not named in the current Higher Biology specification."
+  "course_note": "Post-translational modification of proteins (cutting and combining polypeptide chains, adding carbohydrate or phosphate groups) is not named in the current Higher Biology specification, which only covers folding of polypeptides into a protein's shape."
  },
  {
   "marks": 1,
@@ -276,7 +276,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.adverse",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -369,7 +369,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -518,7 +518,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Continuous versus discrete variation and polygenic versus single-gene inheritance (growth rate in pigs) belong to the old inheritance content, which the current specification does not name."
+  "course_note": "Continuous vs discrete variation and polygenic vs single-gene inheritance (growth rate in pigs) is old Higher inheritance content (quantitative traits) that the current specification does not name."
  },
  {
   "marks": 1,
@@ -595,7 +595,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -664,7 +664,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -678,8 +678,8 @@
   ],
   "q": 30,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Algal population, nitrate concentration and light intensity through the seasons (limiting factors and nutrient effects on populations) is old-course ecology the current Higher no longer has. The question tests only this."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -751,9 +751,7 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "DNA.expression",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -822,7 +820,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "DNA.replication",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -836,7 +834,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "DNA.replication",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -1050,7 +1048,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "MET.conformers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1445,7 +1443,7 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "SUS.breeding",
+    "topic": "SUS.food_supply",
     "skills": [
      "SKILLS.data"
     ],
@@ -1460,7 +1458,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (d)(i) and (d)(iii) test harvest index, biological yield and economic yield, which the current course does not name; the rest (field trial data, fertiliser and food production) is on the course."
+  "course_note": "Parts (d)(i) and (d)(iii) need harvest index, biological yield and economic yield, which the current course does not name. The other parts use only the graph and table data, or field trial content, and are on the course."
  },
  {
   "marks": 5,
@@ -1481,7 +1479,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUS.breeding",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1519,7 +1517,7 @@
     "marks": 1,
     "topic": "SUS.breeding",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1529,8 +1527,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (b) is off the course: choosing the test cross (with a homozygous recessive) to confirm true-breeding is monohybrid-cross genetics, which the current Higher no longer lists. Parts (a), (c), (d)(i) and (d)(ii) test inbreeding, F1 hybrids and breeding, which are on the course."
  },
  {
   "marks": 3,
@@ -1680,7 +1678,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "B(ii) genetic drift (random change in allele frequency, neutral mutations, founder effect) is not named in the current course. The other parts (stem cells, natural selection) are on the course."
+  "course_note": "B(ii) genetic drift (random changes in allele frequency, neutral mutations, founder effect) is not named in the current course, so it takes the off-the-course code. A(i), A(ii) and B(i) (stem cells and natural selection) are on the course."
  },
  {
   "marks": 10,

@@ -72,7 +72,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -110,7 +110,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plasmolysis and the condition of plant cells in concentrated sucrose solution (osmosis in cells) is not named in the current Higher Biology specification; it is a National 5 / old Higher topic."
+  "course_note": "Plasmolysis of a plant cell in a concentrated sucrose solution, and what fills the space between the cell wall and the shrunken membrane (osmosis and water movement in cells), is not listed in the current Higher Biology specification. It was old Higher cell membrane and transport content."
  },
  {
   "marks": 1,
@@ -246,7 +246,7 @@
   "q": 11,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Dihybrid (two-gene) inheritance and expected offspring ratios from a test cross are not in the current Higher Biology course; the whole question tests this."
+  "course_note": "Dihybrid cross genetics (two genes on different chromosomes, test cross, expected offspring numbers) is not in the current Higher Biology course; the current specification has no Mendelian genetics, and the whole question tests it."
  },
  {
   "marks": 1,
@@ -268,7 +268,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Meiosis, crossing over, linkage and recombination frequency between linked genes are not in the current Higher Biology course; this is old Higher (2007–15) content."
+  "course_note": "Meiosis, crossing over and linkage (the likelihood of new allele combinations between genes at different distances on homologous chromosomes) are not in the current Higher Biology course; this is old Higher (2007–15) content."
  },
  {
   "marks": 1,
@@ -290,7 +290,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Monogenic inheritance with dominant and recessive alleles from a family tree (pedigree) is old Higher content that the current course no longer has."
+  "course_note": "Monogenic inheritance of dominant and recessive alleles read from a family tree (pedigree) is old Higher content that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -312,7 +312,7 @@
   "q": 14,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Non-disjunction and chromosome number abnormalities such as Klinefelter syndrome come from the old Higher; the current course has no such content (it covers chromosome structure mutations only)."
+  "course_note": "Non-disjunction as the cause of a chromosome number abnormality (Klinefelter syndrome, XXY) is not in the current course, which covers only chromosome structure mutations (duplication, deletion, inversion, translocation) and single gene mutations."
  },
  {
   "marks": 1,
@@ -372,7 +372,7 @@
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -429,7 +429,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Xerophyte adaptations (rolled leaves, sunken stomata, thick cuticle) belong to the old Higher's plant water-balance content, which the current Higher Biology course does not name."
+  "course_note": "Xerophyte adaptations (rolled leaves, sunken stomata, thick cuticle) are old Higher plant water-balance content (transpiration and adaptations to water availability); the current course specification does not list them."
  },
  {
   "marks": 1,
@@ -475,7 +475,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Gibberellic acid synthesis in the embryo and its action on the aleurone layer in barley germination belongs to the old Higher; the current course does not include it."
+  "course_note": "Part q: the site of synthesis (embryo) and site of action (aleurone layer) of gibberellic acid in germinating barley grain is old Higher content on plant hormones and germination; the current course specification does not list it."
  },
  {
   "marks": 1,
@@ -497,7 +497,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Pituitary TSH and thyroxine controlling metabolic rate (hormonal regulation) is old Higher content; the current Higher Biology course does not name it."
+  "course_note": "Part q: hormonal control of metabolic rate (pituitary TSH acting on the thyroid to secrete thyroxine) is not in the current Higher Biology specification, whose metabolic rate content covers only measurement of metabolic rate and circulatory systems."
  },
  {
   "marks": 1,
@@ -519,7 +519,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Etiolation, a plant growth response to light and hormones, is old Higher content (plant growth substances) that the current course does not have."
+  "course_note": "Etiolation (growth in the dark) is plant growth and development content from the old Higher course (plant responses and growth substances); the current course specification has no such content."
  },
  {
   "marks": 1,
@@ -528,7 +528,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -542,8 +542,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Photoperiodism and the control of breeding seasons by day length (old Higher Animal Behaviour / Environmental Control content) is not on the current Higher Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -552,7 +552,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -567,8 +567,8 @@
   ],
   "q": 25,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Insulin and blood glucose concentration (homeostatic control of blood glucose) was in the old Higher but is not in the current Higher Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -590,7 +590,7 @@
   "q": 26,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Storage of carbohydrate as glycogen in the liver is old Higher human physiology content (liver glycogen, glucagon) that the current Higher Biology course does not name."
+  "course_note": "Carbohydrate storage as glycogen in the liver is old Higher human physiology content (the liver and glycogen) that the current Higher Biology course specification does not list."
  },
  {
   "marks": 1,
@@ -615,7 +615,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -648,7 +648,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Ecological succession in plant communities (changes in species diversity, biomass and food web complexity) is not in the current Higher Biology course; it belonged to the old Higher."
+  "course_note": "Ecological succession in plant communities (changes in species diversity, biomass and food web complexity) is not named in the current Higher Biology specification; it belonged to the old Higher."
  },
  {
   "marks": 1,
@@ -730,7 +730,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) identifies Golgi apparatus, smooth ER and ribosome/rough ER, which the current course no longer names. Parts (b)(i)–(iii) on glycolysis, the Krebs cycle, the electron transport chain and NAD are on the course."
+  "course_note": "Part (a) tests identifying Golgi apparatus/smooth ER and ribosome/rough ER from a cell diagram, organelle recognition the current course specification does not list. Parts (b)(i)-(iii) on glycolysis, the citric acid cycle, the electron transport chain and NAD are on the course."
  },
  {
   "marks": 5,
@@ -858,7 +858,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (b) test the plasma membrane structure and osmosis in a hypertonic solution, which the current course no longer includes. Parts (c)(i)–(iv) on protein synthesis are on the course."
+  "course_note": "Parts (a) and (b) test plasma membrane structure (phospholipid) and osmosis in a hypertonic solution, which the current course specification does not list. Parts (c)(i)-(iv) on genes and translation are on the course."
  },
  {
   "marks": 8,
@@ -928,7 +928,7 @@
   "q": 4,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts: adenovirus structure and replication, antibody production by lymphocytes and antigens, and plant resin as defence against infection belong to the old Higher (immunology, viruses, plant defences), not the current course."
+  "course_note": "All parts: virus structure and replication in a host cell, antibody production by lymphocytes and antigens (immunology), and plant resin as a defence against infection are old Higher content (the Immunology and Public Health and plant defence areas) that the current course specification does not list."
  },
  {
   "marks": 9,
@@ -1066,7 +1066,7 @@
   "q": 6,
   "type": "written",
   "on_course": "no",
-  "course_note": "Meiosis, chromosome numbers in diploid and haploid cells, and where meiosis occurs in flowering plants are not in the current Higher Biology course. This applies to all parts (a), (b)(i) and (b)(ii)."
+  "course_note": "Meiosis (chromosome numbers in somatic cells, gamete mother cells and gametes; homologous pairing, crossing over and independent assortment as features of meiosis; the plant organs where meiosis occurs) is not listed in the current Higher Biology specification. This applies to all parts (a), (b)(i) and (b)(ii)."
  },
  {
   "marks": 4,
@@ -1523,7 +1523,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "Plant growth substances, bud dormancy broken by gibberellin and apical dominance (auxin/IAA) are old Higher content; the current course has no plant hormones. All parts are off the course."
+  "course_note": "Plant growth substances (gibberellin breaking bud dormancy), apical dominance and its advantage (auxin/IAA inhibiting lateral buds) are not in the current course, which has no plant hormones. All parts are off the course."
  },
  {
   "marks": 6,
@@ -1651,7 +1651,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "Whole question is off the current course. A: plant mineral nutrients (nitrogen, magnesium) and mammal vitamin D, calcium and iron, are not in the current Higher. B(i): phenylketonuria as an inborn error of metabolism is not named. B(ii): the lac operon (repressor, operator, inducer) is not in the current course."
+  "course_note": "Whole question is off the current course. A(i): plant mineral nutrients (nitrogen, magnesium) and deficiencies. A(ii): vitamin D, calcium and iron in mammals. B(i): phenylketonuria as an inborn error of metabolism. B(ii): lac operon control (regulator gene, repressor, operator, inducer, structural gene). None of these is in the current Higher specification."
  },
  {
   "marks": 10,
@@ -1685,6 +1685,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part A: somatic fusion in plants and gene probes/chromosome mapping are not on the current course (genetic engineering itself is). Part B: osmoregulation in salt water bony fish is not on the current course."
+  "course_note": "Part A: somatic fusion in plants (protoplasts, cellulase, overcoming sexual incompatibility) and gene probes/chromosome mapping are not on the current course, though the recombinant DNA content (restriction endonucleases, ligase, plasmids) is on it. Part B: osmoregulation in salt water bony fish (chloride secretory cells, glomeruli, urine concentration) is not on the current course."
  }
 ]

@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "DNA.replication",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -88,7 +88,7 @@
   "q": 4,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Genetic drift and the founder effect are Revised Higher (2012–15) evolution content; the current Higher course does not name them (it has the bottleneck effect only)."
+  "course_note": "Genetic drift and the founder effect are not named in the current Higher specification (it has only the bottleneck effect, under threats to biodiversity); the question tests recall of them, so it is off the course."
  },
  {
   "marks": 1,
@@ -132,7 +132,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Polyploidy in wheat evolution (sterile hybrids, total nondisjunction and chromosome numbers) is not named in the current course specification; it was in the revised Higher's evolution content."
+  "course_note": "Polyploidy in the evolution of bread wheat (sterile hybrids, total nondisjunction doubling chromosome number, allopolyploid speciation) is not named in the current course specification; it was in the revised Higher's evolution content."
  },
  {
   "marks": 1,
@@ -141,7 +141,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -155,8 +155,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Hominid evolution and brain volume (human evolution) is not named in the current Higher Biology course; the whole question is off the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -165,7 +165,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -431,7 +431,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "MET.genetic_control",
     "skills": [
      "SKILLS.data"
     ],
@@ -445,8 +445,8 @@
   ],
   "q": 19,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Counting DNA fragments from cut sites of restriction endonucleases (EcoRI, HindIII, SmaI) on a given strand is not named in the current course, which covers restriction endonucleases only in recombinant DNA."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -455,11 +455,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -492,7 +493,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Fungal zygospore formation from two genotypes (sexual reproduction in fungi) is old Higher content; the current course does not name it."
+  "course_note": "Fungal sexual reproduction (zygospore formation from two fungal strains) is old Higher content on variation and sexual reproduction in fungi; the current specification does not list it."
  },
  {
   "marks": 1,
@@ -659,12 +660,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.threats",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -699,7 +700,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Bee round and waggle dances indicating distance and direction of food sources are not in the current course; social insects are limited to queens, drones and sterile workers."
+  "course_note": "Bee round and waggle dances signalling the distance and direction of food sources are not in the current course. Social insects are limited to queens, drones and sterile workers co-operating with relatives."
  },
  {
   "marks": 5,
@@ -885,7 +886,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) tests post-translational modification of polypeptides (cutting chains, adding phosphate or carbohydrate), which the current course does not name; parts (a)-(d) are on the course."
+  "course_note": "Part (e) tests post-translational modification of polypeptides (cutting or combining chains, adding phosphate or carbohydrate), which the current specification does not list; parts (a)-(d) are on the course."
  },
  {
   "marks": 4,
@@ -932,7 +933,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -957,7 +958,7 @@
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1068,7 +1069,7 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests hybrid zones, a term the current course specification does not name. Parts (a) and (b), on allopatric speciation and the species definition, are on the course."
+  "course_note": "Part (c) tests hybrid zones (regions where closely related species meet and interbreed), which the current specification does not name; it is off the course. Parts (a) and (b), on allopatric speciation and the definition of a species through isolation and gene flow, are on the course."
  },
  {
   "marks": 6,
@@ -1176,7 +1177,9 @@
     "label": "a.iv",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1199,7 +1202,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1215,7 +1218,7 @@
     "marks": 1,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1248,7 +1251,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1297,7 +1302,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -1560,16 +1565,14 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The harvest index of Coteau is 0·6.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },
@@ -1589,7 +1592,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c)(i) and (c)(ii) use harvest index, which the current course does not name; the field trial, food security and livestock parts remain on the course."
+  "course_note": "Part (c)(i) needs the definition of harvest index (economic yield divided by biological yield), which the current course does not name, so it is off the course. The other parts are on the course: (c)(ii) can be answered from the graph, and field trial design, food security and livestock remain on the course."
  },
  {
   "marks": 5,

@@ -365,7 +365,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Harvest index (economic yield as a proportion of biological yield) was in the CfE Higher plant productivity content; the current course does not name it, so this question is off the course."
+  "course_note": "Harvest index (economic yield as a proportion of biological yield) was in the CfE Higher plant productivity content; the current specification does not name biological yield, economic yield or harvest index, so the single marked part is off the course."
  },
  {
   "marks": 1,
@@ -689,8 +689,10 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
-    "kind": "graph",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -702,7 +704,7 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -760,7 +762,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "DNA.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -797,7 +799,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(ii) tests the importance of polyploidy in evolution (extra sets of chromosomes as material for selection, stable hybrids), which the current course no longer names; (b)(i) polyploidy's definition is also dropped. The speciation parts are on the course."
+  "course_note": "Parts (b)(i) and (b)(ii) test polyploidy (its definition and its importance in evolution), which the current course specification does not name. The speciation parts (a)(i)-(a)(iii) are on the course."
  },
  {
   "marks": 5,
@@ -808,7 +810,7 @@
     "marks": 2,
     "topic": "MET.culture",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

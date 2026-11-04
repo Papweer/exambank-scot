@@ -365,7 +365,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Extremophiles and classifying bacteria as extremophiles belong to the old Higher course (microbiology, archaea and extremophiles); the current course does not name extremophiles, so the whole question is off the course."
+  "course_note": "Classifying bacteria as extremophiles (organisms living in extreme conditions such as cold or hot springs) is content of the old Higher microbiology/archaea area. The current course names archaea, bacteria and growth conditions but not extremophiles, so this single part is off the course."
  },
  {
   "marks": 1,
@@ -500,7 +500,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -514,8 +514,8 @@
   ],
   "q": 26,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Soil type composition (clay, silt, sand) and its effect on plant productivity is an old Revised Higher Biology (2012–15) topic that the current course does not name."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -660,7 +660,7 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -717,7 +717,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -729,7 +731,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -741,7 +745,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "DNA.evolution",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -774,7 +780,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -976,10 +982,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "e.i"
-    ],
-    "given": "The EPO protein produced by the transformed bacteria is inactive because bacteria lack the post-translational modifications needed to fold it correctly.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    }
@@ -1010,7 +1014,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "MET.adverse",
+    "topic": "MET.metabolic_rate",
     "skills": [
      "SKILLS.data"
     ],
@@ -1153,7 +1157,7 @@
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1253,7 +1257,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1561,7 +1567,7 @@
     "marks": 10,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1573,7 +1579,7 @@
     "marks": 10,
     "topic": "MET.culture",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

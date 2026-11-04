@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Cell membrane structure (phospholipid bilayer and proteins) is not named in the current Higher Biology specification; it was Higher content in the old course."
+  "course_note": "Part q: identifying phospholipid and protein molecules in a diagram of the cell membrane (fluid mosaic structure). The current specification names only protein pores, pumps and enzymes embedded in membranes. It does not list membrane structure or the phospholipid bilayer."
  },
  {
   "marks": 1,
@@ -29,9 +29,7 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -43,7 +41,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmosis through a selectively permeable membrane (Visking tubing) and water movement between solutions of different concentration is not named in the current Higher Biology course; it is old-course cell membrane content."
+  "course_note": "Osmosis across a selectively permeable membrane (Visking tubing) and water movement between solutions of different concentration is not named in the current Higher Biology specification; it is old-course cell membrane and transport content."
  },
  {
   "marks": 1,
@@ -52,7 +50,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "MET.pathways",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -64,8 +62,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Identifying active transport and diffusion across the plasma membrane from concentration gradients was old Higher cell-membrane content. The current course names only pores, pumps and enzymes in membranes."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -98,7 +96,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -166,7 +164,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -180,8 +178,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Changes in the body's food stores (glycogen, lipid, protein) during starvation are not named in the current Higher Biology specification; this old-course content is off the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -192,7 +190,7 @@
     "marks": 1,
     "topic": "DNA.structure",
     "skills": [],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -225,7 +223,29 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Protein secretion route through ribosome, endoplasmic reticulum and Golgi apparatus is old Higher cell biology content; the current course does not name it."
+  "course_note": "Route of a secreted protein (ribosome, endoplasmic reticulum, Golgi apparatus) is old Higher cell biology content on protein secretion; the current specification does not list it."
+ },
+ {
+  "marks": 1,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 11,
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Chiasma formation, crossing over and linkage (the closer genes are on a chromosome, the less often a chiasma forms between them) are old Higher meiosis and linkage content that the current Higher Biology course specification does not list."
  },
  {
   "marks": 1,
@@ -244,32 +264,10 @@
     "challenging": false
    }
   ],
-  "q": 11,
-  "type": "mcq",
-  "on_course": "no",
-  "course_note": "Chiasma formation, crossing over and linkage between genes on homologous chromosomes are old Higher content (meiosis and linkage) that the current Higher Biology course does not name."
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
-    "kind": "calculation",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
-   }
-  ],
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Sex-linkage and genetic crosses with sex-linked alleles in Drosophila are not in the current Higher Biology course; the question tests inheritance content the course has dropped."
+  "course_note": "Sex-linked inheritance (a cross involving a recessive sex-linked allele in Drosophila) is not listed in the current Higher Biology course specification; the course has dropped monohybrid/sex-linked genetic crosses."
  },
  {
   "marks": 1,
@@ -291,7 +289,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Polyploidy in plants (increased yield, more than two chromosome sets) is old Higher content that the current course specification does not name."
+  "course_note": "Polyploidy in plants (increased yield, more than two sets of chromosomes) is old Higher content; the current course specification does not list it, so the single part is off the course."
  },
  {
   "marks": 1,
@@ -357,7 +355,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Somatic fusion in plants (cellulase, protoplasts) is old Higher content that the current course specification no longer names."
+  "course_note": "Somatic fusion in plants (cellulase digesting cell walls to make protoplasts) is old Higher content that the current course specification does not name."
  },
  {
   "marks": 1,
@@ -366,7 +364,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -380,8 +378,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Osmoregulation of a salmon moving from freshwater to sea water (ion concentrations, drinking rate) was in the old Higher but is not in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -403,7 +401,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Transpiration and the effect of wind speed, temperature and humidity on its rate belong to the old Higher plant-water-relations content, which the current Higher Biology course does not have."
+  "course_note": "Transpiration and how wind speed, air temperature and humidity affect its rate is old Higher plant-water-relations content. The current Higher Biology specification does not list it."
  },
  {
   "marks": 1,
@@ -425,7 +423,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Adaptations of plants and small mammals to hot desert conditions (stomata, nocturnal habit, kidney structure) belong to the old Higher's adaptation content, which the current course does not have."
+  "course_note": "Adaptations of plants and small mammals to hot desert conditions (reduced stomata, nocturnal habit, kidney structure) are old Higher content on adaptation to extreme environments; the current course has only conformers and regulators, dormancy and migration, not desert adaptations."
  },
  {
   "marks": 1,
@@ -434,7 +432,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -448,8 +446,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Flatworm foraging behaviour investigation (animal behaviour and the purpose of a control) is from the old Higher Animal Behaviour unit; the current course has no such content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -517,7 +515,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plant growth substances such as gibberellic acid and their roles (breaking dormancy, abscission, apical dominance) are old Higher content; the current course has no plant hormones."
+  "course_note": "Gibberellic acid and other plant growth substances (breaking dormancy, abscission, apical dominance, rooting of cuttings) are old Higher content; the current course specification lists no plant hormones."
  },
  {
   "marks": 1,
@@ -539,7 +537,7 @@
   "q": 24,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The lac operon (regulator, structural and operator genes, inducer lactose, repressor) is not named in the current Higher specification, which covers genetic control through recombinant DNA and mutagenesis instead."
+  "course_note": "The lac operon (regulator gene, structural gene, operator, inducer lactose, repressor molecule) is gene regulation in prokaryotes from the old Higher course. The current Higher specification does not list it; its genetic control content covers mutagenesis and recombinant DNA."
  },
  {
   "marks": 1,
@@ -548,7 +546,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -562,8 +560,8 @@
   ],
   "q": 25,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The whole question tests plant growth substances (IAA, auxin) and their effects on stems, roots and flowers, which the current Higher Biology course does not include."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -577,7 +575,7 @@
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -610,7 +608,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question tests effects of drugs such as nicotine on fetal development, which the current Higher Biology course does not include (old Higher human biology content)."
+  "course_note": "The question tests the effects of nicotine (a drug) on fetal development in pregnancy, which is old Higher human biology content (fetal development and drugs) that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -632,7 +630,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Etiolation (plant growth in the dark, plant growth responses) is not named in the current Higher Biology specification; the whole question is old-course content."
+  "course_note": "Etiolation (the effect on seedlings of growth in the dark, a plant growth and development topic) is not in the current Higher Biology specification; the single part is off the course."
  },
  {
   "marks": 1,
@@ -654,7 +652,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ADH and kidney water reabsorption (osmoregulation) is old Higher content that the current Higher Biology course no longer has."
+  "course_note": "ADH and kidney tubule permeability to water (osmoregulation) is old Higher content; the current course specification does not list it."
  },
  {
   "marks": 1,
@@ -846,7 +844,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Osmosis, tonicity and plasmolysis in plant cells (hypotonic, isotonic, turgid, plasmolysed) belong to the old Higher cell-biology content; the current Higher Biology course does not name them."
+  "course_note": "All three parts test osmosis and tonicity in plant cells (hypotonic and isotonic solutions, water entering the cells, plasmolysed or flaccid cells). The current Higher Biology course does not list this content, so each part takes OFF.other."
  },
  {
   "marks": 8,
@@ -855,7 +853,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -869,7 +867,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -883,7 +881,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -915,7 +913,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -947,7 +945,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -961,8 +959,10 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -1011,8 +1011,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests plant defences against herbivory and infection (cyanogenic clover, toxins such as nicotine and tannin, grazing tolerance, resin) from the old Higher; the current course does not name this content."
+  "on_course": "partial",
+  "course_note": "Parts a.iii, a.iv and b are off the course: they test plant defences against herbivory and infection from the old Higher (toxins such as nicotine and tannin, grazing tolerance by low or underground meristems, resin as a barrier at wounds). The current course does not name this content. Parts a.i and a.ii need only the question's own information and are on the course."
  },
  {
   "marks": 4,
@@ -1128,7 +1128,7 @@
   "q": 7,
   "type": "written",
   "on_course": "no",
-  "course_note": "Meiosis (stages, gamete formation, crossing over, independent assortment, non-disjunction) and the Hawkweed flower's reproductive structures are not in the current Higher Biology course. All parts are off the course."
+  "course_note": "All parts test meiosis (flower structures where it occurs, first and second meiotic division, haploid and diploid chromosome numbers, crossing over and independent assortment, non-disjunction), which the current Higher Biology course specification does not list. All parts are off the course."
  },
  {
   "marks": 4,
@@ -1156,7 +1156,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The gametes of the male parent are AB, Ab, aB and ab, and the female parent's gametes are all ab.",
+    "given": "The male parent (genotype AaBb, cushion comb) produces gametes AB, Ab, aB and ab, and the female parent (genotype aabb, single comb) produces gametes ab only.",
     "routine": true,
     "challenging": false
    },
@@ -1176,7 +1176,7 @@
   "q": 8,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test dihybrid crosses, genotypes and gametes, and linkage, which the current course no longer has; (a)(i), (a)(ii) and (b) are all off the course."
+  "course_note": "All parts test the genetics of inheritance (dihybrid cross genotypes and phenotypes, gametes, phenotype ratios and linkage), which the current Higher course specification does not list; (a)(i), (a)(ii) and (b) are all off the course."
  },
  {
   "marks": 5,
@@ -1446,7 +1446,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "(a)(i) IAA and apical dominance, (b)(i) magnesium and (b)(ii) phosphorus deficiency symptoms (plant macro-elements) are not in the current course; (a)(ii) differentiation by gene activity is still on it."
+  "course_note": "(a)(i) IAA (plant growth substance) and apical dominance, (b)(i) the role of magnesium and (b)(ii) phosphorus deficiency symptoms (plant macro-elements) are not in the current course; (a)(ii) differentiation by gene activity is on it."
  },
  {
   "marks": 6,
@@ -1516,7 +1516,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) asks for the term ectotherm, which the current Higher no longer names. The thermoregulation parts (a)(i)–(a)(iv) are on the current course (MET.conformers)."
+  "course_note": "Part (b) asks for the term ectotherm, which the current Higher specification does not name, so it is off the course. Parts (a)(i)-(a)(iv) are on the course: the hypothalamus, nerves as the route to effectors, sweating or vasodilation, and the importance of enzyme activity in thermoregulation."
  },
  {
   "marks": 5,
@@ -1562,7 +1562,7 @@
   "q": 14,
   "type": "written",
   "on_course": "no",
-  "course_note": "Predator-prey population dynamics, density-dependent factors and monitoring animal populations (categories of species and uses of data) are old Higher Ecology content that the current course does not have."
+  "course_note": "All parts test old Higher ecology content the current course does not list: predator-prey population dynamics (a)(i), density-dependent factors (a)(ii), and monitoring animal populations by category of species and use of data (b)."
  },
  {
   "marks": 5,
@@ -1659,7 +1659,7 @@
     "marks": 2,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1682,7 +1682,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (speciation by isolation, mutation and natural selection) is on the current course. Option B (economics of foraging, territorial behaviour) is off it; cooperative hunting and dominance hierarchy are still on it (SUS.social) but foraging economics and territories are not."
+  "course_note": "Part B.i (economics of foraging behaviour: net energy gain, optimal foraging) is off the current course. In B.ii, cooperative hunting and dominance hierarchy are on the course (social behaviour), but territorial behaviour is not named in the current specification; it is worth at most 1 of the 8 marks, so the part keeps SUS.social. Option A is on the course."
  },
  {
   "marks": 10,
@@ -1693,7 +1693,7 @@
     "marks": 10,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1705,7 +1705,7 @@
     "marks": 10,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1716,6 +1716,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part A (mitochondrion structure, cytochrome system) is partly on the current course (electron transport chain, ATP synthase), but the cristae, matrix enzymes and the iron in cytochromes are not named in the current specification. Part B (phagocytosis, lymphocytes and antibodies in cellular defence) is the old Higher immunology content, which the current course dropped."
+  "course_note": "Part B (phagocytosis, lysosomes and the role of lymphocytes and antibodies in cellular defence) is old Higher immunology content that the current course does not have. Part A (mitochondrion structure and the cytochrome system in respiration) is on the course as the electron transport chain, ATP synthase and the role of ATP."
  }
 ]

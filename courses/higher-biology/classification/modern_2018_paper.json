@@ -398,7 +398,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Sexual selection was named in the CfE Higher evolution content but is not in the current Higher specification, which covers natural selection types and speciation. This is my judgement and could be wrong."
+  "course_note": "Sexual selection (mate choice by display) is not named in the current Higher specification, which covers natural selection and stabilising, directional and disruptive selection, and speciation. The part tests identifying an example of sexual selection, content the current course no longer has."
  },
  {
   "marks": 1,
@@ -1262,7 +1262,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "MET.genetic_control",
+    "topic": "DNA.genome",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1287,7 +1287,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(ii) tests the founder effect/genetic drift, which the current course does not name; the current course covers the bottleneck effect only. Parts (a)(i), (a)(ii) and (b)(i) are on the course."
+  "course_note": "Part (b)(ii) asks for the founder effect/genetic drift, which the current specification does not name (it covers only the bottleneck effect). Parts (a)(i), (a)(ii) and (b)(i) are on the course."
  },
  {
   "marks": 6,
@@ -1357,7 +1357,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests polyploidy and non-disjunction, which the current course does not name. Part (d) on whole genome duplication in evolution is close to the current gene duplication content, so it is kept on the course. Parts (a) and (b) are data handling and are on the course."
+  "course_note": "Part (c) (non-disjunction as the cause of polyploidy) is chromosome behaviour at cell division that the current course does not name. The other parts are on the course: (a) and (b) are data handling, and (d) on whole genome duplication in evolution is covered by mutations and gene duplication in evolution."
  },
  {
   "marks": 9,

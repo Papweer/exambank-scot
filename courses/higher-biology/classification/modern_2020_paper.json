@@ -890,7 +890,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -900,7 +900,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SUS.threats",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

@@ -355,7 +355,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -470,7 +470,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.crop_protection",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

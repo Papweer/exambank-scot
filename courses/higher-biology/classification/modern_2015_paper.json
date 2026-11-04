@@ -52,7 +52,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.biodiversity",
+    "topic": "SUS.threats",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -158,7 +158,7 @@
   "q": 7,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Breakdown of starch, protein and fat into substrates feeding the citric acid cycle (CfE 2015 respiration detail on other respiratory substrates) is not named in the current course specification."
+  "course_note": "The breakdown of starch, protein and fat into products that enter the citric acid cycle (other respiratory substrates) is not listed in the current course specification, which covers only glucose breakdown through glycolysis, the citric acid cycle and the electron transport chain. The single part q is therefore off the course."
  },
  {
   "marks": 1,
@@ -204,7 +204,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Surface area to volume ratio of mitochondria and oxygen uptake was CfE Higher content (cell compartments and surface area); the current specification does not name it."
+  "course_note": "Part q: the advantage of many small mitochondria (large surface area to volume ratio increasing oxygen uptake) is a cell-compartment/surface-area idea from the old CfE Higher course; the current specification names only ATP synthesis in the mitochondrial inner membrane and the matrix, not this."
  },
  {
   "marks": 1,
@@ -297,7 +297,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Classifying bacteria as extremophiles (organisms living in extreme conditions such as cold, heat or chemical energy sources) was old CfE Higher content and is not named in the current specification."
+  "course_note": "Classifying bacteria as extremophiles (organisms living in extreme conditions such as cold or heat) was old CfE Higher content. The current specification does not name extremophiles."
  },
  {
   "marks": 1,
@@ -328,7 +328,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.food_supply",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -340,8 +340,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Economic yield (the biomass of the desired product) belongs to the older course's key area on quantifying plant productivity. The current specification does not list it. It names only the factors that control photosynthesis and plant growth, not how productivity is quantified."
  },
  {
   "marks": 1,
@@ -350,7 +350,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -364,8 +364,8 @@
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Soil composition (clay, silt, sand percentages) is from the old CfE Higher plant productivity content; the current course has no soil type content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -455,7 +455,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Keystone species is old CfE Higher content (ecosystem biodiversity and species roles); the current course does not name keystone species, so the question tests dropped content."
+  "course_note": "Keystone species is not named in the current course specification (components of biodiversity covers genetic, species and ecosystem diversity only), so the single part tests dropped content."
  },
  {
   "marks": 5,
@@ -993,7 +993,7 @@
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1031,11 +1031,11 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "SUS.breeding",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1091,7 +1091,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "MET.culture",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1105,7 +1105,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "MET.culture",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1117,8 +1117,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c)(ii) tests the composition of nutrient agar (vitamins, fatty acids, beef extract), content from the old CfE course that the current specification does not name. Parts (a), (b) and (c)(i) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,

@@ -41,7 +41,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Genetic drift (random change in allele frequency, effect of population size) is not named in the current Higher Biology specification; it was in the revised Higher evolution content."
+  "course_note": "Genetic drift (random change in allele frequency, greater effect in small populations) is not named in the current Higher Biology specification, which covers natural selection, the bottleneck effect and speciation but not genetic drift. It was part of the revised Higher evolution content."
  },
  {
   "marks": 1,
@@ -373,7 +373,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The question asks which storage compounds are broken down to glucose as a respiratory substrate (starch, glycogen, fat, protein). The current Higher spec names only glucose for glycolysis, so this content is not on it."
+  "course_note": "The question asks which storage compounds (starch, glycogen, fat, protein) can be broken down to glucose as a respiratory substrate. The current Higher specification names only glucose as the substrate entering glycolysis (and glucose's uses in photosynthesis), and does not list the breakdown of other storage compounds to glucose, so this content is not on the course."
  },
  {
   "marks": 1,
@@ -483,7 +483,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Harvest index (economic yield over biological yield) is old-course plant productivity content; the current Higher specification does not name it."
+  "course_note": "Harvest index (dry mass of economic yield divided by dry mass of biological yield) is old-course plant productivity content; the current Higher specification does not name it."
  },
  {
   "marks": 1,
@@ -653,7 +653,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.crop_protection",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -831,7 +831,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -869,8 +869,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Polyploidy, chromosome number changes through failed separation in cell division, and its benefits in food crops are not in the current Higher Biology course; the old key area on polyploidy has been dropped."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) are off the course: polyploidy (chromosome numbers changing through failed chromosome separation or non-disjunction in cell division) and its benefits in food crops are not in the current specification. Part (a) only needs the chart, so it is on the course."
  },
  {
   "marks": 5,
@@ -989,8 +989,10 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "Substance S in Stage 3 is oxygen.",
     "routine": true,
     "challenging": false
    },
@@ -1020,7 +1022,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1032,7 +1036,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1044,7 +1050,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1057,9 +1065,10 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1129,7 +1138,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1199,8 +1208,10 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MET.genetic_control",
-    "skills": [],
+    "topic": "MET.culture",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1212,7 +1223,9 @@
     "label": "c",
     "marks": 2,
     "topic": "MET.pathways",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1257,7 +1270,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1403,7 +1416,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "DNA.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1473,7 +1486,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1497,7 +1510,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SUS.breeding",
+    "topic": "SUS.crop_protection",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1516,11 +1529,8 @@
     ],
     "kind": "calculation",
     "relationships": [],
-    "depends_on": [
-     "a.iv",
-     "b.i"
-    ],
-    "given": "The mass of seed from 2012 needed to produce one kilogram of oil is 2·5 kg. The seed yield per hectare is increased by 80% in plants with the Bt-toxin gene (from 80 to 144 kg per hectare).",
+    "depends_on": [],
+    "given": "",
     "routine": false,
     "challenging": true
    }

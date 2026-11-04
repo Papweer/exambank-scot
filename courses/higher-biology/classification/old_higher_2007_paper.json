@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Identifying the Golgi body, vesicle, endoplasmic reticulum and ribosome from a diagram is old Higher cell biology content; the current Higher Biology course does not name it."
+  "course_note": "Identifying the Golgi body, endoplasmic reticulum, vesicle and ribosome from a diagram is old Higher cell biology content; the current Higher course specification does not list cell ultrastructure or organelle identification."
  },
  {
   "marks": 1,
@@ -63,7 +63,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmosis in red blood cells in salt solutions (water movement, solute concentration) is from the old Higher cell membrane and transport content; the current Higher Biology course does not include it."
+  "course_note": "Osmosis in red blood cells (shrinking or bursting in salt solutions of different concentration) is old Higher cell membrane and transport content. The current Higher specification does not list osmosis or water potential, so the question is off the course."
  },
  {
   "marks": 1,
@@ -85,7 +85,7 @@
   "q": 4,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Active uptake of ions by roots and the effect of temperature on it (plant mineral uptake) is old Higher content that the current course does not name."
+  "course_note": "Active uptake of ions by roots and the effect of temperature on it (plant mineral uptake, an enzyme-dependent process peaking then falling with temperature) is old Higher content that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -150,7 +150,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -233,7 +233,7 @@
   "q": 11,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Recombination frequencies of linked genes and chromosome mapping are not in the current Higher Biology course; the question tests old-course genetics content."
+  "course_note": "Recombination frequencies of linked genes and chromosome mapping (gene order and location) are not in the current Higher Biology course; the single part tests dropped genetics content."
  },
  {
   "marks": 1,
@@ -255,7 +255,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Sex-linkage and inheritance of red-green colour deficiency from a family tree is old Higher content; the current course has no sex-linkage or pedigree interpretation."
+  "course_note": "Sex-linked inheritance and interpreting a pedigree of red-green colour deficiency (carriers) is old Higher content; the current course has no sex linkage or family-tree genetics."
  },
  {
   "marks": 1,
@@ -321,7 +321,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Adaptations of desert mammals to conserve water (physiological versus behavioural adaptations) are not named in the current Higher course; the question is from the old Higher's Section on adaptation."
+  "course_note": "Physiological versus behavioural adaptations of desert mammals for water conservation (few sweat glands, nocturnal foraging, burrowing) is old Higher content on adaptation to the environment. The current course does not list it. Its nearest content, thermoregulation and conformers/regulators, does not cover water conservation."
  },
  {
   "marks": 1,
@@ -343,7 +343,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Transpiration and the factors affecting its rate (wind speed, humidity, temperature) are not in the current Higher Biology course; the old Higher plant water transport content has been dropped."
+  "course_note": "Transpiration and the effects of wind speed, humidity, air pressure and temperature on its rate are old Higher plant water transport content; the current course specification does not list it."
  },
  {
   "marks": 1,
@@ -365,7 +365,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Habituation to a harmless stimulus (learned animal behaviour) is old Higher content; the current course covers migration and innate and learned behaviour only in the context of adverse conditions, with no habituation."
+  "course_note": "Habituation (a learned behaviour response to a repeated harmless stimulus) is old Higher animal behaviour content; the current course only mentions innate and learned behaviour for migration, and does not list habituation."
  },
  {
   "marks": 1,
@@ -387,7 +387,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Dihybrid cross genetics (independent assortment, 9:3:3:1 ratio) is not in the current Higher Biology specification; it was in the old Higher (2007-15) Genetics content."
+  "course_note": "Dihybrid cross genetics (independent assortment of genes on different chromosomes, the 9:3:3:1 phenotype ratio) is not listed in the current Higher Biology specification; it belonged to the old Higher genetics content."
  },
  {
   "marks": 1,
@@ -411,7 +411,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Meiosis (homologous chromosomes separating, DNA content per cell through meiosis) is not in the current Higher Biology course specification; the question is from the old Higher."
+  "course_note": "Meiosis (separation of homologous chromosomes, changes in DNA content per cell through the stages of meiosis) is not listed in the current Higher Biology course specification; it belongs to the old Higher."
  },
  {
   "marks": 1,
@@ -433,7 +433,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Dihybrid cross probability with independently assorting genes (Mendelian genetics) is not in the current Higher Biology course."
+  "course_note": "Dihybrid cross probability with independently assorting genes on separate chromosomes (Mendelian genetics, genotype ratios) is not listed in the current Higher Biology course specification."
  },
  {
   "marks": 1,
@@ -464,7 +464,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.differentiation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -476,8 +476,8 @@
   ],
   "q": 22,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The question tests old-course detail on plant meristems: lateral meristems (cambium) giving an increase in stem diameter, and meristems producing growth substances. The current course only names meristems as the source of differentiated cells in plants and does not list either point."
  },
  {
   "marks": 1,
@@ -499,7 +499,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: identifying xylem, cambium and phloem in a transverse section of a woody stem is old Higher plant structure content, not named in the current course."
+  "course_note": "Whole question: identifying xylem, cambium and phloem in a transverse section of a woody stem is old Higher plant structure content, which the current course specification does not list."
  },
  {
   "marks": 1,
@@ -508,7 +508,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
@@ -523,8 +523,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question: body masses of protein, fat and carbohydrate in starvation (energy reserves) is old Higher content the current course does not have; it tests only graph reading."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -568,7 +568,7 @@
   "q": 26,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plant mineral nutrition (macro-elements such as magnesium, nitrogen and phosphorus needed to make chlorophyll, protein and ATP) is not named in the current Higher Biology specification."
+  "course_note": "Plant mineral nutrition (macro-elements magnesium, nitrogen and phosphorus needed to make chlorophyll, protein and ATP) is not listed in the current Higher Biology specification; the answer needs this recall of mineral requirements, which the course no longer has."
  },
  {
   "marks": 1,
@@ -590,7 +590,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Gibberellic acid and α-amylase production in the aleurone layer during barley germination is old Higher content that the current course does not name."
+  "course_note": "Germination in barley: gibberellic acid from the embryo, α-amylase production in the aleurone layer and starch breakdown to maltose is old Higher (2007–15) content. The current course specification does not list it."
  },
  {
   "marks": 1,
@@ -599,7 +599,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -613,8 +613,8 @@
   ],
   "q": 28,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Glomerular filtrate and reabsorption in the kidney (excretion/osmoregulation) are old Higher content; the current Higher Biology course does not include them."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -623,7 +623,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -637,8 +637,8 @@
   ],
   "q": 29,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Plant growth substances such as indole acetic acid (IAA) and their effects on shoot growth are not in the current Higher Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -741,7 +741,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -755,7 +755,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -793,7 +793,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "SKILLS.data",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -807,7 +807,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "SKILLS.data",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -847,8 +847,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "(a)(i) tests osmosis, turgor and the cell wall limiting water uptake, and (a)(ii) tests heat denaturing membrane proteins so the membrane loses selective permeability. The current course does not list either, so both are off the course. (b)(i) and (b)(ii) are on the course."
  },
  {
   "marks": 8,
@@ -930,7 +930,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (d) and (e) test content the current course no longer has: the roles of the endoplasmic reticulum and Golgi apparatus in secreting a protein, globular and fibrous proteins, and cellulase and protoplasts. Parts (a)-(c) (tRNA, hydrogen bonds, codons, DNA base sequences) are still on the course."
+  "course_note": "Parts (d) and (e) are off the current course. (d) tests the roles of the endoplasmic reticulum and Golgi apparatus in protein secretion. (e) tests globular and fibrous proteins and the function of cellulase (breaking down cell walls, protoplasts). Parts (a)(i), (a)(ii), (b) and (c) (tRNA, hydrogen bonding between codon and anticodon, codon, DNA base sequence) are on the course."
  },
  {
   "marks": 4,
@@ -953,7 +953,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -979,8 +979,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question: plant species diversity and grazing intensity, intermediate disturbance and plant adaptations to grazing (low meristems) belong to the old Higher ecology content, not the current course."
+  "on_course": "partial",
+  "course_note": "Parts (a)(i) and (b) are off the course: grazing and competition between plant species, and plant adaptations to tolerate grazing (old Higher ecology), are not in the current specification. Part (a)(ii) is on the course because it only asks for evidence from the graph."
  },
  {
   "marks": 8,
@@ -1162,7 +1162,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a)(i)-(a)(v) test meiosis, gamete mother cells, homologous chromosomes and non-disjunction, which the current course does not name. Part (b) on insertion and substitution mutations is on the course."
+  "course_note": "Parts (a)(i)-(a)(v) test meiosis (gamete mother cells, homologous chromosomes, non-disjunction in the first meiotic division, haploid number), which the current course specification does not list. Part (b), naming insertion and substitution gene mutations, is on the course."
  },
  {
   "marks": 5,
@@ -1197,7 +1197,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUS.crop_protection",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1222,7 +1222,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a)(ii) tests adaptive radiation, and (c) tests ways of conserving species; neither is named in the current course. Part (a)(i) on isolating mechanisms is on the course, and (b) can be answered with course content."
+  "course_note": "Part (a)(ii) tests adaptive radiation, (b) a plant's defence against grazing and (c) ways of conserving species; none is in the current course. Part (a)(i), isolation barriers in speciation, is on the course."
  },
  {
   "marks": 5,
@@ -1398,7 +1398,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests the lac operon (regulator gene, repressor, operator, inducer), which the current course does not name; parts (b)(i) and (b)(ii) are on the course."
+  "course_note": "Part (a) tests the lac operon in E. coli (regulator gene, repressor, inducer, operator, structural gene), which the current course does not name; parts (b)(i) and (b)(ii) are on the course."
  },
  {
   "marks": 3,
@@ -1407,11 +1407,11 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1445,8 +1445,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on photoperiodism: flowering in plants (short-day plants) and its effect on mammal breeding. The current Higher Biology course does not include photoperiodism."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) are off the course: photoperiodism's role in synchronising flowering and in mammal breeding is not in the current specification. Part (a) uses only the diagram's information and is on the course."
  },
  {
   "marks": 5,
@@ -1504,7 +1504,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test blood glucose homeostasis (glycogen, insulin, glucagon, pancreas, negative feedback in glucose control), which the current Higher Biology course does not name; its negative feedback is thermoregulation."
+  "course_note": "All parts test homeostatic control of blood glucose (glycogen storage in the liver, insulin, glucagon, the pancreas, negative feedback in glucose regulation), which the current Higher course does not list. Its negative feedback content is thermoregulation only."
  },
  {
   "marks": 6,
@@ -1527,7 +1527,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1574,7 +1574,7 @@
   "q": 14,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test ecological succession, climax communities and density-dependent and density-independent factors in population change. The current Higher Biology course no longer has this content."
+  "course_note": "All parts test ecological succession, climax communities and density-dependent and density-independent factors in population change, which the current Higher Biology course does not list."
  },
  {
   "marks": 10,
@@ -1585,7 +1585,7 @@
     "marks": 5,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1597,7 +1597,7 @@
     "marks": 5,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1609,7 +1609,7 @@
     "marks": 4,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1621,7 +1621,7 @@
     "marks": 6,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1632,7 +1632,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (glycolysis, Krebs cycle) is on the current course. Option B (phagocytosis, antibody production and tissue rejection) is cellular defence in animals, which the current course no longer has."
+  "course_note": "Option B (parts B.i and B.ii) is off the course: phagocytosis, antibody production and tissue rejection (cellular defence mechanisms in animals, the immune system) are not in the current course. Option A (glycolysis and the Krebs cycle) is on the course."
  },
  {
   "marks": 10,
@@ -1643,7 +1643,7 @@
     "marks": 10,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1655,7 +1655,7 @@
     "marks": 10,
     "topic": "SUS.social",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1666,6 +1666,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (osmoregulation in freshwater bony fish: glomeruli, dilute urine, chloride secretory cells) is not on the current course. Option B is mostly on the course (co-operative hunting, dominance hierarchy), but territorial behaviour is not named in the current specification."
+  "course_note": "Part A (osmoregulation in freshwater bony fish: many large glomeruli, high filtration rate, dilute urine, chloride secretory cells in gills) is not named in the current specification, so it is off the course. Part B is on the course: co-operative hunting and dominance hierarchy are listed under social behaviour."
  }
 ]
