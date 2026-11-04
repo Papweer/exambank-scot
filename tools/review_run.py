@@ -46,6 +46,8 @@ def changes(d):
         e = classify.current(q); a = A[q]; ch = []
         if a["on_course"] != e.get("on_course", "yes"):
             ch.append(("Q", "on_course", e.get("on_course"), a["on_course"])); oc[f"{e.get('on_course')}→{a['on_course']}"] += 1
+        if classify.DATES and a.get("dated") != e.get("dated", False):   # (a course whose answers date: its question's dated)
+            ch.append(("Q", "dated", e.get("dated", False), a.get("dated"))); fch["dated"] += 1
         for p in e["parts"]:
             k = f"{q}:{p['label']}"
             for f in FIELDS if k in A else []:
