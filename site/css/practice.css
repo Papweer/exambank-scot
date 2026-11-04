@@ -251,6 +251,35 @@
   .pr-hide-s { display: none; }
 }
 
+/* a phone's bars (the maintainer, 2026-11-04): each a strip under the site's bar, as it is (no card, shadow or margin),
+   one Sheets button for the panel (its tabs choose) and no full screen. One at a time: End, the progress ("3 of 5")
+   and Share at the top, Previous, Sheets and Next at the foot over the phone's tabs, in reach of a thumb. A paper's
+   clock in its strip, its Finish so named */
+.pr-onefoot, .pr-runbar [data-all] { display: none; }
+@container app (max-width: 719px) {
+  .app:has(.pr-onefoot) :is(.main, .pr-sheets-side) { --pr-foot: calc(var(--ctl) + 17px); }   /* (the foot's height: what is held over it moves up) */
+  .main:has(> .pr-onepage) { padding-top: 0; padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
+  .pr-runbar { top: var(--sticky-top); flex-wrap: nowrap; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter);
+               border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
+  .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-all])) { display: none; }
+  .pr-runbar [data-all] { display: inline-flex; }
+  .pr-onebar > .btn { display: none; }                   /* (Previous and Next: at the foot) */
+  .pr-onetools { display: contents; }
+  .pr-onebar [data-act="pr-end"] { order: -1; width: var(--ctl); padding: 0; background: none; }
+  .pr-onebar [data-act="pr-end"] .lbl, .pr-onebar [data-act="pr-share"] .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pr-onebar .pr-prog { flex-wrap: nowrap; gap: 10px; }
+  .pr-onebar .pr-count { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .pr-cword, .pr-cmore { display: none; }
+  .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: 44; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+                padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
+  .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }
+  .pr-marks-panel, .pr-sheets-side { bottom: calc(8px + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
+  .pr-runbar .pr-timer { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
+  .pr-runbar .pr-time { white-space: nowrap; }
+  .pr-finmore { display: none; }
+  .app:has(.pr-timer) .site-foot { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }   /* (no clock in the corner) */
+}
+
 /* full screen (zoom.js): one at a time the screen's height, its bar Previous, Next, the sheets and the button (the
    progress, Share and End gone); the marking scheme's button stays in the question's head */
 .full .pr-onepage { height: calc(100dvh - 16px); }

@@ -275,6 +275,10 @@ function renderPractice(main) {
   }
   renderSheets();
 }
+// a phone's one button for the sheets panel, whose tabs choose: it opens the question's own sheet, else the course's
+// first, and shuts the panel (the maintainer, 2026-11-04)
+const sheetsBtn = () => { const first = ctxSupps()[0]?.id || C.sheets[0]?.id;
+  return first ? btn(C.sheets.length ? "Sheets" : sidesName(ctxSupps()), "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${first}" data-all="" aria-pressed="${!!PR.sheet}"` }) : ""; };
 const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
   + (ctxSupps().length ? btn(sidesName(ctxSupps()), "book",   // (a question's own; the titles: where only the icons show)
       { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${isSide(PR.sheet)}" title="${sidesName(ctxSupps())}"` }) : "");
@@ -356,19 +360,22 @@ function modeHtml() {
 
 // ---------- one at a time ----------
 // The page has no head of its own: the run bar is its top (the question gets the screen's height: an iPad's, under its
-// browser's bars), with the sheets, Share and End after Next; the question's head says where it is from and its marks
+// browser's bars), with the sheets, Share and End after Next; the question's head says where it is from and its marks.
+// A phone's bar is End, the progress and Share, with Previous, Sheets and Next at the foot (.pr-onefoot)
 function renderOne(main) {
   const R = PR.run, last = R.i === R.items.length - 1;
+  const prev = btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` });
+  const next = last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"` });
   main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
-    <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
+    <div class="pr-runbar pr-onebar">${prev}
       <div id="pr-progress">${progressHtml()}</div>
-      ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"` })}
+      ${next}
       <div class="pr-onetools">${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll" tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
-    </div></div>`;
+    </div><div class="pr-onefoot">${prev}${sheetsBtn()}${next}</div></div>`;
   drawDesks(main);
   for (const x of [R.items[R.i + 1], R.items[R.i - 1]]) if (x) need([x.id]).catch(() => {});   // (the next question ready before it is asked for)
 }
@@ -401,7 +408,7 @@ function progressHtml() {
   const name = x => `${PR_STEP[x.s]}${x.partial ? ", some parts not marked" : ""}`;
   return `<div class="pr-prog"><div class="pr-steps${n > 120 ? " dense2" : n > 40 ? " dense" : ""}" role="group" aria-label="Your progress">${steps.map((x, k) =>
       `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x.s}" data-partial="${x.partial}" aria-label="Question ${k + 1}: ${name(x)}" title="Question ${k + 1}: ${name(x)}"></button>`).join("")}</div>
-    <span class="dim pr-count" title="${esc(R.name)}">Question ${R.i + 1} of ${n} · ${marked.length} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></div>`;
+    <span class="dim pr-count" title="${esc(R.name)}"><span class="pr-cword">Question </span>${R.i + 1} of ${n}<span class="pr-cmore"> · ${marked.length} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></span></div>`;
 }
 function answerHtml() {                                    // the answer column's panels
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], id = it.id;
@@ -473,9 +480,8 @@ function renderPaper(main) {                               // one long page, a s
   const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(sum(g.items, ([it]) => itemMarks(it)), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
   main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
       btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
-    <div class="pr-runbar">${sheetBtns()}${fullBtn()}<span class="grow"></span>
-      ${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div>
-    ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}
+    <div class="pr-runbar">${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${fullBtn()}<span class="grow"></span>
+      <button class="btn primary" data-act="pr-finish" title="Finish and mark">${icon("check")}<span class="lbl">Finish<span class="pr-finmore"> and mark</span></span></button></div>
     <div class="pr-paper">${runSections().map(sec).join("")}
       <div class="pr-paperend">${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div></div>`;
   drawDesks(main);
@@ -656,7 +662,7 @@ function sheetNote(s) {
 function setSheet(id) {
   PR.sheet = id;
   renderSheets();
-  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.supp != null ? isSide(PR.sheet) : PR.sheet === b.dataset.v));
+  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.all != null ? !!PR.sheet : b.dataset.supp != null ? isSide(PR.sheet) : PR.sheet === b.dataset.v));
 }
 
 // ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
@@ -793,6 +799,7 @@ document.addEventListener("click", ev => {
       return practiseFrom({ from: "similar", ids, name: `Similar questions: ${topics.map(shortTopic).join(", ")}`, match: { topics } });
     }
     case "pr-sheet":
+      if (d.all != null) { if (!PR.sheet) return setSheet(d.v); if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (a phone's Sheets: open or shut)
       if (d.supp != null && isSide(PR.sheet)) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
       return setSheet(PR.sheet === d.v ? null : d.v);
     case "pr-sheet-tab": return setSheet(d.v);

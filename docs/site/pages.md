@@ -480,12 +480,16 @@ The site's own steppers are used; number boxes show no browser arrows.
   totals). Every alternative has its bars, and the question takes the higher's marks (`prAlt`, `prCounted`): once one
   is marked the others' bars grey, and once more than one is marked the lower's do, still there to mark. Full marks
   fills the alternative counted, or the first. The maintainer, 2026-10-28.
-- **The bar at the top**, which stays in view, is the page's top: it has no heading of its own, so the question has
-  as much of the screen's height as it can (an iPad's under its browser's bars). It holds Previous, the progress bar,
+- **The bar at the top**, which stays in view, is the page's top: it has no heading of its own, so the question has as
+  much of the screen's height as it can (an iPad's under its browser's bars). It holds Previous, the progress bar,
   "Question 1 of 10 · 0 marked" (the set's name as its tooltip) and Next, then the course's sheets, the question's
-  supplementary sheet, Share and End. Below 1100 px the sheets and Share show their icons only. The left and right
-  arrow keys move too. The progress bar has a step per question, coloured by its mark. A question skipped without a
-  mark is striped, and one with parts not marked is dashed.
+  supplementary sheet, Share and End. Below 1100 px the sheets and Share show their icons only. On a phone it is a
+  strip under the site's bar, as that bar is: End (×), the progress bar, "3 of 10" and Share, with Previous, Sheets
+  and Next at the foot over the phone's tabs, in reach of a thumb (`.pr-onefoot`; the maintainer, 2026-11-04). Sheets
+  opens the sheets panel at the question's own sheet, else the course's first, its tabs choosing, and shuts it
+  (`sheetsBtn`); the full-screen button is not on a phone. The left and right arrow keys move too. The progress bar
+  has a step per question, coloured by its mark. A question skipped without a mark is striped, and one with parts not
+  marked is dashed.
 - **Loading ahead.** The next and previous questions are loaded ahead.
 - **Wide screens.** From 1024 px the page fits the screen and never scrolls. The question is in a panel of its own,
   scrolling inside, with Qualifications Scotland's wording at the foot of its scroll in place of the page's foot.
@@ -497,15 +501,18 @@ The site's own steppers are used; number boxes show no browser arrows.
 
 - **The paper.** One long page, a section after another: Section 1 then Section 2, or Mathematics' Paper 1 then Paper
   2. A multiple-choice answer can be given on screen, by its letter or the option where it is printed (a tick-box
-  question's by its option alone, a ✓ in the box), and is marked at the end: a click again clears it. The clock in the corner counts down from the marks at the pace
-  chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
+  question's by its option alone, a ✓ in the box), and is marked at the end: a click again clears it. The clock in the
+  corner counts down from the marks at the pace chosen, with Pause. The sheet buttons and Finish and mark sit in a bar
+  that stays in view. On a phone the bar is a strip under the site's bar with the clock in it, Sheets and Finish
+  (Finish and mark does not fit beside the clock).
 - **Marking** (`/practice/mark`) sets out the marking scheme as the papers do. Section 1's answers are one table,
   with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each
   part's mark bar beside the row that draws it (`placeGutter`, `rowOf`: its own, the row it is printed in, a part's
   over it, one under it, or the question's), bars sharing a row one under another, each with a button that shows the
   part's question in a window. A part no row draws has its bar under the one before: no bar is hidden.
 - **The rail.** A rail of numbered dots at the left follows the question being marked (`spy`), and a click goes to a
-  question. A bar that stays in view counts the parts left and has See the results.
+  question. A bar that stays in view counts the parts left and has See the results (a strip on a phone, as the
+  paper's).
 
 ### The results (`renderResults`)
 
