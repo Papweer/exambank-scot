@@ -17,6 +17,7 @@ import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { HEAD } from "../pdf/rulelines.ts";
 import { JOIN, nearBox, onLine } from "../pdf/strokes.ts";
+import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
 export const UNDER: readonly [number, number] = [0.3, 0.35];   // pt and em under the baseline
 export const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
@@ -27,6 +28,24 @@ function joins(pg: PageModel, x: number, y: number, e: number): boolean {
   if (!nearBox(pg, x, y, e, JOIN)) return false;
   if (ds.kind[e] === DrawKind.SHAPE && ds.fill[e]! >= 0 && ds.fill[e] !== 0xffffff && b[4 * e + 2]! - b[4 * e]! < HEAD && b[4 * e + 3]! - b[4 * e + 1]! < HEAD) return true;
   return onLine(pg, x, y, e, JOIN);                 // (above: its end in an arrowhead, a leader's: Higher GC 2021 Q2's "2·5")
+}
+
+export const DEN_GAP = 0.5;         // em: a fraction's denominator's ink starts this close under its rule (the formula reader's)
+export const EXACT = 0.03;          // em: an underline spans its words' boxes this exactly (the formula reader's)
+export const CENTRED = 0.25;        // em: a denominator's middle this near its rule's
+
+/** a fraction's rule set in text, no underline: a line of its own right under it (its ink within DEN_GAP), centred on it
+ *  (CENTRED) and narrower, the rule running past the words over it at both ends where an underline spans them (EXACT): N5
+ *  Chemistry 2018 Q6's "(mass of isotope Y × % of Y) + (mass of isotope Z × % of Z)" over 100, left a drawing as printed */
+function setFraction(g: PageModel["glyphs"], printed: readonly number[], lower: (v: number) => number, x0: number, x1: number, y: number, em: number, over: readonly number[]): boolean {
+  if (!over.length || Math.min(...over.map((k) => g.box[4 * k]!)) - x0 <= EXACT * em || x1 - Math.max(...over.map((k) => g.box[4 * k + 2]!)) <= EXACT * em) return false;
+  const cx = (k: number) => (g.box[4 * k]! + g.box[4 * k + 2]!) / 2;
+  const first = printed.slice(lower(y), lower(y + 2 * em)).find((k) => g.dir[k] === 0 && x0 <= cx(k) && cx(k) <= x1 && g.ink[4 * k + 1]! >= y - 0.25);
+  if (first === undefined || g.ink[4 * first + 1]! - y > DEN_GAP * g.size[first]!) return false;
+  const line = printed.slice(lower(g.y[first]! - 0.5), lower(g.y[first]! + 0.5));
+  if (line.some((k) => cx(k) < x0 || cx(k) > x1)) return false;   // (words beside it: a line of text, no part)
+  const d0 = Math.min(...line.map((k) => g.box[4 * k]!)), d1 = Math.max(...line.map((k) => g.box[4 * k + 2]!));
+  return d1 - d0 < x1 - x0 && Math.abs((d0 + d1) / 2 - (x0 + x1) / 2) <= CENTRED * em;
 }
 
 export function underlines(pg: PageModel, glyphs: readonly number[], rules: readonly number[], drawings: readonly number[]): Map<number, number[]> {
@@ -54,6 +73,7 @@ export function underlines(pg: PageModel, glyphs: readonly number[], rules: read
     if (lo < Math.min(...under2.map((k) => g.box[4 * k]!)) - 0.5 * em || hi > Math.max(...under2.map((k) => g.box[4 * k + 2]!)) + 0.5 * em) continue;
     const low = printed.slice(lower(y), lower(y + em));   // (a fraction's rule, not an underline: its line's "=" stands level with it, under what
     if (low.some((k) => g.box[4 * k + 1]! < y && ((g.box[4 * k + 2]! <= x0 + 0.5 && x0 - g.box[4 * k + 2]! <= em) || (g.box[4 * k]! >= x1 - 0.5 && g.box[4 * k]! - x1 <= em)))) continue;   //  it spans: Higher Biology 2020 Q20's Rf; words beside an underline stand on its word's line)
+    if (setFraction(g, printed, lower, x0, x1, y, em, over)) { if (TRACING) trace("decorations.fraction", [drawingSubject(pg, d)], { x0, x1, y }); continue; }
     const joined = drawings.some((e) => {
       if (e === d) return false;
       if (ds.kind[e] === DrawKind.H && ds.box[4 * e + 3]! - ds.box[4 * e + 1]! <= 1.5 && Math.abs((ds.box[4 * e + 1]! + ds.box[4 * e + 3]!) / 2 - y) <= 1.5) return false;

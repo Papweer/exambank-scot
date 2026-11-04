@@ -335,7 +335,9 @@ an upright rule or hanging shape (`joined`); it is a piece of an underline broke
 at its height within an em, the underlined line running on over the gap); it underlines text or rules a table (`ruled`:
 it cuts through the descenders of the line on it, or spans that line exactly within `EXACT` 0.03 em while the next line
 starts flush with it and stops `SHORT` 0.3 em of its end, with no row standing at its axis beside it; or a part holds a
-gap of `COLUMN` 1.5 em, a table's columns); a part stands past the bar by more than `OVERHANG` (0.25 em, at least a
+gap of `COLUMN` 1.5 em, a table's columns); a level rule lies between it and a part, running past both its ends, a
+table's rule between two cells (`celled`: N5 Applications 2026 MS Q6's bold 29·9, underlined in its cell, had read as
+the numerator over the next row's 24·4; a nested fraction's bar or an overline stands within the bar's ends); a part stands past the bar by more than `OVERHANG` (0.25 em, at least a
 point); or the bar is longer than its widest part by more than its slack (1.5 em; for a fraction of small type, between
 0.6 em and 1.5 em by 1.5 times its widest part: two labels over and under a long line are a structural formula's
 numbers). A fraction whose largest glyph is under the script share of the text's size is `small`.
@@ -912,7 +914,7 @@ The comparison checks each formula again as the browser drew it, by the same loo
   formula's glyphs left out of it show there).
 - `node pipeline/tools/explain.ts --course C ID why SELECTOR` shows the rule decisions that touched a glyph, drawing or
   area: the trace points `constructs.bar` (each bar's parts), `constructs.bar.<test>` (the test that refused it: `partless`,
-  `crossed`, `headed`, `runsOn`, `underline`, `joined`, `pieced`, `wordless`, `ruled`, `runsPast`, `cutsWord`,
+  `crossed`, `headed`, `runsOn`, `underline`, `joined`, `pieced`, `wordless`, `ruled`, `celled`, `runsPast`, `cutsWord`,
   `pastBar`), `constructs.fraction` (its length, widest part and slack) and `formulas.formula` (each formula and its
   size).
 

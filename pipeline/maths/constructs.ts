@@ -339,6 +339,7 @@ export class Builder {
     if (this.pieced(bar, above)) return "pieced";
     if (!worded(above) || !worded(below)) return "wordless";
     if (this.ruled(bar, above, below)) return "ruled";
+    if (this.celled(bar, above, below)) return "celled";
     if (this.runsPast(bar, below, own)) return "runsPast";
     if (this.cutsWord(below)) return "cutsWord";
     return bar.x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > bar.x1 + over ? "pastBar" : null;
@@ -511,6 +512,19 @@ export class Builder {
     if (!last || !isAlpha(last.c)) return false;
     const pg = this.ctx.sh.pg, ln = pg.lines(), g = pg.glyphs, l = ln.line[last.k]!, on = ln.order.subarray(ln.start[l]!, ln.start[l + 1]!), next = on[on.indexOf(last.k) + 1];
     return next !== undefined && isAlpha(g.c[next]!) && Math.abs(g.y[next]! - last.y) < BAR_TOUCH && g.a0[next]! - g.a1[last.k]! < WORD_SPACE * last.size;
+  }
+
+  /** a level rule between the bar and a part, running past both the bar's ends: a table's rule between two cells, the
+   *  bar an underline in the cell over it, the part the next row's (N5 Applications 2026 MS Q6's bold underlined 29·9
+   *  read over the 24·4 under it); a nested fraction's bar or an overline stands within the bar's ends */
+  private celled(bar: Bar, above: readonly Item[], below: readonly Item[]): boolean {
+    const ds = this.ctx.sh.pg.drawings, foot = Math.max(...above.map((t) => inkOf(t)[3])), head = Math.min(...below.map((t) => inkOf(t)[1]));
+    for (let d = 0; d < ds.n; d++) {
+      if (ds.kind[d] !== DrawKind.H || bar.drawings.includes(d) || ds.box[4 * d]! > bar.x0 - 0.5 || ds.box[4 * d + 2]! < bar.x1 + 0.5) continue;
+      const y = (ds.box[4 * d + 1]! + ds.box[4 * d + 3]!) / 2;
+      if ((bar.bottom < y && y < head) || (foot < y && y < bar.top)) return true;
+    }
+    return false;
   }
 
   /** the row under the bar runs on past its end over a sign on its own baseline: working under a rule, no denominator (a long division's

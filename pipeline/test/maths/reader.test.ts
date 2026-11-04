@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
 import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT, TEXT_IT, UP, word, type D, type G } from "./page.ts";
+import { width } from "../text/glyphs.ts";
 
 const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
 const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);
@@ -183,6 +184,13 @@ test("MT Extra's symbols in text are the text's, as Symbol's are: a text equatio
     ...word("2NH", 299.4, { sz: 10 }), { c: "3", x: 317.3, y: 102.9, sz: 7.27 }, ...word("(", 321.4, { sz: 10 }), { c: "ℓ", x: 325.7, sz: 10, w: 4.4, f: MTX }, ...word(")", 330.1, { sz: 10 })];
   assert.deepEqual(texts(line.map((g) => ({ ...g, y: g.y ?? 100 })), [], 10), []);
   assert.deepEqual(texts([{ c: "x", x: 100, f: IT }, { c: "∈", x: 106, f: SYM }, { c: "ℝ", x: 114, w: 7, f: MTX }]), ["x∈ℝ"]);   // (within a formula: its)
+});
+
+test("a table's rule between a bar and a part parts them: a bold weight underlined in its cell, over the next row's, is no fraction (N5 Applications 2026 MS Q6)", () => {
+  const top = word("29.9", 290, { y: 228 }), under = word("24.4", 290.5, { y: 242.6 });
+  const end = 290 + top.reduce((s, g) => s + width(g.c, 11), 0), u: D = { box: [290, 229.4, end, 230.4], kind: "h" };   // (its 1 pt underline, spanning it exactly)
+  assert.ok(texs([...top, ...under], [u]).some((t) => t.includes("frac")));   // (with no row rule, read as one)
+  assert.ok(!texs([...top, ...under], [u, bar(262.7, 333.2, 231.55)]).some((t) => t.includes("frac")));   // (the row's rule, cell wide, between them)
 });
 
 test("a ruled table's rows are no fraction: its columns stand apart", () => {

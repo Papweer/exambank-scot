@@ -179,8 +179,9 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
 
 /** words a printed paper lost or misprinted, put right by hand (the course's text_overrides.json: {question id: [{piece
  *  ("stem", "a.i", "ms.<key>" for a marking row), after (the words a run ends with, once in the piece) or was (a run's
- *  whole text, or a paragraph's its runs spell, once in the piece: revised AH Biology 2014 Q1's axis labels printed
- *  twice, read "11000"), runs (text runs and line breaks put in after it, or in its place), why}]}; nothing
+ *  whole text or a formula run's whole LaTeX, or a paragraph's its runs spell, once in the piece: revised AH Biology 2014
+ *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box), runs
+ *  (text runs and line breaks put in after it, or in its place, a formula's keeping its printed box), why}]}; nothing
  *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
  *  Q8's scheme headed with question 7's number and words), before re-setting; the frame grows under the text
  *  (compact.js) -> those whose words are not found once (stale), and the texts they changed (their letters no longer the
@@ -193,12 +194,13 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
     const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
     const spots: [TextIR, Run[], number, number][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)
     if (frame && style) for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) {
-      p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was) spots.push([o, p.runs, put ? k + 1 : k, put ? 0 : 1]); });
+      p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was || r.tex === fix.was) spots.push([o, p.runs, put ? k + 1 : k, put ? 0 : 1]); });
       if (!put && p.runs.length > 1 && p.runs.every((r) => r.s !== undefined) && p.runs.map((r) => r.s).join("") === fix.was) spots.push([o, p.runs, 0, p.runs.length]);
     }
     if (spots.length !== 1) { stale.push(`text_overrides.json ${fix.piece} "${fix.was ?? fix.after}" found ${spots.length} times`); continue; }
     const [t, runs, at, n] = spots[0]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
-    runs.splice(at, n, ...fix.runs.map((r) => ({ ...r })));
+    const formula = n === 1 && runs[at]!.tex !== undefined ? runs[at]! : null;   // (a formula's LaTeX put right keeps its printed box and settings)
+    runs.splice(at, n, ...fix.runs.map((r) => (formula && r.tex !== undefined ? { ...formula, ...r } : { ...r })));
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
     t.h = r2(h);

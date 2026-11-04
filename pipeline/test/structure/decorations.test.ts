@@ -36,6 +36,31 @@ test("decorations: a table's rule drawn cell by cell is no underline of the line
   assert.equal(underlines(pieces, ids(6), [0, 1], [0, 1]).size, 2);
 });
 
+/** two lines of 11 pt glyphs, each [text, x, baseline] (6 pt each, ink 8 pt over the baseline), and one rule [x0, x1, y] */
+function twoLines(lines: [string, number, number][], [x0, x1, y]: [number, number, number]) {
+  const cs: string[] = [], box: number[] = [], ink: number[] = [], ys: number[] = [];
+  for (const [text, x, base] of lines) for (let k = 0; k < text.length; k++) {
+    cs.push(text[k]!); ys.push(base);
+    box.push(x + 6 * k, base - 9, x + 6 * k + 6, base + 2); ink.push(x + 6 * k + 0.5, base - 8, x + 6 * k + 5.5, base);
+  }
+  const n = cs.length, glyphs = { n, c: cs, size: new Float64Array(n).fill(11), dir: new Uint8Array(n), y: Float64Array.from(ys), box: Float64Array.from(box), ink: Float64Array.from(ink), color: new Uint32Array(n) };
+  const drawings = { n: 1, kind: Uint8Array.from([DrawKind.H]), box: Float64Array.from([x0, y, x1, y]), dash: new Uint8Array(1), stroke: new Int32Array(1), fill: new Int32Array(1).fill(-1),
+    items: { start: Int32Array.from([0, 1]), kind: Uint8Array.from([Item.L]), xy: Float64Array.from([x0, y, x1, y, 0, 0, 0, 0]) } };
+  const pg = { glyphs, drawings, rules: () => buildRules(pg as never) };
+  return { pg: pg as never, n };
+}
+
+test("decorations: a fraction's rule set in text is no underline: a line centred right under it, the rule past its words at both ends (N5 Chemistry 2018 Q6)", () => {
+  const fraction = twoLines([["abcdefghij", 100, 200], ["100", 121, 214]], [98, 162, 203]);   // (the rule 2 pt past each end, "100" centred 3 pt under it)
+  assert.equal(underlines(fraction.pg, ids(fraction.n), [0], [0]).size, 0);
+  const exact = twoLines([["abcdefghij", 100, 200], ["100", 121, 214]], [100, 160, 203]);   // (an underline spans its words exactly)
+  assert.equal(underlines(exact.pg, ids(exact.n), [0], [0]).size, 1);
+  const left = twoLines([["abcdefghij", 100, 200], ["100", 100, 214]], [98, 162, 203]);   // (the next line starts where the text does: no part)
+  assert.equal(underlines(left.pg, ids(left.n), [0], [0]).size, 1);
+  const far = twoLines([["abcdefghij", 100, 200], ["100", 121, 222]], [98, 162, 203]);   // (a line 11 pt under it: the next, no denominator)
+  assert.equal(underlines(far.pg, ids(far.n), [0], [0]).size, 1);
+});
+
 test("strokeEnds: a line's two ends running inward, a closed path none, a polyline's joints none, a bar's corners; a box's none; loose: no other stroke at the end", () => {
   /** one drawing of the items given, each [kind, its 8 numbers] */
   const drawing = (items: [number, number[]][]) => ({ drawings: { n: 1, items: { start: Int32Array.from([0, items.length]), kind: Uint8Array.from(items.map(([k]) => k)),

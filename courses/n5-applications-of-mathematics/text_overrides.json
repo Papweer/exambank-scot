@@ -1,0 +1,14 @@
+{
+ "modern_2022_p1_q7": [
+  {
+   "piece": "ms.q",
+   "was": "\\dfrac{3000}{ABC}\\rightarrow\\dfrac{1000}{133}",
+   "runs": [
+    {
+     "tex": "\\dfrac{3000}{399}\\rightarrow\\dfrac{1000}{133}"
+    }
+   ],
+   "why": "Commonly observed response 5's denominator printed as an empty box and ABC (a picture of the box over an equation editor's placeholder, in the SQA's own PDF); 3000/399 is what it simplifies to 1000/133, the inverse of •2's 399/3000 (the maintainer's decision, 2026-11-04)"
+  }
+ ]
+}

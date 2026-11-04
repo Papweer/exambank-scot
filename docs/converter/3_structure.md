@@ -363,6 +363,12 @@ baseline 0.3 pt to 0.35 em above it (`UNDER`), when:
 - nothing beside either end stands across it under the text it spans: that is a fraction's rule, the "=" of a fraction
   set in text (Higher Biology 2020 Q20's Rf). Depth tells them apart less well than it seems: words really underlined
   lie as deep as 0.28 em (Higher Computing Science 2018's keys);
+- no line of its own stands right under it as a denominator does (`setFraction`: its ink within `DEN_GAP`, 0.5 em,
+  centred on the rule within `CENTRED`, 0.25 em, narrower, nothing else on its line) while the rule runs past the words
+  over it at both ends by more than `EXACT` (0.03 em: an underline spans its words' boxes): that is a fraction's rule set
+  in text, left a drawing with its words as printed (N5 Chemistry 2018 Q6's relative atomic mass over 100, underlined
+  word by word before; a census of all 69 courses found it there and in revised Higher Physics 2014 Q30, whose
+  circuits' rules changed nothing drawn);
 - no other drawing nobody owns has its line within `JOIN` (0.75 pt) of either end, and neither end lies in an
   arrowhead (a filled shape under `HEAD`): those are wires, arrows' shafts, graph lines and leaders (Higher GC 2021
   Q2's "2·5"). A table's or frame's rule, owned by then, does not count: words underlined from their column's rule.
