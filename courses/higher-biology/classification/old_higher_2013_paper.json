@@ -749,8 +749,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": false
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "a.ii",
@@ -764,7 +764,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "a.iii",
@@ -1509,7 +1509,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
+    "routine": false,
     "challenging": true
    }
   ],

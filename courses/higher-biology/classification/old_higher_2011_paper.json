@@ -1575,7 +1575,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "A.ii",
@@ -1599,7 +1599,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "B.ii",

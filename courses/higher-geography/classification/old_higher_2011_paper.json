@@ -62,7 +62,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "topic"
     ]

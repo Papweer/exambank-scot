@@ -1428,7 +1428,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 2,

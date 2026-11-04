@@ -348,8 +348,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": false
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 16,
@@ -394,7 +394,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
+    "routine": false,
     "challenging": true
    }
   ],
