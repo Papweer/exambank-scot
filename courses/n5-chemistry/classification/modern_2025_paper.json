@@ -649,10 +649,12 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CCS.rates",
+    "topic": "CCS.moles",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "mole-ratio"
+    ],
     "depends_on": [],
     "given": "",
     "routine": false,
@@ -841,7 +843,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

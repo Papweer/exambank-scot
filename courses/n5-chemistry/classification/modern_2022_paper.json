@@ -346,11 +346,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.metals",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

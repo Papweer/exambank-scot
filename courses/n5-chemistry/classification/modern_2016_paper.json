@@ -305,7 +305,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question asks candidates to recognise an ester's structure without help, and esters are no longer on the current course."
+  "course_note": "The single part asks the candidate to recognise an ester from its structure without any help; the ester link is not on the current course (Old course topic: esters)."
  },
  {
   "part": 1,
@@ -376,7 +376,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Condensation polymerisation and polyesters (monomers with two functional groups) are not on the current course."
+  "course_note": "Polyesters and condensation polymerisation (monomers with two functional groups) are not on the current course."
  },
  {
   "part": 1,
