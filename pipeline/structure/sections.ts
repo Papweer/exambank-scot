@@ -11,7 +11,8 @@
 // inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
 // edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building:
 // lines by (baseline, left), each continuing the latest section whose model carries
-// on to it (a line step within STEP_TOL of the layout's predicted step, or that and the section's paragraph step),
+// on to it (a line step within STEP_TOL of the layout's predicted step, or that and the section's paragraph step: the
+// model adds the step line by line, from each paragraph's first line),
 // starting at its left (or its hang), nothing printed between; a break is soft where the next word would not have
 // fitted before the edge, else hard; a paragraph with every line but its last at the edge and its spaces stretched or
 // squeezed is justified (j; ja with its last line fitted too). In a multiple-choice piece an option's letter alone
@@ -206,7 +207,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   const soft = (sec: Sec, last: Rec, rec: Rec) => {  // (the section's edge: its first line's, as its inset from its cell)
     const right = sec.lines[0]!.right;
     if (right === null || last.x1 > right + EDGE_TOL || last.x1 < right - NEAR_EDGE * style.size) return false;
-    return last.x1 + layout.textWidth(" ", "Regular", style.size) + firstWord(pg, rec) > right + 0.01;
+    return last.x1 + style.space * style.size + firstWord(pg, rec) > right + 0.01;   // (the print's word space: its face's)
   };
   const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | null => {
     const last = sec.lines[sec.lines.length - 1]!;
@@ -240,7 +241,9 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
           p.runs.push(isSoft ? { lb: 1 } : { br: 1 }, ...rec.runs);
         }
         sec.lines.push(rec);
-        sec._model += pred + (fresh ? sec._ps! : 0);
+        sec._model = fresh ? rec.base : sec._model + pred;   // (a paragraph's lines step from its first: the paragraph step,
+                                                      //  printed as rounded and measured to a bin, is no error its lines inherit;
+                                                      //  N5 History 2025's scheme measures 6.0 pt or 6.25 by its step's last digit)
         joined = true;
       }
     }

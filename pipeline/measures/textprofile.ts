@@ -26,6 +26,12 @@ import { Furn, type FurniturePage } from "./furn.ts";
 import type { Parity, Profile } from "./profile.ts";
 
 export const WIDEST_MAX = 1.0;      // em: no word space is wider
+const SAME_SIZE = 0.1;              // pt: lines this near in size are one run of a paragraph's lines
+const SAME_STEP = 0.3;              // pt: a gap this near its run's first is the same step, rounded (Word's PDFs place lines on a
+                                    // 600 or 300 dpi grid, 0.12 or 0.24 pt: N5 History 2019's scheme prints a 12.78 pt step as
+                                    // 12.72 and 12.84, its 2025 scheme a 12.80 one as 12.72 and 12.96)
+const NEAR_STEP = 0.025;            // em: a run's step this near the gaps' mode is that step, exact (a 300 dpi grid's unit at 11
+                                    // pt, and half a bin)
 export const KERN_MIN = 0.005;      // em: a document's own kerning pair is at least this
 export const KERN_AGREE = 0.8;      // the share of a pair's occurrences that agree with its median
 export const KERN_TOL = 0.01;       // em: a pair this near its letters' advances is printed unkerned (structure/runs.ts's)
@@ -43,7 +49,7 @@ export interface TextProfile {
 
 export function textProfile(doc: DocModel, prof: Profile, furniture: readonly FurniturePage[]): TextProfile {
   const body = prof.body.font, bsz = prof.body.size || 11.0, family = doc.fonts.find((f) => f.name === body)?.family;
-  const spaces: number[] = [], lineGaps: number[] = [], steps: number[] = [], paras: [number, number][] = [];
+  const spaces: number[] = [], lineGaps: number[] = [], steps: number[] = [], runSteps: number[] = [], paras: [number, number][] = [];
   const sup: [number, number][] = [], sub: [number, number][] = [], ends: [number[], number[]] = [[], []];
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
   const pairGaps = names.map(() => new Map<string, number[]>());   // per font name: pair -> gaps (em)
@@ -94,15 +100,33 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
     }
     for (const v of firsts.values()) {
       v.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      let run: number[] = [];                         // (runs of three lines or more one step apart at one size: their
+      const flush = () => {                           //  step first to last over their count, the grid's rounding gone)
+        if (run.length >= 3) { const d = (v[run[run.length - 1]!]![0] - v[run[0]!]![0]) / (run.length - 1); for (let i = 1; i < run.length; i++) runSteps.push(d / v[run[0]!]![1]); }
+        run = [];
+      };
       for (let i = 0; i + 1 < v.length; i++) {
         const d = v[i + 1]![0] - v[i]![0], s2 = v[i + 1]![1];
-        if (0 < d && d < 1.4 * s2) steps.push(d / s2);   // a line step (1.4 × the size at most)
-        else if (d < 2.0 * s2) paras.push([d, s2]);       // a paragraph's (2 × at most; further: a gap)
+        if (0 < d && d < 1.4 * s2) {                    // a line step (1.4 × the size at most)
+          steps.push(d / s2);
+          const one = Math.abs(s2 - v[i]![1]) <= SAME_SIZE;
+          if (one && run.length && Math.abs(s2 - v[run[0]!]![1]) <= SAME_SIZE && Math.abs(d - (v[run[1]!]![0] - v[run[0]!]![0])) <= SAME_STEP) { run.push(i + 1); continue; }
+          flush();
+          if (one) run.push(i, i + 1);
+          continue;
+        }
+        flush();
+        if (d < 2.0 * s2) paras.push([d, s2]);            // a paragraph's (2 × at most; further: a gap)
       }
+      flush();
     }
   }
   const space = spaces.length ? roundEven(median(spaces), 4) : 0.28;
-  const lf = mode(steps.filter((v) => 1.0 <= v && v <= 1.4), 0.005) || 1.2;
+  // (the gaps' mode chooses the step, as exact as the runs of lines at it measure it: a PDF placing lines on a coarse grid
+  // prints its gaps either side of the true step, and their mode fell on one side, N5 History 2019's scheme reading 1.15
+  // em where its texts step 1.157, each re-set line 0.08 pt short and its sections broken every fifth line)
+  const near = mode(steps.filter((v) => 1.0 <= v && v <= 1.4), 0.005) || 1.2, exact = runSteps.filter((v) => Math.abs(v - near) <= NEAR_STEP);
+  const lf = exact.length ? roundEven(median(exact), 4) : near;
   const ps = mode(paras.map(([st, sz]) => st - lf * sz).filter((v) => v > 1.0), 0.05) || 0.0;
   // (the widest word space: what nearly all prose lines (95%) stretch theirs to, and a little more; at least a tenth
   // of an em over the plain space)

@@ -18,7 +18,7 @@
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it; a justified
 // text's too, its lines spread to it).
 
-import { layout } from "../core/site.ts";
+import { face, layout } from "../core/site.ts";
 import { txAtoms, txBareBreaks, txBrAfter, txFurthest, txLineRanges, txMeasure, txRuns, type Atom } from "../../site/js/core/rebreak.js";
 import type { TextIR } from "../assemble/ir.ts";
 import type { Run } from "../structure/runs.ts";
@@ -44,8 +44,9 @@ const text = (r: Run) => r.s ?? "";
 const isText = (r: Run) => r.s !== undefined;
 
 /** a model line: where it starts, its natural width, its letters (their sizes summed, for tracking), whether its paragraph
- *  is justified (fitted: every line but the last stretched to the text's width), its spaces, and where the site draws its
- *  end (a justified line stretched to the text's width; end: lines() only) */
+ *  is justified (fitted: every line but the last stretched to the text's width), its word spaces' width (each its own
+ *  run's face's at its size, untracked: sqa-scheme's are 0.30 em, sqa-serif's 0.25), and where the site draws its end (a
+ *  justified line stretched to the text's width; end: lines() only) */
 export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; stretched: boolean; spaces: number; end: number }
 
 /** a paragraph's lines as the site draws them: measured in its paragraph style, its tracking and its kerning (a paragraph
@@ -58,7 +59,7 @@ function paraLines(p: TextIR["paras"][number], st: Style): ModelLine[] {
       x, w, end: x + w, fitted: p.align === "ja", justified: p.align === "j" || p.align === "ja",
       stretched: p.align === "ja" || (p.align === "j" && n < lns.length - 1),
       chars: ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, ps) * [...text(r as Run)].length : 0), 0),
-      spaces: ln.reduce((a, r) => a + (isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0), 0),
+      spaces: ln.reduce((a, r) => { const n = isText(r as Run) ? text(r as Run).split(" ").length - 1 : 0; return n ? a + n * layout.textWidth(" ", face(r as Run), layout.size(r, ps)) * ((r as Run).sx ?? 1) : a; }, 0),
     };
   });
 }
@@ -111,8 +112,7 @@ const printedTrack = (t: TextIR) => Math.max(0, ...t.paras.flatMap((p) => p.runs
  *  from a line with no words, which that line's width does not bear out (N5 Engineering Science 2024 Q12's "(A + B)" typed as an equation, its
  *  gaps by hand: 0.053 em measured from three pairs, 12 pt over, drawn "(+AB)") */
 export function holdSpaces(t: TextIR, style: Style): void {
-  const space = layout.width([{ s: " " }], ownStyle(t, style));
-  const v = Math.max(0, ...lines(t, style).filter((l) => l.fitted && l.chars).map((l) => (l.x + l.w - t.w - SHRINK * space * l.spaces) / l.chars));
+  const v = Math.max(0, ...lines(t, style).filter((l) => l.fitted && l.chars).map((l) => (l.x + l.w - t.w - SHRINK * l.spaces) / l.chars));
   if (v > 0) letterSpace(t, Math.min(TRACK_MAX + printedTrack(t), Math.ceil(v * 1000) / 1000));
 }
 

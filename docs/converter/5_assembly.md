@@ -309,7 +309,11 @@ fitted to the room it printed in (`reset/`).
   0.94 or more for every other house-face document, a quarter of them without metadata. So the 2025 schemes of AH and N5
   Classical Studies and N5 Geography, Word's in the papers' Trebuchet 2010, are re-set as their neighbours are.
 - `target(ctx, doc, style)`: every size times `min(1, HOUSE_SIZE / body)` (`HOUSE_SIZE` 11 pt): a 12 pt paper comes down
-  to 11 pt, a 10 pt one stays at 10. The paragraph step scales with it. A document whose body is the old papers' serif
+  to 11 pt, a 10 pt one stays at 10. The paragraph step scales with it. A body within `SIZE_GRID` (0.12 pt) over 11 is
+  11 printed rounded: Word's PDFs print a size rounded to a 600 dpi grid but lay it out at its own, 11 pt printed at
+  11.04 with 11 pt's advances and line steps. It is drawn at 11 (at 11.04 its lines ran over print) and keeps its steps
+  in points, `lf` over the scale and `ps` as measured (scaled with it, a re-set text's lines stepped 0.05 pt short each,
+  and a long text's last lines fell a point off the rest of their row: ). A document whose body is the old papers' serif
   (`text-serif`) takes its leading, paragraph step and scripts from the course's newest paper in the current layout
   (`Course.newest()`).
 - What keeps its printed size: code (sqa-code), Times runs (sqa-serif, as printed) and every formula (at MathType's
@@ -385,7 +389,8 @@ print).
 **A line fitted by its spaces** (`ja`, [3_structure.md](3_structure.md)) keeps them, on every question, re-set or not (`holdSpaces`): where its
 letters printed narrower than the site sets them, a graph's label in Times or Calibri, or where tracking measured from a line with no
 words is more than its width bears (an equation typed in text, its gaps by hand), its spaces would have to take all the difference and
-close. They close by `SHRINK` (a third of a word space, TeX's) at most; tracking takes the rest, undoing what it measured and `TRACK_MAX` more at most.
+close. They close by `SHRINK` (a third of a word space, TeX's: each space its own run's face's, untracked, sqa-scheme's 0.30 em, audit
+) at most; tracking takes the rest, undoing what it measured and `TRACK_MAX` more at most.
 
 ### Baselines, riders and compaction
 

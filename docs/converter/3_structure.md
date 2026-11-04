@@ -452,15 +452,18 @@ first, and continues the first whose model carries on to it:
   2026 MS Q8);
 - the step from the section's model baseline is the layout's predicted line step (`layout.step(runs, style)`)
   within `STEP_TOL` (0.4 pt): a line; or that plus the paragraph step: a new paragraph. A section's paragraph step is
-  set once: 0 for list items a line apart (written `ps: 0`), else the style's;
+  set once: 0 for list items a line apart (written `ps: 0`), else the style's. The model baseline is the section's
+  last line's predicted from the first line of its paragraph, so a paragraph step printed a little off the measured
+  one is no error its lines inherit (N5 History 2025's scheme spaces paragraphs 6.0 or 6.25 pt over its lines' step:
+  carried down, a paragraph's last line fell off its text);
 - it starts at the section's left within `STEP_TOL` (a continuation line of a hanging paragraph, at its hang);
 - nothing is printed between the two lines over their extent (another record, or a drawing whose middle lies
   between);
 - in a multiple-choice piece: neither line is a lone option letter, and the new line is not set beside one (its
   baseline within `BESIDE`, 1.5 pt, of a letter's, right of it): an option's value starts its own section.
 
-A line break is **soft** (`lb`) where the next line's first word (a number and its unit as one) would not have fitted
-before the section's edge, the edge being its first line's and the last line ending between `NEAR_EDGE` (4 em) short
+A line break is **soft** (`lb`) where the next line's first word (a number and its unit as one), after a word space
+of the print's own (`space`: its face's, not sqa-font's), would not have fitted before the section's edge, the edge being its first line's and the last line ending between `NEAR_EDGE` (4 em) short
 of it and `EDGE_TOL` (0.6 pt) past it. Every other break is **hard** (`br`). The section's `x` is its first line's
 start, `y` its first baseline less the layout's first-line offset, and `w` the edge less `x` where its lines end near
 the edge, else its longest line.
@@ -527,7 +530,10 @@ A word space after code is the text's. A space after a script takes its base's s
 - **Special spaces.** A space glyph stands for the special space its gap matches within `SPACE_KIND` (0.02 em): the
   sixth, eighth and hair spaces sqa-font has, and the en and em spaces only beside an equation's sign (`WIDE_AFTER`
   "→⇌+", with a gap of `WIDE_GAP`, 0.45 em, or more). Where no one space matches, the fewest (up to five) that add up
-  to the gap (`spacesFor`). A gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's "Ø 20", its
+  to the gap (`spacesFor`), its word space the width of the face the run is drawn in (`wordOf`: sqa-scheme's 0.30
+  em, sqa-serif's 0.25, sqa-font's 0.28; summed at sqa-font Regular's whatever the run before); every
+  face draws the special spaces at their fractions (the font build keeps them so in sqa-scheme, whose sixth space had
+  taken a word space's width, , and a test holds every face to it). A gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's "Ø 20", its
   space printed at 5 pt). A space beside a sign printed at another size is the text's after it (AH CS 2026 Q1's 12 pt
   arrows, their 11 pt spaces).
 - **Spaces left out.** Where no space glyph was printed but the gap is wider than `MISSING_SPACE` (half a word

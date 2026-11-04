@@ -56,7 +56,9 @@ export const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
 export const WIDE_AFTER = "→⇌+";
 export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
-const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
+/** the word space of the face a run is drawn in, em: a gap is summed in it (sqa-scheme's 0.30, sqa-serif's 0.25, not
+ *  sqa-font Regular's 0.28 whatever the run: ) */
+const wordOf = (r: { font?: string; b?: 1; i?: 1 }) => { const m = metrics(face(r)); return m.adv[" "]! / m.upem; };
 const POINTS = "·⋅∙.";
 
 export interface Run {
@@ -188,7 +190,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   });
   const plainGaps = spaceGapsOf.filter((_, j) => !maths(chunk[spaceAt[j]! - 1]!) && !maths(chunk[spaceAt[j]! + 1]!));
   const wordGap = plainGaps.length ? median(plainGaps) : null;   // (the line's word space between words, em)
-  const wide = (gap: number, others: readonly number[]): string | null => {   // (a space unlike the chunk's others)
+  const wide = (gap: number, others: readonly number[], space: number): string | null => {   // (a space unlike the chunk's others)
     if (!ctx.spaces) return null;
     const word = others.length >= LINE_GAPS ? median(others) : null;   // (a justified line's: its gaps stretched alike, past
     const stretched = word !== null && word > ctx.space + WIDER && word <= ctx.space + STRETCH   //  a word space)
@@ -201,9 +203,9 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       return gap < word! - WIDER ? spacesFor(gap, ctx.spaces) : null;
     }                                                 // (else, a line not stretched: against a word space, those wider set as
     return gap > ctx.space + WIDER && (!others.length || others.some((o) => o <= ctx.space + SPACE_KIND))   //  printed, a word space
-      ? spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces }) : null;                                          //  and more)
+      ? spacesFor(gap, { " ": space, ...ctx.spaces }) : null;                                               //  and more)
   };
-  const spaceChar = (i: number, em: number): string => {   // (em: the size it is drawn at)
+  const spaceChar = (i: number, em: number, space: number): string => {   // (em: the size it is drawn at; space: its face's word space)
     const k = chunk[i]!;
     let before = NONE, after = NONE;
     for (let j = i - 1; j >= 0; j--) if (!sp(chunk[j]!)) { before = chunk[j]!; break; }
@@ -223,7 +225,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       const word = wordGap !== null && wordGap >= own ? wordGap : own;   //  word space where a justified line
       if (PADDING[0] <= gap - word && gap - word <= PADDING[1]) return " " + (spacesFor(gap - word, ctx.spaces) ?? "");   //  stretched it
     }                                                 //  (its stretch no padding), else the space glyph's (a unit's thin space no word's)
-    return wide(gap, [...spaceGapsOf.filter((_, j) => j !== spaceAt.indexOf(i)), ...putGaps.values()]) ?? signSpaces(before, after, gap) ?? " ";
+    return wide(gap, [...spaceGapsOf.filter((_, j) => j !== spaceAt.indexOf(i)), ...putGaps.values()], space) ?? signSpaces(before, after, gap) ?? " ";
   };
   const apart = (i: number): boolean => {             // (a space left out between chunk[i] and the glyph before)
     const k = chunk[i]!, p = chunk[i - 1]!, at = (j: number) => (j >= 0 && j < chunk.length ? chunk[j]! : NONE);
@@ -278,7 +280,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       if (underlined(k, true)) a.u = 1;
       const f = fontOf(k);
       if (f) a.font = f; else delete a.font;            // (a word space after code is the text's)
-      for (const c of spaceChar(i, a.size ?? (a.sup ? ctx.size * ctx.sup : a.sub ? ctx.size * ctx.sub : ctx.size))) add(c, a, k);
+      for (const c of spaceChar(i, a.size ?? (a.sup ? ctx.size * ctx.sup : a.sub ? ctx.size * ctx.sub : ctx.size), wordOf(a))) add(c, a, k);
       spaced = true;
       return;
     }
@@ -289,7 +291,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       if (putGaps.has(i)) {                             // (a gap as wide as a menu bar's, Higher CS 2018 Q13's: as printed)
         const narrow = ctx.spaces && gap < NARROW * ctx.space ? spacesFor(gap, ctx.spaces) : null;
         const others = [...spaceGapsOf, ...[...putGaps].filter(([j]) => j !== i).map(([, w]) => w)];
-        put = signSpaces(prev[0], k, gap) ?? narrow ?? (k >= 0 && isCode(k) ? null : wide(gap, others)) ?? " ";
+        put = signSpaces(prev[0], k, gap) ?? narrow ?? (k >= 0 && isCode(k) ? null : wide(gap, others, wordOf(a))) ?? " ";
       } else if (ctx.house && (maths(prev[0]) || maths(k)) && ctx.spaces && gap >= PADDING[0] / 2) {
         put = spacesFor(gap, ctx.spaces) ?? "";         // (a formula set against a word or a stop keeps MathType's padding:
       }                                                 //  "⟨t⟩.", 0.05 em)
@@ -417,7 +419,7 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
                                                       //  a script's: "31st May")
     const tr = (sp.r.track ?? 0) / 1000, gap = (g.a0[b.k]! - g.a1[a.k]!) / em - 2 * tr;   // (CSS spaces after the letter and the space)
     if (Math.abs(gap - ctx.space) <= WIDER) continue;
-    const put = spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces });
+    const put = spacesFor(gap, { " ": wordOf(sp.r), ...ctx.spaces });
     if (!put || put === " ") continue;
     const cs = [...sp.r.s!];
     cs.splice(sp.i, 1, ...put);

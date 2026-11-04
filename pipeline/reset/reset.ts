@@ -1,7 +1,8 @@
 // Re-setting (docs/converter/5_assembly.md, "Re-setting"): a document printed in another face than the house sans, set
 // in the site's faces at its printed size (never above HOUSE_SIZE), each text fitted to the room it printed in.
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
-//   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
+//   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body) (its steps kept where the
+//     body is the house size printed rounded, SIZE_GRID); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
 //   resetFrames(frames, printed, target, scale, ink, glyph, moved?) -> the report: a side's frames re-set in place (moved:
 //     each object's grid move, grid.ts, made just before: what it moved from, and its room to the edge less by it)
@@ -35,11 +36,16 @@ import { trace, TRACING } from "../core/trace.ts";
 import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
 import { atStrokes, bendsOf } from "./strokes.ts";
-import { r2 } from "../core/geom.ts";
+import { r2, roundEven } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
 import { KEEPS, SET_WITH } from "../text/design.ts";
 
 export const HOUSE_SIZE = 11;
+const SIZE_GRID = 0.12;             // pt: Word's PDFs print a size rounded to a 600 dpi grid, laid out at its own: 11 pt printed at
+                                    // 11.04, its advances and steps 11 pt's. A body this near over HOUSE_SIZE is drawn at 11 (at
+                                    // 11.04 its lines ran over print: N5 Mathematics' schemes' 3 pt over, 102 to 304) and its
+                                    // steps kept in points (scaled with it, a re-set text's lines stepped 0.05 pt short each, a
+                                    // long text's last lines a point off their row: )
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
@@ -50,8 +56,8 @@ export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { grou
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
 
 export function target(ctx: QuestionContext, doc: SourceName, style: Style): { style: Style; scale: number } {
-  const scale = Math.min(1, HOUSE_SIZE / style.size);
-  let out: Style = { ...style, size: r2(style.size * scale), ps: r2(style.ps * scale) };
+  const scale = Math.min(1, HOUSE_SIZE / style.size), rounded = scale < 1 && style.size <= HOUSE_SIZE + SIZE_GRID;
+  let out: Style = { ...style, size: r2(style.size * scale), ...(rounded ? { lf: roundEven(style.lf / scale, 4) } : { ps: r2(style.ps * scale) }) };
   if (ctx.measures(doc).profile.body.family === "text-serif") {        // (the modern papers' spacing: the newest paper's)
     const newest = ctx.course.newest();
     if (newest) { const m = styleOf(ctx.measures(ctx.course.sourceOf(newest, "paper"))); out = { ...out, lf: m.lf, ps: m.ps, sup: m.sup, sub: m.sub }; }

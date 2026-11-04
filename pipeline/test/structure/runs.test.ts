@@ -118,7 +118,7 @@ test("kerning: a re-set document is decided once, by the share of its strong pai
 test("runs: an old scheme's Times text is set in sqa-serif, its fixed spaces too (a sixth space)", () => {
   const serifCtx: RunCtx = { ...ctx, house: false, serifBody: true };
   const specs = set("a", 100, kern, 0, { font: 1 }), x = specs[0]!.x + width("a", 11);
-  specs.push({ c: " ", x, y: 100, sz: 11, w: width(" ", 11), font: 1 }, ...set("b", x + width(" ", 11) + 11 / 6, kern, 0, { font: 1 }));
+  specs.push({ c: " ", x, y: 100, sz: 11, w: 0.25 * 11, font: 1 }, ...set("b", x + 0.25 * 11 + 11 / 6, kern, 0, { font: 1 }));   // (Times' word space, 0.25 em, and a sixth)
   const pg = page(specs), ln = pg.lines(), out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), serifCtx);
   assert.deepEqual(out.map((r) => [r.s, r.font]), [["a \u2006b", "serif"]]);   // (sqa-serif has InDesign's fixed spaces: docs/fonts.md)
 });

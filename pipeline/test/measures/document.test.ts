@@ -26,3 +26,15 @@ test("a house-named body Word set is no house paper: its lines hold no one step 
   assert.equal(family("modern_2025_paper"), "house");
 });
 
+test("a document's line step is measured over runs of lines, a coarse grid's rounding cancelled (N5 History 2019's scheme: gaps of 12.72 and 12.84 pt, its texts stepping 12.77); the gaps' mode still chooses which step", () => {
+  const course = loadCourse("n5-history"), names = buildNames(course), lf = measureDoc(loadDoc(course, "modern_2019_ms", names)).text.lf;
+  assert.ok(Math.abs(lf - 12.77 / 11.04) <= 0.002, String(lf));   // (its 11.04 pt lines 12.77-12.78 apart; 1.15 from single gaps' mode: 0.08 pt short a line)
+  const later = measureDoc(loadDoc(course, "modern_2025_ms", names)).text.lf;   // (a 300 dpi grid: gaps of 12.72 and 12.96 pt, a
+  assert.ok(Math.abs(later - 12.776 / 11.04) <= 0.002, String(later));        //  26-line text 12.776 apart first to last)
+});
+
+test("a document's line step is its gaps' mode's: runs of lines at another step do not choose it (a cover's display lines, a scheme's one-line bullets)", () => {
+  const lf = (c: string, src: string) => { const course = loadCourse(c); return measureDoc(loadDoc(course, src, buildNames(course))).text.lf; };
+  assert.equal(lf("n5-mathematics", "modern_2019_paper"), 1.2);   // (its runs: the cover's 18 pt "National / Qualifications / 2019" at 20 pt, the instructions at 1.2)
+  assert.ok(Math.abs(lf("n5-design-and-manufacture", "modern_2014_ms") - 12.78 / 11.04) <= 0.002);   // (its bullets step 13.50 pt, a line and the space after a paragraph)
+});
