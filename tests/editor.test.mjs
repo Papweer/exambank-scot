@@ -259,19 +259,19 @@ async function adding() {
   await page.mouse.click(p.x, p.y);
   await pause(200);
   m = await made(); now = await cellYs();
-  const d3 = moved(was, now, ["o95", "o96", "o97", "o98", "o99", "o105"]), row1 = await rowOf();
-  check(m?.fk === "ms:c" && m.x === 4.2 && Math.abs(m.w - 184.6) < 1 && m.y > 29 && m.y < 40 && d3.slice(0, 4).every(v => v === 0) && d3[4] > 10 && d3[4] === d3[5] && row1 > row0,
+  const d3 = moved(was, now, ["o85", "o86", "o87", "o88", "o90"]), row1 = await rowOf();   // (the cell's lines read as its texts since full run 2)
+  check(m?.fk === "ms:c" && m.x === 4.2 && Math.abs(m.w - 184.6) < 1 && m.y > 29 && m.y < 40 && d3.slice(0, 3).every(v => v === 0) && d3[3] > 10 && d3[3] === d3[4] && row1 > row0,
         "adding: in a marking table, into the cell clicked, as wide as it", `${JSON.stringify(m)} ${d3} ${row0} -> ${row1}`);
   // typed longer: the cell's row grows to hold it, what is under it in the cell moving down (the maintainer's bug list)
-  const under0 = (await cellYs()).o105;
+  const under0 = (await cellYs()).o90;
   for (let i = 0; i < 6; i++) { await page.keyboard.press("Enter"); await page.keyboard.type("more"); }
   await pause(200);
-  const row2 = await rowOf(), under1 = (await cellYs()).o105;
+  const row2 = await rowOf(), under1 = (await cellYs()).o90;
   check(await page.evaluate(() => ET?.ref?.fk) === "ms:c" && row2 > row1 + 60 && under1 > under0 + 60 && Math.abs((row2 - row1) - (under1 - under0)) < 1,
         "typing: lines typed into a marking cell grow its row, what is under the text in the cell moving down with it", `${row1} -> ${row2}, ${under0} -> ${under1}`);
   for (let i = 0; i < 6 * 5; i++) await page.keyboard.press("Backspace");
   await pause(200);
-  const row3 = await rowOf(), under2 = (await cellYs()).o105;
+  const row3 = await rowOf(), under2 = (await cellYs()).o90;
   check(Math.abs(row3 - row1) < 0.5 && Math.abs(under2 - under0) < 0.5, "typing: the lines deleted again, the row shrinks back and what is under the text comes back up",
         `${row2} -> ${row3} (${row1}), ${under1} -> ${under2} (${under0})`);
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
@@ -282,16 +282,16 @@ async function adding() {
     const r = sf.el.getBoundingClientRect();
     return { x: r.left + b.x + Math.min(15, b.w / 2), y: r.top + b.y + b.h / 2, parent: b.parent }; }, id);
   await page.evaluate(() => edSelect([]));
-  let bx = await boxOf("o105");
+  let bx = await boxOf("o90");
   await page.mouse.click(bx.x, bx.y);
   await pause(200);
-  check(await picked(page) === "o105" && bx.parent === null && await page.evaluate(() => !edBoxes(edSurfaceOf({ fk: "ms:c" })).some(b => b.fk === "ms:c" && b.o.t === "table")),
+  check(await picked(page) === "o90" && bx.parent === null && await page.evaluate(() => !edBoxes(edSurfaceOf({ fk: "ms:c" })).some(b => b.fk === "ms:c" && b.o.t === "table")),
         "marking: a text in a marking row is picked by a click, at the row's level; its table is no thing to pick", await picked(page));
   const rowA = await rowOf();
   await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y + 300, { steps: 8 }); await page.mouse.up();
   await pause(300);
   const rowB = await rowOf();
-  bx = await boxOf("o105");
+  bx = await boxOf("o90");
   await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y - 300, { steps: 8 }); await page.mouse.up();
   await pause(300);
   check(rowB > rowA + 20 && Math.abs(await rowOf() - rowA) < 1.5, "marking: a text dragged past the row's foot grows it, and back up the row shrinks again (to where the drag left it)", `${rowA} -> ${rowB} -> ${await rowOf()}`);
