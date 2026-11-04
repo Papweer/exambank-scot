@@ -362,7 +362,7 @@ function renderOne(main) {
   main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
     <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       <div id="pr-progress">${progressHtml()}</div>
-      ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}
+      ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"` })}
       <div class="pr-onetools">${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>

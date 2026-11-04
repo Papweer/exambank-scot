@@ -153,9 +153,11 @@ const ICONS = {
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 // a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"; its text its tip, unless
-// attrs give a title
-const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
-  `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
+// attrs give a title; a forward arrow after its word, on the side it goes (Next ›, Start ›)
+const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) => {
+  const i = ic ? icon(ic) : "", l = `<span class="lbl">${esc(text)}</span>`;
+  return `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic === "right" ? l + i : i + l}</button>`;
+};
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
 // a part's letter at its depth, as the papers number them: (a), (i), (A); partNamer(labels), as a question's parts letter

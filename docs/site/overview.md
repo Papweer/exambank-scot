@@ -222,6 +222,8 @@ Conventions:
 - A height taken from the screen's is in `dvh`, never `vh`: Safari's bars take part of an iPad's screen and shrink or
   grow as the page scrolls, and `vh` is the height without them, so a window, a menu or a sticky panel sized by it ran
   under the bars. A least height that should not move as they do is in `svh` (the editor's desk).
+- A button's arrow is on the side it goes: `btn` puts a right arrow after its word (Next ›, Start ›, Carry on ›), any
+  other icon before it (‹ Previous).
 - Each page's state is one object: `state` (app.js), `B` (Browse), `PR` (Practice), `BD` (the builder), `CV` (covers),
   `LB` (My library), `ED` (the editor).
 - The keyboard's focus is kept: a page drawn again finds the control that had it by what it does (its id, or its
