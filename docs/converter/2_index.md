@@ -208,8 +208,13 @@ row of titles); drawings outside furniture no larger than `TALL` (20 pt) either 
 outline character), and larger drawn shapes, never rules, across the line only (a drawing beside a number rising over
 its line: old AH Biology 2009 Q21's Hydra and its label "mouth"; old AH Mathematics 2012 MS Q7 (a)'s graph). A box counts when it overlaps the top by more than half a point, starting within `REACH` (30 pt)
 above; a loose box (a glyph under 0.8 of the page's text size alone on a line of such glyphs, or a drawn shape) counts
-when it touches within `TOUCH` (1 pt): a fractional exponent's numerator, vector arrows, a matrix's top row. It repeats
-from the new top until nothing rises.
+when it touches within `TOUCH` (1 pt): vector arrows, a matrix's top row. A stacked script fraction is one box: its bar
+(a level drawing no wider than `TALL`) with the small glyphs centred over and under it whose ink lies within `STACK` (0.5
+em of their size, the formula reader's `DEN_GAP`) of it, so a line its denominator stands on climbs to its numerator
+(MathType sets them 0.29 to 0.39 em off the bar, more than `TOUCH`: N5 Mathematics 2015 Q14's 8^(5/3) and 2021 Q15's
+16^(3/2), Higher Mathematics 2021 Q6's x^(3/2), 2024 Q5's and 2026 Q10's limits π/7 and π/3, AH Mathematics of
+Mechanics 2016 Q13's e^(x/12): each numerator had been the question before's, a region of its own on the next page or
+the foot of its last). It repeats from the new top until nothing rises.
 
 A part's start climbs over its label's line only as far as that line's text runs (`textEnd` in `index/parts.ts`): the
 words within a line's height of the label, on to the first gutter wider than `WORD_APART`. What stands past the

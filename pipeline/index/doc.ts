@@ -28,6 +28,9 @@ export const TALL = 20;             // pt: a drawing no larger than this either 
 export const REACH = 30;            // pt: how far above a line its ink may rise
 export const TOUCH = 1.0;           // pt: a loose box (a lone script, a drawn arrowhead) this close above a line is its
 export const SCRIPT = 0.8;          // of the page's text size: a glyph smaller is a script
+export const STACK = 0.5;           // em of a part: a stacked script fraction's numerator and denominator ink lie this
+                                    // close over and under its bar (the formula reader's DEN_GAP; MathType's 0.29-0.39)
+const BAR_TOUCH = 0.25;             // pt: a fraction's part may run this far into its bar's line (the formula reader's)
 export const ROW_RULE = 100;        // pt: a row rule spans this or more, ROW_DRAWN of it drawn (G5)
 export const ROW_DRAWN = 0.8;
 
@@ -247,10 +250,29 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
   const body = sizes.length ? sizes[sizes.length >> 1]! : 0, small = (k: number) => g.size[k]! < SCRIPT * body;
   const lineSmall = new Map<number, boolean>();
   for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) { const l = ls.line[k]!; lineSmall.set(l, (lineSmall.get(l) ?? true) && small(k)); }
+  const boxOfGlyph = (k: number): Box => [Math.min(g.box[4 * k]!, g.ink[4 * k]!), Math.min(g.box[4 * k + 1]!, g.ink[4 * k + 1]!), Math.max(g.box[4 * k + 2]!, g.ink[4 * k + 2]!), Math.max(g.box[4 * k + 3]!, g.ink[4 * k + 3]!)];
+  const scripts: number[] = [];
   for (let k = 0; k < g.n; k++) {
     if (isSpace(g.c[k]!) || fu.glyph[k]) continue;
-    boxes.push(Math.min(g.box[4 * k]!, g.ink[4 * k]!), Math.min(g.box[4 * k + 1]!, g.ink[4 * k + 1]!), Math.max(g.box[4 * k + 2]!, g.ink[4 * k + 2]!), Math.max(g.box[4 * k + 3]!, g.ink[4 * k + 3]!));
+    boxes.push(...boxOfGlyph(k));
     loose.push(small(k) && lineSmall.get(ls.line[k]!) === true ? 1 : 0);
+    if (small(k) && g.dir[k] === 0) scripts.push(k);
+  }
+  // a stacked script fraction is one box: its bar (a level drawing no wider than TALL) with the small glyphs centred over
+  // and under it within STACK of their size, so a line its denominator stands on reaches its numerator (N5 Mathematics
+  // 2021 Q15's 16^(3/2) atop its page: the bar 1.2 pt over the line's top, the 3 1.3 pt over the bar, both left above
+  // the question; Higher Mathematics 2024 Q5's π/7)
+  const centred = (k: number, x0: number, x1: number) => { const c = (g.ink[4 * k]! + g.ink[4 * k + 2]!) / 2; return x0 - 0.5 <= c && c <= x1 + 0.5; };
+  for (let d = 0; d < ds.n; d++) {
+    if (fu.drawing[d] || ds.kind[d] !== DrawKind.H) continue;
+    const x0 = ds.box[4 * d]!, y0 = ds.box[4 * d + 1]!, x1 = ds.box[4 * d + 2]!, y1 = ds.box[4 * d + 3]!;
+    if (x1 - x0 > TALL) continue;
+    const num = scripts.filter((k) => centred(k, x0, x1) && g.ink[4 * k + 3]! <= y0 + BAR_TOUCH && y0 - g.ink[4 * k + 3]! <= STACK * g.size[k]!);
+    const den = scripts.filter((k) => centred(k, x0, x1) && g.ink[4 * k + 1]! >= y1 - BAR_TOUCH && g.ink[4 * k + 1]! - y1 <= STACK * g.size[k]!);
+    if (!num.length || !den.length) continue;
+    const parts = [...num, ...den].map(boxOfGlyph);
+    boxes.push(Math.min(x0, ...parts.map((b) => b[0])), Math.min(y0, ...parts.map((b) => b[1])), Math.max(x1, ...parts.map((b) => b[2])), Math.max(y1, ...parts.map((b) => b[3])));
+    loose.push(0);
   }
   for (let d = 0; d < ds.n; d++) {
     if (fu.drawing[d]) continue;

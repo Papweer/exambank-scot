@@ -36,6 +36,15 @@ test("N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region fro
   }
 });
 
+test("N5 Mathematics 2021 P: Q15's 16^(3/2) atop its page starts at its numerator, a stacked script fraction one box (G12); Q14 ends on its own page", () => {
+  const course = loadCourse("n5-mathematics"), names = buildNames(course), doc = loadDoc(course, "modern_2021_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const first = findQuestions(ix).questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
+  const r = at(15).regions[0]!;
+  assert.equal(r.page, 11);
+  assert.ok(r.rect[1] < 74 && at(15).box[1] > 83, `Q15 from ${r.rect[1]}`);   // (the 3 from 73.7, the bar at 82.2, the number's line at 83.7)
+  assert.ok(!at(14).regions.some((x) => x.page === 11), "Q14 holds no region of the 3 alone");
+});
+
 test("Revised Higher Biology 2013 P: Q8 and Q9 side by side over Q10, their set-up across the page, no rule between them", () => {
   const course = loadCourse("higher-biology"), names = buildNames(course), doc = loadDoc(course, "revised_higher_2013_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const { questions } = findQuestions(ix), first = questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
