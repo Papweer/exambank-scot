@@ -96,7 +96,7 @@ export function fontcheck(dirs: readonly string[]): string[] {
       if (!path.basename(f).startsWith("sqa-")) found.push(`${rel(f)}: a font file not the site's own`);
       continue;
     }
-    if (![".json", ".js", ".css", ".html", ".svg"].includes(ext) || path.basename(f) === "search.json") continue;   // (search: the questions' words)
+    if (![".json", ".js", ".css", ".html", ".svg"].includes(ext) || /^search(\.[0-9a-f]+)?\.json$/.test(path.basename(f))) continue;   // (search: the questions' words; the build's versioned, search.<v>.json)
     const text = fs.readFileSync(f, "utf8");
     if (ext === ".json") {
       if (!/font-family|font\s*:/.test(text) || !faces.test(text)) continue;   // (a name only in a font declaration: most files hold none)
