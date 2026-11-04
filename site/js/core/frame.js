@@ -2,10 +2,11 @@
 // tall it is drawn, and a piece with its answer spaces closed up. Shared by the site's pages and the converter.
 //   walk(objects, ox, oy)            every object with its offset from the frame (a cell's objects placed in the cell)
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
-//   frameCuts(frame, style)          where it can be cut between pages: the lines no object crosses (the builder's)
+//   frameCuts(frame, style)          where it can be cut between pages: the lines no object crosses (the builder's),
+//                                    a text's formula that rises above its top among them (textRise)
 //   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
 import { getMetrics } from "./fontmetrics.js";
-import { place, lineSize, sectionStyle } from "./layout.js";
+import { place, lineSize, sectionStyle, textRise } from "./layout.js";
 
 export function* walk(objects, ox = 0, oy = 0) {
   for (const o of objects || []) {
@@ -43,11 +44,11 @@ export function frameHeight(frame, style) {
 }
 // Where a frame can be cut between pages (a piece or a marking row taller than a page: the builder's booklet.js), top
 // down: each object's top that no object above it reaches past, as the converter joined a part printed over two pages
-// at such a line. A turned object is taken to reach its width both ways (where it turns about is not known here); a
-// slot reaches nothing.
+// at such a line; a text's top the highest it draws (a first line's formula over its line: textRise). A turned
+// object is taken to reach its width both ways (where it turns about is not known here); a slot reaches nothing.
 export function frameCuts(frame, style) {
   const spans = (frame.objects || []).filter(o => o.t !== "slot")
-    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [o.y || 0, reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
+    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [(o.y || 0) - (o.t === "text" ? textRise(o, style) : 0), reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
   const cuts = [];
   let low = -Infinity;
   for (const [top, bottom] of spans) {

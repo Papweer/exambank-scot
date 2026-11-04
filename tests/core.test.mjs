@@ -4,8 +4,8 @@
 //   node tests/core.test.mjs   (run first by npm test; about two seconds)
 import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
-import { place, textBox, wordsOf } from "../site/js/core/layout.js";
-import { addMaths } from "../site/js/core/maths.js";
+import { place, textBox, textRise, wordsOf, first } from "../site/js/core/layout.js";
+import { addMaths, mathsKey } from "../site/js/core/maths.js";
 import { texSpeak, texSpeech, figureWords } from "../site/js/core/speech.js";
 import { compact } from "../site/js/core/compact.js";
 import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
@@ -45,6 +45,17 @@ addMaths(golden.maths);
     if (lines.length && textBox(c.section, c.style) < lines.at(-1).baseline) off.push(`${c.id}: a height above its last baseline`);
   }
   check(!off.length, "layout: words end with their line, a text's height reaches its last line", off.slice(0, 5).join("; "));
+}
+// textRise: a first line's formula taller than the line's half-leading and ascent reaches above the text's top by the
+// difference (a matrix, 20 pt over its baseline), drawn `dy` lower by that less; plain words and the golden texts' own
+// formulas never reach below its top
+{
+  addMaths({ [mathsKey("M", 11, {})]: { w: 30, h: 20, d: 15 } });
+  const st = { ...STYLE }, top = first([{ s: "x" }], st), t = runs => ({ w: 400, paras: [{ runs }] });
+  check(near(textRise(t([{ s: "For " }, { tex: "M" }]), st), 20 - top), "textRise: a matrix over its first line", `${textRise(t([{ s: "For " }, { tex: "M" }]), st)} vs ${20 - top}`);
+  check(near(textRise(t([{ tex: "M", dy: 3 }]), st), 17 - top), "textRise: a formula drawn lower rises less");
+  check(textRise(t([{ s: "Plain words" }]), st) === 0, "textRise: plain words rise nothing");
+  check(golden.cases.every(c => textRise(c.section, c.style) >= 0), "textRise: never negative");
 }
 
 const text = (id, x, y, w, h) => ({ id, t: "text", x, y, w, h, paras: [{ runs: [{ s: id }] }] });

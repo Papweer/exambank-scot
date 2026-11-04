@@ -24,3 +24,4 @@ export function lineWidth(ln: Run[], hang: number, style: Style, measure?: Measu
 export function place(section: Section, style: Style, measure?: Measure): Line[];
 export function wordsOf(section: Section, style: Style, measure?: Measure): Word[][];
 export function textBox(section: Section, style: Style): number;
+export function textRise(section: Section, style: Style): number;

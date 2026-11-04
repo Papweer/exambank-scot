@@ -20,6 +20,8 @@
 //                               (size: its largest letter's; a letter's face, size, baseline and scales), a word a run's
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
 //   textBox(section, style)     the section's height, from its top to its last line's text, subscript or formula depth
+//   textRise(section, style)    how far above its top it draws: a formula taller than its line's half-leading and
+//                               ascent (its top is its first line's, not its tallest formula's)
 import { getMetrics, faceTables, face, isSelector } from "./fontmetrics.js";
 import { mathsBox, mathsStandIn } from "./maths.js";
 
@@ -202,4 +204,19 @@ export function textBox(section, style) {
     else if (run.sub && run.s) depth = Math.max(depth, scriptShift(run, st) + d * size(run, st));
   }
   return last.baseline + depth;
+}
+
+/** how far above its top a section draws (0 where nothing does): its top is its first line's, half its leading over
+ *  its ascent, so a formula taller than that (as drawn, `dy` lower) reaches above it, as old AH Mathematics 2011 P1
+ *  Q4 (b)'s matrix does by 16.7 pt. (A superscript's ascent passes the line's top by a point at most, its ink not at
+ *  all: no letter's ink reaches its face's ascent.) textBox's other end: a frame starting on one holds it */
+export function textRise(section, style) {
+  const st = sectionStyle(section, style);
+  let rise = 0;
+  for (const line of place(section, style)) for (const { run } of line.runs) {
+    if (!("tex" in run)) continue;
+    const b = mathsBox(run, size(run, st));
+    if (b) rise = Math.max(rise, b.h - (run.dy ?? 0) - line.baseline);
+  }
+  return rise;
 }

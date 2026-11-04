@@ -81,6 +81,10 @@ paragraph's lines after its first start at `hang`, and a `tab` run jumps to it.
   scales; a formula is one word. The comparison and the overlap check pair them with the printed words.
 - `textBox(section, style)` → the text's height: its last baseline plus the deepest of the line's descent, a formula's
   depth and a lowered run's descent.
+- `textRise(section, style)` → how far above its top the text draws: a text's top is its first line's (half its
+  leading over its ascent), so a formula taller than that reaches above it, by its drawn height less the baseline (a
+  matrix or a built-up fraction, up to 30 pt: old AH Mathematics 2012 P1 Q16 (b)). A superscript is not counted: its
+  ink stays under its line's top. 0 where nothing rises.
 
 A formula never makes a line taller: its line is led by its run's size like any other run's, whatever its height.
 
@@ -282,7 +286,8 @@ the converter's re-setting and text overrides and the editor's adding.
   `h` and its children, a table its rows, a slot nothing. So a text typed longer in the editor stays inside its question
   everywhere it is drawn. No question as converted reaches below its `h`.
 - `frameCuts(frame, style)` → where a frame could be cut between pages, top down: each object's top that no object
-  above it reaches past (a turned object taken to reach its width both ways; a slot nothing). The paper builder cuts
+  above it reaches past (a text's top less its `textRise`, so no cut goes through a formula; a turned object taken to
+  reach its width both ways; a slot nothing). The paper builder cuts
   only questions of your own there: a bank question's part is cut only where its paper's page broke
   ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)).
 - `closeSpaces(piece)` → the piece with the answer spaces inside it closed up: what is under each space moves up to
@@ -378,7 +383,7 @@ laptop), and to be seen in the print check on a real iPad (audit README, Before 
 
 | Command | What it checks |
 |---|---|
-| `npm test` (first, `tests/core.test.mjs`, under a second) | The layout model against its golden placements; `wordsOf` and `textBox` against `place`; compaction and re-breaking on small made-up frames and texts |
+| `npm test` (first, `tests/core.test.mjs`, under a second) | The layout model against its golden placements; `wordsOf` and `textBox` against `place`; `textRise` on a made-up matrix; compaction and re-breaking on small made-up frames and texts |
 | `npm run test:pipeline` | Among the pipeline's unit tests, MathJax's tuning (`pipeline/test/maths/mathjax.test.ts`: radicals, function names, matrices, italic correction, digit faces, `ss2`, points and dots, tall brackets, brackets and operators by ink, fractions, errors and sizes) and the glyph sheet (`pipeline/test/tools/glyphsheet.test.ts`) |
 
 **The golden placements**, `tests/layout_golden.json`: 531 texts from the papers' frames, each with its style and the
