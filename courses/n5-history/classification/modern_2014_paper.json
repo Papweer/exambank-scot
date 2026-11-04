@@ -76,8 +76,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The 2014 paper was set for the earlier National 5 course, and its \"How fully\" source question is no longer in the current paper. The context and its content on Bruce after Bannockburn are still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -116,8 +116,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "This is a 2014 Standard Grade-era N5 paper question; the 5-mark 'How fully' source question is not in the current course (from 2018), where 'How fully' questions are 5 marks only in the Scottish and British sections' sources, but this paper's format and marking differ. The content (growth of Protestantism, Reformation) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -216,8 +216,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 'How fully does Source B explain' question (5 marks, source plus recall) is an old-course type; the current course examines it as a 5-mark 'How fully does Source…' question, but the content (arguments for Union) is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -296,8 +296,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 'How fully does Source A describe' format (5 marks, source plus recall) is from the older 2014 course. From 2018 the current paper's sourced questions are usefulness, compare and similar types, so the question type is no longer set. The migration content itself is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -356,8 +356,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the earlier National 5 course (Era of the Great War 1910–1928); the question's topic, women in munitions factories, is still in the current course, but the 5-mark usefulness format differs from the current 80-mark paper."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -376,8 +376,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 2014 paper from the older Intermediate-style course; the 'How fully' 5-mark source question is not in the current course, though the conscientious objectors content (GWAR.society) is still taught."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -416,8 +416,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "no",
-  "course_note": "This is the 2014 National 5 paper with an 8-mark 'To what extent' question; the current course (from 2018) uses a 9-mark judgement question. The Battle of Hastings content (MEDI.normans) is still taught, so the content is on the course but the format is not."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -476,8 +476,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the old National 5 specification, with an 8-mark 'To what extent' question; the content (James VI and I and Parliament, 1603-1625) is still on the current course as THREE.political, but the 8-mark format is replaced by 9 marks."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -616,8 +616,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is an 8-mark 'To what extent' question from the 2014 course. The current course sets the judgement question for 9 marks, but the content (coal mining, CHANGE.industry) is still on the course, so the question is largely valid."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -916,8 +916,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The 2014 paper was set for the old Intermediate/National 5 course with a 6-mark 'How fully' question; the current course (from 2018) no longer sets this question type in this form, though the USA 1850–1880 content on westward expansion is still taught."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -1076,8 +1076,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 2014 paper set for the older course: its 6-mark 'How fully' source question was dropped when the course was revised for 2018. The Russian Revolution context is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -1156,8 +1156,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the older Intermediate-style National 5 (Standard Grade/Revised) course; the 6-mark 'How fully' source question is not in the current course (from 2018 the source questions are different, with 'How fully' not a 6-mark question)."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -1236,8 +1236,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The question is a 2014 Intermediate-style 'How fully' source question (Source C with recall). The 2014 course had source-based questions; the current course (from 2018) tests the 'How fully' type in a similar form, so it is only partly comparable, though the content (civil rights campaigns) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1276,8 +1276,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "A 5-mark 'Describe' question was set in the 2014 N5 paper; the current course asks 'Describe' in the same way, and Versailles terms remain in APPEASE.treaties, so the content is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -1296,8 +1296,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The 2014 paper was set for the old Standard Grade-style National 5 (Curriculum for Excellence, pre-2018) format; the 6-mark 'How fully' source question no longer appears in the current 80-mark paper, though the League of Nations content is still on the course as part of Paris peace treaties and League, to 1933."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1396,8 +1396,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the earlier National 5 course. The 'How fully' question is not in the current 2018+ papers, which use other source question types. The content, the French Resistance in occupied Europe, is still on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1416,8 +1416,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "2014 paper from the older National 5 course (2014 to 2017), not the current course examined from 2018; the content, an explain question on the Russian capture of Berlin in 1945, is still taught in WORLD.victories, so the only difference is the paper's age."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1436,8 +1436,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the earlier National 5 course; the Cold War context (1945–1989) is still on the current course. The question is a standard 'explain the reasons why' on the emergence of the Cold War, which the current course still has."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -1456,8 +1456,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This 2014 paper was set for the old Standard Grade-style National 5 structure; the 6-mark 'How fully' source question (with Source A and recall) is not in the current course, which uses a 5-mark how-fully question. The Vietnam content itself is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -1496,7 +1496,7 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014 paper was set for the earlier National 5 specification; this question is a 5-mark describe question, while the current course has 4-mark describe questions. The content (Cuban Missile Crisis impact) is still on the current course under flashpoints."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -8,19 +8,19 @@
     "marks": 5,
     "topic": "PHY.atmosphere",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.map"
     ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The ITCZ and air mass explanation of West African rainfall belongs to the 2015-18 Higher. The current course keeps the ITCZ but not this air-mass and rainfall-pattern comparison, so it is only partly on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -301,7 +301,7 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2015-2018 skills question (Application of geographical skills) is judged on the map and sources; the content matches the current Higher skills question, so it is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

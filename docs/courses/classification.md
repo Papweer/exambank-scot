@@ -136,8 +136,17 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   options by letter, a picture as `[picture]`; the marking instructions part by part (the multiple-choice key, the
   scheme's column titles); then the parts to label.
 - **The instructions** (`system()`): the task, `fields.md`, the family's kinds, the course's Topics, Relationships
-  (with each relationship as its sheet prints it), Routine and Challenging, and how to judge and answer. About 10,000
-  to 20,000 tokens a course (Higher Physics about 9,600, N5 Computing Science about 19,700).
+  (with each relationship as its sheet prints it), the current specification's assessed content where the course has
+  it (`reference/course_spec.txt`: its "Skills, knowledge and understanding for the course assessment", cut from
+  `course_spec.pdf` by its contents list; what `on_course` and the `OFF` codes are judged against),
+  Routine and Challenging, and how to judge and answer. About 10,000 to 30,000 tokens a course (Higher Physics about
+  9,600 without its specification, N5 Computing Science about 19,700). The text holds the key areas, not the course
+  support notes, which also name assessable content (Higher Human Biology's lysosomes, under phagocytosis): a review
+  run of 2026-11-04 called three questions off for that, put right by hand.
+- **A review** (`run --review --force ids…`): each question also carries its labels as they stand (its classification
+  file's) and what `tools/check.py` finds wrong with them, to resolve rather than restate, and answers every field
+  with a `review_note` saying what it changed and why (kept in the run's answers; `merge` leaves it out). A course
+  whose taxonomy has no `OFF` topic is answered `yes` only (the schema).
 - **The answer's schema** (`schema()`) fixes the vocabulary: a topic, kind or relationship the course does not have
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
@@ -220,9 +229,9 @@ All free. `classify.py report`:
   question's (each alternative's, for a question's alternatives);
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
   `on_course` yes, partial or no, and as its parts' topics say: "no" with every labelled part an `OFF` topic, "partial"
-  with a marked part on the course, anything but "yes" only where the course's taxonomy has an `OFF` topic (audit
-  ; on 2026-11-03 it lists 182 to correct by hand, in 12 courses, the Biology courses and the two
-  Histories most);
+  with a marked part off the course and one on it (so a question of one marked part is yes or no), anything but "yes"
+  only where the course's taxonomy has an `OFF` topic (: on 2026-11-04 it listed 268 in
+  20 courses, which a review run settled, 266 of them, the rest by hand);
 - every question the site keeps labelled;
 - every identical copy (`identical.json`) has its kept copy's facts (type, marks, its parts and their marks), and is
   never of the same paper (a paper's alternative sections each print it). Other wording or numbers it does not see (the

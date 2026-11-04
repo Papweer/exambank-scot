@@ -551,22 +551,22 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 25,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Toxic organic chemicals, lethal concentrations and biomagnification belong to the old AH Environmental/Biodiversity content, not the current key areas, apart from the data-conclusion skill."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 13,
@@ -997,7 +997,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1011,7 +1011,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1023,7 +1023,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1038,7 +1038,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Enzyme kinetics (Michaelis constant, turnover number, competitive inhibition) is old AH Biotechnology content; the current course has no enzyme kinetics, so all parts are off the course."
+  "course_note": "Part (b) tests competitive inhibition and its effect on Km, which the current course does not include. Parts (a) and (c) need only the question's own definitions and data, so they are on the course."
  },
  {
   "marks": 15,
@@ -1054,12 +1054,12 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "B",
     "marks": 15,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1071,8 +1071,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part A (glucose structure and polysaccharides: starch, glycogen, cellulose, glycosidic bonds) is not named in the current key areas. Part B (PCR and DNA profiling) is not on the current course either, since it was a Biotechnology-unit topic."
+  "on_course": "no",
+  "course_note": "Both options test content the current course no longer has: (A) glucose structure and the glucose polysaccharides (starch, glycogen, cellulose, glycosidic bonds); (B) PCR and DNA profiling. Neither is in the current key areas."
  },
  {
   "marks": 5,
@@ -1541,7 +1541,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -1556,7 +1556,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1607,7 +1607,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "The whole question tests the old AH Physiology, Health and Exercise unit: BMI and obesity data, and body composition by bioelectrical impedance analysis. The current course does not name these."
+  "course_note": "Off the course: (a)(i) BMI measurements, (a)(iv) obesity as a risk factor for a medical condition, (b)(i) the principle of bioelectrical impedance analysis, (b)(ii) a limitation of BIA (old AH Physiology, Health and Exercise). On the course: (a)(ii) and (a)(iii), which need only the graph."
  },
  {
   "marks": 4,
@@ -1712,7 +1712,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1735,7 +1735,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "d",
@@ -1752,7 +1752,7 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the old AH Physiology, Health and Exercise unit: energy expenditure, thermic effect of food and direct versus indirect calorimetry, none of which the current course has."
+  "on_course": "partial",
+  "course_note": "Parts a and d test the old AH Physiology unit (thermic effect of food, direct versus indirect calorimetry), which the current course does not have. Part b needs only the graph's data; part c is error bars (Investigative biology), so both are on the course."
  }
 ]

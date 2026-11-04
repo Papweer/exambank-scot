@@ -176,8 +176,8 @@
   ],
   "q": 10,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Graafian follicle and corpus luteum sequence in the ovary is old-course wording; the current course covers follicle development, ovulation, corpus luteum and progesterone, so mostly still examinable."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -564,8 +564,8 @@
   ],
   "q": 28,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Plant growth investigation with phosphate culture solutions (old Higher Biology experimental design context) is not part of the current Higher Human Biology course; it is a generic experimental design item from the old Higher."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -918,10 +918,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "Structure Z is the prostate gland (or seminal vesicle).",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },
@@ -932,7 +930,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -942,8 +940,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (b)(ii) asks how a named substance from the prostate or seminal vesicles aids fertilisation (prostaglandins, enzymes for viscosity); the current course names only the fluids' role in nourishing and aiding sperm movement. Other parts are on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -1390,7 +1388,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1460,8 +1458,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on pollution, nitrates and phosphates in a loch (eutrophication) from the old Higher Environmental Biology/ecology content; the current Higher Human Biology course has no such content. The graph and design skills are still tested."
+  "on_course": "partial",
+  "course_note": "Parts f and g test eutrophication and nitrate pollution (fertiliser run-off, algal bloom, oxygen depletion) from old Environmental Biology content, which the current Higher Human Biology course does not have. Parts a to e need only the question's information and design skills, so they are on the course."
  },
  {
   "marks": 10,

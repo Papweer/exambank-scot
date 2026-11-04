@@ -29,10 +29,8 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -42,8 +40,8 @@
   ],
   "q": 2,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Limiting factors of photosynthesis (temperature and carbon dioxide concentration on a light intensity graph) is old Higher content; the current course does not name limiting factors."
+  "on_course": "no",
+  "course_note": "Limiting factors of photosynthesis (temperature and carbon dioxide concentration limiting the rate on a light intensity graph) are old Higher content; the current specification does not name them."
  },
  {
   "marks": 1,
@@ -323,7 +321,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -337,8 +335,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Mutation frequency per million cells is a calculation from the old Higher; the current course tests mutation types and their effects, not mutation frequency, though the numeracy is within reach."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -398,7 +396,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -408,8 +406,8 @@
   ],
   "q": 18,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Stomata distribution on a leaf surface is old Higher Biology content (leaf structure) that the current course does not name; the task is only a scaling calculation from a diagram."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -454,8 +452,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The kangaroo rat's water gain by metabolism and absorption comes from the old Higher's animal water balance content, which the current course does not name."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1090,10 +1088,8 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.numeracy"
-    ],
-    "kind": "calculation",
+    "skills": [],
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1127,8 +1123,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Sex-linkage, carriers and X-linked inheritance are not in the current Higher Biology course. Part (b) on types of gene mutation is on the current course, but the question as a whole is mostly off it."
+  "on_course": "partial",
+  "course_note": "Parts (a)(i), (a)(ii) and (a)(iii) test sex-linked inheritance (carriers, pedigree probability, why males are more often affected), which the current course does not list. Part (b), types of gene mutation, is on the current course."
  },
  {
   "marks": 5,
@@ -1241,7 +1237,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1255,7 +1251,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1272,7 +1268,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "c",
@@ -1289,8 +1285,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Stomatal opening by guard cell turgor, transpiration rates and the benefits of transpiration are old Higher plant physiology content that the current course does not have."
+  "on_course": "partial",
+  "course_note": "Parts a.i, a.ii and c are off the course: stomatal opening by guard cell turgor and osmosis, the importance of open stomata for photosynthesis, and the benefit of transpiration are old Higher plant physiology. Parts b.i, b.ii and b.iii use only the graph's information and are on the course."
  },
  {
   "marks": 3,
@@ -1385,7 +1381,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "b.ii",
@@ -1404,15 +1400,13 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "SUS.food_supply",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [
-     "a.ii"
-    ],
+    "depends_on": [],
     "given": "",
     "routine": true,
     "challenging": false
@@ -1432,8 +1426,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) asks the role of phosphate in the plant (ATP, nucleotides, protein synthesis), mineral nutrient content the current Higher course does not name. The rest (graph reading, feeding trial) is data skills and fits the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1480,8 +1474,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Woody stem xylem vessel diameters, seasonal growth and cambium (plant tissues) are not in the current Higher Biology course; all parts (a)–(c) are off the course."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) are off the course: xylem vessel diameter by season of formation in a woody stem and the cambium's name and function (plant tissues) are not in the current specification. Part (a) needs only the table."
  },
  {
   "marks": 3,
@@ -1538,10 +1532,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1578,7 +1570,7 @@
     "marks": 2,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1595,13 +1587,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Population monitoring, density dependent factors and predation come from the old Higher ecology content. The current course does not name them, though its threats to biodiversity content (invasive species) partly overlaps. No part fits a current topic well."
+  "on_course": "partial",
+  "course_note": "Parts a.iii, a.iv and b test density dependent factors and reasons for monitoring wild populations, ecology content the current course does not name. Parts a.i and a.ii use only the table's data, so they are on the course."
  },
  {
   "marks": 10,

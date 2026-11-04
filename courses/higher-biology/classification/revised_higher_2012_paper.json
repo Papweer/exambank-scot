@@ -142,7 +142,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -156,8 +156,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Protein fingerprinting by gel electrophoresis to compare species was in the revised Higher but is not named in the current specification; the current course covers sequence comparison in phylogenetics instead."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -244,8 +244,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Compartmentation by membranes (surface to volume ratio, substrate concentration in small compartments) was in the revised Higher's metabolism content; the current course does not name it."
+  "on_course": "no",
+  "course_note": "Compartmentation by membranes (high surface to volume ratio and high substrate concentrations in small compartments) was in the revised Higher's metabolism content; the current specification names only protein pores, pumps and enzymes embedded in membranes, not compartmentation."
  },
  {
   "marks": 1,
@@ -632,8 +632,8 @@
   ],
   "q": 28,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Effect of a dominant species on community species diversity (an ecology/biodiversity item from the revised Higher) is not clearly in the current course, which covers components of biodiversity but not succession or dominance in communities."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

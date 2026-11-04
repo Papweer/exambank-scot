@@ -1143,7 +1143,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "LIFE.food_production",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1179,8 +1179,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The nitrogen cycle in a fish farm (nitrifying and denitrifying bacteria, nitrites, ammonium compounds, decomposers) is old-course Unit 3 content; the current course covers only fertilisers' nitrates and plant proteins."
+  "on_course": "partial",
+  "course_note": "Parts a.i, a.ii and c test the old-course nitrogen cycle (nitrites, nitrifying bacteria, decomposer microorganisms such as fungi), which the current course does not list. Parts b.i and b.ii (nitrates absorbed by plants, nitrogen for amino acids and proteins) are on the course."
  },
  {
   "marks": 3,

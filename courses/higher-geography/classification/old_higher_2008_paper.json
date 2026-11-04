@@ -22,19 +22,26 @@
    {
     "label": "q",
     "marks": 16,
-    "topic": "PHY.biosphere",
+    "topic": "OFF.succession",
     "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 2,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Vegetation succession and climax vegetation (here on sand dunes) were the old Higher's Biosphere content; the current Biosphere content is soils only (podzol, brown earth and gley).",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 18,
@@ -97,8 +104,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) on a developed-world city's site and situation and its growth is not in the current course, which covers recent urban change, housing and transport. Part (b) on traffic management is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 14,
@@ -226,13 +233,16 @@
    {
     "label": "a",
     "marks": 20,
-    "topic": "PHY.lithosphere",
+    "topic": "OFF.limestone",
     "skills": [],
     "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.i",
@@ -261,7 +271,7 @@
     "marks": 8,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -271,7 +281,11 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Upland limestone landscapes and their land uses/conflicts (all parts) are not in the current course, which covers glaciated and coastal landscapes; limestone features and conservation strategies are old Higher content."
+  "course_note": "Part (a), the physical features of upland limestone, was the old Higher's content; the land use opportunities, conflicts and conservation in parts (b) and (c) are on the current course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 50,
@@ -423,8 +437,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c), on EMDC inner-city housing change, industrial decline and out-of-town shopping, is old Higher Urban content and largely beyond the current urban course; (a) and (b) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 50,

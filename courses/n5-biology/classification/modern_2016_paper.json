@@ -52,7 +52,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MULTI.new_cells",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -66,8 +66,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Cell division in an onion root tip (meristem) is not named in the current course's mitosis content; the question needs only reading a diagram and matching a graph."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

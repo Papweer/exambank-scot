@@ -116,7 +116,7 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "ANIM.file_types",
+    "topic": "OFF.file_types",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -129,7 +129,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e) asks for an advantage of the .3gp format beside .mpeg's; .3gp was removed from the specification in 2026. Parts (a)–(d) are on the course."
+  "course_note": "Part (e) asks for an advantage of the .3gp format beside .mpeg's. .3gp was removed from the specification in 2026, so (e) is off the course. Parts (a)–(d) are on the course."
  },
  {
   "part": 1,

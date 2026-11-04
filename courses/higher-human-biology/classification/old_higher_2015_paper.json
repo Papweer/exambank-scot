@@ -98,8 +98,8 @@
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The question tests carbon-atom counts in the Krebs cycle intermediates (6C, 5C, 4C compounds), which the current course does not name; it only requires the citric acid cycle in outline."
+  "on_course": "no",
+  "course_note": "The single part needs the carbon-atom counts of the Krebs cycle intermediates (pyruvate 3C, citrate 6C, 5C, 4C compounds). The current specification only names acetyl CoA combining with oxaloacetate to form citrate, then citrate converting back to oxaloacetate, and does not list these counts."
  },
  {
   "marks": 1,
@@ -457,20 +457,27 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Inherited conditions affecting nervous system development (Huntington's chorea, with measles and tetanus as distractors) is old Higher content; the current course does not name Huntington's chorea. PKU screening is on the course."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 1,
@@ -587,8 +594,8 @@
   ],
   "q": 30,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Phosphate concentrations in Scottish river water (eutrophication or environmental context) belong to the old Higher Environmental Biology/Biology course, not the current Human Biology course; only the graph reading is generic."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,

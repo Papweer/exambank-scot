@@ -231,9 +231,7 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -244,8 +242,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Semen analysis and sperm-count criteria for male infertility are not named in the current Higher Human Biology specification; the question is solved from the table and the criteria it gives."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -378,8 +376,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Functions of the lymphatic system (absorbing fat digestion products, removing bacteria, producing lymphocytes) are not named in the current course; the current course has only lymph vessels returning tissue fluid."
+  "on_course": "no",
+  "course_note": "The single part tests the functions of the lymphatic system (fat absorption, removing bacteria, producing lymphocytes). The current course names only lymph vessels returning tissue fluid."
  },
  {
   "marks": 1,
@@ -422,8 +420,8 @@
   ],
   "q": 19,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Bone density change with age is an old Higher Human Biology (2007-15) context, not part of the current course; the question is a graph reading with no current-course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -822,8 +820,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests the cell membrane's structure (phospholipid, membrane proteins) and transport (diffusion, active transport, ATP), which the current Higher Human Biology specification no longer names."
+  "on_course": "partial",
+  "course_note": "Parts a, b, d, e.i and e.ii test cell membrane structure (phospholipid, membrane proteins) and transport (diffusion, active transport, ATP use), which the current specification does not name. Part c is a ratio from the diagram's data and is on the course."
  },
  {
   "marks": 6,
@@ -1100,10 +1098,8 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1152,8 +1148,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is the kidney nephron (Bowman's capsule, ultrafiltration, proximal convoluted tubule, reabsorption, ADH and urine production), which the current Higher Human Biology course does not include."
+  "on_course": "partial",
+  "course_note": "Parts a.i, a.ii, b.i, b.ii and c.i test the kidney nephron (Bowman's capsule, ultrafiltration, proximal convoluted tubule, reabsorption, ADH and urine production), which the current course does not include. Parts c.ii, c.iii and c.iv only read and process the graph, so they are on the course."
  },
  {
   "marks": 6,
@@ -1748,7 +1744,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "B",
@@ -1765,7 +1761,7 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part A (enzyme activity: temperature, pH, denaturing, substrate and enzyme concentration, cofactors) is largely not named by the current course, which covers competitive and non-competitive inhibition, activation energy and induced fit. Part B uses the old cytochrome system and the 2 ATP anaerobic yield, which the current course does not require, so it is also off the course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

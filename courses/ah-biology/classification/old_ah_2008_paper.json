@@ -18,8 +18,8 @@
   ],
   "q": 1,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Proliferation and anti-proliferation genes were old AH terminology; the current course covers proto-oncogenes, oncogenes and tumour suppressors (p53, Rb), so the question is only partly matched by current wording."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -714,8 +714,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The structure X shown in the diagram is a nucleosome, in which DNA is bound to a histone protein.",
     "routine": true,
     "challenging": false
    },
@@ -746,8 +748,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts b.i and b.ii test transgenic plant production (Agrobacterium plasmids, protoplasts), old Biotechnology unit content not in the current course. Parts a.i and a.ii (nucleosome, DNA packaging) are not named in the current key areas either, but are closest to cell content."
+  "on_course": "no",
+  "course_note": "All parts are off the course. (a)(i) and (a)(ii) test nucleosomes and DNA packaging with histones, which the current key areas do not list. (b)(i) and (b)(ii) test transgenic plant production (Agrobacterium plasmids, protoplasts), old Biotechnology unit content."
  },
  {
   "marks": 4,
@@ -1429,8 +1431,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) kin selection and parts (b) and (c) on social insects and single gene behaviour effects (e.g. hygienic behaviour in bees) are old-course Animal Behaviour content that the current course does not name."
+  "on_course": "no",
+  "course_note": "All parts test old-course Animal Behaviour content the current course does not name: kin selection in social insects (a), a gene-based loss of nest-mate recognition in fire ants (b), and single gene effects on behaviour such as hygienic behaviour in bees (c)."
  },
  {
   "marks": 4,
@@ -1461,7 +1463,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1487,7 +1489,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1525,8 +1527,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is the old AH Animal Behaviour unit: foraging success and learning in herring gulls, and adaptation to human influence (a)(ii), (c). Not named in the current key areas. Video-recording and the graph reading are generic skills."
+  "on_course": "partial",
+  "course_note": "Parts a.ii (learning as the explanation for age-related foraging success) and c (adaptation of gulls to human influence, e.g. landfill, fishing boats) are old AH Animal Behaviour content that the current key areas do not name. Parts a.i, a.iii and b need only the question's data or generic investigative skills, so they are on the course."
  },
  {
   "marks": 6,
@@ -1621,8 +1623,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1639,12 +1640,10 @@
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The data show that the number of women with osteoporosis is increasing, from 7.8 to 10.5 million.",
+    "depends_on": [],
+    "given": "",
     "routine": false,
     "challenging": true
    },
@@ -1663,8 +1662,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests osteoporosis and bone mass in the old AH Physiology, Health and Exercise unit (including weight-bearing exercise), which the current course does not have."
+  "on_course": "partial",
+  "course_note": "Parts a, b and d test osteoporosis, its features, its link to menopause and oestrogen, and weight-bearing exercise, from the old AH Physiology, Health and Exercise unit, which the current course does not have. Parts c.i and c.ii need only the graph's data and are on the course."
  },
  {
   "marks": 4,

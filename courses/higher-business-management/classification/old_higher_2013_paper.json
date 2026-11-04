@@ -80,8 +80,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Primary against secondary information and qualitative against quantitative information belong to the old Higher's information management content, which the current course no longer has. Market research methods (MKT.research) are still on the course."
+  "on_course": "no",
+  "course_note": "Qualitative against quantitative information is old Higher information management content that the current course no longer lists. The one marked part tests it."
  },
  {
   "marks": 8,
@@ -447,8 +447,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) market research techniques is on the course. Part (b) the Equality Act 2010 is on the course. Part (c) is on the course. Part (d) appraisal is on the course. Part (e) span of control is on the course as structures, so none is clearly off; only the older format differs."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,

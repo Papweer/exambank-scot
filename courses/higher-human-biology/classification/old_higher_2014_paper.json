@@ -342,8 +342,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Growth in height of girls and boys by age (puberty growth spurt graphs) is not named in the current course; the question tests only reading growth graphs, which is not current content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1354,7 +1354,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "B.ii",
@@ -1366,13 +1366,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part A (protein synthesis) is on the current course. Part B (aerobic respiration) is only partly on it: matrix and cristae points on the Krebs cycle, oxaloacetic acid and the cytochrome system are now named as the citric acid cycle and electron transport chain. The detail is mostly retained, so B counts as on the course, with the old 36 ATP figure dropped."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

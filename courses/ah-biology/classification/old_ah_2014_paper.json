@@ -64,8 +64,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Comparing organelles of eukaryotic and prokaryotic cells is old Cell Biology content; the current AH course does not teach it, though the ER and Golgi apparatus appear in the proteome key area."
+  "on_course": "no",
+  "course_note": "Which organelles are shared by eukaryotic and prokaryotic cells (ribosomes only) is old Higher/AH cell biology content; the current AH specification does not list it, only eukaryotic internal membranes within the proteome key area."
  },
  {
   "marks": 1,
@@ -833,7 +833,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.proteome",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -845,14 +845,14 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.proteome",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "d",
@@ -869,8 +869,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts concern digestive enzyme activation (trypsinogen, enteropeptidase, pancreatic protease inhibitor), which the current key areas do not name; the closest is the secretory pathway's inactive precursors and proteolytic cleavage, but the digestive context is not examined."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -941,7 +941,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -963,8 +963,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is from the old AH Biotechnology/Animal Behaviour-era content on intensive crop production and pesticides; the current course does not cover pesticides, intensive food production or bumble-bee conservation."
+  "on_course": "partial",
+  "course_note": "Parts a, b and c.ii are off the course: pesticides in intensive crop production, pesticide features that limit environmental harm, and planning crop production to conserve bumble-bees (old AH Animal behaviour and intensive food production content). Part c.i, a percentage increase read from the graph, is on the course."
  },
  {
   "marks": 5,
@@ -999,14 +999,16 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "There was a sea temperature spike in 2011: temperature rose from about 24°C to 27°C around week 10, then decreased.",
     "routine": true,
     "challenging": false
    },
@@ -1025,8 +1027,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Coral bleaching, community change under global warming, and allogenic succession and climax communities come from the old AH ecology content; the current course does not have them. Part b.i is only a graph reading with no content of its own."
+  "on_course": "partial",
+  "course_note": "Parts a (coral bleaching, the coral-algae relationship breaking down in warm water) and c (allogenic succession and the climax community) test old AH ecology content that the current course does not have. Parts b.i and b.ii only need the question's own graphs, so they are on the course."
  },
  {
   "marks": 15,
@@ -1221,8 +1223,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Production of monoclonal antibodies (myeloma fusion, hybridomas, selective media) and their use as magic bullets are old AH Biotechnology content; the current course covers monoclonal antibodies only in immunoassays and Western blotting."
+  "on_course": "no",
+  "course_note": "All parts test old AH Biotechnology content: production of monoclonal antibodies (myeloma cells, hybridomas, selective media) and their therapeutic use as magic bullets; the current course covers monoclonal antibodies only in immunoassays and Western blotting."
  },
  {
   "marks": 5,
@@ -1653,12 +1655,11 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1680,8 +1681,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the old AH Physiology, Health and Exercise unit: energy expenditure components, indirect calorimetry and a capsinoid thermogenesis study. None of it is in the current key areas, apart from the generic single-blind design idea in (c)(ii)."
+  "on_course": "partial",
+  "course_note": "Parts a, b(i), b(ii) test the old AH Physiology unit (components of energy expenditure, BMR and physical activity, respiratory gas analysis, indirect calorimetry), not in the current key areas. Part c(i) needs only the graph. Part c(ii) is single-blind design and validity, on the course."
  },
  {
   "marks": 5,

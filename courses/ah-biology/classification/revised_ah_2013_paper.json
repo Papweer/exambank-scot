@@ -133,8 +133,8 @@
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The question names thyroxine and its action through a receptor bound on DNA, a Revised AH mechanism that the current course no longer teaches. Current content covers steroid hormones with intracellular receptors acting as transcription factors."
+  "on_course": "no",
+  "course_note": "The single marked part needs thyroxine acting through a receptor bound to DNA that inhibits transcription until the hormone binds. The current course names only steroid hormones such as oestrogen and testosterone, with receptors that act as transcription factors. The thyroxine mechanism is a detail it no longer teaches."
  },
  {
   "marks": 1,

@@ -106,8 +106,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Hybrid zone between two butterfly species: reading a graph of hybrid index along a transect. The question has no content of its own and tests only data reading. It is not clearly tied to a current course key area."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -130,8 +130,8 @@
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Hybrid zones and a hybrid index between two butterfly species belong to the old speciation content; the current course does not name this graph context, though it could be read as data skills."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -426,10 +426,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -440,8 +438,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Fitness judged by maximum oxygen uptake (VO2 max) from exercise physiology is not named in the current Higher Biology specification; it was old Higher content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -741,7 +739,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "DNA.expression",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -754,7 +752,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) accepts post-translational modification (adding phosphate, lipid or carbohydrate groups, cutting and combining polypeptides) as a second process. The current course does not name this; only alternative RNA splicing is on it."
+  "course_note": "Part (d): the second mark needs post-translational modification (adding phosphate, lipid or carbohydrate groups, or cutting and combining polypeptides), which the current course does not name. Only alternative RNA splicing is on it. All other parts are on the course."
  },
  {
   "marks": 5,

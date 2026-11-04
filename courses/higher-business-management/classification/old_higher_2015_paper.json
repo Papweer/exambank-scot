@@ -184,8 +184,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Employee payment systems (commission, overtime, bonus rate, flat rate, salary) are old Higher motivation/reward content that the current course no longer lists."
+  "on_course": "no",
+  "course_note": "Employee payment systems (commission, overtime, bonus rate, time rate, piece rate, salary, annualised hours) are old Higher content on pay and reward; the current course lists motivation theories and practices, but not payment systems as such."
  },
  {
   "marks": 4,

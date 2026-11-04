@@ -1616,8 +1616,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) asks how T-lymphocytes combat infection, including secreting cytokines to activate B lymphocytes and phagocytes; the current course has T cells destroying infected cells by apoptosis and cytokines mainly in the non-specific response. Mostly still on course, but part (a) preparing vaccines from broken-up nucleic acid is not named in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -1732,7 +1732,7 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part B includes natural killer cells inducing apoptosis in pathogens, which the current course does not name; the rest of B and all of A is on the current course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

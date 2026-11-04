@@ -186,7 +186,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "CELLS.proteome",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -198,8 +198,8 @@
   ],
   "q": 9,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Covalent modification of enzymes by proteolytic cleavage of an inactive precursor (trypsinogen to trypsin) is a metabolic-control idea from the old AH course; the current course covers it only as proteolytic cleavage of precursors in the secretory pathway."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -403,8 +403,8 @@
   ],
   "q": 18,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Interspecific interactions (herbivory, competition, mutualism with cost/benefit signs) are from the old course's ecology content; the current course covers only competition, mutualism, commensalism and parasitism in evolution/parasitism, so this is mostly off-course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -541,8 +541,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The question sets DDT and DDE in eggs and shell thickness, an ecology and pollution context the current key areas do not name; it only reads a double graph, with no course content needed."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -609,7 +609,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CELLS.cell_division",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -623,7 +623,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "CELLS.cell_division",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -709,8 +709,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (b)(ii), the fetal bovine serum in cell culture medium as a growth-factor source, is arguably a detail the current key areas do not name, though growth factors in animal cell culture are on the course; the rest (oncogenes, kinases, data handling) is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -891,14 +891,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) tests mutualism as a non-intimate relationship, which the current course covers only briefly; parts (a), (b)(i) and (b)(ii) on competition and niches are on the course. Overall the question is mostly on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -928,7 +928,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
+    "routine": false,
     "challenging": true
    },
    {
@@ -955,13 +955,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is about decomposition of leaf litter, herbivores, detritivores and woodlice, which the current course does not cover. Only (b)(ii)'s error-bar reading is current content, as a skill."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (b)(iii) test herbivore and detritivore diets and detritivore fragmentation in decomposition, content the current course does not list (OFF.other). Parts (b)(i) and (b)(ii) use only the figure's data and error bars, so they are on the course."
  },
  {
   "marks": 4,
@@ -1136,8 +1136,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The polyclonal sera preparation half (injecting an animal, bleeding, reinjection) is old AH Biotechnology content the current course no longer has; the B lymphocyte response is still on the course."
+  "on_course": "no",
+  "course_note": "The question has one marked part. Its marks need polyclonal serum preparation (injecting an animal, bleeding, reinjection), which is old AH Biotechnology content the current course no longer has. The B lymphocyte response is on the course but only earns part of the marks."
  },
  {
   "marks": 5,
@@ -1573,8 +1573,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Blood glucose balance, insulin's role, obesity and NIDDM as a physiology topic belong to the old Physiology, Health and Exercise unit. The current course keeps only insulin signalling, GLUT4 and type 2 diabetes under CELLS.signalling, so much of the marking is old-course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,

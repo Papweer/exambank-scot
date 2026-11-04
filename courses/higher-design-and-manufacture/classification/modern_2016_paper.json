@@ -203,8 +203,8 @@
     ]
    }
   ],
-  "on_course": "partial",
-  "course_note": "Accountants and retailers are not named by the current course (OFF.people); the other four people on the list are on it, so a candidate can answer fully from them."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,

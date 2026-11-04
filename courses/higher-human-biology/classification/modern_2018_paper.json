@@ -725,7 +725,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "a.iii",
@@ -778,8 +778,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Breastfeeding and infant mortality data and diarrhoea in breastfed versus bottle-fed babies belong to the old CfE Higher Immunology and Public Health content; the current course has no such key area."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,

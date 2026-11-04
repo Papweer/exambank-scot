@@ -260,8 +260,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Both parts: the scale drawing with constructed angles and a gradient measured from it are 2018–21 style; the current course has scale drawing but no longer sets a construction task like this (part (a))."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -420,7 +420,7 @@
     "marks": 4,
     "topic": "GEO.composite_solid",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "volume-of-cylinder"
     ],
@@ -432,8 +432,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Whole question is a composite solid volume (cuboid plus cylinder), which is on the current course; the 2018–21 paper format does not matter."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,

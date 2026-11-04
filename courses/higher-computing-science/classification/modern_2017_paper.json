@@ -84,8 +84,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "The surrogate key half of the comparison (1 of the 2 marks) is off the current course (OFF.databases, listed as 2017 Q4); the compound key half is on it."
+  "on_course": "no",
+  "course_note": "The question compares a compound key with a surrogate key. Surrogate keys are not in the current specification (OFF.databases, 2017 Q4), and the mark scheme needs the surrogate key explained, so the part tests off-course content."
  },
  {
   "part": 1,

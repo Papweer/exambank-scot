@@ -222,7 +222,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -236,8 +236,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Enzyme kinetics and substrate limitation from a rate graph is old AH Biotechnology-style content, not a named key area of the current course; it needs only general enzyme knowledge."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1149,7 +1149,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "CELLS.lab_techniques",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1161,7 +1161,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1175,7 +1175,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1189,8 +1189,10 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "OFF.biotechnology",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1214,7 +1216,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a), (b), (c)(i), (c)(ii) and (d) test the old Biotechnology unit: viable counts in fermenters, growth rate constants, diauxic growth and CAP control of the lac operon. The current course has none of this."
+  "course_note": "Only part (d) is off the course: the role of CAP and cAMP in switching on the β-galactosidase gene (diauxic growth, old Biotechnology unit). The current course has no gene regulation of this kind. Parts (a), (b), (c)(i) and (c)(ii) are on the course."
  },
  {
   "marks": 4,
@@ -1473,7 +1475,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1499,7 +1501,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1511,7 +1513,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "OFF.physiology",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1524,7 +1526,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (b) test the glucose tolerance test and glucagon's control of blood glucose, which are old-course physiology content. Parts (c)(i) and (c)(ii) on NIDDM risk factor and exercise are physiology content the current course lacks, apart from insulin signalling and GLUT4."
+  "course_note": "Part (b) tests glucagon's role in controlling blood glucose, which is old-course physiology content the current course does not list. Parts (a), (c)(i) and (c)(ii) are on the course."
  },
  {
   "marks": 7,

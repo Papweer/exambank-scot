@@ -344,18 +344,18 @@
     "marks": 1,
     "topic": "ORG.sexual_reproduction",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
-    "challenging": true
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Revised AH (2013–15) question on X-linked inheritance from a family tree, which the 2013–15 course covered but the current course does not set this way; the sex-linkage content is arguably still in sex determination, so this is borderline."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -386,22 +386,22 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 18,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Fecundity and life-history trade-offs with age (reproductive output in relation to age of hens) belong to the 2013–15 course; the current key areas do not name this content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -466,8 +466,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The micro- versus macroparasite classification is from the older CfE course; the current course does not name it, though schistosomes remain on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1226,8 +1226,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) on the benefit of model organisms to humans is a taxonomy/model-organism point still on the course; the question is mostly on course. The 2013-15 phrasing is compatible with the current course, so all parts are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

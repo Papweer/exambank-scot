@@ -1365,7 +1365,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "c",
@@ -1377,13 +1377,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 12,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a)(ii) rests on the older course's wording (phagocytes, antimicrobial proteins and clotting elements delivered by blood flow), and part (b) on its apoptosis as self-destructive enzymes. Part (c) says B-lymphocytes are activated by cytokines and detect antigen on antigen-presenting cells, which the current course does not name. The question as a whole is still largely on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,

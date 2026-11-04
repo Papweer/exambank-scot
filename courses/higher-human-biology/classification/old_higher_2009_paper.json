@@ -108,8 +108,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Cell organelle size and magnification calculation belongs to the old Higher cell structure content; the current Higher Human Biology course has no such content (only scaling as a numeracy skill)."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -118,20 +118,27 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.nonspecific",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Lysosomes and their abundance in phagocytic cells were old Higher cell biology content; the current course names phagocytes only for non-specific defence and does not cover lysosomes."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 1,
@@ -402,8 +409,8 @@
   ],
   "q": 18,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The lymphatic system's functions (destroying bacteria, transporting fat from the small intestine) are not named in the current course. Only the return of tissue fluid by lymphatic vessels is current content (PHYS.vessels)."
+  "on_course": "no",
+  "course_note": "The single marked part tests the functions of the lymphatic system as a whole: destroying bacteria and transporting fat from the small intestine, as well as returning tissue fluid. The current course names only the return of tissue fluid by lymphatic vessels, so the part needs off-course content."
  },
  {
   "marks": 1,
@@ -509,13 +516,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 23,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Whole question: the size of motor cortex areas (hands and lips having the largest area, the motor homunculus) is not named in the current course, which covers only localisation of function in the cortex."
+  "on_course": "no",
+  "course_note": "The single part asks which body parts the largest motor area controls (hands and lips, the motor homunculus). The current specification names only sensory, motor and association areas, not the relative sizes of motor areas, so it is off the course."
  },
  {
   "marks": 1,
@@ -1217,8 +1224,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test red blood cell production, structure and breakdown, and bile in lipid digestion, which the current Higher Human Biology course does not have."
+  "on_course": "partial",
+  "course_note": "Parts a(i), a(ii), b, d(i), d(ii), e, f(i) and f(ii) test red blood cell production, structure, lifespan and breakdown, and bile in lipid digestion, which the current course does not list. Part c is a calculation on the question's own data and is on the course."
  },
  {
   "marks": 7,

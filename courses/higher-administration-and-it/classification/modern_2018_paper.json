@@ -78,13 +78,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The Data Protection Act (1998) has been replaced in the current course by UK GDPR and the Data Protection Act 2018; the question tests the older Act's requirements, though the content overlaps with current data legislation."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,

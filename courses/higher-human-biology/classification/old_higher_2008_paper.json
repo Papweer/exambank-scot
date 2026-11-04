@@ -216,8 +216,8 @@
   ],
   "q": 10,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Identifying the next stage of meiosis from chromosome diagrams (e.g. homologous pairs separating) is more detailed than the current course, which names meiosis but not its stages."
+  "on_course": "no",
+  "course_note": "Identifying the next stage of meiosis from chromosome diagrams (e.g. homologous pairs separating) needs knowledge of the stages of meiosis, which the current course does not name; it requires only that meiosis produces haploid gametes."
  },
  {
   "marks": 1,
@@ -608,9 +608,9 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -620,8 +620,8 @@
   ],
   "q": 28,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question is a data-handling item on causes of death in a developing country, from the old Higher course (2008); not tied to current course content, though only a percentage calculation is needed."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

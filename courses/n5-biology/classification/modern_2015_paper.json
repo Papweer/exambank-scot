@@ -242,8 +242,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The relationship between carbon dioxide concentration and oxyhaemoglobin (the Bohr effect) is not named in the current course; the graph can be read without it, but the context is old-course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

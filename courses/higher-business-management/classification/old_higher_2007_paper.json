@@ -62,8 +62,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The role of an entrepreneur in a business is not in the current course content, which lists the role of a manager instead."
+  "on_course": "no",
+  "course_note": "The role of an entrepreneur (developing an idea, combining factors of production, risk-taking) is not in the current course, which lists only the role of a manager under decision making."
  },
  {
   "marks": 8,
@@ -186,7 +186,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "PPL.motivation",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -198,8 +198,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Payment systems (time rate, piece rate, commission, overtime, bonus, annualised hours) are not in the current Higher course's content; this part tests old-course reward systems."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,

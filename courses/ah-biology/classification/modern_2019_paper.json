@@ -1037,7 +1037,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1107,8 +1107,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) on monogamy as a reproductive strategy and (d) naming the phylum Arthropoda (taxonomic groups) are fine; symbiont/definitive host content is on course. Only (d)'s phylum naming is borderline; all parts are essentially on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,

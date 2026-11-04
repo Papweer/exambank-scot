@@ -403,7 +403,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "ANIM.file_types",
+    "topic": "OFF.file_types",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -413,6 +413,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) sets the .3gp video format, removed from the specification in version 4.0, beside avi; the part takes avi's topic, ANIM.file_types."
+  "course_note": "Part (d) sets the .3gp video format, removed from the specification in version 4.0, beside avi. The paper lists 2026 Q5(d) as off the course, so it takes OFF.file_types. Parts (a)-(c) are on the course."
  }
 ]

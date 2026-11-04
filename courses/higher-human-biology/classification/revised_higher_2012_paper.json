@@ -392,7 +392,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -402,8 +402,8 @@
   ],
   "q": 18,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Fetal growth in length from a graph is not named in the current Higher Human Biology specification; the question is a data and numeracy item set for the revised Higher Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1729,7 +1729,7 @@
    {
     "label": "A.i",
     "marks": 3,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1741,7 +1741,7 @@
    {
     "label": "A.ii",
     "marks": 3,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1753,7 +1753,7 @@
    {
     "label": "A.iii",
     "marks": 4,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1790,7 +1790,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts A.ii and A.iii (transmission by routes and vectors, control by sanitation, quarantine, hygiene, vector control) are broader than the current course's NEURO.immunisation detail, but they fit its pathogen transmission and control content. A.i classification as sporadic and endemic is also covered, so only minor detail differs."
+  "course_note": "Parts A.i, A.ii and A.iii are off the course: the classification of disease spread (sporadic, endemic), routes of transmission and vectors, and control by sanitation, hygiene, quarantine and vector control are not in the current specification. Only vaccination and herd immunity are listed. Part B is on the course."
  },
  {
   "marks": 10,

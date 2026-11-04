@@ -257,14 +257,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Bacterial survival on heating to 121 °C (sterilisation) is reading a log-scale graph in a microbial culture context; the numeracy skill is on the course, but this old item's exact content is borderline, as the marking instructions give no answer."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1370,8 +1370,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) horizontal gene transfer is on the course. (b)(i) is about E. coli K12 as a safe host, which is general. (b)(ii) bacteria failing to carry out post-translational modification is not in the current specification, which uses recombinant yeast making active forms of proteins inactive in bacteria."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1598,7 +1598,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SUS.threats",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -1627,7 +1627,7 @@
   "q": 14,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) partly tests island biogeography, where distance from the mainland affects species diversity. The current course does not name this, though island or fragment size and species richness is still on it. Part (b) on habitat corridors is on the course."
+  "course_note": "Part (a) needs island biogeography: species diversity falling with distance from the mainland. The current course does not name this, though area and species richness is on it. Part (b), on habitat corridors, is on the course."
  },
  {
   "marks": 4,
@@ -1748,8 +1748,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part B.i: reciprocal altruism and the prisoner's dilemma belong to the older course; kin selection is current. Part B.ii: primate parental care and appeasement are current, but linking social complexity to ecological niche is not. Photosynthesis (A) and the rest of B are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

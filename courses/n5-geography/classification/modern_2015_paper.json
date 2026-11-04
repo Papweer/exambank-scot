@@ -64,7 +64,7 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
+  "on_course": "yes",
   "course_note": ""
  },
  {
@@ -321,8 +321,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Question is set in the 2014–17 course's Environmental Hazards issue; hazards (earthquakes) is still on the current course, so the content is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

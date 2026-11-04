@@ -243,8 +243,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "Statement I (whether capacitors block a.c.) depends on how capacitors behave in a.c. circuits, which the current course no longer teaches; statements II and III (storing energy and charge) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,

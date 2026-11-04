@@ -472,8 +472,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Human fetal growth during pregnancy is a topic from the old Higher (2007–15) human biology unit; the current course has nothing on it, though the skill tested is a percentage increase read from a graph."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -494,8 +494,8 @@
   ],
   "q": 22,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Identifying the position of a meristem on a woody twig diagram is old-course content; the current course covers meristems only as plant cells that differentiate, with no twig anatomy."
+  "on_course": "no",
+  "course_note": "The single part asks where a meristem lies on a woody twig diagram. The current course treats meristems only as plant tissue that differentiates, with no location or twig anatomy, so this is off the course."
  },
  {
   "marks": 1,
@@ -1021,10 +1021,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1060,7 +1058,7 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) predator-prey hunting success and flock size is old course content; (b)(i) and (b)(ii) avoidance and habituation behaviour are not in the current course."
+  "course_note": "Parts (b)(i) and (b)(ii) test avoidance behaviour and habituation (learned behaviour types), which the current course does not list. Part (a) needs only the graph, so it is on the course."
  },
  {
   "marks": 5,
@@ -1200,7 +1198,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1223,8 +1223,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is osmoregulation in fish (chloride secretory cells, kidney function, filtration rate and urine volume), which the current Higher Biology course does not have."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (c) test osmoregulation in fish (hypertonic salmon, chloride secretory cells, kidney function in fresh water), which the current course does not list. Part (b) only needs the table and is on the course."
  },
  {
   "marks": 10,
@@ -1387,8 +1387,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests human growth hormones, the pituitary gland, thyroxine and the thyroid, which the current Higher Biology course does not have."
+  "on_course": "partial",
+  "course_note": "Parts (b)(i) and (b)(ii) test pituitary hormones (TSH, growth hormone), the thyroid and the effect of thyroxine on metabolic rate, content the current course does not have. Parts (a)(i) and (a)(ii) only read the graph and are on the course."
  },
  {
   "marks": 5,

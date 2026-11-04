@@ -146,7 +146,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -156,8 +156,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Sodium ion uptake by animal cells in relation to glucose breakdown and oxygen (active transport/membrane transport) is not named in the current Higher Human Biology specification; the graph reading and arithmetic are course skills."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -673,8 +673,8 @@
   ],
   "q": 30,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The question combines a population pyramid with a death rate per 100 000 for coronary heart disease in men aged 55-64, which is a population and epidemiology data task from the old Higher Human Biology course; the current course has no such content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1112,9 +1112,7 @@
     "label": "c",
     "marks": 2,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1149,8 +1147,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests digestion, absorption through villi and lacteals, the hepatic portal vein and liver metabolism, and detoxification, which the current Higher Human Biology course does not name. Part (d) on vein valves is the only current content."
+  "on_course": "partial",
+  "course_note": "Parts a, b, c and e are off the course: bile salts and emulsification, fat absorption via villi and lacteals, hepatic portal and hepatic vein blood composition, and liver detoxification are not in the current specification. Part d (vein valves) is on the course."
  },
  {
   "marks": 7,
@@ -1477,12 +1475,12 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "b",
@@ -1506,13 +1504,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 12,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on social learning (imitation of adult behaviour by children, Bandura-style study), content in the old Higher Human Biology course that the current course does not name."
+  "on_course": "partial",
+  "course_note": "Part b (imitation, a form of social learning) is old-course content the current course does not name. Parts a.i, a.ii, a.iii and c need only the question's own data or experimental design, so they are on the course."
  },
  {
   "marks": 5,
@@ -1547,7 +1545,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1559,7 +1557,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1569,8 +1567,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is about fertiliser use on crops and its effects on the environment and farmers. That is old Higher environmental biology/ecology content, which the current course does not have. The graph and ratio skills are generic."
+  "on_course": "partial",
+  "course_note": "Parts c.i and c.ii test the environmental effects of nitrogen and phosphorus fertilisers (eutrophication, leaching) and farmers' crop yields. That is old Higher environmental biology content the current course lacks. Parts a and b only read and process the graph, so they are on the course."
  },
  {
   "marks": 4,
@@ -1730,12 +1728,12 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part A: contraception content is partly on the course, but breast-feeding as a contraceptive and fertile-period detection by temperature are not named in the current specification. Part B is on the course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

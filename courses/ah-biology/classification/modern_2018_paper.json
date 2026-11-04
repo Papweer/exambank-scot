@@ -206,8 +206,8 @@
   ],
   "q": 9,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Thyroid hormone (thyroxine) as an intracellular receptor signal increasing Na/K ATPase production and metabolic rate is CfE AH content; the current course names steroid hormones but not this example."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

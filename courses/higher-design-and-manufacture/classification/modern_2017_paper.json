@@ -95,17 +95,17 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "DES.brief",
+    "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c): one of its three bullets asks for the marketing specification, which the current course no longer names. The product design and technical specifications are on the course."
+  "course_note": "Part (c): one of its three bullets asks for the marketing specification, which the current course no longer names (OFF.other). The product design and technical specifications are on the course."
  },
  {
   "part": 1,

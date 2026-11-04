@@ -310,8 +310,8 @@
   ],
   "q": 14,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Inheritance patterns in pedigrees with sex-linked versus autosomal options: on the current course only as sex-linked recessive, autosomal dominant/recessive and incomplete dominance; here options A and C include dominant sex-linked, which is not named. Question still answerable."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

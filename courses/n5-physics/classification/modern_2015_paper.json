@@ -1050,8 +1050,8 @@
     "challenging": true
    }
   ],
-  "on_course": "partial",
-  "course_note": "The single part invites the benefits of space exploration, including spin-off technologies and everyday impact, which the 2017 course dropped (OFF.space_benefits). The risks of space travel are still on the course, so a candidate can answer it fully."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,

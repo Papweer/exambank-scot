@@ -489,7 +489,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.oxidation",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -499,8 +499,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "Reaction Y, propan-1-ol to propene, must be recognised as dehydration. Dehydration of alcohols as a reaction to recall is not on the current course. Reaction X, an aldehyde reduced to an alcohol, is on it."
+  "on_course": "no",
+  "course_note": "The single marked part needs Reaction Y, propan-1-ol to propene, recognised as dehydration of an alcohol. That reaction is recalled content from the old Higher and is not in the current course, and the question does not explain it. Reduction of an aldehyde to an alcohol (Reaction X) is on the course, but the mark depends on both."
  },
  {
   "part": 1,

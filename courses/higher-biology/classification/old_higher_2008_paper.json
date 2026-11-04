@@ -469,8 +469,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "A numeracy question on iron absorption from cereal; it needs no course content, so no part tests content the current course has, and it is set in the old Higher (2007–15) paper."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1340,8 +1340,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Compensation point and comparison of sun and shade leaves from carbon dioxide exchange graphs belong to the old Higher photosynthesis content; the current course does not name them."
+  "on_course": "no",
+  "course_note": "Both parts test the compensation point and sun versus shade leaves from carbon dioxide exchange graphs. This is old Higher photosynthesis content that the current specification does not name, so both parts are off the course."
  },
  {
   "marks": 2,
@@ -1585,15 +1585,13 @@
     "label": "a",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "b",
@@ -1605,7 +1603,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "c",
@@ -1622,8 +1620,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Photoperiod as the trigger for goat breeding and the term photoperiodism (parts a–c) are from the old Higher's animal behaviour and breeding seasons; the current course has no breeding seasonality content."
+  "on_course": "no",
+  "course_note": "All parts test photoperiod as the trigger for breeding seasonality in goats and the term photoperiodism, content from the old Higher's animal behaviour and breeding seasons that the current course does not list."
  },
  {
   "marks": 10,

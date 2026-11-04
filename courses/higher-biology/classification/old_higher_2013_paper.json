@@ -323,8 +323,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "The eel's osmoregulation in salt and fresh water (osmoregulation in fish) is old Higher content that the current course does not have; the arithmetic itself needs no course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -749,8 +749,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
-    "challenging": true
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
@@ -764,7 +764,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "a.iii",
@@ -773,7 +773,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -807,8 +807,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on plant defences against herbivores and pathogens (cyanogenic glycosides, resin), which the current Higher course does not name; the data parts are skills only."
+  "on_course": "partial",
+  "course_note": "Parts a.i, a.ii and b test plant defences against herbivores and pathogens (cyanogenic glycosides, cyanide, sticky resin), content the current Higher course does not list. Parts a.iii and a.iv need only the graph, so they are on the course."
  },
  {
   "marks": 4,
@@ -1386,9 +1386,7 @@
     "label": "c",
     "marks": 2,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1411,8 +1409,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Blood glucose regulation by insulin and glucagon (homeostasis, glycogen storage) was in the old Higher but is not named in the current course; all parts test it or data from it."
+  "on_course": "partial",
+  "course_note": "Parts c and d test blood glucose regulation (glucose use and storage as glycogen, glucagon and homeostasis), which the current course does not name. Parts a and b only process the table's data and are on the course."
  },
  {
   "marks": 4,
@@ -1511,14 +1509,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 13,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The Jacob-Monod lac operon model (inducer, repressor, operator, structural gene) is not on the current course, so all parts test dropped content. Part (b) is a general experimental design point built on it."
+  "on_course": "partial",
+  "course_note": "Parts (a)(i) and (a)(ii) need the Jacob-Monod lac operon model (lactose as inducer, repressor, operator, structural gene), which the current course does not list. Part (b) needs only the question's information about ONPG and is on the course."
  },
  {
   "marks": 5,

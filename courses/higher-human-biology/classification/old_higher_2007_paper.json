@@ -955,10 +955,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "a.i"
-    ],
-    "given": "Hormones X and Y are oestrogen and progesterone, and hormone Z is prolactin.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -1003,8 +1001,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts a(i) and a(ii) on placental hormones inhibiting prolactin, b(i) and b(ii) on colostrum composition, and the ADH/oxytocin rows of c are lactation and pituitary-hormone content the current Higher Human Biology course does not name."
+  "on_course": "no",
+  "course_note": "Every part tests content the current course does not name: placental hormones inhibiting prolactin, prolactin and milk production, colostrum and its composition, and the effects and targets of ADH and oxytocin."
  },
  {
   "marks": 7,

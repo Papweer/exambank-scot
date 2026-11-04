@@ -6,13 +6,16 @@
    {
     "label": "a",
     "marks": 12,
-    "topic": "PHY.lithosphere",
+    "topic": "OFF.limestone",
     "skills": [],
     "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -28,8 +31,12 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Both parts test Carboniferous Limestone landscapes (limestone pavement, swallow holes, caves, stalactites, scree), which the current Higher lithosphere (glaciated and coastal landscapes) does not include."
+  "on_course": "partial",
+  "course_note": "Part (a), Carboniferous limestone surface and underground features, was the old Higher's Lithosphere content; part (b), the processes forming scree, is on the current course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 18,
@@ -138,13 +145,16 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "PHY.biosphere",
+    "topic": "OFF.succession",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -161,7 +171,11 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) on sand dune plant succession (coastal vegetation, named species) is not in the current Biosphere content, which covers only podzol, brown earth and gley soils. Part (b) on the brown earth soil profile is on the course."
+  "course_note": "Part (a), sand dune plant types (vegetation succession), was the old Higher's Biosphere content; part (b), a brown earth soil profile, is on the current course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 14,

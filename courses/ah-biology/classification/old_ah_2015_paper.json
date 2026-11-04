@@ -156,8 +156,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Enzyme turnover numbers (catalase, fumarase) are not named in the current course's key areas; the task is only a ratio calculation on given data, so it is answerable from the question's information alone."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -348,12 +348,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -363,8 +363,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Nitrogen fixation in legumes and plant nitrogen uptake belong to the old AH Biotechnology unit, which the current course no longer has."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -507,11 +507,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -521,8 +521,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Reciprocal transplant experiments and nature versus nurture (genetic and environmental contributions to plant growth) belong to the old AH course and are not named in the current key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -995,8 +995,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "PCR, DNA databases and deep sequencing of pathogens (all parts) belong to the old AH course's Biotechnology/genomics content; the current course has no PCR, primers or DNA sequencing key area."
+  "on_course": "no",
+  "course_note": "All parts test PCR (Taq polymerase, primers, need for known sequence) and deep sequencing of pathogen DNA against genome databases. The current course has no key area on PCR or DNA sequencing."
  },
  {
   "marks": 15,
@@ -1287,11 +1287,11 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1301,8 +1301,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Functional foods and plant stanols belong to the old AH Biotechnology/health content; the current course has no functional foods content. Part (b) data handling is generic but sits in this context."
+  "on_course": "partial",
+  "course_note": "Parts a.i and a.ii (functional foods and a named functional food's claimed benefit) are old AH Biotechnology content the current course lacks. Part b needs only the table's information, so it is on the course."
  },
  {
   "marks": 6,
@@ -1428,13 +1428,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is old AH Animal Behaviour content: proximate and ultimate causes, anthropomorphism, benefits of grooming, and parental care in primates versus invertebrates are not named in the current key areas."
+  "on_course": "partial",
+  "course_note": "a.i (proximate and ultimate causes), a.iii (benefits of grooming) and b (parental care in primates versus invertebrates) are old AH Animal Behaviour content the current key areas do not name. a.ii (anthropomorphism) is on the course."
  },
  {
   "marks": 5,

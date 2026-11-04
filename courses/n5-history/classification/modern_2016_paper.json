@@ -196,8 +196,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 8-mark 'To what extent' essay on the Clearances belongs to the 2015–17 course; the current course examines the 9-mark judgement question. The content (Highland emigration, Clearances) is still on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -276,8 +276,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is an 8-mark 'To what extent' question from the 2015–17 course. The current course (from 2018) sets its extended judgement question for 9 marks, so the format is no longer used. The Great War content (food shortages, DORA, women) is still on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -596,8 +596,8 @@
   ],
   "q": 30,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2015–17 paper was set for the earlier National 5 course; the railways content (CHANGE.transport) is still on the current course, and the 'How fully' question type is also still examined, so the question fits."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,

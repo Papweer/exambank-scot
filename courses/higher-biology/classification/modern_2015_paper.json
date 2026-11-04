@@ -1329,7 +1329,7 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Polyploidy in (B)(ii) (polyploid crops, extra sets of chromosomes) is not named in the current specification. The other parts (mRNA production, translation, single gene mutations, chromosome structure mutations) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

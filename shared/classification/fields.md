@@ -16,8 +16,11 @@ question. Routine and challenging stay the parts' own: the site finds a question
 `topic`: the one topic of the course's list whose content the part's marks test. `skills`: the course's skills topics
 (its `SKILLS` group) that the part also tests, if any: an uncertainty to find, an experimental method or analysis, an
 open-ended question. An open-ended question about collisions has the collisions topic and the open-ended skill; a part
-with no content of its own (a mean and its uncertainty, nothing else) takes its skill as its topic as well. A part on
-content the current course no longer has takes the list's off-the-course code for it.
+with no content of its own (a mean and its uncertainty, nothing else) takes its skill as its topic as well. A part whose
+marks need only the question's own information (reading its graph or table, a calculation on its values, a conclusion
+from its results) has no content of its own, whatever context it is set in: it takes its skill as its topic, and it is
+on the course. A part whose marks need content the current course no longer has takes the list's off-the-course code
+for it.
 
 ## Kind
 What the candidate has to do for the part's marks: one of the subject family's kinds.
@@ -41,10 +44,15 @@ when it depends on none, and when what it needs is the candidate's own graph or 
 (the paper builder then asks the teacher for it, and Practice keeps that part).
 
 ## On the course
-Whether the question fits the current course specification: `yes`; `partial` when some of its parts test content the
-current course no longer has; `no` when none of it does. The note says which parts, and what content (empty for `yes`).
-It is judged by content alone: a question set in an older paper's format, or as a type of question the current papers
-no longer set (an older series' source comparison), is on the course when what it tests is; its kind says its type.
+Whether the question fits the current course specification, judged against its content as the specification lists it:
+`yes` when every marked part is on the course; `no` when every marked part tests content the current course no longer
+has, each taking the list's off-the-course code as its topic; `partial` when some marked parts are off the course and
+some on it: each part the note names as off takes an off-the-course code, the others keep their topics. So a question
+of one marked part is `yes` or `no`, never `partial`, and a part whose topic is on the course is on the course. The
+note says which parts, and what content (empty for `yes`). It is judged by content alone: a question set in an older
+paper's format, as a type of question the current papers no longer set (an older series' source comparison), or in an
+older version of the course, is on the course when what it tests is; its kind says its type. A course whose topics
+have no off-the-course code has every question on it.
 
 ## Routine or non-routine
 The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working

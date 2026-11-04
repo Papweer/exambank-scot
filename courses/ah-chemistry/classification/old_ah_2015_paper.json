@@ -132,8 +132,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "The single part combines a flame colour (potassium, still on the course) with ionic hydrides reacting with water to release hydrogen, which is old-course periodic chemistry the current course dropped."
+  "on_course": "no",
+  "course_note": "The single part needs ionic hydrides reacting with water to release hydrogen (and oxides forming alkaline solutions), the old course's oxides and hydrides of the periodic table, which the current course does not have. The flame colour only helps to identify potassium."
  },
  {
   "part": 1,

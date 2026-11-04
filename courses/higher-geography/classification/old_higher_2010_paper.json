@@ -160,19 +160,26 @@
    {
     "label": "q",
     "marks": 14,
-    "topic": "PHY.biosphere",
+    "topic": "OFF.succession",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 6,
   "type": "written",
   "on_course": "no",
-  "course_note": "Sand dune vegetation succession (psammosere) is not in the current Higher course, which covers podzol, brown earth and gley soils for the biosphere. The question tests plant succession with named species."
+  "course_note": "Vegetation succession and climax vegetation (here on sand dunes) were the old Higher's Biosphere content; the current Biosphere content is soils only (podzol, brown earth and gley).",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 14,

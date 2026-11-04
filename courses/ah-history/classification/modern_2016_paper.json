@@ -336,8 +336,8 @@
   ],
   "q": 23,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The whole question is on Italy: the Renaissance (humanists' interests), a field set only until 2019 and no longer in the current course."
+  "on_course": "no",
+  "course_note": "The whole question (one marked part) is on Italy: the Renaissance (the interests of fifteenth-century humanists), a field set only until 2019 and not in the current course specification."
  },
  {
   "marks": 12,
@@ -686,7 +686,7 @@
    {
     "label": "q",
     "marks": 12,
-    "topic": "JAPAN.mid_century",
+    "topic": "JAPAN.forces",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -696,8 +696,8 @@
   ],
   "q": 47,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Set in the 2016–19 CfE course; the Japan field is still on the current course, so the question fits it, but the paper's course version is an earlier one."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,

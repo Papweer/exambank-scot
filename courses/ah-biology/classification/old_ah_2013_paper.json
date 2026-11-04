@@ -64,8 +64,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Tumour suppressor genes called 'anti-proliferation genes' belong to the old course's wording; the current course covers tumour suppressors via p53 and Rb, so the content is on the course though the term is not."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -220,8 +220,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Nucleases and the hydrolysis of phosphodiester bonds in genetic material belong to the old AH DNA technology content, which the current course does not list. Current key areas name kinases but not nucleases."
+  "on_course": "no",
+  "course_note": "Part q: nucleases hydrolysing phosphodiester bonds in DNA (DNA technology content of the old AH course); the current key areas do not list nucleases or restriction or ligase enzyme types."
  },
  {
   "marks": 1,
@@ -302,7 +302,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -316,8 +316,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Decomposition of leaf litter and the effect of abiotic factors on its rate is old AH ecology content, not in the current key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -486,7 +486,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -500,8 +500,8 @@
   ],
   "q": 23,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Butterfly flight periods and first sightings as responses to climate change are not named in the current key areas, which sit best with the old AH animal behaviour unit's responses to human activity."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -901,8 +901,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) cholesterol's role in membrane fluidity is on the current course. Parts (b)(i) and (b)(ii) (allosteric end-product inhibition, competitive inhibition) are on the course. Part (b)(iii) is graph comparison of statin candidates, in a cardiovascular and cholesterol context from the old Physiology unit, but the marks test data reading only. The context is explained, so the question is largely on course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,

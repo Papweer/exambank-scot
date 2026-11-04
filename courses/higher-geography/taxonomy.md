@@ -72,6 +72,8 @@ European Regional Inequalities are no longer on the course (`OFF`).
 - `OFF.industry` — Industrial geography (the old Higher's, 2008-2015: an industrial area's location factors, its decline and regeneration, the changing industrial landscape)
 - `OFF.farming` — Farming systems (the old Higher's rural geography, 2008-2015: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact)
 - `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
+- `OFF.limestone` — Upland limestone landscapes (the old Higher's Lithosphere, 2008-2015: Carboniferous limestone surface and underground features, their formation)
+- `OFF.succession` — Vegetation succession (the old Higher's Biosphere, 2008-2015: sand dune succession, climax vegetation)
 
 ## Challenging — in Higher Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was:

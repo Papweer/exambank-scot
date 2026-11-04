@@ -63,16 +63,20 @@ def main():
                     problem(f"{at} {p['label']}: a given, but it depends on no part")
             if e.get("on_course", "yes") not in ("yes", "partial", "no"):
                 problem(f"{at}: on_course {e['on_course']}")
-            # on_course against the parts' topics: "no" with a part on the course, "partial" with
-            # every marked part off it, anything but "yes" in a course whose taxonomy has no OFF topic
+            # on_course against the parts' topics: "no" with a part on the course,
+            # "partial" without a marked part off it and one on it (a question of one marked part is yes or no), anything
+            # but "yes" in a course whose taxonomy has no OFF topic
             got = [p for p in e["parts"] if "topic" in p]
             off = [p["topic"].startswith("OFF.") for p in got]
+            marked = [o for p, o in zip(got, off) if p["marks"] > 0]
             if e.get("on_course") in ("no", "partial") and not has_off:
                 problem(f"{at}: on_course {e['on_course']}, but the course's taxonomy has no OFF topic")
             elif e.get("on_course") == "no" and got and not all(off):
                 problem(f"{at}: on_course no, but {[p['label'] for p, o in zip(got, off) if not o]} on the course")
-            elif e.get("on_course") == "partial" and got and all(o for p, o in zip(got, off) if p["marks"] > 0):
+            elif e.get("on_course") == "partial" and got and all(marked):
                 problem(f"{at}: on_course partial, but every marked part off it")
+            elif e.get("on_course") == "partial" and got and not any(marked):
+                problem(f"{at}: on_course partial, but no marked part off it" + (" (one marked part: yes or no)" if len(marked) == 1 else ""))
     # identical copies (identical.json): the same facts (type, marks, parts and their marks), and never two of one paper,
     # whose alternative sections print a question twice (AH Computing Science 2025's Database and Web): , the
     # 44 merges of questions that were not identical

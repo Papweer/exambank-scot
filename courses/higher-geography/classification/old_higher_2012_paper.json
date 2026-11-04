@@ -264,13 +264,16 @@
    {
     "label": "a",
     "marks": 20,
-    "topic": "PHY.lithosphere",
+    "topic": "OFF.limestone",
     "skills": [],
     "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -309,7 +312,11 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Old Higher Rural Land Resources: parts (b), (c)(i) and (c)(ii) on upland (Yorkshire Dales) socio-economic opportunities and environmental conflicts are off the current course; part (a) limestone landforms is also not current, which covers glaciated and coastal landscapes only."
+  "course_note": "Part (a), the formation of upland limestone features, was the old Higher's content; the socio-economic opportunities and environmental conflicts in parts (b) and (c) are on the current course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 50,

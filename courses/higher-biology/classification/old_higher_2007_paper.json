@@ -40,8 +40,8 @@
   ],
   "q": 2,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Tests phospholipid structure and the fluidity of the cell membrane, which the current Higher Biology course does not name; it only covers membrane proteins (pores, pumps) in metabolic pathways."
+  "on_course": "no",
+  "course_note": "Tests the role of phospholipids in making the cell membrane fluid; the current course names only protein pores, pumps and enzymes in membranes, not phospholipid structure or membrane fluidity."
  },
  {
   "marks": 1,
@@ -1233,10 +1233,9 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1247,9 +1246,7 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1272,8 +1269,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests human growth, the pituitary gland, growth hormone and thyroxine, which are endocrine control content from the old Higher (2007–15). The current course does not include it."
+  "on_course": "partial",
+  "course_note": "Parts a.ii and b test the pituitary gland, growth hormone and thyroxine in human growth and development, endocrine content the current course does not have. Part a.i only reads a graph and calculates, so it is on the course."
  },
  {
   "marks": 7,
@@ -1348,14 +1345,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Gibberellic acid and plant growth regulators (hormones) in pea plants is old Higher content not named in the current specification; the whole question tests it, though the design and data skills are still assessed."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,

@@ -36,8 +36,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "A 5-mark 'Compare the views of Sources B and C' question from the 2015–18 Higher CfE Paper 2; the current course (from 2019) has no compare question, only Explain, How fully, How much do Sources reveal, and Evaluate the usefulness."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -96,8 +96,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The compare-the-sources question (5 marks) belongs to the 2015–18 Higher CfE paper and is not in the current Paper 2, which has Explain, How fully, How much do Sources reveal and Evaluate usefulness questions."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -136,8 +136,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 6-mark source usefulness question is from the 2015–18 Higher CfE paper, whose format differs from the current 8-mark usefulness question; the content (Darien, worsening relations) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -156,8 +156,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "no",
-  "course_note": "A 5-mark compare-the-sources question from the 2015–18 Higher CfE Scottish History paper; the current Paper 2 (from 2019) has no compare question, only explain, how fully, interpretations and usefulness."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -196,8 +196,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "A 6-mark usefulness question from the 2015–18 Higher paper; the current Paper 2 sets this type for 8 marks, so the content (reasons for Scots' migration) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -216,8 +216,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "no",
-  "course_note": "A compare-the-sources question from the 2015–18 Higher CfE Paper 2; the current course (from 2019) has no such question, only explain, how fully, how much and usefulness."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -256,8 +256,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 2016 Higher (CfE 2015–18) paper. The Great War context and the usefulness question are still examined, but the 6-mark format is replaced from 2019 by an 8-mark Paper 2 question with different wording."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -266,7 +266,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "GWAR.society",
+    "topic": "GWAR.economy",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -276,8 +276,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The 5-mark 'Compare the views of Sources B and C' question belongs to the 2015–18 Higher CfE Paper 2 format; the current course (from 2019) has no compare question, only Explain, How fully, How much do Sources reveal and Evaluate usefulness."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,

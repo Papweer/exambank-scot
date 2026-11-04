@@ -308,17 +308,17 @@
     "marks": 6,
     "topic": "GLO.hazards",
     "skills": [],
-    "kind": "source",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 11,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The question is set in the Environmental Hazards issue, which the 2014–17 course had as a topic; the current course keeps tropical storms under environmental hazards, so the content fits."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -395,15 +395,13 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.health",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "b",
@@ -419,7 +417,7 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2014–17 course's Health issue is not on the current course in this form; the content tested (world disease distribution, developing-world disease impact) overlaps with the current Health issue, so it remains largely on the course."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

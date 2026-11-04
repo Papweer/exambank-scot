@@ -768,8 +768,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Competitive and non-competitive inhibition of enzymes is not named in the current key areas, which cover allosteric modulators and ligand binding, not inhibitor types. Parts of the answer (allosteric site, modulators, affinity change) are still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -816,8 +816,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Genetic screening with restriction digests, gel electrophoresis, DNA probes and PCR for DMD diagnosis belongs to the old AH course (human genomics/genetic screening); the current course does not have this application as such."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (c) are off the course: identifying gene fragments with a DNA probe and amplifying DNA by PCR are not named in the current key areas. Part (b) is on the course because gel electrophoresis of nucleic acids is listed."
  },
  {
   "marks": 4,
@@ -842,7 +842,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -864,8 +864,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is on the old AH Animal Behaviour unit's responses to human activity (pollutants, bioaccumulation, food chains); the current course has no such content."
+  "on_course": "partial",
+  "course_note": "Parts a and b.ii are off the course: bioaccumulation, biomagnification and pollutant movement through food chains (old AH Animal Behaviour, responses to human activity). Part b.i is on the course as a data calculation."
  },
  {
   "marks": 4,
@@ -929,7 +929,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "b",
@@ -958,8 +958,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Question from the old AH Animal Behaviour/Physiology-type optional context: diapause, crop pests and aphids as vectors in intensive agriculture is not named in the current key areas. Part (c), the definition of a vector, is on the current course (parasitism)."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (b) are off the course: diapause and how field size and hedgerow host plants affect aphid outbreaks in intensive agriculture are not in the current key areas. Part (c), the definition of a vector, is on the course (parasitism)."
  },
  {
   "marks": 15,
@@ -1338,8 +1338,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) test the extended phenotype, which is on the current course under parasitism and evolution. Part (a) reads a graph and part (c) tests sexual selection. All parts are on the course, so the question is largely on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -1348,10 +1348,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1398,8 +1396,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is old AH Animal Behaviour (Section C): grooming functions, social behaviour, co-operative breeding, altruism and kin selection are not named in the current course."
+  "on_course": "partial",
+  "course_note": "Parts a.i, b and c are off the course: grooming functions, social behaviour, co-operative breeding, altruism and kin selection (old AH Animal Behaviour) are not named in the current course. Part a.ii (aspect of behaviour to record, e.g. duration) is on the course."
  },
  {
   "marks": 5,
@@ -1477,7 +1475,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "d",
@@ -1486,7 +1484,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1496,8 +1494,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is the old AH Physiology, Health and Exercise unit (blood pressure, atherosclerosis, angina, cardiac cycle), which the current course no longer has."
+  "on_course": "partial",
+  "course_note": "Parts a, b and c.ii test the old AH Physiology, Health and Exercise unit (blood pressure values, plaque raising blood pressure, diastole length and coronary oxygen supply in angina), which the current course no longer has. Parts c.i and d need only the data given and are on the course."
  },
  {
   "marks": 4,

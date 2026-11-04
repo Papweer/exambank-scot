@@ -606,8 +606,8 @@
   ],
   "q": 27,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Endemic and sporadic disease classification is not named in the current specification, which covers only epidemics and pandemics; the question is largely off the course."
+  "on_course": "no",
+  "course_note": "The single part tests the classification of disease occurrence (sporadic, endemic, epidemic, pandemic). The current specification does not list this; its immunisation key area covers vaccination, herd immunity and antigenic variation only."
  },
  {
   "marks": 1,
@@ -1500,7 +1500,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1517,7 +1517,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "c",
@@ -1546,8 +1546,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Social facilitation and the effect of an audience on task performance (psychology of performance) are not in the current course; all parts depend on this investigation."
+  "on_course": "partial",
+  "course_note": "Part (b) needs the term 'social facilitation', content from the older course that the current specification does not list. Parts (a), (c) and (d) need only the question's data or design skills and are on the course."
  },
  {
   "marks": 5,

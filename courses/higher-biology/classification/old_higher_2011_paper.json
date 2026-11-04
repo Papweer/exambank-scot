@@ -98,12 +98,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.adverse",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -113,8 +112,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Hibernating mammal's changing body fat, protein and carbohydrate masses over weeks without food is old-course animal metabolism content; the current course covers hibernation only as dormancy, so this is borderline. The percentage of fat used is a skill the current course tests."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -349,8 +348,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy",
-     "SKILLS.data"
+     "SKILLS.numeracy"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -362,8 +360,8 @@
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Peppered moth mark-recapture and the pollution grading belong to the old Higher's natural selection and industrial melanism content, which the current course does not name; the percentage calculation itself is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -564,8 +562,8 @@
   ],
   "q": 25,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Bone density with age is not content of the current Higher Biology course; the question is a graph reading from an old Higher paper (2011) with no current course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1060,8 +1058,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Compensation point and net carbon dioxide uptake against light intensity are not named in the current Higher specification. The whole question is a data-handling exercise on graphs, so some parts can still be answered from the information given."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -1416,7 +1414,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1444,7 +1442,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "DNA.differentiation",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1457,7 +1455,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests the lac operon (inducer, repressor, operator control of lactose metabolism), which the current Higher no longer names. Part (b) on regeneration is also off the course; stem cells and differentiation are on it, but regeneration powers in mammals are not."
+  "course_note": "Part (a)(ii) tests the lac operon (inducer bound to repressor, repressor and operator), which the current Higher does not name, so it is off the course. Part (a)(i) needs only the graph, and part (b) is on differentiation and stem cells, so both are on the course."
  },
  {
   "marks": 5,
@@ -1577,7 +1575,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "A.ii",
@@ -1601,7 +1599,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "B.ii",
@@ -1618,8 +1616,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "A.i and A.ii (osmoregulation in marine bony fish, water conservation in the desert rat) are not on the current course. B.i and B.ii (meiosis and its role in producing new phenotypes) are not on the current Higher either, as meiosis is no longer examined."
+  "on_course": "no",
+  "course_note": "All parts are off the current course: osmoregulation in marine bony fish and water conservation in the desert rat (A.i, A.ii) and meiosis, its divisions and its role in new phenotypes (B.i, B.ii) are not in the current Higher specification."
  },
  {
   "marks": 10,

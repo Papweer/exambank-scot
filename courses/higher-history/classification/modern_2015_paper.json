@@ -36,8 +36,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Compare the views of two sources (5 marks) is the 2015–18 Higher format; the current Paper 2 (from 2019) has no compare question, so this question is not in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -56,8 +56,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 2015 Higher (CfE 2015–18) source question, 6 marks, in the older Paper 2 format. The current course sets the usefulness question for 8 marks, so the format is not identical, but the content (Bruce's success, 1314 raids) is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -96,8 +96,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 5-mark compare-the-sources question is the 2015–18 Higher format; the current Paper 2 has no compare question (it has explain, how fully, how much do sources reveal, evaluate usefulness). The content, Mary's reign, is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -116,8 +116,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 6-mark 'evaluate the usefulness' question is from the 2015–18 Higher format (Paper 2 sources question); the current course examines it as an 8-mark question, but the content (impact of the Reformation) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -156,8 +156,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 5-mark 'Compare the views of two sources' question belongs to the 2015–18 Higher paper; the current course's Paper 2 no longer sets it (it has Explain, How fully, How much do Sources reveal, and Evaluate usefulness). The Union content itself is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -236,8 +236,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2015–18 paper's 6-mark usefulness question differs from the current Paper 2, which sets 8 marks; the content (impact of the Empire on Scotland, 1830–1939) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -256,8 +256,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 9-mark 'How fully does Source A describe' format belongs to the 2015–18 Higher CfE course. The current course (from 2019) sets a 10-mark How fully question within a different paper structure. The Western Front content is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -276,8 +276,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 5-mark 'Compare the views of two sources' question from the 2015–18 Higher CfE paper. The current Paper 2 no longer sets a compare question, so the task is off the current course, though the content (Rent Strikes) is still on it."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -296,8 +296,8 @@
   ],
   "q": 15,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 6-mark Higher (CfE 2015–18) source question is in the old format, not the current Paper 2 (8 marks, four sources). Its content (Red Clydeside, post-war politics) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,

@@ -707,9 +707,9 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -743,8 +743,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is old AH Environmental/global warming content (carbon dioxide trends, the enhanced greenhouse effect and greenhouse gases) that the current AH course does not have."
+  "on_course": "partial",
+  "course_note": "Parts (a), (c)(i) and (c)(ii) test old AH environmental content (photosynthesis and respiration in the carbon cycle, the enhanced greenhouse effect and greenhouse gases) that the current course does not list. Part (b) needs only the graph and is on the course."
  },
  {
   "marks": 5,
@@ -795,8 +795,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
-    "challenging": true
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
@@ -808,13 +808,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    }
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Succession, facilitation, allogenic succession, bioaccumulation, trophic levels and indicator species in serpentine soils are old AH ecology content (Environmental Biology) the current course does not have, apart from indicator species, which is in field techniques."
+  "on_course": "partial",
+  "course_note": "a.i (facilitation in succession), a.ii (allogenic succession), b.i (bioaccumulation) and b.ii (trophic levels in a climax community) test old AH ecology content the current course does not list. b.iii (indicator species) is on the course."
  },
  {
   "marks": 4,
@@ -970,7 +970,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -996,7 +996,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1006,8 +1006,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "PCR primers, detection of mutations after PCR and genetic screening/counselling were old AH Section C Biotechnology/Human genetics content; the current course lacks PCR and screening, so no part fits."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (c) test content the current course does not list: PCR primers, and genetic screening and counselling after a negative test. Part (b) can be answered with gel electrophoresis, which is on the course, so it stays on."
  },
  {
   "marks": 15,
@@ -1098,7 +1098,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "CELLS.lab_techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1111,10 +1111,8 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1157,13 +1155,13 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true
    }
   ],
   "q": 1,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the old AH Biotechnology unit: antibiotic production, scaling up, fermenter operation, recovery and secondary metabolites. The current course has none of it, apart from aseptic technique and streak plates in (b)."
+  "on_course": "partial",
+  "course_note": "Parts a, b.i, c, d and e test the old AH Biotechnology unit (named antibiotics and producer organisms, pure inoculum for scaling up, fermenter stirring, downstream recovery, secondary metabolite production), which the current course lacks. Part b.ii (streak plate, aseptic technique) is on the course."
  },
  {
   "marks": 4,
@@ -1208,8 +1206,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Monoclonal antibody production (B lymphocytes, myeloma fusion, PEG, therapeutic uses) was in the old AH Biotechnology unit; the current course has monoclonal antibodies only as immunoassay reagents, so all three parts are off the course."
+  "on_course": "no",
+  "course_note": "All three parts test monoclonal antibody production (B lymphocytes from an immunised mouse, myeloma fusion, PEG) and therapeutic uses, from the old AH Biotechnology unit; the current course has monoclonal antibodies only as immunoassay reagents."
  },
  {
   "marks": 5,
@@ -1493,7 +1491,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1501,14 +1499,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
+    "routine": true,
     "challenging": true
    }
   ],
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Hamilton's rule, coefficient of relatedness and kin selection (parts a, b.i, b.ii) are old-course Animal Behaviour content; the current course does not name them. The cannibalism context is explained by the paper."
+  "course_note": "Parts a and b.i test the coefficient of relatedness and Hamilton's rule (kin selection), old-course Animal Behaviour content the current course does not name. Part b.ii needs only the stem's hypothesis and the scatterplot, so it is on the course."
  },
  {
   "marks": 4,

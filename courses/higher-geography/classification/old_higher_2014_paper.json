@@ -22,30 +22,40 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PHY.biosphere",
+    "topic": "OFF.succession",
     "skills": [],
     "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 14,
-    "topic": "PHY.biosphere",
+    "topic": "OFF.succession",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Both parts test sand dune succession and climax vegetation (plant succession), which is not in the current Higher Biosphere content (podzol, brown earth and gley soils only)."
+  "on_course": "no",
+  "course_note": "Vegetation succession and climax vegetation (here on sand dunes) were the old Higher's Biosphere content; the current Biosphere content is soils only (podzol, brown earth and gley).",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 18,
@@ -424,8 +434,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a), the distribution of major towns and cities in Brazil or another developing country, is not in the current course. Parts (b), (c) and (d) cover content that is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 50,

@@ -100,8 +100,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Genetic diversity loss through inbreeding, the bottleneck effect and the founder effect is mostly on the current course, but the founder effect and gene flow barriers are not named in the current specification."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -848,10 +848,9 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -901,8 +900,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (d) expects dormancy, hibernation or aestivation but marks migration as unacceptable, whereas the current course lists migration under adverse conditions; the rest of the question (torpor, metabolic rate) is on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -1441,12 +1440,12 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1482,7 +1481,7 @@
     "marks": 2,
     "topic": "SUS.threats",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1492,8 +1491,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Mass extinction events, the fossil evidence for them and biodiversity regained after mass extinctions are not on the current course; part (d) on habitat fragmentation and ecosystem degradation overlaps the current threats to biodiversity but is framed around extinction rates."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) test mass extinction content (fossil evidence for mass extinctions, recovery of biodiversity by radiation into vacant niches), which the current course does not list. Part (a) needs only the table. Part (d) on habitat fragmentation and human activities is current threats-to-biodiversity content."
  },
  {
   "marks": 10,
@@ -1538,7 +1537,7 @@
    {
     "label": "B.ii",
     "marks": 5,
-    "topic": "DNA.mutations",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1551,7 +1550,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option B(ii) polyploidy is not named in the current course; chromosome structure mutations are still on it. Option B(i) is on the course. Option A is on the course."
+  "course_note": "Part B.ii: polyploidy, non-disjunction and whole-genome duplication in crop evolution are not in the current course, and at least one mark needs them. Chromosome structure mutations are still on the course. Parts A.i, A.ii and B.i are on the course."
  },
  {
   "marks": 10,

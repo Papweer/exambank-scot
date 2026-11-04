@@ -289,7 +289,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.hazards",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -316,8 +316,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The question is set in the first National 5 course's Environmental Hazards issue; the current course still has environmental hazards (volcanoes), so it fits."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -387,8 +387,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Both parts are set in the 2014–17 Tourism issue; the current course keeps Tourism, but the paper's diagram and named-area wording are old-course style. The content is still on the course, so only the format differs."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -397,7 +397,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.health",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -421,7 +421,7 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The question is set in the old course's Health issue. Part (b), causes of heart disease, cancer or asthma, is a developed-world disease; the current course's Health issue still covers a developed-world disease, so it stays on the course. Part (a), Ebola from the 2014 outbreak, is also still a developing-world disease topic."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -406,7 +406,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": true
    },
    {
     "label": "b.i",
@@ -444,7 +444,7 @@
    {
     "label": "c.ii",
     "marks": 8,
-    "topic": "HUM.rural",
+    "topic": "HUM.urban",
     "skills": [],
     "kind": "process",
     "relationships": [],
@@ -455,8 +455,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a), the distribution of major cities in Spain or another EMDC, is old Higher urban-distribution content that the current course does not have. Parts (b) and (c) on shanty towns and traffic management are still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 50,

@@ -72,7 +72,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.protein_structure",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -84,8 +84,8 @@
   ],
   "q": 4,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Myosin and actin in muscle contraction (the myosin head as an ATPase driving conformational change) is old CfE AH content that the current course does not name."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -230,9 +230,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.protein_structure",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -242,8 +242,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Enzyme kinetics (optimum conditions, substrate surplus, positive modulators) was CfE AH content; the current course covers allosteric modulators only through protein structure, not enzyme-controlled reaction rates and product yield."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

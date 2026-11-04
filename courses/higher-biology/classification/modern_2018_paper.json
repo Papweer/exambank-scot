@@ -431,7 +431,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.evolution",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -446,8 +446,8 @@
   ],
   "q": 19,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Sexual selection and genetic drift are not named in the current Higher specification; the question tests CfE-era evolution content on non-random change in DNA sequence frequencies."
+  "on_course": "no",
+  "course_note": "The single part tests sexual selection and genetic drift as non-random or random change in DNA sequence frequencies. The current specification names neither, only natural selection and its types, so the content is off the course."
  },
  {
   "marks": 1,

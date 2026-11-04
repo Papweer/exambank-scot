@@ -52,10 +52,9 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -65,8 +64,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Active transport of sodium ions and its link to oxygen and glucose breakdown is old-course content; the current Higher names membrane pumps only briefly. The skill tested is graph reading."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -423,8 +422,8 @@
   ],
   "q": 19,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Fighting for territory and its link to body mass (animal behaviour/competition) is not named in the current course; only the graph-reading skill applies."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -818,8 +817,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (c)(i) and (c)(iii) use old-course terms and content (GP rather than 3PG, glucose as substance B, carbon atom counts); the question otherwise fits current photosynthesis content, so it is largely on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,

@@ -76,8 +76,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This 2018 question is a 5-mark compare-the-sources question, a format the current Higher Paper 2 (from 2019) no longer sets. The content (Mary's reign) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -136,8 +136,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 5-mark compare-two-sources question is from the 2014–2018 Higher paper and is not in the current Paper 2 (which has Explain, How fully, How much do Sources reveal, Evaluate the usefulness); the Union content (arguments for and against) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -196,8 +196,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 2018 Higher CfE paper asks a 5-mark compare question; the current course's Paper 2 has no compare question (it uses explain, how fully, interpretations and usefulness). The content, Italian immigrants in Scotland, is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -256,8 +256,8 @@
   ],
   "q": 13,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "This is a 5-mark 'Compare the views of two sources' question from the 2018 CfE Higher paper. The current course (from 2019) has no compare question; its Paper 2 uses Explain, How fully, How much do Sources reveal and Evaluate the usefulness. The Great War content itself is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -296,8 +296,8 @@
   ],
   "q": 15,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "The 6-mark evaluate-usefulness question is from the 2018 CfE paper, whose format differs from the current 8-mark Paper 2 question; the content (Great War and Scottish politics) is still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,

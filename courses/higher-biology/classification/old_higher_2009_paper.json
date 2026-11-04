@@ -166,7 +166,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "DNA.expression",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -178,8 +178,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Tests the chemical composition of biomolecules (proteins versus the polysaccharide cellulose), which the current Higher Biology specification does not name; this is old Higher content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -468,8 +468,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Phenylketonuria as a named condition is not named in the current Higher course, though the underlying idea that a gene mutation causes a disorder is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -674,8 +674,8 @@
   ],
   "q": 30,
   "type": "mcq",
-  "on_course": "partial",
-  "course_note": "Ectotherms and endotherms (heat source and physiological versus behavioural temperature control) belong to the old Higher; the current course teaches conformers and regulators and thermoregulation by negative feedback instead."
+  "on_course": "no",
+  "course_note": "The single part tests ectotherms: heat source (absorbed from the environment versus respiration) and behavioural versus physiological temperature control. This is old Higher content. The current course teaches conformers and regulators and negative-feedback thermoregulation instead, and does not name ectotherms or endotherms."
  },
  {
   "marks": 7,
@@ -1178,15 +1178,13 @@
     "label": "a.i",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false
    },
    {
     "label": "a.ii",
@@ -1239,8 +1237,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is on plant water loss: cuticle, stomata and guard cells turgid, transpiration conditions, xerophyte leaf adaptations. The current Higher Biology course does not include this content."
+  "on_course": "partial",
+  "course_note": "Parts a.ii, a.iii, b.i and b.ii test plant water loss (guard cells turgid when stomata open, environmental factors increasing transpiration, xerophytic leaf adaptations, the term xerophyte), which the current course does not list. Part a.i needs only the table, so it is on the course."
  },
  {
   "marks": 5,
