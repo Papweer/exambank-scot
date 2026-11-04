@@ -111,9 +111,11 @@ are in its frame, or in its cell or group.
   a two-column page's numbers far from it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and the grid an old
   paper is moved onto with them. On a scheme, x = 0 is the leftmost upright line drawn in the region
   (its table's left rule), else the region's left.
-- **The y origin** of each region is its first object's top, a text's the highest it draws: a formula on its first
-  line rising past the line's top (the core's `layout.textRise`, the drawn formula's height over its line's half
-  leading and ascent) raises it (old AH Mathematics 2011 Q4 (b)'s matrix had run into (a)'s, N5 Mathematics 2021 Q15's
+- **The y origin** of each region is its first object's top, the highest it draws: a formula on a text's first
+  line rising past the line's top (the core's `rise`: a text's `layout.textRise`, the drawn formula's height over its
+  line's half leading and ascent; a group's children's, each from its place in the group, old N5 Mathematics 2019 P1
+  Q10's vectors labelling its figure, 7.3 pt, old AH Mathematics 2007 Q15's root, 1 pt; a table's nothing, its rows
+  and rules printed) raises it (old AH Mathematics 2011 Q4 (b)'s matrix had run into (a)'s, N5 Mathematics 2021 Q15's
   16^(3/2) cut at the frame's top in the comparison's captures: 401 pieces and 8 marking rows in nine courses, the
   website session's scan). Each region records where its origin sits on the page (`at`) and where it starts in the
   frame (`dy`).

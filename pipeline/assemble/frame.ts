@@ -14,6 +14,7 @@ import { isAlnum } from "../core/chars.ts";
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
+import { rise } from "../../site/js/core/frame.js";
 import { median } from "../core/stats.ts";
 import { paperIndex } from "../index/spec.ts";
 import { Furn } from "../measures/furn.ts";
@@ -179,9 +180,10 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;   // (no edge with content printed left of it: a box of codes in the row, old Higher
       right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];   //  Mathematics 2007 MS, whose next row, with no rule, starts at the page's edge)
     }
-    // (its top the highest it draws: a formula on a text's first line rising past the line's top, the core's textRise,
-    //  old AH Mathematics 2011 Q4 (b)'s matrix into (a)'s, N5 Mathematics 2021 Q15's 16^(3/2) atop its page)
-    const top = (q: Placed) => q.y - (q.ir.t === "text" ? layout.textRise(q.ir, style) : 0);
+    // (its top the highest it draws: a formula on a text's first line rising past the line's top, a figure's label's
+    //  in its group, the core's rise: old AH Mathematics 2011 Q4 (b)'s matrix into (a)'s, N5 Mathematics 2021 Q15's
+    //  16^(3/2) atop its page, old N5 Mathematics 2019 P1 Q10's vectors in its figure)
+    const top = (q: Placed) => q.y - rise(q.ir as never, style);
     const fy = placed.length ? Math.min(...placed.map(top)) : rect[1];
     const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
     w = Math.max(w ?? 0, Math.max(right, widest) - fx);   // (every region's: a shared stem's first region may hold only narrow
