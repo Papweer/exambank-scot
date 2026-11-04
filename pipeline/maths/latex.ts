@@ -59,7 +59,7 @@ export const TIGHT = 0.08;          // em: a dash closer than this to both neigh
 const FLUSH = 0.02;                 // em: letters set flush stand this close to their boxes' ends, MathType's (WORD_SPACE's measure)
 const TYPED = 0.03;                 // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
                                     // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
-const SMALL_PARTS = 0.85;           // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
+export const SMALL_PARTS = 0.85;           // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
                                     // the script share: Word sets a text fraction's parts larger than its scripts, 0.73 to 0.63)
 const FULL_LABEL = 0.8;             // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a

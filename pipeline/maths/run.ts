@@ -26,7 +26,7 @@ import { documentStyle } from "./styles.ts";
 export interface FormulaRun { f: SideFormula; own: Own; sy: number; style: Style; typeset: Typeset }
 export type MathsEntry = MathsBox & { svg: string };
 
-const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word"] as const;
+const OWN = ["ss", "ss2", "fs", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word"] as const;
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function settle(f: { tex: string; size: number; a0: number; a1: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {

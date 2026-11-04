@@ -141,7 +141,9 @@ function kindOf(g: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (seeds.has(g)) return "seed";
   // MT Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's equation's ⇋, AH
   // Chemistry's state "(ℓ)"; MathType's own join the formula they stand in
-  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";
+  // (a piece of a bracket or of a long arrow's shaft, ⎯, is the formula's, whatever a text would draw for it: old Higher
+  // Physics 2010 Q30's ⎯⎯→, read as dashes once ⎯ had a text lookalike)
+  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || g.c === "⎯" || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";
   // a prime marks what it follows, no formula of its own: Higher Biology revised 2013 scheme Q1's "3ʹ end", Cambria
   // Math's prime in an Arial line
   if ("′″‴ʹ".includes(g.c)) return "maths";
