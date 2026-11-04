@@ -8,10 +8,13 @@
     "marks": 2,
     "topic": "CONTENT.representation",
     "skills": [],
-    "kind": "describe",
+    "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -43,10 +46,13 @@
     "marks": 2,
     "topic": "CONTENT.categories",
     "skills": [],
-    "kind": "describe",
+    "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -93,10 +99,13 @@
     "marks": 2,
     "topic": "CONTENT.audience",
     "skills": [],
-    "kind": "describe",
+    "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -128,10 +137,13 @@
     "marks": 2,
     "topic": "CONTENT.role",
     "skills": [],
-    "kind": "describe",
+    "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
