@@ -246,7 +246,7 @@ are (`counts`).
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Old course topics", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
+| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Old course topics", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`); a course with no question off it, wholly or in part, has no such unit at all (`readCourse`: the maintainer, 2026-11-04, Higher Photography's) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | The course labels challenging parts (sidebar) |
 | Routine or non-routine | Chips, with an info tip | The question | The course labels routine parts (sidebar) |

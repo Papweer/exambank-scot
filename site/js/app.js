@@ -51,9 +51,11 @@ async function readCourse(meta) {
                    glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
-  // course has a topic of, a grey: as the filter tests)
+  // course has a topic of, a grey: as the filter tests); OFF only where a question is off the course, wholly
+  // or in part (the maintainer, 2026-11-04: no empty filter, Higher Photography's)
   let slot = 0;
-  course.units = Object.entries(data.taxonomy.units).map(([uid, name]) => {
+  const offUsed = entries.some(e => e.in_spec === "no" || e.topics.some(t => t.split(".")[0] === "OFF"));
+  course.units = Object.entries(data.taxonomy.units).filter(([uid]) => uid !== "OFF" || offUsed).map(([uid, name]) => {
     const off = uid === "OFF" || !entries.some(e => e.in_spec !== "no" && e.topics.some(t => t.split(".")[0] === uid));
     return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
   });
