@@ -306,12 +306,15 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "MIGR.immigrants",
+    "topic": "MIGR.effects",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 16,
