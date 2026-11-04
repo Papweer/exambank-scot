@@ -148,10 +148,21 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   with a `review_note` saying what it changed and why (kept in the run's answers; `merge` leaves it out). A course
   whose taxonomy has no `OFF` topic is answered `yes` only (the schema). `--lean` leaves routine and challenging out:
   neither shown nor asked, their sections gone from the instructions, and `collect` keeps each part's as its answers
-  stand, so its output is about two fifths smaller. Its answer is still the full form, every other label stated: an
+  stand, so its output is about two fifths smaller. Its answer is still the full form, every other label stated. The
+  review of the 268 changed 44 challenging and 10 routine labels, every one marked unsure by the model itself: the
+  earlier labels were kept (`kept_before` in the run's record; ).
+- **A review answered by its corrections** (`run --review --corrections --force ids…`, lean as well): `on_course`
+  and `course_note` as they should stand, `review_note`, and in `changed` only the parts it changes, each in the lean
+  part's form with `KEEP`, "(unchanged)", for a label it keeps (`["(unchanged)"]` for a list; `corrections_schema()`
+  adds it to each enum, so the form is the full one's). A question it finds right costs a few dozen output tokens. An
   answer of corrections alone was tried in the project's early days and the model misused it (the maintainer,
-  2026-11-04). The review of the 268 changed 44 challenging and 10 routine labels, every one marked unsure by the model
-  itself: the earlier labels were kept (`kept_before` in the run's record; ).
+  2026-11-04), so `collect` lays each on the labels as they stand (`corrected()`) and holds back any that does not fit:
+  unreadable, a part the question has not or one named twice, "(unchanged)" among a list's other items, a code the
+  course has not, a `depends_on` naming a part not before it, or `on_course` against the parts' topics as `finding()`
+  holds it. A held answer goes into the run's record under `held`, with what was wrong, and nothing of it into the
+  answers. `held` lists them beside the labels as they stand; `held --accept ids…` takes what fits of each (the reader's
+  decision: an `on_course` against its topics too), `held --drop ids…` leaves its labels; either moves it to `read`
+  with the decision. Then `merge`, as after any run.
 - **Which questions a review asks** (`select`): an older series' papers (any folder but the current papers'), those
   not on the course, both copies of a repeat whose labels disagree (words alike over `REPEAT`, 0.9, same type and
   marks: ), and a fixed `SAMPLE` (5%) of the rest, the same each time (by each id's hash), to see what the

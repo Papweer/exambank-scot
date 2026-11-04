@@ -108,6 +108,42 @@ def test_a_field_asked_alone_goes_to_questions_with_material_not_yet_answered(mo
     assert [e["id"] for e in classify.only_todo(es, st, "material")] == ["q3", "q4"]
 
 
+def test_corrections_are_laid_on_the_labels_and_one_that_does_not_fit_is_held(tmp_path, monkeypatch, capsys):
+    K = classify.KEEP
+    same = {"skills": [], "relationships": [], "depends_on": [], "given": "", "routine": True, "challenging": False}
+    q = lambda n, *parts: {"part": 2, "q": n, "type": "written", "marks": 2 * len(parts), "on_course": "yes", "course_note": "",
+                           "parts": [{"label": l, "marks": 2, "topic": "ELEC.power", "kind": "formula", **same} for l in parts]}
+    d = _paper(tmp_path, [q(1, "a", "b"), q(2, "a"), q(3, "a"), q(4, "a")])
+    ids = [f"modern_2024_p2_q{n}" for n in (1, 2, 3, 4)]
+    store = tmp_path / "runs.json"
+    store.write_text(json.dumps({"parts": {f"{ids[0]}:a": {"routine": False, "sure": True, "why": "kept"}},
+                                 "runs": [{"batch": "b1", "questions": ids, "review": True, "lean": True, "corrections": True}]}))
+    keep = {"topic": K, "skills": [K], "kind": K, "relationships": [K], "depends_on": [K], "given": K}
+    answer = lambda on, *changed: json.dumps({"on_course": on, "course_note": "", "review_note": "why", "changed": list(changed)})
+    replies = {ids[0]: answer("yes", {**keep, "label": "b", "kind": "explanation", "depends_on": ["a"], "given": "P = 1.44 W"}),
+               ids[1]: answer("yes", {**keep, "label": "z", "kind": "explanation"}),     # (no part z)
+               ids[2]: answer("no"),                                                     # (no, its part's topic on the course)
+               ids[3]: "{not json"}
+    monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
+    monkeypatch.setattr(classify, "STORE", str(store))
+    monkeypatch.setattr(classify, "catalogue", lambda: [{"id": i, **q(0, *("ab" if i == ids[0] else "a"))} for i in ids])
+    monkeypatch.setattr(batches, "wait", lambda *_, **__: {"id": "b1"})
+    monkeypatch.setattr(batches, "results", lambda _: {i: (t, {"output_tokens": 1}) for i, t in replies.items()})
+    classify.collect("b1", req={"params": {}})
+    st = json.loads(store.read_text())
+    a, b = st["parts"][f"{ids[0]}:a"], st["parts"][f"{ids[0]}:b"]
+    assert (a["kind"], a["routine"], a["why"]) == ("formula", False, "kept")    # (kept; routine the store's, a lean review's)
+    assert (b["kind"], b["depends_on"], b["given"], b["topic"]) == ("explanation", ["a"], "P = 1.44 W", "ELEC.power")
+    assert set(st["runs"][0]["held"]) == set(ids[1:]) and f"{ids[1]}:a" not in st["parts"]
+    classify.held(argparse.Namespace(batch=None, accept=None, drop=None))
+    out = capsys.readouterr().out
+    assert "'z' not a part" in out and "on_course against the parts' topics" in out and "unreadable" in out
+    classify.held(argparse.Namespace(batch=None, accept=[ids[2]], drop=[ids[1], ids[3]]))
+    st = json.loads(store.read_text())
+    assert "held" not in st["runs"][0] and st["parts"][ids[2]]["on_course"] == "no"   # (a reading's decision, the contradiction too)
+    assert {i: r["decision"] for i, r in st["runs"][0]["read"].items()} == {ids[1]: "dropped", ids[2]: "accepted", ids[3]: "dropped"}
+
+
 def test_challenging_apply_sets_what_the_reports_settle_and_leaves_the_doubtful(tmp_path, monkeypatch, capsys):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
         {"label": "a", "marks": 1, "challenging": False}, {"label": "b", "marks": 2, "challenging": False},

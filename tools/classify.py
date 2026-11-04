@@ -11,11 +11,16 @@ from relationships.json). Paid: within the maintainer's budget, through the Batc
                                   one Message Batches request per question (half price), the answers kept (--force:
                                   asked again where answered), after one ordinary request that puts the instructions in
                                   the cache; --dry shows the first request and the size of the run, calling nothing
-  python tools/classify.py run --review --force [--lean] ids…   a review of questions labelled before: each asked with its
+  python tools/classify.py run --review --force [--lean | --corrections] ids…   a review of questions labelled before: each asked with its
                                   current labels (its classification file's) and what tools/check.py finds wrong with
                                   them, to keep each label that is right and correct each that is wrong, saying what it
                                   changed and why (review_note, kept in the run's answers, never merged); --lean:
-                                  routine and challenging neither shown nor asked, kept as they stand
+                                  routine and challenging neither shown nor asked, kept as they stand; --corrections:
+                                  lean, answered by the parts it changes alone (KEEP for a label kept), laid on the labels
+                                  at collect; an answer that does not fit (a part or code the question or course has not,
+                                  on_course against its topics) is held for a reading
+  python tools/classify.py held [--batch B] [--accept ids…] [--drop ids…]   the answers held: listed with the labels as
+                                  they stand and what did not fit; accepted (what fits taken) or dropped (labels kept)
   python tools/classify.py select [--sample F]   the questions a review asks, the course's: an older series' papers, those
                                   not on the course, both copies of a repeat whose labels disagree, a fixed share of the rest
   python tools/classify.py offcheck [--batch B]   a review's partial and no calls whose rarer words the whole
@@ -137,6 +142,24 @@ def schema(review=False, lean=False):
                                                                             "required": list(part), "properties": part}}}}
 
 
+KEEP = "(unchanged)"                # a corrections answer's word for a label it keeps
+
+
+def corrections_schema():
+    """the answer's form for a review answered by its corrections (run --review --corrections): on_course and its note as
+    they should stand, what it changed and why, and each part it changes in the lean form, KEEP open to each label for
+    one it keeps"""
+    base = schema(True, True)["properties"]
+    part = json.loads(json.dumps(base["parts"]["items"]["properties"]))
+    for v in part.values():
+        if "enum" in v.get("items", v):
+            v.get("items", v)["enum"].append(KEEP)
+    question = {k: v for k, v in base.items() if k != "parts"}
+    return {"type": "object", "additionalProperties": False, "required": [*question, "changed"],
+            "properties": {**question, "changed": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                                                              "required": list(part), "properties": part}}}}
+
+
 def only_schema():
     """the answer's form for one field asked alone (run --only material): each part's value and nothing else"""
     part = {"label": {"type": "string"}, "material": {"type": "string", "enum": MATERIAL}}
@@ -149,9 +172,10 @@ PART_FIELDS = [f for f in ["topic", "skills", "kind", "relationships", "depends_
                             "challenging", "challenging_sure", "challenging_why"] if f not in DROPPED] + (["material"] if MATERIALS else [])
 
 
-def system(lean=False):
+def system(lean=False, corrections=False):
     """the instructions; for a lean review (run --review --lean), without routine and challenging, which it leaves as
-    they stand"""
+    they stand; for one answered by its corrections (--corrections, lean too), asking for the parts it changes alone"""
+    lean = lean or corrections
     unl = UNLABELLED | ({"routine", "challenging"} if lean else set())
     fields = open(os.path.join(SHARED, "fields.md")).read()
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
@@ -239,6 +263,12 @@ instructions' answer to that part.
 still on the course).
 
 """
+    if corrections:
+        return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
+for yes) as they should stand, {ANSWER_DATED if DATES else ""}review_note (which labels you changed and why; empty if none), and changed: \
+one entry for each part with a label you change, none for a part whose labels are all right. An entry has the part's label, \
+as listed under "Parts to label", and every field: the new value for a label you change, and "{KEEP}" for one you keep \
+(["{KEEP}"] for a list). A list you change is written whole, every item it should hold."""
     return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
 for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed under "Parts to label", using exactly those labels:
 - {answer}
@@ -465,7 +495,7 @@ def finding(e):
     return ""
 
 
-def review_text(qid, lean=False):
+def review_text(qid, lean=False, corrections=False):
     """a question's current labels and the finding against them, for a review (run --review; --lean: routine and
     challenging neither shown nor asked)"""
     e = current(qid)
@@ -474,24 +504,26 @@ def review_text(qid, lean=False):
     fields = ["on_course", "course_note"] + (["dated", "dated_note"] if DATES else [])
     out = ["", "", "THE CURRENT LABELS (from an earlier classification)",
            "Question: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in fields)]
-    shown = [f for f in LABELS if not (lean and f in LEAN_DROPS)]
+    shown = [f for f in LABELS if not ((lean or corrections) and f in LEAN_DROPS)]
     for p in e["parts"]:
         out.append(f"Part {p['label']}: " + "; ".join(f"{f}: {json.dumps(p[f], ensure_ascii=False)}" for f in shown if f in p))
     found = finding(e)
     out += ["", "WHAT IS WRONG WITH THEM: " + found if found else "No contradiction was found in them by rule.",
             "", "Review every label against the question, its marking instructions and the instructions: keep each one that "
-            "is right and correct each one that is wrong, judging afresh where in doubt. Answer every field as it should "
-            "stand, and in review_note say which labels you changed and why (empty if none)."]
+            "is right and correct each one that is wrong, judging afresh where in doubt. " + (
+            f"Give on_course and course_note as they should stand, in changed only the parts you change (\"{KEEP}\" for each "
+            "label you keep), and in review_note which labels you changed and why." if corrections else
+            "Answer every field as it should stand, and in review_note say which labels you changed and why (empty if none).")]
     return "\n".join(out)
 
 
 # ---------- the run ----------
 
-def request(qid, text, effort=EFFORT, only=None, review=False, lean=False):
-    form = only_schema() if only else schema(review, lean)
+def request(qid, text, effort=EFFORT, only=None, review=False, lean=False, corrections=False):
+    form = only_schema() if only else corrections_schema() if corrections else schema(review, lean)
     return {"custom_id": qid, "params": {
         "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": form}},
-        "system": [{"type": "text", "text": only_system() if only else system(lean), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
+        "system": [{"type": "text", "text": only_system() if only else system(lean, corrections), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
         "messages": [{"role": "user", "content": text}]}}
 
 
@@ -550,13 +582,13 @@ def run(args):
         todo, waiting = to_ask(chosen(args, index), store(), labelled(), args.force)
     if waiting:
         print(f"left out, in a batch not collected yet: {', '.join(f'python tools/classify.py collect {b}' for b in waiting)}")
-    if args.lean and not args.review:
-        sys.exit("--lean is a review's: give --review too")
-    reqs = [request(e["id"], question_text(e, load_question(e["id"])) + (review_text(e["id"], args.lean) if args.review else ""), args.effort,
-                    args.only, args.review, args.lean) for e in todo]
+    if (args.lean or args.corrections) and not args.review:
+        sys.exit("--lean and --corrections are a review's: give --review too")
+    reqs = [request(e["id"], question_text(e, load_question(e["id"])) + (review_text(e["id"], args.lean, args.corrections) if args.review else ""),
+                    args.effort, args.only, args.review, args.lean, args.corrections) for e in todo]
     n = sum(len(units(e)) for e in todo)
     chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
-    instructions = only_system() if args.only else system(args.lean)
+    instructions = only_system() if args.only else system(args.lean, args.corrections)
     print(f"{len(reqs)} questions, {n} parts; their text ~{chars / 3.5:.0f} tokens, the instructions "
           f"~{len(instructions) / 3.5:.0f} tokens each (cached)")
     if args.dry or not reqs:
@@ -573,7 +605,7 @@ def run(args):
     st["runs"].append({"batch": batch, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
                        "prompt": hashlib.sha1(instructions.encode()).hexdigest()[:10], "questions": [e["id"] for e in todo],
                        **({"only": args.only} if args.only else {}), **({"review": True} if args.review else {}),
-                       **({"lean": True} if args.lean else {})})
+                       **({"lean": True} if args.lean or args.corrections else {}), **({"corrections": True} if args.corrections else {})})
     save_json(STORE, st)
     collect(batch, args.wait, reqs[0], keep_now=False)        # (just warmed up)
 
@@ -601,7 +633,7 @@ def first_request(batch_id):
     qid = run_["questions"][0]
     e = index[qid]
     return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT), run_.get("only"), run_.get("review", False),
-                   run_.get("lean", False))
+                   run_.get("lean", False), run_.get("corrections", False))
 
 
 def collect(batch_id, wait=3600, req=None, keep_now=True):
@@ -613,6 +645,8 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
     index = {e["id"]: e for e in catalogue()}
     only = next((x.get("only") for x in store()["runs"] if x["batch"] == batch_id), None)
     lean = next((x.get("lean") for x in store()["runs"] if x["batch"] == batch_id), False)
+    corrections = next((x.get("corrections") for x in store()["runs"] if x["batch"] == batch_id), False)
+    held = {}
     before = store()["parts"]                          # (a lean review's routine and challenging: the answers as they stand)
     usage, problems, got, again = {}, [], {}, []
     for qid, reply in batches.results(b).items():
@@ -622,31 +656,30 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         text, used = reply
         for k, v in used.items():
             usage[k] = usage.get(k, 0) + v
+        want = [l for l, _ in units(index[qid])]
         try:
             answer = json.loads(text)
-            answers = {a["label"]: a for a in answer["parts"]}
+            if corrections:                               # (laid on the labels as they stand; an answer that does not fit,
+                answer, wrong = corrected(qid, answer, want)   # held for a reading: held)
+                if wrong:
+                    held[qid] = {"answer": json.loads(text), "problems": wrong}
+                    continue
+            labels = {a["label"] for a in answer["parts"]}
+            got.update(taken(qid, answer, want, lean, before, only))
         except (ValueError, KeyError) as ex:
+            if corrections:
+                held[qid] = {"answer": text, "problems": [f"unreadable answer ({ex})"]}
+                continue
             problems.append(f"{qid}: unreadable answer ({ex}): {text[:200]}"); continue
-        if not only:
-            got[qid] = {"on_course": answer["on_course"], "course_note": answer["course_note"].strip(),
-                        **({"dated": answer["dated"], "dated_note": answer["dated_note"].strip()} if DATES else {}),
-                        **({"review_note": answer["review_note"].strip()} if "review_note" in answer else {})}
-        want = [l for l, _ in units(index[qid])]
-        if set(answers) != set(want):
-            problems.append(f"{qid}: labels {sorted(answers)} for {want}")
+        if labels != set(want):
+            problems.append(f"{qid}: labels {sorted(labels)} for {want}")
             again.append(qid)
-        for l in want:
-            if l in answers:
-                a = answers[l]
-                kept = before.get(f"{qid}:{l}", {}) if lean else {}
-                got[f"{qid}:{l}"] = {only: a[only]} if only else {f: (lambda v: v.strip() if isinstance(v, str) else v)(
-                    kept[f] if lean and f in LEAN_DROPS and f in kept else a.get(f, [])) for f in PART_FIELDS}
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), None)
     if run_ is None:                                      # (a batch this file has no record of: one made for it)
         run_ = {"batch": batch_id, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL}
         st["runs"].append(run_)
-    run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
+    run_.update({"usage": usage, "answers": dict(sorted(got.items())), **({"held": dict(sorted(held.items()))} if held else {})})
     if only:                                              # (apart from the paid labels: merge lays them on, nothing else reads them)
         st.setdefault("only", {}).setdefault(only, {}).update(got)
     else:
@@ -655,8 +688,110 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
     print(f"{len(got)} parts answered; usage {usage} (~${cost(usage, run_.get('model', MODEL)):.2f} at batch prices)")
     for p in problems:
         print("  " + p)
+    if held:
+        print(f"{len(held)} answers held for a reading (their corrections did not fit): python tools/classify.py held --batch {batch_id}")
     if again:                                             # (asking again costs: only for what a run left unanswered)
         print(f"answered in part, to ask again: python tools/classify.py run {'--only ' + only if only else '--force'} {' '.join(sorted(again))}")
+
+
+def taken(qid, answer, want, lean=False, before=None, only=None):
+    """an answer's entries for the store: the question's fields and each part's, the parts it labels of those asked
+    (want); a lean one's routine and challenging those the store holds (before)"""
+    out, answers = {}, {a["label"]: a for a in answer["parts"]}
+    if not only:
+        out[qid] = {"on_course": answer["on_course"], "course_note": answer["course_note"].strip(),
+                    **({"dated": answer["dated"], "dated_note": answer["dated_note"].strip()} if DATES else {}),
+                    **({"review_note": answer["review_note"].strip()} if "review_note" in answer else {})}
+    for l in want:
+        if l in answers:
+            a = answers[l]
+            kept = (before or {}).get(f"{qid}:{l}", {}) if lean else {}
+            out[f"{qid}:{l}"] = {only: a[only]} if only else {f: (lambda v: v.strip() if isinstance(v, str) else v)(
+                kept[f] if lean and f in LEAN_DROPS and f in kept else a.get(f, [])) for f in PART_FIELDS}
+    return out
+
+
+def corrected(qid, answer, want, force=False):
+    """a corrections answer laid on the question's labels as they stand (its classification file's, with the reasons its
+    latest answers hold): (an answer in the full form, every part every label; what did not fit: a part it does not have,
+    one named twice, a code or a list the course has not, a dependence on a part not before it, on_course against the
+    parts' topics as check.py holds it). force: what fits is taken, the rest left (a reading's decision)"""
+    e, wrong = current(qid), []
+    if e is None:
+        return answer, ["no labels to correct: the question is not in its classification file"]
+    topics, kind_codes, codes = vocabulary()
+    valid = {"topic": set(topics), "kind": set(kind_codes), "skills": {t for t in topics if t.startswith("SKILLS.")},
+             "relationships": set(codes), "material": set(MATERIAL) | {"none"}}
+    parts = [{"label": p["label"], **{f: p[f] for f in LABELS if f in p}} for p in e["parts"] if p["label"] in want]
+    by, seen = {p["label"]: p for p in parts}, set()
+    for c in answer.get("changed", []):
+        p = by.get(c.get("label"))
+        if p is None or c["label"] in seen:
+            wrong.append(f"part {c.get('label')!r} " + ("named twice" if p is not None else "not a part of the question")); continue
+        seen.add(c["label"])
+        for f, v in c.items():
+            if f == "label" or v == KEEP or v == [KEEP]:
+                continue
+            if isinstance(v, list) and KEEP in v:
+                wrong.append(f"{c['label']}.{f}: {KEEP!r} among other items {v}"); continue
+            bad = (f in valid and (not set(v) <= valid[f] if isinstance(v, list) else v not in valid[f])) or \
+                  (f == "depends_on" and not set(v) <= {q["label"] for q in parts[:parts.index(p)]})
+            if bad:
+                wrong.append(f"{c['label']}.{f}: {v!r} not one the course or the question has"); continue
+            p[f] = v.strip() if isinstance(v, str) else v
+    full = {**{k: v for k, v in answer.items() if k != "changed"}, "parts": parts}
+    if not wrong:
+        marks = {p["label"]: p["marks"] for p in e["parts"]}
+        found = finding({**e, "on_course": full["on_course"], "parts": [{**q, "marks": marks[q["label"]]} for q in parts]})
+        if found:
+            wrong.append("on_course against the parts' topics: " + found)
+    return full, ([] if force else wrong)
+
+
+def held(args):
+    """a corrections run's answers held for a reading: listed with the labels as they stand, the corrections and what did
+    not fit; --accept takes what fits of each named (a reading's decision, the contradiction too), --drop leaves the labels
+    as they stand; either way the answer leaves held, recorded under read"""
+    st, index = store(), {e["id"]: e for e in catalogue()}
+    accept, drop = set(args.accept or []), set(args.drop or [])
+    unknown = (accept | drop) - {q for r in st["runs"] for q in r.get("held", {})}
+    if unknown:
+        sys.exit(f"not held: {' '.join(sorted(unknown))}")
+    for r in [r for r in st["runs"] if r.get("held") and (not args.batch or r["batch"] == args.batch)]:
+        for qid in list(r["held"]):
+            h = r["held"][qid]
+            if qid in accept | drop:
+                if qid in accept:                         # (an unreadable answer has nothing to take: dropped)
+                    if not isinstance(h["answer"], dict):
+                        sys.exit(f"{qid}: its answer is unreadable, nothing to accept: --drop it")
+                    want = [l for l, _ in units(index[qid])]
+                    new = taken(qid, corrected(qid, h["answer"], want, force=True)[0], want, True, st["parts"])
+                    r["answers"].update(new)
+                    st["parts"].update(new)
+                r.setdefault("read", {})[qid] = {**h, "decision": "accepted" if qid in accept else "dropped",
+                                                 "when": time.strftime("%Y-%m-%d %H:%M")}
+                del r["held"][qid]
+                continue
+            e = current(qid)
+            print(f"\n{qid} (batch {r['batch']}): " + "; ".join(h["problems"]))
+            print(f"  now: on_course {e.get('on_course')}; " + "; ".join(f"{p['label']}: {p.get('topic')}, {p.get('kind')}, depends_on {p.get('depends_on')}" for p in e["parts"]))
+            a = h["answer"]
+            if isinstance(a, dict):
+                print(f"  answer: on_course {a.get('on_course')}: {a.get('course_note', '')[:200]}")
+                for c in a.get("changed", []):
+                    print("    " + c.get("label", "?") + ": " + ", ".join(f"{f} {v}" for f, v in c.items() if f != "label" and v not in (KEEP, [KEEP])))
+                print(f"  why: {a.get('review_note', '')[:300]}")
+            else:
+                print(f"  answer (unreadable): {str(a)[:300]}")
+        if not r["held"]:
+            del r["held"]
+    if accept or drop:
+        for r in st["runs"]:
+            if "answers" in r:
+                r["answers"] = dict(sorted(r["answers"].items()))
+        st["parts"] = dict(sorted(st["parts"].items()))
+        save_json(STORE, st)
+        print("recorded; merge to write the accepted into the classification files")
 
 
 REPEAT = 0.9                        # a question's words (a set) this like another's, same type and marks: a repeat
@@ -1115,6 +1250,7 @@ def main():
     r.add_argument("--force", action="store_true")
     r.add_argument("--review", action="store_true", help="each question with its current labels and what check.py finds wrong, to keep or correct")
     r.add_argument("--lean", action="store_true", help="a review leaving routine and challenging as they stand (neither shown nor asked)")
+    r.add_argument("--corrections", action="store_true", help="a lean review answered by the parts it changes alone; one that does not fit is held")
     r.add_argument("--only", choices=["material"], help="this one field alone, kept apart from the paid labels")
     r.add_argument("--wait", type=int, default=3600)
     c = sub.add_parser("collect")
@@ -1134,6 +1270,10 @@ def main():
     sel.add_argument("--sample", type=float, default=SAMPLE)
     off = sub.add_parser("offcheck", help="a review's off-the-course calls whose words the whole specification prints")
     off.add_argument("--batch")
+    hd = sub.add_parser("held", help="a corrections run's answers held for a reading: list, --accept or --drop them")
+    hd.add_argument("--batch")
+    hd.add_argument("--accept", nargs="*")
+    hd.add_argument("--drop", nargs="*")
     args = ap.parse_args()
     if args.cmd == "run":
         run(args)
@@ -1153,6 +1293,8 @@ def main():
         for _, why in got:
             counts[why] = counts.get(why, 0) + 1
         print(f"# {len(got)} of {len(catalogue())}: {counts}", file=sys.stderr)
+    elif args.cmd == "held":
+        held(args)
     elif args.cmd == "offcheck":
         for qid, on, note, found in offcheck(args.batch):
             print(f"{qid} ({on}): {', '.join(f'{w} [{where}]' for w, where in found)}\n    {note}")
