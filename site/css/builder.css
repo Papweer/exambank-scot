@@ -91,10 +91,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-addslot:hover { border-color: var(--accent); color: var(--accent); }
 .bd-addslot .icon { --icon: 22px; }   /* (Add questions where the paper ends: after the last page, or on it, bdAddSlot) */
 .bd-page > .bd-addslot { position: absolute; z-index: 1; width: auto; min-height: 0; margin: 0; border-color: #c4c8cf; color: #6b7078; }   /* (on the paper, in the paper's colours; on the screen only) */
-.bd-caddrow { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 8px; padding: 3px 6px; border: 1px dashed var(--surface2); border-radius: var(--r-btn);
-              background: none; color: var(--subtext0); font-size: .85em; font-weight: 600; cursor: pointer; }   /* (the contents' foot) */
-.bd-caddrow:hover { border-color: var(--accent); color: var(--accent); }
-.bd-caddrow .icon { --icon: 14px; }
+.bd-addtop { width: 100%; margin-bottom: 4px; }            /* (the contents' first: Add questions) */
 .bd-sheets[data-view="spread"] { display: grid; grid-template-columns: repeat(2, auto); gap: 18px; }
 .bd-page { position: relative; width: 595.28px; height: 841.89px; flex: none; overflow: hidden; background: #fff; color: #000; font-family: "sqa-font", sans-serif;
            text-rendering: geometricPrecision; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (geometricPrecision: the font's own advances, as the questions' runs) */

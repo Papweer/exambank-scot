@@ -278,16 +278,16 @@ function bdRow(id, num) {
     <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
 }
-function bdContents() {
+function bdContents() {                                   // Add questions first, the builder's main step, then the rows
   const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo();
-  if (!all.length) return "";                              // (the empty paper says so in the middle)
+  const add = btn("Add questions", "plus", { kind: "primary bd-addtop", attrs: 'data-act="bd-addq"' });
+  if (!all.length) return add;                             // (the empty paper says so in the middle)
   // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in; Mathematics' "Paper 1 ·
   // Non-calculator"; Computing Science's "Section 2 · Database design and development"
   const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : paperCourse() ? nameOfSection(g.k) : namedSections() ? [bdSecName(g), ownNameOf(g.k)].filter(Boolean).join(" · ")
     : `${two && bdBookOf(g.k) ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
-  return groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
-    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("")
-    + `<button class="bd-caddrow" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`;
+  return add + groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
+    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
 }
 // a row pointed at: the question drawn small beside the contents (at its own width); a part's row in the parts window:
 // the question beside the window, over its scrim, the part outlined and in view (the maintainer, 2026-11-03)
@@ -1024,7 +1024,7 @@ function renderBuild(main) {
     ${bdAnswerBooks() ? btn("Answer booklet", "text", { attrs: `data-act="bd-answers" aria-pressed="${BD.answers && !BD.scheme}" title="The answer booklet${bdTwo() ? "s" : ""} in place of the papers"`, kind: "bd-msbtn" }) : ""}
     ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}" title="The marking scheme in place of the papers"`, kind: "bd-msbtn" })}`;
   const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Add questions and they appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
-  const contentsActs = `${btn("Add", "plus", { sm: true, attrs: 'data-act="bd-addq" title="Add questions"' })}${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
+  const contentsActs = `${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
   main.innerHTML = `<h1 class="sr">Paper builder: ${esc(BD.title)}</h1><div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
     <div class="bd-body">
       <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}

@@ -462,7 +462,8 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
 }
 check(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
   return slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions stands right under the paper's end mark");
-check(await page.evaluate(() => !!$(".bd-contents .bd-caddrow[data-act='bd-addq']")), "and at the foot of the contents");
+check(await page.evaluate(() => { const b = $(".bd-contents .bd-addtop[data-act='bd-addq']"); return b === $(".bd-contents .panel-body > :first-child") && b.classList.contains("primary"); }),
+      "and first in the contents, solid");
 await page.evaluate(() => $(".bd-page > .bd-addslot").scrollIntoView({ block: "center" }));
 await page.click(".bd-page > .bd-addslot");
 await until(() => state.adding && state.page === "browse");

@@ -599,13 +599,14 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 
 ### The frame (`renderBuild`)
 
-- **At the left: the contents** (`bdContents`, `bdRow`). Each question takes two lines: its number, where it is from,
-  its marks and its topic, with the unit's colour. A question whose words name a question or a page by its number, as
-  printed, has a note on its row to check them against this paper (`bdRefs`). The marks breakdown sits under it (`bdBalance`): by unit and topic as
-  a bar and a list, by kind, and routine or non-routine (where the course has it), each part's own: what the paper covers, so both choices of a
-  choice section count in full while the paper's total takes one. An either/or question's alternatives share its marks
-  equally (half each of two, each half over its own parts' topics and kinds: the maintainer, 2026-10-28), so the
-  breakdown adds up to its marks; a share shows as ½, or to a tenth.
+- **At the left: the contents** (`bdContents`, `bdRow`), Add questions first. Each question takes two lines: its
+  number, where it is from, its marks and its topic, with the unit's colour. A question whose words name a question or
+  a page by its number, as printed, has a note on its row to check them against this paper (`bdRefs`). The marks
+  breakdown sits under it (`bdBalance`): by unit and topic as a bar and a list, by kind, and routine or non-routine
+  (where the course has it), each part's own: what the paper covers, so both choices of a choice section count in full
+  while the paper's total takes one. An either/or question's alternatives share its marks equally (half each of two,
+  each half over its own parts' topics and kinds: the maintainer, 2026-10-28), so the breakdown adds up to its marks;
+  a share shows as ½, or to a tenth.
 - **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. A dashed Add
   questions stands right under the paper's last end marker, on the screen's page only (`bdPlaceAddSlot`), or after the last
   page where that page has no room for it. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
@@ -713,10 +714,10 @@ their own under For the questions, off in a new paper.
 
 ### Adding questions and choosing parts
 
-- **Adding.** Add questions (Contents' Add, the thin button at the contents' foot, the dashed slot where the paper ends, or the tools) goes to Browse with a bar at
-  its top back to the paper. A new question goes at the end of its section, with the parts the page showed
-  (`bdKeepShown`): parts Browse's filters or the current course left out stay out, and parts brought back with Show stay
-  in.
+- **Adding.** Add questions (first in the contents, a solid button its width: the builder's main step; the dashed slot
+  where the paper ends; or the tools) goes to Browse with a bar at its top back to the paper. A new question goes at
+  the end of its section, with the parts the page showed (`bdKeepShown`): parts Browse's filters or the current course
+  left out stay out, and parts brought back with Show stay in.
 - **Choosing parts.** Parts are chosen in a window, as a list (`bdPartsWindow`). A part left out is not drawn. With
   Relabel parts on, each kept part's new label shows. A question keeps at least one part. A part's row pointed at shows
   the question drawn small beside the window, over its scrim, that part outlined and in view (`bdRowPreview`, as the
