@@ -40,7 +40,7 @@ export interface SideTodo { why: string[]; marks?: Mark[]; digest: string; kinds
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
 const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy",   // (tracking is invisible by design)
-  "eq", "ss", "ss2", "fs", "rel", "bin", "num", "vec", "arrow", "digits", "letters", "word", "dy"] as const;   // (a formula's own settings)
+  "eq", "ss", "ss2", "rel", "bin", "num", "vec", "arrow", "digits", "letters", "word", "dy"] as const;   // (a formula's own settings)
 
 /** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header. In the export's order
  *  (keys sorted), so a question as converted and as read back from its file (the comparison's) give one review entry */

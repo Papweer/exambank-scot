@@ -647,7 +647,6 @@ maths cache key's precision: runs alike to it are one drawing):
 |---|---|---|---|
 | `ss` | the median share of its first-level scripts' letters and digits (a digit's over `num`), a big operator's limits and a root's index left out | it differs from `style.json` `script` (0.6621) by more than `SS_KEEP` (0.02) | its scripts at that share |
 | `ss2` | its second-level scripts' share of the formula's size (a fraction's part under a script is a level deeper, as MathJax sets it: `levelOf`) | it differs from what MathJax draws without it, `ss`² but no smaller than `SCRIPT_MIN` (its scriptminsize, 0.4), by more than 0.02 | its second-level scripts at that share |
-| `fs` | a fraction set in the line's parts' share of the formula's size (a `\frac` at level 0, its parts under `SMALL_PARTS`, 0.85: letters as they are, digits over `num`) | it differs from the scripts' share (`ss`, else the style's) by more than 0.02 (old AH 2008 Q15's d²y/dx² printed at 0.67 by its 0.5 scripts) | the fraction's parts at that share, its scripts as before |
 | `num` | the median share of its digits on its own level, outside fractions, limits and indexes; with none there, of a display fraction's (`PART_SHARE`, 0.8 of its size at least) | it differs from `number` (0.9167) by more than `NUM_KEEP` (0.03) | its numbers at that share (1: as large as its letters, Word's) |
 | `digits` | `"serif"` where most of its digits print in a serif face (Times, Word's equation font) | so | Times New Roman's digits (`glyphs.json` `serif`), else the house font's |
 | `letters` | `"sans"` where most of its upright Latin letters print in a sans face | so | the house font's upright letters (`glyphs.json` `letters`), else Times New Roman's |
@@ -826,8 +825,7 @@ reinstalling.
   after a script is measured from the script's ink: its bearing at its size and TeX's script space, less `script_gap`.
 
 **`settings(own)`** applies a formula's own settings: the script multiplier (`ss`, else the style's `script`), the
-second level's (`√ss2`), a fraction set in the line's parts (`fs`: the nodes a level in, inside a fraction at level 0;
-the website session's mjtune.js), the relation and binary spaces (`rel`, `bin`, else the style's; 0 is set as 0.0001 em, since
+second level's (`√ss2`), the relation and binary spaces (`rel`, `bin`, else the style's; 0 is set as 0.0001 em, since
 MathJax reads 0 as no setting), the numbers' size (`num` over `number`), the arrows' length (a labelled arrow's least
 length), and the digit and upright letter faces.
 
@@ -842,7 +840,7 @@ object, `mathsOf(runs, size)`: each formula run drawn at its own `size` or its t
 (`entryOf`), keyed by `mathsKey` (`site/js/core/maths.js`):
 
 ```
-<size to 2 places>[/<ss>][e<eq>][s<ss2>][f<fs>][r<rel>][b<bin>][n<num>][a<arrow>][t][l][y<sy>]|<LaTeX>
+<size to 2 places>[/<ss>][e<eq>][s<ss2>][r<rel>][b<bin>][n<num>][a<arrow>][t][l][y<sy>]|<LaTeX>
 ```
 
 (`t` serif digits, `l` sans letters; numbers to two places.) Each entry is `{w, h, d, svg}` in pt. A formula that does
@@ -1020,7 +1018,7 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 - **No store of typesets on disk.** A typeset costs about a millisecond in the worker (Higher Physics' formulas on
   neo: 1.1 ms each, MathJax started in an eighth of a second); each worker memoises them.
 - **Every per-formula setting can be changed in the editor**: `rel`, `bin`, `num` and `arrow` on the sign picked in the
-  formula, `eq` ("Set as" the paper's or the scheme's), `ss`, `ss2`, `fs`, `sy`, `digits` and `letters` for the whole formula
+  formula, `eq` ("Set as" the paper's or the scheme's), `ss`, `ss2`, `sy`, `digits` and `letters` for the whole formula
   ([../site/editor.md](../site/editor.md)). A setting the editor could not show is not stored; global tuning needs no
   control.
 - **Formulas keep their printed size** when a document is re-set.

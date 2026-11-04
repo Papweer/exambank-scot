@@ -2,7 +2,7 @@
 // differently from the style to draw it as printed, measured from its glyphs by their places in its tree (the printer's
 // expect).
 //   settingsOf(f, expect, pg, style) -> Settings: where they differ from the style beyond their tolerances, its script
-//     shares (ss, ss2), a fraction set in the line's parts' share (fs), its numbers' share (num), its digits' and letters' faces, its vertical
+//     shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
 //     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
 //     that best puts its glyphs where printed, where it differs from the style's by KEEP or more
@@ -25,7 +25,6 @@ import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
-import { NUMBER, SMALL_PARTS } from "./latex.ts";
 
 const SS_KEEP = 0.02;               // a script share this far from the style's is the formula's own
 const NUM_KEEP = 0.03;              // the numbers' share likewise
@@ -110,13 +109,6 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
   // what MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4
   if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - Math.max((own.ss ?? script) ** 2, SCRIPT_MIN)) > SS_KEEP) own.ss2 = round(ss2); }
-  // a fraction set in the line (its parts under SMALL_PARTS: latex.ts' \frac, which MathJax sets at the script share): its
-  // parts' own share where it is not the scripts' (old AH 2008 Q15's d²y/dx² at 0.70 by its 0.5 scripts)
-  // (small as the printer judges it, its digits over the house digits' share; only where it set one: a \dfrac's parts are drawn
-  // at the formula's size whatever fs says)
-  const parts = placed.filter(({ e, g }) => levelOf(e.place) === 0 && !aside(e.place) && /(^|\/)(num|den)(\/|$)/.test(e.place) && /[\p{L}\p{N}]/u.test(g.c)
-    && e.share! / (isDigit(g.c) ? NUMBER : 1) < SMALL_PARTS).map(share);
-  if (parts.length && tex.includes("\\frac{")) { const fs = median(parts); if (Math.abs(fs - (own.ss ?? script)) > SS_KEEP) own.fs = round(fs); }
   Object.assign(own, facesOwn(f.glyphs));
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
