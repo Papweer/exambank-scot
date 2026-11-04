@@ -23,10 +23,8 @@
     ],
     "kind": "source",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The Maritime Tropical (mT) air mass is hot, humid and unstable and originates over the Atlantic Ocean/Gulf of Guinea; the Continental Tropical (cT) air mass is hot, dry and stable and originates over the Sahara Desert.",
+    "depends_on": [],
+    "given": "",
     "challenging": true
    }
   ],
@@ -107,7 +105,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test farming systems (shifting cultivation or intensive peasant farming) from the old Higher's Rural Geography, which the current course no longer has."
+  "course_note": "Both parts test farming systems (shifting cultivation or intensive peasant farming) from the old Higher's Rural Geography, which the current course no longer lists."
  },
  {
   "marks": 18,
@@ -141,7 +139,7 @@
   "q": 4,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test industrial location and regeneration (Swansea, South Wales, EU and government regeneration policy), which belongs to the old Higher's Industrial Geography and is not on the current course."
+  "course_note": "Both parts test industrial geography from the old Higher (location factors for industry in Swansea, and EU and government regeneration policy in South Wales or another EU industrial concentration). This content is not in the current course specification."
  },
  {
   "marks": 14,
@@ -170,7 +168,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "One of the erosional features of coastal erosion identified from the map between Oxwich Point and Mumbles Head, such as a cave, headland, arch or stack, is to be chosen.",
+    "given": "The features of coastal erosion between Oxwich Point and Mumbles Head include cliffs, headlands, caves, blow holes, a shore (wave-cut) platform, stacks, skerries and bays.",
     "challenging": false
    }
   ],
@@ -333,7 +331,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "Several environmental conflicts caused by an influx of visitors to the chosen upland or coastal area have been explained, such as traffic congestion, footpath erosion and litter.",
+    "given": "",
     "challenging": true
    }
   ],
@@ -444,7 +442,9 @@
     "skills": [],
     "kind": "case_study",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    }
@@ -462,9 +462,7 @@
     "label": "a",
     "marks": 10,
     "topic": "HUM.urban",
-    "skills": [
-     "SKILLS.map"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -543,10 +541,9 @@
    {
     "label": "b",
     "marks": 12,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.map"
+     "SKILLS.data"
     ],
     "kind": "evaluation",
     "relationships": [],
@@ -579,8 +576,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is the old Higher's European Regional Inequalities issue (EU membership, Italy's North-South divide, regional policy), which the current course no longer has."
+  "on_course": "partial",
+  "course_note": "Parts (a), (c) and (d)(ii) test European regional inequalities (EU membership, the causes of regional differences, national regional policy), the old Higher's Paper 2 issue, which the current course no longer has. Part (b) is answered from the map and the table the paper gives, so it is on the course as a data skill."
  },
  {
   "marks": 50,
@@ -615,7 +612,7 @@
     "marks": 18,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",

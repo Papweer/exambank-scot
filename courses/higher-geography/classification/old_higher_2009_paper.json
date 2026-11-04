@@ -79,7 +79,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Whole question is old Higher Rural Geography on farming systems (intensive peasant and commercial arable farming), which the current course no longer has."
+  "course_note": "Whole question is old Higher Rural Geography on farming systems (intensive peasant farming and commercial arable farming), which the current course no longer has: both parts are off the course."
  },
  {
   "marks": 16,
@@ -111,7 +111,7 @@
   "q": 4,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test Industrial Geography (a named EU industrial concentration, its new industrial landscape and government/EU help to attract industry), which the current Higher no longer has."
+  "course_note": "Both parts test Industrial Geography (a named EU industrial concentration, its new industrial landscape, and national government and EU help to attract new industries), which the current Higher does not list."
  },
  {
   "marks": 14,
@@ -169,7 +169,9 @@
     "label": "a",
     "marks": 8,
     "topic": "HUM.population",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -288,7 +290,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "HUM.rural",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -476,9 +478,9 @@
    {
     "label": "b.i",
     "marks": 8,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.map"
+     "SKILLS.data"
     ],
     "kind": "source",
     "relationships": [],
@@ -522,8 +524,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is the old Higher's European Regional Inequalities issue (EU development, Objective 1 funding, a named EU country's regional inequalities), which the current course no longer has."
+  "on_course": "partial",
+  "course_note": "Parts (a), (b)(ii), (c)(i) and (c)(ii) test European regional inequalities (development across member states, EU Objective 1 support, the causes of regional inequalities and national policy), which the current course no longer has. Part (b)(i) is answered from the map the paper gives, so it is on the course as a data skill."
  },
  {
   "marks": 50,
@@ -534,7 +536,7 @@
     "marks": 4,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -567,7 +569,7 @@
     "marks": 12,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",

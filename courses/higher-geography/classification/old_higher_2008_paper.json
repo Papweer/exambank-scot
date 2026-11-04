@@ -203,7 +203,7 @@
     "marks": 6,
     "topic": "OFF.industry",
     "skills": [],
-    "kind": "process",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -224,7 +224,7 @@
   "q": 8,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test Industrial Geography (old industrial landscape, location factors for new industry in the EU), which is no longer on the current Higher course."
+  "course_note": "Both parts test Industrial Geography (the environmental impact of an old industrial area and the location factors for new industry in South Wales or the EU), which the current Higher course does not list."
  },
  {
   "marks": 50,
@@ -385,7 +385,7 @@
     "marks": 6,
     "topic": "GLO.river_basin",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",

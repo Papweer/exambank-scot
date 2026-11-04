@@ -127,7 +127,7 @@
   "q": 4,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is the old Higher's Industrial Geography (industrial decline in an EU area, Teesside), which the current course no longer has."
+  "course_note": "The whole question is the old Higher's Industrial Geography (industrial decline and closures in an area of the European Union, Teesside), which the current course no longer lists."
  },
  {
   "marks": 14,
@@ -202,7 +202,7 @@
     "marks": 6,
     "topic": "OFF.farming",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -223,7 +223,7 @@
   "q": 7,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test farming systems (shifting cultivation, intensive peasant farming), content of the old Higher's rural geography that the current course no longer has."
+  "course_note": "Both parts test farming systems (shifting cultivation and intensive peasant farming), content of the old Higher's rural geography that the current course no longer has."
  },
  {
   "marks": 14,
@@ -416,9 +416,7 @@
     "label": "a",
     "marks": 8,
     "topic": "HUM.urban",
-    "skills": [
-     "SKILLS.map"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -482,8 +480,10 @@
    {
     "label": "a.i",
     "marks": 8,
-    "topic": "OFF.european",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -504,7 +504,7 @@
    {
     "label": "b.i",
     "marks": 10,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -539,8 +539,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test European regional inequalities (EU funding, member-state disparities, national regional policy), the old Higher's Paper 2 issue, which the current course no longer has."
+  "on_course": "partial",
+  "course_note": "Parts a.ii, b.ii and c test European regional inequalities (how EU initiatives help less prosperous areas, physical and human reasons for variation in prosperity, national government regional policy). This is the old Higher's Paper 2 issue, which the current course no longer has. Parts a.i and b.i are answered only from the maps and the table the paper gives, so they test skills that are still on the course."
  },
  {
   "marks": 50,

@@ -201,7 +201,7 @@
     "marks": 6,
     "topic": "OFF.farming",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -211,7 +211,7 @@
   "q": 7,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is the old Higher's Rural Geography on commercial arable farming (mechanisation and recent changes in arable farming), which the current course no longer has."
+  "course_note": "The whole question is the old Higher's Rural Geography on commercial arable farming (mechanisation and the recent changes in arable farming). The current course lists only rural land degradation and rural land-use conflicts, so this content is off the course."
  },
  {
   "marks": 14,
@@ -243,7 +243,7 @@
   "q": 8,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test Industrial Geography (industrial decline in an EU area), which the current Higher no longer has."
+  "course_note": "Both parts test Industrial Geography (industrial decline in an EU area and its socio-economic impacts), from the old Higher 2008-2015, which the current Higher no longer lists."
  },
  {
   "marks": 50,
@@ -308,7 +308,7 @@
     "marks": 8,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -405,7 +405,7 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "HUM.urban",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -461,8 +461,10 @@
    {
     "label": "a.i",
     "marks": 8,
-    "topic": "OFF.european",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -483,11 +485,11 @@
    {
     "label": "b.i",
     "marks": 10,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "source",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -518,8 +520,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is European Regional Inequalities, the old Higher's Paper 2 issue, which the current course no longer has: EU Convergence Regions, EU funds, and UK regional inequalities and policy."
+  "on_course": "partial",
+  "course_note": "Parts (a)(ii), (b)(ii) and (b)(iii) test European regional inequalities (EU funds, the causes of the UK's regional inequalities, UK regional policy), which the current course no longer has. Parts (a)(i) and (b)(i) are answered from the map and the table the paper gives, so they are on the course as data skills."
  },
  {
   "marks": 50,

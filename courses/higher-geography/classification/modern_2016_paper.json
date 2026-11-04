@@ -220,11 +220,11 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.trade",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "source",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -247,8 +247,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is Trade, Aid and Geopolitics, a global issue of the 2015-2018 first CfE Higher that the current course no longer has. Both parts are off the course."
+  "on_course": "partial",
+  "course_note": "Part (b) tests Trade, Aid and Geopolitics content (reasons for inequalities in world trade: primary versus manufactured goods, trading blocs, tariffs and quotas), which the current course no longer has, so it takes OFF.trade. Part (a) only needs the table's own figures, so it is on the course as a data skill."
  },
  {
   "marks": 10,

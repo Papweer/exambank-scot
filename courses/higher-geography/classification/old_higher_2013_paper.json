@@ -120,7 +120,7 @@
   "q": 4,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test farming systems (intensive peasant and commercial arable farming), content from the old Higher's rural geography that the current course no longer has."
+  "course_note": "Both parts test farming systems (intensive peasant farming and commercial arable farming) in a named area, content from the old Higher's rural geography that the current course no longer lists."
  },
  {
   "marks": 14,
@@ -239,7 +239,7 @@
   "q": 8,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test Industrial Geography (a named EU industrial concentration, new industrial landscapes, EU and government help), which is no longer on the current Higher course."
+  "course_note": "Both parts test Industrial Geography (a named EU industrial concentration, the characteristics of a new industrial landscape, and EU and national government help to attract industry), which is not in the current Higher specification."
  },
  {
   "marks": 50,
@@ -359,9 +359,7 @@
     "label": "a",
     "marks": 9,
     "topic": "GLO.river_basin",
-    "skills": [
-     "SKILLS.map"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -453,7 +451,9 @@
     "skills": [],
     "kind": "case_study",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    }
@@ -483,11 +483,11 @@
    {
     "label": "b",
     "marks": 12,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "source",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -523,8 +523,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is European regional inequalities (EU membership, UK regional inequalities, national government strategies), which the current Higher no longer has."
+  "on_course": "partial",
+  "course_note": "Parts a, c and d test European regional inequalities (reasons for EU membership, the causes of UK or other EU regional inequalities, national government strategies), which the current Higher no longer has. Part b only reads and compares the figures in Table Q5B and Map Q5, so it needs no content of its own and is on the course as a data skill."
  },
  {
   "marks": 50,

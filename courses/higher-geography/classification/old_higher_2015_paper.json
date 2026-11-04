@@ -207,7 +207,7 @@
   "q": 7,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test old Higher rural geography farming systems (commercial arable farming and intensive peasant farming), which the current course no longer has."
+  "course_note": "Both parts test the old Higher's rural geography farming systems (commercial arable farming and intensive peasant farming), which the current Higher course no longer lists."
  },
  {
   "marks": 14,
@@ -269,7 +269,9 @@
     "skills": [],
     "kind": "case_study",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": true
    }
@@ -465,8 +467,10 @@
    {
     "label": "a.i",
     "marks": 8,
-    "topic": "OFF.european",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -487,11 +491,11 @@
    {
     "label": "b",
     "marks": 10,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "source",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -522,8 +526,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is Paper 2's European Regional Inequalities issue (EU Convergence Regions, EU funds, Italy's North-South divide, UK regional inequalities and policy), which the current Higher no longer includes."
+  "on_course": "partial",
+  "course_note": "Parts (a)(ii), (c)(i) and (c)(ii) test European regional inequalities (EU and UK help for less prosperous regions, the causes of the UK's regional inequalities), the old Higher's Paper 2 issue, which the current course no longer has. Parts (a)(i) and (b) are answered from the map and the table the paper gives, so they are on the course as data skills."
  },
  {
   "marks": 50,
@@ -556,7 +560,7 @@
     "marks": 8,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",

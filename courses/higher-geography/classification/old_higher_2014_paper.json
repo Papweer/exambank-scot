@@ -87,7 +87,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test the old Higher's Rural Geography farming systems (intensive peasant farming, commercial arable farming), which the current course does not have."
+  "course_note": "Both parts test the old Higher's Rural Geography farming systems (intensive peasant farming and commercial arable farming), which the current course does not list."
  },
  {
   "marks": 18,
@@ -444,7 +444,7 @@
    {
     "label": "a",
     "marks": 12,
-    "topic": "OFF.european",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -479,8 +479,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test European regional inequalities (Portugal data, causes of regional differences, national and EU policies), an old Higher Paper 2 issue no longer on the current course."
+  "on_course": "partial",
+  "course_note": "Part (a) is answered from the map and table printed in the question, so it tests data skills and is on the course. Parts (b) and (c) test European regional inequalities (causes of regional differences, national and EU regional policy), which the old Higher had and the current course does not."
  },
  {
   "marks": 50,
@@ -504,7 +504,7 @@
     "marks": 6,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -526,7 +526,7 @@
     "marks": 18,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": "",
