@@ -19,7 +19,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question tests acidic and basic oxides and the pH of their solutions, which belongs to the old Higher's acids and bases content and is not on the current Higher course."
+  "course_note": "The part asks which oxide forms an alkaline solution (pH greater than 7), which is the old Higher's acid-base content on the pH of oxide solutions. The current Higher course does not list it."
  },
  {
   "part": 1,
@@ -76,7 +76,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.moles",
+    "topic": "OFF.acids_bases",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -86,8 +86,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part is off the current course. The answer (A) depends on the pH of the final solutions: 1 mol l-1 sulphuric acid is dibasic and gives twice the hydrogen ion concentration of 1 mol l-1 hydrochloric acid. Relating pH to the concentration of a strong acid is old Higher acids and bases content that the current course does not have."
  },
  {
   "part": 1,
@@ -404,7 +404,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old Higher's fuels content (pollutants from car engines and incomplete combustion), which the current course does not have."
+  "course_note": "The whole question tests pollutants from a car engine and which result from incomplete combustion (carbon, carbon monoxide, hydrocarbons, nitrogen dioxide). This is the old Higher's fuels content, which the current course does not list."
  },
  {
   "part": 1,
@@ -470,7 +470,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Dehydration of alcohols to alkenes is a reaction to recall that the current course dropped, and the question does not explain it."
+  "course_note": "Dehydration of alcohols to alkenes is a reaction to recall that the current course does not list, and the question gives nothing to explain it."
  },
  {
   "part": 1,
@@ -492,7 +492,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Synthesis gas from methane by steam reforming belongs to the old Higher's fuels content (OFF.fuels), which the current course does not have."
+  "course_note": "Synthesis gas from methane by steam reforming is old Higher fuels content (synthesis gas and steam reforming), which the current course does not have."
  },
  {
   "part": 1,
@@ -536,7 +536,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Addition polymerisation (monomers from a polymer section) is synthetic polymers content the current course no longer has."
+  "course_note": "Identifying the alkene monomers from a section of an addition polymer is synthetic polymers content (addition polymerisation, monomers and repeating units), which the current course no longer has."
  },
  {
   "part": 1,
@@ -558,7 +558,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question rests on amines being bases like ammonia; amines belong to the old Higher's carbon chemistry and are not on the current course."
+  "course_note": "The single part depends on recognising that amines are basic like ammonia (producing hydroxide ions to precipitate metal hydroxides). Amines are not in the current course's content (they sit in the old Higher's carbon chemistry), so the question is off the course."
  },
  {
   "part": 1,
@@ -660,7 +660,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The old course's definition of a feedstock, as distinct from raw materials and products, belongs to its chemical industry unit. The current course names feedstocks only as a factor in industrial processes and does not define them."
+  "course_note": "The part asks for the definition of a feedstock, as distinct from raw materials and products. That belongs to the old course's chemical industry unit. The current course names feedstocks only as a factor in industrial process design and does not ask for the definition."
  },
  {
   "part": 1,
@@ -750,7 +750,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests why a salt's solution is alkaline (salt hydrolysis, sulphite ions removing H⁺ from water's equilibrium), old Higher acids and bases content not on the current course."
+  "course_note": "The single part tests why a salt's solution is alkaline (sulphite ions reacting with H+ from water's ionisation, shifting the water equilibrium). This is old Higher acids and bases content (why a salt's solution is acidic or alkaline), which the current course does not have."
  },
  {
   "part": 1,
@@ -772,7 +772,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests why a salt's solution is acidic or alkaline (salts of strong acids and weak bases), old Higher acids and bases content the current course no longer has."
+  "course_note": "The single part tests why a salt's solution is acidic (ammonium nitrate, salt of a strong acid and weak base), which is old Higher acids and bases content (hydrolysis of salts) that the current course no longer has."
  },
  {
   "part": 1,
@@ -818,7 +818,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the quantities of electrolysis (the faraday, coulombs to deposit a mole of metal), which the current course does not have."
+  "course_note": "The whole question is on the quantities of electrolysis (the faraday, charge in coulombs needed to deposit a mole of metal), which the current course does not have."
  },
  {
   "part": 1,
@@ -840,7 +840,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Radiation (alpha, beta, gamma) deflection in an electric field is old Higher nuclear chemistry, not on the current course."
+  "course_note": "Deflection of alpha, beta and gamma radiation in an electric field is nuclear chemistry from the old Higher, which the current course does not have."
  },
  {
   "part": 1,
@@ -862,7 +862,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Nuclear chemistry (neutron capture, nuclide notation) is not on the current course."
+  "course_note": "Nuclear chemistry (neutron capture, nuclide notation and nuclear equations) is not on the current course."
  },
  {
   "part": 2,
@@ -954,7 +954,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts are off the current course. (a) asks for the formula of methylbenzene, an aromatic compound. (b) and (c) cover the old course's fuels: reforming, hydrogen as a fuel, and oxygenates in petrol."
+  "course_note": "All parts are off the current course. (a) asks for the molecular formula of methylbenzene, an aromatic compound. (b) and (c) cover the old course's fuels: hydrogen as an alternative fuel to petrol, and oxygenates (ethanol) added to petrol."
  },
  {
   "part": 2,
@@ -1118,7 +1118,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(ii) tests why a synthetic polymer forms a fibre rather than a resin (cross-linking, functional groups per monomer), old-course synthetic polymer content the current course does not have. (b)(i) is set on a polyester, but naming the ester link is current esters content."
+  "course_note": "(b)(ii) tests why a polymer forms as a fibre rather than a resin (functional groups at the ends of the monomers, no cross-linking), which is old-course synthetic polymer content the current course does not have. The other parts (amino acids, hydrolysis, the ester link) are on the course."
  },
  {
   "part": 2,
@@ -1272,7 +1272,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a), batch or continuous processes, is old-course chemical industry content that the current course does not have. Parts (b) and (c) are on the course."
+  "course_note": "Part (a), batch or continuous processes, is old-course chemical industry content (OFF.industry) that the current course does not have. Parts (b) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1483,7 +1483,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test the old course's quantitative electrolysis: (a) measuring the charge passed with an ammeter and a variable resistor, and (b) the mass of copper deposited by the same charge in a second cell in series. Neither is on the current course."
+  "course_note": "Both parts test the old course's quantitative electrolysis: (a) the measurements (ammeter, variable resistor) needed to find the charge passed, and (b) the mass of copper deposited from the charge or the mole ratio in a second cell in series. The current course does not include the quantitative electrolysis experiment or the faraday and Q = It."
  },
  {
   "part": 2,
@@ -1531,7 +1531,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test strong and weak acids, pH and the ionic product of water from the old Higher's acids and bases (OFF.acids_bases), which the current course no longer has."
+  "course_note": "All parts test strong and weak acids, pH and the ionic product of water (old Higher acids and bases as equilibria: comparing HCl and ethanoic acid, [OH-] from pH using Kw, acid strength and dissociation), which the current course does not have."
  },
  {
   "part": 2,
@@ -1613,7 +1613,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test nuclear chemistry (alpha decay, nuclear equations, penetration of radiation, half-life), which the current course does not have."
+  "course_note": "All parts test nuclear chemistry (alpha decay and nuclear equations, the penetration of alpha radiation, half-life), which the current Higher course does not have."
  },
  {
   "part": 2,
@@ -1636,7 +1636,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "NC.oxidation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1663,7 +1663,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a), the neutron to proton ratio of a nuclide, is old-course nuclear chemistry that the current course does not have; the NMR parts (b) give the data they need."
+  "course_note": "Part (a), the neutron to proton ratio of a nuclide, is old-course nuclear chemistry (isotopes in nuclide notation) that the current course does not have. Parts (b)(i) and (b)(ii) give the data they need and are on the course."
  },
  {
   "part": 2,

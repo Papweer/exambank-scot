@@ -134,7 +134,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -222,7 +222,7 @@
     "marks": 1,
     "topic": "NC.esters",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -443,9 +443,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.esters",
+    "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -586,7 +586,9 @@
     "topic": "CIS.enthalpy",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "mole-ratio"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -1000,10 +1002,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1014,10 +1014,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SKILLS.data",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1028,7 +1026,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "CCS.bonding",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"

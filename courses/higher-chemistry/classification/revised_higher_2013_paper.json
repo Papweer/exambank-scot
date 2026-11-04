@@ -184,7 +184,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carboxylic_acids",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -476,7 +476,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -564,7 +564,7 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "n=m/GFM"
     ],
@@ -1129,14 +1129,12 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CIS.moles",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mole-ratio"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -1346,9 +1344,7 @@
     "label": "a",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

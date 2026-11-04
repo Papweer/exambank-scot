@@ -122,7 +122,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -298,7 +298,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -520,7 +520,7 @@
     "marks": 1,
     "topic": "CIS.pathways",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "pe-diagram"
     ],
@@ -814,7 +814,7 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "n=m/GFM"
     ],
@@ -1224,7 +1224,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1312,6 +1312,7 @@
     "marks": 2,
     "topic": "SKILLS.techniques",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",

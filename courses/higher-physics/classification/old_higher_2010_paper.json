@@ -87,7 +87,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the relative densities of solids, liquids and gases, which is no longer on the Higher course."
+  "course_note": "The single part tests the relative magnitudes of the densities of a substance as a solid, liquid and gas. Density of states of matter is not in the current Higher course."
  },
  {
   "part": 1,
@@ -109,7 +109,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Pressure in a fluid (p = ρgh) is no longer on the current Higher Physics course."
+  "course_note": "Pressure in a fluid (p = ρgh, pressure caused by a depth of water) is not in the current Higher Physics course; it belongs to the old course's density and pressure content."
  },
  {
   "part": 1,
@@ -131,7 +131,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests a temperature change in kelvin, from the old course's gas laws and kinetic theory unit, which the current course no longer has."
+  "course_note": "The single part tests converting a temperature change between Celsius and kelvin, which belongs to the old course's gas laws and kinetic theory content. The current course has no such content."
  },
  {
   "part": 1,
@@ -222,7 +222,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the Wheatstone bridge (an unbalanced bridge's out-of-balance voltage), which the current course no longer has."
+  "course_note": "The whole question is on the Wheatstone bridge (the out-of-balance voltage of a bridge as one resistance varies), which the current course no longer has."
  },
  {
   "part": 1,
@@ -288,7 +288,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the inverting op-amp amplifier gain (Vo/V1 = −Rf/R1), which the current course no longer has."
+  "course_note": "The whole question tests the gain of an inverting op-amp amplifier (Vo/V1 = −Rf/R1), and operational amplifiers are not on the current course."
  },
  {
   "part": 1,
@@ -378,7 +378,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the structure of an n-channel enhancement MOSFET, which is not on the current Higher course."
+  "course_note": "The whole question tests the structure of an n-channel enhancement MOSFET (naming its substrate, oxide layer, source and drain), which is not on the current Higher course."
  },
  {
   "part": 1,
@@ -434,7 +434,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Equivalent dose rate and half-value thickness of lead (dosimetry/radiation shielding) are not on the current Higher course."
+  "course_note": "Equivalent dose rate and half-value thickness of lead (dosimetry and radiation shielding) are not on the current Higher course."
  },
  {
   "part": 1,
@@ -468,7 +468,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The resultant displacement of the helicopter is 47 km on a bearing of 156.",
+    "given": "The resultant displacement of the helicopter is 47 km on a bearing of 156°.",
     "routine": true,
     "challenging": false
    },
@@ -492,7 +492,10 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "W=mg",
+     "F=ma"
+    ],
     "depends_on": [
      "b.i"
     ],
@@ -616,7 +619,9 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "vectors"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -755,7 +760,7 @@
     "marks": 1,
     "topic": "ELEC.ac",
     "skills": [],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [
      "oscilloscope"
     ],
@@ -819,7 +824,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b) and (c) test how the current in resistive and capacitive a.c. circuits varies with frequency, which is no longer on the course."
+  "course_note": "Parts (b) and (c) test how the current in resistive and capacitive a.c. circuits varies with frequency (capacitors in a.c. circuits), which is no longer on the current course."
  },
  {
   "part": 1,
@@ -943,7 +948,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) is off the current course: (a)(i) pressure from force and area, and (a)(ii) Boyle's law (P1V1 = P2V2). Part (b) on refraction is on the course."
+  "course_note": "Part (a) is off the current course: (a)(i) pressure from force and area (P=F/A, density and pressure) and (a)(ii) Boyle's law P1V1=P2V2 (gas laws). Part (b) on refraction is on the course."
  },
  {
   "part": 1,
@@ -1008,7 +1013,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) tests stimulated emission in a laser, which is no longer on the course; the laser context of (a) is old, but its irradiance answer is still on the course."
+  "course_note": "Part (c) tests stimulated emission in a laser (the properties of stimulated photons), which is not in the current course. Parts (a), (b) and (d) are on the course."
  },
  {
   "part": 1,
@@ -1086,6 +1091,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) tests radioactive activity (decays per second), which is now National 5 content and no longer on the Higher course."
+  "course_note": "Part (c) tests radioactive activity (A = N/t, decays per minute from a activity in Bq), which is now National 5 content and not on the current Higher course. The other parts are on the course."
  }
 ]

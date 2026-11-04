@@ -42,7 +42,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.periodicity",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -52,8 +52,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part tests the acidic or basic character of the oxide an element forms when burned in air, and the pH of the solution when it dissolves in water. This is old Higher content (trends in oxide behaviour across the periodic table). The current course specification does not list it."
  },
  {
   "part": 1,
@@ -316,7 +316,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question uses the Avogadro constant (the mass of one atom), which the current course does not have."
+  "course_note": "The whole question (the mass of one sodium atom from the molar mass) needs the Avogadro constant, which the current course does not have."
  },
  {
   "part": 1,
@@ -388,7 +388,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -398,8 +398,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks for the general formula of the dienes (C_nH_(2n-2)). The current course lists neither general formulae of homologous series nor dienes as a series. It only requires unsaturated compounds to be recognised and isomers and functional groups to be handled. This is old Higher carbon chemistry content, so it takes OFF.organic."
  },
  {
   "part": 1,
@@ -459,7 +459,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question turns on the old course's content: methanol made from synthesis gas (fuels) and the dehydration of alcohols to alkenes as a reaction to recall. Only the oxidation options are on the current course."
+  "course_note": "The single part cannot be answered from current-course content. It needs methanol made from synthesis gas (old fuels content) and the dehydration of an alcohol to an alkene, which is a reaction to recall (old carbon chemistry content). Only the oxidation options (C and D) are on the current course, and they are not what decides the answer."
  },
  {
   "part": 1,
@@ -493,7 +493,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests polyesters (condensation polymers and their uses), synthetic polymers content of the old Higher that the current course does not have."
+  "course_note": "The single part tests polyesters (polymeric esters) as synthetic condensation polymers and their uses as textile fibres and resins. This is synthetic polymers content of the old Higher that the current course does not have."
  },
  {
   "part": 1,
@@ -573,7 +573,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests strong and weak acids (nitric acid as a strong acid, dilute against concentrated), old Higher acids and bases content not on the current course."
+  "course_note": "The single part tests strong and weak acids (nitric acid as a dilute solution of a strong acid), acids and bases content the current Higher course does not list."
  },
  {
   "part": 1,
@@ -607,7 +607,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests weak bases and pH in aqueous solution (acids and bases as equilibria), content of the old Higher not on the current course."
+  "course_note": "The whole question tests the nature of an aqueous solution of ammonia as a weak base (pH, extent of ionisation, hydroxide against hydrogen ion concentration), which is acids and bases as equilibria, content of the old Higher not on the current course."
  },
  {
   "part": 1,
@@ -629,7 +629,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Strong and weak acids compared by pH, conductivity and rate: the old Higher's acids and bases as equilibria, not on the current course."
+  "course_note": "Comparing a weak acid (ethanoic) with a strong acid (hydrochloric) by pH, conductivity, rate and neutralisation is the old Higher's acids and bases as equilibria (strong and weak acids), which the current course does not have."
  },
  {
   "part": 1,
@@ -653,7 +653,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question asks which acid–alkali mixture leaves the lowest pH. pH and the strength of acids and bases belong to the old Higher and are not on the current course."
+  "course_note": "The question asks which acid and alkali mixture gives the lowest pH, using the pH of the mixed solutions and the relative amounts of H+ and OH- ions. pH and neutralisation by acids and bases of different strengths and basicity are old Higher content (acids and bases as equilibria) and are not on the current course."
  },
  {
   "part": 1,
@@ -675,7 +675,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Whole question: why a salt's solution is acidic (salts of strong acids and weak bases), part of the old Higher's acids and bases content, not on the current course."
+  "course_note": "Whole question: why a salt's solution is acidic (ammonium chloride, the salt of a strong acid and a weak base), which belongs to the old Higher's acids and bases as equilibria content and is not on the current course."
  },
  {
   "part": 1,
@@ -743,7 +743,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests nuclear chemistry (alpha decay and mass number changes), which the current course no longer has."
+  "course_note": "The whole question tests nuclear chemistry (alpha emission and the change in mass number), which the current course does not have."
  },
  {
   "part": 1,
@@ -943,7 +943,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) asks for the name synthesis gas, which is old Higher fuels content not on the current course."
+  "course_note": "Part (a) asks for the name synthesis gas, which is old Higher fuels content not on the current course. The other parts are on the course."
  },
  {
   "part": 2,
@@ -989,7 +989,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is nuclear chemistry (nuclear equations, half-life decay curves, uses of radioisotopes), which the current course no longer has."
+  "course_note": "All three parts test nuclear chemistry (identifying the particle in a nuclear equation, the half-life decay curve, and why a gamma-emitting radioisotope is safe in medicine), which the current course no longer has."
  },
  {
   "part": 2,
@@ -1047,7 +1047,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts are off the current course. (a)(i) and (a)(ii) test benzene's structure and aromatic compounds, which the current course dropped. (b) tests reforming and (c) tests petrol additives and knocking, both from the old course's fuels content."
+  "course_note": "All parts are off the current course. (a)(i) and (a)(ii) test benzene's structure and aromatic compounds (benzene's bromine test, delocalised electrons), which the current course does not have. (b) tests reforming of cyclohexane, and (c) tests why benzene is added to petrol (octane number, knocking); both are old-course fuels content."
  },
  {
   "part": 2,
@@ -1085,7 +1085,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) tests why CFCs are no longer used (ozone depletion), old Higher ozone layer content the current course does not have; (b) is a molar volume calculation on the course."
+  "course_note": "Part (a) asks why CFCs are no longer used (depletion of the ozone layer), content on the old Higher ozone layer and CFCs topic that the current course does not list. Part (b) is a mole calculation with molar volume and is on the course."
  },
  {
   "part": 2,
@@ -1133,7 +1133,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c), carbon monoxide in car exhaust from incomplete combustion, belongs to the old course's fuels content, which the current Higher does not teach. Parts (a) and (b) are on the course."
+  "course_note": "Part (c), why carbon monoxide is in car exhaust fumes (incomplete combustion of the fuel), is old-course fuels content that the current Higher does not list. Parts (a) and (b) are on the course."
  },
  {
   "part": 2,
@@ -1196,7 +1196,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(i) and (b)(ii) test the quantitative electrolysis experiment and Q = It with the faraday, and (c) the ionic product of water; the current course has neither. (a) is on the course."
+  "course_note": "(b)(i) and (b)(ii) test the quantitative electrolysis experiment (saturating the electrodes with gas, Q = It and the faraday), and (c) the ionic product of water; the current course has neither. (a) is on the course."
  },
  {
   "part": 2,
@@ -1448,7 +1448,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

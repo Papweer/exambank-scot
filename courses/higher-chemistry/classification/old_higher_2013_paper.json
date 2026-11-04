@@ -74,7 +74,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.moles",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -86,8 +86,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Part q tests precipitation reactions and the solubility of salts from the data booklet table (excess silver ions left in the filtrate). The current Higher Chemistry specification does not list this content."
  },
  {
   "part": 1,
@@ -138,6 +138,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "n=cV",
      "excess"
     ],
     "depends_on": [],
@@ -169,7 +170,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests kinds of catalyst (homogeneous and heterogeneous, adsorption, poisoning, regeneration, catalytic converters), which the current course does not have."
+  "course_note": "The whole question tests kinds of catalyst (heterogeneous and homogeneous catalysts, adsorption, poisoning, regeneration, catalytic converters), which the current course does not list."
  },
  {
   "part": 1,
@@ -331,7 +332,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Industrial cracking of petroleum fractions is old Higher fuels content (OFF.fuels) not on the current course."
+  "course_note": "Recognising the equation for industrial cracking (a long-chain alkane breaking into a shorter alkane and an alkene) is old Higher fuels content (petrol, reforming and cracking), which the current course does not list."
  },
  {
   "part": 1,
@@ -399,7 +400,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question rests on benzene's aromatic ring resisting addition reactions. Benzene and aromatic compounds are not on the current course."
+  "course_note": "The single part depends on benzene's aromatic ring (phenylethene) resisting addition reactions, so only the vinyl group decolourises bromine. Benzene and aromatic compounds are not on the current course."
  },
  {
   "part": 1,
@@ -421,7 +422,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question recalls the product of dehydrating an alcohol, a reaction the current course no longer teaches for recall; the question does not explain dehydration."
+  "course_note": "Whole question: recalling the product of dehydrating an alcohol (propan-1-ol to propene), which the current course does not teach for recall (OFF.organic); the question does not explain the reaction."
  },
  {
   "part": 1,
@@ -467,7 +468,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Condensation polymers (polyamides and polyesters) and their monomers are synthetic polymers content the current course no longer has."
+  "course_note": "Condensation polymerisation: polyamides and polyesters and the functional groups of their monomers are synthetic polymers content, which the current course does not have."
  },
  {
   "part": 1,
@@ -489,7 +490,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Cross-linking in curing polyester resins (synthetic polymers: thermosetting resins) is old Higher polymer content not on the current course."
+  "course_note": "Single part: cross-linking in the curing of polyester resins (thermosetting polymers, with thermoplastics and margarine as distractors) is old Higher synthetic polymers content that the current course does not have."
  },
  {
   "part": 1,
@@ -535,7 +536,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Fixed and variable costs in the chemical industry belong to the old Higher's chemical industry content, which the current course does not have."
+  "course_note": "Fixed and variable costs of an industrial process (labour, land rental, raw materials, plant construction) are the old Higher's chemical industry content (OFF.industry); the current course lists feedstock cost, energy and yield but not fixed and variable costs."
  },
  {
   "part": 1,
@@ -605,7 +606,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The pH of an alkali's solution from its hydroxide ion concentration and the ionic product of water belong to the old Higher's acids and bases, which the current course does not have."
+  "course_note": "The pH of an alkali's solution from its hydroxide ion concentration (using the ionic product of water) belongs to the old Higher's acids and bases as equilibria, which the current course does not have."
  },
  {
   "part": 1,
@@ -627,7 +628,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests strong and weak acids and the pH of salt solutions (acids and bases as equilibria), which the current course no longer has."
+  "course_note": "The single part tests strong and weak acids and the pH of salt solutions (acids and bases as equilibria), which the current course does not include."
  },
  {
   "part": 1,
@@ -640,7 +641,7 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -671,7 +672,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Radioactive decay and its independence of temperature are old Higher nuclear chemistry, not on the current course."
+  "course_note": "Radioactive decay (rate of decay of uranium-235 independent of temperature) is old Higher nuclear chemistry, not on the current course."
  },
  {
   "part": 1,
@@ -693,7 +694,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Nuclear fission and nuclear equations belong to the old Higher's nuclear chemistry, not on the current course."
+  "course_note": "Identifying a nuclear fission equation is nuclear chemistry (fission, fusion and nuclear equations), which the current course does not have."
  },
  {
   "part": 2,
@@ -854,7 +855,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) uses the Avogadro constant to convert a number of ions to moles, which the current course does not have."
+  "course_note": "Part (b) uses the Avogadro constant to convert a number of aluminium ions to moles, content the current course does not have (OFF.avogadro). Part (a) balancing an equation is on the course."
  },
  {
   "part": 2,
@@ -1004,7 +1005,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) asks why the ozone layer is important (it absorbs UV). This is old-course content on the ozone layer that the current course does not have."
+  "course_note": "Part (b) asks why the ozone layer is important (it absorbs UV). The current course does not list the ozone layer's role in absorbing UV. Part (a) is on the course."
  },
  {
   "part": 2,
@@ -1084,7 +1085,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts are on synthetic polymers: (a) an addition polymer's monomer drawn from its repeating section, and (b) a use of the photoconductive polymer poly(vinyl carbazole). Synthetic polymers are not on the current course."
+  "course_note": "Both parts are on synthetic polymers: (a) drawing the monomer of an addition polymer from a section of the polymer, and (b) a use of the photoconductive polymer poly(vinyl carbazole). Addition polymerisation and photoconductive polymers are not on the current course."
  },
  {
   "part": 2,
@@ -1130,7 +1131,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(c) asks for the monomer of a condensation polyester with a benzene ring (synthetic polymers and aromatic compounds), which the current course no longer has; (a) and (b) are on it."
+  "course_note": "(c) asks for the monomer of a condensation polyester made from a benzene dicarboxylic acid. Synthetic polymers and aromatic compounds are not in the current course. (a) and (b) are on the course."
  },
  {
   "part": 2,
@@ -1228,7 +1229,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) tests why a salt of a weak acid and strong base gives an alkaline solution (acids and bases as equilibria), not on the current course."
+  "course_note": "Part (c) tests why a salt of a weak acid and a strong base gives an alkaline solution (acids and bases as equilibria, salt hydrolysis), which the current course does not have."
  },
  {
   "part": 2,
@@ -1262,7 +1263,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test nuclear chemistry (positron emission and half-life), which the current course does not have."
+  "course_note": "Both parts test nuclear chemistry (positron emission, nuclear particle mass and atomic numbers, and half-life calculations), which the current Higher course does not have."
  },
  {
   "part": 2,
@@ -1312,7 +1313,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) asks why hydrogen sulphide is a weak acid (partial dissociation), from the old Higher's acids and bases as equilibria, which the current course does not have."
+  "course_note": "(a)(i) asks why hydrogen sulphide is a weak acid (partial dissociation). Strong and weak acids belong to the old Higher's acids and bases as equilibria, which the current course does not have. (a)(ii) and (b) are on the course."
  },
  {
   "part": 2,
@@ -1405,12 +1406,13 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "Eh=cmΔT",
-     "n=cV"
+     "n=cV",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1420,7 +1422,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1434,7 +1436,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [
      "SKILLS.techniques"
     ],
@@ -1446,8 +1448,8 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "The whole question is the enthalpy of neutralisation experiment, an old Higher enthalpy definition and its measurement, which the current course does not have. Part (a) needs moles of water formed. Parts (b) and (c) ask about this experiment's apparatus and readings."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -1533,7 +1535,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) is a quantitative electrolysis calculation (Q = It and the faraday), which the current course no longer has; part (b), an ion-electron equation completed with H⁺, H₂O and electrons, is on it."
+  "course_note": "Part (a) is a quantitative electrolysis calculation (Q = It, the faraday, mass of product from a current and time), which the current course no longer has; part (b), completing an ion-electron equation with H+, H2O and electrons, is on the course."
  },
  {
   "part": 2,

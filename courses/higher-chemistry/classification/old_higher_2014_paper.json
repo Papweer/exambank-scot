@@ -113,7 +113,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "average-rate"
@@ -310,7 +312,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the Avogadro constant (numbers of atoms, molecules, electrons and ions in given amounts), which the current course no longer has."
+  "course_note": "The whole question tests the Avogadro constant (comparing the numbers of atoms, molecules, electrons and ions in given amounts), which the current course does not list."
  },
  {
   "part": 1,
@@ -325,8 +327,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=m/GFM",
-     "molar-volume"
+     "n=m/GFM"
     ],
     "depends_on": [],
     "given": "",
@@ -357,7 +358,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old course's fuels content: cracking and reforming naphtha, petrol and aromatic compounds (OFF.fuels)."
+  "course_note": "The whole question tests cracking and reforming of naphtha, petrol and aromatic compounds, which is old Higher fuels content that the current course does not have (OFF.fuels)."
  },
  {
   "part": 1,
@@ -379,7 +380,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests petrol knocking (straight-chain alkanes auto-ignite most readily), old Higher fuels content the current course does not teach."
+  "course_note": "The whole question tests auto-ignition (knocking) of petrol hydrocarbons: straight-chain alkanes auto-ignite most readily. This is old Higher fuels content (petrol, knocking, reforming) that the current course does not teach."
  },
  {
   "part": 1,
@@ -461,7 +462,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on synthetic polymers (cured polyester resins and their cross-linked structure), old Higher content the current course no longer has."
+  "course_note": "The single part tests the structure of cured polyester resins (cross-linked, three-dimensional), which is synthetic polymers content the current course does not have."
  },
  {
   "part": 1,
@@ -483,7 +484,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Addition polymerisation and identifying a polymer's monomers belong to the old Higher. The current course does not have synthetic polymers."
+  "course_note": "Identifying the alkene monomers of an addition polymer is synthetic polymers content (addition polymerisation, monomers and repeating units) from the old Higher; the current course does not have it."
  },
  {
   "part": 1,
@@ -505,7 +506,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests addition against condensation polymerisation (natural rubber from isoprene), synthetic polymers content the current course no longer has."
+  "course_note": "The single part asks whether natural rubber from isoprene is an addition or a condensation polymer. That is synthetic polymer content (addition against condensation polymerisation), which the current course does not have. The van der Waals' forces half is on the course, but the answer cannot be reached without the polymerisation type."
  },
  {
   "part": 1,
@@ -571,7 +572,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old course's distinction between raw materials and feedstocks in the chemical industry, which the current course does not have."
+  "course_note": "The single part tests telling raw materials from other substances in the chemical industry, which belongs to the old Higher's The Chemical Industry content (raw materials, feedstocks). The current course has no such content."
  },
  {
   "part": 1,
@@ -593,7 +594,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Batch and continuous processes belong to the old Higher's chemical industry content, which the current course does not have."
+  "course_note": "Identifying which product is made by a batch process (as opposed to a continuous process) is the old Higher's chemical industry content; the current course does not teach batch and continuous processes."
  },
  {
   "part": 1,
@@ -675,7 +676,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question compares a strong and a weak base (pH, conductivity, neutralisation): old Higher acids and bases content, not on the current course."
+  "course_note": "The question compares a strong base (sodium hydroxide) with a weak base (ammonia) in terms of pH, mass of solute, conductivity and moles of acid needed for neutralisation. Strong and weak acids and bases as equilibria is old Higher content that the current course does not have."
  },
  {
   "part": 1,
@@ -721,7 +722,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The ionisation of water and its equilibrium (old Higher acids and bases) are not on the current course."
+  "course_note": "The single part tests why pure water conducts poorly: only a few water molecules are ionised. Water's ionisation (old Higher acids and bases as equilibria, the ionic product of water) is not in the current course specification."
  },
  {
   "part": 1,
@@ -743,7 +744,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests pH and hydrogen ion concentration (acids and bases as equilibria), which the old Higher had and the current course does not."
+  "course_note": "The whole question tests the link between pH and hydrogen ion concentration (acids and bases as equilibria), which the old Higher had but the current course does not list."
  },
  {
   "part": 1,
@@ -897,7 +898,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) and (b)(ii) test the old course's petrol content (the naphtha fraction, and aromatic or cyclic hydrocarbons added to petrol), which is off the current course; the rest is on it."
+  "course_note": "Parts (a) and (b)(ii) test the old course's petrol content (the naphtha fraction used for petrol, and aromatic or cyclic hydrocarbons added to petrol to improve burning), which is off the current course; the other parts are on it."
  },
  {
   "part": 2,
@@ -981,7 +982,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests the pH of a salt of a weak acid and a strong alkali, which is old Higher acids and bases as equilibria and not on the current course."
+  "course_note": "Part (b) tests why a solution of a salt of a weak acid and a strong alkali is alkaline (its pH above 7), which is old Higher acids and bases as equilibria and not on the current course. Part (a) is on the course."
  },
  {
   "part": 2,
@@ -1027,7 +1028,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test synthetic polymers (condensation polymerisation of nylon, chain length control, conducting poly(ethyne)), old Higher content not on the current course."
+  "course_note": "All parts test synthetic polymers (condensation polymerisation of nylon, how adding ethanoic acid limits chain length, and the conducting property of treated poly(ethyne)), old Higher content not on the current course."
  },
  {
   "part": 2,
@@ -1109,7 +1110,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test nuclear chemistry (nuclear equations, beta decay, half-life and carbon dating), which the current course does not have."
+  "course_note": "All parts test nuclear chemistry (nuclear equations, beta emission, half-life and carbon dating), which the current course does not have."
  },
  {
   "part": 2,
@@ -1160,9 +1161,7 @@
     "label": "a.i",
     "marks": 1,
     "topic": "NC.esters",
-    "skills": [
-     "SKILLS.techniques"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1264,14 +1263,16 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b"
+    ],
+    "given": "The overall equation for the steam reforming of methane is CH4 + 2H2O → CO2 + 4H2.",
     "routine": true,
     "challenging": false
    }
   ],
   "on_course": "partial",
-  "course_note": "(a) asks for heterogeneous catalysis, a kind of catalyst the current course dropped. (c)(i) is a quantitative electrolysis calculation (Q = It and the faraday), also off the current course."
+  "course_note": "(a) asks for heterogeneous catalysis, a kind of catalyst the current course dropped (OFF.catalysts). (c)(i) is a quantitative electrolysis calculation (Q = It and the faraday), also off the current course (OFF.electrolysis). (b) and (c)(ii) are on the course."
  },
  {
   "part": 2,
@@ -1341,7 +1342,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) asks why CFCs were discontinued (ozone depletion), old-course ozone content (OFF.ozone). The other parts are on the current course."
+  "course_note": "Part (c) asks why CFCs were discontinued (ozone depletion), which is the old-course ozone and CFC content (OFF.ozone). The other parts are on the current course."
  },
  {
   "part": 2,
@@ -1437,9 +1438,7 @@
     "label": "b",
     "marks": 1,
     "topic": "CIS.volumetric",
-    "skills": [
-     "SKILLS.techniques"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1577,6 +1576,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) needs the pH of a sodium hydroxide solution from its concentration through the ionic product of water, which is old-course acids and bases content. Part (a) is on the course: the question explains the zwitterion it asks for."
+  "course_note": "Part (b) needs the pH of a sodium hydroxide solution from its concentration through the ionic product of water (pH from [OH-] and [H+]), which is old-course acids and bases content. Part (a) is on the course: the question explains the zwitterion it asks for, and amino acid structures are in proteins."
  }
 ]

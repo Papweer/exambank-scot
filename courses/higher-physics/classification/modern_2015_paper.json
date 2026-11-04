@@ -348,7 +348,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "sinθc=1/n",
      "sinθ1/sinθ2=λ1/λ2=v1/v2"

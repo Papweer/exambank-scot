@@ -1115,7 +1115,7 @@
     "depends_on": [
      "b.iv.A"
     ],
-    "given": "0·00013 moles of iodine, I₂, reacted with the sodium thiosulfate.",
+    "given": "The number of moles of iodine, I₂, required to react with the sodium thiosulfate is 0·00013 moles.",
     "routine": true,
     "challenging": false
    },

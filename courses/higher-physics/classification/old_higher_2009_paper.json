@@ -133,7 +133,7 @@
     "marks": 1,
     "topic": "OFF.density_pressure",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "density=m/V"
     ],
@@ -144,7 +144,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Density of a gas and its dependence on mass, volume and temperature is old Higher content (density/gas laws) no longer on the current course."
+  "course_note": "Density of a gas and how it changes with mass, volume and temperature is old Higher content (density and gas laws) that the current course no longer has."
  },
  {
   "part": 1,
@@ -166,7 +166,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the gas laws (pressure law, Kelvin temperature), which are no longer on the current Higher course."
+  "course_note": "The whole question tests the pressure law for a fixed mass of gas at constant volume (pressure and Kelvin temperature), which is gas laws content not on the current Higher course."
  },
  {
   "part": 1,
@@ -238,7 +238,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the Wheatstone bridge and its balance condition, which the current course no longer has."
+  "course_note": "The single part is on the Wheatstone bridge and its balance condition, which the current course no longer has."
  },
  {
   "part": 1,
@@ -284,7 +284,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests how current varies with frequency in a capacitive a.c. circuit, which the current course no longer has."
+  "course_note": "The whole question tests how current varies with frequency in a capacitive a.c. circuit (a capacitor's current increases with frequency), which the current course no longer has."
  },
  {
   "part": 1,
@@ -306,7 +306,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is a differential amplifier (operational amplifier) calculation; op-amps are not on the current course."
+  "course_note": "The whole question is a differential op-amp circuit calculation. Operational amplifiers are not on the current Higher Physics course."
  },
  {
   "part": 1,
@@ -374,7 +374,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the characteristics of laser light (monochromatic, coherent, not obeying the inverse-square law), which the current course no longer has."
+  "course_note": "The whole question is on the characteristics of laser light (monochromatic, coherent, irradiance of a laser beam), which the current Higher course no longer includes; lasers are not listed in the specification."
  },
  {
   "part": 1,
@@ -440,7 +440,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Activity of a radioactive sample (decays per second, becquerel) is no longer on Higher Physics; it is now National 5 content."
+  "course_note": "Activity of a radioactive sample (decays per second, becquerel) is not in the current Higher Physics course; it is National 5 content."
  },
  {
   "part": 1,
@@ -462,7 +462,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Equivalent dose and radiation weighting factors (dosimetry) are not on the current Higher course."
+  "course_note": "Equivalent dose, absorbed dose and radiation weighting factors (dosimetry) are not on the current Higher course."
  },
  {
   "part": 1,
@@ -671,7 +671,7 @@
     "marks": 2,
     "topic": "OFF.density_pressure",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -706,7 +706,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test gas laws (Boyle's law, kinetic model) and pressure in fluids (P = ρgh), which are not on the current Higher course."
+  "course_note": "All parts test content not on the current Higher course: Boyle's law and the kinetic model of gas pressure (a, b(ii), c) and pressure in fluids, P = ρgh (b(i))."
  },
  {
   "part": 1,
@@ -736,7 +736,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "V=IR"
+     "E=V+Ir"
     ],
     "depends_on": [
      "a.i"
@@ -838,7 +838,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b)(i)–(b)(iii) test operational amplifiers (inverting mode, gain, saturation), which are no longer on the course. Part (a) is oscilloscope reading, which is still on the course."
+  "course_note": "Parts (b)(i), (b)(ii) and (b)(iii) test operational amplifiers (inverting mode, gain, saturation/clipping), which are not on the current course. Parts (a)(i) and (a)(ii) read an oscilloscope trace and use T=1/f, which are on the course."
  },
  {
   "part": 1,
@@ -1134,6 +1134,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) test half-value thickness and equivalent dose rate (dosimetry), which are no longer on the current Higher course."
+  "course_note": "Parts (b)(i) and (b)(ii) test half-value thickness and equivalent dose rate (dosimetry), which are not on the current Higher course. Part (a) (nuclear fission, nuclear equations, E=mc²) is on the course."
  }
 ]

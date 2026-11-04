@@ -475,7 +475,7 @@
     "marks": 1,
     "topic": "CIS.pathways",
     "skills": [],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [
      "pe-diagram"
     ],

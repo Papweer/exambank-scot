@@ -19,7 +19,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Which gas dissolves to form an alkali (ammonia as a base) belongs to the old Higher's acids and bases, which the current course does not have."
+  "course_note": "The single part asks which gas dissolves in water to form an alkali (ammonia, a base). Acids and bases as equilibria (alkaline solutions, pH) is old Higher content that the current course does not have."
  },
  {
   "part": 1,
@@ -31,9 +31,7 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -43,7 +41,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on predicting a precipitate from solubilities. This is National 5 content that the current Higher course does not have."
+  "course_note": "The question asks which pair of solutions gives a precipitate, which needs recall of solubility of salts (precipitation reactions). The current Higher specification does not list precipitation or solubility rules, so the content is off the course."
  },
  {
   "part": 1,
@@ -116,7 +114,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -379,7 +377,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "mole-ratio"
     ],
@@ -412,7 +410,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Biogas (methane from the anaerobic fermentation of biological material) as an alternative fuel belongs to the old Higher's Fuels content, which the current course does not have."
+  "course_note": "Biogas (methane from the anaerobic fermentation of biological material) as an alternative fuel is old Higher Fuels content (alternative fuels such as biogas), which the current course does not list."
  },
  {
   "part": 1,
@@ -478,7 +476,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests addition to an alkyne (ethyne with chlorine), which the current course dropped (OFF.organic)."
+  "course_note": "The whole question tests addition of chlorine to an alkyne (ethyne), content the current course no longer has: alkynes are off the course (OFF.organic)."
  },
  {
   "part": 1,
@@ -522,7 +520,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests ozone absorbing ultraviolet radiation in the upper atmosphere, old Higher content on the ozone layer that the current course does not have."
+  "course_note": "The single part tests the role of the ozone layer in absorbing ultraviolet radiation, old Higher ozone and CFCs content that the current course does not list."
  },
  {
   "part": 1,
@@ -544,7 +542,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Synthesis gas (steam reforming of methane, old Higher fuels content) is not on the current course."
+  "course_note": "Synthesis gas (a mixture of CO and H2, made by steam reforming) is old Higher fuels content that the current course does not list."
  },
  {
   "part": 1,
@@ -566,7 +564,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests cracking to make ethene from ethane, part of the old Higher's fuels content, which the current Higher course does not have."
+  "course_note": "The single marked part tests cracking as the reaction that makes ethene from ethane. Cracking is part of the old Higher's fuels content, which the current Higher specification does not list."
  },
  {
   "part": 1,
@@ -588,7 +586,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests synthetic polymers (polyester fibres and cured resins as linear and cross-linked), which the current course no longer has."
+  "course_note": "The whole question tests synthetic polymers (polyester fibres as linear and cured polyester resins as cross-linked structures), which the current course does not include."
  },
  {
   "part": 1,
@@ -610,7 +608,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on condensation polymers (polyesters) and controlling their chain length, which is old Higher synthetic polymer content no longer on the course."
+  "course_note": "The whole question is on condensation polymerisation of a polyester and controlling chain length with a monofunctional compound, which is old Higher synthetic polymer content no longer on the current course."
  },
  {
   "part": 1,
@@ -698,7 +696,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Raw materials told from feedstocks and products is the old Higher's chemical industry content, not on the current course."
+  "course_note": "Identifying a raw material of the chemical industry (told from feedstocks, intermediates and products) is old Higher chemical industry content; the current course does not list it."
  },
  {
   "part": 1,
@@ -735,7 +733,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -757,7 +755,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -788,7 +786,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Strong and weak acids, and dilute against concentrated, are old Higher acids and bases content the current course does not have."
+  "course_note": "Strong and weak acids and the description of a hydrochloric acid solution as dilute or concentrated are old Higher acids and bases content, which the current course does not list."
  },
  {
   "part": 1,
@@ -810,7 +808,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests pH and the concentrations of H⁺ and OH⁻ ions in solution, old Higher acids and bases content the current course does not have."
+  "course_note": "The whole question tests the meaning of a negative pH value and the concentrations of H+ and OH- ions in solution, which is old Higher acids and bases content (pH and ionic concentrations) that the current course does not list."
  },
  {
   "part": 1,
@@ -832,7 +830,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the effect of dilution on the pH and conductivity of acids, alkalis and salt solutions (old Higher acids and bases), which the current course does not have."
+  "course_note": "The single part tests the effect of dilution on conductivity and pH for acids, alkalis and a neutral salt solution (old Higher acids and bases as equilibria), which the current course does not have."
  },
  {
   "part": 1,
@@ -898,7 +896,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests alpha and beta decay and nuclear equations, which are nuclear chemistry and not on the current course."
+  "course_note": "The whole question tests alpha and beta emission and nuclear equations in nuclide notation, which is nuclear chemistry and not on the current Higher course."
  },
  {
   "part": 2,
@@ -1050,7 +1048,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test the electrolysis of aluminium oxide and quantitative electrolysis (Q = It, the faraday), which the current course does not have."
+  "course_note": "Both parts test the electrolysis of aluminium oxide (Hall-Heroult process) and quantitative electrolysis (Q = It, the faraday), which the current course does not have."
  },
  {
   "part": 2,
@@ -1125,7 +1123,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1146,7 +1144,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts are nuclear chemistry (positron emission equation, half-life from count rates, intensity of radiation in a compound), which the current course no longer has."
+  "course_note": "All parts are nuclear chemistry (positron emission equation, half-life from count rates, intensity of radiation from a radioisotope in a compound), which the current course does not have."
  },
  {
   "part": 2,
@@ -1191,7 +1189,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.industry",
+    "topic": "CIS.industry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1263,8 +1261,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "(a)(i) asks for the old course's definition of a feedstock, part of its chemical industry content that the current course does not define; the rest is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -1312,7 +1310,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) is about the old course's prescribed practical activity on the effect of pH on enzyme activity, which the current course does not name (OFF.other). Parts (a) and (c), on the elements in proteins and denaturing, are on the course."
+  "course_note": "Part (b) asks how enzyme activity was measured in the old course's prescribed practical activity on the effect of pH on enzyme activity, which the current course does not name (OFF.other). Parts (a) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1398,7 +1396,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(ii) uses the Avogadro constant to scale the energy per atom to per mole, which the current course no longer has."
+  "course_note": "(a)(ii) needs the Avogadro constant to convert the energy per atom to the energy per mole, which the current course does not have."
  },
  {
   "part": 2,
@@ -1449,7 +1447,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b) and (c) are off the course: the pH of a strong alkali's solution and why a salt's solution is alkaline (acids and bases as equilibria)."
+  "course_note": "Parts (b) and (c) are off the course: the pH of a strong alkali's solution from its concentration and why a salt's solution is alkaline (acids and bases as equilibria, the weak acid and water equilibria)."
  },
  {
   "part": 2,
@@ -1519,7 +1517,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(ii), (b)(i) and (c) test the old Higher's petrol content: branched alkanes in unleaded petrol, oxygenates such as MTBE and reforming (OFF.fuels)."
+  "course_note": "(a)(ii), (b)(i) and (c) test the old Higher's petrol content: branched alkanes in unleaded petrol, oxygenates such as MTBE and reforming (OFF.fuels). (a)(i) and (b)(ii) draw isomers or structures and are on the course."
  },
  {
   "part": 2,
@@ -1583,7 +1581,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts concern the old Higher's enthalpies of solution and neutralisation and the experiment verifying Hess's law with them, which the current course does not have. (a)(i) covers the measurements, (a)(ii) the polystyrene cup, (a)(iii) the enthalpy of solution, and (b) the definition of enthalpy of neutralisation."
+  "course_note": "All parts concern the old Higher's enthalpies of solution and neutralisation and the experiment that measures the enthalpy of solution as part of verifying Hess's law, which the current course does not have. (a)(i) covers the measurements, (a)(ii) the polystyrene cup, (a)(iii) the enthalpy of solution, and (b) the definition of enthalpy of neutralisation."
  },
  {
   "part": 2,

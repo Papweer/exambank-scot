@@ -111,7 +111,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The enthalpy of neutralisation as a course definition is old Higher content not on the current course."
+  "course_note": "The enthalpy of neutralisation as a course definition (energy released per mole of water formed) is old Higher content; the current course lists only the enthalpy of combustion as a defined enthalpy change."
  },
  {
   "part": 1,
@@ -202,7 +202,7 @@
     "marks": 1,
     "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -269,7 +269,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is a count of molecules from a mass using the Avogadro constant, which the current course no longer has (OFF.avogadro)."
+  "course_note": "The whole question finds the number of molecules in a mass of carbon using the Avogadro constant, which the current course does not include (OFF.avogadro)."
  },
  {
   "part": 1,
@@ -293,7 +293,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the Avogadro constant (the number of particles in a mass), which the current course does not have."
+  "course_note": "The whole question tests the Avogadro constant (the number of particles in a given mass), which the current course does not have."
  },
  {
   "part": 1,
@@ -352,7 +352,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Petrol's hydrocarbons and reforming to improve burning efficiency (old course Fuels content) are not on the current course."
+  "course_note": "The single part tests which types of hydrocarbon in petrol improve burning efficiency (straight-chain alkanes against branched-chain alkanes, cycloalkanes and aromatics). This is old course Fuels content on petrol and reforming, which the current course does not have."
  },
  {
   "part": 1,
@@ -396,7 +396,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the dehydration of alcohols to alkenes as a reaction to recall. That is old Higher content the current course dropped (OFF.organic), and the question does not explain it."
+  "course_note": "The part tests the dehydration of alcohols to alkenes, a reaction the candidate must know; the question does not explain it. The current course does not list dehydration as a reaction to recall (OFF.organic)."
  },
  {
   "part": 1,
@@ -452,7 +452,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests CFCs and ozone depletion, which is old Higher content the current course no longer has (OFF.ozone)."
+  "course_note": "The whole question tests CFCs as the cause of ozone depletion, which the current course does not list (the ozone layer and CFCs, OFF.ozone)."
  },
  {
   "part": 1,
@@ -474,7 +474,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests cracking to make an alkene from an alkane, old Higher fuels content that the current Higher course does not include."
+  "course_note": "The single part asks for the reaction type (cracking) that makes an alkene from an alkane. Cracking is old Higher fuels and polymer-feedstock content that the current Higher specification does not list."
  },
  {
   "part": 1,
@@ -690,7 +690,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Strong and weak bases: pH and conductivity of sodium hydroxide against ammonia solution (old Higher acids and bases) is not on the current course."
+  "course_note": "Strong and weak bases: comparing the pH and conductivity of sodium hydroxide solution with ammonia solution of the same concentration (old Higher acids and bases as equilibria) is not on the current course."
  },
  {
   "part": 1,
@@ -756,7 +756,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests nuclear chemistry (a radioisotope's neutron to proton ratio), which the current course no longer has."
+  "course_note": "The whole question tests isotopes in nuclide notation (the neutron to proton ratio in an atom of strontium-90), which is nuclear chemistry content the current course no longer has."
  },
  {
   "part": 1,
@@ -778,7 +778,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Nuclear chemistry (alpha, beta and gamma radiation deflected in an electric field) is not on the current course."
+  "course_note": "Nuclear chemistry (alpha, beta and gamma radiations deflected in an electric field) is not on the current course."
  },
  {
   "part": 2,
@@ -870,7 +870,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a) asks for reforming (petrol and fuels, OFF.fuels) and (c) asks for a use of Kevlar (synthetic polymers, OFF.polymers). Neither is on the current course. (b), drawing propanal, is on it."
+  "course_note": "(a) asks for the name of the reaction type, reforming (a petrol/fuels process), which is not on the current course. (c) asks for a use of Kevlar (synthetic polymers, condensation polymerisation), which is not on the current course. (b), drawing the structural formula of propanal formed by oxidising propan-1-ol, is on the course."
  },
  {
   "part": 2,
@@ -916,7 +916,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is nuclear chemistry (beta decay equations, the steady concentration of a radioisotope, half-life dating), which the current course no longer has."
+  "course_note": "The whole question is nuclear chemistry (beta decay equation, the constant concentration of a radioisotope, half-life dating), which the current course does not have."
  },
  {
   "part": 2,
@@ -978,7 +978,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) recalls synthesis gas from steam reforming (old-course fuels); (b)(i) and (b)(ii) are on the quantitative electrolysis experiment, no longer on the course. (a)(ii) is a mole-ratio step through the given equations, still on the course."
+  "course_note": "(a)(i) asks for synthesis gas from steam reforming, old-course fuels content. (b)(i) and (b)(ii) are the quantitative electrolysis experiment (charge to form a mole of hydrogen, with current, time and volume), off the current course. (a)(ii) is a mole-ratio step through the given equations and is on the course."
  },
  {
   "part": 2,
@@ -1129,7 +1129,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) is a quantitative electrolysis calculation (Q = It and the faraday), which the current course no longer has; parts (a)–(c) remain on the course."
+  "course_note": "Part (d) is a quantitative electrolysis calculation (Q = It, the faraday, mass of product from a current and time), which the current course does not have; parts (a)-(c) are on the course."
  },
  {
   "part": 2,
@@ -1216,7 +1216,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "NC.proteins",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1250,8 +1250,8 @@
     "challenging": true
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "(a)(ii) counts the hydrogens in phenylalanine, whose benzene ring is drawn without them: aromatic compounds, old Higher content the current course does not have. The other parts are on the course."
  },
  {
   "part": 2,
@@ -1264,8 +1264,11 @@
     "marks": 2,
     "topic": "CIS.rates",
     "skills": [],
-    "kind": "graph",
-    "relationships": [],
+    "kind": "explanation",
+    "relationships": [
+     "n=cV",
+     "mole-ratio"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -1389,8 +1392,10 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.organic",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1413,8 +1418,8 @@
     "challenging": false
    }
   ],
-  "on_course": "partial",
-  "course_note": "(a)(ii) tests the addition reactions of alkynes (ethyne with hydrogen, chlorine and hydrogen chloride), which the current course dropped. (a)(i), drawing a dichloroethane isomer, and (b), Hess's law from enthalpies of combustion, are on it."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -1497,7 +1502,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "n=m/GFM",
      "mole-ratio"
@@ -1509,7 +1514,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests why a salt's solution is alkaline, implying a weak acid. That is the old course's acids and bases as equilibria, not on the current course."
+  "course_note": "Part (b) tests why a salt's solution is alkaline, which indicates a weak acid. That is the old course's acids and bases as equilibria, not on the current course. Parts (a) and (c) are on the course."
  },
  {
   "part": 2,

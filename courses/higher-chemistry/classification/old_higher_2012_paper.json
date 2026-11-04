@@ -19,7 +19,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Isotopes belong to the old Higher's nuclear chemistry content (OFF.nuclear); the current Higher course does not include them."
+  "course_note": "Isotopes (the same element with different numbers of neutrons) are not listed in the current Higher specification. The old Higher placed them in its nuclear chemistry content, so the part takes OFF.nuclear."
  },
  {
   "part": 1,
@@ -66,7 +66,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.soaps_emulsions",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -78,8 +78,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Part q tests which ion in tap water gives an insoluble carbonate (magnesium carbonate precipitate), using the data booklet's solubility table. The current Higher does not list precipitation or the solubility of ionic compounds as content, so it is off the course (OFF.other)."
  },
  {
   "part": 1,
@@ -92,7 +92,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "mole-ratio"
     ],
@@ -243,7 +243,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question uses the Avogadro constant to find a number of molecules, which the current course no longer has (OFF.avogadro)."
+  "course_note": "The whole question uses the Avogadro constant to find the number of molecules in a given amount of gas, which the current course no longer has (OFF.avogadro)."
  },
  {
   "part": 1,
@@ -302,7 +302,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old Higher's petrol content: which hydrocarbons are added to improve burning (branched, cyclic and aromatic against straight-chain). The current course does not teach this."
+  "course_note": "The whole question tests the old Higher's petrol content: reforming and which hydrocarbons (branched, cyclic, aromatic) are added to petrol to improve burning, against straight-chain alkanes. The current course does not teach this."
  },
  {
   "part": 1,
@@ -324,7 +324,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Biogas as an alternative fuel was old Higher Energy Matters content (fuels), which the current course does not have."
+  "course_note": "Biogas (its main constituent, methane) as an alternative fuel was old Higher Energy Matters content (fuels); the current course does not list it."
  },
  {
   "part": 1,
@@ -403,7 +403,7 @@
     "marks": 1,
     "topic": "NC.esters",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -434,7 +434,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Benzene and its properties, and ethyne (an alkyne), are old Higher content the current course dropped."
+  "course_note": "Benzene and its properties (aromatic compounds) and ethyne (an alkyne) are old Higher content that the current course does not have."
  },
  {
   "part": 1,
@@ -456,7 +456,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the addition of bromine to an alkyne (propyne). Alkynes and their additions are not on the current course."
+  "course_note": "The whole question tests the addition of bromine to an alkyne (propyne), giving a dibromoalkene. Alkynes and their additions are not on the current course."
  },
  {
   "part": 1,
@@ -490,7 +490,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Synthesis gas and steam reforming belong to the old Higher's fuels content, which the current course does not have."
+  "course_note": "Synthesis gas (carbon monoxide and hydrogen) belongs to the old Higher's fuels content (synthesis gas and steam reforming), which the current course does not have."
  },
  {
   "part": 1,
@@ -512,7 +512,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question turns on the old course's synthetic polymers: poly(ethyne) as a conducting polymer with delocalised electrons and poly(ethenol) without. The current course does not teach these. Metallic bonding and graphite remain on the course."
+  "course_note": "The single part turns on synthetic polymers from the old Higher (poly(ethyne) as a conducting polymer with delocalised electrons, poly(ethenol) without). The current course does not teach these. Only aluminium and graphite are on the current course, but the answer depends on the polymer content."
  },
  {
   "part": 1,
@@ -573,7 +573,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -604,7 +604,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the pH of strong acid and alkali solutions on dilution, part of the old Higher's acids and bases content that the current course does not have."
+  "course_note": "The whole question tests the effect of dilution on the pH of a strong acid and a strong alkali, the old Higher's acids and bases content, which the current course does not have."
  },
  {
   "part": 1,
@@ -626,7 +626,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Strong and weak acids (ethanoic acid only partially ionised) are old Higher acids and bases content not on the current course."
+  "course_note": "The part tests strong and weak electrolytes: ethanoic acid is only partially ionised, so its solution has the fewest ions. This is the old Higher's acids and bases as equilibria content, which the current course does not have."
  },
  {
   "part": 1,
@@ -648,7 +648,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The pH of a salt solution from a weak acid and strong alkali (OFF.acids_bases) is not on the current course."
+  "course_note": "The pH of a salt solution formed from a weak acid and a strong alkali (salt hydrolysis, so the solution is alkaline) is old Higher acids and bases content (OFF.acids_bases) that the current course does not have."
  },
  {
   "part": 1,
@@ -682,7 +682,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on electrolysis quantities (the faraday, charge per mole of metal), which the current course does not have."
+  "course_note": "The whole question tests the faraday (96 500 C deposits one mole of a singly charged metal), an electrolysis quantity the current course does not have."
  },
  {
   "part": 1,
@@ -704,7 +704,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests nuclear fusion and nuclear equations, old Higher nuclear chemistry not on the current course."
+  "course_note": "The single part tests nuclear fusion and nuclear equations (identifying fusion from a nuclear equation), which is old Higher nuclear chemistry that the current course does not have."
  },
  {
   "part": 1,
@@ -726,7 +726,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests isotopes and the molecules they form, part of the old Higher's nuclear chemistry; the current Higher course does not cover it."
+  "course_note": "Isotopes and the different diatomic molecules they form (14N14N, 14N15N, 15N15N) is isotope content from the old Higher's nuclear chemistry (isotopes in nuclide notation); the current Higher course does not cover isotopes."
  },
  {
   "part": 2,
@@ -771,7 +771,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
@@ -915,7 +915,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (b)(i) and (c) test nuclear chemistry (beta decay equations, half-life), which the current course no longer has. Part (b)(ii), a mass by proportion of formula mass, is still on it."
+  "course_note": "Parts (a), (b)(i) and (c) test nuclear chemistry (beta decay equation, effect of temperature on half-life, half-life calculation), which the current course does not have. Part (b)(ii), a mass of strontium from the formula mass of SrCl2, is still on the course."
  },
  {
   "part": 2,
@@ -1059,7 +1059,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1094,7 +1094,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b) asks about addition polymerisation (polyurethanes), part of the old course's synthetic polymers, which the current course does not have. (a) counts atoms in a benzene-ring structure, an aromatic shorthand the current course no longer teaches. (c) on hydrogen bonding is on the course."
+  "course_note": "(a) counts atoms in a diisocyanate whose structure includes a benzene ring (aromatic compound), content the current course does not teach (OFF.organic). (b) asks why the polymerisation is an addition reaction, which is synthetic polymers, content the current course does not have. (c) is on the course (hydrogen bonding)."
  },
  {
   "part": 2,
@@ -1251,7 +1251,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) asks for the raw material nitrogen is obtained from (air), part of the old course's chemical industry (raw materials), which the current course does not teach. Parts (b) and (c) are on the course."
+  "course_note": "Part (a) asks the raw material nitrogen is obtained from (air), old-course chemical industry content (raw materials told from feedstocks) that the current course does not teach. Parts (b) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1377,7 +1377,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the old Higher PPA on the effect of pH on catalase's activity, which the current course does not name. This covers its pre-soaking step (a), the reagent added (b) and denaturing at low pH (c)."
+  "course_note": "The whole question is the old Higher PPA on the effect of pH on catalase activity, which the current course does not name. This covers the pre-soaking step (a), the reagent added (b) and why no bubbles form at pH 1 (c)."
  },
  {
   "part": 2,
@@ -1439,7 +1439,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a) is a quantitative electrolysis calculation using Q = It and the faraday, and (c) asks for the CFC ozone-layer problem from memory; neither is on the current course. (b) on equilibrium is on it."
+  "course_note": "(a) is a quantitative electrolysis calculation (Q = It, the faraday, mass of product), which the current course does not have. (c) asks for the CFC ozone-layer problem from memory, which is the old course's ozone and CFC content. (b)(i) and (b)(ii) on equilibrium are on the course."
  },
  {
   "part": 2,
@@ -1485,7 +1485,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(i) and (a)(ii) test the old course's acids and bases: pH from H+ concentration and why a salt's solution is acidic. Part (b), gas produced in a decomposition, is on the course."
+  "course_note": "Parts (a)(i) and (a)(ii) test the old course's acids and bases: pH from H+ concentration and why a salt's solution is acidic through the ammonia/ammonium and water equilibria. Part (b), gas produced in a decomposition, is on the course."
  },
  {
   "part": 2,
@@ -1547,7 +1547,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(i) and (a)(ii) test the old course's quantitative electrolysis experiment (charge for one mole of hydrogen), which the current course does not have."
+  "course_note": "Parts (a)(i) and (a)(ii) test the old course's quantitative electrolysis experiment (the charge needed to form one mole of hydrogen, from current and time), which the current course does not have."
  },
  {
   "part": 2,

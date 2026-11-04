@@ -41,7 +41,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests isotopes, part of the old Higher's nuclear chemistry, which the current course does not have."
+  "course_note": "The question tests isotopes (same electron arrangement, different numbers of neutrons and mass numbers), which belongs to the old Higher's nuclear chemistry/atomic structure content. The current Higher specification does not list isotopes."
  },
  {
   "part": 1,
@@ -52,10 +52,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.other",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -64,8 +62,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks which pairs of solutions give a precipitate, using solubility rules for salts. Precipitation reactions and solubility rules are not in the current Higher specification, so this part is off the course."
  },
  {
   "part": 1,
@@ -87,7 +85,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Reducing sugars and Benedict's test (sucrose as a non-reducing sugar) are not on the current course."
+  "course_note": "Reducing and non-reducing sugars and Benedict's test (sucrose does not react) are not in the current course, which tests only Fehling's, Tollens' and dichromate for aldehydes against ketones."
  },
  {
   "part": 1,
@@ -317,7 +315,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "n=m/GFM",
      "molar-volume"
@@ -376,7 +374,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests petrol's hydrocarbons and knocking (old Higher fuels content), which the current course does not have."
+  "course_note": "The single part tests which hydrocarbons in petrol reduce knocking (cycloalkanes, aromatics and branched-chain alkanes against straight-chain alkanes). This is old Higher fuels content that the current course does not have."
  },
  {
   "part": 1,
@@ -398,7 +396,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old course's fuels content (hydrogen as an alternative fuel, combustion and global warming), which the current course does not have."
+  "course_note": "The single part tests the old course's fuels content (hydrogen as an alternative fuel that produces no carbon dioxide when burned, compared with petrol, natural gas and coal). The current course has no fuels topic."
  },
  {
   "part": 1,
@@ -486,7 +484,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests naming propane to propene as cracking and propene to propan-2-ol as hydration, both old Higher reaction types the current course dropped."
+  "course_note": "The single marked part needs the old Higher's reaction types: cracking (propane to propene) and hydration of an alkene to an alcohol. The current course does not list either as content to recall."
  },
  {
   "part": 1,
@@ -574,7 +572,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The single part needs steam reforming of coal to synthesis gas, from the old Higher's fuels content, and is set in thermosetting polymer manufacture. Methanol's oxidation to methanal is on the course, but the answer also needs steam reforming."
+  "course_note": "The single part needs steam reforming of coal to make synthesis gas (old Higher fuels content, not in the current course) and thermosetting polymers made by condensation polymerisation. Methanol's oxidation to methanal is on the course, but the answer also needs steam reforming."
  },
  {
   "part": 1,
@@ -596,7 +594,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Amines are not on the current course (OFF.organic): the whole question asks which structure is an amine."
+  "course_note": "Amines (identifying an amine from structures) are not on the current course; the whole question tests this content (OFF.organic)."
  },
  {
   "part": 1,
@@ -620,7 +618,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question tests drugs binding to a receptor through a shared structural fragment (the old Higher's medicines content), which the current course does not teach."
+  "course_note": "The question tests identifying the common structural fragment of two drug molecules that binds to a receptor protein (the old Higher's medicines and drug action content), which the current course does not teach."
  },
  {
   "part": 1,
@@ -642,7 +640,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Photoconductive polymers such as poly(vinyl carbazole) belong to the old Higher's synthetic polymers content, which the current course does not have."
+  "course_note": "Photoconductive polymers such as poly(vinyl carbazole), and Kevlar, Biopol and poly(ethenol), belong to the old Higher's synthetic polymers content, which the current course does not have."
  },
  {
   "part": 1,
@@ -762,7 +760,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -793,7 +791,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old Higher's strong and weak acids and bases, using the pH of a solution from its concentration, which the current course does not have."
+  "course_note": "The whole question tests the old Higher's strong and weak acids and bases, deciding from the pH of a solution and its concentration whether an acid or alkali is strong or weak, which the current course does not have."
  },
  {
   "part": 1,
@@ -815,7 +813,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the pH of salt solutions (acids and bases as equilibria), old Higher content not on the current course."
+  "course_note": "The whole question tests whether a salt's solution is neutral, acidic or alkaline (hydrolysis of salts), which belongs to acids and bases as equilibria, old Higher content not on the current course."
  },
  {
   "part": 1,
@@ -897,7 +895,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the quantities of electrolysis (the faraday, moles of metal deposited per charge), which the current course does not have."
+  "course_note": "The whole question tests the quantities of electrolysis (the faraday: 96 500 C deposits one mole of a divalent metal's half, so equal moles of electrons give equal numbers of atoms of Cu and Ni), which the current course does not have."
  },
  {
   "part": 1,
@@ -919,7 +917,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Nuclear chemistry (types of radiation, half-life and radioisotope uses) is not on the current course."
+  "course_note": "Nuclear chemistry (alpha and gamma radiation, half-life and the uses of radioisotopes) is not on the current course."
  },
  {
   "part": 2,
@@ -969,7 +967,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) asks for the type of catalysis (homogeneous), and the current course no longer teaches kinds of catalyst; parts (b)(i) and (b)(ii) on rates are on the course."
+  "course_note": "Part (a) asks for the type of catalysis (homogeneous). Kinds of catalyst are no longer on the current course. Parts (b)(i) and (b)(ii), on rates, are on the course."
  },
  {
   "part": 2,
@@ -1026,7 +1024,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "CCS.intermolecular",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1086,7 +1084,8 @@
     "marks": 2,
     "topic": "NC.esters",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1097,7 +1096,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests petrol blending for winter and summer (old course fuels content, OFF.fuels), which the current course does not have."
+  "course_note": "Part (b) tests how a winter petrol blend differs from a summer blend (volatility), which is old-course petrol content (OFF.fuels) that the current course does not have. Parts (a) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1258,7 +1257,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a), drawing the repeating unit of a condensation polyester, is synthetic polymers, which the current course no longer has; part (b), percentage yield, is on it."
+  "course_note": "Part (a), drawing the repeating unit of a condensation polyester (polyethylene naphthalate) from its monomers, is synthetic polymers content that the current course no longer has. Part (b), percentage yield, is on the course."
  },
  {
   "part": 2,
@@ -1378,7 +1377,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b) asks for electrolysis apparatus and the electrode at which a gas forms; electrolysis is not on the current course."
+  "course_note": "(b) asks for a diagram of electrolysis apparatus for dilute sulphuric acid and the electrode at which ozone collects. Electrolysis is not on the current course. The other parts are on it."
  },
  {
   "part": 2,
@@ -1438,7 +1437,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (b)(i) and (b)(iii) test strong and weak acids and the pH of an alkali from its concentration (the old Higher's acids and bases as equilibria), which the current course does not have. Part (b)(ii), the mole ratio of a diprotic acid's neutralisation, is on the course."
+  "course_note": "Parts (a), (b)(i) and (b)(iii) test weak and strong acids and the pH of an alkali from its concentration (the old Higher's acids and bases as equilibria), which the current course does not have. Part (b)(ii), the mole ratio of a diprotic acid's neutralisation, is on the course."
  },
  {
   "part": 2,
@@ -1544,8 +1543,7 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
-     "mole-ratio",
-     "c1V1/n1=c2V2/n2"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1565,7 +1563,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.enthalpy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1668,7 +1666,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c)(ii) is a quantitative electrolysis calculation (Q = It and the faraday), which the current course no longer has."
+  "course_note": "Part (c)(ii) is a quantitative electrolysis calculation (Q = It and the faraday), which the current course no longer has. The other parts are on the course."
  },
  {
   "part": 2,

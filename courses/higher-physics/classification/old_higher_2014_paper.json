@@ -77,7 +77,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Pressure (P = F/A) is no longer on the current Higher course; it is now off the course (density and pressure)."
+  "course_note": "Pressure of a solid on a surface (p = F/A, greatest pressure from the smallest face area) is old-course density and pressure content, which the current Higher no longer has."
  },
  {
   "part": 1,
@@ -99,7 +99,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests pressure in fluids and buoyancy (upthrust), which the current Higher course no longer includes."
+  "course_note": "The single marked part tests pressure in fluids (pressure increasing with depth) and buoyancy/upthrust, which the current Higher course no longer includes."
  },
  {
   "part": 1,
@@ -121,7 +121,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Gas laws (pressure law with Kelvin temperatures) are no longer on the current Higher Physics course."
+  "course_note": "Gas laws (the pressure law, P1/T1 = P2/T2, with Kelvin temperature conversion) are not in the current Higher Physics course; the single part tests this."
  },
  {
   "part": 1,
@@ -203,7 +203,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests how the current in a capacitive a.c. circuit varies with frequency, which is no longer on the current course."
+  "course_note": "The whole question tests how the current in a capacitor a.c. circuit varies with frequency (capacitive reactance), which the current course specification does not list."
  },
  {
   "part": 1,
@@ -283,7 +283,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Lasers and the function of their mirrors (stimulated emission) are not on the current course."
+  "course_note": "The function of the mirrors in a laser (photons reflected to build up stimulated emission and raise irradiance) is laser content, which is not on the current course."
  },
  {
   "part": 1,
@@ -339,7 +339,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Equivalent dose from absorbed dose and radiation weighting factor (dosimetry) is not on the current course."
+  "course_note": "Equivalent dose from absorbed dose and radiation weighting factor (dosimetry) is not on the current Higher course."
  },
  {
   "part": 1,
@@ -480,8 +480,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The velocity of the dart just before it hits the block is 8·5 m s⁻¹.",
     "routine": false,
     "challenging": true
    }
@@ -549,7 +551,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test content no longer on the course: (a)(i) and (a)(iii) the gas laws and kinetic model, (a)(ii) and (b) density."
+  "course_note": "All parts test content no longer on the current course: (a)(i) Boyle's law (P1V1=P2V2, gas laws), (a)(ii) density of a gas, (a)(iii) kinetic model explanation of gas pressure, (b) density of a gas at constant volume and mass. The kinetic model of gases and gas laws are not in the current specification."
  },
  {
   "part": 1,
@@ -722,7 +724,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests an inverting op-amp amplifier driven into saturation; operational amplifiers are no longer on the current course."
+  "course_note": "Part (b) tests an op-amp circuit (inverting amplifier driven into saturation, sketching the output); operational amplifiers are no longer on the current course. Parts (a)(i)–(iii) are on the course."
  },
  {
   "part": 1,

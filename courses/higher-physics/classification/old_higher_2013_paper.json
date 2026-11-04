@@ -77,7 +77,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests upthrust on a submerged object (buoyancy), which is no longer on the current Higher course."
+  "course_note": "The question tests the vertical forces on a submerged box, including the upthrust of the sea water (buoyancy). Upthrust and buoyancy are not in the current Higher specification."
  },
  {
   "part": 1,
@@ -111,7 +111,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the gas laws (the combined pressure–volume–temperature relationship with a Kelvin conversion), which is not on the current course."
+  "course_note": "The whole question tests the gas laws (combined pressure-volume-temperature relationship with a Kelvin conversion), which is not on the current course."
  },
  {
   "part": 1,
@@ -145,7 +145,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the Wheatstone bridge (out-of-balance voltage against small change in resistance), which the current course no longer has."
+  "course_note": "The whole question is on the Wheatstone bridge (voltmeter reading against change in resistance from the balanced condition), which the current course no longer has."
  },
  {
   "part": 1,
@@ -191,7 +191,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Current against frequency in resistive and capacitive a.c. circuits is no longer on the Higher course."
+  "course_note": "Current against frequency in resistive and capacitive a.c. circuits (I_R constant, I_C increasing with f) is no longer on the Higher course."
  },
  {
   "part": 1,
@@ -213,7 +213,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on operational amplifiers (the voltage gain of an op-amp circuit), which the current course no longer has."
+  "course_note": "The whole question is on operational amplifiers (the voltage gain of a non-inverting amplifier circuit as a resistance is varied), which the current course no longer has."
  },
  {
   "part": 1,
@@ -235,7 +235,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the learnt fact that a wave's energy depends on its amplitude, old Higher waves content not in the current Higher specification (now National 5 level)."
+  "course_note": "The single part tests the fact that a wave's energy depends on its amplitude. The current Higher specification does not list this wave content (it is earlier-level waves material), so it is off the course."
  },
  {
   "part": 1,
@@ -339,7 +339,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Rutherford's model of the atom (the nucleus from alpha-particle scattering) is not on the current Higher course."
+  "course_note": "Rutherford's model of the atom (small dense nucleus, most of the mass in the nucleus, from alpha-particle scattering) is not listed in the current Higher specification. The Standard Model section covers quarks, leptons and bosons, and the Bohr model is covered under Spectra, but neither covers Rutherford's model."
  },
  {
   "part": 1,
@@ -352,7 +352,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [
      "nuclear-equation"
     ],
@@ -396,10 +396,8 @@
      "s=ut+½at²",
      "graph-area"
     ],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The initial acceleration of the motorcycle is 5·0 m s⁻².",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },
@@ -484,7 +482,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) asks for the kinetic model of gas pressure, from the gas laws, which the current course no longer has. Parts (a) and (b), on the projectile, are on the course."
+  "course_note": "Part (c) asks for the kinetic model of gas pressure (effect of temperature on pressure of a fixed mass of gas), which is old gas laws content the current course no longer has. Parts (a) and (b), on the projectile, are on the course."
  },
  {
   "part": 1,
@@ -511,7 +509,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ft=mv-mu"
+     "p=mv"
     ],
     "depends_on": [],
     "given": "",
@@ -595,7 +593,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts are off the current course. (a) and (b)(i) test pressure and pressure in fluids, (b)(ii) tests the gas laws (Boyle's law), and (c) tests an op-amp differential amplifier and its saturation."
+  "course_note": "All parts are off the current course. (a) and (b)(i) test pressure (P=F/A) and pressure in fluids (ΔP=ρgh); (b)(ii) tests the gas laws (Boyle's law, PV constant); (c) tests an op-amp differential amplifier and its saturation."
  },
  {
   "part": 1,
@@ -666,7 +664,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) tests how current in a resistive a.c. circuit varies with frequency, which is no longer on the current Higher course."
+  "course_note": "Part (c) tests how the current (light meter reading) in a resistive a.c. circuit varies with frequency, which is no longer on the current Higher course (old 'current against frequency in resistive circuits')."
  },
  {
   "part": 1,
@@ -914,7 +912,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(iii) asks about laser light in terms of photons (same frequency and in phase, unlike lamp light), which is laser content no longer on the current course."
+  "course_note": "(b)(iii) describes laser light in terms of photons (the same frequency and in phase, unlike a lamp's), which is laser content no longer on the current course. (a), (b)(i) and (b)(ii) are on the course."
  },
  {
   "part": 1,
@@ -964,6 +962,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests equivalent dose and radiation weighting factors (dosimetry), which are no longer on the current course; part (a) on nuclear reactions is on the course."
+  "course_note": "Part (b) tests equivalent dose and radiation weighting factors (dosimetry), which are no longer on the current course; parts (a)(i) and (a)(ii) on nuclear reactions are on the course."
  }
 ]

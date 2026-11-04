@@ -34,7 +34,7 @@
     "marks": 1,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [
      "graph-area"
     ],
@@ -132,7 +132,7 @@
     "marks": 1,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "momentum-conservation",
      "p=mv"
@@ -449,7 +449,7 @@
     "marks": 1,
     "topic": "ELEC.capacitors",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [
      "C=Q/V",
      "E=½QV"
@@ -1093,7 +1093,9 @@
     ],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "routine": true,
     "challenging": true
@@ -1113,7 +1115,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The gradient of the graph of magnetic field strength against current is 3·8 × 10⁻⁴ T A⁻¹.",
+    "given": "",
     "routine": false,
     "challenging": true
    }

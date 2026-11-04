@@ -209,9 +209,8 @@
     "marks": 1,
     "topic": "PW.photoelectric",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "E=hf",
      "Ek=hf-hf0"
     ],
     "depends_on": [],
@@ -370,8 +369,7 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "graph-gradient",
-     "d=vt"
+     "graph-gradient"
     ],
     "depends_on": [],
     "given": "",
@@ -627,7 +625,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "A sketch of the force exerted by the stick on the first ball against time shows the force rising from zero to a maximum and falling back to zero during the impact.",
+    "given": "",
     "routine": false,
     "challenging": true
    }
@@ -1039,8 +1037,10 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ELEC.semiconductors",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1155,7 +1155,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "PW.charged_particles",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1169,7 +1169,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "PW.charged_particles",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1180,21 +1180,20 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "A graph of r against 1/B has been plotted from the student's results.",
+    "given": "",
     "routine": true,
     "challenging": true
    },
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "PW.charged_particles",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "given-relationship",
-     "graph-gradient"
+     "given-relationship"
     ],
     "depends_on": [
      "b.ii"

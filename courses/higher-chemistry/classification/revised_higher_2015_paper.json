@@ -509,7 +509,8 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -822,7 +823,7 @@
     "marks": 2,
     "topic": "CIS.enthalpy",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],

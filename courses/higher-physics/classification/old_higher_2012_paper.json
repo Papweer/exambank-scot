@@ -77,7 +77,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Density of gases and liquids and molecular spacing (kinetic model) are not on the current Higher course."
+  "course_note": "Density change on condensing and molecular spacing in gases and liquids (kinetic model of matter) is not in the current Higher course."
  },
  {
   "part": 1,
@@ -99,7 +99,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests buoyancy and pressure in fluids, which are no longer on the current Higher course."
+  "course_note": "The whole question tests buoyancy and pressure in fluids (pressure at different depths, upthrust), which is not in the current Higher course."
  },
  {
   "part": 1,
@@ -121,7 +121,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Boyle's law (pressure and volume of a fixed mass of gas) is gas laws content no longer on the current Higher course."
+  "course_note": "Boyle's law (pressure against volume for a fixed mass of gas at constant temperature) is gas laws content, which the current Higher course no longer has."
  },
  {
   "part": 1,
@@ -172,7 +172,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "calculation",
+    "kind": "experimental",
     "relationships": [
      "C=Q/V",
      "mean"
@@ -206,7 +206,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests how the current in resistive and capacitive a.c. circuits varies with frequency, which is no longer on the current course."
+  "course_note": "The question tests how the current in resistive and capacitive a.c. circuits varies with frequency (a capacitor's reactance falls as frequency rises), which is not on the current course."
  },
  {
   "part": 1,
@@ -228,7 +228,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on operational amplifiers (an inverting amplifier and saturation), which the current course no longer has."
+  "course_note": "The whole question is on operational amplifiers (an inverting amplifier with a variable feedback resistor), which the current course no longer has."
  },
  {
   "part": 1,
@@ -322,7 +322,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Half-value thickness and shielding against gamma radiation (dosimetry) are not on the current course."
+  "course_note": "Half-value thickness and shielding of gamma radiation (radiation safety, dosimetry) are not on the current Higher course."
  },
  {
   "part": 1,
@@ -447,7 +447,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.gas_laws",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -473,7 +473,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.gas_laws",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -485,8 +485,8 @@
     "challenging": true
    }
   ],
-  "on_course": "no",
-  "course_note": "The whole question is on the gas laws and kinetic theory (pressure law experiment, kinetic model), which are not on the current Higher course."
+  "on_course": "partial",
+  "course_note": "Part (b) is off the course: it asks for the kinetic model of gases to explain pressure rising with temperature (gas laws). Parts (a) and (c) need only the question's own data or the experimental set-up, so they are on the course."
  },
  {
   "part": 1,
@@ -547,7 +547,7 @@
     "marks": 2,
     "topic": "OFF.wheatstone",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -610,7 +610,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) to (b)(iii)(A) test the Wheatstone bridge and op-amps (differential mode, gain), which the current course no longer has. Part (b)(iii)(B) is a potential divider with a graph reading, still on the course."
+  "course_note": "Parts (a), (b)(i), (b)(ii) and (b)(iii)(A) test the Wheatstone bridge and op-amps (differential mode, gain), which the current course no longer has. Part (b)(iii)(B) is a potential divider calculation followed by a graph reading, which is still on the course."
  },
  {
   "part": 1,
@@ -693,10 +693,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "The photodiode is operating in photoconductive mode.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -716,7 +714,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) test photodiode operating modes (photoconductive mode), which is no longer on the current course. Doping in (a) and the inverse-square law in (c) remain on the course."
+  "course_note": "Parts (b)(i) and (b)(ii) test the photoconductive mode of a photodiode and how its current responds to irradiance. Photodiode modes are beyond the current course, which covers only solar cells as photovoltaic p-n junctions. Parts (a), doping of an n-type semiconductor, and (c), the inverse-square law, are on the course."
  },
  {
   "part": 1,
@@ -750,6 +748,6 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test dosimetry (absorbed dose, equivalent dose, radiation weighting factor, equivalent dose rate), which the current course no longer has."
+  "course_note": "Both parts test dosimetry (absorbed dose D=E/m, equivalent dose H=Dw_R, equivalent dose rate, radiation weighting factors), which the current course no longer has."
  }
 ]

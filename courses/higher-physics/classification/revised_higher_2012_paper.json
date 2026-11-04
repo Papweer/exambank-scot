@@ -323,7 +323,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "E=mc²"
     ],
@@ -536,12 +536,12 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "ODU.universe",
-    "skills": [],
-    "kind": "calculation",
-    "relationships": [
-     "λmax-T"
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
     ],
+    "kind": "experimental",
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -708,7 +708,10 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "Ew=Fd",
+     "Ek=½mv²"
+    ],
     "depends_on": [],
     "given": "",
     "routine": false,
@@ -825,7 +828,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PW.interference",
+    "topic": "SKILLS.uncertainty",
     "skills": [
      "SKILLS.uncertainty"
     ],
@@ -917,7 +920,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -991,9 +994,11 @@
     "marks": 2,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
-     "E=V+Ir"
+     "E=V+Ir",
+     "V=IR",
+     "Rs=R1+R2"
     ],
     "depends_on": [],
     "given": "",
@@ -1142,7 +1147,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "A graph of range against angle of launch has been drawn from the results in the table.",
+    "given": "",
     "routine": true,
     "challenging": false
    },

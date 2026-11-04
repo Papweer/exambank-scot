@@ -19,7 +19,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Isotopes and nuclear structure belong to the old Higher's nuclear chemistry, not the current course."
+  "course_note": "Isotopes (same number of protons, different mass numbers, nuclear charge and electron arrangement) are old Higher nuclear chemistry content; the current course specification does not list isotopes."
  },
  {
   "part": 1,
@@ -99,7 +99,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.moles",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -109,8 +109,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks which type of reaction occurs (precipitation of silver chloride). The current Higher specification does not list classifying reactions as precipitation, displacement or neutralisation, nor ionic precipitation reactions. This is prior (National 5) knowledge, so the part is off the course."
  },
  {
   "part": 1,
@@ -132,7 +132,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests iron corrosion, sacrificial protection and ferroxyl indicator. This is earlier-course content that the current Higher does not teach, although it draws on the electrochemical series."
+  "course_note": "The single part tests corrosion of iron, with a ferroxyl indicator and sacrificial protection by zinc or cathodic protection against a less reactive metal like copper. Corrosion and its prevention are not in the current Higher specification, which lists no corrosion content, so the part is off the course."
  },
  {
   "part": 1,
@@ -147,7 +147,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [
      "average-rate"
     ],
@@ -262,7 +262,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The Avogadro constant and numbers of particles in an amount are old Higher content not on the current course."
+  "course_note": "The Avogadro constant and the number of particles in a mole is old Higher content that the current course does not list."
  },
  {
   "part": 1,
@@ -352,7 +352,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old Higher's petrol production (fractional distillation, reforming, blending), content the current course does not have (OFF.fuels)."
+  "course_note": "The whole question tests the sequence of processes in petrol production (fractionating, reforming, blending), which is old Higher fuels content the current course does not have (OFF.fuels)."
  },
  {
   "part": 1,
@@ -410,7 +410,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Alternative fuels (biogas/methane from anaerobic fermentation) belong to the old Higher's Fuels content, not on the current course."
+  "course_note": "Alternative fuels (methane as biogas from anaerobic fermentation of biological material) belong to the old Higher's Fuels content, which the current course does not have."
  },
  {
   "part": 1,
@@ -433,7 +433,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.oxidation",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -443,8 +443,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Reaction X is an alkene converted to an alcohol, and the candidate must recall that this reaction is called 'hydration' (and tell it from hydrogenation). Naming alkene addition reactions such as hydration, like dehydration and hydrogen halide addition, is old Higher content that the current course does not list. The question does not explain the term. The oxidation of a secondary alcohol to a ketone in Reaction Y is on the course, but the one marked part needs both."
  },
  {
   "part": 1,
@@ -466,7 +466,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question asks for a diacid monomer from a polyester by-product, and synthetic polymers and polyesters are not on the current course."
+  "course_note": "The whole question asks for the diacid monomer used in making a polyester, working from the structure of a by-product. Condensation polymerisation and polyesters are not on the current course."
  },
  {
   "part": 1,
@@ -488,7 +488,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the ozone layer absorbing ultraviolet radiation, old Higher content the current course does not have (OFF.ozone)."
+  "course_note": "The whole question tests ozone absorbing ultraviolet radiation and its link to CFCs, which is old Higher content (the ozone layer and CFCs) that the current course does not list (OFF.ozone)."
  },
  {
   "part": 1,
@@ -510,7 +510,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Polyester fibres and resins, their properties and structures, are synthetic polymers from the old Higher, not on the current course."
+  "course_note": "Polyesters as fibres and resins, with their properties (rigid or flexible) and structures (linear or cross-linked), are synthetic polymer content from the old Higher. The current course does not list it."
  },
  {
   "part": 1,
@@ -532,7 +532,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on condensation polymerisation (nylon from a diacid chloride and a diamine), synthetic polymers that the current course no longer has."
+  "course_note": "The whole question is on condensation polymerisation to make nylon-6,6 from a diacid chloride and a diamine, and on the small molecule released (HCl). Synthetic polymers are not in the current course."
  },
  {
   "part": 1,
@@ -554,7 +554,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests addition polymerisation: the monomer (ethyne) of poly(ethyne), a conducting polymer from the old Higher's synthetic polymers content, which the current course does not have."
+  "course_note": "The whole question tests addition polymerisation: identifying the monomer (ethyne) from a section of a polymer chain, content from the old Higher's synthetic polymers topic, which the current course does not have."
  },
  {
   "part": 1,
@@ -565,7 +565,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.fats_oils",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -575,8 +575,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks for the reaction type (hydrogenation) that converts a polyunsaturated fatty acid into a saturated one. Naming addition reactions such as hydrogenation, dehydrogenation and hydration as reactions to recall is old Higher content (OFF.organic). The current course covers addition of bromine to C=C and the degree of unsaturation, but not hydrogenation as a named reaction."
  },
  {
   "part": 1,
@@ -620,7 +620,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the old Higher's chemical industry content, the stages in developing a new product, which the current course does not have."
+  "course_note": "The question tests the stages in developing a new product (research, pilot study, scaling-up, full scale production), content from the old Higher's chemical industry unit that the current course does not list."
  },
  {
   "part": 1,
@@ -702,7 +702,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests dilution's effect on [H⁺], [OH⁻] and conductivity of an alkali, part of the old Higher's acids and bases content (OFF.acids_bases), not on the current course."
+  "course_note": "The single part tests the effect of diluting sodium hydroxide solution on [H+], [OH-] and conductivity, which is old Higher acids and bases as equilibria content (OFF.acids_bases). The current course does not list it."
  },
  {
   "part": 1,
@@ -724,7 +724,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests pH and hydrogen ion concentration, part of the old Higher's acids and bases content that the current course does not have."
+  "course_note": "The single part tests pH and the ratio of hydrogen ion concentrations (pH as a logarithmic scale), part of the old Higher's acids and bases content, which the current course does not list."
  },
  {
   "part": 1,
@@ -772,7 +772,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on radioactive isotopes (nuclear chemistry), which the current course does not have."
+  "course_note": "The question tests radioactive isotopes (isotopes of calcium differing in atomic mass), which is nuclear chemistry content the current course does not have."
  },
  {
   "part": 2,
@@ -861,7 +861,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "NC.fragrances",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
@@ -1046,7 +1046,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CIS.enthalpy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1059,7 +1059,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) asks about reforming in petrol production and (a)(ii) the formula of an aromatic compound (1,4-dimethylbenzene); both are old-course content the current course does not have."
+  "course_note": "(a)(i) tests what happens to molecules in reforming (petrol/fuels content) and (a)(ii) the molecular formula of the aromatic compound 1,4-dimethylbenzene (benzene/aromatic compounds); both are old-course content the current course does not have. (b) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1071,9 +1071,7 @@
     "label": "a",
     "marks": 1,
     "topic": "OFF.electrolysis",
-    "skills": [
-     "SKILLS.apparatus"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1098,7 +1096,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test electrolysis: (a) the variable resistor's role and (b) a Q = It and faraday calculation. These are old Higher content that the current course does not have."
+  "course_note": "Both parts are set on electrolysis (electroforming): (a) the variable resistor's role in controlling the current in an electrolysis cell, and (b) a Q = It and faraday calculation of the time to deposit a mass of copper. The current course has no electrolysis or faraday content."
  },
  {
   "part": 2,
@@ -1149,16 +1147,14 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The cobalt-60 pellets would need to be replaced after 21 years.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is nuclear chemistry: a beta decay equation, gamma radiation's properties and half-life. The current course does not teach nuclear chemistry."
+  "course_note": "Every part is nuclear chemistry (a beta decay equation, the properties of gamma radiation, half-life and the effect of temperature on radioactive decay), which the current Higher course does not teach."
  },
  {
   "part": 2,
@@ -1290,7 +1286,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (b) and (c)(ii) test the old course's acids and bases: weak acids, the pH of a salt solution and [OH⁻] from pH via the ionic product of water. Part (c)(i), balancing, is on the course."
+  "course_note": "Parts (a), (b) and (c)(ii) test the old course's acids and bases as equilibria: the meaning of a weak acid, the pH of a salt solution, and [OH-] from pH using the ionic product of water. Part (c)(i), balancing the equation, is on the course."
  },
  {
   "part": 2,

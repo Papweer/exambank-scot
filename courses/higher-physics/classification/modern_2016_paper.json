@@ -81,7 +81,7 @@
     "marks": 1,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [
      "graph-area",
      "Ft=mv-mu"

@@ -1543,7 +1543,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "A straight line of best fit has been drawn on a graph of vt against d² for these results.",
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -1561,21 +1561,20 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "A straight line of best fit has been drawn on a graph of vt against d² for these results.",
+    "given": "",
     "routine": true,
     "challenging": true
    },
    {
     "label": "b.iv",
     "marks": 2,
-    "topic": "ODU.forces",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "given-relationship",
-     "graph-gradient"
+     "given-relationship"
     ],
     "depends_on": [
      "b.iii"
