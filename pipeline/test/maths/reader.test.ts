@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
+import { print } from "../../maths/latex.ts";
 import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT, TEXT_IT, UP, word, type D, type G } from "./page.ts";
 import { width } from "../text/glyphs.ts";
 
@@ -110,6 +111,14 @@ test("a superscript before a slash is its base's, not a case fraction over a let
 });
 
 // ── fractions and bars ──
+
+test("a fraction's kind by its place, as the style's fit takes it: a \\dfrac's display, a \\frac's in the line (styles.ts' num1 and denom1 measured on the first alone)", () => {
+  const kinds = (fs: ReturnType<typeof read>) => fs.map((f) => Object.fromEntries(print(f.tree, f.baseline, { size: f.size }).fractions));
+  const shown = [{ c: "P", x: 120, y: 101.7, f: IT, w: 7 }, { c: "=", x: 130, y: 101.7, f: SYM, w: 6.7 }, { c: "E", x: 141, y: 94, f: IT, w: 7 }, { c: "t", x: 142.5, y: 108, f: IT, w: 3.4 }];
+  assert.deepEqual(kinds(read(shown, [bar(140.5, 148.5, 98)])), [{ "": "display" }]);
+  const half = [...word("(g)", 110, { y: 100, sz: 10, f: UP }), { c: "1", x: 131.6, y: 96.4, sz: 6.7, f: UP, w: 2.4 }, { c: "2", x: 131.4, y: 103, sz: 6.7, f: UP, w: 2.7 }];
+  assert.deepEqual(kinds(read(half, [bar(131, 136.7, 98.6)], 10, "serif")), [{ "": "text" }]);
+});
 
 test("a case fraction of the text's face: small Times digits in a paper set in Times are one (old AH Chemistry 2015's ½N₂ and 1½H₂), a \\frac", () => {
   const half = (x: number): G[] => [{ c: "1", x: x + 0.2, y: 96.4, sz: 6.7, f: UP, w: 2.4 }, { c: "2", x, y: 103, sz: 6.7, f: UP, w: 2.7 }];

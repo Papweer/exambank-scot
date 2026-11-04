@@ -68,6 +68,11 @@ const PARAMS: Readonly<Record<Kind, [string, 1 | -1][]>> = {
   num: [["num1", -1]], den: [["denom1", 1]], sub: [["sub1", 1], ["sub2", 1]], sup: [["sup1", -1], ["sup2", -1]], cramped: [["sup3", -1]],
 };
 const CRAMPED = /(^|\/)(den|rad)\/sup$/;
+/** a fraction's parts on the formula's line: num1 and denom1 place a display fraction's (\dfrac), measured on those
+ *  alone; a fraction in the line (\frac) is placed by num2 and denom2, its shifts no measure of them (old Higher
+ *  Mathematics 2013's scheme: 75 in the line, 27 display; pooled, num1 went to 1.0 and denom1 to 1.09, its display
+ *  fractions' parts drawn 0.27 and 0.29 em further out than printed) */
+const FRACTION_PARTS = ["num", "den"];
 const DEFAULTS: Readonly<Record<string, number>> = { sup1: 0.413, sup2: 0.363, sup3: 0.289, sub1: 0.15, sub2: 0.247, num1: 0.676, denom1: 0.686 };   // (Termes's)
 
 const OPENS = "([", CLOSES = ")]";
@@ -119,6 +124,7 @@ function withParams(d: Measuring, start: Style): Style {
     for (const { f, pr, set, t } of typesetsIn(d, style)) {
       const own = places(pr.expect, t, f.size, set.own.num ?? numberShare(style)).shifts, at = new Map(own.map((s) => [s.place, s.dy]));
       for (const s of own) {
+        if (FRACTION_PARTS.includes(s.place) && pr.fractions.get("") !== "display") continue;
         if (s.place in PARAMS && s.place !== "cramped") shifts[s.place as Kind].push(s.dy / f.size);
         else if (CRAMPED.test(s.place)) shifts.cramped.push((s.dy - (at.get(s.place.slice(0, -4)) ?? 0)) / f.size);
       }

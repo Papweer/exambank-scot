@@ -81,6 +81,9 @@ const round2 = (x: number) => Math.round(x * 1000) / 1000;
 const BIG_MACRO: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
 export interface PrintCtx { size: number }      // the formula's size (pt)
+/** a fraction as printed: display (\dfrac, TeX's num1 and denom1 place its parts) or text (\frac in the line, \tfrac:
+ *  num2 and denom2) */
+export type FractionKind = "display" | "text" | "both";
 
 const italic = (g: MG) => g.it || (isMathAlphanumeric(g.c) && (mathAlnum(g.c)?.i ?? true));   // (a bold upright 𝐚 no italic)
 const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));
@@ -175,6 +178,7 @@ function sizedDelim(br: string, h: number, size: number, opening: boolean): stri
 
 class Printer {
   readonly expect: Expect[] = [];
+  readonly fractions = new Map<string, FractionKind>();   // each fraction's kind by its place (two at one place unlike: "both")
   readonly size: number;
   readonly cut: number;             // a fraction's parts under this size are set small (SMALL_PARTS)
   alone = false;                    // the formula is one item
@@ -443,6 +447,8 @@ class Printer {
         const share = (r: Row) => partShare(r, this.cut);
         const big = Math.min(share(n.num), share(n.den)) >= this.cut;
         const num = this.offCentre(n.num, c, this.line(n.num, join(at, "num"))), den = this.offCentre(n.den, c, this.line(n.den, join(at, "den")));
+        const kind: FractionKind = big && !script ? "display" : "text", was = this.fractions.get(at);
+        this.fractions.set(at, was && was !== kind ? "both" : kind);
         if (big) return `${script ? "\\tfrac" : "\\dfrac"}{${num}}{${den}}`;   // (a power's in its script's size: old Higher 2014
                                                     //  scheme Q5's (3t+4)^{1/2})
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
@@ -681,12 +687,12 @@ function longArrows(atoms: readonly Atom[]): Atom[] {
 
 /** the formula's LaTeX and its expected glyphs: each printed glyph's character, place, x and drop from the formula's
  *  baseline, and size as a share of its size (null where MathJax sets its own: brackets, radicals, big operators) */
-export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string; expect: Expect[] } {
+export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string; expect: Expect[]; fractions: ReadonlyMap<string, FractionKind> } {
   const p = new Printer(ctx);
   p.baseline = baseline;
   p.alone = tree.atoms.length === 1;
   p.serif = digitsFace(glyphsOf(tree)) === "serif";
   // a printed "²", its minus a script of its own in Higher Engineering Science 2016's m⁻²: one power
   const tex = p.line(tree, "").trim().replace(/(?:\^\{([^{}]*)\})?([²³])/g, (_, up: string | undefined, n: string) => `^{${up ?? ""}${n === "²" ? 2 : 3}}`);
-  return { tex, expect: p.expect };
+  return { tex, expect: p.expect, fractions: p.fractions };
 }

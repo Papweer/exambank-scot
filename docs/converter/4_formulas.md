@@ -699,7 +699,7 @@ shared value stands. In order:
 
 | Field | What is measured | Moves |
 |---|---|---|
-| `params` | each place kind's median vertical shift, printed less drawn: numerators, denominators, first-level subscripts and superscripts, and a power in a denominator or under a radical against what holds it (TeX's cramped style sets it lower; MathType as on a line) | `num1`; `denom1`; `sub1` and `sub2`; `sup1` and `sup2`; `sup3`. Twice over (`ROUNDS`): MathJax takes the larger of several rules, so one step can fall short |
+| `params` | each place kind's median vertical shift, printed less drawn: a display fraction's (`\dfrac`) numerators and denominators (a fraction in the line, `\frac`, is placed by num2 and denom2: pooled, old Higher Mathematics 2013's scheme's 75 had moved num1 to 1.0, its 27 display fractions' parts drawn 0.27 em further out than printed), first-level subscripts and superscripts, and a power in a denominator or under a radical against what holds it (TeX's cramped style sets it lower; MathType as on a line) | `num1`; `denom1`; `sub1` and `sub2`; `sup1` and `sup2`; `sup3`. Twice over (`ROUNDS`): MathJax takes the larger of several rules, so one step can fall short |
 | `ink["⋅"]` | MathType's operator dot (Symbol's ⋅, not set tight) between digits: the gaps from its digits' ink to its own, before and after | set where it differs from the shared value by `DOT_KEEP` (0.02 em) |
 | `ink.point` | a text face's point between digits, set by its ink where its ink gaps spread less than `INK_SHARE` (0.5) of its boxes' (and its boxes' spread `SPREAD`, 0.03 em, or more) | set so |
 | `cdot["·"]`, `point` | what is left on boxes: Word's Cambria Math dot, and a text point's steps against the drawn | set where `DOT_KEEP` or more |
