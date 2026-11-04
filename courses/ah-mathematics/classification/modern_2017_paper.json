@@ -451,11 +451,16 @@
     "topic": "CALC.second_order",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",

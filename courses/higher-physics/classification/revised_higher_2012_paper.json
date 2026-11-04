@@ -251,15 +251,18 @@
     "marks": 1,
     "topic": "PW.photoelectric",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "E=hf",
      "Ek=hf-hf0"
     ],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
