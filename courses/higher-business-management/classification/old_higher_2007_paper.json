@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.external",
+    "topic": "UB.decisions",
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -35,7 +35,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "helps"
    }
   ],
   "q": 2,
@@ -97,7 +97,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests niche marketing, which the current course no longer lists; part (b) on external factors (PESTEC) is still on the course."
+  "course_note": "Part (a) tests niche marketing, which the current course specification does not list (market segmentation/niche marketing is not in the marketing content); part (b) on PESTEC external factors is on the course."
  },
  {
   "marks": 8,
@@ -131,7 +131,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) on production and sales budgets is not in the current course, which covers cash budgeting rather than functional budgets. Part (a) on profit against cash flow is still on the course."
+  "course_note": "Part (b), on how an organisation uses production and sales budgets, is off the course. The current course covers cash budgeting and working within a budget as an objective, but not functional budgets such as production and sales budgets. Part (a), on profit against cash flow problems, is on the course."
  },
  {
   "marks": 9,
@@ -154,12 +154,12 @@
     "marks": 1,
     "topic": "PPL.training",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "helps"
    },
    {
     "label": "b.ii",
@@ -177,7 +177,7 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a), changing patterns of employment in the UK, belongs to the old Higher course and is not in the current course's list. Parts (b)(i) and (b)(ii) on induction training are still on the course as training and development."
+  "course_note": "Part (a), changing patterns of employment in the UK over the past 20 years, is old Higher content (the flexible workforce and changing employment patterns) that the current specification does not list. Parts (b)(i) and (b)(ii) on induction training are on the course as training and development."
  },
  {
   "marks": 4,
@@ -252,7 +252,7 @@
    {
     "label": "c.i",
     "marks": 4,
-    "topic": "UB.growth",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -286,7 +286,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d), help to a new business from the Prince's Trust, banks and Local Enterprise Agencies, is not in the current course. Part (c)(i) on divestment and demerger is in the older course; the current course lists internal and external growth, outsourcing and franchising."
+  "course_note": "Part (c)(i): divestment and demerger are not listed in the current course (methods of growth are internal, external, outsourcing and franchising). Part (d): assistance to a new business from the Prince's Trust, banks and Local Enterprise Agencies is not in the current course."
  },
  {
   "marks": 25,
@@ -422,7 +422,7 @@
    {
     "label": "d",
     "marks": 8,
-    "topic": "OFF.other",
+    "topic": "MKT.place",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -434,7 +434,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) direct selling as a channel/form of selling is not in the current course's place content. Part (b)(i) Data Protection Act 1984 and Computer Misuse Act 1990 are dated legislation, but employment legislation is still on the course; the Freedom of Information Act is not in the current employment legislation list."
+  "course_note": "Part (b)(i) tests the Data Protection Act 1984 and the Computer Misuse Act 1990 (most of its marks), and part (b)(ii) the Freedom of Information Act 2002, which the current course does not have: it names employment legislation such as the Health and Safety at Work Act and the Equality Act. Parts (a), (c) and (d) are on the course."
  },
  {
   "marks": 25,
@@ -476,7 +476,7 @@
    {
     "label": "d.i",
     "marks": 4,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -499,7 +499,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d)(ii) tests methods of transporting goods (road, rail, air), which the current course no longer has; the other parts are still on the course."
+  "course_note": "Part (d)(i) tests job and flow production, which the current course no longer has; it lists only capital- and labour-intensive production methods. Part (d)(ii) tests methods of transporting goods (road, rail, air), which the current course no longer has. Parts (a), (b) and (c) are still on the course."
  },
  {
   "marks": 25,

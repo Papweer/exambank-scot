@@ -6,19 +6,22 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "helps",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
     "marks": 5,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -27,7 +30,10 @@
     ],
     "given": "The method of production used to create Google's new headquarters is job production, producing a single, one-off product to exact requirements.",
     "challenging": true,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -116,8 +122,12 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (a)(i) and (a)(ii) test job production, which the current course no longer has: it lists only capital- and labour-intensive production methods. The other parts are on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 10,

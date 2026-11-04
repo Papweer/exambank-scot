@@ -41,7 +41,7 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question tests Local Enterprise Company assistance to organisations, content the current course no longer has (old Higher external assistance for business)."
+  "course_note": "The single part tests the assistance a Local Enterprise Company can give an organisation (advice, training, contacts, accommodation). This is old Higher content on external support for business. The current course specification does not list it."
  },
  {
   "marks": 4,
@@ -116,7 +116,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "OPS.technology",
+    "topic": "UB.internal",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -163,7 +163,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) on the purposes of sales and production targets is old-course operations and budgeting content that the current course no longer has. Part (b) on cash flow solutions is still on the course."
+  "course_note": "Part (a) on the purposes of sales and production targets is old-course content (setting operational targets and budgets) that the current specification does not list. Part (b) on actions to overcome cash flow problems is on the course (cash flow issues and solutions)."
  },
  {
   "marks": 5,
@@ -194,7 +194,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "PPL.planning",
+    "topic": "PPL.motivation",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -216,7 +216,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "MKT.promotion",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -272,7 +272,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) high quality information and its features is old course content the current course no longer has. Part (b) customer grouping as an organisational structure is arguably still covered under structures."
+  "course_note": "Part (a) product endorsement is not listed in the current promotion content (only into/out of the pipeline and PR), so it is off the course. Part (e) features of high quality information is old course content the current course no longer has. Parts (b), (c) and (d) are on the course."
  },
  {
   "marks": 25,
@@ -337,7 +337,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) organisational relationships (line, lateral, functional, staff, informal) and part (c) justifying ratios such as ROCE and mark-up are old-course content; (b)(i) Kaizen and TQM are partly old. Production types job, batch and flow in (b)(ii) are no longer in the current course, which has capital- and labour-intensive methods."
+  "course_note": "Part (a) tests organisational relationships (line, lateral, functional, staff, informal), which the current course no longer lists (it has structures, not relationships). Part (b)(ii) tests job, batch and flow production, but the current course has only capital- and labour-intensive methods. Parts (b)(i), (c) and (d) are on the course."
  },
  {
   "marks": 25,
@@ -357,7 +357,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "OFF.other",
+    "topic": "PPL.planning",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -402,7 +402,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a), types of information (oral, written, numerical, pictorial, graphical, quantitative, qualitative), is not in the current course. Part (b), the stages of the recruitment process, and part (c), employment contracts, are also not in the current course, which only has the costs and benefits of recruitment and selection."
+  "course_note": "Part (a), the benefits of types of information (oral, written, numerical, pictorial, graphical, quantitative, qualitative), is not in the current course. Part (c), employment contracts (temporary, full-time, part-time, annualised, etc.), is not in the current course. Part (b) is on the course: the recruitment process falls under workforce planning (recruitment and selection)."
  },
  {
   "marks": 25,
@@ -411,7 +411,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "OFF.other",
+    "topic": "PPL.relations",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -478,7 +478,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) industrial action and (d)(i)-(d)(ii) payment systems (time rate, piece rate, commission, annualised hours) are not in the current course content; the stock control levels in (c) are also older content, though stock management remains."
+  "course_note": "Parts (d)(i) and (d)(ii) test pay systems (time rate, piece rate, commission, bonus rate, annualised hours), which the current specification does not list. The other parts are on the course."
  },
  {
   "marks": 25,
@@ -509,7 +509,7 @@
    {
     "label": "c.i",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "FIN.statements",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -520,7 +520,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "FIN.statements",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -566,7 +566,7 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "(c)(i) final accounts (trading, profit and loss, appropriation accounts, balance sheet) and (c)(ii) uses of a competitor's accounts are old-course accounting content; the current course has Income Statement and Statement of Financial Position interpretation instead."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

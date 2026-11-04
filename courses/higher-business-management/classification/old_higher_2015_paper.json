@@ -150,7 +150,7 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "OFF.other",
+    "topic": "MKT.place",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -162,8 +162,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Direct selling methods (personal selling, mail order, internet selling, specialist magazines) belong to the old Higher marketing content on channels of distribution and are not in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -216,7 +216,7 @@
    {
     "label": "a.i",
     "marks": 4,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -227,7 +227,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -283,7 +283,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) tests the characteristics of quality information (information management), which the current course no longer has. Parts (a)-(c) are still on the course."
+  "course_note": "Parts (a)(i) and (a)(ii) test job, batch and flow production, which the current course no longer has; it lists only capital- and labour-intensive production methods. Part (d) tests the characteristics of quality information (information management), which the current course also no longer has. Parts (b)(i), (b)(ii) and (c) are still on the course."
  },
  {
   "marks": 25,
@@ -348,7 +348,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) Data Protection Act 1998 is employment/information legislation not in the current course's list; part (d) niche marketing and (c) own brand products are old course marketing content no longer in the current course."
+  "course_note": "Part (c) own brand products and part (d) niche marketing are not listed in the current course's marketing content (product, price, place, promotion, people, process, physical evidence). Part (a) Data Protection Act 1998 is not itself listed, but it is data protection legislation under current employment/information legislation only loosely, so it is taken as off the course too."
  },
  {
   "marks": 25,
@@ -424,7 +424,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) market segmentation methods, and arguably (c) corporate culture creation methods and (e) disciplinary procedure stages, belong to the old course; the current course does not list segmentation. Parts (b), (d) and (f) are still on the course."
+  "course_note": "Part (a) market segmentation methods (age, occupation, socio-economic, geographical etc.) is not listed in the current course, which lists market research methods and sampling but not segmentation. Parts (b)-(f) are on the course: corporate culture, structures, decision types, disciplinary procedure under employee relations processes and collective bargaining."
  },
  {
   "marks": 25,
@@ -498,7 +498,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "FIN.statements",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -554,6 +554,6 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests the trading, profit and loss and appropriation accounts and the balance sheet and cash flow statement, which are older-course terminology; the current course interprets the Income Statement and Statement of Financial Position. Part (b)(ii) on choosing a supplier is not a listed topic in the current course."
+  "course_note": "Part (b)(ii) on factors in choosing a supplier is not listed in the current course (the current inventory content covers management systems, just-in-time, storage and warehousing), so it is off the course. Part (a) is on the course: describing final accounts (Income Statement, Statement of Financial Position) falls under financial statements, and the older terms are accepted as equivalents."
  }
 ]

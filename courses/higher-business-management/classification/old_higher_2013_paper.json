@@ -153,7 +153,7 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -164,7 +164,7 @@
    {
     "label": "a.ii",
     "marks": 3,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -175,7 +175,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "OPS.inventory",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -219,8 +219,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts a.i and a.ii test job, flow and batch production, which the current course no longer has (it lists only capital- and labour-intensive methods). Part b tests the considerations in choosing a supplier, which the current course does not list under inventory management or elsewhere."
  },
  {
   "marks": 25,
@@ -251,7 +251,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "PPL.relations",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -307,7 +307,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) industrial action (strike, go slow, work to rule, sit-in) and (e) HMRC expectations of the finance department are not in the current course; (c) assessment centres are also no longer specified."
+  "course_note": "Part (e), the finance department's role in meeting HMRC (Inland Revenue) expectations, is not in the current course. All other parts are on it."
  },
  {
   "marks": 25,
@@ -513,6 +513,6 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) branding and part (c) technology in a marketing department are no longer named in the current course content; the other parts (JIT, stakeholders, cash flow) are still on it."
+  "course_note": "Part (a) tests branding, which the current course specification does not list (the marketing mix lists product, price, place, promotion, people, process and physical evidence, but not branding). The other parts (JIT, technology in marketing, stakeholders, cash flow) are on the course."
  }
 ]

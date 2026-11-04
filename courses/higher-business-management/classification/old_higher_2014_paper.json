@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.internal",
+    "topic": "UB.decisions",
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -204,7 +204,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -260,7 +260,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) physical distribution methods (road, rail, air, sea) and part (d) branding are not in the current course, which covers channels of distribution and the product portfolio; part (a) is on the course in the main (methods of production, though the current course specifies capital- and labour-intensive). Part (c) takes over financing is on the course."
+  "course_note": "Part (a) tests job, batch and flow production, which the current course no longer lists (it has capital- and labour-intensive methods only). Part (b) tests methods of physical distribution (road, rail, air, sea), which are not in the current course, and part (d) tests branding, which is also not listed. Parts (c) and (e) are on the course."
  },
  {
   "marks": 25,
@@ -336,7 +336,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (f) on the characteristics of high quality, reliable information (information management) is not in the current course. Part (b) on the role of the Finance department is also no longer a specified topic."
+  "course_note": "Part (b) on the role of the Finance department and part (f) on the characteristics of high quality, reliable information (information management) are not in the current course specification."
  },
  {
   "marks": 25,
@@ -404,7 +404,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) changing patterns of employment in the UK and part (c) setting stock levels (maximum, minimum, re-order level, lead time) are old course content. Part (e) quantitative/qualitative and primary/secondary information is also from the old Higher."
+  "course_note": "Part (b), changing patterns of employment in the UK, and part (e), quantitative/qualitative and primary/secondary information, test content the current course no longer lists. Parts (a), (c) and (d) are on the course."
  },
  {
   "marks": 25,
@@ -552,6 +552,6 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) on selecting a supplier is not clearly in the current course's inventory management content; the other parts are on the current course."
+  "course_note": "Part (e), on the factors in selecting a supplier, is not in the current course content; inventory management and just-in-time do not list supplier selection. The other parts are on the current course."
  }
 ]

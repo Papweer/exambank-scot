@@ -141,7 +141,7 @@
   "q": 6,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts test information and communication content from the old Higher (WAN and LAN, types of information) that the current course no longer has, and the case study is not needed."
+  "course_note": "Both parts test information and communication technology content from the old Higher (LAN and WAN, types of information such as written, oral, graphical and numerical) that the current course does not list. The current course covers only the role of technology in each functional area."
  },
  {
   "marks": 6,
@@ -476,7 +476,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "OPS.technology",
+    "topic": "UB.internal",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -532,6 +532,6 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) tests job production (job, batch and flow methods), which the current course replaces with capital- and labour-intensive production. Part (b) on corporate culture and part (c) on structured decision making models are mostly still on the course."
+  "course_note": "Part (e) tests job production (job, batch and flow methods), which the current course replaces with capital- and labour-intensive production methods. Part (c) on a structured decision making model is not in the current list as such (types of decisions, quality decisions, SWOT, role of a manager), but is close to quality decisions, so it is kept on the course."
  }
 ]

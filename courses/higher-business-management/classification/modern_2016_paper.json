@@ -54,14 +54,17 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "helps",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "e",
@@ -102,8 +105,12 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (d) compares Mackie's method of production with job production, which the current course no longer has: it lists only capital- and labour-intensive production methods. The other parts are on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 10,

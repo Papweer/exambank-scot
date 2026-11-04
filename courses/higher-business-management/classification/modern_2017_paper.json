@@ -77,19 +77,26 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "OPS.production",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "justify",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 3,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c) tests job production, which the current course no longer has: it lists only capital- and labour-intensive production methods. Parts (a) and (b) are on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 10,
