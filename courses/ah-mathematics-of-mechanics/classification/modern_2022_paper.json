@@ -550,9 +550,7 @@
     "label": "c",
     "marks": 1,
     "topic": "MOT.projectiles",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -560,7 +558,10 @@
     ],
     "given": "The particle has a velocity of (4, 5) m s⁻¹ at a height of 18.3 metres.",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 16,

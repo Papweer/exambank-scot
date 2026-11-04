@@ -153,7 +153,10 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The study described in part (b)(i) is the candidate's chosen piece of research on their optional social behaviour topic."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

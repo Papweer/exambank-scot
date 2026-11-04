@@ -157,7 +157,10 @@
     "depends_on": [
      "c"
     ],
-    "given": "The research study on your optional topic is the one you described in part (c)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "e",
@@ -169,7 +172,10 @@
     "depends_on": [
      "c"
     ],
-    "given": "The research study you described on your optional topic was carried out by a named researcher."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

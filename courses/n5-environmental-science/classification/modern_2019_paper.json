@@ -472,13 +472,16 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii",
@@ -508,23 +511,33 @@
     "label": "d.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "d.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "d.iii",
@@ -542,24 +555,31 @@
     "marks": 1,
     "topic": "SUSTAIN.intro",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "e.ii",
     "marks": 1,
     "topic": "SUSTAIN.intro",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "e.i"
     ],
-    "given": "The disused quarry is to be used for a stated use chosen by the candidate.",
-    "challenging": false
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "given"
+    ]
    }
   ],
   "q": 8,

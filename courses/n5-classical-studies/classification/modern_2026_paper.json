@@ -106,12 +106,15 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "GREECE.education",
+    "topic": "GREECE.home",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 6,

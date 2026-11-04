@@ -119,11 +119,12 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The type of business organisation that Vegware is a private limited company.",
+    "given": "Vegware is a private limited company.",
     "challenging": false,
     "material": "context",
     "fixed": [
-     "challenging"
+     "challenging",
+     "given"
     ]
    },
    {

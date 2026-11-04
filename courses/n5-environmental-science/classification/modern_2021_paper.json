@@ -284,23 +284,34 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
-    "kind": "calculation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind",
+     "skills"
+    ]
    },
    {
     "label": "d.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "d.ii",

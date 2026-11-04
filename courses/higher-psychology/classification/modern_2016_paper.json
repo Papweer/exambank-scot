@@ -93,7 +93,10 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The study described in part (i) is one research study that relates to the topic of sleep, dreams and sleep disorder, for example Dement and Kleitman (1957), a laboratory experiment on the relationship between eye movements and dreaming."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -118,12 +121,15 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "OFF.social",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",

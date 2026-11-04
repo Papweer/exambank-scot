@@ -35,7 +35,10 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "helps",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 2,

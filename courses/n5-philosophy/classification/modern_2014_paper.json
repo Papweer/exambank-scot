@@ -209,13 +209,19 @@
     "depends_on": [
      "d"
     ],
-    "given": "The candidate's chosen moral theory, other than Utilitarianism, is the one named and described in part (d).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) on Rule Utilitarianism, and in part (c) the contrast between Act and Rule Utilitarianism, are not in the current course list, which covers the greatest happiness principle, hedonic calculus and equity but not the Act/Rule distinction. The rest is on the course."
+  "course_note": "Parts (b)(i) and (b)(ii) test Rule Utilitarianism, which the current course does not name (it covers utilitarianism's principles, the hedonic calculus and higher and lower pleasures, not the Act/Rule distinction). The other parts are on the course: part (c)'s Act Utilitarian response is marked as the greatest happiness principle, the hedonic calculus and equity applied.",
+  "fixed": [
+   "course_note"
+  ]
  }
 ]

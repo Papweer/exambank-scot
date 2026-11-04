@@ -6,32 +6,43 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "LAW.data",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "helps",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 4,
-    "topic": "LAW.health",
+    "topic": "LAW.data",
     "skills": [],
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "helps",
+    "fixed": [
+     "topic",
+     "material"
+    ]
    }
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) tests the principles of the Data Protection Act, which the current course replaces with UK GDPR; part (b) on consequences of breaching legislation remains on the course."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
  },
  {
   "marks": 2,

@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The optional topic and the psychological approach/theory used to explain it in part (a) are those the candidate chose."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",

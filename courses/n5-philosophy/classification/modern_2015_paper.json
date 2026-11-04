@@ -162,13 +162,16 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "MORAL.applying",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -191,13 +194,20 @@
     "depends_on": [
      "c"
     ],
-    "given": "The moral theory chosen in part (c) is the one the candidate has studied other than Utilitarianism.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (b) asks for a Rule Utilitarian's response, which the current course does not name (it covers utilitarianism's principles, the hedonic calculus and higher and lower pleasures, not the Act/Rule distinction). The other parts are on the course.",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
  }
 ]

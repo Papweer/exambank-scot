@@ -253,10 +253,13 @@
     "marks": 4,
     "topic": "MARKET.supplyshift",
     "skills": [],
-    "kind": "explain",
+    "kind": "diagram",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",

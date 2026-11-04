@@ -554,16 +554,20 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.interpret",
+    "topic": "TEST.two_sample",
     "skills": [
-     "SKILLS.interpret"
+     "SKILLS.critique"
     ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills"
+    ]
    }
   ],
   "q": 11,

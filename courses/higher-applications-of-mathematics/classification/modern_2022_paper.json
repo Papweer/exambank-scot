@@ -47,9 +47,12 @@
     "depends_on": [
      "a"
     ],
-    "given": "The earliest completion time of the job, the length of its critical path, is 30 hours.",
+    "given": "The earliest completion time of the job, the length of its critical path, is 29 hours.",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",

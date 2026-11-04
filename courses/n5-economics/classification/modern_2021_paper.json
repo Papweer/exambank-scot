@@ -376,10 +376,13 @@
     "marks": 4,
     "topic": "MARKET.demandshift",
     "skills": [],
-    "kind": "explain",
+    "kind": "diagram",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.i",

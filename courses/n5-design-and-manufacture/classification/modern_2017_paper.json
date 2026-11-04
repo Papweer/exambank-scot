@@ -238,11 +238,14 @@
     "marks": 2,
     "topic": "COM.processes",
     "skills": [],
-    "kind": "recall",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.iii",

@@ -213,13 +213,16 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -543,11 +546,14 @@
     "marks": 2,
     "topic": "SUSTAIN.intro",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 9,

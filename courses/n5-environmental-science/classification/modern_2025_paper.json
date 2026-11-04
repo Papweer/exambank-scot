@@ -498,7 +498,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.sources"
@@ -509,24 +509,28 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "topic"
     ]
    },
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii.A",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -534,7 +538,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii.B",

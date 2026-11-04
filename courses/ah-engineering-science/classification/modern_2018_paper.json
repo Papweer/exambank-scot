@@ -347,7 +347,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "DRIVE.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -357,12 +357,15 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "DRIVE.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -374,7 +377,10 @@
     ],
     "given": "The tangential force on the rack from the pinion is 444 N.",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -419,7 +425,11 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) on gear tangential and radial forces with pressure angle, and part (b) on the rack and pinion steering force, are not in the current course's drive topics (gears are only spur gear ratios, belts, torque and power). The 555, PWM and programming parts are on the course."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
  }
 ]

@@ -317,14 +317,16 @@
     "kind": "calculation",
     "relationships": [
      "given-relationship",
-     "C=πd",
      "T=Fr",
      "P=2πnT"
     ],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -346,17 +348,20 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "POWER.conversion",
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
-     "P=E/t"
+     "given-relationship"
     ],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "relationships"
+    ]
    },
    {
     "label": "d",
@@ -373,7 +378,11 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) (MOSFET switching power loss in an inverter driver) and the sinusoidal PWM motor control in (b) are older-course content; the rest is on the current course."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
+  ]
  }
 ]

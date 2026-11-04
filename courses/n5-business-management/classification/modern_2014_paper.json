@@ -251,8 +251,11 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "Two methods of ensuring quality are quality circles and quality assurance.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
