@@ -2,7 +2,7 @@
 // lists: Saved papers as rows, My questions as cards with their pictures; everything on an item in its ⋯ (a click
 // opens it); each list has Select, which ticks items (a click, shift-click for a run) for a bar that acts on them. Your
 // questions (bank.js) are found by a search box, the type as a switch and the units as chips; a line says where they
-// are kept, with a backup to download; Import takes files (a button, or dropped anywhere on the page); a question
+// are kept, with a backup to download; Import takes files (the page's one button, or dropped anywhere on it); a question
 // still lacking something important (eddetails.js) has a badge on its picture, one whose bank question has changed
 // since you copied it says so. The saved papers are the builder's (opened there).
 
@@ -57,7 +57,7 @@ function lbSection(kind) {
   const isPaper = kind === "paper", items = isPaper ? lbPapers() : lbFound(), all = isPaper ? items : lbMine(), sel = LB.selecting === kind;
   const head = `<div class="lb-sechead"><h2>${isPaper ? "Saved papers" : "My questions"} <span class="count">${all.length}</span></h2><div class="ph-actions">
     ${all.length ? btn(sel ? "Done" : "Select", sel ? "check" : "select", { kind: sel ? "primary" : "", attrs: `data-act="lb-select" data-v="${kind}" aria-pressed="${sel}"` }) : ""}
-    ${btn("Import", "upload", { attrs: 'data-act="lb-import"' })}${isPaper ? btn("New paper", "plus", { attrs: 'data-act="lb-new"' }) : btn("New question", "plus", { attrs: 'data-act="new-question"' })}</div></div>`;
+    ${isPaper ? btn("New paper", "plus", { attrs: 'data-act="lb-new"' }) : btn("New question", "plus", { attrs: 'data-act="new-question"' })}</div></div>`;
   let body;
   if (!all.length) body = isPaper
     ? panel("", `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No saved papers yet</h2><p>Papers you save in the builder appear here.</p>${btn("Start a paper", "plus", { kind: "primary", attrs: 'data-act="lb-new"' })}</div>`)
@@ -77,7 +77,7 @@ function lbBar(kind, items) {                              // the selection's ba
 }
 function lbRender(main) {
   const keepFocus = document.activeElement?.id === "lb-q" ? document.activeElement.selectionStart : null;
-  main.innerHTML = `<div class="lb">${pagehead("My library", "")}${lbSection("paper")}${lbSection("q")}</div>`;
+  main.innerHTML = `<div class="lb">${pagehead("My library", "", btn("Import", "upload", { attrs: 'data-act="lb-import"' }))}${lbSection("paper")}${lbSection("q")}</div>`;
   observeThumbs(main);
   if (keepFocus != null) { const q = $("#lb-q"); q.focus(); q.setSelectionRange(keepFocus, keepFocus); }
   if (LB.toMine) { LB.toMine = false; requestAnimationFrame(() => $("#lb-mine")?.scrollIntoView({ block: "start" })); }

@@ -1027,7 +1027,7 @@ My library is one page with both lists, each course's own.
   - A click opens a paper in the builder.
   - Its ⋯ holds Open in the builder, Duplicate, Download as a file (a paper file) and Delete. Select's Download gives a
     paper file for each paper ticked, and one bank file of the questions ticked.
-  - The list also has Import and New paper.
+  - The list also has New paper.
 - **My questions**, as cards with their pictures (`lbQuestion`). Each is tagged "your copy" or "your own", with its
   topic, marks and when changed.
   - A click opens the question's page.
@@ -1037,7 +1037,7 @@ My library is one page with both lists, each course's own.
     (`dtWarnings`, bank.js). "The bank's question has changed" shows where the bank question a copy came from has
     changed since (`bkBankChanged`: the copy's `derived_from.hash` against the index entry's `v`).
   - A search box, the type as tabs and the units as chips find them.
-  - The list also has Import and New question.
+  - The list also has New question.
 - **Select**, in each list. A click ticks an item, and shift-click ticks a run. A bar offers Select all (or none), Add
   to the paper (questions), Download, Delete, and Done (or Escape).
 - **Delete** comes with Undo, which stays until its toast is closed and brings back drafts too (`bkDelete`). Deleting
@@ -1049,10 +1049,10 @@ My library is one page with both lists, each course's own.
   backup and Import move them to another device. On Safari, the line says that Safari deletes them after 7 days of not
   visiting. Where the
   browser keeps nothing (blocked site data, some private windows), it says so: download them before you leave.
-- **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
-  questions, each under a new id, one here already as it is not kept twice; each goes to its own course, and the toast
-  names the courses other than this one ("2 questions to H Physics's"). A backup's versions come with its questions, and
-  its papers go back as paper files do. A paper file goes into its course's saved papers with the questions of your own
+- **Import** takes files from Import, in the page's head, or dropped anywhere on the page. Questions and bank files
+  come into My questions, each under a new id, one here already as it is not kept twice; each goes to its own course,
+  and the toast names the courses other than this one ("2 questions to H Physics's"). A backup's versions come with its
+  questions, and its papers go back as paper files do. A paper file goes into its course's saved papers with the questions of your own
   it holds, every field naming one of them renamed to its new id (`bdRenamed`, `BD_ID_FIELDS`), one here already as it
   is not kept twice, and the toast offers Open. Everything a file brings is checked first,
   and a question that fails is left out and counted ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
