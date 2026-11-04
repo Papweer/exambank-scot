@@ -227,7 +227,7 @@ function renderMore() {                                    // (kept open across 
 }
 
 // ---------- the results ----------
-const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.filter(e => e.in_spec !== "no").length} questions: words, topics${FILTER.rel ? ", relationships" : ""}" value="${esc(B.q)}" autocomplete="off"></label>`;
+const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.filter(e => e.in_spec !== "no").length} questions" value="${esc(B.q)}" autocomplete="off"></label>`;
 const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="f-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
   ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="f-clear"' }) : ""}</div>` : "";
 const thumbBox = e => { const k = browseKeep(e);

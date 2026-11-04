@@ -279,9 +279,9 @@ challenging, Geography, Design and Manufacture and Graphic Communication routine
 
 ### Results
 
-- **Search.** The search box sits above the results. It looks in the question's words, its supplementary sheets' words,
-  its topics' names, its label (and the labels of the other papers it was printed in) and its relationships (`hayOf`).
-  While searching, a card shows the words around the
+- **Search.** The search box sits above the results, its placeholder the course's count ("Search 433 questions"). It
+  looks in the question's words, its supplementary sheets' words, its topics' names, its label (and the labels of the
+  other papers it was printed in) and its relationships (`hayOf`). While searching, a card shows the words around the
   first match, with the matches marked. A search matches the text as printed (`searchNorm`): a point finds a middle dot,
   a hyphen a minus, spaces round a sign do not count ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The
   box says how many questions it searches, those on the course. When the filters hide some matches, the count offers
