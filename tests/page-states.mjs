@@ -100,11 +100,11 @@ for (const [course, s] of [["n5-physics", "n5p"], ["higher-mathematics", "hm"], 
   await pause(400);
   await state(page, `${s}-build-nospace`, true);
   await page.evaluate(() => { BD.L.space = true; render(); });
-  if (await page.$('[data-act="bd-scheme"]')) {
-    await page.click('[data-act="bd-scheme"]');
+  if (await page.$('.bd-jump [data-v="ms"]')) {
+    await page.click('.bd-jump [data-v="ms"]');
     await pause(500);
     await state(page, `${s}-build-ms`, true);
-    await page.click('[data-act="bd-scheme"]');
+    await page.click('.bd-jump [data-v="1"]');
     await pause(200);
   }
   await page.evaluate(id => loadEditor().then(() => editQuestion(id)), ids[0]);

@@ -620,21 +620,26 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
     (69 with both choices)", `bdSummaryMarks`) and pages;
   - Print…, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
   - the layout settings under it.
-- **The view tools** float at the foot of the pages, centred, or rest at the canvas's foot when the pages are short:
-  - the jump between booklets (with two), each named as its recipe names it: Question paper, Answer booklet,
-    Supplementary sheets, Mathematics' Paper 1 and Paper 2 (`bdBookName`); the contents' section headings and the Print
-    window use the same names;
-  - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
-    kept in `qb-bdview`). Switching fits the pages to the width again;
+- **What the pages show** is one switch floating over them, centred, always in words (`bdShows`; the maintainer,
+  2026-11-04: Marking scheme is never an icon): each of the paper's booklets, named as its recipe names it (Question
+  paper, Answer booklet, Supplementary sheets, Mathematics' Paper 1 and Paper 2: `bdBookName`; one booklet is The
+  paper), then Answer booklet for a course answered in separate booklets, then Marking scheme. A booklet's jumps to it,
+  the booklet in view lit as the pages scroll; the answer booklets and the marking scheme take the papers' place, and
+  a booklet chosen from them goes back to the papers with the question in view kept. The contents' section headings and
+  the Print window use the same names. Four of them on a phone scroll inside the switch.
+- **The zoom and pages across** float at the pages' foot, in the right corner, or rest at the canvas's foot when the
+  pages are short:
   - zoom (50 % to 150 %, or click the value to fit), and as a question or a sheet zooms: Ctrl and the wheel or a
     trackpad's pinch over the pages, a pinch on a touch screen, Safari's gesture, 30 % to 300 %, the point under the
     pointer or the fingers kept where it is (`bdZoomAt`; the maintainer's bug list, 2026-10-29); a page out of view is
     not drawn again as they zoom (`content-visibility: auto`: a frame a step);
-  - Answer booklet, for a course answered in separate booklets;
-  - Marking scheme.
-- **Narrower screens.** Below 1280 px the paper's panel and the layout settings open from Paper in the tools. Below
-  1024 px the contents and the paper's panel open over the pages from Contents and Paper, and Add questions joins the
-  tools. With no questions, the middle says so, and the contents and the summary are empty.
+  - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
+    kept in `qb-bdview`). Switching fits the pages to the width again.
+- **Narrower screens.** Below 1280 px the paper's panel and the layout settings open from Paper, at the switch's right
+  (gone while the panel is open beside the pages: its × closes it). Below 1024 px the contents and the paper's panel
+  open over the pages from Contents and Paper, and Add questions (Add on a phone) is beside Contents: the buttons a
+  strip under the site's bar, the switch under them. With no questions, the middle says so, and the contents and the
+  summary are empty.
 - **Scrolling.** Both sides stay in view as the page scrolls. The question in view is marked in the contents
   (`bdSpy`).
 
@@ -732,11 +737,11 @@ their own under For the questions, off in a new paper.
 
 ### The marking scheme view
 
-Marking scheme, in the tools, puts the marking scheme in place of the pages, as pages of their own as they will
-print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as in the
-paper. A question's outline and its bar show there as on the paper's pages, New page starting that question's marking on a page
-of its own (`BD.msbreaks`, kept with the paper). Changing between the paper, its answer booklet
-and its scheme keeps the question at the top of the view where it was on the screen (`bdSwapView`).
+Marking scheme, in the switch over the pages, puts the marking scheme in place of the pages, as pages of their own as
+they will print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as
+in the paper. A question's outline and its bar show there as on the paper's pages, New page starting that question's
+marking on a page of its own (`BD.msbreaks`, kept with the paper). Changing between the paper, its answer booklet and
+its scheme keeps the question at the top of the view where it was on the screen (`bdSwapView`).
 
 ### Export, keeping and sharing
 

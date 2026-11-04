@@ -1,6 +1,6 @@
 /* The paper builder (builder.js) and its pages (booklet.js). Its classes start bd- (never the renderer's names). The
    pages are drawn in pt (1 px = 1 pt) and scaled as a whole (bdFit); the tools over them are at the screen's size. */
-.bd { --bd-side: 250px; --bd-lay: 290px; }
+.bd { --bd-side: 250px; --bd-lay: 290px; --bd-head: 58px; }   /* (--bd-head: how far under the site's bar the view's switch reaches) */
 .bd-panel .panel-title .count { font-weight: 500; }
 
 /* ---------- the columns: the contents at the left, the pages, the layout settings at the right ---------- */
@@ -81,7 +81,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-canvas { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 14px; background: var(--mantle); border-radius: var(--r-panel);
              min-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap-lg) - var(--bottom-h, 0px)); }   /* (down to the screen's foot, as the panels beside it: the page no taller) */
 .bd-scroll { display: flex; flex-direction: column; gap: 30px; min-width: 0; padding: 6px 4px 10px; overflow-x: auto; }
-.bd-book { display: flex; flex-direction: column; align-items: safe center; gap: 10px; scroll-margin-top: calc(var(--sticky-top) + 14px); }
+.bd-book { display: flex; flex-direction: column; align-items: safe center; gap: 10px; scroll-margin-top: calc(var(--sticky-top) + var(--bd-head) + 8px); }
 .bd-booklabel { font-size: 1em; font-weight: 600; }
 .bd-booklabel span { color: var(--subtext0); font-weight: 500; }
 .bd-sheets { display: flex; flex-direction: column; gap: 18px; touch-action: pan-x pan-y; }   /* (a pinch the pages' zoom, not the browser's: bdZoomAt) */
@@ -95,7 +95,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-sheets[data-view="spread"] { display: grid; grid-template-columns: repeat(2, auto); gap: 18px; }
 .bd-page { position: relative; width: 595.28px; height: 841.89px; flex: none; overflow: hidden; background: #fff; color: #000; font-family: "sqa-font", sans-serif;
            text-rendering: geometricPrecision; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (geometricPrecision: the font's own advances, as the questions' runs) */
-.bd-block { position: absolute; scroll-margin-top: calc(var(--sticky-top) + 48px); }
+.bd-block { position: absolute; scroll-margin-top: calc(var(--sticky-top) + var(--bd-head) + 42px); }   /* (its tools' bar in view over it) */
 .bd-src { position: absolute; top: -9px; left: 0; font-size: 6.5px; color: #6b7078; white-space: nowrap; }   /* (where a question is from, over it: Layout's switch) */
 .bd-space { outline: 1px dashed rgba(47, 111, 237, .5); outline-offset: -2px; }    /* (on screen only) */
 .bd-space.bd-zero { z-index: 1; outline-offset: 0; }                                 /* (a space at nothing: a line to point at; not .empty, the site's empty state) */
@@ -167,12 +167,20 @@ body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select
 .bd-pdrop .icon { --icon: 12px; }   /* (a part's ×, beside it as it is pointed at: bdPartHover) */
 body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
 
-/* the view tools, floating at the foot of the pages (with few pages or none, at the canvas's foot) */
-.bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; margin-top: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-            gap: 4px; max-width: 100%; padding: 5px; border: 1px solid var(--surface1); border-radius: calc(var(--r-panel) + 4px); background: var(--base); box-shadow: var(--shadow-pop); }
+/* the view tools: over the pages, what they show as one switch, the panels' buttons at its sides where those are closed
+   (bdShows); at the pages' foot, in the right corner, the zoom and pages across (with few pages, at the canvas's foot) */
+.bd-head { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 7; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; pointer-events: none; }
+.bd-head > * { pointer-events: auto; }
+.bd-views, .bd-hpanels, .bd-hpaper, .bd-corner { padding: 4px; border: 1px solid var(--surface1); border-radius: calc(var(--r-panel) + 4px); background: var(--base); box-shadow: var(--shadow-pop); }
+.bd-views { grid-column: 2; max-width: 100%; overflow-x: auto; scrollbar-width: none; }   /* (four booklets on a phone: it scrolls) */
+.bd-views .tabs { margin-inline: auto; } .bd-views .tabs button { white-space: nowrap; }   /* (centred where it fits, from its start where not) */
+.bd-hpanels, .bd-hpaper { display: none; gap: 4px; }      /* (by width, below) */
+.bd-hpanels { grid-column: 1; justify-self: start; }
+.bd-hpaper { grid-column: 3; justify-self: end; }
+.bd.lay-open .bd-hpaper { display: none; }               /* (its panel open: its ×) */
+.bd-corner { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: flex-end; margin-top: auto; display: flex; align-items: center; gap: 4px; }
 
 /* ---------- the marking instructions, in place of the pages ---------- */
-.btn.bd-msbtn[aria-pressed="true"] { background: var(--surface1); color: var(--text); }
 .bd-mspage .bd-msblock { position: absolute; }
 .bd-page.bd-land { width: 841.89px; height: 595.28px; }   /* (a marking instructions' page turned: Higher History's schemes) */
 .bd-land .bd-pnum { top: 564.39px; }                       /* (as far from the foot as an upright page's) */
@@ -216,11 +224,20 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
   .bd:not(.lay-open) .bd-body { grid-template-columns: var(--bd-side) minmax(0, 1fr); }
   .bd:not(.lay-open) .bd-right { display: none; }
   .bd .btn.bd-laybtn { display: inline-flex; }
+  .bd .bd-hpaper { display: flex; }
   .bd .bd-x-lay { display: inline-grid; }
 }
 @container app (max-width: 1023px) {             /* the contents and the layout open over the pages */
   .bd:is(.lay-open, :not(.lay-open)) .bd-body { grid-template-columns: minmax(0, 1fr); }   /* (as specific as the rule above, which it must win over) */
   .bd .btn.bd-sidebtn { display: inline-flex; }
+  .bd .bd-hpanels { display: flex; }
+  /* the switch and the panels' buttons a strip under the site's bar, as it is: the buttons a row, the switch under them */
+  .bd { --bd-head: 108px; }
+  .bd-head { top: var(--sticky-top); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -10px -10px 0; padding: 8px var(--gutter);
+             border-bottom: 1px solid var(--surface1); border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--base); }
+  .bd-head > * { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .bd-hpaper { margin-left: auto; }
+  .bd-views { order: 3; flex: 1 1 100%; display: flex; }
   .bd-side { position: fixed; top: calc(var(--sticky-top) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 41; width: min(330px, calc(100% - 16px)); max-height: none;
              border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop);
              margin-right: 0; padding-right: 0; border-block: max(var(--r-panel), var(--pad)) solid transparent; }   /* (as .panel.scrolls) */
@@ -235,8 +252,12 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 }
 @container app (max-width: 719px) {
   .bd-canvas { margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding: 8px 4px; }
-  .bd-float .btn:not(.primary) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .bd-float .btn:not(.primary) { width: var(--ctl); padding: 0; }
+  .bd-head { margin: -8px -4px 0; border-radius: 0; }
+  .bd-views .tabs button { padding-inline: 7px; }        /* (three names in a phone's width; a fourth scrolls) */
+  .bd-addmore { display: none; }                         /* (Add) */
+}
+@container app (max-width: 389px) {
+  .bd-views .tabs { font-size: .9em; }
 }
 
 /* ---------- choosing parts, in a window ---------- */

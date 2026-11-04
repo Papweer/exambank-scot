@@ -420,13 +420,13 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
         "a change draws the questions in view at once and the rest after; then every page is as if drawn at once", JSON.stringify(first));
 }
 {                                                               //
-  const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-float").getBoundingClientRect();
+  const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-corner").getBoundingClientRect();
     return t.bottom <= f.top || t.top >= f.bottom ? "" : JSON.stringify([t.top, t.bottom, f.top, f.bottom]); });
   const wide = await clear();
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
   const phone = await clear();
   await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(300);
-  check(!wide && !phone, "a toast stands clear of the builder's floating tools, on a desktop and a phone", wide || phone);
+  check(!wide && !phone, "a toast stands clear of the builder's zoom at the pages' foot, on a desktop and a phone", wide || phone);
 }
 {                                                               //
   const tools = () => page.evaluate(() => {
@@ -496,10 +496,13 @@ check(await page.evaluate(() => { const [a, b] = $$(".bd-sheets .bd-page"), c = 
   return Math.abs(ra.top - rb.top) < 1 && rb.left > ra.right && rb.right <= c.right; }), "two pages across: side by side, both in view");
 await page.click('[data-act="bd-view"][data-v="column"]');
 await until(() => document.querySelector('.bd-sheets[data-view="column"]'));
-await page.click('[data-act="bd-scheme"]');
+check(await page.evaluate(() => [...$$(".bd-head .bd-jump button")].map(b => b.textContent).join("|")) === "Question paper|Answer booklet|Marking scheme",
+      "over the pages, one switch: each booklet, then the marking scheme, in words");
+await page.click('.bd-jump [data-v="ms"]');
 await until(() => document.querySelectorAll(".bd-mspage").length > 1);
-check(await page.$eval(".bd-msnote", el => /Qualifications Scotland/.test(el.textContent)), "the marking instructions, with their copyright note");
-await page.click('[data-act="bd-scheme"]');
+check(await page.$eval(".bd-msnote", el => /Qualifications Scotland/.test(el.textContent)) && await page.$eval('.bd-jump [data-v="ms"]', b => b.getAttribute("aria-selected") === "true"),
+      "the marking instructions, with their copyright note, the switch on Marking scheme");
+await page.click('.bd-jump [data-v="1"]');
 await until(() => document.querySelector(".bd-page[data-kind='cover']"));
 await page.click(".bd-page[data-kind='cover']");
 await until(() => document.querySelectorAll(".cv-tabs button").length === 3);
@@ -755,11 +758,11 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))
   check(await page.$$eval(".bd-book", els => els.length === 2) && await page.$$eval(".bd-contents .fgroup-title", els => els.map(e => e.textContent).join("|").includes("Paper 1 · Non-calculator")),
         "Paper 1 and Paper 2 are booklets of their own");
   check(await page.$$eval(".bd-book .bd-space", els => els.length === 0), "the question papers print no answer space");
-  await page.click('[data-act="bd-answers"]');
+  await page.click('.bd-jump [data-v="answers"]');
   await until(() => document.querySelectorAll(".bd-abspace").length > 0);
   check(await page.$$eval(".bd-abnum", els => els.length > 0 && els.every(e => /^\d+\./.test(e.textContent))) && await page.$$eval(".bd-marker", els => els.length === 2),
-        "the Answer booklet button shows each paper's answer booklet: spaces under their numbers, the marker's grid");
-  await page.click('[data-act="bd-answers"]');
+        "the switch's Answer booklet shows each paper's answer booklet: spaces under their numbers, the marker's grid");
+  await page.click('.bd-jump [data-v="1"]');
   // a part's stated result holding a formula (2023 P2 Q7 (b) without (a)): drawn as a formula on the pages and in the
   // builder, inside its frame, and taken in from a file
   const gid = "modern_2023_p2_q7";
@@ -1962,7 +1965,7 @@ check(droppedParts[0] === "a.i,b" && /\(a\)\(ii\) removed/.test(droppedParts[1])
   check(pv.shown && pv.clear && pv.over && ["a.ii", "a"].includes(pv.part) && !(await page.$("#bd-rowpv")),
         "the parts window: a part pointed at shows the question beside it, that part outlined; gone with the window", JSON.stringify(pv));
 }
-const keptPlace = await page.evaluate(id => { const at = () => $(`:is(.bd-block, .bd-msblock)[data-item="${id}"]`).getBoundingClientRect().top; $(`.bd-block[data-item="${id}"]`).scrollIntoView({ block: "center" }); const was = at(); $('[data-act="bd-scheme"]').click(); return [was, at()]; }, q7);
+const keptPlace = await page.evaluate(id => { const at = () => $(`:is(.bd-block, .bd-msblock)[data-item="${id}"]`).getBoundingClientRect().top; $(`.bd-block[data-item="${id}"]`).scrollIntoView({ block: "center" }); const was = at(); $('.bd-jump [data-v="ms"]').click(); return [was, at()]; }, q7);
 check(Math.abs(keptPlace[0] - keptPlace[1]) < 2, "changing to the marking scheme keeps the question where it was on the screen", JSON.stringify(keptPlace));
 const barAt = await page.evaluate(id => { const b = $(`.bd-msblock[data-item="${id}"]`), r = b.getBoundingClientRect(); return [r.x + 40, r.y + 8]; }, q7);
 await page.mouse.move(barAt[0], barAt[1]);
@@ -1987,7 +1990,7 @@ await until(() => BD.msbreaks.size === 1);
 await page.keyboard.press("Control+z");
 await until(() => BD.msbreaks.size === 0);
 check(true, "Ctrl+Z undoes it, Ctrl+Shift+Z does it again");
-await page.evaluate(() => $('[data-act="bd-scheme"]').click());
+await page.evaluate(() => $('.bd-jump [data-v="1"]').click());   // (back to the paper)
 await until(() => document.querySelector(".bd-block[data-first]"));
 const undone = await page.evaluate(id => { BD.keep.set(id, ["a.i", "b"]); redraw(); return BD.keep.has(id); }, q7);
 await page.evaluate(() => document.body.focus());

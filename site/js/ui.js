@@ -620,7 +620,7 @@ const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="chec
 // ---------- overlays ----------
 // A toast stands clear of a bar a page floats at the screen's foot (the builder's tools, a selection's bar, Practice's
 // Start and marks on a phone: ), else 20 px over the foot (the phone's tabs above it)
-const FOOT_BARS = ".bd-float, .lb-bar, .b-bulkslot, .pr-startrow, .pr-marks-panel";
+const FOOT_BARS = ".bd-corner, .lb-bar, .b-bulkslot, .pr-startrow, .pr-marks-panel";
 function toastsClear() {
   const nav = $("#bottomnav"), foot = nav.hidden ? innerHeight : nav.getBoundingClientRect().top;
   const tops = $$(FOOT_BARS).map(b => b.getBoundingClientRect()).filter(r => r.height && r.top < foot && r.bottom > foot - 64).map(r => r.top);

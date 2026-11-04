@@ -978,7 +978,7 @@ onRender(bdBarTools);
 onBar(bdBarTools);
 // The paper, its answer booklet or its marking scheme in turn: the question at the top of the view stays there
 function bdSwapView(change) {
-  const line = $("#navbar").getBoundingClientRect().bottom + 8, pick = ":is(.bd-block, .bd-msblock)[data-item]";
+  const line = Math.max($("#navbar").getBoundingClientRect().bottom + 8, $(".bd-head")?.getBoundingClientRect().bottom ?? 0), pick = ":is(.bd-block, .bd-msblock)[data-item]";   // (under the view's switch)
   const id = $$(pick).find(b => b.getBoundingClientRect().bottom > line)?.dataset.item;
   const top = id ? Math.max(line, $(`${pick.replace("[data-item]", `[data-item="${id}"]`)}`).getBoundingClientRect().top) : 0;
   change();
@@ -1017,24 +1017,27 @@ function renderBuild(main) {
   const ms = BD.scheme && all.length;
   const summary = all.length ? `${plural(all.length, "question")} · ${bdSummaryMarks(all)} · ${plural(pageCount, "page")}` : "";
   const x = cls => iconbtn("x", "Close", 'data-act="bd-close"', `bd-x ${cls}`);
-  const tools = `${btn("Add questions", "plus", { kind: "narrow-only", attrs: 'data-act="bd-addq"' })}${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side" title="Contents"' })}${btn("Paper", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}" title="The paper: saving, printing, sharing and its layout"` })}
-    ${books.length > 1 && !ms ? tabs(books.map(b => [b.n, esc(bdBookName(b.def))]), BD.book, "bd-jump", "choice bd-jump") : ""}
-    ${tabs([["column", "One page", "page1", "One page across"], ["spread", "Two pages", "page2", "Two pages across"]], BD.view, "bd-view", "choice icons-only")}
-    <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit the pages to the space">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
-    ${bdAnswerBooks() ? btn("Answer booklet", "text", { attrs: `data-act="bd-answers" aria-pressed="${BD.answers && !BD.scheme}" title="The answer booklet${bdTwo() ? "s" : ""} in place of the papers"`, kind: "bd-msbtn" }) : ""}
-    ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}" title="The marking scheme in place of the papers"`, kind: "bd-msbtn" })}`;
+  // over the pages, what they show as one switch, the panels' buttons beside it where those are closed; the zoom and
+  // pages across in the canvas's corner at their foot (the maintainer, 2026-11-04)
+  const add = `<button class="btn narrow-only" data-act="bd-addq" title="Add questions">${icon("plus")}<span class="lbl">Add<span class="bd-addmore"> questions</span></span></button>`;
+  const head = `<div class="bd-head"><div class="bd-hpanels">${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side" title="Contents"' })}${add}</div>
+      ${all.length ? `<div class="bd-views">${tabs(bdShows(), bdViewOn(), "bd-jump", "choice bd-jump")}</div>` : ""}
+      <div class="bd-hpaper">${btn("Paper", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}" title="The paper: saving, printing, sharing and its layout"` })}</div></div>`;
+  const corner = all.length ? `<div class="bd-corner" role="toolbar" aria-label="Zoom and pages across">
+      <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit the pages to the space">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
+      ${tabs([["column", "One page", "page1", "One page across"], ["spread", "Two pages", "page2", "Two pages across"]], BD.view, "bd-view", "choice icons-only")}</div>` : "";
   const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Add questions and they appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
   const contentsActs = `${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
   main.innerHTML = `<h1 class="sr">Paper builder: ${esc(BD.title)}</h1><div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
     <div class="bd-body">
       <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}
         ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>
-      <section class="bd-canvas" aria-label="The paper's pages">
+      <section class="bd-canvas" aria-label="The paper's pages">${head}
         <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${esc(books.length > 1 || BD.answers ? bdBookName(b.def) : "The paper")}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
           + bdAddSlot()}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div><button class="bd-pdrop" data-act="bd-pdrop" hidden>${icon("x")}</button>
-        <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
+        ${corner}</section>
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
     </div><div class="bd-scrim" data-act="bd-close"></div></div>`;
   if (ms) for (const pg of bdSchemePages()) $(".bd-sheets", main).appendChild(pg);
@@ -1290,10 +1293,13 @@ document.addEventListener("click", ev => {
       BD.zoom = +d.d === 0 ? null : +d.d > 0 ? (BD_ZOOMS.find(z => z > p + 0.01) ?? BD.zoom) : ([...BD_ZOOMS].reverse().find(z => z < p - 0.01) ?? BD.zoom);
       return bdFit();
     }
-    case "bd-jump": BD.book = d.v; for (const b of $$(".bd-jump button")) b.setAttribute("aria-selected", String(b === t));
-      return $(`#bd-book-${d.v}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
-    case "bd-scheme": return bdSwapView(() => { BD.scheme = !BD.scheme; BD.answers = false; });
-    case "bd-answers": return bdSwapView(() => { BD.answers = !(BD.answers && !BD.scheme); BD.scheme = false; });
+    case "bd-jump": {                                      // (a booklet, the answer booklets or the marking scheme)
+      if (d.v === "ms" || d.v === "answers") return bdViewOn() === d.v ? undefined : bdSwapView(() => { BD.scheme = d.v === "ms"; BD.answers = d.v === "answers"; });
+      const from = BD.scheme || BD.answers;                 // (from them, back to the papers with the question in view kept, then
+      if (from) bdSwapView(() => { BD.scheme = BD.answers = false; });   //  to the booklet if that question is not in it)
+      if (!from || bdBookInView() !== d.v) $(`#bd-book-${d.v}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
+      BD.book = d.v; return bdMarkShown();
+    }
     case "bd-printwin": BD.docs = BD.printing = null; return bdPrintWindow();
     case "bd-printclose": BD.docs = BD.pdfJob = null; return bdCloseLayer();
     case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
@@ -1383,18 +1389,22 @@ document.addEventListener("keydown", ev => {
   if (BD.sel || BD.sp) { BD.sel = BD.sp = null; bdTools(); }
 });
 
-// the question and the booklet in view as the pages scroll: lit in the contents (kept in sight there) and the jump
+// what the pages can show, the switch over them: each of the paper's booklets (a jump to it), the answer booklets where
+// the course has them apart, and the marking scheme (each in the papers' place); which is shown
+function bdShows() {
+  const defs = bdRecipes(false), named = defs.length > 1 || bdAnswerBooks();
+  return [...defs.map((def, i) => [String(i + 1), named ? esc(bdBookName(def)) : "The paper"]), ...(bdAnswerBooks() ? [["answers", "Answer booklet"]] : []), ["ms", "Marking scheme"]];
+}
+const bdViewOn = () => BD.scheme ? "ms" : BD.answers ? "answers" : String(BD.book ?? 1);
+const bdMarkShown = () => { for (const b of $$(".bd-jump button")) b.setAttribute("aria-selected", String(b.dataset.v === bdViewOn())); };
+const bdBookInView = () => { let cur = null; for (const b of $$(".bd-book")) if (!cur || b.getBoundingClientRect().top < innerHeight / 3) cur = b; return cur?.dataset.n; };
+// the question and the booklet in view as the pages scroll: lit in the contents (kept in sight there) and the switch
 let bdSpying = false;
 function bdSpy() {
   bdSpying = false;
-  const books = $$(".bd-book");
-  if (books.length > 1) {
-    let cur = books[0];
-    for (const b of books) if (b.getBoundingClientRect().top < innerHeight / 3) cur = b;
-    if (cur.dataset.n !== BD.book) {
-      BD.book = cur.dataset.n;
-      for (const b of $$(".bd-jump button")) b.setAttribute("aria-selected", String(b.dataset.v === BD.book));
-    }
+  if (!BD.scheme && !BD.answers && $$(".bd-book").length > 1) {
+    const n = bdBookInView();
+    if (n !== BD.book) { BD.book = n; bdMarkShown(); }
   }
   let cur = null;
   for (const b of $$(":is(.bd-block, .bd-msblock)[data-first]")) { if (b.getBoundingClientRect().top < innerHeight / 3) cur = b.dataset.item; else break; }

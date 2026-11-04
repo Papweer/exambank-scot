@@ -181,7 +181,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
    and what has a Base background say the one, what has a Mantle background the other; a chosen tab
    on a track turned Base takes the scheme's Surface 0, and what is filled Surface 0 there turns Mantle when pointed at.
    (A dark scheme's Surface 0 is the same everywhere.) */
-:where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
+:where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-views, .bd-hpanels, .bd-hpaper, .bd-corner, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
        .pr-sheets, .pr-mnav) { --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); }
 :where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
        .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv, .hm-card, .hm-course) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
