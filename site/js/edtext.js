@@ -827,7 +827,7 @@ function txFxApply(tex, own, r) {
   const shown = JSON.stringify([tex, own]);
   if (shown === FX.shown) return;                           // (as it is in the question already)
   FX.shown = shown;
-  addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
+  edAddMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });   // (scaled from when its text's size changes)
   const t = FX.target, set = (run, was) => {               // (its settings as left; a printed box no longer its own)
     for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; }
     if (was !== tex) delete run._ph;
@@ -839,7 +839,7 @@ function txFxApply(tex, own, r) {
   } else if (t?.ref) {
     const o = edFind(edObjects(t.ref.fk), t.ref.id);
     const run = o?.paras[0].runs.find(x => "tex" in x);
-    if (run) { set(run, run.tex).tex = tex; edRefresh(); }
+    if (run) { set(run, run.tex).tex = tex; o.w = Math.ceil(r.w + 2); edRefresh(); }   // (its width the formula's, as one placed)
   } else if (t) {                                           // (one in the text typed in)
     const o = txObj();
     if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }, atoms[t.i].tex); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); txDraw(true); }

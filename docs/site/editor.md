@@ -600,6 +600,12 @@ table's cells either). Shown over the question, in the save's toast and on the c
   them) is typeset again when the editor opens it (`edTypesetMissing`); every page meanwhile draws it as a box about
   its LaTeX's length, marked missing (`mathsStandIn`), so one formula never stops its question drawing. A changed
   formula loses its printed box (`_ph`).
+- **A formula at another size** (its text's Size, the text tools' size, a group scaled): its drawing at the nearest
+  size it has, scaled (`edEnsureMaths`), from the question's drawings and every one typeset here (`edAddMaths`: a
+  formula typed or changed, a draft's); one with none at any size is typeset at its size, once each, then drawn
+  (`edTypesetMissing`). A text's Size scales the sizes its runs carry with it (a formula printed bigger than its words
+  keeps its share), and a formula's text its width (`edSetTextSize`); its field shows the formula's own size. A
+  formula changed in the formula editor takes its new width, as one placed does.
 
 ## How it keeps the format's rules
 

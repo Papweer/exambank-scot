@@ -52,34 +52,50 @@ const ED = {
 // ---------- opening ----------
 const { mathsBox, mathsKey, mathsOwn } = CORE.maths;
 const edMathsByTex = new Map();                             // its own settings and LaTeX -> [{sz, v}]: every size the question has it at
+function edIndexOne(k, v) {
+  const m = /^([\d.]+)([^|]*)\|([\s\S]*)$/.exec(k);
+  if (m) { const id = `${m[2]}|${m[3]}`; if (!edMathsByTex.has(id)) edMathsByTex.set(id, []); edMathsByTex.get(id).push({ sz: +m[1], v }); }
+}
 function edIndexMaths(q) {
   edMathsByTex.clear();
-  for (const [k, v] of Object.entries(q.maths || {})) {
-    const m = /^([\d.]+)([^|]*)\|([\s\S]*)$/.exec(k);
-    if (m) { const id = `${m[2]}|${m[3]}`; if (!edMathsByTex.has(id)) edMathsByTex.set(id, []); edMathsByTex.get(id).push({ sz: +m[1], v }); }
-  }
+  for (const [k, v] of Object.entries(q.maths || {})) edIndexOne(k, v);
 }
-// A formula at a size it was not typeset at (its group scaled): its SVG at the nearest size, scaled (the editor will
-// typeset it again with MathJax)
+const edAddMaths = entries => {                             // (a drawing made here, a formula typed or a draft's: scaled from too)
+  addMaths(entries);
+  for (const [k, v] of Object.entries(entries || {})) edIndexOne(k, v);
+};
+// A formula at a size it was not typeset at (its group scaled, its text's size changed): its SVG at the nearest size,
+// scaled. One with no drawing at any size (typed in the formula editor before its text's size changed, or kept
+// without one) is typeset at its size, then the page drawn again: never left a marked box
 function edEnsureMaths(q) {
+  let none = false;
   eachRun(q, (r, sz) => {
-    const have = "tex" in r && !mathsBox(r, sz) ? edMathsByTex.get(`${mathsOwn(r)}|${r.tex}`) : null;
-    if (!have?.length) return;
+    if (!("tex" in r) || mathsBox(r, sz)) return;
+    const have = edMathsByTex.get(`${mathsOwn(r)}|${r.tex}`);
+    if (!have?.length) { none = true; return; }
     const near = have.reduce((a, b) => Math.abs(b.sz - sz) < Math.abs(a.sz - sz) ? b : a), f = sz / near.sz;
     addMaths({ [mathsKey(r.tex, sz, r)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
   });
+  if (none && q === ED.q) edTypesetMissing();
 }
 // A formula drawn with no drawing kept (a copy saved before formulas were kept with it, or a file without them), or
 // typed in a part's given: typeset again as the formula editor does, then the question drawn again;
-// until then it is a marked box
+// until then it is a marked box. Each once: one MathJax cannot read is not asked again at every drawing (one it could
+// not load for is, at the next)
+const edTypesetTried = new Set();
 async function edTypesetMissing() {
   const q = ED.q, todo = [];
-  eachRun(q, (r, sz) => { if ("tex" in r && !mathsBox(r, sz)) todo.push([r, sz]); });
-  for (const p of q.parts || []) for (const r of p.given || []) if ("tex" in r && !mathsBox(r, q.style.size)) todo.push([r, q.style.size]);   // (a given: the paper's size)
+  const want = (r, sz) => {
+    const k = "tex" in r && !mathsBox(r, sz) && mathsKey(r.tex, sz, r);
+    if (k && !edTypesetTried.has(k)) { edTypesetTried.add(k); todo.push([r, sz, k]); }
+  };
+  eachRun(q, want);
+  for (const p of q.parts || []) for (const r of p.given || []) want(r, q.style.size);   // (a given: the paper's size)
   if (!todo.length) return;
-  for (const [r, sz] of todo) {
+  for (const [r, sz, k] of todo) {
     const own = fxOwnOf(r), res = await edTypeset(r.tex, sz, own, fxParams(own)).catch(() => null);
-    if (res?.ok) addMaths({ [mathsKey(r.tex, sz, own)]: { w: res.w, h: res.h, d: res.d, svg: res.svg } });
+    if (!res) edTypesetTried.delete(k);
+    else if (res.ok) edAddMaths({ [k]: { w: res.w, h: res.h, d: res.d, svg: res.svg } });
   }
   if (ED.q === q && state.page === "edit") edRefresh();
 }
@@ -1295,6 +1311,17 @@ function edResetAll() {
   dialog("Reset the whole question?", `<p>Every change in your copy goes, and it is as the bank has it again. Undo brings your changes back.</p>`,
     [["Keep my changes", "", null], ["Reset the question", "danger", () => edGoBackTo("bank")]]);
 }
+// A text's size as its field shows it: its formula's where it is one, else its own. Set, every size its runs carry is
+// scaled with it, so a formula printed bigger than its words keeps its share; a formula's width with it (it holds the
+// formula, as one placed is made), a text's lines broken again to its width
+const edTextSize = (o, st) => (edKind(o) === "Formula" ? o.paras[0].runs.find(r => "tex" in r) : null)?.size ?? o.size ?? st.size;
+function edSetTextSize(t, v, st) {
+  const f = v / edTextSize(t, st);
+  if (edKind(t) === "Formula") t.w = round2(t.w * f);
+  t.size = round2((t.size ?? st.size) * f);
+  for (const p of t.paras) for (const r of p.runs) if (r.size) r.size = round2(r.size * f);
+  txReflow(t, st);
+}
 function edSetProp(prop, raw) {
   const ref = edOne(), o = edSelObj();
   if (!o) return;
@@ -1302,7 +1329,7 @@ function edSetProp(prop, raw) {
   const set = fn => edChange(q => fn(edFind(edObjects(ref.fk, q), ref.id)), { merge: `${prop}:${ref.id}` });
   switch (prop) {
     case "x": case "y": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
-    case "size": if (Number.isFinite(v) && v > 0) set(t => { t.size = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;   // (its lines broken again: )
+    case "size": if (Number.isFinite(v) && v > 0) set(t => edSetTextSize(t, v, edStyle(ref.fk))); return;
     case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;
     case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
     case "align": return set(t => { for (const p of t.paras) { if (raw === "l") delete p.align; else p.align = raw; } });
@@ -1350,7 +1377,7 @@ function edPropsHtml() {
     body += `<p class="hint">Filled in when the question goes into a paper; can be moved.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
-    body += `<div class="ed-grid2">${edField("Size", "size", edNum(o.size || st.size))}</div>
+    body += `<div class="ed-grid2">${edField("Size", "size", edNum(edTextSize(o, st)))}</div>
       <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>
       ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { sm: true, attrs: 'data-ed="open"' })}`;
     layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>

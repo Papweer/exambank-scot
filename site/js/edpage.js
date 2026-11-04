@@ -235,7 +235,7 @@ function edDraftBack() {                                    // (edOpen: a draft 
   const d = bkDraft(ED.id), was = d && bkShort(JSON.parse(d.snap));
   if (!was || bkSnapOf(was) === ED.saved) return;
   ED.undo.push(ED.saved);
-  addMaths(was.maths);
+  edAddMaths(was.maths);
   Object.assign(ED.q, was, { maths: { ...ED.q.maths, ...was.maths } });
   if (ED.q.answer === null) delete ED.q.answer;
   ED.draftAt = d.at;
