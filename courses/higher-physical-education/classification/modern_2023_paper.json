@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method used to collect information on mental factors is the one the candidate described in (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

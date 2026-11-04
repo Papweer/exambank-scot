@@ -522,8 +522,11 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "One way in which Earth's carrying capacity for humans could be increased is the candidate's own suggestion in (b)(i), such as desalination to obtain water or increased use of fertilisers.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c.i",

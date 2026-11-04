@@ -155,7 +155,10 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The social issue chosen is the one the candidate explained in part (a)(i); the candidate names the social issue they have studied."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "b",

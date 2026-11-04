@@ -53,7 +53,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two approaches you used to develop physical factors are described, for example fartlek training and repetition drills."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,
@@ -85,7 +88,10 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The method described in (a)(i) to monitor the impact of social factors on performance development was a questionnaire."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "b",

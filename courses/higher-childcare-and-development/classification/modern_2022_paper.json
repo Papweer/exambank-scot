@@ -152,8 +152,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The piece of legislation identified in 6(a) is the one the candidate chose, for example the Children and Young People (Scotland) Act 2014.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 6,

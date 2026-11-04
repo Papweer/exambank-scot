@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The art work(s) discussed in part (a) are those the candidate has selected and studied, with their use of subject matter and/or tone discussed."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -213,7 +216,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The design work(s) the candidate selected and discussed in part (a) are the work(s) studied."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
@@ -252,7 +258,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has selected one or more design works they have studied and has discussed the designer's use of 2D shape/3D form and/or consideration of fitness for purpose in them."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method used to collect information on social factors is the one the candidate described in part (a), for example a social questionnaire of 30 questions on communication with teammates, scored always, usually, sometimes or never, and completed straight after two ten minute games."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -35,7 +38,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method used to collect information on social factors is the one the candidate described in part (a), for example a social questionnaire of 30 questions on communication with teammates, scored always, usually, sometimes or never, and completed straight after two ten minute games."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -67,7 +73,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described one approach used to develop mental factors during performance development (for example mental imagery, positive self-talk or deep breathing), and how it was carried out."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -79,7 +88,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described one approach used to develop mental factors during performance development (for example mental imagery, positive self-talk or deep breathing), and how it was carried out."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

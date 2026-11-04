@@ -212,8 +212,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two health and social care principles described in part (a) are dignity and respect, and compassion.",
-    "challenging": false
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

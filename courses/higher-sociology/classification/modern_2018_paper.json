@@ -73,7 +73,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The research study on culture and identity chosen and evaluated in part (a) is the study to be used in this part."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

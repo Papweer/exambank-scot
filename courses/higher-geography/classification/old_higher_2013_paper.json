@@ -514,8 +514,11 @@
     "depends_on": [
      "c"
     ],
-    "given": "The chosen country in part (c) is the one candidates selected as having marked differences in economic development between regions.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,

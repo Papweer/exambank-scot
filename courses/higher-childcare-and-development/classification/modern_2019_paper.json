@@ -24,8 +24,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method chosen for assessing children aged 0–3 years in (a) is a developmental checklist, which can be used from birth to check motor and sensory development, communication and co-ordination.",
-    "challenging": false
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

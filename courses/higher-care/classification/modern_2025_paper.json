@@ -224,10 +224,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "One stage of the care planning process identified in part (a) is [the stage the candidate chose, for example assessment of need, planning for care, implementation, or monitoring and review].",
+    "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "given"
     ]
    }
   ],

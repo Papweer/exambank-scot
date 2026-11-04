@@ -34,7 +34,10 @@
      "a.i",
      "a.ii"
     ],
-    "given": "One method of collecting information on mental factors has been described in part (a)(i), and a different method in part (a)(ii), each by its features: where, when, who was involved and the equipment used."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -66,7 +69,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The approach to develop emotional factors described in part (a) is Self-Talk (3R's): the performer recognises triggers that may affect emotions negatively, regroups by taking a moment to get perspective, and refocuses on the task at hand."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The art work(s) discussed in part (a) are those the candidate selected and studied, with the artist's choice of techniques and/or scale."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -115,7 +118,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The art work(s) discussed in part (a) are those the candidate has studied and chosen, with their use of texture and/or viewpoint discussed."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,
@@ -209,7 +215,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has chosen and discussed one or more design works that they have studied, and their designer's working methods and/or consideration of aesthetics."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
@@ -241,7 +250,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The design work(s) discussed in part (a) are the ones the candidate selected as studied design work(s) and discussed for the designer's(s') use of materials and/or choice of colour."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

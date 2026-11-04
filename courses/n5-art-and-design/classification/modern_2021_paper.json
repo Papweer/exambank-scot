@@ -26,7 +26,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two artworks by different artists that the candidate has studied, and commented on in part (a), are based on similar subject matter and/or the same theme."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

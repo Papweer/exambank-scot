@@ -26,7 +26,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two artworks by different artists that you have studied, based on similar subject matter and/or the same theme, are those you selected in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -185,7 +188,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two designs by different designers that you have studied, from the same design area, are the ones you identified and commented on in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,

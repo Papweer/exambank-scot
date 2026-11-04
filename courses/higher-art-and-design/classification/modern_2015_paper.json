@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The artist's artwork(s) discussed in part (a) are those the candidate selected as relevant to the statement: Every artwork tells a story."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -115,7 +118,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has selected and discussed art work(s) by an artist they have studied, relevant to the statement: Art is an experience."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,
@@ -207,7 +213,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has selected and discussed design work(s) by a designer they have studied, relevant to the statement: Good design keeps the user happy."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
@@ -239,7 +248,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The design work(s) discussed in part (a) are those the candidate selected as relevant to the statement: Good design is obvious."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

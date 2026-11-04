@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The artist you have studied in part (a) is the artist chosen for this part."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -208,7 +211,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The designer studied in part (a) is the designer of the design the candidate identified."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,

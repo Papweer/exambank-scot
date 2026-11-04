@@ -153,7 +153,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The social issue chosen is one other than differential achievement in education, as explained in (c)(i)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

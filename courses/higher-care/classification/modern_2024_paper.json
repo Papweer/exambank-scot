@@ -47,8 +47,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The key feature of Rogers' theory of self described in (a) is the one the candidate chose (for example self-concept: the link between self-image, ideal self and self-esteem).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

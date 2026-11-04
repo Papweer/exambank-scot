@@ -107,9 +107,12 @@
     "depends_on": [
      "a"
     ],
-    "given": "The theory of language development described in part (a) is Chomsky's theory, which holds that every child has an innate Language Acquisition Device and should be bathed in language.",
+    "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

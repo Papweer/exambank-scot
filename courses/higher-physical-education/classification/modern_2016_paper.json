@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method used to collect information about the impact of mental factors on performance is the one described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

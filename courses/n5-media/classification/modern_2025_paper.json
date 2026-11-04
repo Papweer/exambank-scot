@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two institutional factors relevant to the media content you have studied have been described."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

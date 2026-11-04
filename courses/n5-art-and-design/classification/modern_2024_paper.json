@@ -26,7 +26,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has chosen two artworks by different artists that they have studied, based on similar subject matter or the same theme, and has commented on them in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -185,7 +188,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has identified two designs by different designers who have worked in the same design area, and has commented on them in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,

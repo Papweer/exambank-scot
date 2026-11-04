@@ -187,8 +187,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "One of the principles of the Health and Social Care Standards you described is compassion: carers are sensitive to the needs and wishes of the individual and offer nurturing care and support.",
-    "challenging": false
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,

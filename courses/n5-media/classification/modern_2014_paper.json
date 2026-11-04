@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two representations in media content you have studied, as described in part (a), are given by the candidate."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -55,7 +58,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The tone of the media content you have studied, as described in part (a), conveys a particular mood or feeling."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

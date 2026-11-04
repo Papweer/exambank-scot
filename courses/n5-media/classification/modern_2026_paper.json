@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The representations in the media content studied have been constructed as described in part (a); the candidate's own description of how they were constructed is not reproduced here."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -105,7 +108,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two audience reactions to media content you have studied have been described in part (a); the candidate's own chosen reactions are used here."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,
@@ -137,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The attitudes and/or behaviour that can be influenced by the media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,

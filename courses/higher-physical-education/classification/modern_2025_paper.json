@@ -103,7 +103,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The approach used to develop social factors described in (a) is the approach the candidate chose and described."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -300,8 +303,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The approach described in (a) to develop emotional factors for an individual activity is a mental/emotional control technique, such as visualisation, snapping, trigger words or deep breathing, used by the performer to control fear under pressure and anger when things go wrong.",
-    "material": "context"
+    "given": "",
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 10,

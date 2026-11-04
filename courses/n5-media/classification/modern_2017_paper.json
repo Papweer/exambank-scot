@@ -83,7 +83,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The genre conventions of the media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

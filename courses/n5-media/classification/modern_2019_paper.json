@@ -43,7 +43,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two audiences targeted by the media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,
@@ -75,7 +78,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The narrative of the media content you have studied has been described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -107,7 +113,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two institutional factors of the media content you have studied are described in your answer to part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

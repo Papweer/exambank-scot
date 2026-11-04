@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two artworks you have studied are by different artists and are based on similar subject matter and/or the same theme."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

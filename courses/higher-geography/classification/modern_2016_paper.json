@@ -50,8 +50,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The environmental conflicts caused by the various land uses in the glaciated upland area are those explained in part (a).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

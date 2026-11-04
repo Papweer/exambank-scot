@@ -103,7 +103,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The approach to develop physical factors described in part (a) is resisted training, using a parachute attached to a band around the waist to sprint to the end of the field."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -115,7 +118,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The approach to develop physical factors described in part (a) is resisted training, using a parachute attached to a band around the waist to sprint to the end of the field."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

@@ -506,8 +506,11 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The factor that influences oceanic circulation is named by the candidate in part (a)(i).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "b",
@@ -699,8 +702,11 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The method of producing hydrogen named in part (a)(i) is the one to describe.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "b.i",

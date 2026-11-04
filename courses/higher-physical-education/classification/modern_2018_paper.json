@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method(s) used to collect information about the impact of emotional factors on performance were those described by the candidate in part (a), for example a questionnaire such as SCAT, an observation schedule or a profiling sheet, with details of when, where and how it was carried out."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -119,8 +122,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The factors referred to in part (a) are physical factors and one other factor selected from mental, emotional or social.",
-    "material": "context"
+    "given": "",
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

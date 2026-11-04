@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The method used to collect information on social factors is the one the candidate described in part (a), for example a social questionnaire or a performance profile wheel."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

@@ -63,7 +63,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The representations described in media content the candidate has studied are those the candidate described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -130,7 +133,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The media content you have studied is intended to perform a public service in the ways you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,

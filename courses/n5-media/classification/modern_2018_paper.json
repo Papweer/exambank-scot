@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two representations in media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -105,7 +108,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The two preferred readings in the media content studied are those described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

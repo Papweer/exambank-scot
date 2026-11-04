@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The genre conventions of the media content the candidate has studied have been described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -55,7 +58,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two representations in media content you have studied have been described, as chosen by the candidate in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,

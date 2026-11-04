@@ -23,7 +23,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The genre conventions of the media content the candidate has studied are those the candidate described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,
@@ -95,7 +98,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The institutional factor(s) of the media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,
@@ -127,7 +133,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The attitudes or behaviours influenced by the media content you have studied are those you described in part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,
