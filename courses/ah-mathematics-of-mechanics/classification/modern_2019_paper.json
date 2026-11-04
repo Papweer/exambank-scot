@@ -313,6 +313,7 @@
     "marks": 1,
     "topic": "SKILLS.justify",
     "skills": [
+     "SKILLS.justify",
      "SKILLS.modelling"
     ],
     "kind": "explanation",

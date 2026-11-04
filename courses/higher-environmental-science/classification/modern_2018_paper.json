@@ -20,7 +20,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -31,7 +33,9 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -197,7 +201,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -221,7 +227,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -232,7 +240,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -254,7 +264,9 @@
     "label": "b.iv",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -310,7 +322,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -443,7 +457,9 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -454,7 +470,9 @@
     "label": "c.iii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],

@@ -798,7 +798,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [
      "given-relationship"

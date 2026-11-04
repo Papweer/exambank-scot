@@ -1058,7 +1058,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1071,6 +1073,7 @@
     "marks": 3,
     "topic": "SKILLS.colorimetry",
     "skills": [
+     "SKILLS.colorimetry",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -1134,7 +1137,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1146,7 +1151,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1161,7 +1168,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM"
@@ -1177,7 +1186,9 @@
     "label": "a.iv",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [
@@ -1191,7 +1202,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1395,7 +1408,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1407,7 +1422,9 @@
     "label": "d",
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",

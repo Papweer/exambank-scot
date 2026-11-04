@@ -1347,7 +1347,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

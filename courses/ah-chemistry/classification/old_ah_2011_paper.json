@@ -31,7 +31,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -983,7 +985,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1021,6 +1025,7 @@
     "marks": 1,
     "topic": "SKILLS.volumetric",
     "skills": [
+     "SKILLS.volumetric",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",
@@ -1061,6 +1066,7 @@
     "marks": 3,
     "topic": "SKILLS.volumetric",
     "skills": [
+     "SKILLS.volumetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",

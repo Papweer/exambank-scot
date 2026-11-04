@@ -1128,7 +1128,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1140,7 +1142,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1152,7 +1156,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1164,7 +1170,9 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1224,7 +1232,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],

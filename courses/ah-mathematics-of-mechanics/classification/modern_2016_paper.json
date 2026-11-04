@@ -241,7 +241,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.modelling",
-    "skills": [],
+    "skills": [
+     "SKILLS.modelling"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

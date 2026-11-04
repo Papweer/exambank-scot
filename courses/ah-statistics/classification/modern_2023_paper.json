@@ -236,7 +236,9 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "SKILLS.critique",
-    "skills": [],
+    "skills": [
+     "SKILLS.critique"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -252,6 +254,7 @@
     "marks": 2,
     "topic": "SKILLS.critique",
     "skills": [
+     "SKILLS.critique",
      "SKILLS.interpret"
     ],
     "kind": "explanation",

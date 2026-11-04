@@ -423,7 +423,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.techniques",
-    "skills": [],
+    "skills": [
+     "SKILLS.techniques"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

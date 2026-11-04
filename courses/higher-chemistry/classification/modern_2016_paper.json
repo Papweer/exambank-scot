@@ -1171,6 +1171,7 @@
     "marks": 2,
     "topic": "SKILLS.techniques",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",

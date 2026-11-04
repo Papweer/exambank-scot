@@ -239,7 +239,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "formula",
     "relationships": [
      "n=cV"
@@ -769,7 +771,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -781,7 +785,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1034,6 +1040,7 @@
     "marks": 2,
     "topic": "SKILLS.gravimetric",
     "skills": [
+     "SKILLS.gravimetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -1204,6 +1211,7 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.preparative"
     ],
     "kind": "recall",

@@ -396,7 +396,9 @@
     "label": "a",
     "marks": 4,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],

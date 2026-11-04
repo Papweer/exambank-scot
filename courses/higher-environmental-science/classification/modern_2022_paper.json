@@ -109,7 +109,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -121,7 +123,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -180,6 +184,7 @@
     "marks": 1,
     "topic": "SKILLS.sources",
     "skills": [
+     "SKILLS.sources",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -204,6 +209,7 @@
     "marks": 5,
     "topic": "SKILLS.decision",
     "skills": [
+     "SKILLS.decision",
      "SKILLS.sources"
     ],
     "kind": "open",
@@ -380,6 +386,7 @@
     "marks": 1,
     "topic": "SKILLS.method",
     "skills": [
+     "SKILLS.method",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -392,7 +399,9 @@
     "label": "c.ii",
     "marks": 2,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -584,7 +593,9 @@
     "label": "b.iv",
     "marks": 1,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -770,7 +781,9 @@
     "label": "a.i",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -781,7 +794,9 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -834,7 +849,9 @@
     "label": "c.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

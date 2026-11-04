@@ -97,7 +97,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -581,6 +583,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -939,7 +942,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -951,7 +956,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -963,7 +970,9 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1155,7 +1164,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1238,6 +1249,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
+     "SKILLS.data",
      "SKILLS.numeracy"
     ],
     "kind": "formula",
@@ -1264,6 +1276,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -1289,7 +1302,9 @@
     "label": "d.i",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1301,7 +1316,9 @@
     "label": "d.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [
@@ -1315,7 +1332,9 @@
     "label": "d.iii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [

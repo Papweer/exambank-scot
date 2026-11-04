@@ -258,6 +258,7 @@
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
     "skills": [
+     "SKILLS.stoichiometry",
      "SKILLS.volumetric"
     ],
     "kind": "formula",
@@ -463,7 +464,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -794,7 +797,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -806,7 +811,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -819,6 +826,7 @@
     "marks": 3,
     "topic": "SKILLS.colorimetry",
     "skills": [
+     "SKILLS.colorimetry",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -1137,7 +1145,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1149,7 +1159,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1161,7 +1173,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "experimental",
     "relationships": [
      "c1V1/n1=c2V2/n2"
@@ -1267,7 +1281,9 @@
     "label": "b.i",
     "marks": 3,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1283,7 +1299,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

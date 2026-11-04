@@ -484,6 +484,7 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",

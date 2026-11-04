@@ -64,6 +64,23 @@ def test_merge_keeps_the_fixed_fields_and_drops_what_the_course_leaves_out(tmp_p
                                                                                                     #  its fixed with it)
 
 
+def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch):
+    d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 2, "parts": [
+        {"label": "a", "marks": 1}, {"label": "b", "marks": 1}]}])
+    (tmp_path / "review.json").write_text("{}")
+    answers = {"modern_2024_p1_q1": {"on_course": "yes"},
+               "modern_2024_p1_q1:a": {"topic": "SKILLS.data", "skills": []},
+               "modern_2024_p1_q1:b": {"topic": "SKILLS.numeracy", "skills": ["SKILLS.data"]}}
+    monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
+    monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
+    monkeypatch.setattr(classify, "store", lambda: {"parts": answers, "runs": []})
+    monkeypatch.setattr(classify, "catalogue", lambda: [{"id": "modern_2024_p1_q1"}])
+    monkeypatch.setattr(classify, "LABELS", ["topic", "skills"])
+    classify.merge()
+    a, b = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
+    assert (a["skills"], b["skills"]) == (["SKILLS.data"], ["SKILLS.numeracy", "SKILLS.data"])   # (its skill as its topic too)
+
+
 def test_a_field_asked_alone_is_merged_alone_and_touches_no_paid_label(tmp_path, monkeypatch):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
         {"label": "a", "marks": 1, "topic": "HAND", "fixed": ["topic"]},

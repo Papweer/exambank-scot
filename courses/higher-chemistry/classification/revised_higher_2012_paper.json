@@ -1003,7 +1003,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1015,7 +1017,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1289,6 +1293,7 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.techniques"
     ],
     "kind": "experimental",
@@ -1302,7 +1307,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.techniques",
-    "skills": [],
+    "skills": [
+     "SKILLS.techniques"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

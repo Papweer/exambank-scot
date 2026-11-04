@@ -29,7 +29,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -370,7 +372,9 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -428,7 +432,9 @@
     "label": "b.iii.A",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -439,7 +445,9 @@
     "label": "b.iii.B",
     "marks": 2,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

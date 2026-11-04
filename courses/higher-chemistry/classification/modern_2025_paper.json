@@ -553,6 +553,7 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",
@@ -1519,7 +1520,9 @@
     "label": "d",
     "marks": 2,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],

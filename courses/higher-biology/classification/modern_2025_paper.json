@@ -1474,6 +1474,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "formula",
@@ -1490,7 +1491,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1637,6 +1640,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
+     "SKILLS.data",
      "SKILLS.numeracy"
     ],
     "kind": "graph",

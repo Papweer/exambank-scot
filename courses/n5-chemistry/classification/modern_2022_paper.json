@@ -1207,7 +1207,9 @@
     "label": "c.iii.B",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],

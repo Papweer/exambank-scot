@@ -764,7 +764,9 @@
     "label": "e",
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "ppm",
@@ -802,6 +804,7 @@
     "marks": 2,
     "topic": "SKILLS.gravimetric",
     "skills": [
+     "SKILLS.gravimetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -818,7 +821,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "mean",
@@ -834,7 +839,9 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -949,6 +956,7 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.preparative"
     ],
     "kind": "recall",
@@ -1061,7 +1069,9 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "%yield",
@@ -1185,7 +1195,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1401,7 +1413,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=cV"

@@ -638,6 +638,7 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
     "kind": "recall",
@@ -662,6 +663,7 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.techniques"
     ],
     "kind": "recall",
@@ -889,7 +891,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.apparatus",
-    "skills": [],
+    "skills": [
+     "SKILLS.apparatus"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

@@ -1243,7 +1243,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.experimental",
-    "skills": [],
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [
      "given-relationship"

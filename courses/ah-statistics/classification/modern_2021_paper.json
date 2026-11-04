@@ -759,6 +759,7 @@
     "marks": 1,
     "topic": "SKILLS.critique",
     "skills": [
+     "SKILLS.critique",
      "SKILLS.interpret"
     ],
     "kind": "explanation",

@@ -1083,6 +1083,7 @@
     "marks": 1,
     "topic": "SKILLS.volumetric",
     "skills": [
+     "SKILLS.volumetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -1100,6 +1101,7 @@
     "marks": 2,
     "topic": "SKILLS.volumetric",
     "skills": [
+     "SKILLS.volumetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -1178,7 +1180,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1190,7 +1194,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1205,7 +1211,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1497,7 +1505,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

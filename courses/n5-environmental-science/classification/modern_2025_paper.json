@@ -70,7 +70,9 @@
     "label": "c.iii.A",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -92,7 +94,9 @@
     "label": "c.iv",
     "marks": 1,
     "topic": "SKILLS.method",
-    "skills": [],
+    "skills": [
+     "SKILLS.method"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -402,7 +406,9 @@
     "label": "b",
     "marks": 3,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -787,7 +793,9 @@
     "label": "e.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -799,7 +807,9 @@
     "label": "e.iii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -824,6 +834,7 @@
     "marks": 4,
     "topic": "SKILLS.decision",
     "skills": [
+     "SKILLS.decision",
      "SKILLS.sources"
     ],
     "kind": "open",

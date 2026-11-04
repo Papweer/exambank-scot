@@ -526,7 +526,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "formula",
     "relationships": [
      "c1V1/n1=c2V2/n2"
@@ -550,7 +552,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM"
@@ -690,6 +694,7 @@
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
     "skills": [
+     "SKILLS.stoichiometry",
      "SKILLS.numeracy"
     ],
     "kind": "calculation",
@@ -786,7 +791,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -802,6 +809,7 @@
     "marks": 2,
     "topic": "SKILLS.volumetric",
     "skills": [
+     "SKILLS.volumetric",
      "SKILLS.stoichiometry"
     ],
     "kind": "calculation",
@@ -859,7 +867,9 @@
     "label": "a.i.A",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -895,7 +905,9 @@
     "label": "a.ii.A",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -907,7 +919,9 @@
     "label": "a.ii.B",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -919,7 +933,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "formula",
     "relationships": [
      "c1V1/n1=c2V2/n2"
@@ -934,6 +950,7 @@
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
     "skills": [
+     "SKILLS.stoichiometry",
      "SKILLS.numeracy"
     ],
     "kind": "calculation",
@@ -1157,6 +1174,7 @@
     "marks": 1,
     "topic": "SKILLS.preparative",
     "skills": [
+     "SKILLS.preparative",
      "SKILLS.apparatus"
     ],
     "kind": "recall",
@@ -1170,7 +1188,9 @@
     "label": "a.i.B",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1182,7 +1202,9 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1194,7 +1216,9 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1210,7 +1234,9 @@
     "label": "a.iv",
     "marks": 2,
     "topic": "SKILLS.purity",
-    "skills": [],
+    "skills": [
+     "SKILLS.purity"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1323,6 +1349,7 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.preparative"
     ],
     "kind": "recall",
@@ -1371,6 +1398,7 @@
     "marks": 1,
     "topic": "SKILLS.preparative",
     "skills": [
+     "SKILLS.preparative",
      "SKILLS.experimental"
     ],
     "kind": "experimental",

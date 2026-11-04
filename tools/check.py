@@ -55,6 +55,8 @@ def main():
                     continue
                 if p["topic"] not in topics or not set(p["skills"]) <= skills or p["kind"] not in kinds:
                     problem(f"{at} {p['label']}: unknown topic, skill or kind")
+                if p["topic"].startswith("SKILLS.") and p["topic"] not in p["skills"]:   # (fields.md: its skill as its topic too)
+                    problem(f"{at} {p['label']}: topic {p['topic']} not among its skills")
                 if not set(p["relationships"]) <= codes:
                     problem(f"{at} {p['label']}: unknown relationship code")
                 if not set(p["depends_on"]) <= set(mine[:i]):

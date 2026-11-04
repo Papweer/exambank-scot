@@ -252,7 +252,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.testing",
-    "skills": [],
+    "skills": [
+     "SKILLS.testing"
+    ],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],

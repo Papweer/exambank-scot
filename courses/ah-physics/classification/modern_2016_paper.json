@@ -1050,6 +1050,7 @@
     "marks": 3,
     "topic": "SKILLS.experimental",
     "skills": [
+     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
     "kind": "open",

@@ -230,7 +230,7 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
 - The reasons (`why`, `sure` and their challenging twins) stay in `runs.json`; the review page shows them.
 
 `classify.py merge` writes the newest answers into each kept question's file, leaving the facts and every field
-listed in `fixed` alone. The pipeline reads the facts (the marks); `export-site` reads the labels and works out each
+listed in `fixed` alone, and lists a part's `SKILLS` topic among its skills too (fields.md; `check.py` holds it). The pipeline reads the facts (the marks); `export-site` reads the labels and works out each
 question's from its parts'.
 
 ## Challenging, from the statistics and the reports

@@ -394,6 +394,7 @@
     "marks": 20,
     "topic": "SKILLS.map",
     "skills": [
+     "SKILLS.map",
      "SKILLS.data",
      "SKILLS.research"
     ],

@@ -30,6 +30,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
+     "SKILLS.data",
      "SKILLS.sources"
     ],
     "kind": "formula",
@@ -54,6 +55,7 @@
     "marks": 3,
     "topic": "SKILLS.data",
     "skills": [
+     "SKILLS.data",
      "SKILLS.sources"
     ],
     "kind": "explanation",
@@ -198,6 +200,7 @@
     "marks": 5,
     "topic": "SKILLS.decision",
     "skills": [
+     "SKILLS.decision",
      "SKILLS.sources"
     ],
     "kind": "open",
@@ -257,7 +260,9 @@
     "label": "b.iii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -308,7 +313,9 @@
     "label": "d.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -552,7 +559,9 @@
     "label": "b.i",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],

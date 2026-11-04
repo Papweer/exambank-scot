@@ -210,7 +210,9 @@
     "label": "q",
     "marks": 3,
     "topic": "SKILLS.map",
-    "skills": [],
+    "skills": [
+     "SKILLS.map"
+    ],
     "kind": "map",
     "relationships": [],
     "depends_on": [],

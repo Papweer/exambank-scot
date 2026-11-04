@@ -960,6 +960,7 @@
     "marks": 2,
     "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.techniques"
     ],
     "kind": "experimental",

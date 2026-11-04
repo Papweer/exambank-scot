@@ -43,7 +43,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.feasibility",
-    "skills": [],
+    "skills": [
+     "SKILLS.feasibility"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -55,7 +57,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.testing",
-    "skills": [],
+    "skills": [
+     "SKILLS.testing"
+    ],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -475,7 +479,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.use_case",
-    "skills": [],
+    "skills": [
+     "SKILLS.use_case"
+    ],
     "kind": "design",
     "relationships": [],
     "depends_on": [],

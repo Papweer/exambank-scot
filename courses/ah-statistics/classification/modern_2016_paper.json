@@ -209,7 +209,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.critique",
-    "skills": [],
+    "skills": [
+     "SKILLS.critique"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

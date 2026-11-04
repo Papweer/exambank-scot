@@ -1367,7 +1367,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -1391,7 +1393,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "SKILLS.apparatus",
-    "skills": [],
+    "skills": [
+     "SKILLS.apparatus"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1467,7 +1471,9 @@
     "label": "d.iii",
     "marks": 2,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -1511,7 +1517,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SKILLS.techniques",
-    "skills": [],
+    "skills": [
+     "SKILLS.techniques"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1523,7 +1531,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.apparatus",
-    "skills": [],
+    "skills": [
+     "SKILLS.apparatus"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

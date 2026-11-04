@@ -914,6 +914,9 @@ def merge():
                         p[f] = values[key][f]
                 if p.get("material") == "none":     # (no material: nothing to say)
                     del p["material"]
+                if p.get("topic", "").startswith("SKILLS.") and p["topic"] not in p.get("skills", []):
+                    p["skills"] = [p["topic"]] + p.get("skills", [])   # (a part with no content of its own: its skill as
+                                                                        #  its topic and among its skills, fields.md)
                 for f, v in verdicts.items():
                     if key in v:
                         p[f] = v[key]

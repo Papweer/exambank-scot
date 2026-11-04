@@ -442,7 +442,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
      "empirical-formula",
@@ -533,7 +535,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.stoichiometry",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "formula",
     "relationships": [
      "c1V1/n1=c2V2/n2"
@@ -629,7 +633,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.gravimetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.gravimetric"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -651,7 +657,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.purity",
-    "skills": [],
+    "skills": [
+     "SKILLS.purity"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -674,6 +682,7 @@
     "marks": 1,
     "topic": "SKILLS.preparative",
     "skills": [
+     "SKILLS.preparative",
      "SKILLS.apparatus"
     ],
     "kind": "recall",
@@ -832,7 +841,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -844,7 +855,9 @@
     "label": "b.i",
     "marks": 2,
     "topic": "SKILLS.volumetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.volumetric"
+    ],
     "kind": "calculation",
     "relationships": [
      "mean",
@@ -861,6 +874,7 @@
     "marks": 2,
     "topic": "SKILLS.stoichiometry",
     "skills": [
+     "SKILLS.stoichiometry",
      "SKILLS.volumetric"
     ],
     "kind": "calculation",
@@ -1223,7 +1237,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [
      "given-relationship"
@@ -1237,7 +1253,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1249,7 +1267,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1381,7 +1401,9 @@
     "label": "c.i.A",
     "marks": 2,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1393,7 +1415,9 @@
     "label": "c.i.B",
     "marks": 1,
     "topic": "SKILLS.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.colorimetry"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

@@ -89,7 +89,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.use_case",
-    "skills": [],
+    "skills": [
+     "SKILLS.use_case"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -101,7 +103,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.use_case",
-    "skills": [],
+    "skills": [
+     "SKILLS.use_case"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
