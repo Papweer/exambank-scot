@@ -97,7 +97,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Semiconductors (n-type doping and charge carriers) are not on the current course."
+  "course_note": "The single part tests n-type semiconductors and their charge carriers (electrons versus positive holes), which the current course does not include (OFF.conductors)."
  },
  {
   "part": 1,
@@ -119,7 +119,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the hydrolysis of period 2 and 3 chlorides (chlorides fuming in water), old AH content the current course dropped."
+  "course_note": "The whole question tests which chloride fumes in water, the reactions of period 2 and 3 chlorides with water (PCl3 hydrolysed to give HCl fumes). The current course no longer has this old AH content on oxides, chlorides and hydrides."
  },
  {
   "part": 1,
@@ -141,7 +141,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests an oxide's acidic, basic or amphoteric character from its reactions, part of the old course's oxides of the periodic table, which the current course dropped."
+  "course_note": "The whole question tests whether zinc oxide is acidic, basic or amphoteric from its reactions with acid and alkali, which belongs to the old course's oxides of the periodic table and is not in the current course specification."
  },
  {
   "part": 1,
@@ -190,7 +190,7 @@
     "skills": [
      "SKILLS.stoichiometry"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "mole-ratio"
     ],
@@ -225,7 +225,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the temperature change through a neutralisation, a thermometric titration. Measuring enthalpies of neutralisation was old AH thermochemistry that the current course does not have."
+  "course_note": "The question tests the shape of a thermometric titration curve for a strong acid with a strong alkali (temperature rises to the equivalence point at 25 cm3, then falls as excess cold alkali is added). Enthalpy of neutralisation measured from temperature change was old AH thermochemistry and is not in the current course."
  },
  {
   "part": 1,
@@ -271,7 +271,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question turns on partition between stationary and mobile phases in gas–liquid and paper chromatography, which the current course dropped. Recrystallisation and solvent extraction are still on the course."
+  "course_note": "The marks turn on knowing which techniques work by partition between two phases: gas-liquid and paper chromatography (stationary and mobile phases), which the current course no longer has, set beside solvent extraction and recrystallisation, which are on it. The part cannot be answered without the off-course chromatography content."
  },
  {
   "part": 1,
@@ -747,7 +747,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question compares the acid strengths of phenols, alcohols and carboxylic acids from their structures. This is old AH content the current course has dropped."
+  "course_note": "The question compares the pH of solutions of phenol, alcohols and carboxylic acids, which tests their relative acid strengths from structure. The current course does not include this old AH content (OFF.organic)."
  },
  {
   "part": 1,
@@ -769,7 +769,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Comparing the strengths of aliphatic and aromatic, primary and secondary amines as bases is old AH content that the current course dropped (OFF.equilibria)."
+  "course_note": "Comparing the strengths of aliphatic and aromatic, primary and secondary amines as bases is old AH content (bases' strengths compared, as aromatic against aliphatic amines) that the current course no longer has (OFF.equilibria)."
  },
  {
   "part": 1,
@@ -990,7 +990,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test an enthalpy of solution cycle with lattice and hydration enthalpies, old AH content the current course dropped (OFF.thermochemistry)."
+  "course_note": "All parts test a solution enthalpy cycle with lattice and hydration enthalpies, old AH content the current course dropped (OFF.thermochemistry)."
  },
  {
   "part": 2,
@@ -1070,13 +1070,13 @@
     "depends_on": [
      "b"
     ],
-    "given": "The ion-electron equation for the reduction of iodate ions to iodine is 2IO₃⁻ + 12H⁺ + 10e⁻ → I₂ + 6H₂O.",
+    "given": "The ion-electron equation for the reduction of iodate ions to iodine in acidic conditions is 2IO₃⁻ + 12H⁺ + 10e⁻ → I₂ + 6H₂O.",
     "routine": true,
     "challenging": false
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) and (c) test electrochemical cells (the standard hydrogen electrode's conditions and ΔG° = −nFE°), which the current course dropped. Part (b), an ion-electron equation, is on the course."
+  "course_note": "Parts (a) and (c) test electrochemical cells (the standard conditions of the hydrogen reference electrode, and ΔG° = −nFE°), which the current course no longer has. Part (b), an ion-electron equation, is on the course."
  },
  {
   "part": 2,
@@ -1343,7 +1343,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(c) tests identifying a carbonyl compound from the melting point of its 2,4-dinitrophenylhydrazine (Brady's reagent) derivative, which the current course no longer has."
+  "course_note": "(c) tests identifying a ketone from the melting point of its 2,4-dinitrophenylhydrazine (Brady's reagent) derivative, which the current course no longer has. Parts (a), (b) and (d) are on the course."
  },
  {
   "part": 2,
@@ -1438,12 +1438,10 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "Compound A has molecular formula C₄H₈O₂.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -1523,7 +1521,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c) and (d) test hybridisation using d orbitals in interhalogens, and why ClF7 cannot form from chlorine's size, which the current course dropped. Parts (a) and (b), oxidation states and a shape, are on the course."
+  "course_note": "Parts (c) and (d) are off the course: (c) hybridisation using d orbitals (sp3d, sp3d2, sp3d3) in interhalogens and (d) why ClF7 cannot exist from chlorine's small size, both old-course lattice and bonding content. Parts (a) oxidation numbers and (b) the shape from electron pairs are on the course."
  },
  {
   "part": 2,
@@ -1576,18 +1574,17 @@
     "marks": 1,
     "topic": "INORG.transition_metals",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [
-     "b.i",
-     "b.ii"
+     "b.i"
     ],
-    "given": "The empirical formula for X is YBa₂Cu₃O₇ and the average oxidation state of copper in X is +2·33.",
+    "given": "The empirical formula for X is YBa₂Cu₃O₇.",
     "routine": false,
     "challenging": true
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a), the resistance of a superconductor against temperature, is off the current course (superconductors). Parts (b)(i)–(iii) on empirical formulae and oxidation states are on it."
+  "course_note": "Part (a), the sketch of a superconductor's resistance against temperature, is off the current course (superconductors). Parts (b)(i)-(iii), on empirical formulae and oxidation states, are on it."
  }
 ]

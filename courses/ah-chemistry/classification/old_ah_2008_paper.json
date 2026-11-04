@@ -87,7 +87,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Ionic lattice structures of sodium and caesium chloride (6:6 and 8:8 coordination) are old AH bonding content the current course dropped."
+  "course_note": "Coordination numbers in the sodium chloride (6:6) and caesium chloride (8:8) ionic lattices are old AH bonding content that the current course does not have."
  },
  {
   "part": 1,
@@ -109,7 +109,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Ionic crystal structures decided by ion radii (radius ratio) are old AH bonding content that the current course dropped."
+  "course_note": "Identical crystal structures of ionic compounds explained by similar ionic radii is old AH lattice and bonding content (radius ratio), which the current course does not have."
  },
  {
   "part": 1,
@@ -131,7 +131,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Hydrides across period 3 and their reactions with water (acidic or basic solutions) are old AH content the current course no longer has."
+  "course_note": "The single part asks which period 3 hydride gives the most acidic solution in water. The behaviour of hydrides across the periodic table and their reactions with water is old AH content that the current course does not have."
  },
  {
   "part": 1,
@@ -175,7 +175,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the acid–base character of oxides across a period (old AH Unit 1 periodic table content), which the current course no longer has."
+  "course_note": "The whole question tests the acid–base character of period oxides (basic, amphoteric, acidic) across a period, which belongs to the old AH oxides, chlorides and hydrides content and is not in the current course specification."
  },
  {
   "part": 1,
@@ -276,7 +276,7 @@
     "marks": 1,
     "topic": "PHYS.equilibrium",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -405,7 +405,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Electrochemical cell with standard electrode potentials (OFF.electrochemistry) is not on the current course."
+  "course_note": "The part uses standard electrode potentials in a cell with a salt bridge to decide which species is reduced (OFF.electrochemistry), which the current course does not have."
  },
  {
   "part": 1,
@@ -427,7 +427,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is a standard cell emf from electrode potentials (Al|Al³⁺||Cu²⁺|Cu), electrochemistry the current course dropped."
+  "course_note": "The whole question is the standard emf of a cell from standard electrode potentials (Al|Al³⁺||Cu²⁺|Cu), a cell diagram and electrode potentials that the current course does not have."
  },
  {
   "part": 1,
@@ -449,7 +449,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is ΔG° = −nFE° for an electrochemical cell, which the current course no longer has (OFF.electrochemistry)."
+  "course_note": "The whole question uses ΔG° = −nFE° to find a free energy change from a cell's standard electrode potential, which the current course does not have (OFF.electrochemistry)."
  },
  {
   "part": 1,
@@ -598,7 +598,7 @@
     "skills": [
      "SKILLS.stoichiometry"
     ],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "mole-ratio"
     ],
@@ -620,7 +620,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -792,7 +792,7 @@
     "marks": 1,
     "topic": "ORG.infrared",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1166,7 +1166,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test Born–Haber cycles (enthalpies of sublimation and ionisation from the data booklet, lattice enthalpy, the cycle summed), old AH content the current course dropped (OFF.thermochemistry)."
+  "course_note": "All parts test Born–Haber cycles (enthalpy of sublimation and ionisation read from the data booklet, lattice enthalpy, summing the cycle to find an enthalpy of formation). This is old AH content that the current course no longer has (OFF.thermochemistry)."
  },
  {
   "part": 2,
@@ -1314,7 +1314,7 @@
     "marks": 1,
     "topic": "PHYS.buffers_indicators",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [
      "pH=pKIn±1"
     ],
@@ -1421,7 +1421,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "The reaction is second order overall: first order with respect to 1-bromobutane and first order with respect to hydroxide ions.",
+    "given": "The reaction is second order overall.",
     "routine": true,
     "challenging": true
    }
@@ -1462,7 +1462,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1498,7 +1498,7 @@
     "marks": 1,
     "topic": "SKILLS.preparative",
     "skills": [],
-    "kind": "experimental",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1548,7 +1548,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1557,7 +1557,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(ii) tests identifying a ketone from the melting point of its 2,4-dinitrophenylhydrazone derivative (Brady's reagent), which the current course dropped; the other parts are on the course with the reaction shown."
+  "course_note": "(b)(ii) tests identifying an unknown ketone from the melting point of its 2,4-dinitrophenylhydrazone derivative (Brady's reagent), content the current course no longer has. The other parts are on the course, with the reaction shown by the question."
  },
  {
   "part": 2,

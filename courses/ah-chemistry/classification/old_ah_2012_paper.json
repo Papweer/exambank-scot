@@ -187,7 +187,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is a solubility product calculation, which the current course no longer has (OFF.equilibria)."
+  "course_note": "The whole question is a solubility product calculation (solubility of silver chloride from Ks), which the current course no longer has (OFF.equilibria)."
  },
  {
   "part": 1,
@@ -331,7 +331,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the temperature change during a neutralisation (a thermometric titration), the old course's measured enthalpy of neutralisation, which the current course dropped."
+  "course_note": "The question tests how temperature changes during a neutralisation (a thermometric titration): heat released until the acid and alkali are equivalent, then cooling as excess acid is added. This is the old course's measured enthalpy of neutralisation, which the current course does not list."
  },
  {
   "part": 1,
@@ -353,7 +353,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Which enthalpy changes can be measured directly by experiment was old AH thermochemistry content that the current course dropped."
+  "course_note": "Which enthalpy changes can be measured directly by experiment (enthalpy of formation of methane cannot) is old AH thermochemistry content that the current course does not have."
  },
  {
   "part": 1,
@@ -399,7 +399,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Born–Haber cycles (lattice enthalpy, sublimation, atomisation, electron affinity) are not on the current course."
+  "course_note": "Born–Haber cycles (sublimation, atomisation, ionisation and electron affinity steps for an ionic lattice) are not on the current course."
  },
  {
   "part": 1,
@@ -481,7 +481,9 @@
     "topic": "PHYS.feasibility",
     "skills": [],
     "kind": "graph",
-    "relationships": [],
+    "relationships": [
+     "ΔG°=ΣΔGf°"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -680,7 +682,7 @@
     "marks": 1,
     "topic": "ORG.molecular_orbitals",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -711,7 +713,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests 2,4-dinitrophenylhydrazone (Brady's reagent) derivatives, used to identify aldehydes and ketones. This is old AH content that the current course no longer has."
+  "course_note": "The single part tests 2,4-dinitrophenylhydrazine (Brady's reagent) derivatives, whose melting points identify aldehydes and ketones. The current course does not have this content."
  },
  {
   "part": 1,
@@ -949,7 +951,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b) and (c) test semiconductors (photoconductivity/photovoltaic effect and p-type doping with positive holes), which the current course no longer has."
+  "course_note": "Parts (b) and (c) are off the course. (b) asks for the name of the photoconductivity (photovoltaic) effect in a semiconductor, and (c) asks for the main current carrier (positive holes) in boron-doped, p-type silicon. The current course no longer has semiconductors."
  },
  {
   "part": 2,
@@ -1065,7 +1067,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)–(c) test ionic lattice structures, coordination numbers and the radius ratio, and (d)(i) tests enthalpy of solution from lattice and hydration enthalpies. The current course dropped this content. Part (d)(ii), an entropy increase making dissolving feasible, is on the course."
+  "course_note": "Parts (a)–(c) test ionic lattice structures, coordination numbers and the radius ratio, which the current course no longer has. Part (d)(i) tests lattice and hydration enthalpies deciding the enthalpy of solution, also off the course. Part (d)(ii), an entropy increase making dissolving feasible, is on the course."
  },
  {
   "part": 2,
@@ -1100,7 +1102,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1198,8 +1200,7 @@
     ],
     "kind": "formula",
     "relationships": [
-     "K=[C]^c[D]^d/[A]^a[B]^b",
-     "mean"
+     "K=[C]^c[D]^d/[A]^a[B]^b"
     ],
     "depends_on": [],
     "given": "",
@@ -1330,7 +1331,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts are on Ellingham diagrams (reading where one oxide reduces another, and what a line's slope and change of gradient mean), which the current course has dropped."
+  "course_note": "All parts are on Ellingham diagrams (reading where one metal reduces another's oxide, and what a line's slope and change of gradient mean), which the current course has dropped; OFF.thermochemistry lists Ellingham diagrams."
  },
  {
   "part": 2,
@@ -1343,7 +1344,7 @@
     "marks": 3,
     "topic": "OFF.electrochemistry",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1352,7 +1353,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question uses ΔG° = −nFE° to find a cell voltage; electrochemical cells and emf are not on the current course (OFF.electrochemistry)."
+  "course_note": "The whole question uses ΔG = −nFE° to find a cell voltage from a free energy change; electrochemical cells, emf and ΔG° = −nFE° are not on the current course (OFF.electrochemistry)."
  },
  {
   "part": 2,
@@ -1366,9 +1367,7 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "rate-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -1380,9 +1379,7 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "rate-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -1477,7 +1474,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(i) and (a)(ii) test the reactions of hydrides and chlorides with water (the gas released), old AH content the current course no longer has."
+  "course_note": "Parts (a)(i) and (a)(ii) test the reactions of ionic hydrides and covalent chlorides with water (the gas released), old AH content the current course no longer has."
  },
  {
   "part": 2,
@@ -1546,7 +1543,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.reactions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1559,9 +1556,7 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.apparatus"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1601,7 +1596,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) recalls the old course's PPA observation that the oily ester layer disappears when the hydrolysis is complete. Reflux, anti-bumping granules, hydrolysis and yield remain on the course."
+  "course_note": "Part (d) recalls the old course's PPA observation (the oily ester layer disappears when hydrolysis is complete), which is off the current course. The other parts (reflux, hydrolysis, anti-bumping granules, percentage yield) remain on the course."
  },
  {
   "part": 2,
@@ -1659,7 +1654,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(ii) asks for the product of reducing nitrobenzene with tin and hydrochloric acid, an old AH aromatic reaction the current course dropped. The other parts are on the course."
+  "course_note": "(a)(ii) asks for the product of reducing nitrobenzene with tin and concentrated hydrochloric acid, an old AH aromatic reaction the current course does not list. The other parts are on the course."
  },
  {
   "part": 2,

@@ -19,7 +19,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The bonding in elements and their oxides across the periodic table was old AH content that the current course does not have."
+  "course_note": "The part tests the bonding and structure of elements that form oxides across the periodic table (oxides of period 2 and 3 elements), which is old AH content on oxides, chlorides and hydrides that the current course does not list."
  },
  {
   "part": 1,
@@ -41,7 +41,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Covalent character from the polarising power of small, highly charged ions (Fajans' rules) is old AH bonding content dropped from the current course."
+  "course_note": "Covalent character from the polarising power of small, highly charged ions (Fajans' rules) is old AH bonding content that the current course does not have."
  },
  {
   "part": 1,
@@ -130,9 +130,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.bonding",
+    "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "recall",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -140,8 +140,8 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "The whole question tests isoelectronic species, which the old AH taught under bonding and the current course does not have."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -163,7 +163,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Superconductors (zero resistance below a critical temperature) belong to the old AH's semiconductors and superconductors content, which the current course does not have."
+  "course_note": "Superconductors (zero electrical resistance) belong to the old AH's semiconductors and superconductors content, which the current course specification does not list."
  },
  {
   "part": 1,
@@ -229,7 +229,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests ionic hydrides shown by electrolysis (hydrogen at the positive electrode), old AH periodic table content the current course no longer has."
+  "course_note": "The single part tests the ionic hydride ion shown by electrolysis of the molten compound (hydrogen released at the positive electrode), which is old AH oxides, chlorides and hydrides content that the current course does not have."
  },
  {
   "part": 1,
@@ -268,10 +268,9 @@
     "skills": [
      "SKILLS.stoichiometry"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "n=m/GFM",
-     "mole-ratio"
+     "%by-mass"
     ],
     "depends_on": [],
     "given": "",
@@ -375,7 +374,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Whether enthalpy changes (formation, combustion, solution, neutralisation) can be measured directly is the old AH's thermochemistry, not on the current course."
+  "course_note": "Which enthalpy changes (formation, combustion, solution, neutralisation) can be measured directly by a single experiment is old AH thermochemistry content; the current course does not have it."
  },
  {
   "part": 1,
@@ -409,7 +408,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Enthalpies of atomisation, ionisation and electron affinity as Born–Haber steps are old AH content (OFF.thermochemistry)."
+  "course_note": "The part asks which enthalpy change (atomisation, ionisation, vaporisation or electron affinity) is exothermic: Born–Haber-type enthalpy changes (OFF.thermochemistry), which the current course does not have."
  },
  {
   "part": 1,
@@ -453,7 +452,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Ellingham diagrams are not on the current course (OFF.thermochemistry)."
+  "course_note": "Ellingham diagrams (how ΔG° varies with temperature for a reaction) are listed under OFF.thermochemistry and are not in the current course specification. The single part tests this content."
  },
  {
   "part": 1,
@@ -499,7 +498,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on electrochemical cells (cell diagrams, emf from standard electrode potentials, electron flow), which the current course has dropped."
+  "course_note": "The whole question is on an electrochemical cell: its cell diagram, the emf from standard electrode potentials, the electrode where oxidation occurs and the direction of electron flow. Standard electrode potentials, cell diagrams and emf are not in the current course specification."
  },
  {
   "part": 1,
@@ -512,8 +511,10 @@
     "marks": 1,
     "topic": "PHYS.kinetics",
     "skills": [],
-    "kind": "recall",
-    "relationships": [],
+    "kind": "explanation",
+    "relationships": [
+     "rate-equation"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -599,7 +600,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question compares the acid strengths of an alcohol, a phenol and a carboxylic acid from their structures. This was old AH content that the current course has dropped."
+  "course_note": "The whole question compares the acid strengths of an alcohol, a phenol and a carboxylic acid from their structures. The current course does not list this content, so it is off the course (OFF.organic)."
  },
  {
   "part": 1,
@@ -791,7 +792,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests 2,4-dinitrophenylhydrazine derivatives of aldehydes and ketones. This is old AH content the current course no longer has."
+  "course_note": "The whole question tests which compounds form a derivative with 2,4-dinitrophenylhydrazine (Brady's reagent), a reaction of aldehydes and ketones. The current course does not have this content."
  },
  {
   "part": 1,
@@ -1073,7 +1074,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on electrochemical cells: ΔG = −nFE in (a), standard conditions for a cell in (b), and a standard emf from electrode potentials in (c). All of this is off the current course (OFF.electrochemistry)."
+  "course_note": "Every part tests electrochemical cells, which the current course does not have: ΔG = −nFE for a cell's emf (a), standard conditions for a cell (b) and a standard emf from electrode potentials (c). All are off the course (OFF.electrochemistry)."
  },
  {
   "part": 2,
@@ -1133,7 +1134,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) recalls why murexide, the old course's PPA indicator for the nickel titration, is suitable (OFF.practicals). Parts (b) and (c), a complexometric titration calculation and its error, are on the current course."
+  "course_note": "Part (a) asks why murexide, the old course's PPA indicator for the nickel titration, is suitable. Answering it needs recall of the PPA's own indicator, so it is OFF.practicals. Parts (b) and (c), a complexometric titration calculation and the reason for a deviation from the theoretical value, are on the current course."
  },
  {
   "part": 2,
@@ -1214,9 +1215,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.periodic",
+    "topic": "SKILLS.data",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1273,7 +1274,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(i), (a)(ii) and (b) test the bonding, structure and hydrolysis of period 3 chlorides (OFF.periodic); (d)(i) and (d)(ii) test ionic lattices and the radius ratio (OFF.bonding). Only (c), Friedel–Crafts alkylation, is on the current course."
+  "course_note": "Parts (a)(i) and (b) test the bonding and hydrolysis of period 3 chlorides (OFF.periodic). Parts (d)(i) and (d)(ii) test ionic lattices and the radius ratio (OFF.bonding). Part (a)(ii) only uses the question's own data, so it is on the course. Part (c), Friedel–Crafts alkylation, is also on the course."
  },
  {
   "part": 2,

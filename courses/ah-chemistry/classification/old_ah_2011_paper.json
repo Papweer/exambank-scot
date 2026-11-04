@@ -97,7 +97,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the radius ratio rule for ionic lattices (NaCl 6:6 against CsCl 8:8 coordination), which the current course dropped."
+  "course_note": "The whole question tests the radius ratio rule for ionic lattices. The candidate must work out the ratio, match it to the NaCl or CsCl structure, and recall that NaCl is 6:6 coordinated. The question does not give the coordination numbers, and the current course does not include ionic lattice structures."
  },
  {
   "part": 1,
@@ -119,7 +119,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Semiconductors and p-type doping were old AH content (Electronic Structure unit) not on the current course."
+  "course_note": "The single part tests p-type semiconductors and doping, content of the old AH (semiconductors and superconductors) that the current course specification does not list."
  },
  {
   "part": 1,
@@ -141,7 +141,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the acid–base character of period 2 and 3 oxides (acidic, basic, amphoteric), old AH content the current course dropped."
+  "course_note": "The whole question tests the acid–base character of oxides of period 2 and 3 elements (basic, acidic, amphoteric) and their reactions with alkali, old AH content the current course no longer has."
  },
  {
   "part": 1,
@@ -163,7 +163,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests the reactions of period 3 chlorides with water (OFF.periodic), which the current course dropped."
+  "course_note": "The whole question tests the reactions of period 3 chlorides with water (fuming of covalent chlorides, ionic MgCl2 dissolving), which is in the old course's chlorides of the periodic table and not in the current course."
  },
  {
   "part": 1,
@@ -435,7 +435,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Standard enthalpy of atomisation (Born–Haber type enthalpy definitions) is old AH content not in the current course."
+  "course_note": "Standard enthalpy of atomisation (the enthalpy change to form one mole of gaseous atoms from the element in its standard state) is old AH Born–Haber content that the current course does not list."
  },
  {
   "part": 1,
@@ -459,7 +459,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is an enthalpy of solution from a lattice enthalpy and hydration enthalpies: a Born–Haber-type solution cycle, which the current course dropped."
+  "course_note": "The whole question calculates an enthalpy of solution from a lattice enthalpy and hydration enthalpies (a solution cycle). Lattice, hydration and solution enthalpies are not in the current course."
  },
  {
   "part": 1,
@@ -686,7 +686,7 @@
     "marks": 1,
     "topic": "ORG.amines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -764,7 +764,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -808,7 +808,7 @@
     "marks": 1,
     "topic": "ORG.nmr",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -851,7 +851,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test superconductivity (zero resistance below a critical temperature and coolants), old AH content the current course no longer has."
+  "course_note": "Both parts test superconductivity (zero resistance below a critical temperature) and its liquid coolant, old AH content on semiconductors and superconductors that the current course does not have."
  },
  {
   "part": 2,
@@ -945,7 +945,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) asks for a resonance structure of the nitrite ion; resonance structures were dropped from the current course (OFF.bonding). Parts (a) and (c) are on the course."
+  "course_note": "Part (b) asks for the second resonance structure of the nitrite ion; resonance structures are not in the current course (OFF.bonding). Parts (a) and (c) are on the course."
  },
  {
   "part": 2,
@@ -1078,7 +1078,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(i) asks for the old PPA's own indicator (murexide), which is not on the current course; the other parts are."
+  "course_note": "(b)(i) asks for the old PPA's own indicator (murexide) in the nickel titration, content the current course does not have. The other parts are on the course."
  },
  {
   "part": 2,
@@ -1153,7 +1153,7 @@
     "marks": 1,
     "topic": "PHYS.kinetics",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1201,18 +1201,16 @@
     "marks": 3,
     "topic": "OFF.electrochemistry",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The redox equation for the reaction is H₂O₂(aq) + 2H⁺(aq) + 2Br⁻(aq) → Br₂(ℓ) + 2H₂O(ℓ).",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) uses standard electrode potentials, a cell emf and ΔG° = −nFE°, electrochemistry the current course dropped; part (a), a redox equation from ion-electron equations, is on the course."
+  "course_note": "Part (b) uses standard electrode potentials, the cell emf and ΔG° = −nFE°, which the current course does not have (OFF.electrochemistry). Part (a), a redox equation from two ion-electron equations, is on the course."
  },
  {
   "part": 2,
@@ -1264,7 +1262,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) calculates an alkaline buffer's pH from pKb, which the current course no longer has (Kb, pKb and alkaline buffer calculations)."
+  "course_note": "Part (c) calculates an alkaline buffer's pH from pKb (pH = pKw − pKb + log [base]/[salt]). The current course has no Kb, pKb or alkaline buffer calculations, so this part is off the course. Parts (a) and (b) are on the course."
  },
  {
   "part": 2,
@@ -1394,8 +1392,10 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "SKILLS.preparative",
-    "skills": [],
-    "kind": "experimental",
+    "skills": [
+     "SKILLS.preparative"
+    ],
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1430,7 +1430,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i), (c)(iii) and (c)(iv) test Brady's reagent (2,4-dinitrophenylhydrazine): its derivatives' structure, their melting points to identify carbonyl compounds, and their colour. This old-course content is no longer on the course. Parts (a), (b) and (c)(ii) (recrystallisation) are on the course."
+  "course_note": "Parts (c)(i), (c)(iii) and (c)(iv) test Brady's reagent (2,4-dinitrophenylhydrazine): the structure of its derivative, using the derivative's melting point to identify a carbonyl compound, and the derivative's colour. This old-course content is no longer on the course. Parts (a), (b) and (c)(ii) (recrystallisation) are on the course."
  },
  {
   "part": 2,
@@ -1558,6 +1558,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(c)(i) needs recall of the nucleophilic addition of hydrogen cyanide to ethanal to form a cyanohydrin, and (c)(iii) the reduction of a nitrile to an amine; the current course has neither reaction."
+  "course_note": "(c)(i) needs recall of the addition of hydrogen cyanide to ethanal to make a cyanohydrin (2-hydroxypropanenitrile), which the current course does not have. (c)(iii) needs the reduction of a nitrile to a primary amine, which the specification does not list either (it reduces only aldehydes, ketones and acids with lithium aluminium hydride). Parts (a), (b) and (c)(ii) are on the course."
  }
 ]

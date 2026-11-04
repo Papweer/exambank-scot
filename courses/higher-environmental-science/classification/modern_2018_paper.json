@@ -257,8 +257,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The mean percentage nitrogen content of the winter barley varieties is 1·50 %.",
     "challenging": true
    },
    {

@@ -141,7 +141,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Whole question: ionic lattice structures and the radius ratio (caesium chloride 8:8 structure), dropped from the current course (OFF.bonding)."
+  "course_note": "Whole question: which ionic solid shares caesium chloride's lattice type (8:8 coordination, decided by the radius ratio) is ionic lattice structure content, which the current course no longer has (OFF.bonding)."
  },
  {
   "part": 1,
@@ -163,7 +163,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests ionic hydrides reacting with water to give hydrogen and an alkaline solution, old AH periodic table content (OFF.periodic) not on the current course."
+  "course_note": "The whole question tests the reaction of an ionic hydride with water (hydrogen gas and an alkaline solution), which is old AH oxides, chlorides and hydrides content that the current course does not list."
  },
  {
   "part": 1,
@@ -185,7 +185,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Deducing an element's bonding from its oxide's state is the old AH's bonding and structure of period oxides, which the current course does not have."
+  "course_note": "Deducing the bonding in an element from the state of its oxide is the old AH's bonding and structure of the oxides of the periodic table (OFF.periodic), which the current course does not have."
  },
  {
   "part": 1,
@@ -207,7 +207,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Reactions of period 3 and other oxides with water (acidic, basic, amphoteric/insoluble oxides) is old AH content, off the current course."
+  "course_note": "Part q tests the reaction of oxides (Na2O, SO2, CO2, Al2O3) with water and the conductivity of the resulting solutions, which is old AH content on the oxides of the periodic table. The current course does not list it."
  },
  {
   "part": 1,
@@ -286,7 +286,7 @@
     "marks": 1,
     "topic": "PHYS.buffers_indicators",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -361,7 +361,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Which enthalpy changes can be measured directly (lattice enthalpy, enthalpy of solution) is old AH thermochemistry the current course dropped."
+  "course_note": "Which enthalpy changes can be measured directly by experiment (lattice enthalpy, enthalpy of solution, and the others) is old AH thermochemistry, which the current course no longer has."
  },
  {
   "part": 1,
@@ -405,7 +405,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Hydration enthalpies and enthalpy of solution cycles (old AH thermochemistry) are not on the current course."
+  "course_note": "Hydration enthalpy of ions (gaseous ions to aqueous ions) and enthalpy of solution are old AH thermochemistry (Born–Haber and solution cycles) and are not in the current course specification."
  },
  {
   "part": 1,
@@ -427,7 +427,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on a Born–Haber cycle (atomisation, ionisation and electron affinity enthalpies), which the current course no longer has."
+  "course_note": "The whole question is on a Born–Haber cycle (atomisation, ionisation, electron affinity and lattice enthalpies), which the current course no longer has."
  },
  {
   "part": 1,
@@ -449,7 +449,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on a Born–Haber cycle and lattice enthalpy, old AH content the current course dropped (OFF.thermochemistry)."
+  "course_note": "The whole question is on a Born–Haber cycle and its lattice enthalpy term, old AH content the current course no longer has (OFF.thermochemistry)."
  },
  {
   "part": 1,
@@ -471,7 +471,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question's one part tests the link between ΔG° and a cell's E° (ΔG° = −nFE°). Electrode potentials are old AH electrochemistry, which the current course dropped."
+  "course_note": "The single part tests the signs of ΔG° and the standard electrode potential E° for a feasible reaction. Standard electrode potentials and the link between ΔG° and E° (ΔG° = −nFE°) are old AH electrochemistry, which the current course does not have."
  },
  {
   "part": 1,
@@ -493,7 +493,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Cell diagrams and electrochemical cells (OFF.electrochemistry) are not on the current course."
+  "course_note": "Cell diagrams (salt bridge notation, half-cells) and identifying the species reduced in an electrochemical cell are not on the current course (OFF.electrochemistry)."
  },
  {
   "part": 1,
@@ -515,7 +515,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on electrochemical cells: a cell's emf from standard electrode potentials (Fe3+/Fe2+ 0·77 V, I2/I− 0·54 V), which the current course does not have."
+  "course_note": "The whole question is on an electrochemical cell: the emf from standard electrode potentials (Fe3+/Fe2+ 0·77 V, I2/I− 0·54 V). Standard electrode potentials and cell emf are not on the current course."
  },
  {
   "part": 1,
@@ -526,7 +526,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.reactions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -750,7 +750,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -847,7 +847,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question asks how a mass spectrometer separates its ions (a magnetic field). The current course covers only the bombardment by electrons, the parent ion, fragments and m/z, not the instrument's workings."
+  "course_note": "The question asks what separates the ions in a mass spectrometer (a magnetic field). The current course lists only electron bombardment, the parent ion, fragments and m/z, not how the instrument separates ions, so this content is off the course."
  },
  {
   "part": 1,
@@ -1086,7 +1086,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) asks for the observation when steel dissolves in hot nitric acid (brown NO2 fumes), a recall of the old course's PPA that the current course does not have. The rest (an oxidising agent, colorimetry and the calculation) is on the course."
+  "course_note": "(a)(i) asks for the observation when steel dissolves in hot nitric acid (brown NO2 fumes). This is recall of the old course's PPA step, and the question gives nothing to work it out from, so it is off the current course. The other parts (oxidising agent, choice of filter, colorimetry calculation) are on the course."
  },
  {
   "part": 2,
@@ -1122,7 +1122,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test resonance structures and formal charges of the nitrate ion, bonding content the current course dropped (OFF.bonding)."
+  "course_note": "Both parts test resonance structures and formal charges of the nitrate ion, bonding content the current course no longer has (OFF.bonding)."
  },
  {
   "part": 2,
@@ -1201,7 +1201,7 @@
      "a.iii",
      "a.iv"
     ],
-    "given": "The 4·49 g sample contains 3·63 g of oxalate ions and 0·8 g of potassium.",
+    "given": "The 4·49 g sample contains 3·63 g of oxalate ions, 0·060 g of hydrogen and 0·8 g of potassium.",
     "routine": true,
     "challenging": false
    }
@@ -1421,7 +1421,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a) and (b) recall details of the old course's cyclohexene PPA: why phosphoric acid was preferred to sulphuric acid, and the brine wash. These are off the current course. (c) and (d) are on it."
+  "course_note": "(a) and (b) recall the old course's cyclohexene PPA: why phosphoric acid was used rather than sulphuric acid, and the sodium chloride (brine) wash. These are off the current course. (c) and (d) are on it."
  },
  {
   "part": 2,
@@ -1566,16 +1566,14 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "d.ii"
-    ],
-    "given": "The other optical isomer of the lactate ion is the mirror image of the one shown, with the OH, CH3 and CO2⁻ groups arranged the opposite way round the chiral carbon.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) and (b) test the nucleophilic addition of hydrogen cyanide to an aldehyde and cyanohydrins (hydroxynitriles), which the current course dropped."
+  "course_note": "Parts (a) and (b) test nucleophilic addition of hydrogen cyanide to ethanal and the cyanohydrin (hydroxynitrile) formed, content the current course dropped (OFF.organic). Part (c) is hydrolysis of a nitrile, which is on the course."
  },
  {
   "part": 2,
@@ -1610,7 +1608,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],

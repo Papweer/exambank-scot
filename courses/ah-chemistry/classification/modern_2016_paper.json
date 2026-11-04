@@ -233,7 +233,7 @@
     "marks": 1,
     "topic": "PHYS.kinetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "rate-equation"
     ],

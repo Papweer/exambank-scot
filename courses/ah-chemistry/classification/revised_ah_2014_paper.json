@@ -251,7 +251,9 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -730,7 +732,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The ground state configuration of a phosphorus atom is 1s² 2s² 2p⁶ 3s² 3p³, with the three 3p electrons in separate 3p orbitals with parallel spins.",
+    "given": "The ground state configuration of a phosphorus atom in orbital box notation is 1s² 2s² 2p⁶ 3s² 3p³, with the three 3p electrons in separate 3p orbitals with parallel spins.",
     "routine": true,
     "challenging": false
    },
@@ -799,10 +801,13 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.gravimetric",
-    "skills": [],
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
     "kind": "calculation",
     "relationships": [
-     "n=m/GFM"
+     "n=m/GFM",
+     "empirical-formula"
     ],
     "depends_on": [],
     "given": "",
@@ -964,6 +969,7 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
+     "mole-ratio",
      "K=[C]^c[D]^d/[A]^a[B]^b"
     ],
     "depends_on": [],
@@ -1344,9 +1350,7 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "%by-mass",
-     "n=m/GFM",
-     "mole-ratio"
+     "%by-mass"
     ],
     "depends_on": [],
     "given": "",
@@ -1376,9 +1380,7 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "%by-mass",
-     "n=m/GFM",
-     "mole-ratio"
+     "%by-mass"
     ],
     "depends_on": [],
     "given": "",
@@ -1417,7 +1419,6 @@
     "kind": "calculation",
     "relationships": [
      "pH=pKa-log([acid]/[salt])",
-     "pKa=-logKa",
      "pH=-log[H3O+]",
      "n=cV"
     ],

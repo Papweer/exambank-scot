@@ -311,7 +311,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The question turns on the signs of Born–Haber enthalpy changes, chiefly the enthalpy of hydration (the answer) and lattice enthalpy. These are old AH content that the current course has dropped."
+  "course_note": "The single part asks which change has a negative enthalpy, answered by the enthalpy of hydration of the chloride ion (alongside bond dissociation, ionisation and lattice enthalpy). Enthalpies of hydration, atomisation, ionisation and lattice enthalpy belong to the old AH's Born–Haber and solution-cycle content, which the current course does not have."
  },
  {
   "part": 1,
@@ -333,7 +333,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Born–Haber cycles and enthalpies of atomisation belong to the old AH course; the current course does not include them."
+  "course_note": "Born–Haber cycles and identifying the enthalpy of atomisation step belong to the old AH course; the current specification does not include them."
  },
  {
   "part": 1,
@@ -391,7 +391,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests standard electrode potentials and a cell's emf, which the current course no longer has."
+  "course_note": "The question tests standard electrode potentials and the emf of a cell (choosing the metal that gives 1·03 V with silver from the electrochemical series), which the current course no longer has."
  },
  {
   "part": 1,
@@ -413,7 +413,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question uses an electrochemical cell's emf and ΔG° = −nFE°, which are off the current course (OFF.electrochemistry)."
+  "course_note": "The whole question uses an electrochemical cell's emf and ΔG° = −nFE° (standard electrode potentials, cell diagrams, salt bridge), which the current course does not have (OFF.electrochemistry)."
  },
  {
   "part": 1,
@@ -435,7 +435,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Electrochemical cells and salt bridges (old AH) are not on the current course."
+  "course_note": "Electrochemical cells with a salt bridge (choice of salt bridge electrolyte) are old AH content and not on the current course."
  },
  {
   "part": 1,
@@ -551,7 +551,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question compares the acid strengths of alcohols, phenols and carboxylic acids from their structures. This old AH content is not on the current course."
+  "course_note": "The part compares the acid strengths of an alcohol, an aldehyde, a phenol and a carboxylic acid from their structures. The OFF.organic entry lists this as old AH content, and the current course does not have it."
  },
  {
   "part": 1,
@@ -739,7 +739,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (b) and (c) test the reactions of period 3 oxides and chlorides with water and amphoteric oxides (OFF.periodic). Part (d), the shape of PCl3 by VSEPR, is on the current course."
+  "course_note": "Parts (a), (b) and (c) test the reactions of period 3 oxides and chlorides with water (neutral, acidic and alkaline solutions, fuming chlorides) and amphoteric oxides (OFF.periodic), which the current course does not have. Part (d), the shape of PCl3 by VSEPR, is on the current course."
  },
  {
   "part": 2,
@@ -785,7 +785,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) asks for a resonance structure, bonding the current course dropped (OFF.bonding). Parts (b) and (c), an electron dot diagram and an oxidation number, are on the current course."
+  "course_note": "Part (a) asks for another resonance structure of the sulphite ion, and resonance structures are not in the current course (OFF.bonding). Parts (b) and (c), an electron dot diagram and an oxidation number, are on the current course."
  },
  {
   "part": 2,
@@ -964,7 +964,7 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
-     "mole-ratio"
+     "empirical-formula"
     ],
     "depends_on": [],
     "given": "",
@@ -1133,7 +1133,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) and (b) recall the old course's aspirin PPA: its catalyst (phosphoric acid) and the solvent used (ethanol), PPA-specific details. Part (c), a backwards percentage yield, is on the course."
+  "course_note": "Parts (a) and (b) ask for the old aspirin PPA's own reagents: the catalyst (phosphoric acid) and the solvent that removes the impurities (ethanol). These are PPA recall and are off the course. Part (c), a backwards percentage yield, is on the course."
  },
  {
   "part": 2,
@@ -1351,9 +1351,7 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "rate-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,

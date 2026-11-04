@@ -793,7 +793,7 @@
      "a",
      "b"
     ],
-    "given": "For the reduction of zinc oxide with carbon monoxide, ΔH° = 194 kJ mol⁻¹ and ΔS° = 133 J K⁻¹ mol⁻¹.",
+    "given": "For the reduction of zinc oxide with carbon monoxide, the standard enthalpy change, ΔH°, is 194 kJ mol⁻¹ and the standard entropy change, ΔS°, is 133 J K⁻¹ mol⁻¹.",
     "routine": true,
     "challenging": false
    }
@@ -824,7 +824,7 @@
     "marks": 1,
     "topic": "SKILLS.volumetric",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "mean",
      "n=cV"
@@ -952,9 +952,7 @@
     "label": "d",
     "marks": 2,
     "topic": "SKILLS.purity",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1443,7 +1441,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"

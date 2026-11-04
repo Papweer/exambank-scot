@@ -260,10 +260,9 @@
     "skills": [
      "SKILLS.volumetric"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "c1V1/n1=c2V2/n2",
-     "n=cV"
+     "c1V1/n1=c2V2/n2"
     ],
     "depends_on": [],
     "given": "",
@@ -485,7 +484,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.reactions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -663,7 +662,7 @@
     "marks": 1,
     "topic": "ORG.carbonyls",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -938,7 +937,7 @@
     "marks": 1,
     "topic": "INORG.colour",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -974,7 +973,7 @@
     "marks": 2,
     "topic": "PHYS.buffers_indicators",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "pH=pKa-log([acid]/[salt])",
      "n=cV"
@@ -1296,7 +1295,9 @@
     "label": "c",
     "marks": 3,
     "topic": "ORG.infrared",
-    "skills": [],
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

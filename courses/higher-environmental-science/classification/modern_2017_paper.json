@@ -54,7 +54,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SUSTAIN.water",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -77,7 +77,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) tests interspecific competition and niche on rocky shores, which is still on the course. Part (e) asks for the EU as the body that sets bathing water standards, which is policy content no longer on the current course. The other parts are on the course."
+  "course_note": "Part (e) asks for the EU as the body setting bathing water standards, which is environmental policy/legislation content no longer on the current course. The other parts are on the course."
  },
  {
   "marks": 10,
@@ -220,7 +220,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -231,7 +231,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -271,7 +271,7 @@
     "depends_on": [
      "b.i.A"
     ],
-    "given": "The biome named is desert (or tundra).",
+    "given": "The biome associated with high atmospheric pressure is desert.",
     "challenging": true
    },
    {
@@ -301,7 +301,7 @@
    {
     "label": "b.iii.A",
     "marks": 1,
-    "topic": "LIVING.human",
+    "topic": "SUSTAIN.assessment",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -312,7 +312,7 @@
    {
     "label": "b.iii.B",
     "marks": 1,
-    "topic": "LIVING.human",
+    "topic": "SUSTAIN.assessment",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -335,7 +335,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts a.i, a.ii and a.iii (formation of clay, clay's use in cat litter, uses of fuller's earth) test clay and industrial mineral content that the current course no longer has."
+  "course_note": "Part (a)(iii), a use of fuller's earth, tests industrial mineral content that the current course does not have. The other parts are on the course: clay forms by chemical weathering and holds water, as the soils content has it."
  },
  {
   "marks": 6,

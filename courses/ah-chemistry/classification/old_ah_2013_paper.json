@@ -181,7 +181,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Semiconductors and superconductors (conductivity against temperature) are old AH content the current course dropped."
+  "course_note": "The single part tests how electrical conductivity varies with temperature in a metal, an ionic solid, a semiconductor and a superconductor. Semiconductors and superconductors are old AH content that the current course no longer has."
  },
  {
   "part": 1,
@@ -203,7 +203,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Ionic hydrides and the hydride ion belong to the old AH's oxides, chlorides and hydrides of the periodic table, which the current course does not have."
+  "course_note": "The hydride ion in an ionic hydride (calcium hydride) belongs to the old AH's oxides, chlorides and hydrides of the periodic table. The current course does not have this content."
  },
  {
   "part": 1,
@@ -287,7 +287,9 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "skills": [],
+    "skills": [
+     "SKILLS.preparative"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -417,10 +419,7 @@
     "topic": "OFF.thermochemistry",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "hess-law",
-     "bond-enthalpies"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -428,7 +427,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question needs an enthalpy cycle using carbon's enthalpy of sublimation (atomisation), which the current course has dropped."
+  "course_note": "The question needs an enthalpy cycle using carbon's enthalpy of sublimation (atomisation) with enthalpies of formation and mean bond enthalpies to find a C=C bond enthalpy. Enthalpies of sublimation and atomisation are not in the current course, which keeps only Higher-level Hess's law and bond enthalpies."
  },
  {
   "part": 1,
@@ -588,7 +587,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Comparing base strengths of an aliphatic amine with an aromatic amine (phenylamine), alcohols and phenol is old AH content the current course dropped."
+  "course_note": "Choosing the strongest base by comparing an aliphatic amine (ethylamine) with an aromatic amine (phenylamine), and with an alcohol and phenol, is old AH content on base strengths. The current course only has amines as weak bases, so this comparison is off the course."
  },
  {
   "part": 1,
@@ -758,7 +757,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b), (c) and (d) test Born–Haber cycles: electron affinity, lattice enthalpy and the cycle's calculation, which the current course dropped. Part (a), the formation equation, is on the course."
+  "course_note": "Parts (b), (c) and (d) test Born–Haber cycle content: electron affinity from the data booklet, the name lattice enthalpy, and the cycle calculation. The current course no longer has these. Part (a), the equation for the standard enthalpy of formation, is on the course."
  },
  {
   "part": 2,
@@ -818,7 +817,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) recalls a detail of the old course's PPA (the toxic nitrogen oxide given off when the steel paper clip dissolves in nitric acid). Parts (a), (b) and (d) are colorimetry and atomic spectra, both on the current course."
+  "course_note": "Part (c) asks for the toxic gas (a nitrogen oxide) given off when the steel paper clip dissolves in nitric acid, recalled from the old course's prescribed practical activity; the current course does not have it. Parts (a), (b) and (d) are colorimetry and atomic spectra, which are on the current course."
  },
  {
   "part": 2,
@@ -928,7 +927,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test content the current course dropped: (a) and (b) a cell's emf from standard electrode potentials and ΔG° = −nFE°; (c) the use of Ellingham diagrams for extraction."
+  "course_note": "All parts test content the current course no longer has: (a) a cell's emf from standard electrode potentials; (b) ΔG° = −nFE° from a cell's emf; (c) the use of an Ellingham diagram to choose a metal for extraction."
  },
  {
   "part": 2,
@@ -1302,7 +1301,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i), (c)(ii) and (d) test the nucleophilic addition of HCN to a ketone to give a cyanohydrin, and its hydrolysis to a 2-hydroxy acid. The current course no longer has these reactions. Parts (a) and (b) are on the course."
+  "course_note": "Parts (c)(i), (c)(ii) and (d) test nucleophilic addition of HCN to a ketone to give a cyanohydrin and its hydrolysis to a 2-hydroxy acid, which the current course does not have (OFF.organic). Parts (a) and (b) are on the course."
  },
  {
   "part": 2,
