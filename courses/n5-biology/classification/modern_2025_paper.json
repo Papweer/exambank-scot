@@ -807,7 +807,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "MULTI.inheritance",
+    "topic": "CELL.dna",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -851,7 +851,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1498,7 +1498,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "LIFE.energy",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],

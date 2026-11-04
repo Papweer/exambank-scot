@@ -139,7 +139,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The question needs the figure of 38 ATP per glucose for aerobic respiration. The current course says only 'many' ATP, so the question is off the course."
+  "course_note": "The answer needs the specific figures of 2 ATP for fermentation and 38 ATP for aerobic respiration per glucose. The current course says only 'a large number' of ATP for aerobic respiration, so this numerical recall is not on it."
  },
  {
   "marks": 1,
@@ -274,7 +274,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Peristalsis moving food along the digestive system is old-course (2014–17) digestion content; the current course has no digestive system movement of food, only absorption by villi."
+  "course_note": "Part q: peristalsis, the movement of food along the digestive system, is old-course (2014–17) digestion content. The current course lists only absorption of nutrients (villi), not the digestive system or peristalsis."
  },
  {
   "marks": 1,

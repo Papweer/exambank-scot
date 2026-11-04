@@ -609,7 +609,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) test fermenter use, aseptic technique and optimum conditions, an industrial microbiology topic from the 2014–17 course that the current course does not name. Parts (a)(i) and (a)(ii) are on the current course."
+  "course_note": "Parts (b)(i) and (b)(ii) test fermenter use, aseptic technique and the optimum conditions controlled in a fermenter (industrial microbiology from the 2014-17 course). The current specification does not list these. Parts (a)(i) and (a)(ii) are on the current course."
  },
  {
   "marks": 5,
@@ -727,7 +727,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

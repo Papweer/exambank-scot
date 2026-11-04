@@ -395,7 +395,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle (sequence of ammonium compounds, nitrites and nitrates, nitrifying bacteria) is from the 2014–17 course; the current course covers only fertilisers' nitrates absorbed into amino acids."
+  "course_note": "The nitrogen cycle (proteins to ammonium compounds, then nitrites, then nitrates, through nitrifying bacteria) is from the 2014–17 course. The current specification only covers nitrates absorbed by plants and made into amino acids and plant proteins, and has no nitrogen cycle sequence."
  },
  {
   "marks": 1,
@@ -818,7 +818,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",

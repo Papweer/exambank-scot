@@ -133,7 +133,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Meristems and plant cell production by meristems (cell types from meristem) are not in the current course, which covers stem cells in animals and specialisation, not meristems."
+  "course_note": "Meristems (plant tissue where cells divide to produce new cells) are not in the current course, which covers stem cells in animals and specialisation but not plant meristems."
  },
  {
   "marks": 1,
@@ -287,7 +287,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Biomes (a region distinguished by climate, fauna and flora) were in the 2014–17 course; the current specification does not name them."
+  "course_note": "Biomes (a region of the planet distinguished by its climate, fauna and flora) were in the 2014–17 course; the current specification's ecosystems key areas do not name biomes, so the single marked part tests off-course content."
  },
  {
   "marks": 1,
@@ -731,7 +731,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -933,7 +935,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "LIFE.food_production",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -945,8 +947,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests the nitrogen cycle (death and decay, denitrification, nitrogen-fixing bacteria, nitrates) from the first National 5 course. The current course has no nitrogen cycle; it covers only fertiliser nitrates made into plant proteins."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (b) are off the course: they test nitrogen cycle stages (death and decay, denitrification) and nitrogen-fixing bacteria with their root nodules, which the current course does not list. Part (c) is on the course: nitrate taken up by plants and made into protein is in the food production key area."
  },
  {
   "marks": 5,
