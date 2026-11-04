@@ -19,6 +19,7 @@ const PR = {
   custom: null,                                            // a custom set's sizes (prCustom), the course's own
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
+  marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
 };
 perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
 // A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
@@ -424,9 +425,12 @@ function answerHtml() {                                    // the answer column'
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
   return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
           btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme (your marks are kept)"' }))
-    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
-          btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }));
+    + box(`Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(R.i)}</span>`,   // the marks stay in view under it;
+          `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, `pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}`,                    //  a phone's one line, its total and Full
+          btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }) + marksFold());                  //  marks, until opened)
 }
+const marksSum = i => { const it = PR.run.items[i], got = prScore(it); return `${got == null ? "–" : markStr(got)} / ${itemMarks(it)}`; };
+const marksFold = () => iconbtn(PR.marksOpen ? "down" : "up", PR.marksOpen ? "Fold the marks" : "Show the marks", `data-act="pr-mfold" aria-expanded="${PR.marksOpen}"`, "pr-mfold");
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
 // mark, in its colour (green full marks, amber some, red none), a thin light line between the marks; in halves where
 // its scheme gives half marks (0, ½, 1, 1½…)
@@ -454,8 +458,9 @@ function setPartMark(i, part, v) {
     const nums = $(`.pr-nums[data-i="${i}"][data-part="${p.label}"]`);
     if (nums) nums.outerHTML = numsHtml(i, p.label, p.marks);
   }
-  const total = $(`#pr-total-${i}`), prog = $("#pr-progress");
+  const total = $(`#pr-total-${i}`), prog = $("#pr-progress"), sumEl = $("#pr-mtotal");
   if (total) total.innerHTML = totalHtml(i);
+  if (sumEl) sumEl.textContent = marksSum(i);
   if (prog) prog.innerHTML = progressHtml();
   updateLeft();
 }
@@ -759,11 +764,18 @@ document.addEventListener("click", ev => {
       return setOneCols();
     }
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
+    case "pr-mfold": {                                     // (a phone's marks: their one line, or the bars)
+      PR.marksOpen = !PR.marksOpen;
+      $(".pr-marks-panel").classList.toggle("folded", !PR.marksOpen);
+      t.outerHTML = marksFold();
+      return $(".pr-mfold")?.focus();
+    }
     case "pr-full": {                                      // (every part that counts its full marks: an either/or's one alternative)
       const it = R.items[+d.i], m = R.pgot[it.id] ||= {};
       for (const p of prCounted(it)) m[p.label] = p.marks;
       noteScore(it);
       $(".pr-marks-panel .panel-body").innerHTML = partsMarkHtml(+d.i);
+      $("#pr-mtotal").textContent = marksSum(+d.i);
       $("#pr-progress").innerHTML = progressHtml();
       return;
     }

@@ -253,9 +253,9 @@
 
 /* a phone's bars (the maintainer, 2026-11-04): each a strip under the site's bar, as it is (no card, shadow or margin),
    one Sheets button for the panel (its tabs choose) and no full screen. One at a time: End, the progress ("3 of 5")
-   and Share at the top, Previous, Sheets and Next at the foot over the phone's tabs, in reach of a thumb. A paper's
-   clock in its strip, its Finish so named */
-.pr-onefoot, .pr-runbar [data-all] { display: none; }
+   and Share at the top, Previous, Sheets and Next at the foot over the phone's tabs, in reach of a thumb; the marks
+   one line at the foot (their total and Full marks) until opened. A paper's clock in its strip, its Finish so named */
+.pr-onefoot, .pr-runbar [data-all], .pr-mfold, .pr-mtotal { display: none; }
 @container app (max-width: 719px) {
   .app:has(.pr-onefoot) :is(.main, .pr-sheets-side) { --pr-foot: calc(var(--ctl) + 17px); }   /* (the foot's height: what is held over it moves up) */
   .main:has(> .pr-onepage) { padding-top: 0; padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
@@ -274,6 +274,10 @@
                 padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
   .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }
   .pr-marks-panel, .pr-sheets-side { bottom: calc(8px + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
+  .pr-marks-panel .panel-head { flex-wrap: nowrap; gap: 4px; } .pr-marks-panel .panel-title { flex: 1; }
+  .pr-marks-panel .pr-opt { display: none; } .pr-marks-panel .pr-mtotal { display: inline; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .pr-mfold { display: inline-grid; margin-right: -6px; }
+  .pr-marks-panel.folded > .panel-body { display: none; }
   .pr-runbar .pr-timer { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
   .pr-runbar .pr-time { white-space: nowrap; }
   .pr-finmore { display: none; }

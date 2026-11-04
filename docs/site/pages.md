@@ -471,7 +471,9 @@ The site's own steppers are used; number boxes show no browser arrows.
     Question showing it. Several ticks in one part (Philosophy's) stay printed boxes for now, self-marked;
   - a written question takes the whole width, with Show the marking scheme in its head. The scheme then opens in a
     column beside it (46%, `oneCols`), in its own panel scrolling on its own, with Your marks (optional) under it.
-    Hide puts both away, keeping the marks, and the question takes the whole width again.
+    Hide puts both away, keeping the marks, and the question takes the whole width again. On a phone the scheme comes
+    under the question and Your marks is one line held at the foot, its total and Full marks: ⌃ opens the bars over the
+    scheme and ⌄ folds them, kept as left (`PR.marksOpen`; the maintainer, 2026-11-04).
 - **Marks** are entered part by part, as one joined bar of numbers filled from the left up to the mark, coloured by it
   (`numsHtml`), with Full marks in one go. A scheme with half marks (the old and Revised schemes: a series'
   `halves`) goes in halves (0, ½, 1, 1½…).
