@@ -44,6 +44,8 @@ const ED = {
   part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
                                                             //  "q", the question): its details in the panel, lit on the page and in the sidebar
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
+  hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
+  partsOpen: false,                                         // Parts ▾ open (edpage.js, edPartsMenu)
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
 };
 
@@ -343,8 +345,9 @@ function edCanvas(box) {
   ED.scale = s;
   const blocks = [];                                        // ({id, sig, make: -> its node}, in order)
   let first = true;
+  const msShown = !ED.hideMs && !ED.placing;                // (the toolbar's Marking; Part's places found without it)
   const marking = keys => {
-    if (!CORE.scheme.schemeRows(q, k => keys.includes(k)).length) return;
+    if (!msShown || !CORE.scheme.schemeRows(q, k => keys.includes(k)).length) return;
     const head = first, name = `<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, rows = keys.map(k => q.ms[k]);
     first = false;
     blocks.push({ id: `ms:${keys}`, sig: [name, head, rows, edMathsDrawn(rows, q.ms_style)],
@@ -364,7 +367,7 @@ function edCanvas(box) {
     const name = edPieceLabel(key), piece = q.pieces[key];
     blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW, s), "", key) });
     if (q.type === "mcq") {
-      if (key === "stem") blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock") });
+      if (key === "stem" && msShown) blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock") });
       continue;
     }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
@@ -735,8 +738,8 @@ function edPointerMove(ev) {
   }
   if (p?.place) { if (Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > (ED_DRAG[p.type] ?? 4)) edPress = null; return; }   // (moved: a scroll)
   if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
-    if (ev.pointerType !== "mouse" || ED.showOrig) return;  //  over a picked group, its part under the pointer)
-    const sheet = ev.target.closest(".ed-sheet");
+    if (ev.pointerType !== "mouse" || ED.showOrig || !(ev.target instanceof Element)) return;   //  over a picked group, its part under the pointer;
+    const sheet = ev.target.closest(".ed-sheet");                                                 //  a move over no element: nothing)
     let b = null;
     if (sheet && !ev.target.closest(".ed-float, .ed-h")) {
       const sf = sheet._sf, at = edAt(sf, ev), one = edOne();
@@ -1348,7 +1351,7 @@ function edPropsHtml() {
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
     body += `<div class="ed-grid2">${edField("Size", "size", edNum(o.size || st.size))}</div>
-      <div class="ed-fld"><span>Alignment</span>${edSeg("align", p0.align || "l", [["l", "Left"], ["c", "Centre"], ["r", "Right"], ["j", "Justify"]])}</div>
+      <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>
       ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { sm: true, attrs: 'data-ed="open"' })}`;
     layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
       <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
@@ -1373,25 +1376,22 @@ function edPropsHtml() {
     <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
-// The panels: the sidebar (the parts: edparts.js), the details over the question (eddetails.js), and the right panel,
-// what is picked: a thing's properties (with its part's marks, and the way to its part's details), or a part's details,
-// a part picked by its name; nothing picked, the details of the part last picked or typed in (ED.lastPart, audit
-// ), or, before any, a word on what to do
+// The panels: the parts' list (Parts ▾: edparts.js); the question's line at the right panel's top (its details' window:
+// eddetails.js); the right panel, the details of the part worked on and nothing else (the maintainer's layout,
+// 2026-11-04): the part picked by its name, or the part of what is picked, else the part last worked on (ED.lastPart,
+// ), or, before any, a word on what to do; and what is picked, its settings in the bars' third row ("props")
 const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
+  if (kind === "props") return ED.sels.length && !ED.showOrig ? edPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
   if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, k: cur };
-  if (ED.sels.length) {
-    const marked = cur && edHasDetails(cur) && !ptMcq() && !ptLead(cur);   // (a lead-in's sub-parts carry its marks)
-    return `${cur && cur !== "q" ? `<button class="ed-inpart" data-pt="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : ""}${marked ? `<div class="ed-fld ed-inmarks"><span>Marks for ${esc(dtWhose(cur))}</span>${dtMarksHtml(cur)}</div>` : ""}${edPropsHtml()}`;
-  }
-  const k = ED.part || (ED.lastPart?.id === ED.id ? ED.lastPart.k : null);
+  const k = cur && edHasDetails(cur) ? cur : ED.part || (ED.lastPart?.id === ED.id ? ED.lastPart.k : null);
   if (k && k !== "q" && edHasDetails(k)) return dtPartHtml(k);
   if (k === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts: its own details)
-  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${ptMcq() ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
+  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>${ptMcq() ? "Its details are in This question, over this panel." : "Pick a part, on the page or in Parts, for its details."}</p></div>`;
 }
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.edFold) store.set(`ed-${ev.target.dataset.edFold}`, ev.target.open); }, true);   // (a fold left open or folded)
 let edPanelsBusy = false, edPanelsAgain = false;
@@ -1407,7 +1407,7 @@ function edPanels() {                                       // every panel shown
     if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
     dtWindow();                                             // (the question's details' window: eddetails.js)
     dtGivens();
-    ptMark(); ptSpy();
+    ptMark();
   } finally { edPanelsBusy = false; }
   if (edPanelsAgain) { edPanelsAgain = false; edPanels(); }
 }
@@ -1420,6 +1420,7 @@ function edRefreshChrome() {
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
+  for (const el of $$('[data-ed="marking"]')) el.setAttribute("aria-pressed", String(!ED.hideMs));
   for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
   for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
   edPageChrome();
@@ -1454,9 +1455,9 @@ function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed
   layer.addEventListener("contextmenu", ev => { ev.preventDefault(); edPopClose(); });
   return pop;
 }
-function edPop(anchor, content, cls = "") {
-  const r = anchor.getBoundingClientRect();
-  const pop = edPopAt(0, 0, content, cls), pw = pop.offsetWidth, ph = pop.offsetHeight;
+function edPop(anchor, content, cls = "") {                 // (one opened from the bars kept through a scroll: they do not scroll, as
+  const r = anchor.getBoundingClientRect();                 //  a part moved from Parts ▾ scrolls the page to it meanwhile)
+  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar")), pw = pop.offsetWidth, ph = pop.offsetHeight;
   const below = innerHeight - r.bottom, above = r.top;
   pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2))}px`;
   pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
@@ -1492,6 +1493,9 @@ function edAction(t) {
     case "reset": return edResetObj();
     case "resetall": return edResetAll();
     case "versions": return edPop(t, edVersionsHtml(), "ed-vpop");
+    case "more": return edPop(t, edMoreHtml(), "dt-popw");
+    case "parts": return edPartsMenu(!ED.partsOpen);
+    case "marking": ED.hideMs = !ED.hideMs; store.set("ed-hidems", ED.hideMs); return edRefresh();
     case "vshow": return edShowVersion(d.v);
     case "vback": return edGoBackTo(d.v);
     case "orig": return edShowOrig(!ED.showOrig);

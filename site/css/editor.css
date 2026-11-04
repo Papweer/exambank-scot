@@ -155,13 +155,13 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { display: inline-block; vertical-align: baseline; cursor: pointer; }
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
-.ea-tools[hidden] { display: none; }
-.ea-ttools .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
+.ea-text .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ed-tb[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 .ed-tb sup, .ed-tb sub { font-size: .7em; }
 .ed-talign button { padding-inline: 7px; }
-.ed-tnote { flex: 1 1 200px; min-width: 0; font-size: .86em; color: var(--subtext0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
-@container app (max-width: 999px) { .ea-ttools .btn.ed-tb .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .ed-tnote { flex-basis: 100%; text-align: left; } }
+.ed-tnote { flex: 0 1 auto; min-width: 0; margin-left: 8px; font-size: .86em; color: var(--subtext0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-tnote:empty { display: none; }
+@container app (max-width: 999px) { .ea-text .btn.ed-tb .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .ed-tnote { flex-basis: 100%; text-align: left; } }
 .ed-sympop { width: auto; }
 .ed-charpop { width: min(320px, calc(100vw - 16px)); }
 .ed-charpop .ed-grid3 + .ed-fld { margin-top: 10px; }
@@ -211,17 +211,15 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxacts { display: flex; align-items: center; gap: 6px; position: sticky; bottom: -12px; margin: 0 -12px -12px; padding: 0 12px 12px; background: var(--base); }   /* (at the editor's foot when it scrolls: txFxPlace) */
 
 /* ---------- the panel's contents ---------- */
-.ed-inpart, .dt-kid { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input);
+.dt-kid { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input);
                       background: var(--mantle); color: var(--text); font: inherit; font-size: .9em; text-align: left; cursor: pointer; }
-.ed-inpart { margin-bottom: 10px; }
-.ed-inpart span, .dt-kid .dim { flex: 1; min-width: 0; }
-.ed-inpart:hover, .dt-kid:hover { background: var(--surface0); }
+.dt-kid .dim { flex: 1; min-width: 0; }
+.dt-kid:hover { background: var(--surface0); }
 .dt-kids { display: flex; flex-direction: column; gap: 4px; }
 .dt-kid { align-items: baseline; background: none; }
 .ed-props, .ed-details { display: flex; flex-direction: column; gap: 11px; }
 .ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (a picked thing's Layout, folded: ) */
 .ed-fold[open] > summary { margin-bottom: 10px; }
-.ed-inmarks { margin: -4px 0 4px; }
 .ed-phead { display: flex; flex-direction: column; gap: 1px; }
 .ed-phead b { font-size: 1.05em; font-weight: 600; }
 .ed-phead .dim { font-size: .92em; }
@@ -251,27 +249,70 @@ body.ed-dragging .ed-tag { display: none; }
 .main.ea-main-page { padding: 0; }
 .ea-bar { position: sticky; top: var(--under-nav); z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 10px var(--gutter) 8px;
           background: var(--base); border-bottom: 1px solid var(--surface1); }
-.ea-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.ea-title { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
+.ea-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; min-width: 0; }
+.ea-app { gap: 6px 8px; }
+.ea-title { flex: 0 1 auto; min-width: 0; }
 .ea-title h1 { font-size: 1.3em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ea-acts { display: flex; gap: 6px; }
-.ea-tools { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 4px; }
-.ea-ttools { align-items: center; align-content: flex-end; gap: 2px; }   /* (as tall as the tools' row: its buttons level with theirs, edPageChrome) */
-.ea-grp { display: flex; flex-direction: column; gap: 1px; padding: 0 10px; border-left: 1px solid var(--surface1); }
-.ea-grp:first-child { padding-left: 0; border-left: 0; }
-.ea-gcap { padding-left: 8px; font-size: .72em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+.ea-row > .grow { flex: 1; }
+.ea-bar .ed-sep { align-self: center; height: 22px; margin: 0 6px; }
 .ea-group { display: inline-flex; align-items: center; gap: 1px; }
 .ea-tools .btn.ghost { color: var(--text); padding-left: 7px; padding-right: 8px; }
-.ea-tools .btn:disabled { opacity: .45; }
+.ea-bar :is(.btn, .iconbtn):disabled { opacity: .45; }
+/* the text's tools greyed until a text is typed in; typing, the tools for picked things out of the way and Undo and
+   Redo the text's own, in the same place (the maintainer's notes, 2026-11-04) */
+.ea-bar:not(.ea-typing) .ea-text { opacity: .4; pointer-events: none; }
+.ea-bar.ea-typing :is(.ea-objs, .ea-objs + .ed-sep, .ea-app > [data-ed="undo"], .ea-app > [data-ed="redo"]) { display: none; }
+.ea-bar:not(.ea-typing) .ea-txonly { display: none; }
+.ea-text :is([data-tx="sup"] sup, [data-tx="sub"] sub) { position: relative; font-size: .68em; line-height: 0; vertical-align: baseline; }   /* (x² and x₂ told
+   apart: in a button's flex both had sat on the middle) */
+.ea-text [data-tx="sup"] sup { top: -.5em; }
+.ea-text [data-tx="sub"] sub { top: .38em; }
+.ed-charbtn { font: 600 13px/1 var(--font) !important; }
+.ed-alignbtn { gap: 2px; padding-inline: 6px !important; }
+:is(.ed-alignbtn, .ea-partsbtn) .caret { width: 12px; height: 12px; }
+.ed-alignpop { width: auto; }
+.ed-msbtn[aria-pressed="true"] { background: var(--surface0); }
 .ea-drawers { display: none; align-self: center; gap: 6px; }
-.ed-typing { margin-right: 8px; font-size: .86em; font-weight: 600; color: var(--subtext0); white-space: nowrap; }
-.ed-typing:empty { display: none; }
-@media (max-width: 1500px) { .ea-grp:nth-child(2) .lbl, .ea-grp:nth-child(3) .btn:not(.ed-severalbtn) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* Parts ▾: the parts' list, under its button at the bar's right */
+.ea-partsm { position: relative; }
+.ea-partsm > .ea-parts { display: none; position: absolute; z-index: 45; top: calc(100% + 6px); right: 0; width: 340px; max-height: min(70vh, 600px); overflow-y: auto;
+                         overscroll-behavior-y: none; border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
+.ea-partsm.open > .ea-parts { display: flex; }
+/* what is picked: its settings, the bars' third row (Layout ▾, Reset, Duplicate, Delete at its right) */
+/* its room one line, kept picked or not: the page under the bars never moves as something is picked, so a click again,
+   a Shift-click or a drag lands where it was aimed; settings longer than a line (a table's, or on a narrow screen) lie
+   over the page's top rather than push it down */
+.ea-props { position: relative; height: 40px; padding-top: 6px; border-top: 1px solid var(--surface0); font-size: 13px; }
+.ea-props:empty::before { content: "Pick something on the page for its settings"; color: var(--overlay1); }
+.ea-bar.ea-typing .ea-props > * { display: none; }
+.ea-bar.ea-typing .ea-props::before { content: "Typing: a click away or Esc ends it"; color: var(--overlay1); }
+.ea-props > .ed-props { position: absolute; z-index: 2; left: 0; right: 0; top: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+                        padding-bottom: 6px; background: var(--base); }
+.ea-props > .ed-props > * { flex: none; }
+.ea-props .ed-path { display: none; }
+.ea-props .ed-phead { flex-direction: row; align-items: baseline; gap: 6px; }
+.ea-props .ed-grid2, .ea-props .ed-grid3 { display: flex; gap: 8px; }
+.ea-props .ed-fld { flex-direction: row; align-items: center; gap: 6px; }
+.ea-props .ed-num { width: 72px; }
+.ea-props .ed-seg { width: auto; }
+.ea-props .ed-alignseg button { height: 26px; padding: 0 7px; }
+.ea-props .ed-alignseg .icon { width: 16px; height: 16px; }
+.ea-props .ed-pacts { padding: 0; border: 0; }
+.ea-props .hint { margin: 0; font-size: .86em; }
+.ea-props > .ed-props > details.ed-fold { position: relative; margin-left: auto; }
+.ea-props details.ed-fold > summary { display: inline-flex; align-items: center; gap: 4px; height: var(--ctl-sm); margin: 0; padding: 0 10px; border-radius: var(--r-btn); list-style: none;
+                                      background: var(--surface0); color: var(--text); font-size: 13px; }
+.ea-props details.ed-fold > summary::-webkit-details-marker { display: none; }
+.ea-props details.ed-fold > summary::after { content: "▾"; font-size: 11px; }
+.ea-props details.ed-fold > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
+                                         background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
+.ea-props details.ed-fold > .ed-props :is(.ed-grid2, .ed-grid3) { display: grid; }
+.ea-props details.ed-fold > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }
+.ea-props details.ed-fold > .ed-props .ed-num { width: auto; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.ea-body { display: grid; grid-template-columns: 284px minmax(0, 1fr) 300px; gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
-.ea[data-parts="folded"] .ea-body { grid-template-columns: 44px minmax(0, 1fr) 300px; }
+.ea-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
 .ea-desk .desk { min-height: 60svh; padding: 18px 12px; }
-.ea-side, .ea-parts { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 16px); max-height: calc(100dvh - var(--sticky-top) - var(--ea-bar-h, 96px) - 32px);
+.ea-side { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 16px); max-height: calc(100dvh - var(--sticky-top) - var(--ea-bar-h, 96px) - 32px);
                       overflow-y: auto; overscroll-behavior-y: none; padding: 12px; }
 .ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
                 margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
@@ -291,32 +332,41 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-addghost { position: absolute; height: 0; margin-top: -1px; border-top: 2px solid var(--accent); pointer-events: none; }
 .ed-addghost::before, .ed-addghost::after { content: ""; position: absolute; top: -5px; height: 8px; border-left: 2px solid var(--accent); }
 .ed-addghost::before { left: 0; } .ed-addghost::after { right: 0; }
-@container app (max-width: 1199px) {                        /* (the panel over the page, from Properties) */
-  .ea-body { grid-template-columns: 260px minmax(0, 1fr); }
-  .ea[data-parts="folded"] .ea-body { grid-template-columns: 44px minmax(0, 1fr); }
+/* the iPad's 1180: the bars' buttons closer, the panel narrower; the text's tools only while typing, in the room the
+   tools for picked things leave then (named as they are, they and those tools are one row only so) */
+@container app (max-width: 1250px) {
+  .ea-bar:not(.ea-typing) :is(.ea-text, .ea-text + .ed-tnote, .ed-addgroup + .ed-sep) { display: none; }
+  .ea-bar :is(.btn.ghost, .ea-text .btn) { padding-inline: 5px; }
+  .ea-bar .iconbtn { width: 30px; }
+  .ea-bar .ed-sep { margin: 0 3px; }
+  .ea-body { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@container app (max-width: 999px) {                         /* (the panel over the page, from Details) */
+  .ea-body { grid-template-columns: minmax(0, 1fr); }
   .ea-drawers, .ea-propsbtn { display: inline-flex; }
-  .ea-partsbtn { display: none; }
   .ea-side .ea-dhead { display: flex; }
   .ea-side { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; border-radius: 0; box-shadow: var(--shadow-pop);
              transform: translateX(105%); transition: transform .2s ease; visibility: hidden; }
   .ea-side.open { transform: none; visibility: visible; }
-  .ea-grp .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ed-addgroup .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ed-addico { margin-right: 0; }
-  .ea-grp .btn { width: var(--ctl); padding: 0; }
-}
-@container app (max-width: 899px) {                         /* (the sidebar over the page too, from Parts) */
-  .ea-body, .ea[data-parts="folded"] .ea-body { grid-template-columns: minmax(0, 1fr); }
-  .ea-partsbtn { display: inline-flex; }
-  .ea-parts { position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: min(320px, 92vw); max-height: none; border-radius: 0; box-shadow: var(--shadow-pop);
-              transform: translateX(-105%); transition: transform .2s ease; visibility: hidden; }
-  .ea-parts.open { transform: none; visibility: visible; }
-  .ed-ohead .ed-oclose { display: inline-flex !important; }
-  .ed-ofoldside, .ed-rail { display: none !important; }
+  .ed-addgroup .btn { width: var(--ctl); padding: 0; }
 }
 
 /* ---------- the question's details (eddetails.js): a line over the question opening into them and every part's in a
    table; a part's in the panel; the relationships' list ---------- */
-.dt-top { margin: 0 auto 14px; }
+.dt-top { margin: 0 0 12px; }
+.dt-top .dt-topline { flex-wrap: wrap; }
+.dt-top .dt-topline > span:not(.dt-tmore) { order: 3; flex: 1 1 100%; white-space: normal; }   /* (the panel's width: its facts under it, whole) */
+.ea-side .ed-phead b { font-size: 1.35em; font-weight: 700; }
+.ea-side .dt-fields { gap: 8px; }
+.ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, .tabs, select[data-dt="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }   /* (a name and its control on a line; the topic's
+   long names its whole width, under its name) */
+.ea-side .dt-fields > .ed-fld:has(.dt-demand) > span:first-child { display: none; }   /* (Routine / Non-routine names itself) */
+.ea-side .dt-fields .field.select { width: 100%; }
+.ea-side .dt-skills { gap: 4px; }
+.ea-side .dt-skills .chip { min-height: 0; height: auto; padding: 3px 8px; font-size: 12px; }
 .dt-topline { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base);
               color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .dt-topline > span { flex: 1; min-width: 0; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -326,7 +376,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-card { padding: 12px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); }
 .dialog.dt-win { width: min(1100px, 100%); }              /* (the question's details in a window: every part's table at a width it fits) */
 .dt-win .dt-card { padding: 0; border: 0; background: none; }
-.dt-thead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.dt-thead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .dt-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 22px; align-items: start; }
 .dt-wcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .dt-wide .details { margin: 0; }
@@ -347,6 +397,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-dt .stepper .iconbtn { flex: none; width: 24px; }
 .ed-dt .dt-more td { border-top: 0; padding-top: 0; }
 .dt-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 18px; padding: 4px 0 8px; }
+.dt-mgrid > .dt-mwide { grid-column: 1 / -1; }   /* (the skills across the row: the maintainer) */
+.dt-mgrid .dt-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 .dt-warn { display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--r-input); background: color-mix(in srgb, var(--warn) 14%, var(--base)); --icon: 17px; }
 .dt-warn > .icon { flex: none; margin-top: 1px; color: var(--warn); }
 .dt-warn > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -387,67 +439,36 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-vnone { padding: 4px 4px 6px; }
 .ed-code { font-family: sqa-code, monospace; font-weight: bold; }   /* (the Code tool: set as code, Computing Science) */
 
-/* ---------- the parts' sidebar (edparts.js): a compact row a part, its label at its level in its level's colour, tree
-   lines joining it to the part it is under, its marks; its tools on hover (on the picked row with a finger); the
-   places a part can go; a drag's gap, and what a change did ---------- */
-.ed-outline { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 10px; }
-.ea[data-parts="folded"] .ed-outline { padding: 4px; overflow: visible; }
-.ed-rail { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 10px 0; border: 0; border-radius: var(--r-input); background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-.ed-rail span { writing-mode: vertical-rl; }
-.ed-rail:hover { background: var(--surface0); }
-.ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 0 8px; }
+/* ---------- the parts' list (edparts.js, in Parts ▾): a row a part, its whole name under its lead-in, its marks, its
+   ↑ ↓ ⋯ always in view; what a change did ---------- */
+.ed-outline { flex-direction: column; gap: 4px; padding: 8px; }
+.ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 4px 8px; }
 .ed-otitle { font-weight: 600; }
 .ed-ototal { color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; }
 .ed-ohelp { display: inline-flex; color: var(--overlay1); cursor: help; }
 .ed-ohelp .icon { width: 16px; height: 16px; }
-.ed-ohead .iconbtn { width: 28px; height: 28px; }
-.ed-oclose { display: none !important; }
-.ed-orows { position: relative; display: flex; flex-direction: column; }
-.ed-orow { --row: 30px; --lv: var(--u-1); --lvp: var(--subtext0); position: relative; display: flex; align-items: center; min-height: var(--row); padding: 0 6px 0 8px;
-           border-radius: 6px; outline: none; cursor: default; transition: transform .14s ease; }
-.ed-orow[data-d="1"] { --lv: var(--u-5); --lvp: var(--u-1); }
-.ed-orow[data-d="2"] { --lv: var(--u-2); --lvp: var(--u-5); }
-.ed-orow > * { position: relative; z-index: 1; }
+.ed-orows { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.ed-orow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 4px 2px calc(8px + var(--d, 0) * 16px); border-radius: 8px;
+           outline: none; cursor: pointer; transition: transform .14s ease; }
 .ed-orow:hover { background: var(--surface0); }
-.ed-orow[aria-selected="true"] { background: color-mix(in srgb, var(--lv) 11%, transparent); }
+.ed-orow[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--base)); }
+.ed-orow[aria-selected="true"] .ed-olbl { color: var(--accent); }
 .ed-orow:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.ed-orow.inview:not([aria-selected="true"])::before { content: ""; position: absolute; left: 1px; top: 50%; width: 3px; height: 14px; margin-top: -7px; border-radius: 2px; background: var(--overlay1); }
-.ed-orow[data-k] { cursor: grab; }
-.ed-ogs { display: flex; align-self: stretch; flex: none; }
-.ed-g { --ed-line: color-mix(in srgb, var(--lvp) 55%, transparent); position: relative; width: 16px; flex: none; }
-.ed-g.run::before, .ed-g.mid::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; border-left: 1.5px solid var(--ed-line); }
-.ed-g.end::before { content: ""; position: absolute; left: 7px; top: 0; height: 50%; border-left: 1.5px solid var(--ed-line); border-bottom-left-radius: 4px; }
-.ed-g.mid::after, .ed-g.end::after { content: ""; position: absolute; left: 7px; right: 1px; top: 50%; border-top: 1.5px solid var(--ed-line); }
-.ed-ofold { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 22px; margin-right: 2px; padding: 0; border: 0; border-radius: 4px;
-            background: none; color: var(--subtext0); cursor: pointer; }
-.ed-ofold:empty { cursor: inherit; }
-.ed-ofold:not(:empty):hover { background: var(--surface1); color: var(--text); }
-.ed-ofold .icon { width: 13px; height: 13px; }
-.ed-olbl { padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--lv) 17%, transparent); color: color-mix(in srgb, var(--lv) 62%, var(--text));
-           font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ed-orow[aria-selected="true"] .ed-olbl { background: var(--lv); color: var(--base); }
-.ed-oq .ed-olbl, .ed-oq[aria-selected="true"] .ed-olbl { margin-left: 20px; background: none; color: var(--text); }
-.ed-omarks { margin-left: auto; min-width: 20px; color: var(--subtext0); font-size: .86em; text-align: right; font-variant-numeric: tabular-nums; }
-.ed-orow.lead .ed-omarks { color: var(--faint); }
-.ed-ogrip { display: none; flex: none; padding: 3px 0; border: 0; background: none; color: var(--overlay1); touch-action: none; }
-.ed-orow > .ed-oacts { position: absolute; z-index: 2; right: 3px; top: 50%; display: none; padding-left: 10px; transform: translateY(-50%);
-                       background: linear-gradient(to right, transparent, var(--surface0) 10px); border-radius: 6px; }
-.ed-oacts .iconbtn { width: 22px; height: 24px; color: var(--subtext0); }
+.ed-olbl { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.ed-orow.lead .ed-olbl { color: var(--subtext0); }
+.ed-omarks { flex: none; color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ed-orow > .ed-oacts { display: flex; flex: none; }
+.ed-oacts .iconbtn { width: 26px; height: 26px; color: var(--subtext0); }
 .ed-oacts .iconbtn:hover:not(:disabled) { background: var(--surface1); color: var(--text); }
 .ed-oacts .iconbtn:disabled { opacity: .3; }
 .ed-oacts .iconbtn .icon { width: 14px; height: 14px; }
-@media (hover: hover) { .ed-orow[data-k]:hover > .ed-oacts, .ed-orow[data-k]:focus-within > .ed-oacts { display: flex; } }
 .ed-plabel > .ed-oacts { display: none; margin: -3px 0 -3px auto; }   /* (a part's bar on the page: its row's tools, on hover, taller than its row: nothing moves) */
 @media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
 @media (pointer: coarse) {
-  .ed-orow { --row: 40px; }
-  .ed-orow[aria-selected="true"] > .ed-ogrip, .ed-orow[aria-selected="true"] > .ed-oacts { display: flex; }
-  .ed-orow > .ed-oacts { position: static; padding-left: 2px; transform: none; background: none !important; }   /* (its ⋯ after the marks, nothing under it) */
+  .ed-orow { min-height: 42px; }
   .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; }
   .ed-oacts .iconbtn { width: 32px; height: 32px; }
 }
-.ed-orow[aria-selected="true"] > .ed-oacts { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--lv) 11%, var(--mantle)) 10px); }
-.ed-orow[aria-selected="true"]:hover > .ed-oacts { background: linear-gradient(to right, transparent, var(--surface0) 10px); }
 .ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
                background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
 .ed-addstem:hover, .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
@@ -456,8 +477,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-oaddrow { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin-top: 4px; padding: 0 10px; border: 1px dashed var(--surface1); border-radius: 6px;
               background: none; color: var(--subtext0); font: inherit; font-size: .9em; cursor: pointer; }
 .ed-oaddrow .icon { width: 15px; height: 15px; }
-/* the places a part can go (the toolbar's Part): each at its level, named by the label it will have; the sidebar's
-   gaps opening on hover (a tap) */
+/* the places a part can go (the toolbar's Part), between the parts on the page: each at its level, named by the label it
+   will have */
 .ed-slots { display: flex; flex-direction: column; gap: 2px; padding: 3px 0; }
 .ed-slot { --lvc: var(--u-1); display: flex; align-items: center; gap: 6px; min-height: 26px; margin-left: calc(8px + var(--d, 0) * 16px); padding: 0 8px; border: 1.5px dashed var(--lvc);
            border-radius: 6px; background: color-mix(in srgb, var(--lvc) 8%, transparent); color: color-mix(in srgb, var(--lvc) 60%, var(--text)); font: inherit; font-size: .86em; text-align: left; cursor: pointer; }
@@ -470,36 +491,19 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-pslots { width: min(100%, 560px); padding: 2px 0; }
 .ed-pslots .ed-slot { margin-left: calc(var(--d, 0) * 28px); min-height: 32px; font-size: .92em; }
 .ea .ed-placestrip[hidden] { display: none; }
-.ed-gapz { position: relative; max-height: 10px; margin: -1px 0; overflow: hidden; border-radius: 6px; cursor: pointer; transition: max-height .16s ease .06s, background-color .12s; }
-.ed-gapz::before { content: ""; position: absolute; left: 22px; right: 8px; top: 4px; border-top: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); transition: opacity .12s; }
-.ed-gapz > .ed-slots { opacity: 0; padding: 4px 0; transition: opacity .12s; }
-.ed-gapz:hover, .ed-gapz.open { max-height: 140px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
-.ed-gapz:hover::before, .ed-gapz.open::before { opacity: 0; }
-.ed-gapz:hover > .ed-slots, .ed-gapz.open > .ed-slots { opacity: 1; }
-@media (hover: none) { .ed-gapz { max-height: 16px; } .ed-gapz::before { top: 7px; } }
-.ed-outline:has(.ed-gapz) .ed-oaddrow { display: none; }
-/* a drag: the rows open a gap where it will go, with the label it will have; the labels that will change; after a
-   change, the part changed flashing and what each relabelled row was */
-.ed-lifted { display: none !important; }
-.ed-place { position: absolute; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 8px; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 7px;
-            background: color-mix(in srgb, var(--accent) 9%, var(--base)); color: var(--text); font-weight: 700; pointer-events: none; }
-.ed-place.bad { border-color: var(--bad); background: var(--bad-soft); }
-.ed-placewhy { font-weight: 500; color: var(--subtext0); font-size: .85em; }
-.ed-ghost { position: fixed; z-index: 61; pointer-events: none; padding: 4px 10px; border-radius: var(--r-input); background: var(--base); box-shadow: var(--shadow-pop); font-weight: 600; opacity: .95; }
-body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: none; }
-.ed-relabel .ed-olbl, .ed-changed .ed-olbl { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 70%, transparent); }
+/* after a change: the part changed flashing, and what each relabelled row was */
+.ed-changed .ed-olbl { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 70%, transparent); }
 .ed-was { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 26%, var(--base)); color: var(--text); font-size: .72em; font-weight: 600; white-space: nowrap; }
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
-@media (prefers-reduced-motion: reduce) { .ed-orow, .ed-gapz { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
-/* a touch screen shows no tooltips: each tool keeps its name, under its icon; a part
-   row's grip is a finger's width (the maintainer's choice of 2026-10-26) */
+@media (prefers-reduced-motion: reduce) { .ed-orow { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
+/* a touch screen shows no tooltips: each tool keeps its name, under its icon (the maintainer's choice of
+   2026-10-26): the things to add, and the tools for what is picked (named, their names shown only here: .ea-ico) */
+.ea-ico .lbl { display: none; }
 @media (pointer: coarse) {
-  .ea-grp .btn { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
-  .ea .ea-tools .ea-grp .btn .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; font-size: .68em; line-height: 1.1; }   /* (over the narrow widths' icons only) */
-  .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
-  .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
-  .ed-orow > :is(.ed-ofold, .ed-ogrip)::before { content: ""; position: absolute; inset: -6px -3px; }   /* (their reach, in the row's 40 px: structure.css) */
+  :is(.ed-addgroup, .ea-objs) .btn, .ea-tools > .ea-ico { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
+  .ea .ea-tools :is(.ed-addgroup, .ea-objs) .btn .lbl, .ea .ea-tools > .ea-ico .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; font-size: .68em; line-height: 1.1; }
+  .ed-addgroup .ed-addico { margin: 0 0 4px; }              /* (its corner + clear of the name under it) */
 }
 /* a picked block's walls: each a check and its thickness (tbPanelHtml) */
 .ed-walls { display: grid; gap: 4px; }

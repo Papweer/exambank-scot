@@ -598,16 +598,16 @@ document.addEventListener("click", ev => {
   if (!t || !ET) return;
   ev.preventDefault();
   const d = t.dataset;
-  if (d.tx !== "done" && d.tx !== "char") txRefocus();
+  if (d.tx !== "char") txRefocus();
   switch (d.tx) {
-    case "done": return txEnd();
     case "char": return txCharPop(t);                       // (its fields take the keys: the caret's place kept, ET)
     case "b": case "i": case "u": case "sup": case "sub": return txToggle(d.tx);
     case "font": return txToggle("font", "code");             // (code: set in sqa-code)
     case "maths": return txFormula(null);
     case "undo": return txUndo();
     case "redo": return txRedo();
-    case "align": return txEdit(o => { for (const p of o.paras) { if (d.v === "l") delete p.align; else p.align = d.v; } });
+    case "align": if (t.closest(".ed-poplayer")) edPopClose(); return txEdit(o => { for (const p of o.paras) { if (d.v === "l") delete p.align; else p.align = d.v; } });
+    case "alignmenu": return edPop(t, txAlignHtml(), "ed-alignpop");   // (the four, the one set lit: edpage.js)
     case "sym": return edPop(t, `<div class="pop-pad">${TX_SYMBOLS.map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
       .map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}</div>`, "ed-sympop");
     case "ins": {

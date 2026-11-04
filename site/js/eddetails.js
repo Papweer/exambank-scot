@@ -1,9 +1,9 @@
-// The question's details (docs/site/editor.md, "The question's details"): over the question, a line saying what it has
-// (its marks, unit, summary, what is left to do), opening a window over the editor with its own details (its summary,
-// for its card and search; a multiple-choice question's answer and labels) and every part's in a table (marks, topic, kind,
-// routine or not, challenging, where the course has them: labelled; a row's ⌄ for the relationships used, the skills
-// and what it depends on); and a part's, in the right panel when the part is picked (its name on the page, its row in
-// the sidebar). The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question
+// The question's details (docs/site/editor.md, "The question's details"): at the right panel's top, a line saying what
+// it has (its marks, unit, what is left to do), opening a window over the editor, its facts in its title line (a
+// multiple-choice question's answer and labels under it) and every part's details in a table (marks, topic, kind,
+// routine or not, challenging, where the course has them: labelled; a row's ⌄ for the skills across it, the
+// relationships used and what it depends on); and a part's, in the right panel under that line, one a line, when the
+// part is picked (its name on the page, its row in Parts) or something in it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question
 // is one marked part. The question's own topics, unit, kind, relationships, marks and demand follow from its parts'. What a question still lacks
 // (dtWarnings, bank.js: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card
 // in My questions. The parts themselves (added, moved, removed): edparts.js.
@@ -116,23 +116,21 @@ function dtWarnHtml(q) {
 }
 function dtLine(q = ED.q) {                                 // the question in a line: what it has, what is left to do
   const m = q.meta || {}, warn = dtWarnings(q);
-  return [plural(q.marks || 0, "mark"), C.tax.units[m.unit], m.summary ? `“${m.summary.length > 60 ? `${m.summary.slice(0, 58)}…` : m.summary}”` : "",
+  return [plural(q.marks || 0, "mark"), C.tax.units[m.unit],
           q.type === "mcq" ? (q.answer ? (q.ticks ? "answer chosen" : `answer ${q.answer}`) : "no answer chosen") : "", warn.length ? `${plural(warn.length, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ");
 }
 function dtTopHtml() {                                    // the line over the question, opening its details' window
   return `<button class="dt-topline" data-dt-act="top" aria-haspopup="dialog" aria-expanded="${DT.top}" title="The question's details, and every part's">${icon("sliders")}<b>This question</b><span>${dtLine()}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
 }
-function dtCardHtml() {                                   // the window's: the question's own details, then every part's
-  const q = ED.q;
+function dtCardHtml() {                                   // the window's: the question's facts in its title line, then every part's
+  const q = ED.q;                                           //  (the maintainer's layout, 2026-11-04: no summary box; Show the original in ⋯)
   const mcq = q.type === "mcq", m = q.meta || {};
-  const facts = `<dl class="details">${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>` : ""}
-      <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>`;
+  const facts = [sectioned() ? sectionName(C.byId[q.id] || q) : "", plural(q.marks || 0, "mark"), C.tax.units[m.unit] || ""].filter(Boolean).map(esc).join(" · ");
   const answer = mcq ? `<div class="ed-fld"><span>The right answer</span><div class="answer-opts">${edLetters(q).map((l, i) => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${edLetterName(q, l, i)}</button>`).join("")}</div></div>` : "";
-  const summary = `<label class="ed-fld"><span>Summary</span><textarea class="field dt-summary" data-dt="summary" rows="2" placeholder="What it asks, in a line">${esc(m.summary ?? "")}</textarea><small class="hint">On its card in My questions, and what a search finds.</small></label>`;
-  const acts = ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`;
-  return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span><span class="grow"></span>${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
-    <div class="ed-details dt-wide"><div class="dt-wcol">${facts}${answer}${acts}</div><div class="dt-wcol">${dtWarnHtml(q)}${summary}</div>
-      ${mcq || ptWhole(q) || dtMarkedWhole(q) ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>${mcq || ptWhole(q) || dtMarkedWhole(q) ? "" : dtEveryHtml()}</section>`;
+  const reset = !ED.isNew && (edDirty() || ED.undo.length) ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : "";
+  const own = mcq || ptWhole(q) || dtMarkedWhole(q), warn = dtWarnHtml(q);
+  return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${facts}</span><span class="grow"></span>${reset}${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
+    ${answer || warn || own ? `<div class="ed-details dt-wide">${answer || warn ? `<div class="dt-wcol">${answer}${warn}</div>` : ""}${own ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>` : ""}${own ? "" : dtEveryHtml()}</section>`;
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
   const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
@@ -140,8 +138,8 @@ function dtEveryHtml() {                                    // every part's deta
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
     if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(sum(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null), x => x.marks), "mark")}</td></tr>`;
-    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}
-      <div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div>${skills ? `<div class="ed-fld"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}</div></td></tr>` : "";
+    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${skills ? `<div class="ed-fld dt-mwide"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}
+      ${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}<div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div></div></td></tr>` : "";   // (the skills, the widest, across the row and first: the maintainer)
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
       ${demand ? `<td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>` : ""}
@@ -177,12 +175,12 @@ document.addEventListener("click", ev => { if (ev.target.classList?.contains("dt
 onRoute(to => { if (to.page !== "edit") DT.top = false; });
 
 // ---------- in the panel: a picked part's details (a lead-in: its sub-parts); a question of no parts' own ----------
-const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b><span class="dim">${esc(dtSummaryLine("q"))}</span></div><div class="dt-fields">${dtFieldsHtml("q")}</div></div>`;
+const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b></div><div class="dt-fields">${dtFieldsHtml("q")}</div></div>`;
 function dtPartHtml(key) {
   const q = ED.q, p = dtPart(q, key);
   if (!p) return "";
   const kids = q.parts.filter(x => x.parent === key), total = sum(q.parts.filter(x => x.label.startsWith(`${key}.`) && x.marks != null), x => x.marks);
-  const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b><span class="dim">${kids.length ? `a lead-in · ${plural(total, "mark")}` : esc(dtSummaryLine(key))}</span></div>`;
+  const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b>${kids.length ? `<span class="dim">a lead-in · ${plural(total, "mark")}</span>` : ""}</div>`;   // (a marked part's fields say the rest: the maintainer)
   if (kids.length) return `<div class="ed-details">${head}<p class="hint">A lead-in: its sub-parts carry the marks.</p><div class="dt-kids">${kids.map(k => `<button class="dt-kid" data-pt="pick" data-k="${k.label}"><b>${esc(label(k.label))}</b><span class="dim">${esc(dtSummaryLine(k.label) || "lead-in")}</span>${icon("right")}</button>`).join("")}</div></div>`;
   return `<div class="ed-details">${head}<div class="dt-fields">${dtFieldsHtml(key)}</div></div>`;
 }
@@ -240,7 +238,6 @@ document.addEventListener("change", ev => {
   if (f === "topic" || f === "kind") return edChange(q => dtSet(q, k, f, t.value || null));
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
-  if (f === "summary") return edChange(q => { (q.meta ||= {}).summary = t.value.trim(); });
   if (f === "given") {                                     // (a formula typed in it typeset, then drawn: edTypesetMissing)
     edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
     return edTypesetMissing();

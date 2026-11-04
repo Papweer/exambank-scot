@@ -1918,7 +1918,7 @@ await page.click('.ph-actions [data-act="edit"]');
 await until(() => document.querySelectorAll(".ed-sheet").length > 1 && document.querySelector(".ed-status"));
 const schemeEdit = await page.evaluate(() => {
   const { fk, id, o } = edBoxes(ED.surfaces[0]).find(x => x.o.t === "text"), ref = { fk, id }, o2 = () => edFind(edObjects(fk, ED.q), id);
-  const faces = () => o2().paras.flatMap(p => p.runs.filter(r => "s" in r).map(r => r.font ?? "plain")).join(), pressed = () => $('.ea-ttools [data-tx="font"]')?.getAttribute("aria-pressed");
+  const faces = () => o2().paras.flatMap(p => p.runs.filter(r => "s" in r).map(r => r.font ?? "plain")).join(), pressed = () => $('.ea-text [data-tx="font"]')?.getAttribute("aria-pressed");
   for (const p of o.paras) for (const r of p.runs) if ("s" in r) r.font = "scheme";
   txBegin(ref, null, "all");
   const before = [pressed(), new Set(faces().split(",")).size === 1 && faces().split(",")[0]];

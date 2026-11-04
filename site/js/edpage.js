@@ -1,9 +1,12 @@
-// The editor's page (/<course>/edit/<id>; docs/site/editor.md): under the site's bar, the editor's own in two rows:
-// where it was opened from, the question's name and whether it is saved, Show original, Versions, Cancel, Save; then
-// the tools in named groups (Add, Edit, Arrange, View), or, while a text is typed in, the text's tools. At the left the
-// sidebar, the parts (edparts.js); in the middle the question's details folded over it (eddetails.js) and its sheets,
-// each part's marking under it; at the right the panel, what is picked. On narrower screens the panel, and then the
-// sidebar, open over the page. Phones get a word instead: questions are edited on a tablet, a laptop or a desktop.
+// The editor's page (/<course>/edit/<id>; docs/site/editor.md, laid out round by round by the maintainer, 2026-11-04):
+// under the site's bar, the editor's own. Its first row: where it was opened from and the question's name; at the right
+// Parts ▾ (the parts' list, edparts.js), Undo and Redo, Versions, ⋯ (Show original, Discard changes), whether it is
+// saved, and Save. The second, the toolbar: the things to add, by name; the text's tools (greyed until a text is typed
+// in); at the right the tools for what is picked, the marking shown or not, Snap and the zoom. A third while something
+// is picked: its settings. Under them the question's sheets, each part's marking under it (unless hidden); at the right
+// the panel: the question's line (its details' window, eddetails.js) over the details of the part worked on. On
+// narrower screens the panel opens over the page. Phones get a word instead: questions are edited on a tablet, a laptop
+// or a desktop.
 // Keeping it (the Save button, the plan's): a bank question is a copy when it is first saved, and then one of yours
 // (bank.js); each save keeps a version; what is not saved is kept as a draft as it is made, so a reload or leaving the
 // page loses nothing and opening it again puts it back; Cancel discards it, after asking. Opened from the builder, a
@@ -51,7 +54,7 @@ function renderEdit(main, id) {
       return;
     }
     if (ED.q) { txEnd({ keepSel: false, quiet: true }); edDraftFlush(); }   // (a text being typed in ends with its question)
-    Object.assign(ED, { part: null, placing: false }); DT.top = false; DT.more = null; PT.folded.clear();
+    Object.assign(ED, { part: null, placing: false, partsOpen: false }); DT.top = false; DT.more = null;
     edOpen(id);
     ED.back ||= e.local ? { page: "library", mine: true, name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }
@@ -74,81 +77,96 @@ function renderEdit(main, id) {
 const edTitleText = () => { const e = C.byId[ED.id]; return e.local ? longLabel(e) : `${longLabel(e)} · a copy`; };
 const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question"; };
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
-const edTextTools = () => `${btn("Done", "check", { kind: "primary", sm: true, attrs: 'data-tx="done" title="Stop typing (Esc)"' })}${edSep()}
-  ${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
-  <button class="btn ghost ed-tb" data-tx="sup" aria-pressed="false" title="Raised (Ctrl+.)">x<sup>2</sup><span class="lbl">Raised</span></button>
-  <button class="btn ghost ed-tb" data-tx="sub" aria-pressed="false" title="Lowered (Ctrl+,)">x<sub>2</sub><span class="lbl">Lowered</span></button>
+const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
+// The text's tools, in the toolbar, greyed until a text is typed in (a click away or Esc ends typing: no Done, the
+// maintainer); x² and x₂, Inline formula and Symbols by name, Size and colour as Aa, the alignment one button whose
+// menu holds the four (txAlignHtml)
+const edTextTools = () => `${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
+  <button class="iconbtn ed-tb" data-tx="sup" aria-pressed="false" aria-label="Raised" title="Raised (Ctrl+.)"><span>x<sup>2</sup></span></button>
+  <button class="iconbtn ed-tb" data-tx="sub" aria-pressed="false" aria-label="Lowered" title="Lowered (Ctrl+,)"><span>x<sub>2</sub></span></button>
   ${C.profile.family === "computing" ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="Set as code, in the code font (as the papers print programs)"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
-  ${btn("Formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="A formula at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="× · − ° Ω μ and the like, as the papers print them"' })}${btn("Size and colour", "", { kind: "ghost", attrs: 'data-tx="char" title="The size, colour and scale of the words highlighted, and where a paragraph\'s lines after the first start"' })}${edSep()}
-  <div class="tabs ed-talign">${[["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]].map(([v, ic, t]) =>
-    `<button data-tx="align" data-v="${v}" aria-selected="false" title="${t}">${icon(ic)}</button>`).join("")}</div>
-  ${edSep()}
-  ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"')}
-  <span class="ed-tnote" data-ed-tnote></span>`;
-const edT = (ic, l, act, extra = "") => `<button class="btn ghost" data-ed="${act}" ${extra} title="${esc(l)}">${icon(ic)}<span class="lbl">${esc(l)}</span></button>`;
+  ${btn("Inline formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="Inline formula: a formula in the line, at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="Symbols, as the papers print them"' })}
+  <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Size and colour" title="Size and colour: of the words highlighted, and where a paragraph's lines after the first start">Aa</button>
+  <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
+const txAlignHtml = () => `<div class="pop-pad"><div class="tabs ed-talign" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, t]) =>
+  `<button role="radio" data-tx="align" data-v="${v}" aria-selected="${(txToolsState()?.align || "l") === v}" title="${t}" aria-label="${t}">${icon(ic)}</button>`).join("")}</div></div>`;
+// a tool for what is picked: its icon, its name shown on a touch screen only (no tooltips there: )
+const edTool = (ic, name, title, attrs, cls = "") => `<button class="btn ghost ea-ico ${cls}" ${attrs} aria-label="${esc(title)}" title="${esc(title)}">${icon(ic)}<span class="lbl">${esc(name)}</span></button>`;
 function edPageHtml() {
-  const grp = (name, body, cls = "") => `<div class="ea-grp"><span class="ea-gcap">${name}</span><div class="ea-group ${cls}">${body}</div></div>`;
   const mcq = ED.q.type === "mcq";
-  return `<div class="ea" data-parts="${PT.open ? "open" : "folded"}">
-    <div class="ea-bar"><div class="ea-row">
+  return `<div class="ea">
+    <div class="ea-bar"><div class="ea-row ea-app">
         <a class="crumb ea-crumb" href="#" data-ed="back">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
-        <div class="ea-title"><h1 data-ed-title>${esc(edTitleText())}</h1><span class="ed-status" data-ed-status></span></div>
-        <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>`}
-          <button class="btn" data-ed="versions" aria-haspopup="true" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
-          ${btn("Discard changes", "", { attrs: 'data-ed="leave" title="Throw away what is not saved, and leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
-      <div class="ea-tools" role="toolbar" aria-label="Tools">
-        ${grp("Add", `${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]].map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add a ${l.toLowerCase()}" title="Add a ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
-          <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button>`, "ed-addgroup")}
-        ${grp("Edit", `${edT("undo", "Undo", "undo", 'title="Undo (Ctrl+Z)"')}${edT("redo", "Redo", "redo", 'title="Redo (Ctrl+Shift+Z)"')}${edT("dup", "Duplicate", "dup", 'title="Duplicate (Ctrl+D)"')}${edT("trash", "Delete", "delete")}`)}
-        ${grp("Arrange", `<button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>${edT("group", "Group", "group", 'title="Group (Ctrl+G)"')}${edT("ungroup", "Ungroup", "ungroup", 'title="Ungroup (Ctrl+Shift+G)"')}`)}
-        ${grp("View", `<button class="btn ghost ed-snapbtn" data-ed="snap" aria-pressed="true" title="Snap to edges, centres, baselines and the printed place (hold Alt to move freely)">${icon("magnet")}<span class="lbl">Snap</span></button>
-          <span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span>`)}
-        <span class="grow"></span><span class="ea-drawers"><button class="btn ea-partsbtn" data-ed="drawer" data-v="parts" aria-pressed="false">${icon("list")}<span class="lbl">Parts</span></button><button class="btn ea-propsbtn" data-ed="drawer" data-v="item" aria-pressed="false">${icon("sliders")}<span class="lbl">Properties</span></button></span></div>
-      <div class="ea-tools ea-ttools" role="toolbar" aria-label="Text" hidden><span class="ed-typing" data-ed-typing></span>${edTextTools()}</div></div>
+        <div class="ea-title"><h1 data-ed-title>${esc(edTitleText())}</h1></div>
+        <span class="grow"></span>
+        <div class="ea-partsm${ED.partsOpen ? " open" : ""}"><button class="btn ghost ea-partsbtn" data-ed="parts" aria-haspopup="true" aria-expanded="${!!ED.partsOpen}">${icon("list")}<span class="lbl">Parts</span>${icon("down", "caret")}</button>
+          <div class="ea-parts ed-outline" data-ed-panel="parts" aria-label="Parts"></div></div>
+        ${edSep()}${iconbtn("undo", "Undo (Ctrl+Z)", 'data-ed="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-ed="redo"')}
+        ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"', "ea-txonly")}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"', "ea-txonly")}${edSep()}
+        ${iconbtn("clock", "Versions: earlier versions, and the bank's question", 'data-ed="versions" aria-haspopup="true"')}${iconbtn("more", "More: show the original, discard changes", 'data-ed="more" aria-haspopup="true"')}
+        <span class="ed-status" data-ed-status></span>${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}
+        <span class="ea-drawers"><button class="btn ea-propsbtn" data-ed="drawer" data-v="item" aria-pressed="false">${icon("sliders")}<span class="lbl">Details</span></button></span></div>
+      <div class="ea-row ea-tools" role="toolbar" aria-label="Tools">
+        <div class="ea-group ed-addgroup">${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]].map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add a ${l.toLowerCase()}" title="Add a ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
+          <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button></div>
+        ${edSep()}<div class="ea-group ea-text" role="group" aria-label="The text's tools">${edTextTools()}</div><span class="ed-tnote" data-ed-tnote></span><span class="grow"></span>
+        <div class="ea-group ea-objs">${edTool("select", "Several", "Pick several: each tap or click adds one or takes it away (as Shift-click)", 'data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false"', "ed-severalbtn")}${edTool("group", "Group", "Group (Ctrl+G)", 'data-ed="group"')}${edTool("ungroup", "Ungroup", "Ungroup (Ctrl+Shift+G)", 'data-ed="ungroup"')}${edTool("dup", "Duplicate", "Duplicate (Ctrl+D)", 'data-ed="dup"')}${edTool("trash", "Delete", "Delete", 'data-ed="delete"')}</div>
+        ${edSep()}${mcq ? "" : `<button class="btn ghost ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon("eye")}<span class="lbl">Marking</span></button>`}
+        ${edTool("magnet", "Snap", "Snap to edges, centres, baselines and the printed place (hold Alt to move freely)", 'data-ed="snap" aria-pressed="true"', "ed-snapbtn")}
+        <span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span></div>
+      <div class="ea-row ea-props" data-ed-panel="props" aria-label="What is picked"></div></div>
     <div class="ea-body">
-      <aside class="ea-parts panel ed-outline" data-ed-panel="parts" aria-label="Parts"></aside>
       <div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
-        <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes: between the parts on the page, or point at a gap in the list of parts · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
+        <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes, between the parts on the page · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
-        <div class="desk ed-desk"><div class="dt-top" data-ed-panel="top"></div><div id="ed-canvas" class="ed-canvas"></div></div></div>
-      <aside class="ea-side panel" aria-label="Properties"><div class="ea-dhead"><b>Properties</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div><div data-ed-panel="item"></div></aside></div>
+        <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div></div>
+      <aside class="ea-side panel" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
+        <div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
-function edDrawer(which) {                                  // (narrower screens: the panel, or the sidebar, over the page)
+// ⋯: what the bar keeps out of sight (Discard changes: only with some)
+const edMoreHtml = () => `<div class="pop-list">${ED.isNew ? "" : bdItem('data-ed="orig"', ED.showOrig ? "Back to your copy" : "Show the original", "eye")}${bdItem('data-ed="leave"', "Discard changes", "trash", { ok: edDirty(), danger: true })}</div>`;
+function edPartsMenu(open) {                                // Parts ▾: the parts' list (edparts.js), open while worked in, shut by a part picked
+  ED.partsOpen = open;                                      // (or a click elsewhere, or Esc)
+  const m = $(".ea-partsm");
+  m?.classList.toggle("open", open);
+  m?.querySelector("[data-ed=\"parts\"]")?.setAttribute("aria-expanded", String(open));
+  if (open) edPanels();
+}
+document.addEventListener("pointerdown", ev => { if (ED.partsOpen && !ev.target.closest?.(".ea-partsm, .ed-poplayer")) edPartsMenu(false); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && ED.partsOpen && !$(".ed-poplayer")) { edPartsMenu(false); $(".ea-partsbtn")?.focus(); } }, true);
+function edDrawer(which) {                                  // (narrower screens: the panel over the page)
   ED.drawer = which;
   $(".ea-side")?.classList.toggle("open", which === "item");
-  $(".ea-parts")?.classList.toggle("open", which === "parts");
   $(".ed-scrim")?.classList.toggle("open", !!which);
   for (const b of $$('[data-ed="drawer"][data-v]')) if (b.dataset.v) b.setAttribute("aria-pressed", String(which === b.dataset.v));
 }
 const edPageSelected = () => { if (ED.sels[0]) ED.part = ptPartOfFk(ED.sels[0].fk); edPanels(); };   // (a text typed in: its part, its panel)
-function edPageChrome() {                                   // (the title; typing: the text's tools; picking several: the strip;
-  const strip = $(".ed-pickstrip"), bar = $(".ea-bar");     //  adding: where it goes)
+function edPageChrome() {                                   // (the title; typing: the text's tools lit, the tools for picked
+  const strip = $(".ed-pickstrip"), bar = $(".ea-bar");     //  things out of the way; picking several: the strip; adding: where)
   if (!strip) return;
   const arm = $(".ed-armstrip");
-  for (const b of $$('.ea-tools [data-ed="add"]')) b.setAttribute("aria-pressed", String(ED.arming === b.dataset.v));
+  for (const b of $$('.ed-addgroup [data-ed="add"]')) b.setAttribute("aria-pressed", String(ED.arming === b.dataset.v));
   arm.hidden = !ED.arming;
   if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap where the ${ED_ADD[ED.arming].toLowerCase()} goes: before or after what is there · Esc to cancel`;
+  $(".ed-placestrip").hidden = !ED.placing;
   const h1 = $("[data-ed-title]");
   if (h1 && h1.textContent !== edTitleText()) h1.textContent = edTitleText();
-  const t = txToolsState(), tools = $(".ea-tools:not(.ea-ttools)"), ttools = $(".ea-ttools");
-  if (!tools.hidden) ttools.style.minHeight = `${tools.offsetHeight}px`;   // (the text's row as tall as the tools' with their group names:
-  tools.hidden = !!t;                                                      //  the page under the bar stays still as typing starts and ends)
-  ttools.hidden = !t;
-  const typing = $("[data-ed-typing]");
-  if (typing) typing.textContent = t && ET ? `Typing in ${edFrameName(ET.ref.fk)}` : "";
+  const t = txToolsState();
+  bar.classList.toggle("ea-typing", !!t);
   for (const b of $$('[data-pt="addpart"]')) b.setAttribute("aria-pressed", String(ED.placing));
   if (t) {
-    for (const b of $$(".ea-ttools [data-tx]")) {
+    for (const b of $$("[data-tx]")) {
       const k = b.dataset.tx;
       if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(k === "font" ? txFaced(t.st) : !!t.st[k]));
       if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
     }
-    const note = $("[data-ed-tnote]");
-    note.textContent = t.note;
+    $("[data-ed-tnote]").textContent = t.note;              // (a typing aid's word: "Raised (a space ends it…)")
+    const ab = $(".ed-alignbtn"), ic = ED_ALIGNS.find(([v]) => v === t.align)?.[1];   // (the alignment's button shows the one set)
+    if (ab && ab.dataset.ic !== ic) { ab.dataset.ic = ic; ab.innerHTML = `${icon(ic)}${icon("down", "caret")}`; }
   }
-  document.documentElement.style.setProperty("--ea-bar-h", `${bar.offsetHeight}px`);   // (it wraps to more rows when narrow)
+  document.documentElement.style.setProperty("--ea-bar-h", `${bar.offsetHeight}px`);   // (it grows a row while something is picked)
   strip.hidden = !ED.mods.add;
   const c = $("[data-ed-count]", strip);
   if (c) c.textContent = ED.sels.length ? `${plural(ED.sels.length, "thing")} picked` : "nothing picked yet";

@@ -77,7 +77,7 @@ and an empty text, and `marks: 1`. A written one has no parts: its stem gains a 
 marks (`ptModelRow`), as a course's tables differ from row to row: its number and marks where that row has them, an empty text in each
 column of words (`ED_WORDS_COL`). It keeps that scheme's header (`ms_head`), and where the rows print their number and labels (`ms_grid`)
 for the parts it may get. **Add parts**, the dashed line under it and
-the Parts sidebar's last row, makes (a) and (b) at a click (`PT_OPS.addParts`), its marking going to (a): one part alone would
+the parts' list's last row, makes (a) and (b) at a click (`PT_OPS.addParts`), its marking going to (a): one part alone would
 be no parts.
 
 **Devices.** Desktops, laptops and tablets, in current Chrome, Edge, Firefox and Safari. Where the site is narrower
@@ -87,45 +87,52 @@ sets `maximum-scale=1` on its viewport, so iOS does not zoom into a text being t
 
 ## The page
 
+Laid out by the maintainer round by round in a lab of the real editor, 2026-11-04 ([Decisions](#decisions)).
+
 ```
 the site's bar (none on a touch screen)
-┌ way back · the question's name · saved state ── Show original · Versions · Discard changes · Save ┐
-│ Add: Text Formula Picture Table Part │ Edit: Undo Redo Duplicate Delete │ Arrange: Pick several    │
-│ Group Ungroup │ View: Snap, zoom − Fit + │                                    Parts · Properties   │
-└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
-┌ Parts ──────┐ ┌ This question: 11 marks · unit · summary · Details ▾ ┐ ┌ Properties ─────────────┐
-│ outline     │ │ Question text   [the stem's sheet]                   │ │ what is picked, or the  │
-│ (a)      2  │ │ (a)             [(a)'s sheet]                        │ │ part picked, or a word  │
-│ (b)      9  │ │ Marking (a)     [the header and (a)'s marking row]   │ │ on what to do           │
-│   (i)    2  │ │ (b) …                                                │ │                         │
-└─────────────┘ └──────────────────────────────────────────────────────┘ └─────────────────────────┘
+┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
+│ Text Formula Picture Table Part │ B I U x² x₂ Inline formula Symbols Aa ≡▾ ── Several Group      │
+│                                    Ungroup Duplicate Delete │ Marking Snap − Fit +               │
+│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ · Edit the text ──── Layout ▾ Duplicate Delete │
+└────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ the sheets ─────────────────────────────────────────────┐ ┌ This question: 8 marks · unit ▾ ┐
+│ Question text   [the stem's sheet]                       │ │ Part (b)(i)                      │
+│ (a)             [(a)'s sheet]                            │ │ Marks        − 2 marks +         │
+│ Marking (a)     [the header and (a)'s marking row]       │ │ Topic                            │
+│ (b) …                                                    │ │ [Selecting and presenting …   ▾] │
+└──────────────────────────────────────────────────────────┘ └──────────────────────────────────┘
 ```
 
-- **The bar** (`edPageHtml`, edpage.js): the way back, the title ("… · a copy" for a bank question), the saved state
-  (`edStatus`), Show original (not on a question made from scratch), Versions, Discard changes and Save. The second
-  row holds the tools in named groups; on a touch screen each tool keeps its name under its icon, as no tooltip shows
-  there (the maintainer, 2026-10-26). While a text is typed in, the text's tools take that row and it says what is typed in
-  ("Typing in the marking for (b)(i)"). The row keeps the tools' height (`edPageChrome`), so the question under the bar
-  stays still as typing starts and ends. Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
-  keeps its label). On a touch screen the site's bar is not shown over the editor (`setBare`, nav.js: the maintainer,
-  2026-11-03): the way back is the editor's own, and a tablet gets back the height the bar took.
-- **The sidebar** at the left is the parts' outline ([Parts](#parts)); ‹ folds it to a strip (`ed-parts` in
-  localStorage).
-- **The middle** holds the line opening the question's details ([details](#the-questions-details)), then a sheet per
-  piece in order, each under its name: "Question text" (the stem), "(a)", and "(a) ›" before a piece that prints a
-  lead-in's label too. A click on the name picks the part. Each part's marking row is under its piece, the scheme's
-  header over the first one. A later row shows the line along its top that the scheme prints as the row above's bottom
-  (`edTopRuled`: drawn on its table, never kept); a multiple-choice question has its answer under the stem as
-  buttons. Rows of parts with
-  no piece of their own come last. The part worked on is outlined.
-- **The panel** at the right holds what is picked: a thing's properties, or a part's details when a part is picked by
-  its name or its row. Over a thing's properties: "In (b)(i): its details" and the part's marks; then what the thing
-  is and says (a text's size and alignment, an option's answer); where it stands, its size and its spacing are under
-  Layout, folded until opened, and kept open or folded as last left (`ed-layout`). With nothing picked it keeps the
-  details of the part last picked or typed in (`ED.lastPart`), and before any, says what to do (the maintainer,
-  2026-11-03).
-- **Narrow screens.** Below 1200 px of the app's width the panel opens over the page from Properties; below 900 px the
-  sidebar does too, from Parts (container queries in `editor.css`).
+- **The bar** (`edPageHtml`, edpage.js). Its first row: the way back and the title ("… · a copy" for a bank question);
+  at the right Parts ▾ (the parts' list: [Parts](#parts)), Undo and Redo (while a text is typed in, the text's own in
+  their place), Versions, ⋯ (Show the original, not on a question made from scratch; Discard changes, only with some:
+  `edMoreHtml`), the saved state (`edStatus`) and Save. The second, the toolbar: the things to add, by name, each icon
+  with a plus on its corner; the text's tools, greyed until a text is typed in, and a typing aid's word beside them
+  ("Raised (a space ends it…)"); at the right the tools for what is picked (Pick several, Group, Ungroup, Duplicate,
+  Delete, as icons), out of the way while typing; Marking (the marking under each part shown or hidden, kept as
+  `ed-hidems`), Snap and the zoom. On a touch screen the things to add and the tools for what is picked keep their
+  names under their icons, as no tooltip shows there (the maintainer, 2026-10-26: `.ea-ico`). A third row holds the
+  picked thing's settings ([What is picked](#what-is-picked)). On a touch screen the site's bar is not
+  shown over the editor (`setBare`, nav.js: the maintainer, 2026-11-03): the way back is the editor's
+  own, and a tablet gets back the height the bar took. The bar sticks a pixel under the site's bar's border
+  (`--under-nav`, structure.css), so no seam opens between them as Firefox scrolls (the maintainer, 2026-11-04).
+- **The middle** holds a sheet per piece in order, each under its name: "Question text" (the stem), "(a)", and "(a) ›"
+  before a piece that prints a lead-in's label too. A click on the name picks the part. Each part's marking row is
+  under its piece, the scheme's header over the first one, unless Marking is off; while Part's places are shown the
+  marking is out of the way (`edCanvas`: the maintainer, 2026-11-04). A later row shows the line along its top that the
+  scheme prints as the row above's bottom (`edTopRuled`: drawn on its table, never kept); a multiple-choice question has
+  its answer under the stem as buttons. Rows of parts with no piece of their own come last. The part worked on is
+  outlined.
+- **The panel** at the right: the question's line at its top ([details](#the-questions-details)), then the details of
+  the part worked on, and nothing else: the part picked by its name or its row, or the part of what is picked; with
+  nothing picked, the part last picked or typed in (`ED.lastPart`), and before any a word on what to do.
+  A field a line, its name at the left and its control at the right; the topic's long names under its name at the
+  panel's whole width; Routine and Non-routine name themselves.
+- **Narrow screens.** Below 1250 px of the app's width the panel is narrower, the bars' buttons closer, and the text's
+  tools show only while typing, in the room the tools for picked things leave then, so the toolbar is one row on an
+  iPad held sideways (1180 px); below 1000 px the panel opens over the page from Details (container queries in
+  `editor.css`).
 
 **Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled (`fillSlots`, ui.js) and each
 marking row by `renderScheme` ([rendering.md](rendering.md)), on a sheet with 16 pt of paper round it (`ED_PAD`). The
@@ -145,7 +152,14 @@ typed in holds its editable copy (`sf.touched`). A panel whose HTML is unchanged
 17-sheet question takes about 20 ms instead of 70-100 ms. The "Type here" hints measure a sheet's boxes only where it
 has an empty text.
 
-**What the panel shows** (`edPropsHtml`):
+### What is picked
+
+Its settings, the bars' third row (`edPropsHtml`, the panel `props`), its room kept whether or not something is picked,
+so the page under the bars never moves as something is picked and a click again, a Shift-click or a drag lands where
+it was aimed (empty, it says what it is for; while typing, how typing ends). What it is and where
+("Text in (a)(ii)"), what it is and says (a text's size, its alignment as four icons, Edit the text); at the row's right
+Layout ▾, a dropdown of where it stands, its size and its spacing (kept open or folded as last left: `ed-layout`), then
+Reset to the original (where it differs from the bank's), Duplicate and Delete.
 
 | Picked | Fields |
 |---|---|
@@ -274,8 +288,10 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Esc | Stop typing; the text stays picked |
 | Tab | In a table's cell: the next cell |
 
-**The text tools** (`edTextTools`, edpage.js): Done, B, I, U, Raised, Lowered, Code (a computing course only:
-`C.profile.family === "computing"`), Formula, Symbols, Size and colour, alignment, Undo, Redo, and a note. Highlighted
+**The text tools** (`edTextTools`, edpage.js), in the toolbar: B, I, U, x² (raised), x₂ (lowered), Code (a computing
+course only: `C.profile.family === "computing"`), Inline formula, Symbols, Aa (size and colour), and the alignment, one
+button whose menu holds the four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:
+a click away or Esc ends typing (the maintainer, 2026-11-04). Highlighted
 words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
 where the system's own menu is above: `txSelBar`). A style toggled with nothing highlighted applies to what is typed
 next.
@@ -429,24 +445,22 @@ one copies its neighbour's size and lines (`tbInsert`). A table keeps one row an
 
 ## Parts
 
-**The sidebar** (`ptSideHtml`, edparts.js) lists the parts as a tree: a compact row a part, its label at its level
-("(a)", "(i)", "(A)") in a chip of that level's colour, tree lines to the part it is under, its marks (a lead-in's
-fainter: its sub-parts' total). A lead-in folds. Question at the top picks the question. The row of the part in view is
-marked as the page scrolls (`ptSpy`). Add a part at the end is the last row, Add parts on a question of none.
+**Parts ▾** (`ptSideHtml`, edparts.js; `edPartsMenu`, edpage.js) opens the parts' list under its button at the top bar's
+right (the maintainer's pick, 2026-11-04): Question text first, then a row a part, its whole name ("(a)(i)") under its
+lead-in, its marks (a lead-in's its sub-parts' total, fainter), the part worked on lit. A click on a row picks its part
+and shuts the list; it stays open while its tools are used, and shuts on a click elsewhere or Esc. Add a part at the end
+is its last row, Add parts on a question of none.
 
-- **A row's tools** show when it is pointed at: move up, move down and ⋯, at the row's right edge (the maintainer,
-  2026-10-26: a click on the row's middle never lands on a tool). On a touch screen the picked row has its grip and ⋯
-  alone, after its marks, so its label and marks stay in view.
-  ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level, Duplicate, Delete, each
-  saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu. A
-  part's bar over its piece on the page has the same tools at its right edge, with Add a part and Add a sub-part beside them as there is room, on hover (on a touch screen, on the part
-  worked on): `ptCaption`, `ptActs` (the maintainer's bug list, 2026-10-27).
+- **A row's tools** are always in view at its right: move up, move down and ⋯, each saying what it makes, drawn whole
+  with the list (`ptActsHtml`; the list is drawn while Parts ▾ is open). ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level,
+  Duplicate, Delete, each saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press
+  opens the same menu. A menu opened from the bars stays open as the page scrolls (a part moved scrolls the page to
+  it), where one opened on the page shuts, its place gone (`edPop`'s keep). A part's bar over its piece on the page has the same tools at its right edge, with Add a part
+  and Add a sub-part beside them as there is room, on hover (on a touch screen, on the part worked on): `ptCaption`,
+  `ptActs` (the maintainer's bug list, 2026-10-27).
 - **Keys on a row**: Alt+↑ and Alt+↓ move it, Alt+← and Alt+→ change its level, Enter picks it; Tab moves on.
-- **Dragging a row** (anywhere on it with a mouse; by its grip with a finger) moves it up or down for its place and a
-  step left or right for its level. The rows open a gap where it will go, the gap names the label it will have, and
-  the other rows show the labels they will have, those that change marked.
-- **Part** in the toolbar shows every place a part can go: on the page between the parts (the part in view kept where
-  it is on the screen) and in the sidebar, where each gap is a dashed line opening on hover or a tap. Each place names
+- **Part** in the toolbar shows every place a part can go, on the page between the parts (the part in view kept where
+  it is on the screen; the marking out of the way meanwhile). Each place names
   the label the new part will have and what the part it pushes on becomes ("(a)(v) after (a)(iv)", "(a) before (a): it
   becomes (b)", "(a)(ii)(B) under (a)(ii): it becomes (a)(ii)(A)"). A click puts it there, typed in at once; Esc,
   Cancel or Part again lets go. A multiple-choice question has no parts.
@@ -506,23 +520,24 @@ part; the warnings read a merged part's marking from that frame.
 
 ## The question's details
 
-Over the question, a line says what it has: its marks, unit, summary (where it has one) and what is left to do; a
-multiple-choice question's answer (`dtTopHtml`, eddetails.js). It, or Question picked in the sidebar, opens the
+At the right panel's top, a line says what the question has: its marks, unit and what is left to do; a
+multiple-choice question's answer (`dtTopHtml`, eddetails.js). It, or Question text picked in Parts, opens the
 details in a window over the editor (`dtWindow`), 1100 px wide so every part's table fits, the page under it left where
 it was (in place, they pushed the question down: the maintainer's bug list, 2026-10-26). ✕, Esc or a click outside
 closes it; while it is open Ctrl+S saves and, out of a field, Ctrl+Z and Ctrl+Y undo and redo, and no other key reaches
 what is picked on the page:
 
-- **The question**: type, marks and unit; a multiple-choice question's right answer and its labels; the summary (on
-  its card in My questions, and what a search finds: `meta.summary`); what is missing, each a click away from its part;
-  Show the original, and Reset the whole question once anything changed (back to the bank's question, a change Undo
-  takes back).
-- **Every part** in a table: marks (a stepper), topic, kind, routine or not, challenging, and a row's ⌄ for the
-  relationships used, the skills and the earlier parts it uses. A label the course does not have (its profile's
+- **The question**: its facts in the window's title line (its section, marks and unit), and Reset the whole question
+  there once anything changed (back to the bank's question, a change Undo takes back); a multiple-choice question's
+  right answer and its labels; what is missing, each a click away from its part. No summary is typed here (the
+  maintainer, 2026-11-04: no need for one); a bank question's own (`meta.summary`) is kept for its card and search.
+  Show the original is in the bar's ⋯.
+- **Every part** in a table: marks (a stepper), topic, kind, routine or not, challenging, and a row's ⌄ for the skills
+  (across the row, first: the maintainer), the relationships used and the earlier parts it uses. A label the course does not have (its profile's
   `unlabelled`: History's routine and challenging, Geography's and the technologies' routine) has no column, topic and
   kind taking its width.
 
-A part picked (its name on the page, its row in the sidebar) shows its details in the right panel: marks, topic and
+A part picked (its name on the page, its row in Parts), or something in it, shows its details in the right panel: marks, topic and
 skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints for them when they
 are left out (`given`, typed the typing aids' way, "$…$" a formula where the course has formulas, and drawn under its
 field as it prints: `dtGivens`, ui.js's `givenFrame`; a formula typed in it is typeset by `edTypesetMissing` and kept
@@ -612,7 +627,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 | `site/js/edtext.js` | Typing (`ET`: `txBegin`, `txEnd`, `txEdit`, `txInsertText`), the typing aids (`txAid`), the editable copy (`txCeMount`, `txCeRender`, `txCeBefore`), the text tools and symbols, the formula editor (`FX`: `txFormula`, `txFxDone`, `txFxOwn`, `txFxAll`) |
 | `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)`, `edTypesetRuns` (in app.js: the builder typesets a given's formula with it) |
 | `site/js/edtables.js` | Tables (`tbInsert`, `tbDelete`, `tbMove`, `tbMerge`, `tbSplit`, `tbLines`, the bars and lines on screen, typing in cells) and options (`optSwap`) |
-| `site/js/edparts.js` | The parts (`PT`): the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the sidebar, Part's places, dragging, the settle animation |
+| `site/js/edparts.js` | The parts: the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the list in Parts ▾, Part's places, the settle animation |
 | `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`); what is missing (`dtWarnings`) is in bank.js, which My library badges with too |
 | `site/js/edpage.js` | The page (`renderEdit`, `edPageHtml`), the way in (`editQuestion`, `edNewQuestion`), saving (`edSave`), drafts, Cancel, versions, the original, the notes |
 | `site/js/bank.js` | Your questions in IndexedDB (`BK`): records, versions, drafts, pictures as data or object URLs, index entries for yours, the bank file ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
@@ -643,10 +658,15 @@ page error or console error. Both need a build (`site/build.py`); they serve the
 
 The editor was chosen from clickable concepts drawing real questions; what was picked and turned down:
 
-- **The page**: a page of the site with the editor's bar in two rows (the question's row, then the tools in named
-  groups) and a panel at the right holding only what is picked; each part's marking under it. Turned down: floating
-  tools or a drawer, a window over the page, the marking as a tab or beside each part, one bar, tools at the foot, the
-  panel with two tabs.
+- **The page** (2026-11-04, laid out round by round in a lab of the real editor, `../editor-lab`, outside the repo):
+  an app bar (the way back and the name; Parts ▾, Undo and Redo, Versions, ⋯, the saved state and Save at its right)
+  over one toolbar (the things to add by name, the text's tools greyed until typing, the tools for what is picked and
+  the view at its right), a third row for what is picked; each part's block as before; the panel at the right the
+  part's details alone, one a line, the question's line at its top. Turned down: cards for each part, one page with a
+  gutter, a Question/Marking switch on each part; one bar for everything, the text's tools floating over the text,
+  word-processor menus; the parts as a sidebar, a strip or a tab beside the panel; the picked thing's settings in a bar
+  over it, in a card under the details or behind a switch; the details in groups or folded. Earlier (2026-10-25): a
+  page of the site with the tools in named groups, which this replaces.
 - **Picking**: the whole thing first, then a click again for its part; snapping on, to the printed place on each axis;
   Pick several for touch. Turned down: levels by double click, the deepest thing first, a bar of keys for touch,
   gestures alone.
@@ -659,13 +679,14 @@ The editor was chosen from clickable concepts drawing real questions; what was p
   and columns in the panel, marks beside the letters.
 - **Adding**: click where it goes, snapped to a place before or after a row; the four Add buttons with a plus on each
   icon. Turned down: adding into a chosen part, dragging a button in.
-- **Parts**: an outline at the left with tree lines and level colours, compact rows whose tools show on hover, rows
-  dragged anywhere, a gap naming the label a moved part will have; Part shows every place a part can go. Turned down:
-  the parts on the page (a part's bar, + between parts), a Parts view of cards, a handle and a menu on each row, a list
-  of places.
-- **Details**: a line over the question opening a window (2026-10-26; it was a card opening in place), every part's
-  in a table, a part's in the right panel; no "On the course" field. Turned down: chips on each part's bar, the card
-  always open, the details in the sidebar.
+- **Parts** (2026-11-04): a list under Parts ▾, each part by its whole name with its marks and its ↑ ↓ ⋯ always in
+  view; Part shows every place a part can go on the page. Turned down then: today's tree in the menu, the first words
+  of each part, sub-parts side by side. Earlier (2026-10-26): an outline at the left with tree lines, rows dragged,
+  which this replaces.
+- **Details**: the question's line at the right panel's top opening a window (2026-11-04; over the question before,
+  and a card opening in place before that), the window its facts in its title line and every part's in a table, no
+  summary box; a part's in the right panel; no "On the course" field. Turned down: chips on each part's bar, the card
+  always open, the question's details in the panel, a Question details button in the top bar.
 - **Saving is explicit**, with drafts; saving as you go was turned down.
 - **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people (a
   formula's `rel`, `bin`, `num`, `arrow`, `ss`, `ss2`, `fs`, `sy`, `digits`, `letters`, `eq`). Before adding a per-item

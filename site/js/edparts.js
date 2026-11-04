@@ -1,14 +1,10 @@
-// The question's parts (docs/site/editor.md, "Parts"): the sidebar's outline of them, a row a part (its label at its
-// level in its level's colour, tree lines joining it to the part it is under, its marks), its tools on hover (on the
-// picked row with a finger: move up, move down, out a level, in a level, a part after it, a sub-part under it, ⋯ for
-// the rest), dragged up or down for its place and a step left or right for its level; the toolbar's Part, every place a
-// part can go shown (in the sidebar on hover, on the page between the parts) for a click to put it there; and the
-// rules every change of the parts follows, so labels, indents and marking rows are always as the papers print them.
-// A change shows itself: rows slide to their new places, the part changed flashes (its sheet too) and every row whose
-// label changed says for a moment what it was; while a part is dragged its gap shows the label it will have, and the
-// other rows theirs.
+// The question's parts (docs/site/editor.md, "Parts"): their list in the top bar's Parts ▾ (the maintainer's pick of
+// 2026-11-04), a row a part (its whole name, (a)(i), under its lead-in, its marks; move up, move down and ⋯ for the
+// rest always in view; Alt+↑ ↓ ← → on a row, its menu by a right click); the toolbar's Part, every place a part can go
+// shown on the page between the parts for a click to put it there; and the rules every change of the parts follows, so
+// labels, indents and marking rows are always as the papers print them. A change shows itself: rows slide to their
+// new places, the part changed flashes (its sheet too) and every row whose label changed says for a moment what it was.
 
-const PT = { drag: null, press: null, folded: new Set(), justDragged: false, open: store.get("ed-parts", true) };
 const PT_MAX = 2;                                            // the deepest level: (a), (i), (A)
 
 // ---------- the rules every change of the parts follows: the tree changed, then every label, indent and marking label
@@ -404,9 +400,8 @@ function ptMark() {                                          // the part worked 
   for (const r of $$(".ed-orow[data-k]")) r.setAttribute("aria-selected", String(r.dataset.k === cur));
   $(".ed-orow[data-stem]")?.setAttribute("aria-selected", String(cur === "q"));
   for (const r of $$(".ed-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
-  const sel = $(`.ed-orow[data-k="${cur}"]`), bar = $(`.ed-block[data-key="${cur}"] > .ed-plabel`);
-  if (sel) ptActs(sel);
-  if (bar) ptActs(bar, true);
+  const bar = $(`.ed-block[data-key="${cur}"] > .ed-plabel`);
+  if (bar) ptActs(bar);
 }
 
 // ---------- a question's text and a question of no parts (the maintainer, 2026-10-29) ----------
@@ -511,52 +506,38 @@ function ptToParts(q, roots) {                               // the first part o
   if (stem) stem.objects = stem.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
 }
 
-// ---------- the sidebar: the outline ----------
-function ptSideHtml() {
+// ---------- the parts' list (Parts ▾) ----------
+function ptSideHtml() {                                     // (drawn while Parts ▾ is open: each row's tools are worked out)
+  if (!ED.partsOpen) return "";
   const q = ED.q;
-  if (!PT.open && ($("#app")?.clientWidth || innerWidth) >= 900) return `<button class="ed-rail" data-pt="side" title="Show the parts">${icon("right")}<span>Parts</span></button>`;   // (folded away; a narrow screen's drawer is never)
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? partsMarks(q, marked) : q.marks || 0;   // (no parts: its own; either/or: one alternative's)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
-    <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
-  const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ptWhole(q) ? q.marks || "–" : ""}</span></div>`;
+    <span class="ed-ohelp" title="A row's ↑ ↓ move it; ⋯ for the rest (its level, a part after it, a sub-part, duplicate, delete). Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span></div>`;
+  const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">${ptMcq() ? "The question" : "Question text"}</span><span class="ed-omarks">${ptMcq() ? "1 mark" : ptWhole(q) ? plural(q.marks || 0, "mark") : ""}</span></div>`;
   if (ptMcq()) return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}</div>`;
-  const cur = ptCur(), parts = q.parts || [], hidden = k => [...PT.folded].some(f => k.startsWith(`${f}.`));
-  const kids = new Map();
-  for (const p of parts) { const u = ptUp(p.label); kids.set(u, [...(kids.get(u) || []), p.label]); }
-  const lastOf = k => (kids.get(ptUp(k)) || []).at(-1) === k;
-  const shown = parts.filter(p => !hidden(p.label));
-  let rows = "";
-  shown.forEach((p, i) => { if (ED.placing) rows += ptGapHtml(shown[i - 1]?.label || null, p.label); rows += ptRowHtml(p, cur, lastOf); });
-  if (ED.placing) rows += ptGapHtml(shown.at(-1)?.label || null, null);
-  return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${rows}</div>
+  const cur = ptCur(), parts = q.parts || [];
+  return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${parts.map(p => ptRowHtml(p, cur)).join("")}</div>
     ${ptWhole(q) ? `<button class="ed-oaddrow" data-pt="op" data-op="parts" title="Parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`
       : `<button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`}`;
 }
-function ptRowHtml(p, cur, lastOf) {
-  const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;
-  const guides = [];                                         // (a step a level: a line down it, and the joint to its part)
-  for (let a = 1; a <= d; a++) {
-    const anc = k.split(".").slice(0, a + 1).join(".");
-    guides.push(a === d ? `<span class="ed-g ${lastOf(k) ? "end" : "mid"}"></span>` : `<span class="ed-g ${lastOf(anc) ? "" : "run"}"></span>`);
-  }
-  const fold = lead ? `<button class="ed-ofold" data-pt="fold" data-k="${k}" aria-expanded="${!PT.folded.has(k)}" title="${PT.folded.has(k) ? "Show" : "Fold"} its sub-parts">${icon(PT.folded.has(k) ? "right" : "down")}</button>` : `<span class="ed-ofold"></span>`;
-  return `<div class="ed-orow${lead ? " lead" : ""}" role="treeitem" aria-level="${d + 2}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0" title="${esc(label(k))}${lead ? ": a lead-in" : ""}">
-    <span class="ed-ogs">${guides.join("")}</span><button class="ed-ogrip" data-pt-grip="${k}" title="Drag to move it" aria-label="Move ${label(k)}">${icon("grip")}</button>${fold}
-    <span class="ed-olbl">(${esc(k.split(".").pop())})</span><span class="ed-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m ?? "–"}</span>
-    <span class="ed-oacts" data-k="${k}"></span></div>`;
+function ptRowHtml(p, cur) {                                 // its name whole, under its lead-in; its tools, whole as it is drawn (none
+  const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;   //  made again under a pointer: a click lands where aimed)
+  return `<div class="ed-orow${lead ? " lead" : ""}" role="treeitem" aria-level="${d + 2}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0">
+    <span class="ed-olbl">${esc(label(k))}</span><span class="ed-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m != null ? plural(m, "mark") : "–"}</span>
+    <span class="ed-oacts" data-k="${k}">${ptActsHtml(k, false)}</span></div>`;
 }
 const PT_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"]];   // (the rest in ⋯: the row's middle never under a tool)
-function ptActs(row, again = false) {                        // a row's tools, made when it is pointed at (or picked), each saying what it makes
-  const box = row.querySelector(".ed-oacts");                //  (again: a part's bar on the page, kept through changes of the parts)
-  if (!box || (box.dataset.made && !again)) return;
-  const k = box.dataset.k, page = box.closest(".ed-plabel");
-  box.innerHTML = (page ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])]   // (on the page, room for them;
-                   : edCoarse() ? [] : PT_ACTS).map(([d, ic, l]) => {   //  a sidebar row on a touch screen: ⋯ alone, its label and marks in view)
+function ptActsHtml(k, page) {                               // a part's tools, each saying what it makes: a row in Parts ↑ ↓ and ⋯;
+  return (page ? [...PT_ACTS, ["after", "plus", "Add a part after it"], ...(ptDepth(k) < PT_MAX ? [["sub", "subadd", "Add a sub-part"]] : [])]   // its bar on
+                   : PT_ACTS).map(([d, ic, l]) => {           //  the page, room for a part after it and a sub-part too
     const r = ptWould(PT_OPNAMES[d](k));
     const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partNamer(ptParts())(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
     return `<button class="iconbtn" data-pt="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;
   }).join("") + iconbtn("more", `${label(k)}: duplicate, delete…`, `data-pt="rowmenu" data-k="${k}" aria-haspopup="true"`);
-  box.dataset.made = "1";
+}
+function ptActs(bar) {                                       // a part's bar on the page: its tools made as it is pointed at (or worked
+  const box = bar.querySelector(".ed-oacts");                //  on), again each time, kept through changes of the parts
+  if (box) box.innerHTML = ptActsHtml(box.dataset.k, true);
 }
 function ptRowMenu(key) {                                    // a row's menu (⋯, a right click, a long press), each item naming what it makes
   const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return bdItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
@@ -585,15 +566,11 @@ const ptSlotsHtml = (after, before, cls = "") => {
   const ps = ptPlacesAt(after, before);
   return ps.length ? `<div class="ed-slots ${cls}">${ps.map(x => `<button class="ed-slot" data-pt="place" data-op="${x.d}" data-k="${x.k}" data-lv="${Math.min(x.depth, PT_MAX)}" style="--d: ${x.depth}" title="A new part ${esc(label(x.label))} here">${icon("plus")}<b>${esc(label(x.label))}</b><span>${esc(x.why)}</span></button>`).join("")}</div>` : "";
 };
-const ptGapHtml = (after, before) => {                       // (the sidebar's: a line, opening on hover or a tap)
-  const h = ptSlotsHtml(after, before);
-  return h ? `<div class="ed-gapz" title="Parts it can add here">${h}</div>` : "";
-};
 function ptPlacing(on) {                                     // Part: the places shown, or not (the part in view kept where it is on the screen)
   const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 4;
   const anchor = $$(".ed-block[data-key], .ed-block[data-ms]").find(b => b.getBoundingClientRect().bottom > line);
   const key = anchor && (anchor.dataset.key ? `[data-key="${anchor.dataset.key}"]` : `[data-ms="${anchor.dataset.ms}"]`), top = anchor?.getBoundingClientRect().top;
-  if (on) { edArm(null); PT.folded.clear(); if (ET) txEnd({ quiet: true }); }
+  if (on) { edArm(null); edPartsMenu(false); if (ET) txEnd({ quiet: true }); }
   ED.placing = on;
   edRefresh();
   const now = key && $(`.ed-block${key}`);
@@ -638,21 +615,6 @@ function ptSettle(before, target, from = null) {
   ptSettle.t = setTimeout(() => { for (const el of $$(".ed-was")) el.remove(); for (const el of $$(".ed-changed, .ed-moved")) el.classList.remove("ed-changed", "ed-moved"); }, 2200);
 }
 
-// ---------- the part in view, marked in the sidebar as the page scrolls ----------
-let ptSpyAt = 0;
-function ptSpy() {
-  if (state.page !== "edit" || !ED.q) return;
-  const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 80;
-  let key = null;
-  for (const b of $$(".ed-block[data-key]")) { if (b.getBoundingClientRect().top <= line) key = b.dataset.key; else break; }
-  if (key === "stem") key = null;
-  const rowOf = k => { for (let a = k; a; a = ptUp(a)) if ($(`.ed-orow[data-k="${a}"]`)) return a; return null; };   // (a folded part: its lead-in's row)
-  const at = key && rowOf(key);
-  for (const r of $$(".ed-orow[data-k]")) r.classList.toggle("inview", r.dataset.k === at);
-  $(".ed-orow[data-stem]")?.classList.toggle("inview", !key);
-}
-addEventListener("scroll", () => { if (!ptSpyAt) ptSpyAt = requestAnimationFrame(() => { ptSpyAt = 0; ptSpy(); }); }, { passive: true });
-
 // ---------- what the controls do ----------
 function ptPick(key) {                                       // a part picked (its name on the page, its row): its details in the panel
   if (ET) txEnd({ quiet: true });
@@ -676,13 +638,10 @@ function ptDo(op, key) {
 }
 document.addEventListener("click", ev => {
   if (state.page !== "edit" || !ED.q) return;
-  if (PT.justDragged) { PT.justDragged = false; if (ev.target.closest(".ed-orow")) { ev.preventDefault(); ev.stopPropagation(); return; } }
   const t = ev.target.closest("[data-pt]");
   if (!t) {
-    const gz = ev.target.closest(".ed-gapz");                // (a gap tapped: open, the others shut)
-    if (gz) { for (const g of $$(".ed-gapz.open")) if (g !== gz) g.classList.remove("open"); gz.classList.toggle("open"); return; }
-    const row = ev.target.closest(".ed-orow");               // (anywhere on a row picks it)
-    if (row && !ev.target.closest("button")) { ev.preventDefault(); ptPick(row.dataset.k || "q"); }
+    const row = ev.target.closest(".ed-orow");               // (anywhere on a row picks it, Parts ▾ shut)
+    if (row && !ev.target.closest("button")) { ev.preventDefault(); edPartsMenu(false); ptPick(row.dataset.k || "q"); }
     return;
   }
   if (t.disabled) return;
@@ -690,31 +649,27 @@ document.addEventListener("click", ev => {
   const d = t.dataset;
   if (t.closest(".ed-poplayer")) edPopClose();
   switch (d.pt) {
-    case "pick": return ptPick(d.k);
+    case "pick": if (t.closest(".ea-partsm")) edPartsMenu(false); return ptPick(d.k);
     case "op": return ptDo(d.op, d.k || null);
     case "addpart": return ptWhole(ED.q) ? ptDo("parts") : ptPlacing(!ED.placing);   // (a question of none: nowhere to choose)
     case "unplace": return ptPlacing(false);
     case "place": ED.placing = false; return ptDo(d.op, d.k || null);
     case "rowmenu": return edPop(t, ptRowMenu(d.k), "dt-popw");
-    case "fold": PT.folded.has(d.k) ? PT.folded.delete(d.k) : PT.folded.add(d.k); return edPanels();
-    case "side": PT.open = !PT.open; store.set("ed-parts", PT.open); return render();
     case "stem": return ptAddStem();
     case "leadtext": return ptAddLead(d.k);
   }
 }, true);
 document.addEventListener("pointerover", ev => {
-  if (state.page !== "edit" || PT.drag) return;
-  const row = ev.target.closest?.(".ed-orow[data-k]");
-  if (row) return ptActs(row);
-  const bar = ev.target.closest?.(".ed-block[data-key] > .ed-plabel");   // (a part's bar on the page: the same tools, made again
-  if (bar && !bar.contains(ev.relatedTarget)) ptActs(bar, true);          //  as the pointer comes onto it)
+  if (state.page !== "edit") return;
+  const bar = ev.target.closest?.(".ed-block[data-key] > .ed-plabel");   // (a part's bar on the page: its tools, made again
+  if (bar && !bar.contains(ev.relatedTarget)) ptActs(bar);               //  as the pointer comes onto it)
 });
 document.addEventListener("contextmenu", ev => {             // (a row's menu by a right click or a long press)
   if (state.page !== "edit") return;
   const row = ev.target.closest?.(".ed-orow[data-k]");
   if (!row) return;
   ev.preventDefault();
-  edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw");
+  edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw", true);   // (Parts ▾ in the bars: kept through a scroll)
 });
 document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Alt+← → its level (Tab moves on: )
   if (state.page !== "edit" || !ED.q) return;
@@ -729,99 +684,3 @@ document.addEventListener("keydown", ev => {                 // Esc lets go of P
   if (ev.altKey && ev.key === "ArrowRight") return go("indent");
   if (ev.key === "Enter") { ev.preventDefault(); return ptPick(k); }
 }, true);
-
-// ---------- a row dragged: up or down for its place, a step left or right for its level (at most one deeper than
-// the part above it, never past (A)). The rows open a gap where it will go, the gap shows the label it will have, the
-// other rows the labels they will have (those that change marked). Anywhere on the row with a mouse; by the grip on
-// the picked row with a finger ----------
-function ptDragStart(key, ev) {
-  if (ET) txEnd({ quiet: true });
-  edPopClose();
-  const tree = ptTree(ED.q), at = ptFind(tree, key), sib = at.list[at.list.indexOf(at.n) + 1];
-  const pane = $(".ed-outline"), list = $(".ed-orows"), all = $$(".ed-orow[data-k]");
-  const own = all.filter(el => el.dataset.k === key || el.dataset.k.startsWith(`${key}.`));
-  const rows = all.filter(el => !own.includes(el)).map(el => ({ el, k: el.dataset.k, d: ptDepth(el.dataset.k), r: el.getBoundingClientRect(), lbl: el.querySelector(".ed-olbl") }));
-  const h = sum(own, el => el.getBoundingClientRect().height), first = own[0].getBoundingClientRect(), otop = list.getBoundingClientRect().top;
-  for (const el of own) el.classList.add("ed-lifted");       // (its rows taken out of the list, the others closing up)
-  for (const r of rows) if (r.r.top > first.top) r.r = { ...r.r.toJSON(), top: r.r.top - h, bottom: r.r.bottom - h };
-  const place = document.createElement("div");
-  place.className = "ed-place";
-  place.innerHTML = `<span class="ed-placelbl"></span><span class="ed-placewhy"></span>`;
-  list.appendChild(place);
-  list.style.paddingBottom = `${first.height}px`;            // (room for the gap: the rows under it move down into it)
-  const ghost = document.createElement("div");
-  ghost.className = "ed-ghost";
-  ghost.textContent = label(key);
-  document.body.append(ghost);
-  document.body.classList.add("ed-ptdrag");
-  PT.drag = { key, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, depth0: ptDepth(key), height: ptHeight(at.n), next: sib?.p.label ?? null,
-              step: 16, rows, own, place, ghost, otop, gap: first.height, scroll0: pane?.scrollTop || 0, pane, list, to: null, ok: false, at: null };
-  ptDragAt(ev.clientX, ev.clientY);
-  PT.drag.timer = setInterval(() => {                        // (near the sidebar's top or foot, it scrolls on)
-    const D = PT.drag;
-    if (!D?.pane) return;
-    const r = D.pane.getBoundingClientRect(), v = D.y < r.top + 40 ? -10 : D.y > r.bottom - 40 ? 10 : 0;
-    if (v) { D.pane.scrollBy(0, v); ptDragAt(D.x, D.y); }
-  }, 30);
-}
-function ptDragAt(x, y) {
-  const D = PT.drag, sc = (D.pane?.scrollTop || 0) - D.scroll0, rows = D.rows, gap = D.gap;
-  let i = rows.findIndex((r, j) => y < (r.r.top + r.r.bottom) / 2 - sc + (D.at != null && j >= D.at ? gap : 0));
-  if (i < 0) i = rows.length;
-  const prev = rows[i - 1], next = rows[i];
-  const max = prev ? Math.min(PT_MAX - D.height, prev.d + 1) : 0, min = next ? Math.min(next.d, max) : 0;
-  const d = Math.max(min, Math.min(max, D.depth0 + Math.round((x - D.x0) / D.step)));
-  let parent = null;
-  if (d > 0 && prev) { parent = prev.k; while (ptDepth(parent) > d - 1) parent = ptUp(parent); }
-  const before = next && next.d === d && ptUp(next.k) === parent ? next.k : null, same = parent === ptUp(D.key) && before === D.next;
-  if (`${i}|${d}` !== D.sig) {                               // (the place changed: the gap, the labels)
-    D.sig = `${i}|${d}`; D.at = i; D.to = { parent, before };
-    const pv = same ? null : ptPreview(PT_OPS.moveTo(D.key, parent, before));
-    D.ok = !!pv;
-    rows.forEach((r, j) => {
-      r.el.style.transform = j >= i ? `translateY(${gap}px)` : "";
-      const now = pv?.map.get(r.k);
-      r.lbl.textContent = `(${(now || r.k).split(".").pop()})`;
-      r.el.classList.toggle("ed-relabel", !!now && now !== r.k);
-    });
-    Object.assign(D.place.style, { top: `${(next ? next.r.top : prev ? prev.r.bottom : D.otop) - D.otop}px`, height: `${gap}px`, paddingLeft: `${8 + d * 16}px` });
-    D.place.querySelector(".ed-placelbl").textContent = same ? label(D.key) : pv ? label(pv.label) : "not here";
-    D.place.querySelector(".ed-placewhy").textContent = same ? "where it is" : pv ? (pv.label === D.key ? "" : `was ${label(D.key)}`) : "three levels at most";
-    D.place.classList.toggle("bad", !same && !pv);
-  }
-  Object.assign(D.ghost.style, { left: `${x + 14}px`, top: `${y + 10}px` });
-}
-document.addEventListener("pointerdown", ev => {
-  if (state.page !== "edit" || ev.button > 0) return;
-  const g = ev.target.closest?.("[data-pt-grip]");
-  if (g) { ev.preventDefault(); ev.stopPropagation(); g.setPointerCapture?.(ev.pointerId); return ptDragStart(g.dataset.ptGrip, ev); }
-  const row = ev.target.closest?.(".ed-orow[data-k]");       // (a row pressed anywhere, with a mouse: a drag once it moves)
-  if (row && ev.pointerType === "mouse" && !ev.target.closest("button")) PT.press = { key: row.dataset.k, x: ev.clientX, y: ev.clientY };
-}, true);
-document.addEventListener("pointermove", ev => {
-  const P = PT.press;
-  if (P && !PT.drag && Math.hypot(ev.clientX - P.x, ev.clientY - P.y) > 5) { PT.press = null; ptDragStart(P.key, { clientX: P.x, clientY: P.y }); }
-  const D = PT.drag;
-  if (!D) return;
-  D.x = ev.clientX; D.y = ev.clientY;
-  ptDragAt(ev.clientX, ev.clientY);
-});
-const ptDragEnd = ev => {
-  PT.press = null;
-  const D = PT.drag;
-  if (!D) return;
-  PT.drag = null;
-  clearInterval(D.timer);
-  const from = D.place.getBoundingClientRect();
-  D.place.remove(); D.ghost.remove();
-  D.list.style.paddingBottom = "";
-  document.body.classList.remove("ed-ptdrag");
-  for (const r of D.rows) { r.el.style.transform = ""; r.el.classList.remove("ed-relabel"); r.lbl.textContent = `(${r.k.split(".").pop()})`; }
-  for (const el of D.own) el.classList.remove("ed-lifted");
-  const moved = Math.hypot(ev.clientX - D.x0, ev.clientY - D.y0) > 4;
-  if (moved) { PT.justDragged = true; setTimeout(() => { PT.justDragged = false; }); }   // (the click a drag ends with, if any, comes before)
-  if (ev.type === "pointerup" && moved && D.ok && D.to) ptOp(PT_OPS.moveTo(D.key, D.to.parent, D.to.before), { say: l => `Moved: it is ${label(l)} now`, from });
-  else if (ev.type === "pointerup" && !moved) ptPick(D.key);
-};
-document.addEventListener("pointerup", ptDragEnd);
-document.addEventListener("pointercancel", ptDragEnd);
