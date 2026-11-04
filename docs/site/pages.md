@@ -280,16 +280,18 @@ challenging, Geography, Design and Manufacture and Graphic Communication routine
 
 ### Results
 
-- **Search.** The search box sits above the results, its placeholder the course's count ("Search 433 questions"). It
-  looks in the question's words, its supplementary sheets' words, its topics' names, its label (and the labels of the
-  other papers it was printed in) and its relationships (`hayOf`). While searching, a card shows the words around the
-  first match, with the matches marked. A search matches the text as printed (`searchNorm`): a point finds a middle dot,
-  a hyphen a minus, spaces round a sign do not count ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The
-  box says how many questions it searches, those on the course. When the filters hide some matches, the count offers
-  "N more outside your filters: search all", and when questions off the course match, "N in questions not on the
-  current course: show them", which chooses the unit off the course.
+- **Search.** The search box sits above the results. It looks in the question's words, its supplementary sheets'
+  words, its topics' names, its label (and the labels of the other papers it was printed in) and its relationships
+  (`hayOf`). While searching, a card shows the words around the first match, with the matches marked. A search matches
+  the text as printed (`searchNorm`): a point finds a middle dot, a hyphen a minus, spaces round a sign do not count
+  ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The box says how many questions it searches, those on
+  the course ("Search 433 questions"). When the filters hide some matches, the count offers "N more outside your
+  filters: search all", and when questions off the course match, "N in questions not on the current course: show
+  them", which chooses the unit off the course.
 - **Sort.** Newest first (the default; a year's papers one after another), Oldest first, Most marks, Fewest marks, By
   topic, Shuffled, and Best match while searching.
+- **The tools** under the search box: the count, then Filters (below 1024 px), the sort, the switch and Select. On a
+  phone Select is at the count's right, as a phone's own lists have it, and the rest one row under it.
 - **Cards or a table**, on a switch, in pages of 24. A card's picture is the whole question, drawn small, with its marks
   and a star on its corner, the picture starting under them. Its units and topics take a line each: as many as fit, with
   "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a

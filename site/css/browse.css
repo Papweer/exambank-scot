@@ -210,6 +210,14 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .b-mw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container app (max-width: 719px) {
+  /* Select at the count's right, as a phone's own lists have it; Filters, the sort and the switch one row under it */
+  .b-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "count count select" "filters sort view"; column-gap: 6px; }
+  .b-tools { display: contents; }
+  .b-count { grid-area: count; }
+  .b-tools [data-act="b-selecting"] { grid-area: select; justify-self: end; height: var(--ctl-sm); background: none; }
+  .b-filters-btn { grid-area: filters; }
+  .b-tools .field.select { grid-area: sort; min-width: 0; }
+  .b-tools .tabs { grid-area: view; }
   .b-hide-s { display: none; }
   .b-table { min-width: 0; }
   .b-mw-cols { grid-template-columns: minmax(0, 1fr); }
