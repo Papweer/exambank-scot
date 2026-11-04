@@ -404,8 +404,16 @@ function zoomRoom() {
   return (rooms.length ? Math.max(...rooms) : roomOf($("#main")) / PAGE.w) / PRINT;
 }
 // thumbnails drawn when they come into view (their question loaded first), kept for the next render; a box fits its
-// question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)
-const thumbs = new Map();
+// question to its width (the top shows), or whole (data-whole: the question scaled to fit the box). The last THUMBS
+// used are kept, the course's only: every one ever drawn held a long session's memory (a Physics question's drawing
+// is about 1,100 nodes; paging through a course kept them all, other courses' too)
+const thumbs = new Map(), THUMBS = 120;                    // (five pages of Browse's results)
+onCourse(() => { for (const k of thumbs.keys()) if (!k.startsWith(`${C.id}/`)) thumbs.delete(k); });
+function keepThumb(key, s) {                               // (the newest last; the oldest not on the page let go past THUMBS)
+  thumbs.delete(key);
+  thumbs.set(key, s);
+  for (const [k, v] of thumbs) { if (thumbs.size <= THUMBS) break; if (!v.isConnected) thumbs.delete(k); }
+}
 const thumbObserver = new IntersectionObserver(entries => {
   for (const en of entries) {
     if (!en.isIntersecting) continue;
@@ -415,12 +423,9 @@ const thumbObserver = new IntersectionObserver(entries => {
       const keep = box.dataset.keep?.split(" ") || null;    // (data-keep: the parts drawn, as Browse's filters leave them)
       const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}|${box.dataset.keep || ""}`;   // (yours: as last saved)
       let s = thumbs.get(key);
-      if (!s || s.isConnected) {
-        const d = drawQuestion(q, { marks: false, keep });
-        s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet", zoom: false });
-        thumbs.set(key, s);
-      }
+      if (!s || s.isConnected) s = sheet(drawQuestion(q, { marks: false, keep }), { pad: 16, pref: 99, cls: "thumb-sheet", zoom: false });
       box.appendChild(s);
+      keepThumb(key, s);
       fitThumb(box);
     }, () => { box.textContent = "Could not load"; });
   }

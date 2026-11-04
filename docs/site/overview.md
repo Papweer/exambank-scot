@@ -289,9 +289,11 @@ question's search text holds its sheets' words, so Browse's search finds a word 
 | `pdf-lib/…`, the sqa fonts' TTFs (`SITE.faces`) | The first time Download PDF is pressed; a face's TTF when a page first sets text in it. | `pdfLoad`, `pdfFont` |
 | The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |
 
-Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). Each
-is kept, keyed by course, question and parts shown, for the next render. Nothing is fetched from another site: About
-says so, and the site test fails on any request that is.
+Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). The
+last 120 used are kept (`THUMBS`, five pages of Browse's results, `keepThumb`), keyed by course, question and parts
+shown, for the next render, and only the course shown's: kept without a limit, a long session held every one it had
+drawn (a Physics question's drawing is about 1,100 DOM nodes; 2026-11-04's long-session check). Nothing is fetched from
+another site: About says so, and the site test fails on any request that is.
 
 ## What the browser keeps
 
