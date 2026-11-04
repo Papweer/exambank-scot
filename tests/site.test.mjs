@@ -1959,6 +1959,10 @@ await page.evaluate(async () => { await loadCourse("higher-biology"); const id =
 await until(() => document.querySelector(".bd-space"));
 const spaces = await page.evaluate(() => $$(".bd-space").map(s => s.dataset.part).join());
 check(spaces === "a.ii,b.ii,b.iv", "a part the exam gives no answer space has none to open", spaces);
+await page.evaluate(async () => { await loadCourse("higher-engineering-science"); const id = "modern_2022_p1_q10"; await need([id]); state.basket = [id]; go("build"); });
+await until(() => document.querySelector(".bd-turn"));
+const turns = await page.evaluate(() => $$(".bd-turn").map(t => t.textContent));   // (its circuit's page ends 300 pt short, the question going on)
+check(turns.length > 1 && turns.every(t => t === "[Turn over"), "a question going on overleaf is only turned over, not for the next question", turns.join("|"));
 await page.evaluate(async () => { await loadCourse("n5-physics"); const ids = ["modern_2023_p2_q5", "modern_2023_p2_q6", "modern_2023_p2_q7", "modern_2023_p2_q8"]; await need(ids); state.basket = ids; go("build"); });
 await until(() => document.querySelector(".bd-block[data-first]"));
 const inColumn = await page.evaluate(() => { const q = C.q.modern_2023_p2_q7, g = bdFormat().page.answers, mark = s => bdInColumn({ objects: [{ t: "slot", k: "marks", x: 423, _fill: { s, b: 1 } }] }, q.style, g).objects[0];

@@ -905,7 +905,9 @@ pt ending at 499 pt on an answer page.
   edge (`fillSlots`). Labels are relabelled when parts are left out and Relabel parts is on.
 - **Page furniture:**
   - "page NN" in italics at each foot;
-  - "[Turn over" (or "[Turn over for next question") after the content of a right-hand page that goes on;
+  - "[Turn over" after the content of a right-hand page that goes on, "[Turn over for next question" where the page
+    ends more than 260 pt short and the next page starts another question (a question going on overleaf is only turned
+    over: Higher Engineering Science 2022 Q10's circuit page, as the paper's);
   - in an answer booklet, the corner marks, the grey outer edge, and the MARKS column with its "DO NOT WRITE IN THIS
     MARGIN" margin;
   - a written question paper's MARKS over its marks, where the print has it (530.5 to 562.2 pt).

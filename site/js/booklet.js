@@ -752,7 +752,8 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
   if (last && pg.kind !== "cover") a4.appendChild(bdEndnote(bdAdaptedLine(book.pages.flatMap(p => p.blocks || []).map(b => b.item).filter(Boolean))));   // (the booklet's end says it too)
   const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
   if (!last && n % 2 && !ends && !pg.spaces && (pg.kind === "questions" || pg.kind === "grid")) {
-    const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;
+    const room = g.bottom - foot, mine = pg.blocks?.findLast(b => b.item)?.item, after = book?.pages[k + 1]?.blocks?.find(b => b.item)?.item;
+    const next = pg.kind === "questions" && room > 260 && after !== mine;   // (a question going on overleaf: only turned over)
     const top = pg.kind === "grid" ? 790 : Math.min(g.bottom + 4, foot + 16);
     a4.appendChild(html(`<div class="bd-turn" style="top:${top}px;right:${PAGE.w - g.right}px">[Turn over${next ? " for next question" : ""}</div>`));
   }
