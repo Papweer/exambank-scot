@@ -11,6 +11,12 @@ decisions laid on the latest answers; the merge checked against them. COURSE= as
   python tools/review_run.py site             after export-site: which keys changed in site/data/<course>
   python tools/review_run.py audit            the decisions as rows for 
 
+Questions printed again:
+  python tools/review_run.py repeats          pairs the identical.json merges have not taken: words 90% alike (select's
+                                              REPEAT), same type and marks, not of one paper; whether their labels agree
+                                              and the words only one has. A candidate only: Classical Studies' stems
+                                              repeat over other sources, a paper's sections over other religions
+
 A course reviewed by hand, without a run (a few questions):
   python tools/review_run.py read [ids…]      select's questions (or those named): the labels as they stand, what
                                               check.py finds against them, the question and its marking instructions;
@@ -225,6 +231,31 @@ def read(ids):
         print(t[:3200] + (" …[cut]" if len(t) > 3200 else ""))
 
 
+def repeats():
+    from common import load_paper_index
+    entries = [e for e in classify.catalogue() if classify.current(e["id"])]
+    words = {}
+    for e in entries:
+        paper, part, q = re.match(r"(.+)_p(\d+)_q(\d+)$", e["id"]).groups()
+        x = next((x for x in load_paper_index(paper)["questions"] if x["part"] == int(part) and x["q"] == int(q)), {})
+        words[e["id"]] = set(re.findall(r"[a-z0-9]+", x.get("text", "").lower()))
+    paper_of = lambda i: i.rsplit("_p", 1)[0]
+    labels = lambda i: (lambda e: (e.get("on_course"), [(p["label"], p.get("topic")) for p in e["parts"] if "topic" in p]))(classify.current(i))
+    n = 0
+    for i, a in enumerate(entries):
+        for b in entries[i + 1:]:
+            wa, wb = words[a["id"]], words[b["id"]]
+            if a["type"] != b["type"] or a["marks"] != b["marks"] or len(wa) < 8 or paper_of(a["id"]) == paper_of(b["id"]):
+                continue
+            sim = len(wa & wb) / len(wa | wb)
+            if sim < classify.REPEAT:
+                continue
+            n += 1
+            agree = labels(a["id"]) == labels(b["id"])
+            print(f"{a['id']} ~ {b['id']}  {sim:.3f}  labels {'agree' if agree else 'DIFFER'}  only one has: {' '.join(sorted(wa ^ wb)[:20]) or '—'}")
+    print(f"# {COURSE}: {n} pairs", file=sys.stderr)
+
+
 def done(ids):
     import time
     st = classify.store()
@@ -236,13 +267,15 @@ def done(ids):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit", "read", "done"])
+    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit", "read", "done", "repeats"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--dir", default="/tmp/review-run", help="work files: <course>-review.json, <course>-decisions.txt")
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
     if a.cmd == "show":
         show(a.dir, int(a.args[0]), int(a.args[1]))
+    elif a.cmd == "repeats":
+        repeats()
     elif a.cmd in ("read", "done"):
         (read if a.cmd == "read" else done)(a.args)
     elif a.cmd == "apply":

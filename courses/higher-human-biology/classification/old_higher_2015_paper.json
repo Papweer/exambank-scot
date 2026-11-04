@@ -86,20 +86,27 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.respiration",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The single part needs the carbon-atom counts of the Krebs cycle intermediates (pyruvate 3C, citrate 6C, 5C, 4C compounds). The current specification only names acetyl CoA combining with oxaloacetate to form citrate, then citrate converting back to oxaloacetate, and does not list these counts."
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 1,
