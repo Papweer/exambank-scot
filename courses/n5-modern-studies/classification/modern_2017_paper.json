@@ -50,12 +50,15 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "SRCDEM.sources",
+    "topic": "SCOTLAND.power",
     "skills": [],
     "kind": "decision",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 3,
@@ -116,12 +119,15 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "SRCDEM.sources",
+    "topic": "UK.voting",
     "skills": [],
     "kind": "decision",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 6,
@@ -314,12 +320,15 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "SRCINT.sources",
+    "topic": "POWERS.influence",
     "skills": [],
     "kind": "decision",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 15,
@@ -380,12 +389,15 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "SRCINT.sources",
+    "topic": "WORLD.resolve",
     "skills": [],
     "kind": "decision",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 18,
