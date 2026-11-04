@@ -259,7 +259,7 @@
 @container app (max-width: 719px) {
   .app:has(.pr-onefoot) :is(.main, .pr-sheets-side) { --pr-foot: calc(var(--ctl) + 17px); }   /* (the foot's height: what is held over it moves up) */
   .main:has(> .pr-onepage) { padding-top: 0; padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
-  .pr-runbar { top: var(--sticky-top); flex-wrap: nowrap; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter);
+  .pr-runbar { top: var(--under-nav); flex-wrap: nowrap; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter);
                border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
   .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-all])) { display: none; }
   .pr-runbar [data-all] { display: inline-flex; }

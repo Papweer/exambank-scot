@@ -26,6 +26,9 @@
   --side-w: 260px; --card-min: 240px; --thumb-h: 160px;
   --r-btn: 9px; --r-panel: 12px; --r-input: 9px; --r-chip: 9px; --r-sheet: 3px;
   --sticky-top: var(--nav-h, 52px);                      /* (the navigation bar sets --nav-h) */
+  --under-nav: calc(var(--sticky-top) - 1px);            /* (a bar held right under it: tucked under its 1 px border, as Firefox places each
+                                                             sticky layer on its own while scrolling, and two only meeting can open a
+                                                             seam of a pixel, the page seen through it: the maintainer, 2026-11-04) */
 }
 @media (pointer: coarse) { :root { --ctl: 40px; --ctl-sm: 36px; } }
 @container app (max-width: 719px) { .app > * { --gutter: 16px; } }

@@ -233,7 +233,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
   .bd .bd-hpanels { display: flex; }
   /* the switch and the panels' buttons a strip under the site's bar, as it is: the buttons a row, the switch under them */
   .bd { --bd-head: 108px; }
-  .bd-head { top: var(--sticky-top); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -10px -10px 0; padding: 8px var(--gutter);
+  .bd-head { top: var(--under-nav); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -10px -10px 0; padding: 8px var(--gutter);
              border-bottom: 1px solid var(--surface1); border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--base); }
   .bd-head > * { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .bd-hpaper { margin-left: auto; }
