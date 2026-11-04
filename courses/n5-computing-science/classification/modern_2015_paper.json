@@ -85,7 +85,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Web browser features are networks content from the first course (OFF.networks), not on the current course."
+  "course_note": "Web browser features (bookmarks, tabs, address bar, history) are networks and internet content from the first National 5 course (OFF.networks), which the current course no longer has."
  },
  {
   "part": 1,
@@ -261,7 +261,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The Communications Act is an older-course law no longer on the current specification (OFF.legislation)."
+  "course_note": "Part q: the Communications Act is a law other than the Copyright, Designs and Patents Act (and the UK GDPR), which the current course no longer has (OFF.legislation)."
  },
  {
   "part": 1,
@@ -283,7 +283,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Keylogging as an online security risk is first-course content (security risks) no longer on the current course."
+  "course_note": "Keylogging as an online security risk is first-course (2014–17) content on security risks, which the current course no longer has."
  },
  {
   "part": 1,
@@ -305,7 +305,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Wired and wireless networks compared is first-course networks content, not on the current course (OFF.networks)."
+  "course_note": "Wired and wireless connections compared is first-course networks content, not on the current course (OFF.networks)."
  },
  {
   "part": 1,
@@ -409,7 +409,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a) asks for a template's user-interface features (first-course information systems); (c)(iii) is a file-size calculation from inches, dpi and colour depth; (d) asks how a search engine works. None of these is on the current course."
+  "course_note": "(a) asks for user-interface features of a template (first-course information systems); (c)(iii) is a file-size calculation from inches, dpi and colour depth; (d) asks how a search engine works. None of these is on the current course."
  },
  {
   "part": 1,
@@ -517,7 +517,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e), the purposes of an interface (buffering, status signals, data and voltage conversion), is hardware content the current course no longer has."
+  "course_note": "Part (e), the purposes of an interface (temporary storage, status signals, serial to parallel and voltage conversion, communication between devices), is hardware content the current course no longer has."
  },
  {
   "part": 1,
@@ -637,7 +637,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (c)(i) and (c)(ii) test information systems' purpose and accessibility features, (b) a URL's domain name and (h) download security risks: all dropped from the current course."
+  "course_note": "Parts (a), (c)(i) and (c)(ii) test an information system's purpose and accessibility features, (b) a URL's domain name and (h) concerns about downloading a file: all dropped from the current course. Parts (d), (e), (f) and (g) are on the course."
  },
  {
   "part": 1,
@@ -906,7 +906,7 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "OFF.hardware",
+    "topic": "OFF.information_systems",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -929,6 +929,6 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test content of the first course's Information System Design and Development unit that the current course dropped: solid state and magnetic storage (a), a storage calculation (b), tablets and laptops compared (c), cloud storage and cross-platform compatibility (d), and public WiFi concerns (e)."
+  "course_note": "All parts test content of the first course's Information System Design and Development unit that the current course dropped: solid state and magnetic storage (a), a storage-capacity calculation (b), tablets and laptops compared (c), cloud storage and cross-platform compatibility (d), and WiFi concerns (e)."
  }
 ]

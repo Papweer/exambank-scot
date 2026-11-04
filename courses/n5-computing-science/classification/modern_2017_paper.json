@@ -129,7 +129,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question asks for the standard text file format RTF, read from a URL; text file formats and URLs are not on the current course, which has only JPEG, GIF, PNG, MP3, WAV and video formats."
+  "course_note": "The part asks for the standard file format (RTF, a text file format) identified from a URL; text file formats and URLs are not on the current course, which has only JPEG, GIF, PNG, MP3, WAV and video formats."
  },
  {
   "part": 1,
@@ -185,7 +185,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) asks for a graphic or object field type for a photograph, a field type the current course no longer has; part (a), the presence check, is on the course."
+  "course_note": "Part (b) asks for a graphic or object field type for a photograph, a field type the current course no longer has (OFF.databases); part (a), the presence check, is on the course."
  },
  {
   "part": 1,
@@ -207,7 +207,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Hardware interfaces between the processor and a hard disk drive are not on the current course (OFF.hardware)."
+  "course_note": "The interface between a processor and a storage device (a hard disk drive) is hardware content from the first National 5 course and is not on the current course (OFF.hardware)."
  },
  {
   "part": 1,
@@ -229,7 +229,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Wired and wireless connections compared is networks content (OFF.networks), dropped from the current course."
+  "course_note": "Wired and wireless connections compared is networks content (OFF.networks), which the current course no longer has."
  },
  {
   "part": 1,
@@ -251,7 +251,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Web browser features such as private browsing are no longer on the course (OFF.networks)."
+  "course_note": "The single part asks for a web browser's private browsing feature, which the current course no longer has (OFF.networks)."
  },
  {
   "part": 1,
@@ -330,7 +330,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.legislation",
+    "topic": "DDD.gdpr",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -391,7 +391,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(i) and (b)(ii) test the Data Protection Act 1998, and (c) tests the advantages of linked tables over flat-file databases. Neither is on the current course."
+  "course_note": "(b)(i) asks for the Data Protection Act (1998), which the current course has replaced with the UK GDPR, and (c) tests the advantages of linked tables over flat-file databases. Neither is on the current course."
  },
  {
   "part": 1,
@@ -685,7 +685,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(d)(ii) asks how a software development environment's editing features help identify syntax errors, which the current course no longer has."
+  "course_note": "(d)(ii) asks how the editing features of a software development environment help identify syntax errors, content the current course no longer has."
  },
  {
   "part": 1,
@@ -791,7 +791,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(i), (a)(ii), (d), (e), (f)(i) and (f)(ii) test content the current course dropped: phone hardware, cloud storage, biometric security, the Communications Act, storage types and disposal of equipment. Parts (b) on copyright and (c) on a video file format remain on the course."
+  "course_note": "Parts (a)(i), (a)(ii), (d), (e), (f)(i) and (f)(ii) test content the current course dropped: phone hardware (processor features), cloud storage, biometric security, the Communications Act (Computer Misuse Act), storage device comparison and disposal of equipment. Parts (b) on copyright and (c) on a video file format remain on the course."
  },
  {
   "part": 1,
@@ -979,6 +979,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i) and (c)(ii) test network hardware and browser features, and parts (e)(i) and (e)(ii) test phishing. All are off the current course."
+  "course_note": "Parts (c)(i) and (c)(ii) test network hardware and browser features, and parts (e)(i) and (e)(ii) test phishing and its signs. These are off the current course (OFF.networks, OFF.security). Parts (a), (b) and (d) are on the course."
  }
 ]

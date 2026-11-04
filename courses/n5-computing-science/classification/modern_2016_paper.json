@@ -63,7 +63,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "RAM and ROM (hardware/storage) are no longer on the current course."
+  "course_note": "RAM and ROM as storage and memory types (hardware) are not on the current course."
  },
  {
   "part": 1,
@@ -129,7 +129,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Security suites and their software (anti-virus, anti-spyware and the like) belong to the first course's security risks and precautions content, which the current course no longer has."
+  "course_note": "Security suites and the types of software they include (firewall, anti-spyware, spam filter, parental control and the like) belong to the first course's security risks and precautions content, which the current course no longer has. Only firewalls and encryption are on the current course, and this part asks for any two types of security software."
  },
  {
   "part": 1,
@@ -151,7 +151,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Identity theft methods (phishing, malware, hacking) are security risks from the first course's Information System Design and Development unit, no longer on the current course."
+  "course_note": "Ways identity theft is carried out (phishing, malware, hacking, viruses) are security risks from the first course's Information System Design and Development unit, which the current course no longer has."
  },
  {
   "part": 1,
@@ -173,7 +173,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Types of user of an information system (novice, expert) belong to the first course's Information System Design and Development unit, no longer on the current course."
+  "course_note": "Types of user of an information system (novice and expert) belong to the first National 5 course's Information System Design and Development unit and are not on the current course."
  },
  {
   "part": 1,
@@ -305,7 +305,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Networks (peer-to-peer and client/server) are not on the current course."
+  "course_note": "Network types (peer-to-peer and client/server) are not on the current course."
  },
  {
   "part": 1,
@@ -575,7 +575,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(e)(ii) asks what URL stands for (networks) and (e)(iii) is a bit-mapped file-size calculation from inches, dpi and colour depth; neither is on the current course."
+  "course_note": "(e)(ii) asks what the letters URL stand for (networks, OFF.networks) and (e)(iii) is a bit-mapped graphic file-size calculation from inches, dpi and colour depth (OFF.file_size); neither is on the current course. The other parts are on it."
  },
  {
   "part": 1,
@@ -626,8 +626,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The offence committed under the Computer Misuse Act in the article is hacking (unauthorised access).",
     "routine": true,
     "challenging": true
    },
@@ -681,7 +683,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b)(i), (b)(ii), (c) and (e) test the Computer Misuse Act, the Communications Act and the Data Protection Act 1998, which the current course no longer has."
+  "course_note": "Parts (b)(i), (b)(ii), (c) and (e) test the Computer Misuse Act, the Communications Act and the Data Protection Act 1998 (data subjects' rights), which the current course no longer has."
  },
  {
   "part": 1,
@@ -859,7 +861,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i)–(c)(iv) test hardware content no longer on the course (input and output devices, interfaces, system requirements and compatibility), and (d) tests interfaces for phones and desktops from information systems. Parts (a) and (b), on firewalls and encryption, are on the current course."
+  "course_note": "Parts (c)(i)-(c)(iv) test hardware content no longer on the course (input and output devices, interfaces, system requirements and device compatibility), and (d) tests interface design for phones versus desktops from information systems. Parts (a) and (b), on firewalls and encryption, are on the current course."
  },
  {
   "part": 1,
