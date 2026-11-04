@@ -641,7 +641,10 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   - zoom (50 % to 150 %, or click the value to fit), and as a question or a sheet zooms: Ctrl and the wheel or a
     trackpad's pinch over the pages, a pinch on a touch screen, Safari's gesture, 30 % to 300 %, the point under the
     pointer or the fingers kept where it is (`bdZoomAt`; the maintainer's bug list, 2026-10-29); a page out of view is
-    not drawn again as they zoom (`content-visibility: auto`: a frame a step);
+    not drawn again as they zoom (`content-visibility: auto`: a frame a step). A gesture keeps the pages' point it
+    started on and puts it back under the fingers at each step (`bdPointAt`), as `zoom.js` does. Safari's gesture zooms
+    on a Mac's trackpad only: on an iPad or iPhone the pointers do it, and the gesture, which has no point there, is only
+    kept from zooming the page (both at once threw the page to its top at every step);
   - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
     kept in `qb-bdview`). Switching fits the pages to the width again.
 - **Narrower screens.** Below 1280 px the paper's panel and the layout settings open from Paper, at the switch's right

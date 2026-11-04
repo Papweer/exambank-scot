@@ -149,15 +149,17 @@ const bdObs = new ResizeObserver(() => bdFit());
 
 // The pages zoomed as a question or a sheet is (zoom.js; the maintainer's bug list, 2026-10-29): Ctrl and the wheel or
 // a trackpad's pinch over them, a pinch on a touch screen (a finger alone scrolls), Safari's gesture; 30 % to 300 %,
-// the point under the pointer or the fingers' middle kept where it is (moved with them)
+// the point under the pointer or the fingers' middle kept where it is (moved with them): a gesture keeps the pages'
+// point it started on (bdPointAt) and puts it back under its pointer or the fingers at every step, as zoom.js does, so
+// a long pinch gathers no rounding of the scroll
 const BD_ZMIN = 0.3, BD_ZMAX = 3;
-function bdZoomAt(sheets, [cx, cy], zoom, [dx, dy] = [0, 0]) {
-  const r0 = sheets.getBoundingClientRect(), z0 = BD.z, p = [(cx - r0.left) / z0, (cy - r0.top) / z0];
+const bdPointAt = (sheets, [x, y]) => { const r = sheets.getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z]; };   // (in pt)
+function bdZoomAt(sheets, at, zoom, p = bdPointAt(sheets, at)) {   // zoomed, the pages' point p at a point of the screen
   BD.zoom = Math.min(BD_ZMAX, Math.max(BD_ZMIN, zoom));
   bdFit();
-  const r1 = sheets.getBoundingClientRect();
-  docScroller(sheets, "x").scrollLeft += r1.left + p[0] * BD.z - cx - dx;
-  docScroller(sheets, "y").scrollTop += r1.top + p[1] * BD.z - cy - dy;
+  const r = sheets.getBoundingClientRect();
+  docScroller(sheets, "x").scrollLeft += r.left + p[0] * BD.z - at[0];
+  docScroller(sheets, "y").scrollTop += r.top + p[1] * BD.z - at[1];
 }
 const bdSheetsAt = t => state.page === "build" && t.closest?.(".bd-sheets");
 document.addEventListener("wheel", ev => {
@@ -167,29 +169,36 @@ document.addEventListener("wheel", ev => {
   bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
 }, { passive: false });
 let bdPinch = null, bdGesture = null;                      // (the fingers on the pages: where each is; Safari's gesture: its start)
-const bdPinchNow = m => Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m });
+const bdPinchNow = () => Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), p: bdPointAt(bdPinch.s, zmMid(bdPinch.ps)) });   // (from here)
 document.addEventListener("pointerdown", ev => {
   const s = ev.pointerType === "touch" && bdSheetsAt(ev.target);
   if (!s) return;
   if (bdPinch?.s !== s) bdPinch = { s, ps: new Map() };
   bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  bdPinchNow(zmMid(bdPinch.ps));
+  bdPinchNow();
 });
 document.addEventListener("pointermove", ev => {
   if (!bdPinch?.ps.has(ev.pointerId)) return;
   bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
   if (bdPinch.ps.size < 2) return;                         // (one finger: the page's own scroll)
-  const m = zmMid(bdPinch.ps);
-  bdZoomAt(bdPinch.s, bdPinch.m, bdPinch.z0 * zmSpread(bdPinch.ps) / bdPinch.d0, [m[0] - bdPinch.m[0], m[1] - bdPinch.m[1]]);
-  bdPinchNow(m);
+  bdZoomAt(bdPinch.s, zmMid(bdPinch.ps), bdPinch.z0 * zmSpread(bdPinch.ps) / bdPinch.d0, bdPinch.p);
 });
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => {
   if (!bdPinch?.ps.delete(ev.pointerId)) return;
   if (!bdPinch.ps.size) bdPinch = null;
-  else bdPinchNow(zmMid(bdPinch.ps));
+  else bdPinchNow();
 });
-document.addEventListener("gesturestart", ev => { const s = bdSheetsAt(ev.target); if (s) { ev.preventDefault(); bdGesture = { s, z0: BD.z / PRINT }; } });
-document.addEventListener("gesturechange", ev => { if (bdGesture) { ev.preventDefault(); bdZoomAt(bdGesture.s, [ev.clientX, ev.clientY], bdGesture.z0 * ev.scale); } });
+document.addEventListener("gesturestart", ev => {          // Safari's gesture zooms on a Mac's trackpad, which says where it
+  const s = bdSheetsAt(ev.target);                         // is; on a touch screen the pointers do it, its gesture only kept
+  if (!s) return;                                          // from zooming the page (both at once, an iPad's gesture with no
+  ev.preventDefault();                                     // point threw the page to its top at every step)
+  bdGesture = bdPinch?.ps.size > 1 || ev.clientX == null ? null : { s, z0: BD.z / PRINT, p: bdPointAt(s, [ev.clientX, ev.clientY]) };
+});
+document.addEventListener("gesturechange", ev => {
+  if (!bdSheetsAt(ev.target)) return;
+  ev.preventDefault();
+  if (bdGesture) bdZoomAt(bdGesture.s, [ev.clientX, ev.clientY], bdGesture.z0 * ev.scale, bdGesture.p);
+});
 document.addEventListener("gestureend", () => { bdGesture = null; });
 
 // the picked question outlined on each page it is on, and the one under the pointer more lightly
