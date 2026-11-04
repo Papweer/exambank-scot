@@ -322,7 +322,7 @@
     "marks": 2,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -519,7 +519,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The polynomial is $6x^{3}+7x^{2}-x-2$ and x + 1 is a factor.",
+    "given": "The values are a = -1 and b = -2, so the polynomial is $6x^{3}+7x^{2}-x-2$, and x + 1 is a factor.",
     "routine": true,
     "challenging": false
    }

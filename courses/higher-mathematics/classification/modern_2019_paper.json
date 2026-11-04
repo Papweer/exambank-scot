@@ -663,10 +663,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The vector BE is $-\\mathbf{p}+\\mathbf{r}$.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    }

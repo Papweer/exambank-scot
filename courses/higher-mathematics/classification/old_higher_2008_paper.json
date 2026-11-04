@@ -278,7 +278,7 @@
     "marks": 2,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -848,7 +848,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The first circle has centre (-4, -2) and radius $\\sqrt{54}$.",
+    "given": "The first circle has centre (-4, -2) and radius $\\sqrt{58}$.",
     "routine": true,
     "challenging": false
    },

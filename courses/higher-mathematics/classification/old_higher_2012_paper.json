@@ -252,7 +252,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "TRIG.wave",
+    "topic": "TRIG.equations",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -276,7 +276,7 @@
     "marks": 2,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -511,7 +511,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The expression cos x − √3 sin x can be written as 2cos(x + π/3).",
+    "given": "The expression cos x − √3 sin x can be written in the form k cos(x + a) with k = 2 and a = π/3, that is, 2cos(x + π/3).",
     "routine": true,
     "challenging": false
    }
@@ -648,7 +648,8 @@
     "skills": [],
     "kind": "problem",
     "relationships": [
-     "circle-general"
+     "circle-general",
+     "circle-centre-radius"
     ],
     "depends_on": [
      "a"

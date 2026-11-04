@@ -616,7 +616,7 @@
     "marks": 4,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [
      "circle-centre-radius",
      "circle-general"

@@ -206,7 +206,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "TRIG.formulae",
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -220,8 +220,8 @@
   ],
   "q": 10,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Expressing cos(270 – a)° via multiples of 90° (the related-angle / compound-angle reduction of the old Higher Unit 2) is not on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -524,7 +524,7 @@
      "b",
      "c"
     ],
-    "given": "The equation of the tangent to circle C_{1} at P is $y=-x+5$. The equation of circle C_{2} is $x^{2}+y^{2}-20x+2y+93=0$.",
+    "given": "The equation of the tangent to circle C_{1} at P is $y-2=-1(x-3)$, that is $y=-x+5$. The equation of circle C_{2} is $x^{2}+y^{2}-20x+2y+93=0$.",
     "routine": true,
     "challenging": false
    }
@@ -663,7 +663,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "GEO.vector_connections",
+    "topic": "GEO.straight_line",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -688,7 +688,9 @@
     "label": "a",
     "marks": 4,
     "topic": "ALG.polynomials",
-    "skills": [],
+    "skills": [
+     "SKILLS.explain"
+    ],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -769,7 +771,7 @@
     "marks": 5,
     "topic": "CALC.definite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "∫sinax dx"
     ],
@@ -792,7 +794,9 @@
     "label": "a",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [],
+    "skills": [
+     "SKILLS.strategy"
+    ],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

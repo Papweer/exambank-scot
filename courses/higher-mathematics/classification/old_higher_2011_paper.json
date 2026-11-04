@@ -116,7 +116,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "GEO.straight_line",
+    "topic": "GEO.circles",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -366,7 +366,7 @@
     "marks": 2,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

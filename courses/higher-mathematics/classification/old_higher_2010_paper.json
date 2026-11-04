@@ -775,7 +775,9 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [],
+    "skills": [
+     "SKILLS.strategy"
+    ],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -875,10 +877,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "It is known that $\\log_{16}x=\\frac{1}{2}\\log_{4}x$, so that for any base b, $\\log_{b^2}x=\\frac{1}{2}\\log_{b}x$.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    }
