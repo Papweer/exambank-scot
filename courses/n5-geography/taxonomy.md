@@ -45,8 +45,11 @@ The current course is the National 5 specification valid from session 2017–18,
 paper of 80 marks, 2 hours 20 minutes (Section 1 Physical environments 30 marks, Section 2 Human environments 30, Section
 3 Global issues 20, any two of six), and the assignment. The 2022 and 2023 papers were modified (70 marks: Section 3 one
 issue of six). The 2014–2017 papers (60 marks, 1 hour 30 to 1 hour 45: each section 20 marks) were set for the first
-National 5 course, whose global issues included "Impact of human activity on the natural environment" (`OFF`).
-Questions are numbered straight through each paper.
+National 5 course, whose global issues included "Impact of human activity on the natural environment": human
+activity's impact on the rainforest and the tundra and its management, the current Natural regions issue's content
+(`GLO.natural_regions`; the 2026–27 specification: those climates and ecosystems, their use and misuse, land
+degradation, management strategies). The course has no off-the-course code: every question is on it. Questions are
+numbered straight through each paper.
 
 ### PHY — Physical environments
 - `PHY.weather` — Weather (the effect of latitude, relief, aspect and distance from the sea on local weather; the five air masses affecting the UK and their weather; depressions, fronts and anticyclones: their weather, synoptic charts read and weather conditions compared and explained; weather forecasts)
@@ -73,9 +76,6 @@ Questions are numbered straight through each paper.
 ### SKILLS — Geographical skills
 - `SKILLS.map` — Ordnance Survey map skills (four- and six-figure grid references, features and patterns identified and located, distances by scale, relief and contours, the map used with photographs, sketches and cross sections; map evidence; a site or a route judged on the map)
 - `SKILLS.data` — Numerical and graphical information (graphs, tables, diagrams and maps the paper gives: information extracted, interpreted and described, changes and trends, figures compared)
-
-### OFF — Old course topics
-- `OFF.impact` — Impact of human activity on the natural environment (the first National 5 course's global issue, 2014–2017: human activity's impact on the rainforest and the tundra, and its management)
 
 ## Challenging — in National 5 Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was: "few

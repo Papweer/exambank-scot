@@ -255,7 +255,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.impact",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -268,7 +268,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "OFF.impact",
+    "topic": "GLO.natural_regions",
     "skills": [],
     "kind": "process",
     "relationships": [],
@@ -279,8 +279,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests 'Impact of human activity on the natural environment' (deforestation worldwide and tundra management), the first National 5 course's global issue, no longer in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

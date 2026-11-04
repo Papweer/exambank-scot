@@ -261,7 +261,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.impact",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -274,9 +274,9 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "OFF.impact",
+    "topic": "GLO.natural_regions",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -285,8 +285,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on the first National 5 course's global issue 'Impact of human activity on the natural environment' (tundra and rainforest), which the current course no longer has; it is replaced by Natural regions."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
