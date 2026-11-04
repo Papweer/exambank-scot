@@ -115,7 +115,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The art work(s) you selected and discussed in part (a) are the ones you have studied."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

@@ -87,7 +87,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The narrative(s) of the media content the candidate has studied have been described in part (a), including their structure, codes and conventions."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,
@@ -119,7 +122,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The example of preferred reading described in part (a) is one the candidate chose, together with how it was constructed in the text."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

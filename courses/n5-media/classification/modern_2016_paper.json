@@ -92,8 +92,13 @@
     "skills": [],
     "kind": "explain",
     "relationships": [],
-    "depends_on": [],
-    "given": ""
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 4,

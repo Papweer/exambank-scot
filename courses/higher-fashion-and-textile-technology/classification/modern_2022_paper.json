@@ -49,13 +49,16 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "TECHNIQUES.development",
+    "topic": "TEXTILES.fibres",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 2,

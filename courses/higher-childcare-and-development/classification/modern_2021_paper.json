@@ -104,8 +104,11 @@
     "depends_on": [
      "a"
     ],
-    "given": "The theory of cognitive development described in 4(a) is Bruner's theory, with its scaffolding, active learning, modes of learning and spiral curriculum, for a child aged 3-5 years.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 4,

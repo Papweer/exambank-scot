@@ -174,13 +174,16 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "CONSUMER.technology",
+    "topic": "HEALTH.advice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",

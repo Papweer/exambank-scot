@@ -43,7 +43,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The audience reaction(s) to the media content you have studied, as described in your answer to (a), are the reaction(s) to be explained."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 2,
