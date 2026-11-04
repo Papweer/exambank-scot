@@ -326,12 +326,15 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "MIGR.abroad",
+    "topic": "MIGR.immigration",
     "skills": [],
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 17,

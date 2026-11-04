@@ -306,7 +306,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "MIGR.abroad",
+    "topic": "MIGR.immigration",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -686,12 +686,15 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "SLAVE.captives",
+    "topic": "SLAVE.triangular",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 34,

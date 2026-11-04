@@ -746,12 +746,15 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "SLAVE.captives",
+    "topic": "SLAVE.triangular",
     "skills": [],
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 37,

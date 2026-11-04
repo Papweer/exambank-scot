@@ -306,12 +306,15 @@
    {
     "label": "q",
     "marks": 9,
-    "topic": "MIGR.abroad",
+    "topic": "MIGR.immigration",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 16,
