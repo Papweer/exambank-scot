@@ -97,7 +97,7 @@ export function sheetSvg(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: 
   try {
     const dev = writer.beginPage([0, 0, w, h]);
     cut.rect(0, 0, w, h);
-    for (const [x0, y0, x1, y1] of holes) cut.rect(x0, y0, x1 - x0, y1 - y0);   // (the footer's words: out, even-odd)
+    for (const [x0, y0, x1, y1] of holes) cut.rect(x0, y0, x1, y1);   // (the footer's words: out, even-odd; mupdf's rect takes two corners)
     dev.clipPath(cut, true, mupdf.Matrix.identity);
     page.run(dev, mupdf.Matrix.identity);
     dev.popClip();
