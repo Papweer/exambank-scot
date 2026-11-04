@@ -46,6 +46,7 @@ import json
 import re
 import shutil
 import struct
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -156,6 +157,15 @@ def without_notes(v):
 def css_without_comments(src):
     """A stylesheet without its comments (they hold the site's notes and audit ids: ), its strings kept"""
     return re.sub(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')|/\*.*?\*/', lambda m: m.group(1) or "", src, flags=re.S)
+
+
+def minified(src):
+    """A script minified by esbuild (package.json's): its spaces out, its syntax shortened and its functions' own names
+    shortened; its top level's names kept, since the site's scripts share one scope (app.js and edit.js) and the tests
+    call them (the core's modules are function scopes, so theirs go short too). About 10% fewer bytes sent (Lighthouse,
+    2026-11-04)."""
+    return subprocess.run([str(ROOT / "node_modules" / ".bin" / "esbuild"), "--loader=js", "--minify", "--legal-comments=none"],
+                          input=src, capture_output=True, text=True, check=True).stdout
 
 
 def without_comments(src):
@@ -648,7 +658,7 @@ def write_app(courses, out):
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
     faces, files = paper_fonts(out)
-    editor = "\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR).encode()
+    editor = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR)).encode()
     (out / "edit.js").write_bytes(editor)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "editor": f"edit.js?v={version(editor)}",
@@ -659,8 +669,8 @@ def write_app(courses, out):
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = "\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
-                    *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)]).encode()
+    js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
+                              *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)])).encode()
     css = "\n".join([*faces, *ui_faces, *(css_without_comments((SITE / "css" / f).read_text()) for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
