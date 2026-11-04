@@ -352,7 +352,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "MEAS.navigation",
+    "topic": "NUM.ratio",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -383,10 +383,9 @@
     "kind": "problem",
     "relationships": [],
     "depends_on": [
-     "a.i",
      "a.ii"
     ],
-    "given": "The ferry travels 0·6 km North and then 9·6 km on the second part of its journey, so the complete journey is 10·2 km.",
+    "given": "The ferry travels 0·6 km North and then 9·6 km on the second part of its journey, so the complete ferry journey is 10·2 km.",
     "routine": true,
     "challenging": true
    }
