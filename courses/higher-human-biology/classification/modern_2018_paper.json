@@ -161,7 +161,7 @@
   "q": 7,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "DNA probes (short DNA fragments used to detect specific sequences) are not named in the current specification, so this one-part question tests content the course no longer has. I am not certain of this."
+  "course_note": "The only marked part (q) needs the function of DNA probes (short DNA fragments used to detect specific sequences). The current specification does not name probes. It covers PCR with primers only, so this content is off the course."
  },
  {
   "marks": 1,
@@ -396,7 +396,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Generalisation and discrimination of learned behaviour (a child's fear spreading from wasps to all flying insects) are from the old CfE Higher behaviour content and are not named in the current course."
+  "course_note": "Generalisation, discrimination and reinforcement of learned behaviour (a fear of a wasp extended to all flying insects) come from the old CfE Higher human behaviour content. The current course specification does not list them."
  },
  {
   "marks": 1,
@@ -641,7 +641,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The human base sequence differs from the rat sequence because one base has been deleted.",
+    "given": "The type of single gene mutation that has occurred to change the human base sequence is a deletion.",
     "routine": true,
     "challenging": true
    },
@@ -661,7 +661,9 @@
     "label": "c.i",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -673,7 +675,9 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -697,7 +701,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) asks for the term 'systematics' (comparing genome sequence data between species), which the current course no longer names. The other parts are on the current course."
+  "course_note": "Part (b) asks for the term 'systematics' (comparing human genome sequence data with other species). The current specification does not name this, so it is off the course. All other parts are on the course."
  },
  {
   "marks": 6,
@@ -1023,7 +1027,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) on where semantic memories are stored is off the course: the current course names no stored locations for semantic memory, and the types of long-term memory are not taught."
+  "course_note": "Part (b) asks where semantic memories are stored (cerebrum/cerebral cortex). The current course does not name types of long-term memory such as semantic memory, so this is off the course."
  },
  {
   "marks": 6,
@@ -1070,7 +1074,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1105,7 +1109,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a)(i), (a)(ii) and (b) test visual cues for judging distance (size, superimposition, binocular disparity), perception content the current course does not have. Parts (c)(i)-(c)(iii) are experimental skills and stay on the course."
+  "course_note": "Parts (a)(i), (a)(ii) and (b) test visual cues for judging distance (size, superimposition, binocular disparity), perception content the current course does not list. Parts (c)(i)-(c)(iii) use only the experiment's information and stay on the course."
  },
  {
   "marks": 8,
@@ -1116,7 +1120,7 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1199,7 +1203,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests why anti-smoking campaigns use a celebrity (identification with role models, changing behaviour and beliefs), which the current course does not name. The other parts are on the course."
+  "course_note": "Part (c) tests why anti-smoking campaigns feature a celebrity (identification with a role model, changing behaviour and beliefs), which the current course specification does not list. The other parts are on the course."
  },
  {
   "marks": 5,
@@ -1341,7 +1345,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c)(ii) (phagocytes and NK cells stimulating the specific response via cytokines) and NK cells (c)(i) are in older course; the current course names phagocytes and cytokines but not NK cells. Part (c)(i) NK cell apoptosis is off the current course."
+  "course_note": "Part (c)(i) is off the course: one of its two marks is for NK cells destroying infected cells by inducing apoptosis, and the current specification does not name NK cells. The phagocyte mark in the same part is on the course. Parts (a)(i), (a)(ii), (b) and (c)(ii) are on the course, since phagocytes, cytokines, epithelial secretions and the inflammatory response are all named."
  },
  {
   "marks": 8,

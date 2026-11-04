@@ -107,7 +107,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question tests identifying carbohydrates with Benedict's, Barfoed's and Clinistix tests, a key-reading task from the old Higher biochemistry content that the current course does not have."
+  "course_note": "The question needs knowledge of the Benedict's, Barfoed's and Clinistix tests for identifying carbohydrates (glucose, fructose, lactose, sucrose, glycogen). This content is not in the current course specification."
  },
  {
   "marks": 1,
@@ -195,7 +195,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Virus replication within host cells (altering host metabolism, replicating viral DNA, producing protein coats) is not named in the current Higher Human Biology specification; the current course covers only HIV in specific defences."
+  "course_note": "Sequence of events in virus replication (alteration of the host cell's metabolism, replication of viral DNA, production of protein coats) is not listed in the current Higher Human Biology specification. Only HIV's attack on T lymphocytes is named."
  },
  {
   "marks": 1,
@@ -250,7 +250,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -336,7 +336,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -348,8 +348,8 @@
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Identifying which named blood vessels (renal, hepatic, pulmonary, hepatic portal) carry oxygenated blood is old Higher content; the current course does not name these vessels."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -371,7 +371,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rhesus incompatibility between mother and fetus (haemolytic disease of the newborn) is not named in the current Higher Human Biology course; it was old Higher content."
+  "course_note": "Rhesus incompatibility between mother and fetus (Rhesus antibodies, haemolytic disease of the newborn) is not listed in the current Higher Human Biology specification; it was old Higher content."
  },
  {
   "marks": 1,
@@ -439,7 +439,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Names of the vessels serving the liver and kidneys (hepatic vein, hepatic portal vein, renal vessels) are not in the current Higher Human Biology course, which covers vessel structure and function but not these named vessels."
+  "course_note": "Naming the vessel that carries blood out of the liver (hepatic vein, versus hepatic portal vein and renal vessels) is not in the current course, which covers the structure and function of arteries, capillaries and veins and not the named vessels of the liver and kidneys."
  },
  {
   "marks": 1,
@@ -448,7 +448,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -462,8 +462,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Sweat production and skin temperature (temperature regulation, homeostasis) is not in the current Higher Human Biology course; the part tests reading a graph on that content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -573,7 +573,7 @@
   "q": 26,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Generalisation as a behavioural term (old Higher animal behaviour/learning content) is not in the current Higher Human Biology course; the whole question is off it."
+  "course_note": "Generalisation as a behavioural term (old Higher behaviour/learning content on stimulus generalisation) is not listed in the current Higher Human Biology course; the single marked part is off it."
  },
  {
   "marks": 1,
@@ -582,7 +582,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -596,8 +596,8 @@
   ],
   "q": 27,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Population change from births, deaths, immigration and emigration (human population dynamics) is not in the current Higher Human Biology course; the part is coded OFF.other."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -643,7 +643,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nitrogen cycle (root nodule bacteria, nitrogen fixation, nitrification, denitrification) is old Higher Biology ecology content that the current Higher Human Biology course does not have."
+  "course_note": "Nitrogen cycle (nitrogen fixation by root nodule bacteria, nitrification, denitrification, deamination in this context) is old Higher Biology ecology content that the current Higher Human Biology specification does not list."
  },
  {
   "marks": 1,
@@ -665,7 +665,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Global warming and its causes (deforestation, methane, vehicle emissions, fertilisers) belong to the old Higher environmental biology content, which the current Human Biology course does not have."
+  "course_note": "The single part asks about causes of global warming (deforestation, methane from cattle, vehicle use, fertilisers), which is old Higher environmental content the current Human Biology course does not list."
  },
  {
   "marks": 9,
@@ -702,7 +702,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -763,7 +763,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (f)(i) and (f)(ii) on the Golgi apparatus and secretory vesicles are not in the current course. Parts (a)–(e) on DNA, RNA, codons, ribosomes, tRNA and amino acids are on it."
+  "course_note": "Parts (f)(i) and (f)(ii) are off the course. They ask about the Golgi apparatus and the processing and packaging of protein into secretory vesicles, which the current specification does not list. Parts (a) to (e) on DNA and RNA, bases, codons, ribosomes, tRNA and amino acids are on the course."
  },
  {
   "marks": 7,
@@ -809,7 +809,7 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test cell membrane structure and function (membrane proteins, phospholipids, endocytosis), which the current Higher Human Biology course does not include."
+  "course_note": "All parts test cell membrane structure and function (membrane protein functions, phospholipid bilayer, endocytosis), which the current Higher Human Biology specification does not list."
  },
  {
   "marks": 6,
@@ -818,9 +818,9 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -830,7 +830,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -842,9 +842,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -878,8 +878,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests ABO blood group inheritance, co-dominance and blood transfusion compatibility (antibodies in plasma), which the current Higher Human Biology course does not name; the closest current content is inheritance in screening, but this is not on it."
+  "on_course": "partial",
+  "course_note": "Parts (d) and (e) are off the course: co-dominance as a named term, and ABO blood transfusion compatibility with anti-A/anti-B antibodies in plasma, are not in the current specification. Parts (a), (b) and (c) are on the course: the stem gives the allele rules, so they are worked out as inheritance-pattern reasoning from the family diagram."
  },
  {
   "marks": 7,
@@ -966,7 +966,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -980,7 +980,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1020,22 +1020,20 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.vessels",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "Damage to the glomeruli allows proteins to pass into the filtrate, so the blood contains less soluble protein.",
+    "depends_on": [],
+    "given": "",
     "routine": false,
     "challenging": true
    }
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on kidney function (filtration, reabsorption in the proximal convoluted tubule, glomerular damage, osmosis and tissue fluid). The current Higher Human Biology course no longer teaches this excretion content."
+  "on_course": "partial",
+  "course_note": "Parts a.iii (the proximal convoluted tubule as the site of glucose reabsorption) and b.i (glomerular filtration and why damaged glomeruli let protein escape from the blood) test kidney excretion content that the current course no longer teaches. Parts a.i and a.ii only need the table's values. Part b.ii is tissue fluid and plasma proteins, which are on the course."
  },
  {
   "marks": 6,
@@ -1044,7 +1042,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "PHYS.vessels",
+    "topic": "OFF.other",
     "skills": [
      "SKILLS.data"
     ],
@@ -1072,7 +1070,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "PHYS.vessels",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1098,8 +1096,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (a) and (c) are off the course. (a) needs the names arteriole and venule, and (c) needs the arteriole's large pressure drop explained by its small diameter and friction. The current specification names only arteries, capillaries and veins, and says only that pressure falls away from the heart. Parts (b) and (d) are on the course: pulsing pressure in arteries from the cardiac cycle, and vein valves and muscle squeezing."
  },
  {
   "marks": 11,
@@ -1134,7 +1132,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1186,7 +1184,7 @@
    {
     "label": "f.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.glucose",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1223,7 +1221,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (c), (d)(i), (d)(ii), (e) on fat and carbohydrate consumption at different power outputs are largely data handling, but fat versus carbohydrate fuel use is not in the current course. Parts (f)(i) and (f)(iii) on glycogen storage and protein as a last energy source are also not in the current course. Part (f)(ii) on glucagon is on the current course."
+  "course_note": "Parts (d)(ii) and (f)(iii) are off the course: the advantage of fat over carbohydrate as a fuel in endurance exercise, and protein as the energy source after glycogen and fat are used up, are not in the current specification. The other parts are on the course."
  },
  {
   "marks": 9,
@@ -1399,7 +1397,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a), (b)(ii) and (d) test environmental biology and crop protection (insecticide entry into water, biomagnification in food chains, fertilisers, herbicides, pesticides and fungicides), which the current course does not have. Parts (b)(i) and (c) are numeracy on information given, and (e) is enzyme inhibition, so these remain on the course."
+  "course_note": "Parts (a), (b)(ii) and (d) test environmental biology and crop protection (insecticide entering water, concentration along food chains, fertilisers, herbicides, pesticides and fungicides), which the current course does not have. Parts (b)(i), (c) and (e) are on the course."
  },
  {
   "marks": 12,
@@ -1586,7 +1584,7 @@
    {
     "label": "B.i",
     "marks": 3,
-    "topic": "PHYS.gametes",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1611,7 +1609,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part A (temperature regulation in cold conditions, voluntary and involuntary responses, hypothermia) is not on the current course. Part B (puberty and hormonal changes in boys) is still on the course."
+  "course_note": "Part A (temperature regulation in cold conditions: voluntary and involuntary responses, hypothermia) is not on the current course, nor is B.i (the physical changes of puberty): the specification names only the hormones that trigger puberty. B.ii (the hormonal changes) is on the course."
  },
  {
   "marks": 10,
@@ -1645,6 +1643,6 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both options test old Higher content the current course no longer has: (A) disease control by sanitation, water, hygiene, insecticide and aid agencies, plus vaccination; (B) development of behaviour, including maturation, social facilitation, deindividuation, and shaping."
+  "course_note": "Both options test old Higher content the current course no longer has. (A) is the impact of disease on the population: vaccination principle and examples, malaria control, education, hygiene and sanitation, clean water, sewage treatment, food storage, medical facilities and aid agencies. Only the vaccination point overlaps the current course, and the marks are mostly for public health measures. (B) is the development of behaviour: maturation, inheritance, twin studies, parenting, peer pressure, deindividuation, social facilitation, internalisation, shaping and reinforcement. The current course has none of this."
  }
 ]

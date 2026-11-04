@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: muscle protein filaments (actin and myosin) from the old Higher; the current course names only slow- and fast-twitch fibres, not filament structure."
+  "course_note": "Whole question: identifying actin and myosin filaments in a muscle diagram is old Higher content; the current course covers only slow- and fast-twitch muscle fibres and lactate metabolism, not the protein filament structure of muscle."
  },
  {
   "marks": 1,
@@ -41,7 +41,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Protein synthesis and secretion via ribosome, endoplasmic reticulum and Golgi apparatus is not named in the current Higher Human Biology specification; the question is from the old Higher Biology course."
+  "course_note": "Route of an amino acid through cytoplasm, ribosome, endoplasmic reticulum and Golgi apparatus in enzyme synthesis and secretion is not in the current Higher Human Biology specification (organelle roles in protein secretion were old Higher Biology content)."
  },
  {
   "marks": 1,
@@ -155,7 +155,7 @@
   "q": 8,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmosis with visking tubing and water potential-style solution concentrations is not named in the current Higher Human Biology specification; the content is from the old Higher course."
+  "course_note": "Osmosis across a selectively permeable membrane (visking tubing, water movement between salt solutions of different concentration) is not listed in the current Higher Human Biology specification; it is old Higher Unit 1 content that the current course dropped."
  },
  {
   "marks": 1,
@@ -199,7 +199,7 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Identical twins from a single fertilised egg splitting is old Higher content (Unit 1 genetics and inheritance); the current Higher Human Biology course does not cover it."
+  "course_note": "Single part: how identical twins arise (a haploid egg fertilised by a single sperm, the zygote then splitting) is old Higher content on inheritance and variation. The current course lists fertilisation only as an ovum fertilised by a sperm to form a zygote, and does not cover twins."
  },
  {
   "marks": 1,
@@ -255,7 +255,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ABO blood group codominance (A, B, AB, O alleles) is not named in the current course; inheritance now covers autosomal recessive and dominant, incomplete dominance and sex-linked patterns."
+  "course_note": "ABO blood group inheritance (codominant A and B alleles, recessive O) is not listed in the current course. Its inheritance content covers autosomal recessive and dominant, incomplete dominance and sex-linked recessive patterns. The single part is therefore off the course."
  },
  {
   "marks": 1,
@@ -289,7 +289,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Early embryo development after fertilisation (cleavage, implantation, differentiation sequence) is not named in the current course; this old Higher content was dropped."
+  "course_note": "Sequence of early embryo development after fertilisation (cleavage, implantation, differentiation) is not named in the current course; fertilisation and the zygote are covered but not cleavage or implantation events. This is old Higher content that was dropped."
  },
  {
   "marks": 1,
@@ -347,7 +347,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ADH and its effect on kidney tubule permeability and water reabsorption (osmoregulation) is not in the current Higher Human Biology course; the question tests it directly."
+  "course_note": "ADH and its effect on kidney tubule permeability and water reabsorption (osmoregulation) is not listed in the current Higher Human Biology course; the single part tests it directly."
  },
  {
   "marks": 1,
@@ -369,7 +369,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Renal blood composition (kidney function, renal artery and vein) is not named in the current Higher Human Biology course; it belongs to the old Higher's physiology content."
+  "course_note": "The part tests renal blood composition (kidney function, renal artery and vein), which the current Higher Human Biology course does not list. It belongs to the old Higher's physiology content."
  },
  {
   "marks": 1,
@@ -473,7 +473,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle and nitrifying bacteria are from the old Higher Biology (ecology) and are not in the current Higher Human Biology course."
+  "course_note": "The nitrogen cycle and the role of nitrifying bacteria is old Higher Biology ecology content; the current Higher Human Biology course does not list it."
  },
  {
   "marks": 1,
@@ -506,7 +506,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -520,8 +520,8 @@
   ],
   "q": 29,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Organic crop yield loss to weeds, disease and insects, and herbicides and insecticides, is old Higher Environmental Biology/Biology content; the current Human Biology course does not have it."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -615,7 +615,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Active transport, membrane proteins and the kidney tubule cell's adaptations (a)(i)-(iii), (b) are old Higher cell membrane content the current course does not name. Mitochondrion regions and respiration stages (c) are on the course."
+  "course_note": "Parts (a)(i), (a)(ii), (a)(iii) and (b) test active transport, membrane proteins and kidney tubule cell adaptations for reabsorption, which the current course does not list. Parts (c)(i) and (c)(ii) test mitochondrial regions and the stages of respiration, which are on the course."
  },
  {
   "marks": 8,
@@ -652,7 +652,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -711,7 +711,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "(e)(i) and (e)(ii) test artificial passive immunity (injected ready-made antibodies), which the current course does not name; it covers active immunity by vaccination. The rest is on the course, though (a) uses the old term 'humoral response'."
+  "course_note": "(e)(i) and (e)(ii) test artificial passive immunity (injected ready-made antibodies), its naming and its advantage and disadvantage, which the current course does not name; it covers active immunity by vaccination only. The other parts are on the course, though (a) uses the old term 'humoral response'."
  },
  {
   "marks": 7,
@@ -794,7 +794,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -806,8 +806,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) asks for the term genetic screening/counselling for determining genotypes from family history, which is not named in the current course. The other parts (sex-linked inheritance, mutations) are on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -871,7 +871,9 @@
     "label": "a.v",
     "marks": 1,
     "topic": "CELLS.pathways",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -933,7 +935,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(iii) asks for non-enzyme enzyme activators (vitamins, minerals), and (b)(i) and (b)(ii) cover trypsinogen activation in the gut and inactive enzyme precursors; the current course names none of these. Parts (a) use enzyme investigation content."
+  "course_note": "Parts (b)(i), (b)(ii) and (b)(iii) test content the current course does not list: trypsin activation in the small intestine, why digestive enzymes are made in inactive form, and non-enzyme enzyme activators such as vitamins and minerals. Parts (a)(i)-(a)(vi) are on the course."
  },
  {
   "marks": 5,
@@ -1056,7 +1058,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1070,7 +1072,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1084,12 +1086,12 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1099,7 +1101,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1113,8 +1115,10 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1125,7 +1129,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.respiration",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1137,8 +1141,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the control of breathing by carbon dioxide concentration (breathing rate and breath volume), content the current Higher Human Biology course does not have."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1198,7 +1202,7 @@
   "q": 8,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts: liver structure, blood vessels to and from the liver, bile and its role in fat digestion, and liver storage are old Higher Human Biology content the current course does not have."
+  "course_note": "All parts: the liver and its blood supply (hepatic artery, hepatic portal vein, hepatic vein), bile stored in the gall bladder and its role in emulsifying fats and neutralising acid, and substances stored in the liver are old Higher Human Biology content (digestion and the liver) that the current course does not list."
  },
  {
   "marks": 5,
@@ -1267,9 +1271,10 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1281,7 +1286,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1319,7 +1324,7 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.neurons",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1331,8 +1336,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on child development: milestones, maturation and myelination in infants. The current Higher Human Biology course no longer has this content."
+  "on_course": "partial",
+  "course_note": "Parts c and d.i are off the course: factors behind differences in the pace of infant development (c), and the term 'maturation' for a behaviour that develops in a fixed sequence (d.i), come from the old child-development content, which the current course no longer has. Parts a and b need only the table's own information. Part d.ii asks about myelination, which is still on the course."
  },
  {
   "marks": 5,
@@ -1403,7 +1408,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1417,7 +1422,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1491,8 +1496,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests old Higher Environmental Biology content (demographic transition, pesticides and food webs, increasing food production, eutrophication and algal blooms), none of which is in the current Higher Human Biology course."
+  "on_course": "partial",
+  "course_note": "Parts a.iii, b.i, b.ii, c.i and c.ii test old Higher Environmental Biology content the current Human Biology course no longer has: causes of falling death rate in demographic change, pesticides and food-web instability, methods of increasing food production, and algal blooms and their effects. Parts a.i and a.ii only need the diagram's own information, so they are on the course."
  },
  {
   "marks": 10,
@@ -1503,7 +1508,7 @@
     "marks": 4,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1515,7 +1520,7 @@
     "marks": 6,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1527,7 +1532,7 @@
     "marks": 6,
     "topic": "NEURO.neurons",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1539,7 +1544,7 @@
     "marks": 4,
     "topic": "NEURO.nervous_system",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1550,7 +1555,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (carbon cycle, parts A.i and A.ii) is ecology content the current Higher Human Biology course no longer has. Option B (synapses; converging and diverging pathways) is still on the course."
+  "course_note": "Option A (parts A.i and A.ii) is the carbon cycle and its disruption by human activities. This is ecology content the current Higher Human Biology course does not list. Option B (parts B.i and B.ii) is on the course."
  },
  {
   "marks": 10,
@@ -1584,6 +1589,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part A (plasma and tissue fluid exchange) is still on the current course under vessels and tissue fluid. Part B (involuntary temperature control) is not in the current specification."
+  "course_note": "Part B (involuntary mechanisms of temperature control: hypothalamus, sweating, vasoconstriction/vasodilation of skin arterioles, erector pili, shivering, adrenaline/thyroxine) is not in the current specification. Part A (exchange between plasma and body cells via tissue fluid and lymph) is on the current course."
  }
 ]

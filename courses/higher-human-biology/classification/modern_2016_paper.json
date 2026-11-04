@@ -74,7 +74,7 @@
     "marks": 1,
     "topic": "CELLS.pathways",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -173,7 +173,7 @@
   "q": 8,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Control of phosphofructokinase by ATP and citrate (allosteric regulation of glycolysis) was CfE Higher detail; the current specification does not name it."
+  "course_note": "Part q: inhibition of phosphofructokinase by ATP and citrate (allosteric regulation of a named glycolysis enzyme) was CfE Higher detail; the current specification names only competitive, non-competitive and feedback inhibition in general terms and does not list this enzyme or its regulators."
  },
  {
   "marks": 1,
@@ -229,7 +229,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.fertility",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
@@ -333,7 +333,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Limbic system and the types of memory stored there (e.g. spatial or procedural memory) are not named in the current Higher Human Biology specification, which covers the cortex and memory models instead."
+  "course_note": "The limbic system and the types of memory stored there (spatial, procedural, etc.) are not in the current Higher Human Biology specification, whose memory content covers sensory memory, STM, LTM, and the cortex."
  },
  {
   "marks": 1,
@@ -355,7 +355,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Perceptual set, binocular disparity and figure-ground segregation (visual perception) were in the old CfE Higher Human Biology course; the current course does not name them."
+  "course_note": "Visual perception (perceptual set, binocular disparity, figure-ground segregation, organisation into coherent patterns) was in the old CfE Higher Human Biology course; the current specification does not list it."
  },
  {
   "marks": 1,
@@ -402,7 +402,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Social facilitation is from the old CfE Higher Human Biology course's behaviour and social psychology content, which the current course does not include."
+  "course_note": "Social facilitation (with shaping, discrimination and deindividuation) is behaviour and social psychology content from the old CfE Higher Human Biology course. The current course does not list it."
  },
  {
   "marks": 1,
@@ -446,7 +446,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The single part tests the terms endemic, epidemic and sporadic for disease occurrence. The current specification names only epidemics and pandemics, so this detail is likely off the course."
+  "course_note": "The single part tests the terms endemic, epidemic and sporadic for how a disease occurs in a population. The current specification does not list these terms, so the part is off the course."
  },
  {
   "marks": 5,
@@ -515,7 +515,7 @@
     "marks": 1,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -553,7 +553,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -707,7 +707,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -809,9 +809,10 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -823,7 +824,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -961,11 +962,11 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "NEURO.trials",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1013,7 +1014,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.cvd",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1025,8 +1026,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (e) asks for a function of cholesterol (cell membranes, steroid hormones), which the current course does not name; the other parts (trial design, data) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1304,7 +1305,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a)(ii) tests phagocytes presenting antigens to activate T lymphocytes in the specific response, which the current course does not name; (a)(i) and (b) are on the course."
+  "course_note": "Part (a)(ii) needs phagocytes acting as antigen-presenting cells that activate T lymphocytes in the specific response. The current course names phagocytes only in non-specific defence (recognise, engulf, release cytokines), so this content is off the course. Parts (a)(i) and (b) are on the course."
  },
  {
   "marks": 8,

@@ -130,7 +130,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -144,8 +144,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Active transport and diffusion of ions across the cell membrane is old Higher cell membrane content that the current Higher Human Biology course does not have."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -167,7 +167,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Roles of lipids in the body (insulation of nerves, transport of vitamins, energy storage, emulsification of fat) are from the old Higher Human Biology course; the current course does not cover lipids' roles."
+  "course_note": "Roles of lipids in the body (energy storage, insulation of nerves, transport of vitamins, emulsification of fat) were in the old Higher Human Biology course; the current specification lists lipids only as cholesterol in cell membranes and for making sex hormones, not their general roles."
  },
  {
   "marks": 1,
@@ -189,7 +189,7 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Co-dominance is not named in the current specification, which lists only incomplete dominance; the question tests the definition of co-dominant alleles."
+  "course_note": "Co-dominance is not named in the current specification, which lists only autosomal recessive, autosomal dominant, incomplete dominance and sex-linked recessive inheritance. The single part tests the definition of co-dominant alleles."
  },
  {
   "marks": 1,
@@ -235,7 +235,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Polygenic inheritance is not named in the current Higher Human Biology specification; it belonged to the old Higher's genetics content, so the whole question is off the course."
+  "course_note": "Polygenic inheritance (more than one gene affecting a characteristic) is not listed in the current Higher Human Biology specification; it belonged to the old Higher's genetics content (inheritance of quantitative traits), so the single marked part is off the course."
  },
  {
   "marks": 1,
@@ -244,7 +244,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -255,6 +255,28 @@
    }
   ],
   "q": 14,
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "The question depends on the old Higher distinction between active and passive immunity (placental antibodies, antitoxin injection, breast milk antibodies as passive immunity). The current specification does not name passive immunity or natural versus artificial immunity. It covers only vaccination with antigens, memory cells and the specific response."
+ },
+ {
+  "marks": 1,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "NEURO.nonspecific",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 15,
   "type": "mcq",
   "on_course": "yes",
   "course_note": ""
@@ -276,32 +298,10 @@
     "challenging": false
    }
   ],
-  "q": 15,
-  "type": "mcq",
-  "on_course": "no",
-  "course_note": "The single part asks about lysosomes in phagocyte digestion, which the current Higher Human Biology course does not name; it covers phagocytosis in non-specific defence only."
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
-   }
-  ],
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Twins (monozygotic and dizygotic, genetic identity and sex) are not named in the current Higher Human Biology specification; this is old Higher (2007–15) content."
+  "course_note": "Monozygotic and dizygotic twins (genetic identity and sex of twins) are not listed in the current Higher Human Biology specification; this was content of the old Higher (2007–15) reproduction unit."
  },
  {
   "marks": 1,
@@ -357,7 +357,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Hepatic portal vein, liver blood supply and venule identification in a liver and intestine diagram belong to the old Higher (2007–15) course; the current course has no such content."
+  "course_note": "Part q: the hepatic portal vein, the blood supply to the liver and identifying venules in a liver and small intestine diagram are old Higher content. The current course names only arteries, capillaries and veins, not the liver's blood vessels."
  },
  {
   "marks": 1,
@@ -379,7 +379,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Breakdown of haemoglobin to bilirubin and of amino acids to urea in the liver (liver functions) is old Higher content that the current Higher Human Biology course does not have."
+  "course_note": "The breakdown of haemoglobin to bilirubin and of amino acids to urea in the liver is not in the current Higher Human Biology specification. It was liver-function content in the old Higher."
  },
  {
   "marks": 1,
@@ -388,12 +388,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -403,8 +403,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Growth rates of body organs with age (brain, skeleton, reproductive organs) is not in the current Higher Human Biology course; the question tests only a ratio read from this graph."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -426,7 +426,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Ultrafiltration of blood in the kidney (Bowman's capsule, glomerulus, filtrate) is old Higher content that the current Higher Human Biology course no longer has."
+  "course_note": "Ultrafiltration of blood in the kidney (glomerulus, Bowman's capsule, filtrate and protein concentration in the blood vessels) is old Higher content. The current Higher Human Biology course has no kidney or ultrafiltration content."
  },
  {
   "marks": 1,
@@ -448,7 +448,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Maturation and its influence on behaviour (developmental psychology/behaviour from the old Higher course) is not in the current Higher Human Biology course; the whole question is off the course."
+  "course_note": "Maturation and its influence on behaviour (development of behaviour, learning versus maturation) comes from the old Higher course and is not listed in the current Higher Human Biology specification; the single marked part is off the course."
  },
  {
   "marks": 1,
@@ -499,7 +499,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Twin studies of the genetic and environmental influences on behaviour (nature versus nurture) are old Higher content that the current Higher Human Biology course does not have."
+  "course_note": "Twin studies of genetic and environmental influences on behaviour (nature versus nurture) are old Higher content; the current Higher Human Biology specification does not list them."
  },
  {
   "marks": 1,
@@ -532,11 +532,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -546,8 +547,8 @@
   ],
   "q": 28,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Population pyramids and demography (reading percentages of a population by age and sex) are not in the current Higher Human Biology course; the question has no current-course content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -556,7 +557,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -570,8 +571,8 @@
   ],
   "q": 29,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Population growth from birth and death rate graphs belongs to the old Higher Human Biology/Biology course. The current Higher Human Biology course does not teach it."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -666,7 +667,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "PHYS.glucose",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -691,7 +692,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests 'inborn error of metabolism', and part (c) glycogen as a store used in exercise, which the current course does not name. Parts (b)(i), (b)(ii) and (d) are on the current course."
+  "course_note": "Part (a) tests 'inborn error of metabolism' as the term for an inherited condition, which the current course does not name. Part (c) is judged on the course: glycogen as a store used up in exercise, with glucose used in respiration, is within blood glucose and energy content. Parts (b)(i), (b)(ii), (c) and (d) are on the current course."
  },
  {
   "marks": 5,
@@ -714,11 +715,11 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -752,8 +753,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question is off the current course: osmosis in red blood cells, osmosis versus active transport, and ADH control of plasma salt concentration are not in the current specification."
+  "on_course": "partial",
+  "course_note": "Parts (a), (c) and (d) are off the current course: the effect of salt concentration on red blood cells by osmosis, osmosis versus active transport, and ADH in the control of plasma salt concentration are not in the current specification. Part (b) only asks why a step was timed in the investigation, so it is on the course."
  },
  {
   "marks": 5,
@@ -799,7 +800,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) on viruses as living organisms and (c) on the roles of ribosomes and mitochondria in viral replication are old Higher content not in the current course. Part (b) on vaccine preparation fits NEURO.immunisation."
+  "course_note": "Part (a) (viruses' ability to reproduce as the characteristic of living organisms) and part (c) (roles of ribosomes and mitochondria in viral replication) are old Higher content not in the current course. Part (b) on vaccine preparation (antigens retained, RNA destroyed) is on the course."
  },
  {
   "marks": 9,
@@ -860,10 +861,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a.i"
-    ],
-    "given": "Structure A is the seminiferous tubule.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -972,8 +971,10 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "Blood vessel P is the carotid artery.",
     "routine": true,
     "challenging": false
    },
@@ -1005,7 +1006,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (c) test content the current course does not name: naming the carotid artery, and gas exchange and carbon dioxide transport in the lungs and head. Parts (a), (b)(ii) and (d) test heart and vessel structure that is still on the course."
+  "course_note": "Part (b)(i) tests naming the carotid artery, which the current course does not name. Part (c) tests gas exchange of carbon dioxide in the lungs and head, which the current course does not list. Parts (a), (b)(ii) and (d) test heart and vessel structure that is still on the course."
  },
  {
   "marks": 6,
@@ -1028,7 +1029,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1107,7 +1108,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.vessels",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1155,8 +1156,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on temperature regulation (hypothalamus, skin vasoconstriction, erector muscles, sweating, hypothermia in premature babies), which the current Higher Human Biology course does not have."
+  "on_course": "partial",
+  "course_note": "Parts (a), (c), (d) and (e) test temperature regulation (hypothalamus as the monitoring centre, erector muscles and hair insulation, evaporation of sweat, hypothermia risk in premature babies), which the current course does not list. Part (b) only needs vasoconstriction reducing blood flow to the skin, which is on the course."
  },
  {
   "marks": 5,
@@ -1202,7 +1203,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests actin and myosin filaments and striated skeletal muscle, which the current course does not name; parts (a) and (b) on dendrites and the synapse are on the course."
+  "course_note": "Part (c) tests actin and myosin filaments and the striated appearance of skeletal muscle, which the current course does not list; parts (a) and (b) on the dendrite and synaptic transmission are on the course."
  },
  {
   "marks": 4,
@@ -1223,7 +1224,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "NEURO.nervous_system",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1235,7 +1236,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.cortex",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1247,8 +1248,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the retina: rod and cone cells, convergence for sensitivity to low light, and the visual cortex. The current Higher Human Biology course no longer has this content."
+  "on_course": "partial",
+  "course_note": "Part (a) is off the course: naming rod cells needs retina content (rods and cones) that the current Higher Human Biology course does not have. Parts (b) and (c) are on the course. Part (b) tests a converging neural pathway with summation of neurotransmitter, and part (c) tests the visual area as a sensory area of the cerebral cortex."
  },
  {
   "marks": 4,
@@ -1281,7 +1282,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NEURO.memory",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1293,8 +1294,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c) asks for the NMDA receptor in memory storage, which the current course specification does not list, so it is off the course. Parts (a) and (b) (organisation and elaboration as routes into long-term memory, and the limited capacity of short-term memory) are on the course."
  },
  {
   "marks": 5,
@@ -1329,7 +1330,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1339,11 +1340,11 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "NEURO.specific",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1377,7 +1378,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1436,7 +1437,7 @@
   "q": 14,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a)(ii) and (d) test fishing, food webs and conservation (ecology), which the current Higher Human Biology course does not have. Part (c) uses this context but only needs the table. Parts (a)(i) and (b) are numeracy only."
+  "course_note": "Parts (a)(ii) and (d) test fishing, overfishing, food webs and conservation (ecology), which the current Higher Human Biology course does not have. Parts (a)(i), (b) and (c) need only the table's data, so they are on the course."
  },
  {
   "marks": 10,
@@ -1528,6 +1529,6 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts (A carbon cycle, B nitrogen cycle) are ecology and environmental biology content (cycles and human disruption) that the current Higher Human Biology course does not have."
+  "course_note": "Both parts are off the course: A (carbon cycle and human disruption, global warming, methane) and B (nitrogen cycle and human disruption, fertilisers, eutrophication) are ecology/environmental biology content that the current Higher Human Biology specification does not list."
  }
 ]

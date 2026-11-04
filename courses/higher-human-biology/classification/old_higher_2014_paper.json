@@ -41,7 +41,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Activation of pancreatic enzymes (chymotrypsinogen, trypsinogen, procarboxypeptidase) by enterokinase and trypsin is old Higher Human Biology content, which the current course does not name."
+  "course_note": "Activation of inactive pancreatic enzymes (chymotrypsinogen, trypsinogen, procarboxypeptidase) by enterokinase and trypsin is old Higher content (digestive enzyme activation) that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -63,7 +63,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question tests which biological molecules contain nitrogen (glucagon a protein hormone versus carbohydrates and glycerol), a general biochemistry fact the current Higher Human Biology course does not name."
+  "course_note": "The single part tests which biological molecules contain nitrogen (glucagon, a protein hormone, versus glucose, glycerol and glycogen). The current course names glucagon only in blood glucose control. It does not list the elemental composition of biological molecules, so this is old-course biochemistry."
  },
  {
   "marks": 1,
@@ -85,7 +85,7 @@
   "q": 4,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Fluid mosaic model of the cell membrane, passive and active uptake, and membrane proteins and phospholipids are not in the current Higher Human Biology specification; they were in the old Higher (2007–15)."
+  "course_note": "Fluid mosaic model of the cell membrane, active and passive uptake of substances, and membrane proteins and phospholipids are not listed in the current Higher Human Biology specification; they belonged to the old Higher (2007–15)."
  },
  {
   "marks": 1,
@@ -119,7 +119,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Blood groups and safe transfusion (ABO universal recipient) is not named in the current Higher Human Biology specification."
+  "course_note": "Blood groups and safe transfusion (ABO, AB as universal recipient) are not named in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -141,7 +141,7 @@
   "q": 7,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Viral replication needing host cell amino acids and nucleotides is from the old Higher's Unit 1 (Cell biology: viruses); the current Higher Human Biology course does not cover virus synthesis."
+  "course_note": "Viral replication, i.e. which host cell materials (amino acids and nucleotides) are needed to synthesise viruses, comes from the old Higher's cell biology content on viruses. The current Higher Human Biology specification does not list it."
  },
  {
   "marks": 1,
@@ -208,7 +208,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -307,7 +307,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Placental exchange of antibodies by pinocytosis between maternal and fetal circulations is old Higher content; the current course does not name it."
+  "course_note": "Transfer of antibodies between maternal and fetal circulations by pinocytosis across the placenta is old Higher content; the current course does not list placental exchange or pinocytosis."
  },
  {
   "marks": 1,
@@ -386,7 +386,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -401,8 +401,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Maximum oxygen uptake with training and age was in the old Higher's physiology of exercise; the current course has no oxygen uptake or training content. The question only reads a graph and finds a percentage."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -424,7 +424,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ADH and the control of urine composition and volume (osmoregulation) is not in the current Higher Human Biology course; the question tests this dropped content."
+  "course_note": "ADH and the control of urine composition and volume (osmoregulation, kidney function) is not listed in the current Higher Human Biology course; the single part tests this dropped content."
  },
  {
   "marks": 1,
@@ -468,7 +468,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Temperature regulation (hypothalamus as monitoring centre, nervous communication, skin as effector) is not in the current Higher Human Biology course; it was in the old Higher's homeostasis content."
+  "course_note": "Control of body temperature (hypothalamus as monitoring centre, nervous communication, skin as effector) is not listed in the current Higher Human Biology specification; it was part of the old Higher's homeostasis content."
  },
  {
   "marks": 1,
@@ -477,7 +477,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.cortex",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -489,8 +489,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Part q tests which body parts have the largest motor area of the cerebrum (hands and lips, the proportional motor representation). The current specification lists only sensory, motor and association areas and localisation of function, and does not name this detail, so it is off the course."
  },
  {
   "marks": 1,
@@ -533,7 +533,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -547,8 +547,8 @@
   ],
   "q": 27,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Crop yield data from the old Higher Biology course (agriculture and plant productivity); the current Higher Human Biology course does not include this content, though only percentage calculation is needed."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -582,7 +582,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Algal blooms and eutrophication (ecology, nutrient pollution) are from the old Higher Biology course; the current Higher Human Biology course does not include them."
+  "course_note": "Algal blooms and eutrophication (nutrient pollution from excess phosphates in a loch) are ecology content from the old Higher Biology course; the current Higher Human Biology specification does not list them."
  },
  {
   "marks": 1,
@@ -604,7 +604,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question is about sewage pollution and bacterial populations in a river, which is old Higher Environmental Biology content and not on the current Higher Human Biology course."
+  "course_note": "The question is about the effect of an untreated sewage discharge on the bacterial population along a river (organic pollution, a topic from the old Higher Environmental Biology content). The current Higher Human Biology course does not list it."
  },
  {
   "marks": 5,
@@ -664,7 +664,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a), (b)(i) and (b)(ii) test the structure of skeletal muscle (actin and myosin filaments, sliding filament contraction), which the current course does not have. Part (c) on anaerobic ATP yield fits the current course."
+  "course_note": "Parts (a), (b)(i) and (b)(ii) test the ultrastructure of skeletal muscle (actin and myosin filaments, striations, sliding filament contraction), which the current course does not list. Part (c), on why anaerobic respiration yields little ATP, is on the course."
  },
  {
   "marks": 10,
@@ -721,7 +721,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "NEURO.nonspecific",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -758,7 +758,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts a.ii and a.iii: lysosome enzymes in phagocytosis and exocytosis come from the old course's cell biology; the current course names neither. Parts a.i and b (phagocytes, humoral B-lymphocyte response) are still on the course."
+  "course_note": "Part (a)(iii), exocytosis as the secretory process, is not named in the current specification. Parts (a)(i), (a)(ii) and (b) (phagocytes, the lysosome's enzymes in phagocytosis, the humoral B-lymphocyte response) are on the course."
  },
  {
   "marks": 6,
@@ -844,7 +844,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests cleavage, early embryo cell divisions, and part (d) monozygotic twin formation, which the current course does not name; parts (a) and (b) are on the current course."
+  "course_note": "Part (c) tests cleavage, the early embryo cell divisions, and part (d) how monozygotic twins form; the current course does not name either (embryo development after fertilisation is not listed). Parts (a) and (b) are on the current course."
  },
  {
   "marks": 4,
@@ -971,7 +971,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "PHYS.glucose",
+    "topic": "PHYS.gametes",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1054,7 +1054,7 @@
   "q": 9,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test liver structure and function (hepatic blood vessels, glucose and urea distribution, haemoglobin breakdown, detoxification), which the current Higher Human Biology course does not have."
+  "course_note": "All parts test liver function (hepatic artery, hepatic portal vein and hepatic vein, glucose and urea distribution, fate of haemoglobin breakdown products, detoxification), which the current Higher Human Biology course does not list."
  },
  {
   "marks": 5,
@@ -1112,7 +1112,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests plasticity of neural response and reflex suppression, which the current course does not name; parts (b), (c)(i) and (c)(ii) on myelination and synaptic transmission are on the course."
+  "course_note": "Part (a) tests plasticity of response (reflex suppression or override by the brain, conditioning), which the current course specification does not list. Parts (b), (c)(i) and (c)(ii) on myelination and synaptic transmission are on the course."
  },
  {
   "marks": 4,
@@ -1182,7 +1182,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) asks which brain area (limbic system/hippocampus) fails to form memories in Alzheimer's disease; the current course does not name this. Parts (a)(i) and (a)(ii), on memory transfer methods and contextual cues, are on the course."
+  "course_note": "Part (b) asks for the brain area (limbic system/hippocampus) that fails to form memories in Alzheimer's disease; the current course specification does not name brain areas or Alzheimer's disease in its memory key area. Parts (a)(i) and (a)(ii), on transfer to long-term memory and contextual cues, are on the course."
  },
  {
   "marks": 6,
@@ -1252,7 +1252,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests poor living conditions (sanitation, hygiene, overcrowding) and the spread of disease, which the current course does not name. Part (c) tests passive immunity by antitoxin, antibodies, placenta and breast milk, also not in the current course. Parts (b)(i)–(iii) on vaccination and herd immunity are on the course."
+  "course_note": "Part (a) tests poor living conditions (sanitation, hygiene, overcrowding) and the spread of disease, which the current course does not name. Part (c) tests passive immunity (antitoxin or antibodies given, or passed across the placenta or in breast milk), which the current course does not list. Parts (b)(i)-(iii) on vaccination, memory/antibody response and herd immunity are on the course."
  },
  {
   "marks": 4,
@@ -1261,7 +1261,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1275,7 +1275,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1313,8 +1313,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts: atmospheric carbon dioxide, greenhouse gases and the causes of rising concentrations (environmental biology, old Higher Biology) are not in the current Higher Human Biology course."
+  "on_course": "partial",
+  "course_note": "Parts b and c are off the course: causes of rising atmospheric carbon dioxide and other greenhouse gases (environmental biology, old Higher Biology) are not in the current Higher Human Biology course. Parts a.i and a.ii only read and extrapolate the graph, need no course content and are on the course."
  },
  {
   "marks": 10,
@@ -1406,6 +1406,6 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both options test old Higher content: A is development of human behaviour (maturation, imitation, reinforcement, twin studies), B is global food supply (fertilisers, pesticides, GM crops, land use). The current course has neither."
+  "course_note": "Both options test content the current Higher Human Biology course does not have. A is the development of human behaviour (maturation, genetic and environmental influences, imitation, reinforcement, twin studies). B is global food supply (fertilisers, pesticides, selective breeding, GM crops, land use). Both parts take OFF.other."
  }
 ]

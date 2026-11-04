@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Identifying cell structures (Golgi body, vesicle, endoplasmic reticulum, ribosome) from a diagram is old Higher cell biology content; the current course does not name it."
+  "course_note": "Identifying the Golgi body, vesicle, endoplasmic reticulum and ribosome from a diagram is old Higher cell biology content; the current specification does not name these organelles."
  },
  {
   "marks": 1,
@@ -50,7 +50,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.mutations",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -72,7 +72,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -86,8 +86,8 @@
   ],
   "q": 4,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Dilution of a stock solution (molar concentration) is old Higher content the current Higher Human Biology course does not name; the current course has no equivalent."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -118,7 +118,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
@@ -178,7 +178,7 @@
   "q": 8,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Cell membrane structure (phospholipids, fluidity, membrane proteins) is from the old Higher cell biology unit; the current Higher Human Biology course does not name it."
+  "course_note": "Cell membrane structure (phospholipids giving a fluid membrane) is not named in the current Higher Human Biology specification; it comes from the old Higher cell biology unit. The only mention of the cell membrane is cholesterol as a membrane lipid in the CVD key area, which does not cover phospholipid function."
  },
  {
   "marks": 1,
@@ -200,7 +200,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmosis in red blood cells in hypertonic solution is old Higher cell membrane/transport content; the current Higher Human Biology course does not include it."
+  "course_note": "Osmosis in red blood cells placed in a hypertonic salt solution (cell membrane transport, water movement by osmosis) is not listed in the current Higher Human Biology specification; it was old Higher content."
  },
  {
   "marks": 1,
@@ -222,7 +222,7 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: endocytosis and exocytosis (bulk transport of materials across the cell membrane) are not named in the current Higher Human Biology specification."
+  "course_note": "Whole question: exocytosis, endocytosis, pinocytosis and phagocytosis as bulk transport across the cell membrane, and secretion of amylase, are not in the current Higher Human Biology specification. Phagocytosis by phagocytes is listed, but this part tests the terms for bulk transport."
  },
  {
   "marks": 1,
@@ -253,7 +253,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.specific",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -356,7 +356,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Non-disjunction as a form of chromosome mutation is old Higher content; the current course names only chromosome structure mutations (duplication, deletion, inversion, translocation), not changes in chromosome number."
+  "course_note": "Non-disjunction (failure of chromosomes to separate, changing chromosome number) is old Higher content. The current course names only single gene mutations and chromosome structure mutations (duplication, deletion, inversion, translocation), not changes in chromosome number."
  },
  {
   "marks": 1,
@@ -378,7 +378,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Temperature monitoring by the hypothalamus (homeostasis and temperature regulation) is not in the current Higher Human Biology course; the part is off the course."
+  "course_note": "The hypothalamus as the organ that monitors body temperature (temperature homeostasis) is not listed in the current Higher Human Biology course; the single part is off the course."
  },
  {
   "marks": 1,
@@ -400,7 +400,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Bile salts' function (emulsifying fats) and site of production (liver) are digestion content from the old Higher course; the current Higher Human Biology course does not include them."
+  "course_note": "Bile salts' function (emulsifying fats) and site of production (liver) are digestion content that the current Higher Human Biology course does not list."
  },
  {
   "marks": 1,
@@ -433,6 +433,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -455,7 +456,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -469,8 +470,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Glomerular filtrate and kidney reabsorption (renal physiology, osmoregulation) is from the old Higher course; the current course has no kidney content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -501,7 +502,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -515,8 +516,8 @@
   ],
   "q": 23,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Child development milestones read from a bar chart belong to the old Higher Human Biology course (2007–15); the current Higher course does not teach them."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -538,7 +539,7 @@
   "q": 24,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Twin studies in the study of behaviour (genetic versus environmental factors) are old Higher Human Biology content; the current course has no such key area."
+  "course_note": "Identical twins in the study of behaviour (separating genetic, maturation and environmental factors) is old Higher Human Biology content; the current course has no key area on twin studies or behaviour."
  },
  {
   "marks": 1,
@@ -560,7 +561,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Discrimination and generalisation as learning terms (behaviour and learning) are from the old Higher Human Biology course; the current course has no such content."
+  "course_note": "Discrimination and generalisation as terms in learning (behaviour and learning) come from the old Higher Human Biology course; the current course does not list this content."
  },
  {
   "marks": 1,
@@ -604,7 +605,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Demography (population studies) is old Higher content that the current Higher Human Biology course no longer has."
+  "course_note": "Demography (the definition of the study of population numbers) is old Higher Human Biology content that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -626,7 +627,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle (denitrification releasing nitrogen gas) is old Higher Biology content; the current Higher Human Biology course does not include it."
+  "course_note": "Part q: the nitrogen cycle (denitrification releasing nitrogen gas to the atmosphere) is not in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -648,7 +649,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle and nitrogen fixation are not in the current Higher Human Biology course; this is an old Higher (Biology) ecology topic."
+  "course_note": "The nitrogen cycle and nitrogen fixation are not in the current Higher Human Biology course; this is an old Higher Biology ecology topic."
  },
  {
   "marks": 1,
@@ -670,7 +671,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Eutrophication and algal blooms from fertiliser use come from the old Higher's ecology content (human impact on the environment). The current Higher Human Biology course does not have it."
+  "course_note": "Eutrophication and algal blooms caused by over-application of fertiliser come from the old Higher's ecology/environment content. The current Higher Human Biology specification does not list it."
  },
  {
   "marks": 6,
@@ -930,7 +931,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) tests viral characteristics (protein coat, nucleic acid, reproduce only in host cells, not a nucleus, not visible under a light microscope), which the current course does not name. Parts (a)(i)-(iii) on vaccination and active artificial immunity are on the course."
+  "course_note": "Part (b) tests general characteristics of viruses (protein coat, nucleic acid, no nucleus, not visible under a light microscope, reproduce only inside host cells), which the current course does not name. Parts (a)(i)-(iii) on vaccination with a weakened virus, antigens, antibody production and artificial active immunity are on the course."
  },
  {
   "marks": 8,
@@ -1170,7 +1171,7 @@
   "q": 7,
   "type": "written",
   "on_course": "no",
-  "course_note": "Whole question tests liver, hepatic blood vessels, glucose absorption in the small intestine, bile pigment excretion and urea formation, which the current course does not name; the old Higher had them."
+  "course_note": "Every part tests content the current course does not name: the liver's blood supply (hepatic artery, hepatic portal vein, hepatic vein), adaptations of the small intestine for absorption, the fate of glucose in the liver, bile pigment from red blood cell breakdown, and urea formation from amino acids. The old Higher had them."
  },
  {
   "marks": 4,
@@ -1179,7 +1180,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1220,7 +1221,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1381,7 +1382,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (c)(ii) and (d)(ii) need infant attachment and bonding to a parent, which is old Higher behaviour content the current course dropped. Parts (a), (b), (c)(i), (d)(i) and (e) only read the graph or design the investigation."
+  "course_note": "Parts (c)(ii) and (d)(ii) need infant attachment and bonding to a parent, which is old Higher behaviour content (child development) the current course dropped. Parts (a), (b), (c)(i), (d)(i) and (e) only use the graph or the investigation's design."
  },
  {
   "marks": 7,
@@ -1453,7 +1454,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) tests social facilitation, behavioural biology from the old Higher that the current course no longer has. Parts (a) to (c) are general skills (averages, controls, graphing, interpreting data) and fit the current course."
+  "course_note": "Part (d) tests social facilitation, behavioural biology from the old Higher that the current course no longer has. Parts (a) to (c) need only the question's information or general investigation skills and fit the current course."
  },
  {
   "marks": 5,
@@ -1462,7 +1463,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1488,7 +1489,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1514,8 +1515,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is about global warming, fossil fuels and greenhouse gases, which is Environmental Biology content in the old Higher and is not in the current Higher Human Biology course."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (d) are off the course: they need old Higher Environmental Biology recall (reasons for increased fossil fuel use, naming a greenhouse gas other than carbon dioxide). Parts (a) and (c) need only the information in the two graphs, so they are on the course as data skills."
  },
  {
   "marks": 5,
@@ -1561,7 +1562,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test deforestation, desertification and its environmental effects, an ecology topic the current Higher Human Biology course no longer has."
+  "course_note": "All parts test deforestation, its causes, desertification and local environmental effects, which is ecology content that the current Higher Human Biology course does not list."
  },
  {
   "marks": 10,
@@ -1677,6 +1678,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part A (causes and treatment of female infertility) is mostly on the current course, though GIFT and the older cause list differ. Part B (red blood cell structure and function) is not on the current course."
+  "course_note": "Part B (how the structure of a red blood cell relates to its function: biconcave shape, haemoglobin, no nucleus, flexibility) is not content of the current course and is off it. Part A (causes and treatment of female infertility) is on the course."
  }
 ]

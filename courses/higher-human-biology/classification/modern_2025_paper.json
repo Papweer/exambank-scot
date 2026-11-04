@@ -592,7 +592,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.division",
+    "topic": "PHYS.gametes",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -636,7 +636,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CELLS.division",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -814,7 +814,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -992,14 +992,14 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [],
+    "topic": "PHYS.glucose",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "The BMI of the female is 33, which places her in the obese body mass category.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },

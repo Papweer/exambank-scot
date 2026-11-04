@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Co-enzymes (vitamins acting as co-enzymes) are not named in the current Higher Human Biology specification; the part tests old-course enzyme content."
+  "course_note": "Co-enzymes (vitamins acting as co-enzymes) are not named in the current Higher Human Biology specification; the single part tests old-course enzyme content."
  },
  {
   "marks": 1,
@@ -149,7 +149,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -191,9 +191,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.numeracy"
     ],
     "kind": "graph",
     "relationships": [],
@@ -205,8 +206,8 @@
   ],
   "q": 9,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question: starvation changes in body protein, fat and carbohydrate masses over weeks without food is old Higher content (energy/metabolism in starvation), not named in the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -263,7 +264,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -296,7 +297,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The hepatic artery, hepatic vein and hepatic portal vein around the liver are not named in the current Higher Human Biology course; this is old Higher content."
+  "course_note": "The hepatic artery, hepatic vein and hepatic portal vein around the liver are not named in the current Higher Human Biology specification; this is old Higher content (blood vessels associated with the liver)."
  },
  {
   "marks": 1,
@@ -318,7 +319,7 @@
   "q": 14,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Deamination of amino acids and urea formation in the liver, and kidney excretion of amino acids, are not in the current Higher Human Biology course; the question is on the old Higher's liver and urea content."
+  "course_note": "Urea formation by deamination of amino acids in the liver (and the hepatic vein's urea concentration) is old Higher content; the current Higher Human Biology course does not list deamination or urea."
  },
  {
   "marks": 1,
@@ -327,7 +328,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -341,8 +342,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Urea concentration in urine (excretion and kidney function) is not in the current Higher Human Biology course; the part is a calculation set on that old content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -373,7 +374,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -387,8 +388,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The whole question tests lung volumes (tidal volume read from a spirometer trace), which the current Higher Human Biology course does not include."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -432,7 +433,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmoregulation: ADH, kidney tubule permeability and urine volume is from the old Higher and is not in the current Higher Human Biology course."
+  "course_note": "Osmoregulation (ADH, kidney tubule permeability and urine volume in the negative feedback response to blood water concentration) is not in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -531,12 +532,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -546,8 +547,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question tests child development (age at which infants walk unaided), which the current Higher Human Biology course does not include."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -615,7 +616,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Carbon cycle, decomposition, nitrogen fixation and photosynthesis's role in atmospheric CO2 are old Higher Biology ecology content, not in the current Human Biology course."
+  "course_note": "Part q: the carbon cycle (photosynthesis, respiration and decomposition affecting atmospheric CO2, and nitrogen fixation) is old Higher ecology content that the current Human Biology course does not list."
  },
  {
   "marks": 1,
@@ -637,7 +638,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Methane as a greenhouse gas and its sources (cattle) is old Higher Environmental Biology content the current Higher Human Biology course does not have."
+  "course_note": "Methane as a greenhouse gas and its major sources (cattle) is old Higher Biology (environmental) content; the current Higher Human Biology course does not list it."
  },
  {
   "marks": 1,
@@ -659,7 +660,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle and denitrifying bacteria are old Higher Biology content (ecology/nutrient cycling), not in the current Higher Human Biology course."
+  "course_note": "The nitrogen cycle and the role of denitrifying bacteria is old Higher Biology content (nutrient cycling in ecology), which the current Higher Human Biology course does not list."
  },
  {
   "marks": 1,
@@ -681,7 +682,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Population age structure and growth potential (human population dynamics) is not in the current Higher Human Biology course; the whole question is off the course."
+  "course_note": "Population age structure and the growth potential of a human population (human population dynamics, from the old Higher's human population topic) is not in the current Higher Human Biology course. The whole question is off the course."
  },
  {
   "marks": 8,
@@ -810,7 +811,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "CELLS.pathways",
     "skills": [
      "SKILLS.data"
     ],
@@ -836,8 +837,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (b)(ii) links PKU's block in the tyrosine to noradrenaline pathway to the nervous system, which the current specification does not name. The other parts are on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -846,7 +847,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -858,7 +859,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -867,21 +868,22 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The Punnett square for the cross MN × MN gives offspring genotypes MM, MN, MN and NN.",
+    "given": "The Punnett square for the cross MN × MN gives the son's possible genotypes as MM, MN, MN and NN.",
     "routine": true,
     "challenging": false
    },
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.screening",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
-    "given": "The son has a different genotype to either of his parents (MM or NN, while both parents are MN).",
+    "given": "The possible genotypes of the son are MM, MN, MN and NN. The son has a different genotype to either of his parents, who are both MN, so he is MM or NN.",
     "routine": true,
     "challenging": true
    },
@@ -912,8 +914,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts a.i–a.iii test co-dominant MN blood group inheritance with a Punnett square; the current course names autosomal recessive and dominant, incomplete dominance and sex-linked inheritance, not co-dominance. Parts b.i and b.ii (autoimmunity, allergy) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -974,7 +976,7 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -1107,7 +1109,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests transfer across the placenta (diffusion, active transport, pinocytosis), which the current course does not name; the other parts are on the course."
+  "course_note": "Part (c) tests the transfer of oxygen, glucose and antibodies across the placenta (diffusion, active transport, pinocytosis), which the current course does not name. The other parts are on the course."
  },
  {
   "marks": 10,
@@ -1500,7 +1502,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "NEURO.nervous_system",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1525,7 +1527,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(ii) tests plasticity of reflex responses, which the current course does not name; the other parts (neural pathways, reflex definition) are on the course, with reflex arcs possibly less emphasised."
+  "course_note": "Part (b)(i) (definition of a reflex action) and (b)(ii) (plasticity of response, i.e. suppression of reflexes) are not named in the current course, which lists converging, diverging and reverberating pathways but not reflex arcs or plasticity."
  },
  {
   "marks": 5,
@@ -1550,7 +1552,8 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1580,9 +1583,10 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1663,7 +1667,7 @@
   "q": 12,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts: sewage and river pollution (bacteria and algae numbers, eutrophication), herbicides and crop yield, and genetic engineering of crops come from the old Higher's Environmental Biology and Biotechnology content, which the current course does not have."
+  "course_note": "All parts: sewage pollution of a river (bacteria and algae numbers, nutrient enrichment), herbicides and crop yield, and genetic modification of crops come from the old Higher's Environmental Biology and Biotechnology content, which the current Human Biology course does not have."
  },
  {
   "marks": 10,
@@ -1721,7 +1725,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts are off the current course: social psychology (groups, social facilitation, deindividuation, internalisation, identification) and global warming and its causes and effects belong to the old Higher, not the current course."
+  "course_note": "All parts are off the current course: social psychology (social facilitation, deindividuation, internalisation, identification) and global warming (causes, effects of rising sea levels) are old Higher content not in the current Higher Human Biology specification."
  },
  {
   "marks": 10,
@@ -1755,6 +1759,6 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part B (nature and reproduction of viruses: structure, host-cell takeover, lysis, named viral diseases) is not named in the current specification. Part A (active and passive natural immunity) is mostly on the course; passive immunity from mother to fetus is not named but is a minor point."
+  "course_note": "Part B (nature and reproduction of viruses: structure, host-cell takeover, assembly and lysis, named viral diseases) is not named in the current specification, so it is off the course. Part A is on the course: it covers lymphocytes, antibodies, memory cells and the secondary response. Passive immunity from mother to fetus is not named, but it is a minor point within the marks."
  }
 ]

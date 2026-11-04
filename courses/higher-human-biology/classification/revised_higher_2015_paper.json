@@ -164,8 +164,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -176,8 +178,8 @@
   ],
   "q": 9,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "DNA profiling with restriction enzymes cutting DNA into fragments is not in the current Higher Human Biology course, which has PCR but not DNA profiling by restriction enzymes."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -303,7 +305,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The question tests creatine phosphate as a store that donates phosphate to ADP to make ATP in muscle. The current course does not name this; it covers lactate metabolism and muscle fibres instead."
+  "course_note": "The question tests creatine phosphate as a muscle energy store donating phosphate to ADP to make ATP (the creatine phosphate system). The current course specification does not list this; its muscle energy content is lactate metabolism and muscle fibre types."
  },
  {
   "marks": 1,
@@ -527,7 +529,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Discrimination and generalisation in learning (behavioural learning terms) are from the old Higher Human Biology course and are not named in the current course's key areas."
+  "course_note": "Discrimination and generalisation as types of learning (behavioural learning terms from the old Human Biology course's learning and behaviour content) are not named in the current course's key areas."
  },
  {
   "marks": 1,
@@ -688,7 +690,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.glucose",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -712,8 +714,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) links glycogen stores to blood glucose during exercise, content the current course no longer names; the other parts (anabolic pathways, mutation, protein, sex-linked inheritance) are on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -804,11 +806,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.division",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "explanation",
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -832,7 +832,7 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -844,7 +844,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1002,7 +1002,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "PHYS.vessels",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1142,7 +1142,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1182,7 +1182,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1393,7 +1393,9 @@
     "label": "a",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1405,7 +1407,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1417,8 +1421,10 @@
     "label": "c",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
-    "kind": "calculation",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1429,8 +1435,10 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
-    "kind": "explanation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1474,14 +1482,15 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [],
-    "kind": "graph",
-    "relationships": [],
-    "depends_on": [
-     "a.ii"
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
-    "given": "The table shows that 35 of 530 volunteers given vaccine P, 25 of 480 given Q and 24 of 520 given R developed influenza.",
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -1592,7 +1601,7 @@
    {
     "label": "B",
     "marks": 10,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1604,7 +1613,7 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part A (perception: figure-ground, visual cues, perceptual constancy, perceptual set) is not in the current course. Part B (transmission and control of infectious diseases) is on the course."
+  "on_course": "no",
+  "course_note": "Part A (perception: figure-ground, visual cues, perceptual constancy, perceptual set) is not in the current course. Part B (transmission and control of infectious diseases) is also mostly off the course. Most of its marking points are not in the current specification: types of pathogen, routes of transmission, vectors, quarantine, antiseptics, hygiene, community measures and antimicrobial drugs. Only immunisation and herd immunity, two of the points, are on the course."
  }
 ]

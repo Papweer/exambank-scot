@@ -87,7 +87,7 @@
   "q": 4,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Post-translational modification of proteins (cutting polypeptide chains, adding carbohydrate or phosphate) is not in the current course. Current Higher Human Biology covers alternative splicing of mRNA, not post-translational modification."
+  "course_note": "Post-translational modification of proteins (cutting polypeptide chains, adding carbohydrate or phosphate) is not listed in the current course. The current course covers alternative RNA splicing and protein folding, not post-translational modification."
  },
  {
   "marks": 1,
@@ -197,7 +197,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Control of phosphofructokinase by citric acid and ATP (feedback inhibition of a glycolysis enzyme) is detail from the old Higher respiration content; the current course does not name it."
+  "course_note": "Phosphofructokinase and its inhibition by ATP and citric acid is named enzyme detail from the old Higher respiration content. The current specification covers feedback inhibition in general and glycolysis, but does not name this enzyme or the metabolites that control it (creatine phosphate is also off the course)."
  },
  {
   "marks": 1,
@@ -232,7 +232,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -287,7 +287,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rhesus incompatibility and anti-Rhesus antibody treatment of a Rhesus negative mother is not in the current Higher Human Biology course, which has no Rhesus blood group content."
+  "course_note": "Rhesus incompatibility and anti-Rhesus antibody treatment of a Rhesus negative mother after a Rhesus positive birth is not named in the current Higher Human Biology specification (no Rhesus blood group content)."
  },
  {
   "marks": 1,
@@ -296,7 +296,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -310,8 +310,8 @@
   ],
   "q": 14,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question: ante-natal development and teratogens (effect of nicotine on stages of organ formation) is not named in the current Higher Human Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -320,7 +320,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.fertility",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -332,8 +332,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part is marked as correct for 'preventing implantation' as the action of the morning after pill. That is the old Higher account. The current specification says emergency hormonal contraceptive pills prevent or delay ovulation, so the keyed answer needs content the course no longer has."
  },
  {
   "marks": 1,
@@ -456,7 +456,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -566,12 +566,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -581,8 +581,8 @@
   ],
   "q": 26,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Breathing rate response to inhaled CO2 concentration is not in the current course; the part tests it as content (the graph reading plus a multiplication)."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -659,7 +659,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -671,8 +671,8 @@
   ],
   "q": 30,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part asks candidates to classify the terms endemic, sporadic, epidemic and pandemic by how an infectious disease spreads. The current specification does not name this epidemiology terminology. Its immunisation key area covers vaccination, herd immunity and antigenic variation only. The question was set under the revised Higher's public health content."
  },
  {
   "marks": 5,
@@ -681,7 +681,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -695,7 +695,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -792,7 +792,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (d) test proteins and fats as respiratory substrates (amino acids, fats, starvation), which the current course does not name. The glycolysis, acetyl coenzyme A and glycogen parts remain on the course."
+  "course_note": "Parts (a) and (d) test proteins and fats as respiratory substrates (amino acids, fats, starvation), which the current course does not name. Parts (b), (c) and (e) are on the course."
  },
  {
   "marks": 7,
@@ -801,11 +801,12 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CELLS.dna",
+    "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -931,7 +932,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "The genotypes of individuals A and B are X^{H}Y and X^{H}X^{h} respectively.",
+    "given": "The genotype of individual A is X^{H}Y and the genotype of individual B is X^{H}X^{h}.",
     "routine": true,
     "challenging": true
    },
@@ -998,7 +999,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "PHYS.gametes",
+    "topic": "CELLS.division",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1066,7 +1067,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1285,7 +1286,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) on free sugar limited because no digestion energy is required is old Revised Higher content not in the current course; (a)(i), (a)(ii), (c) and (d) are on the course."
+  "course_note": "Part (b) (limiting free sugar because no metabolic energy is needed for its digestion) is dietary content from the old Revised Higher that the current course does not list. Parts (a)(i), (a)(ii), (c) and (d) are on the course."
  },
  {
   "marks": 5,
@@ -1413,7 +1414,9 @@
     "label": "a",
     "marks": 2,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1425,7 +1428,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.numeracy",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1437,7 +1442,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1449,7 +1456,9 @@
     "label": "d.i",
     "marks": 1,
     "topic": "SKILLS.design",
-    "skills": [],
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1462,7 +1471,8 @@
     "marks": 1,
     "topic": "NEURO.memory",
     "skills": [
-     "SKILLS.design"
+     "SKILLS.design",
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1557,7 +1567,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test the old Higher's learning and social behaviour content (motor skills, shaping, generalisation, internalisation, deindividuation), which the current course does not have."
+  "course_note": "All parts test old Higher content on learning and social behaviour (motor skill learning and motor memory, shaping, generalisation, internalisation, deindividuation), which the current course specification does not list."
  },
  {
   "marks": 7,

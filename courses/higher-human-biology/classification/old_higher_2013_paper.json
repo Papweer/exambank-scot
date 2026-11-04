@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Actin as a protein in muscle contraction is old Higher content (proteins' functions) that the current course does not name; the question tests it."
+  "course_note": "Actin's role in muscle contraction is old Higher content (functions of proteins, such as structural and contractile proteins) that the current course specification does not list. Its protein content covers only polypeptide folding, shape and function in general, and muscle content is limited to lactate and fibre types."
  },
  {
   "marks": 1,
@@ -99,7 +99,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Tests co-dominance (and polygenic inheritance as a distractor), which the current course's inheritance patterns do not name; it has incomplete dominance instead. This is a borderline judgement."
+  "course_note": "Tests co-dominance (both alleles expressed in the heterozygote), with polygenic inheritance and complete dominance as distractors. The current course names autosomal recessive, autosomal dominant, incomplete dominance and sex-linked recessive inheritance, but not co-dominance or polygenic inheritance. This is a borderline judgement."
  },
  {
   "marks": 1,
@@ -121,7 +121,7 @@
   "q": 7,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Polygenic characteristics (continuous variation, e.g. hand span, height, skin colour) are not in the current Higher Human Biology course; this was old Higher Unit 3 content."
+  "course_note": "Polygenic characteristics (continuous variation, e.g. hand span, height, skin colour) are not in the current Higher Human Biology specification; this was content from the old Higher course."
  },
  {
   "marks": 1,
@@ -221,7 +221,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rhesus incompatibility between mother and baby (haemolytic disease of the newborn) was in the old Higher course and is not in the current Higher Human Biology course."
+  "course_note": "Rhesus incompatibility between mother and baby (haemolytic disease of the newborn, second Rhesus positive baby of a Rhesus negative mother) is not in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -243,7 +243,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Umbilical cord blood vessels and the oxygenation of fetal blood are not named in the current Higher Human Biology specification; the question belongs to the old Higher Human Biology course."
+  "course_note": "Blood flow in the umbilical cord (umbilical artery and vein, oxygenated and deoxygenated fetal blood) is not listed in the current Higher Human Biology specification; it belongs to the old Higher Human Biology course."
  },
  {
   "marks": 1,
@@ -252,7 +252,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -266,8 +266,8 @@
   ],
   "q": 14,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question: effect of nicotine on pre-natal development stages (teratogens and critical periods of organ malformation) is not in the current course's key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -312,7 +312,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -323,7 +323,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Surface area to volume ratio of body designs belongs to the old Higher's animal/plant physiology content, which the current Higher Human Biology course does not have."
+  "course_note": "Comparing the surface area and volume of two body designs (surface area to volume ratio) is old Higher content on multicellular organisms and exchange. The current Higher Human Biology course does not list it, and the answer needs content beyond the diagrams."
  },
  {
   "marks": 1,
@@ -344,7 +344,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -358,8 +358,8 @@
   ],
   "q": 19,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Human evolution and brain volume change is not in the current Higher Human Biology course; the question tests only a percentage increase from a table of evolutionary data."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -381,7 +381,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Infant motor development (order of early motor milestones) was in the old Higher's Human Biology content on child development; the current course does not have it."
+  "course_note": "The single part tests the order of infant motor development milestones (lifts head, rolls over, sits unsupported), which belonged to the old Higher's child development content. The current course specification does not list it."
  },
  {
   "marks": 1,
@@ -403,7 +403,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rods, vision in dim light and their converging neural pathways are old Higher content (retina and vision); the current course names converging pathways only in the nervous system's neural pathways, with no retina context."
+  "course_note": "Rods and vision in dim light (retinal convergence) are old Higher content; the current course has no retina or vision content, so the answer needs content it no longer lists."
  },
  {
   "marks": 1,
@@ -447,7 +447,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: influence of genetic, environmental and maturation factors on phenotype, and twin studies, from the old Higher; the current course does not name this content."
+  "course_note": "Whole question: influence of environmental, genetic and maturation factors on phenotype in monozygotic twin studies (nature vs nurture) is old Higher content; the current specification does not list it. The only phenotype content is that phenotype is determined by proteins from gene expression."
  },
  {
   "marks": 1,
@@ -456,7 +456,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
@@ -471,8 +471,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "IQ rating distribution in a sample of children is not named in the current Higher Human Biology specification; the question tests only reading and summing a histogram of IQ, content the current course no longer has."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -494,7 +494,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: social facilitation is a psychology concept from the old Higher Human Biology course (behaviour and social influences) that the current course does not include."
+  "course_note": "Whole question: social facilitation (the effect of an audience or competition on performance) is a social psychology concept from the old Higher Human Biology course (behaviour and social influences). The current course does not list it."
  },
  {
   "marks": 1,
@@ -503,12 +503,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -518,8 +518,8 @@
   ],
   "q": 26,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Population structure pyramids of developed and developing countries (human population dynamics) are from the old Higher Human Biology course, not in the current course. The whole question is off the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -532,7 +532,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -543,7 +543,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question tests the carbon cycle and net carbon flux, which belong to the old Higher Biology course (ecology and the carbon cycle). The current Higher Human Biology course does not have it."
+  "course_note": "The whole question tests the carbon cycle (net carbon flux between atmosphere, oceans, land and organic deposits), which is ecology content from the old Higher Biology course. The current Higher Human Biology course does not have it, and the answer needs carbon cycle content, not just reading the diagram."
  },
  {
   "marks": 1,
@@ -587,7 +587,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The nitrogen cycle and the role of micro-organisms in it (nitrogen fixation, nitrification, denitrification) belong to the old Higher Biology course, not to the current Human Biology course."
+  "course_note": "The nitrogen cycle and the role of micro-organisms in it (fixation, nitrification, denitrification, decay) is not in the current Higher Human Biology specification; it belonged to the old Higher Biology course."
  },
  {
   "marks": 1,
@@ -609,7 +609,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plant breeding and crop yields (selecting for disease resistance in crops) belongs to the old Higher Biology course's plant and animal breeding content, which current Higher Human Biology does not have."
+  "course_note": "Plant breeding and crop yields (selecting for disease resistance in crops) is old Higher Biology content on plant and animal breeding; the current Higher Human Biology course does not list it."
  },
  {
   "marks": 6,
@@ -618,7 +618,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -632,7 +632,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -658,7 +658,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -670,7 +670,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -682,8 +682,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (b)(i) and (b)(ii) are off the course. They test enzyme activation by an activator (enterokinase converting inactive trypsinogen to trypsin) and why the inactive precursor is made in the pancreas to protect its cells from protein digestion. The current course lists only competitive, non-competitive and feedback inhibition as control of enzymes. Parts (a)(i)-(a)(iii) are on the course."
  },
  {
   "marks": 6,
@@ -740,7 +740,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "CELLS.respiration",
+    "topic": "PHYS.glucose",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -753,7 +753,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (d) are mostly off the course: the metabolism of proteins and fats as energy sources (amino acids, fatty acids, starvation) is not in the current course. Part (c), the Krebs cycle with oxaloacetic acid, is also not in the current wording, which names the citric acid cycle. Parts (b) and (e) are on the course."
+  "course_note": "Part (a) (amino acids and fatty acids as inputs to respiration) and part (d) (energy from proteins in starvation) test the metabolism of proteins and fats as energy sources, which the current course does not list. Parts (b), (c) and (e) are on the course."
  },
  {
   "marks": 6,
@@ -811,7 +811,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) tests natural/artificial and active/passive immunity classification, which the current course no longer names; the other parts (vaccine antigens, antigenic variation, T lymphocytes) remain on the course."
+  "course_note": "Part (b) tests classifying immunity as active/passive and natural/artificial, which the current course specification does not name; the other parts (vaccine antigens, antigenic variation, T lymphocytes) are on the course."
  },
  {
   "marks": 5,
@@ -848,8 +848,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The genotype of individual A is X^H Y and the genotype of individual B is X^H X^h.",
     "routine": true,
     "challenging": false
    },
@@ -881,7 +883,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(ii) tests non-disjunction (failure of chromosomes to separate in meiosis), which the current course does not name. Sex-linked inheritance and karyotypes are still on the course."
+  "course_note": "Part (b)(ii) tests the term non-disjunction (failure of chromosomes to separate in meiosis), which the current specification does not name. Sex-linked inheritance and karyotypes are still on the course."
  },
  {
   "marks": 5,
@@ -1035,7 +1037,7 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a)(i) on colostrum, and the milk composition and lactation context in the question, are not named in the current Higher Human Biology course; the graph-handling parts rely only on the data and skills."
+  "course_note": "Part (a)(i) asks for the name 'colostrum' for early milk, which is lactation content the current course does not list. The other parts use only the graphs' data and are on the course."
  },
  {
   "marks": 4,
@@ -1187,7 +1189,7 @@
   "q": 9,
   "type": "written",
   "on_course": "no",
-  "course_note": "Whole question is on temperature regulation (hypothermia, hypothalamus, sweating, vasodilation), which is from the old Higher homeostasis content and is not in the current course."
+  "course_note": "Whole question is on temperature regulation and hypothermia (body temperature, hypothalamus as monitoring centre, sweating, vasodilation, surface area to volume ratio and metabolic rate), old Higher homeostasis content that the current course specification does not list."
  },
  {
   "marks": 5,
@@ -1251,7 +1253,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "The neurone in a newly-born child has less myelin (sheath) or fewer dendrites or synaptic knobs than the adult neurone.",
+    "given": "The neurone in a newly-born child has less myelin sheath than the neurone from an adult.",
     "routine": true,
     "challenging": true
    }
@@ -1365,7 +1367,7 @@
   "q": 13,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test old Higher environmental content (land use, human population growth, methane and global warming, demography) that the current Higher Human Biology course does not have."
+  "course_note": "All parts test old Higher environmental content (land use and deforestation, human population effects on a river, methane release and global warming, demography) that the current Higher Human Biology course does not have."
  },
  {
   "marks": 9,
@@ -1504,7 +1506,7 @@
    {
     "label": "B.i",
     "marks": 6,
-    "topic": "CELLS.division",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1541,7 +1543,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (A.i membrane structure, A.ii osmotic effects on cells, A.iii endocytosis and exocytosis) is cell membrane transport content the current Higher Human Biology course does not name. Option B (meiosis) is on the course."
+  "course_note": "Option A (membrane structure, osmotic effects on cells, endocytosis and exocytosis) is cell membrane transport content the current course does not name. In option B, B.i (the first meiotic division: crossing over, chiasmata, independent assortment) goes beyond the course, which requires only that the first division separates homologous chromosomes. B.ii (the second division separating chromatids) and B.iii (the significance of meiosis) are on the course."
  },
  {
   "marks": 10,
@@ -1575,6 +1577,6 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "Both parts (A, B) test the old Higher's physiology of the liver and kidney (deamination, glycogen storage, detoxification, glomerular filtration, reabsorption, ADH), which the current course does not have."
+  "course_note": "Both parts (A, B) test content the current course no longer has: liver functions (deamination and urea, hepatic portal vein, detoxification, red blood cell breakdown, storage of iron and vitamins) and kidney functions (glomerular ultrafiltration, reabsorption in the proximal convoluted tubule, loop of Henle, ADH and osmoregulation). The current course lists none of this, apart from insulin and glucagon acting on glycogen, which is only a small part of A."
  }
 ]

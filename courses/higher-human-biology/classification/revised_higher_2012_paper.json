@@ -96,11 +96,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -110,8 +110,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Membrane structure and magnification/scaling of an electron micrograph diagram belong to the old Higher cell membrane content, which the current Higher Human Biology course does not have."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -199,7 +199,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "DNA probes (labelled single-stranded DNA detecting specific sequences) are not named in the current specification; the question tests that content."
+  "course_note": "DNA probes (labelled single-stranded DNA used to detect specific sequences) are not named in the current Higher Human Biology specification, which covers PCR and gel electrophoresis but not probes. The single part tests this content."
  },
  {
   "marks": 1,
@@ -208,8 +208,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "CELLS.dna",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -220,8 +222,8 @@
   ],
   "q": 10,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "DNA profiling (paternity test from banded DNA fingerprints) is not in the current Higher Human Biology course; the question is from the older Revised Higher."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -252,7 +254,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -266,8 +268,8 @@
   ],
   "q": 12,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Food stores during food deprivation (glycogen, lipid and protein used as energy stores) is not content of the current course; the graph question has no current-course topic."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -289,7 +291,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Creatine phosphate as a store of phosphate for regenerating ATP in muscle was in the revised Higher but is not named in the current course specification."
+  "course_note": "Creatine phosphate regenerating ATP from ADP in muscle cells is not named in the current course specification (energy systems in muscle cells covers only lactate metabolism and muscle fibre types)."
  },
  {
   "marks": 1,
@@ -346,7 +348,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -414,7 +416,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -438,7 +440,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -480,11 +482,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -494,8 +497,8 @@
   ],
   "q": 22,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Body temperature regulation and the warm-water immersion investigation belong to the old Higher's homeostasis content, which the current course does not have; the question has no current-course content beyond reading a graph."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -585,7 +588,7 @@
   "q": 26,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Non-verbal communication (body parts used in communication) was in the old Revised Higher Animal Behaviour/Communication content; the current Higher Human Biology course does not have it."
+  "course_note": "Non-verbal communication (body parts such as tongue, eyebrows, hands and eyes used to communicate) came from the older Revised Higher communication/behaviour content. The current Higher Human Biology specification does not list it."
  },
  {
   "marks": 1,
@@ -631,7 +634,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Operant conditioning terms (shaping, generalisation, discrimination, extinction) belonged to the old Higher Human Biology behaviour unit; the current course has no such content."
+  "course_note": "Operant conditioning terms (shaping, generalisation, discrimination, extinction) come from the old Higher Human Biology behaviour content; the current course specification does not list them."
  },
  {
   "marks": 1,
@@ -653,7 +656,7 @@
   "q": 29,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Social facilitation is a sport psychology concept from the old Higher Physical Education course; it is not in the current Higher Human Biology course."
+  "course_note": "Social facilitation (with internalisation, deindividuation and identification) is sport psychology content from the old Higher Physical Education course; the current Higher Human Biology specification does not list it."
  },
  {
   "marks": 1,
@@ -675,7 +678,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Natural killer cells and their non-specific induction of apoptosis are not named in the current course, which covers phagocytes and cytokines in non-specific defence and T lymphocytes in apoptosis."
+  "course_note": "Natural killer cells and their non-specific induction of apoptosis in pathogens are not named in the current course, which covers phagocytes and cytokines in non-specific defence and T lymphocytes inducing apoptosis in specific defence. The correct answer (D) needs this dropped content."
  },
  {
   "marks": 4,
@@ -793,7 +796,9 @@
     "label": "e",
     "marks": 1,
     "topic": "CELLS.pathways",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1341,7 +1346,7 @@
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1461,9 +1466,10 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.numeracy",
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1475,7 +1481,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1513,8 +1519,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (a) and (b) test child development stages (walking) from the old course's Neurobiology and Communication, not on the current course; (c)(i) and (c)(ii) on myelin are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -1697,10 +1703,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "Cell type X is a mast cell, which releases histamine after the tissue injury.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },

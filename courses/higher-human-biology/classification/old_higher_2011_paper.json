@@ -65,7 +65,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The Golgi apparatus and packaging of enzymes (cell organelle structure and function) is not named in the current Higher Human Biology specification."
+  "course_note": "The Golgi apparatus and its role in packaging enzymes (cell organelle structure and function) is not listed in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -109,7 +109,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Naturally acquired passive immunity (breast feeding) and the classification of natural versus artificial, active versus passive immunity are not named in the current Higher Human Biology course; it covers only active immunity by vaccination."
+  "course_note": "Naturally acquired passive immunity (breast feeding) and the classification of natural versus artificial, active versus passive immunity are not listed in the current course, which covers only active immunity by vaccination, antigens and adjuvants, memory cells, and herd immunity."
  },
  {
   "marks": 1,
@@ -120,7 +120,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -140,7 +140,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -154,8 +154,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Identifying carbohydrates with Benedict's, Barfoed's and Clinistix tests is old Higher content; the current course does not have these chemical tests."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -210,7 +210,7 @@
     "marks": 1,
     "topic": "CELLS.division",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -289,7 +289,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The placenta and umbilical cord's blood vessels (the umbilical vein carrying oxygenated fetal blood) are not named in the current Higher Human Biology specification."
+  "course_note": "The single part tests the umbilical vein carrying oxygenated fetal blood. The placenta and umbilical cord's blood vessels are not in the current Higher Human Biology specification (antenatal screening covers scans, marker chemicals, amniocentesis/CVS and inheritance, and the vessels topic does not include fetal circulation)."
  },
  {
   "marks": 1,
@@ -311,7 +311,7 @@
   "q": 14,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rhesus factor incompatibility and anti-D antibodies in haemolytic disease of the newborn is not named in the current Higher Human Biology specification."
+  "course_note": "Rhesus factor incompatibility (Rh-negative mother, anti-D antibodies destroying the baby's red blood cells) is not listed in the current Higher Human Biology specification; antenatal screening covers ultrasound, marker chemicals, amniocentesis/CVS, karyotypes and inheritance patterns only."
  },
  {
   "marks": 1,
@@ -333,7 +333,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Gas exchange in the lungs and the supply of glucose and oxygen to cells is old Higher content (Unit 2 cell/body systems); the current Higher Human Biology course does not cover it."
+  "course_note": "The single part tests gas exchange at the alveoli and the supply of oxygen and glucose to the cells lining the air sac. The current specification does not list this, so the content is off the course."
  },
  {
   "marks": 1,
@@ -355,7 +355,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The hepatic portal vein, hepatic artery and hepatic vein blood supply of the liver is old Higher content that the current course does not name."
+  "course_note": "The question tests the blood vessels associated with the liver (hepatic artery, hepatic portal vein, hepatic vein) and which of them are veins. The current course does not name this content; it covers only the general structure of arteries, capillaries and veins."
  },
  {
   "marks": 1,
@@ -399,7 +399,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Red blood cell production, lifespan, vitamin B12 and breakdown are old Higher content (blood and the liver); the current course does not name them."
+  "course_note": "Red blood cell production, lifespan, vitamin B12 requirement and site of breakdown are old Higher content; the current specification does not name them."
  },
  {
   "marks": 1,
@@ -430,7 +430,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.respiration",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -442,8 +442,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Whole question: red blood cell metabolism without nucleus or mitochondria (anaerobic respiration/fermentation in cells) is not named in the current Higher Human Biology specification; old Higher cell metabolism content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -465,7 +465,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Urea formation in the liver and removal by the kidney (blood vessels of the liver and kidney) is not named in the current Higher Human Biology course; it belonged to the old Higher's physiology content."
+  "course_note": "Urea transport in the blood, with its formation in the liver and removal by the kidney (hepatic and renal vessels), is not named in the current Higher Human Biology specification. It belonged to the old Higher's physiology content."
  },
  {
   "marks": 1,
@@ -487,7 +487,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Osmoregulation and temperature regulation (hypothalamic monitoring of blood water concentration and temperature) are not in the current Higher Human Biology course."
+  "course_note": "Hypothalamic monitoring of blood water concentration (osmoregulation) and body temperature (thermoregulation) is not in the current Higher Human Biology course specification."
  },
  {
   "marks": 1,
@@ -509,7 +509,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Infant hypothermia and surface area to volume ratio (temperature regulation, homeostasis) is old Higher content that the current Higher Human Biology course does not have."
+  "course_note": "Infant hypothermia and surface area to volume ratio (body temperature regulation) is old Higher content; the current course specification lists nothing on it."
  },
  {
   "marks": 1,
@@ -531,7 +531,7 @@
   "q": 24,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Temperature regulation in the skin (vasodilation, erector muscles) was in the old Higher Human Biology course but is not in the current course."
+  "course_note": "Temperature regulation in the skin (vasodilation/vasoconstriction of skin arterioles and the erector muscles when body temperature is too high) is not in the current course. Vasoconstriction and vasodilation are listed only for controlling blood flow in vessels, and skin thermoregulation with erector muscles is not named."
  },
  {
   "marks": 1,
@@ -553,7 +553,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Deamination of amino acids and urea formation in the liver is old Higher Human Biology content (liver function) that the current Higher course does not name."
+  "course_note": "Deamination of amino acids to form urea in the liver is old Higher Human Biology content (liver function). The current Higher course specification does not list it."
  },
  {
   "marks": 1,
@@ -597,7 +597,7 @@
   "q": 27,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Social behaviour terms (identification, discrimination, generalisation, deindividuation) from the old Higher Human Biology are not in the current course."
+  "course_note": "Social behaviour terms (identification, discrimination, generalisation, deindividuation) from the old Higher Human Biology behaviour unit are not in the current course specification."
  },
  {
   "marks": 1,
@@ -619,7 +619,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Shaping behaviour (operant conditioning, from the old Higher's Psychology-type content) is not in the current Higher Human Biology course; the question's one part is off the course."
+  "course_note": "Shaping behaviour (reward of successive approximations to a desired behaviour, from the old Higher Human Biology behaviour content) is not in the current course; the question's one part tests it."
  },
  {
   "marks": 1,
@@ -628,7 +628,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -642,8 +642,8 @@
   ],
   "q": 29,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Population growth from birth and death rate graphs is old Higher (2007–15) content on populations, not in the current Higher Human Biology course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -665,7 +665,7 @@
   "q": 30,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Eutrophication after fertiliser enters a loch (nitrates, algal blooms, bacterial growth, oxygen levels) is old Higher ecology content that the current Human Biology course does not have."
+  "course_note": "Eutrophication after fertiliser enters a loch (organic matter, bacterial growth, oxygen levels, nitrates, algal blooms) is old Higher environmental biology content that the current Human Biology course does not list."
  },
  {
   "marks": 5,
@@ -700,7 +700,7 @@
     "marks": 1,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -872,7 +872,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -907,7 +907,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts b.i, b.ii and b.iii test crossing over (chiasma), the allele combinations it produces and independent assortment, which the current course does not name in detail. Parts a.i, a.ii and c are on the current course."
+  "course_note": "Parts b.i, b.ii and b.iii test crossing over (chiasma), the resulting recombinant allele combinations and independent assortment, which the current course specification does not list (it names only meiosis producing haploid gametes). Parts a.i, a.ii and c are on the current course."
  },
  {
   "marks": 5,
@@ -918,7 +918,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -945,9 +945,10 @@
     "kind": "calculation",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
-    "given": "Individual 5 has blood group AB.",
+    "given": "Individual 1 has genotype BO and individual 3 has genotype OO. Individual 5 has blood group AB.",
     "routine": true,
     "challenging": true
    },
@@ -969,7 +970,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) tests ABO blood transfusion compatibility, which the current course does not cover. The ABO genotype and pedigree parts (a)(i)-(iii) can be answered from the information the question gives."
+  "course_note": "Part (b) needs ABO blood transfusion compatibility (which blood groups can safely donate to which), and the current course does not list this. Parts (a)(i)-(iii) can be answered from the pedigree and the allele information the question gives, so they stay on the course."
  },
  {
   "marks": 6,
@@ -1039,7 +1040,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (b)(i) and (b)(ii) test oxytocin (where it is produced and how it induces birth), which the current course does not name. Parts (a)(i)-(a)(iii) are on the course."
+  "course_note": "Parts (b)(i) and (b)(ii) test oxytocin (where it is produced and how it brings about birth), which the current course specification does not list. Parts (a)(i) to (a)(iii) are on the course."
  },
  {
   "marks": 9,
@@ -1241,7 +1242,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.numeracy"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1253,10 +1256,8 @@
     "label": "c",
     "marks": 1,
     "topic": "PHYS.glucose",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "open",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1266,7 +1267,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1415,7 +1416,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c)(i) (limbic system/hippocampus affected in Alzheimer's) and (c)(ii) (NMDA receptor in memory storage) are old-course content the current Higher does not name. The memory-process parts are on the course."
+  "course_note": "Part (c)(i) (limbic system/hippocampus affected in Alzheimer's disease) and part (c)(ii) (NMDA receptor in memory storage) are old-course content that the current Higher does not name. The other parts, on memory processes, STM, contextual cues and chunking, are on the course."
  },
  {
   "marks": 8,
@@ -1593,7 +1594,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(iii) tests actin and myosin sliding in skeletal muscle contraction, and (b)(i)-(ii) the neuromuscular junction; the current course has no muscle contraction proteins. Part (c)(ii) on developmental stages (maturation) is also not in the current course."
+  "course_note": "Part (b)(iii) tests actin and myosin sliding in skeletal muscle contraction, which the current course does not have. Part (c)(ii) asks for the term 'maturation' for the sequence of developmental stages, which the current course does not list. Parts (a), (b)(i), (b)(ii) and (c)(i) are on the course (neuron structure, neurotransmitters, filtering of weak stimuli, the myelin sheath)."
  },
  {
   "marks": 6,
@@ -1621,7 +1622,7 @@
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1670,7 +1671,7 @@
   "q": 12,
   "type": "written",
   "on_course": "partial",
-  "course_note": "(b)(ii) (reason for the change in herring biomass: fishing, predation, disease) and (c) (carrying capacity) are ecology content, which the current Higher Human Biology course does not have. The graph, table reading and percentage parts are skills and remain on the course."
+  "course_note": "(b)(ii) (a reason for the change in herring biomass, such as fishing quotas, predation, disease or competition) and (c) (carrying capacity) are ecology and population content that the current Higher Human Biology course does not have. Parts (a)(i), (a)(ii) and (b)(i) only handle the table's data and stay on the course."
  },
  {
   "marks": 10,
@@ -1728,7 +1729,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts: communication, language and non-verbal communication (A), and environmental effects of human population growth, deforestation and atmospheric methane (B), are old Higher content the current course does not have."
+  "course_note": "All parts: communication (the use of language, non-verbal communication) and the environmental effects of human population growth (deforestation, atmospheric methane) are old Higher content that the current course specification does not list."
  },
  {
   "marks": 10,

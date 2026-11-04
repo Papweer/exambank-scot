@@ -123,11 +123,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -137,8 +137,8 @@
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Restriction enzymes cutting DNA into fragments (fragment lengths in kb) were in the CfE Higher course but are not named in the current specification."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

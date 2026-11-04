@@ -111,7 +111,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The single part tests cell organelle functions (nucleolus, lysosome, ribosome, mitochondrion), which the current Higher Human Biology course does not name as content."
+  "course_note": "The single part tests the functions of cell organelles (nucleolus, lysosome, ribosome, mitochondrion), which the current Higher Human Biology specification does not list as content."
  },
  {
   "marks": 1,
@@ -133,7 +133,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Active transport by carrier proteins in the cell membrane is not named in the current Higher Human Biology specification; the part tests old-course membrane transport content."
+  "course_note": "Active transport and the protein nature of carrier molecules in the cell membrane (membrane transport) is not listed in the current Higher Human Biology specification; the single part tests this old-course content."
  },
  {
   "marks": 1,
@@ -179,7 +179,7 @@
   "q": 8,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Viral replication in host cells (viral DNA directing synthesis of new viruses) is not named in the current Higher Human Biology course."
+  "course_note": "Viral structure and replication (viral DNA directing synthesis of new viruses in the host cell) is not named in the current Higher Human Biology course; the specification covers HIV only in terms of its effect on T lymphocytes and AIDS."
  },
  {
   "marks": 1,
@@ -201,7 +201,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Chiasma formation and crossing over between homologous chromosomes in meiosis is detail the current Higher Human Biology specification does not name; it names meiosis only in outline."
+  "course_note": "Chiasma formation and crossing over (gene exchange between homologous chromosomes) is not named in the current Higher Human Biology specification, which covers meiosis only as producing haploid gametes."
  },
  {
   "marks": 1,
@@ -258,7 +258,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -269,7 +269,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ABO blood group codominance and multiple alleles is not named in the current Higher Human Biology course; the current course covers autosomal recessive and dominant, incomplete dominance and sex-linked inheritance."
+  "course_note": "ABO blood group inheritance (codominance and multiple alleles) is not named in the current Higher Human Biology specification, which covers autosomal recessive and dominant, incomplete dominance and sex-linked recessive inheritance only."
  },
  {
   "marks": 1,
@@ -381,7 +381,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Placental exchange of glucose and antibodies between maternal and fetal circulations (active transport, pinocytosis) is old Higher content; the current course does not name it."
+  "course_note": "Placental exchange of glucose and antibodies between maternal and fetal circulations (active transport, pinocytosis) is old Higher content; the current course specification does not list it."
  },
  {
   "marks": 1,
@@ -434,7 +434,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.heart",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -448,8 +448,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Reading heart rate from an ECG trace's time interval was in the old Higher course; the current course names the ECG but does not set this calculation. The question is judged against the old course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -493,7 +493,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Haemoglobin's oxygen affinity, oxygen tension and the effect of temperature on it are not in the current Higher Human Biology course; it belongs to the old Higher's content."
+  "course_note": "Haemoglobin's affinity for oxygen, and the effects of oxygen tension and temperature on it (oxygen dissociation), are not listed in the current Higher Human Biology specification; they belong to the old Higher course."
  },
  {
   "marks": 1,
@@ -515,7 +515,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Temperature regulation by the hypothalamus (hair erector muscles, skin arterioles) is not in the current Higher Human Biology course; it was in the old Higher."
+  "course_note": "Temperature regulation by the hypothalamus (hair erector muscles, skin arterioles, vasodilation in response to a rise in body temperature) is not listed in the current Higher Human Biology course; it belonged to the old Higher."
  },
  {
   "marks": 1,
@@ -524,7 +524,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
@@ -539,8 +539,8 @@
   ],
   "q": 24,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Sweating and body temperature regulation in different environmental conditions is not in the current Higher Human Biology course; the graph skill itself is generic."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -628,7 +628,7 @@
   "q": 28,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Deindividuation and social facilitation are social psychology/behaviour content from the old Higher course, which the current Higher Human Biology course does not have."
+  "course_note": "Deindividuation, social facilitation, shaping and generalisation are behaviour and social psychology content from the old Higher Human Biology course. The current course specification does not list them."
  },
  {
   "marks": 1,
@@ -719,7 +719,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CELLS.division",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -743,8 +743,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (d) is off the current course: crossing over and independent assortment as sources of variation in the first meiotic division, which the specification does not require. Parts (a), (b), (c) and (e) are on the course."
  },
  {
   "marks": 8,
@@ -802,7 +802,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) on alternative respiratory substrates (protein in starvation, fat late in a marathon) is not named in the current course; parts (a)-(c) are still on it, though the old terms differ."
+  "course_note": "Part (d) tests alternative respiratory substrates (protein in starvation, fat/fatty acids late in a marathon), which the current course specification does not list. Parts (a)-(c) on glycolysis, the citric acid cycle, the electron transport chain, NAD and oxygen are on the course."
  },
  {
   "marks": 7,
@@ -861,7 +861,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -873,7 +873,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -897,8 +897,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts b.i and b.ii test classifying immunity as active/passive and natural/artificial, which the current course does not list. It only has active immunity by vaccination, so the old Higher classification is off the course. The other parts (antigen, antibody, B and T lymphocytes, phagocytes, autoimmunity) are on the course."
  },
  {
   "marks": 10,
@@ -907,7 +907,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -958,7 +958,9 @@
     "label": "e",
     "marks": 1,
     "topic": "CELLS.pathways",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -994,9 +996,7 @@
     "label": "g.ii",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1008,7 +1008,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (g)(i) tests 'inborn error of metabolism', content the current course does not name; (g)(ii) lactose intolerance test is outside the current course. The rest is enzyme practical skills and data handling, still on the course."
+  "course_note": "Part (g)(i) tests 'inborn error of metabolism', a term the current course does not name, and part (g)(ii) tests the blood glucose result of a lactose intolerance test, which is not in the current course. The other parts are enzyme practical skills and data handling, still on the course."
  },
  {
   "marks": 5,
@@ -1078,7 +1078,7 @@
   "q": 5,
   "type": "written",
   "on_course": "no",
-  "course_note": "Lactation, prolactin, colostrum and mother–baby non-verbal communication and bonding are not in the current course; all parts are off it."
+  "course_note": "All parts test content the current course does not have: lactation and the hormone prolactin, colostrum compared with later breast milk, and non-verbal communication and bonding between mother and baby. a.ii asks why secretory cells are rich in ribosomes (protein synthesis), but it is set in the lactation context and answered with the milk's proteins and antibodies, so it is also off."
  },
  {
   "marks": 7,
@@ -1280,7 +1280,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts b.i and b.ii test ADH, the pituitary and water balance (diabetes insipidus), which the current course no longer has; parts a.i and a.ii.B on blood glucose are on the course."
+  "course_note": "Parts b.i and b.ii test ADH, its release by the pituitary and the effects of lacking it (diabetes insipidus, water balance). The current course no longer has this. Parts a.i and a.ii.B are on the course."
  },
  {
   "marks": 6,
@@ -1338,7 +1338,7 @@
   "q": 9,
   "type": "written",
   "on_course": "partial",
-  "course_note": "(b)(i) NMDA receptors and the hippocampus/limbic system, and (b)(ii) Alzheimer's disease from loss of acetylcholine-producing cells, are not named in the current specification. (a)(i) and (a)(ii) are on the course."
+  "course_note": "(b)(i) the hippocampus/limbic system as the brain region rich in NMDA receptors, and (b)(ii) Alzheimer's disease from loss of acetylcholine-producing cells, are not named in the current specification. (a)(i) and (a)(ii) are on the course."
  },
  {
   "marks": 4,
@@ -1359,11 +1359,11 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1373,11 +1373,11 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1387,8 +1387,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Twin and adoption studies of genetic versus environmental influence on behaviour are not named in the current Higher Human Biology course; the whole question tests them."
+  "on_course": "partial",
+  "course_note": "Part (a) is off the course: it needs the idea that monozygotic twins are genetically identical, so any difference between them is environmental, which is twin-study reasoning on genetic versus environmental influence on behaviour. The current specification does not list this. Parts (b)(i) and (b)(ii) are on the course because they only need the bar graph."
  },
  {
   "marks": 3,
@@ -1401,7 +1401,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1440,7 +1440,7 @@
   "q": 11,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test population demography (age structure, ageing populations, planning for health and social provision), which the old Higher had but the current Higher Human Biology course does not name."
+  "course_note": "All parts test human population demography (age structure, reasons for an ageing population, developing versus developed countries, planning health and social provision). The current Higher Human Biology specification does not list this content."
  },
  {
   "marks": 5,
@@ -1577,7 +1577,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1629,8 +1629,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question is on global warming, glaciers and sea level rise (environmental biology), which the current Higher Human Biology course does not have; no part tests current content."
+  "on_course": "partial",
+  "course_note": "Parts a.ii, b.i and b.ii are off the course: they test the effects of sea level rise and flooding on coastal communities, and the gases and causes behind global warming, which are environmental biology the current course does not have. Part a.i only needs the graph and a division, so it is on the course."
  },
  {
   "marks": 10,
@@ -1700,7 +1700,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option B (parts B.i, B.ii, B.iii) is about increasing food supply (fertilisers, pesticides, selective breeding, genetic engineering, land use), which is not in the current Higher Human Biology course. Option A (memory) is on the course."
+  "course_note": "Option B (parts B.i, B.ii, B.iii) is about how man has attempted to increase food supply (chemical use such as fertilisers and pesticides, selective breeding and genetic engineering, land use), which the current Higher Human Biology course does not have. Option A (memory) is on the course."
  },
  {
   "marks": 10,

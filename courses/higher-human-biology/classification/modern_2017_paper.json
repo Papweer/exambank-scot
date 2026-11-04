@@ -355,7 +355,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Whole question: the limbic system and the storage of spatial memories in specific brain areas are CfE Higher content that the current course does not name; its memory content is the working memory model and long-term memory."
+  "course_note": "Whole question: the limbic system and the brain areas that store spatial memories are not named in the current course, which covers the cortex's localisation of function, the corpus callosum and memory only as sensory, short-term and long-term memory."
  },
  {
   "marks": 1,
@@ -380,7 +380,7 @@
   "q": 16,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Visual perception of depth cues (relative size, relative height, superimposition, perceptual constancy) was in the CfE Higher Human Biology course; the current course does not include it."
+  "course_note": "Visual cues in depth perception (relative size, relative height, superimposition, perceptual constancy) belong to the old CfE Higher perception topic. The current specification does not list them."
  },
  {
   "marks": 1,
@@ -424,7 +424,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Behavioural terms for methods of learning (shaping, imitation, trial and error, reinforcement) were in the CfE Higher course but are not in the current course."
+  "course_note": "Behavioural terms for methods of learning (shaping, imitation, trial and error, reinforcement) were in the CfE Higher Psychology-style learning content but are not listed in the current Higher Human Biology course."
  },
  {
   "marks": 1,
@@ -531,7 +531,9 @@
     "label": "e.i",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -543,7 +545,9 @@
     "label": "e.ii",
     "marks": 1,
     "topic": "SKILLS.data",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1258,7 +1262,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) tests a pathogen (TB) hiding inside phagocytes to avoid detection. The current course names only antigenic variation as a way pathogens evade the immune system. Parts (a) to (d) are on the current course."
+  "course_note": "Part (e) tests how a TB pathogen avoids immune detection by hiding inside phagocytes, which the current specification does not list (it names only antigenic variation as pathogen change of antigens). Parts (a) to (d) are on the course."
  },
  {
   "marks": 6,
@@ -1317,7 +1321,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1332,7 +1336,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts a.iii and b.ii test public-health reasons for rising life expectancy and childhood mortality (vaccination, water, sanitation, health care), content from the old CfE infectious disease and epidemiology unit that the current course does not have. The other parts only handle table data."
+  "course_note": "Part a.iii (reasons for increased life expectancy such as vaccination, water supply, sanitation, food storage, health care) tests public-health content from the old CfE epidemiology and infectious disease unit, which the current course does not list. Part b.ii (childhood mortality in 1861) is answered from the table and the stated definition of life span, so it is on the course."
  },
  {
   "marks": 9,

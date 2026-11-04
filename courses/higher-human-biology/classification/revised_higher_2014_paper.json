@@ -28,11 +28,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -42,8 +42,8 @@
   ],
   "q": 2,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Plasma membrane width from a magnified diagram is from the revised Higher cell biology unit; the current Higher Human Biology course has no membrane structure or magnification content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -65,7 +65,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Tissue types (connective and epithelial tissue) are not named in the current Higher Human Biology specification; this is Revised Higher content."
+  "course_note": "Classifying cell types as connective or epithelial tissue (blood, bone, cartilage, skin, muscle, nerve cells) is not in the current Higher Human Biology specification; it was Revised Higher content."
  },
  {
   "marks": 1,
@@ -76,7 +76,7 @@
     "marks": 1,
     "topic": "CELLS.dna",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -197,7 +197,7 @@
   "q": 9,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Rhesus incompatibility between mother and fetus (Rhesus negative mother, Rhesus positive fetus in a second pregnancy) is not in the current Higher Human Biology specification."
+  "course_note": "Rhesus incompatibility between mother and fetus (a Rhesus negative mother carrying a Rhesus positive fetus in a second pregnancy, with the mother's immune system harming the fetus) is not in the current Higher Human Biology specification. The specific immunity key area covers lymphocytes, antibodies, memory cells and allergy, but not Rhesus disease."
  },
  {
   "marks": 1,
@@ -208,7 +208,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -230,7 +230,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -294,7 +294,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.vessels",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -458,7 +458,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.nervous_system",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -470,8 +470,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Part q: identifying from a brain section the part (the medulla) that controls breathing is brain-structure content the current specification does not list. It names only the cerebral cortex, and the medulla's role in regulating the SAN and so heart rate."
  },
  {
   "marks": 1,
@@ -480,7 +480,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.memory",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -561,7 +561,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The whole question tests learned behaviour (generalisation and discrimination in conditioning), which the current Higher Human Biology course does not include."
+  "course_note": "The question tests learned behaviour terms (shaping, generalisation, discrimination, internalisation) from the old Higher Human Biology course. The current course specification does not list this content."
  },
  {
   "marks": 1,
@@ -804,7 +804,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -886,7 +886,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "CELLS.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -898,8 +898,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (c) asks for structural differences between slow and fast twitch fibres (mitochondria, blood supply, myoglobin, stores of fat, glycogen and creatine phosphate), which the current course does not name; the other parts are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -981,7 +981,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests DNA profiling by variable number tandem repeats, which the current course no longer has; the other parts (DNA ends, PCR steps, primer, polymerase, amplification) are on the current course."
+  "course_note": "Part (c) asks for the feature of DNA (variable numbers of tandem repeats) that allows DNA profiling to identify individuals; the current course lists only practical applications of PCR, not DNA profiling. The other parts (3'/5' ends, PCR steps, primer, DNA polymerase, amplification) are on the course."
  },
  {
   "marks": 6,
@@ -1020,10 +1020,8 @@
     ],
     "kind": "calculation",
     "relationships": [],
-    "depends_on": [
-     "a.i"
-    ],
-    "given": "Individual 6 is an unaffected male.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": false
    },
@@ -1217,7 +1215,7 @@
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1232,7 +1230,7 @@
      "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1361,7 +1359,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) asks where semantic memories are stored (the cortex); the current course no longer names semantic memory or its brain location. Parts (a)(i) and (a)(ii) are on the course."
+  "course_note": "Part (b) asks where semantic memories are stored (cortex/cerebrum); the current course does not name semantic memory or its storage, so it is off the course. Parts (a)(i) and (a)(ii) are on the course."
  },
  {
   "marks": 6,
@@ -1452,7 +1450,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "NEURO.specific",
+    "topic": "NEURO.immunisation",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1568,7 +1566,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "NEURO.nonspecific",
+    "topic": "PHYS.cvd",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1604,7 +1602,7 @@
     "marks": 4,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1616,7 +1614,7 @@
     "marks": 6,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1628,7 +1626,7 @@
     "marks": 5,
     "topic": "CELLS.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1640,7 +1638,7 @@
     "marks": 5,
     "topic": "CELLS.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
