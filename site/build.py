@@ -810,6 +810,7 @@ def write_pages(out, template, meta, info):
     """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked) and
     Practice."""
     cid, ct, full, esc = meta["id"], meta["title"], meta["name"], html.escape
+    named = full if full == ct else f"{full} ({ct})"           # (a Higher course's full name is its title: "Higher Physics" once)
     index, taxonomy = info["index"], info["taxonomy"]
     years = sorted({year_of(e) for e in index})
     span = f"{years[0]}–{years[-1]}" if years else ""
@@ -821,7 +822,7 @@ def write_pages(out, template, meta, info):
             by_topic.setdefault(t, []).append(e)
     topics = [t for t in taxonomy["topics"] if t in by_topic]
     (out / cid).mkdir(parents=True, exist_ok=True)
-    say = f"{full} ({ct}) question bank: {len(index)} past paper questions from {span} SQA and Qualifications Scotland exams, sorted by topic, each with its marking scheme. Practise them, or build your own papers."
+    say = f"{named} question bank: {len(index)} past paper questions from {span} SQA and Qualifications Scotland exams, sorted by topic, each with its marking scheme. Practise them, or build your own papers."
     unit_list = "".join(f"<li>{esc(name)}: {', '.join(esc(short_topic(taxonomy, t)) for t in topics if t.split('.')[0] == u)}</li>" for u, name in units.items()
                         if any(t.split(".")[0] == u for t in topics))
     pages = {
@@ -829,12 +830,12 @@ def write_pages(out, template, meta, info):
                  f'{head}<h1>{esc(ct)} question bank</h1><p>{esc(say)}</p><h2>Topics</h2><ul>{unit_list}</ul>'
                  f'<p><a href="/{cid}/browse">Browse every {esc(ct)} question</a> · <a href="/{cid}/practice">Practise {esc(ct)} questions</a></p>'),
         "browse": (f"{ct} Past Paper Questions by Topic | {NAME}",
-                   excerpt(f"All {len(index)} {full} ({ct}) past paper questions from {span}, by topic: {', '.join(units.values())}. Each with its marking scheme.", 160),
+                   excerpt(f"All {len(index)} {named} past paper questions from {span}, by topic: {', '.join(units.values())}. Each with its marking scheme.", 160),
                    f'{head}<h1>{esc(ct)} past paper questions by topic</h1>' + "".join(
                        f'<h2>{esc(taxonomy["topics"][t])}</h2><ul>' + "".join(f'<li><a href="/{cid}/question/{e["id"]}">{esc(ct)} {esc(question_name(e, info["series"]))}</a></li>' for e in by_topic[t]) + "</ul>"
                        for t in topics)),
         "practice": (f"{ct} Practice Questions with Marking Schemes | {NAME}",
-                     f"Practise {full} ({ct}) past paper questions: choose topics, answer them, and mark yourself against the marking schemes.",
+                     f"Practise {named} past paper questions: choose topics, answer them, and mark yourself against the marking schemes.",
                      f'{head}<h1>Practise {esc(ct)} questions</h1><p>Choose topics and how many questions, answer them, then mark yourself against the marking schemes.</p>'),
     }
     for page, (title, description, body) in pages.items():
