@@ -110,6 +110,13 @@ or releasing the site, and what each file covers. [docs/glossary.md](docs/glossa
 [docs/known_issues.md](docs/known_issues.md) lists what is known to be wrong. `docs/bugs-and-issues.md` is the
 maintainer's own list of site bugs.
 
+## The public copy
+
+This repository holds the SQA's papers, reports and specifications and the data made from them, so it stays private.
+The public repository is made from it by `tools/public_copy.sh <new folder>`: a fresh clone of `main` with every path
+`tools/public_exclude.txt` names taken out of the whole history (the SQA's files, generated data such as `site/data/`
+and the paper indexes, and working notes), then checked. It never pushes: read its report, then push the copy.
+
 ## Working rules
 
 The full list, with reasons: [docs/README.md](docs/README.md#working-rules).

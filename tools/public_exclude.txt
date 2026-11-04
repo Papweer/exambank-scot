@@ -1,0 +1,35 @@
+# What the public copy leaves out, over the whole history (tools/public_copy.sh, git filter-repo --invert-paths
+# --paths-from-file): a plain line is a path or a folder, regex: a Python regular expression on the path.
+
+# The SQA's own files: question papers, marking instructions, reports, specifications, the fonts' source papers
+regex:\.pdf$
+past_papers/
+shared/booklet_reference/
+shared/font_sources/
+regex:^courses/[^/]+/(papers|reports|reference)/
+
+# Generated data: the site's dataset and figures, the paper indexes and the extracts from the papers and reports, the
+# fonts built from the papers' glyphs, the older tools' outputs
+site/data/
+site/img/
+site/fonts/
+shared/fonts/
+tools/convert/
+tools/dumps/
+tools/index/
+tools/catalogue/
+tools/formulas/
+tools/parts_meta/
+tools/variants/
+tools/variants_input/
+tests/convert/
+question_catalogue.csv
+regex:^courses/[^/]+/(index|parts_meta|formulas|dumps|catalogue|variants|variants_input|built_papers)/
+regex:^courses/[^/]+/(course_reports|item_stats|answer_space|maths_model|routine_model)\.json$
+regex:^courses/[^/]+/question_catalogue\.csv$
+
+# Working notes: the AI sessions' rules, the audits and their screenshots, the maintainer's issue list and verdicts
+CLAUDE.md
+audit/
+docs/bugs-and-issues.md
+regex:^courses/[^/]+/review\.json$
