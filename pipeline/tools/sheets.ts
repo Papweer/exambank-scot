@@ -37,8 +37,9 @@ export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
 /** a page's words (split at spaces within each line), each with its box */
-function words(page: mupdf.Page): { text: string; x0: number; y0: number; x1: number; y1: number }[] {
-  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; x0: number; y0: number; x1: number; y1: number }[] = [];
+interface Word { text: string; x0: number; y0: number; x1: number; y1: number }
+function words(page: mupdf.Page): Word[] {
+  const st = page.toStructuredText("preserve-whitespace"), out: Word[] = [];
   let text = "", x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const end = () => { if (text) out.push({ text, x0, y0, x1, y1 }); text = ""; x0 = y0 = Infinity; x1 = y1 = -Infinity; };
   try {
@@ -64,13 +65,15 @@ export function textLength(page: mupdf.Page): number {
 /** what of a sheet's page the site shows: box, above its footer, its barcode (and a supplementary sheet's copy stamp),
  *  ABOVE over it, but down to the foot of anything of the page's own that starts above the footer (a word, a drawing
  *  or a picture: a turned page's heading up its edge, AH GC 2026's sheet 1; its pictures 13.7 pt below, AH GC 2024's
- *  sheets 3 and 4; a data booklet's table, Chemistry's page 8: ), the footer's own words then taken out
- *  by their boxes (holes). A booklet (book: a file sheet, its pages cited by number) keeps its printed "page NN" (61
- *  pages had lost them: ) */
+ *  sheets 3 and 4; a data booklet's table, Chemistry's page 8: ), the footer's own words (its "page" and
+ *  number, its barcode, a copy's stamp) then taken out by their boxes (holes). A booklet (book: a file sheet, its pages
+ *  cited by number) keeps its printed "page NN" (61 pages had lost them: ) */
 export interface Shown { box: Box; holes: Box[] }
 function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): Shown {
-  const [, , pw, ph] = page.getBounds(), ws = words(page);
-  const foot = ws.filter((w) => w.y0 > ph * FOOT && ((how !== "book" && w.text === "page") || BARCODE.test(w.text)
+  const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && w.text === "page");
+  // (its number too: the word of digits after it on its row, within its height, "page 02" of N5 Mathematics' formulae list)
+  const numbered = (w: Word) => /^\d+$/.test(w.text) && pages.some((p) => Math.abs(p.y0 - w.y0) < SAME_ROW && w.x0 >= p.x1 && w.x0 - p.x1 < p.y1 - p.y0);
+  const foot = ws.filter((w) => w.y0 > ph * FOOT && ((how !== "book" && (pages.includes(w) || numbered(w))) || BARCODE.test(w.text)
     || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
   let cut = foot.length ? top - (foot.some((w) => BARCODE.test(w.text)) ? OVER_BARCODE : ABOVE) : ph;

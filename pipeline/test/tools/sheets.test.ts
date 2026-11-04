@@ -50,3 +50,11 @@ test("the cut above a sheet's footer never crosses the page's own words: a turne
   assert.ok(got.h >= 813.5 && got.h <= 814.04, String(got.h));                    // (the heading ends at 813.5, the footer starts at 814.04)
   assert.ok(t.runs.some((r) => r.s.startsWith("Supplementary sheet 1")), t.runs.map((r) => r.s).join(" | ").slice(0, 200));
 });
+
+test("a sheet shown to its foot loses its footer's \"page\" and the number after it, not only the word (N5 Mathematics' formulae list, 2026)", () => {
+  const n5 = loadCourse("n5-mathematics"), doc = mupdf.Document.openDocument(fs.readFileSync(n5.pdf("modern_2026_paper")), "application/pdf"), page = doc.loadPage(1);
+  const model = loadDoc(n5, "modern_2026_paper", buildNames(n5)), got = sheetPage(page, model.page(1), model.dirs, "sheet");
+  const runs = (JSON.parse(new TextDecoder().decode(got.text)) as { runs: { s: string }[] }).runs.map((r) => r.s.trim());
+  assert.ok(got.h > 827.6, String(got.h));                                       // (down to its foot: its corner marks, the footer at 814 to 827.6)
+  assert.ok(!runs.some((s) => /\bpage\b|^02$/.test(s)), runs.slice(-4).join(" | "));   // (its powers' 2s are runs of their own)
+});

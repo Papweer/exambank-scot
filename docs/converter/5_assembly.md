@@ -638,9 +638,9 @@ A sheet's page is cut 6 pt (`ABOVE`) over its footer, its barcode (it names a re
 printed here) and a supplementary sheet's copy stamp, but down to the foot of anything of the page's own that starts
 above the footer, a word, a drawing or a picture (a turned page's heading up its edge, AH Graphic Communication 2026's
 sheet 1; its 2024 sheets' pictures 13.7 pt below; a data booklet's table, Chemistry's page 8: ); the
-footer's words then go by their own boxes (`HOLE`, 0.5 pt round them), clipped out of the SVG and its text layer. A
-booklet (a `file` sheet, its pages cited by number in the questions) keeps its printed "page NN" (61 pages had lost
-them: ). It is (the maintainer's choice, 2026-10-28) MuPDF's SVG of the page's own vectors, as a figure's, every
+footer's words (its "page" and the number after it on its row, its barcode, a copy's stamp) then go by their own
+boxes (`HOLE`, 0.5 pt round them), clipped out of the SVG and its text layer. A booklet (a `file` sheet, its pages
+cited by number in the questions) keeps its printed "page NN" (61 pages had lost them: ). It is (the maintainer's choice, 2026-10-28) MuPDF's SVG of the page's own vectors, as a figure's, every
 page so, photographs and all (the maintainer: no page an image): its glyphs as plain paths, each defined once and
 `<use>`d where it prints, MuPDF's glyph ids renamed (`font_1_83` to `g1_83`), its `data-text` and Inkscape namespace
 dropped, glyph outlines rounded to a thousandth of an em and the rest to a hundredth of a point. Its pictures are
