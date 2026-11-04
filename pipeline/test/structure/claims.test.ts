@@ -6,7 +6,7 @@ import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "../../structure/cl
 const page = { index: 0, w: 100, h: 100,
   glyphs: { n: 3, box: new Float64Array(12), ring: Int32Array.from([-1, 1, -1]), outline: Int32Array.from([-1, -1, 2]) },
   drawings: { n: 3, box: new Float64Array(12) }, pictures: { n: 0, box: new Float64Array(0) } } as never;
-const furniture = [{ glyph: Uint8Array.from([1, 0, 0]), drawing: Uint8Array.from([0, 0, 0]), bands: new Float64Array(0) }];
+const furniture = [{ glyph: Uint8Array.from([1, 0, 0]), drawing: Uint8Array.from([0, 0, 0]), bands: new Float64Array(0), continued: new Float64Array(0) }];
 
 test("claims: furniture copied in, a second owner refused and recorded, a glyph's ring and outline claimed with it", () => {
   const c = new Claims([page], furniture);

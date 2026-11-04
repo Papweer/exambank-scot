@@ -167,14 +167,18 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
     for (let k = 0; k < fu.bands.length; k += 2) if (fu.bands[k]! <= w.box[1] && w.box[3] <= fu.bands[k + 1]!) inBand = true;
     return inBand && words.some((o) => o.furn === Furn.HEADER && Math.abs((o.box[1] + o.box[3]) / 2 - (w.box[1] + w.box[3]) / 2) < 3);
   };
+  // (a drawing starting in a "(continued)" line of cells carried over, a column's rule running on down, starts under it)
+  const under = (y: number) => { for (let k = 0; k < fu.continued.length; k += 2) if (fu.continued[k]! - 0.5 <= y && y < fu.continued[k + 1]!) return fu.continued[k + 1]!; return y; };
   for (const w of words) if (!w.furn && strip(w.text) && !titled(w)) first = Math.min(first, w.box[1]);
-  for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d]) first = Math.min(first, pg.drawings.box[4 * d + 1]!);
+  for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d]) first = Math.min(first, under(pg.drawings.box[4 * d + 1]!));
   for (let i = 0; i < pg.pictures.n; i++) first = Math.min(first, pg.pictures.box[4 * i + 1]!);
   let top = head ? head.box[1] - 2 : usual !== null ? usual - 2 : pg.h * 0.03;
   const band = pg.h * 0.3;
   for (const w of words) if (w.furn && w.box[3] <= Math.min(first + 0.5, band) && w.box[0] < pg.w * MARGIN_SIDE && w.furn !== Furn.FOOTER) top = Math.max(top, w.box[3]);
   for (let b = 0; b < fu.bands.length; b += 2) if (fu.bands[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.bands[b + 1]!);   // (a header
                                                   // band's foot rule a little under the first content's top, the table's side rules: AH Mathematics 2019's scheme)
+  for (let b = 0; b < fu.continued.length; b += 2) if (fu.continued[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.continued[b + 1]!);   // (a
+                                                  // "(continued)" line of cells: the content under it, N5 History 2014 MS)
   if (top > first) top = first - 1;
   const rules = pg.rules(), levels = rules.levels, out: RowRule[] = [];
   for (const i of rules.rowRules(ROW_RULE, ROW_DRAWN)) {

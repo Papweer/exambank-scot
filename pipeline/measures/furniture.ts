@@ -60,7 +60,8 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   const f: DocCtx = { doc, prof, v, paper, columns: paper && doc.course.series(doc.source).layout !== "current",
     drawn: doc.course.config.unknown_faces === "drawn", body: prof.body.font ? stem(prof.body.font) : null,
     margin: new Set(v.margin.flatMap((m) => m.toLowerCase().split(/\s+/))),
-    labelish: new RegExp(`^(\\p{Nd}{1,2}\\.?|\\((?:${letter}|${roman}|${capital}|${subroman})\\)|${letter}|${roman})$`, "u") };
+    labelish: new RegExp(`^(\\p{Nd}{1,2}\\.?|\\((?:${letter}|${roman}|${capital}|${subroman})\\)|${letter}|${roman})$`, "u"),
+    cellLabel: new RegExp(`^(\\p{Nd}{1,2}\\.?|\\((?:${letter}|${roman}|${capital}|${subroman})\\)|${letter}|${roman}|${capital})$`, "u") };
   const n = counted(f), pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [], footer = new Float64Array(doc.pages);
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, page = n.info[p]!, dmark = new Uint8Array(ds.n);
@@ -70,6 +71,8 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     if (paper && f.drawn) drawnFaces(f, pg, mark);
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
+    if (g.sheared) for (let k = 0; k < g.n; k++) if (!mark[k] && g.sheared[k]) mark[k] = Furn.DRAWN_TEXT;   // (lettering sheared onto a face drawn
+                                                                     //  in perspective: drawn as printed, the site's text turns but never shears)
     const shades: Box[] = [], pieces: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
       const r: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -83,15 +86,35 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       const b = boxOf(g.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) for (const k of row) mark[k] = Furn.HEADER;
     }
+    if (!paper) repeatedMarks(pg, mark, page.segs, continued);
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
     drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!, marginHead);
-    for (const row of continued) continuedRules(pg, dmark, row);
+    const lines = continued.map((row) => continuedRules(pg, mark, dmark, row)).filter((b): b is [number, number] => b !== null);
     if (!paper) revisionBars(pg, dmark);
-    pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])) });
+    pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])), continued: Float64Array.from(lines.flat()) });
   }
   const totals = found.filter((t) => t.ids.every((k) => pages[t.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
     .map((t) => ({ page: t.page, value: t.value, box: boxOf(doc.page(t.page).glyphs.box, t.ids) }));
   return { pages, totals, footer };
+}
+
+const MARK_TITLE = /^marks?$/, LONE_MARK = /^\(?\p{Nd}{1,2}\)?$/u;
+/** a continued row's mark printed again: a lone number right of it on its row, under the header's "mark" title (its
+ *  word's span, an em either side), furniture with the row, which takes it in (N5 Applications 2025 MS's "7. | (b) |
+ *  Continued | 2"); the header's titles are all marked by now, a second line's ("mark" under "Max") too */
+function repeatedMarks(pg: PageModel, mark: Uint8Array, segs: readonly Seg[], continued: Box[]): void {
+  const g = pg.glyphs, titles = segs.flatMap((s) => s.words).filter((w) => (mark[w[0]!] === Furn.HEADER || mark[w[0]!] === Furn.REPEATED)
+    && MARK_TITLE.test(strip(textOf(pg, w)).toLowerCase())).map((w) => boxOf(g.box, w));
+  if (!titles.length) return;
+  continued.forEach((row, i) => {
+    for (const s of segs) {
+      const b = s.box, sz = g.size[s.ids[0]!]!, cx = (b[0] + b[2]) / 2;
+      if (s.ids.some((k) => mark[k]) || b[0] < row[2] || Math.min(b[3], row[3]) - Math.max(b[1], row[1]) < 0.5 * Math.min(b[3] - b[1], row[3] - row[1])
+        || !LONE_MARK.test(strip(s.t)) || !titles.some((t) => t[0] - sz <= cx && cx <= t[2] + sz)) continue;
+      for (const k of s.ids) mark[k] = Furn.CONTINUED;
+      continued[i] = [Math.min(row[0], b[0]), Math.min(row[1], b[1]), Math.max(row[2], b[2]), Math.max(row[3], b[3])];
+    }
+  });
 }
 
 /** the counting passes over every page: each row's and segment's text, box and words once, and the places of rows,

@@ -38,6 +38,8 @@ export interface Glyphs {           // one row per glyph as read (after the read
   sy: Float32Array;                 // its vertical scale over its horizontal one (1 unless squashed)
   bold: Uint8Array; italic: Uint8Array;
   slant: Uint8Array;                // slanted by its matrix, its face upright (formulas read it italic; text keeps the face)
+  sheared?: Uint8Array;             // sheared by its matrix off a turned baseline: lettering on a face drawn in perspective
+                                    // (furniture draws it as printed, its figure's)
   color: Uint32Array;               // 0xRRGGBB, near-black (each channel ≤ 0x40) as 0
   dir: Uint16Array;                 // DocModel.dirs index (0: left to right)
   x: Float64Array; y: Float64Array; // origin, pt

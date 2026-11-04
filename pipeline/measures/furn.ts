@@ -17,6 +17,8 @@ export interface FurniturePage {
   glyph: Uint8Array;                // per glyph: its reason (Furn), NONE for content
   drawing: Uint8Array;              // per drawing
   bands: Float64Array;              // the header bands, (y0, y1) pairs
+  continued: Float64Array;          // a scheme's "(continued)" lines of cells carried over, (y0, y1) pairs: from the table's top
+                                    // border over each to its foot, furniture whole (furndrawings.ts continuedRules)
 }
 export interface Total { page: number; value: number; box: Box }
 
@@ -98,6 +100,8 @@ export interface DocCtx {
   doc: DocModel; prof: Profile; v: Vocabulary; paper: boolean;
   columns: boolean;                 // (two columns: old papers' multiple choice only)
   drawn: boolean; body: string | null; margin: Set<string>; labelish: RegExp;
+  cellLabel: RegExp;                // a label in a cell of its own: labelish, or a bare capital (Higher Environmental Science's
+                                    // choices, "10. | A | Continued.")
 }
 /** the counting passes' tallies: how many pages print each row, top row, body row and drawing at its place */
 export interface Counts {

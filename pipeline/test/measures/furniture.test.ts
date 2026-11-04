@@ -331,3 +331,32 @@ test("a case study's bold title in a frame opening under the section's instructi
   const fixed = reasons("n5-business-management", "modern_2026_paper", 1).get(Furn.FIXED) ?? "";
   assert.ok(fixed.includes("AttemptBOTHquestions") && !fixed.includes("GROCoffeeLtd"), fixed);
 });
+
+test("a scheme's continued row is furniture whole: its label in cells of its own, a full stop, its mark printed again (N5 Applications and Mathematics 2025 MS)", () => {
+  /** the row's printed glyphs, unmarked ones in brackets */
+  const row = (c: string, source: string, p: number, y: number) => {
+    const doc = loadDoc(loadCourse(c), source as never, buildNames(loadCourse(c))), fu = furniture(doc, profile(doc)).pages[p]!, g = doc.page(p).glyphs;
+    let out = "";
+    for (let k = 0; k < g.n; k++) if (g.c[k] !== " " && Math.abs(g.box[4 * k + 1]! - y) < 1 && g.box[4 * k]! < 560) out += fu.glyph[k] === Furn.CONTINUED ? g.c[k] : `[${g.c[k]}]`;
+    return out;
+  };
+  assert.equal(row("n5-applications-of-mathematics", "modern_2025_ms", 33, 74.1), "7.(b)Continued2");   // ("7. | (b) | Continued | 2", the 2 under "Max mark")
+  assert.equal(row("n5-mathematics", "modern_2025_ms", 34, 83.6).replace(/[^\[\]]/g, ""), "");   // ("6. | Continued.": every glyph taken)
+});
+
+test("a \"(continued)\" line of cells carried over is a band of furniture, its table's top border with it: the page's content starts under it (N5 History 2014 MS, page 18)", () => {
+  const c = loadCourse("n5-history"), doc = loadDoc(c, "modern_2014_ms", buildNames(c)), fu = furniture(doc, profile(doc)).pages[18]!, ds = doc.page(18).drawings;
+  assert.equal(fu.continued.length, 2);
+  const [y0, y1] = fu.continued;
+  assert.ok(y0! > 109 && y0! < 112 && y1! > 122 && y1! < 125, `band ${y0}-${y1}`);   // (the border at 111.6, "3. (Continued)" to 123.3)
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && Math.abs(ds.box[4 * d + 1]! - y0!) < 0.5) assert.ok(fu.drawing[d] === Furn.CONTINUED || fu.drawing[d] === Furn.HEADER);   // (the header's foot, where they meet)
+});
+
+test("lettering sheared onto a face drawn in perspective is drawn as printed; a fallback face's glyphs turned twice are not (N5 Applications 2023 P, AH Biology 2016 P)", () => {
+  const a = loadCourse("n5-applications-of-mathematics"), doc = loadDoc(a, "modern_2023_paper", buildNames(a)), fu = furniture(doc, profile(doc)).pages[8]!, g = doc.page(8).glyphs;
+  let drawn = "";
+  for (let k = 0; k < g.n; k++) if (g.sheared?.[k]) { drawn += g.c[k]; assert.equal(fu.glyph[k], Furn.DRAWN_TEXT); }
+  assert.equal(drawn.replace(/ /g, "").split("").sort().join(""), "THISWAYUPTHISWAYUP".split("").sort().join(""));   // (Box A's and Box B's "THIS WAY UP")
+  const b = loadCourse("ah-biology"), bio = loadDoc(b, "modern_2016_paper", buildNames(b)).page(4).glyphs;
+  assert.ok(!bio.sheared?.some((v) => v), "Q9's 2D seated level, not sheared");
+});

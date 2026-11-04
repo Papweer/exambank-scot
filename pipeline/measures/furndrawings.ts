@@ -24,13 +24,13 @@ function marginBelow(pg: PageModel, d: number, seenMargin: Map<string, number>):
 /** a "(continued)" row's own rules, furniture with its words: those across its table (the next rule under it, its pieces
  *  end to end) starting at most a line above them and ending at or above that rule (drawn in pieces, column by column; that rule kept: the content's own top border), so the
  *  page's content starts there and no empty ruled strip opens the row carried over (AH GC 2025 MS Q1 (a)). A row
- *  is its own only with that rule within a line under its words; else the words are a line of the cell carried over, and
- *  the rules beside them its columns' (old AH Mathematics 2013 MS Q10, its uprights drawn line by line) */
-export function continuedRules(pg: PageModel, dmark: Uint8Array, row: Box): void {
+ *  is its own only with that rule within a line under its words; else the words are a line of the cells carried over
+ *  (cellLine), and the band it takes is returned: the page's content starts under it */
+export function continuedRules(pg: PageModel, mark: Uint8Array, dmark: Uint8Array, row: Box): [number, number] | null {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, line = row[3] - row[1];
   let next = Infinity;
   for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && box(d, 1) >= row[3] - 0.5 && box(d, 0) < row[2] && box(d, 2) > row[0]) next = Math.min(next, box(d, 1));
-  if (next - row[3] > line) return;
+  if (next - row[3] > line) return cellLine(pg, mark, dmark, row, line);
   let x0 = row[0], x1 = row[2];                     // (the rule under it, its pieces end to end from under the row: its
   for (let grew = true; grew;) {                    //  table, across)
     grew = false;
@@ -44,6 +44,40 @@ export function continuedRules(pg: PageModel, dmark: Uint8Array, row: Box): void
     if (ds.kind[d] === DrawKind.H && Math.abs(box(d, 1) - next) <= 0.5) continue;
     dmark[d] = Furn.CONTINUED;
   }
+  return null;
+}
+
+/** a "(continued)" line of the cells carried over, no rule of its own under it (N5 History 2014 MS's "3. (Continued)",
+ *  the first line of cells whose column rules run on down the page): the table's top border over it (the nearest level
+ *  rule within a line above its words, its pieces end to end across them) and the rule pieces between that border and
+ *  its foot go with it, and the band from the border to its foot is furniture, the page's content under it. Only where
+ *  nothing else prints in that band across the table (no glyph outside furniture, no picture): a line of the cells it
+ *  shares is content, left as it is (the rules beside it its columns': old AH Mathematics 2013 MS Q10's, drawn line by
+ *  line). Null when it is left */
+function cellLine(pg: PageModel, mark: Uint8Array, dmark: Uint8Array, row: Box, line: number): [number, number] | null {
+  const ds = pg.drawings, g = pg.glyphs, box = (d: number, j: number) => ds.box[4 * d + j]!;
+  let top = -Infinity;
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && box(d, 1) >= row[1] - line && box(d, 3) <= row[1] + 0.5 && box(d, 0) < row[2] && box(d, 2) > row[0]) top = Math.max(top, box(d, 1));
+  let x0 = row[0], x1 = row[2];
+  if (top > -Infinity) for (let grew = true; grew;) {   // (the border's pieces end to end from over the row: its table, across)
+    grew = false;
+    for (let d = 0; d < ds.n; d++) {
+      if (ds.kind[d] !== DrawKind.H || Math.abs(box(d, 1) - top) > 0.5 || box(d, 0) > x1 + JOIN || box(d, 2) < x0 - JOIN) continue;
+      if (box(d, 0) < x0 || box(d, 2) > x1) { x0 = Math.min(x0, box(d, 0)); x1 = Math.max(x1, box(d, 2)); grew = true; }
+    }
+  }
+  const y0 = top > -Infinity ? top : row[1], y1 = row[3], inside = (b: ArrayLike<number>, i: number) => {
+    const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2;
+    return x0 <= cx && cx <= x1 && y0 <= cy && cy <= y1;
+  };
+  for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && inside(g.box, k)) return null;
+  for (let i = 0; i < pg.pictures.n; i++) if (inside(pg.pictures.box, i)) return null;
+  for (let d = 0; d < ds.n; d++) {
+    if (dmark[d] || box(d, 2) < x0 - JOIN || box(d, 0) > x1 + JOIN) continue;
+    if ((ds.kind[d] === DrawKind.H && Math.abs(box(d, 1) - y0) <= 0.5) || (box(d, 1) >= y0 - 0.5 && box(d, 3) <= y1 + 0.5 && (ds.kind[d] === DrawKind.V || ds.kind[d] === DrawKind.H)))
+      dmark[d] = Furn.CONTINUED;
+  }
+  return [y0, y1];
 }
 
 /** an upright in the side band starting just under the page's margin heading ("DO NOT WRITE IN THIS MARGIN"), within

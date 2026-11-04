@@ -194,7 +194,11 @@ height; it goes down to the bottom of any furniture printed above the page's fir
 furniture stands beside the content), a header band's foot counting up to 2.5 pt under the first content's top (a
 table's side rules start inside the band); it never passes the first content (1 pt above it at most). The first
 content is the first word, drawing or picture outside furniture; a word in a header band on a header title's row is no
-content ("Worth ½ | Worth 0" beside "Mark Scheme"). `bottom`: the footer line with a "[Turn over" above it left out
+content ("Worth ½ | Worth 0" beside "Mark Scheme"). A scheme's "(continued)" line of cells carried over is a band of
+furniture (`continued`, from its table's top border to its foot: 1_reading.md, "A continued row's rules"): a drawing
+starting in it, a column's rule running on down, starts at its foot, and the band's foot counts as a header band's, so
+the page's content starts under the line (N5 History 2014 MS's "3. (Continued)", 12.7 pt on 35 questions; old Higher
+Mathematics 2012 MS's boxed "3 continued"). `bottom`: the footer line with a "[Turn over" above it left out
 (`footerLine(page, v, false)`).
 
 **Row rules (G5).** `page.rules`: the rule levels spanning `ROW_RULE` (100 pt) with `ROW_DRAWN` (80%) drawn

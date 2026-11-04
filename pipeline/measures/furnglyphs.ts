@@ -105,6 +105,12 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   const heading = marginHeading(f, pg, page.segs);
   const twice = (c: string) => page.segs.filter((s) => s.c === c).length >= 2;
   const headingUnder = (b: Box) => page.rows.some((r) => 0 < r.box[1] - b[3] && r.box[1] - b[3] < OR_REACH && compact(textOf(pg, r.ids)) === second);
+  /** a continued row's label printed in cells of its own before it on its row ("7. | (b) | Continued"): those segments,
+   *  if every word of them is a label, else none */
+  const labelCells = (row: readonly number[], b: Box) => {
+    const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);
+    return before.every((o) => o.words.every((w) => f.cellLabel.test(textOf(pg, w)))) ? before : [];
+  };
   for (const [i, { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside }] of page.segs.entries()) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
@@ -174,8 +180,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);
       if (paper && why === Furn.FIXED && compacted.includes(v.continued)) begun = true;
       if (!paper && why === Furn.FIXED && compacted.includes(v.continued)) {   // ("1 (a) (continued)": its rules too, and
-        const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);   //  its
-        const lead = before.every((o) => o.words.every((w) => labelish.test(textOf(pg, w)))) ? before : [];   //  label set in
+        const lead = labelCells(row, b);                                                                    //  its label set in
         for (const o of lead) set(o.ids, Furn.CONTINUED);                                                   //  cells of its own)
         continued.push(boxOf(pg.glyphs.box, [...row, ...lead.flatMap((o) => o.ids)]));
       }
@@ -193,14 +198,17 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                                         //  Higher Physics Section B's, from x 505)
         || heading.has(w[0]!)) set(w, Furn.HEADER);
     }
-    if (!paper && ws.some((w) => textOf(pg, w).toLowerCase() === v.continued)) {
+    const says = (w: readonly number[]) => stripDots(textOf(pg, w).toLowerCase(), ".") === v.continued;   // (or "Continued.": N5
+    if (!paper && ws.some(says)) {                                                                            //  Mathematics 2025 MS)
       let lead: number[][] = [];               // "12. (b) continued": the label of a row continued from a page before
       for (const w of ws) {
         lead.push(w);
-        if (textOf(pg, w).toLowerCase() === v.continued) break;
+        if (says(w)) break;
         if (!labelish.test(textOf(pg, w))) { lead = []; break; }
       }
       if (lead.length < ws.length) lead = [];  // (it ends its row: "Continued on next page" is words, old Higher Mathematics 2009 MS)
+      const cells = lead.length ? labelCells(row, b) : [];   // (its label set in cells of its own, as a fixed phrase's: N5
+      lead.push(...cells.flatMap((o) => o.words));          //  Applications 2025 MS's "7. | (b) | Continued", Higher ES 2017's)
       for (const w of lead) set(w, Furn.CONTINUED);
       if (lead.length) continued.push(boxOf(pg.glyphs.box, lead.flat()));
     }

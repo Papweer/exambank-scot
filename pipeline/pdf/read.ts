@@ -37,6 +37,9 @@ const INSIDE = 0.05;             // pt: ink reaching no further than this into i
                                  // into its ink; the next least, a bullet's 0.072 pt, prints)
 const SLANT: [number, number] = [0.1, 0.6];   // a glyph's upright leaning forward this far along its advance (per unit up,
                                               // its matrix's shear) is slanted: MathType's Symbol Greek, a formula's italic
+const TURNED = 0.05;             // of its size: a baseline whose run and rise both pass this is turned off the page's axes
+                                 // (3° or more); leaning off it either way by SLANT[0] it is sheared, lettering drawn on a face
+                                 // in perspective (N5 Applications 2023 Q7's "THIS WAY UP", AH Engineering's isometric sizes)
 
 type Rect = [number, number, number, number];
 type M6 = [number, number, number, number, number, number];
@@ -45,6 +48,7 @@ type M6 = [number, number, number, number, number, number];
 export interface G {
   c: string; font: number; fname: string; sz: number; b: boolean; i: boolean; col: number; dir: [number, number];
   sl?: boolean;                     // slanted by its matrix, its face upright (MathType's Symbol Greek)
+  sh?: boolean;                     // sheared off a turned baseline (a box's "THIS WAY UP" on its face)
   x: number; y: number; bb: Rect; sq: number; last?: number; px?: number; py?: number; ring?: number;
   raw: number; op: number; sy: number; ink: Rect | null; barcode: boolean;
   adv?: number;                     // its advance along its direction (a turned glyph's box cannot give it near 45°)
@@ -119,6 +123,7 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     const fsize = Math.sqrt(mat[0] * mat[0] + mat[1] * mat[1]);
     const det = mat[0] * mat[3] - mat[1] * mat[2];          // (negative the right way up: device space runs down)
     const lean = det < 0 ? (mat[0] * mat[2] + mat[1] * mat[3]) / -det : 0, slanted = SLANT[0] <= lean && lean <= SLANT[1];
+    const turned = Math.abs(mat[0]) > TURNED * fsize && Math.abs(mat[1]) > TURNED * fsize, sheared = turned && Math.abs(lean) >= SLANT[0];
     let dx = mat[0], dy = mat[1];
     const len2 = f(f(dx * dx) + f(dy * dy));
     if (len2 !== 0) { const len = f(Math.sqrt(len2)); dx = f(dx / len); dy = f(dy / len); }
@@ -145,7 +150,8 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
       const read: G = { c: parts[k]!, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, col: settleBlack(ops.colour[op]!),
         dir: [r2(dx), r2(dy)], x: r2(ox + at), y: r2(y), bb: [r2(b[0]), r2(b[1]), r2(b[2]), r2(b[3])], sq: ops.seq[op]!,
         raw: g, op, sy: Math.abs(det) / (fsize * fsize), ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total };
-      if (slanted && !font.italic) read.sl = true;
+      if (slanted && !font.italic && !sheared) read.sl = true;
+      if (sheared) read.sh = true;
       if (py !== undefined) read.py = py;
       out.push(read);
       at += share;
@@ -444,8 +450,8 @@ function seated(gs: G[]): G[] {
   return gs.map((g) => {
     if (!level(g)) return g;
     const ink = g.ink!;
-    return { ...g, dir: [1, 0] as [number, number], x: ink[0], y: g.y - faces.get(g.font)!.rise * g.sz, bb: [ink[0], g.bb[1], ink[2], g.bb[3]] as Rect, b: false, i: g.dir[0] !== 0 };   // (its Bold
-                                                      //  the fallback's only cut; a line short of a quarter turn sheared: italic, AH Biology 2016 Q9's D)
+    return { ...g, dir: [1, 0] as [number, number], x: ink[0], y: g.y - faces.get(g.font)!.rise * g.sz, bb: [ink[0], g.bb[1], ink[2], g.bb[3]] as Rect, b: false, i: g.dir[0] !== 0, sh: false };   // (its Bold
+                                                      //  the fallback's only cut; a line short of a quarter turn sheared: italic, no lettering drawn, AH Biology 2016 Q9's D)
   });
 }
 
@@ -457,7 +463,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
   for (let k = 0; k < doc.dirs.length; k += 2) dirIndex.set(`${doc.dirs[k]},${doc.dirs[k + 1]}`, k / 2);
   const out: Glyphs = {
     n, c: gs.map((g) => g.c), font: new Uint16Array(n), size: new Float64Array(n), sy: new Float32Array(n), bold: new Uint8Array(n),
-    italic: new Uint8Array(n), slant: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint16Array(n), x: new Float64Array(n), y: new Float64Array(n),
+    italic: new Uint8Array(n), slant: new Uint8Array(n), sheared: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint16Array(n), x: new Float64Array(n), y: new Float64Array(n),
     box: new Float64Array(4 * n), ink: new Float64Array(4 * n), a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n),
     seq: new Int32Array(n), last: new Int32Array(n), raw: new Int32Array(n), op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1),
     px: new Float64Array(n).fill(NaN), py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
@@ -466,7 +472,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     let d = g.dir[0] === 1 && g.dir[1] === 0 ? 0 : dirIndex.get(`${g.dir[0]},${g.dir[1]}`);   // (dirs 0: left to right, most glyphs)
     if (d === undefined) { d = doc.dirs.length / 2; doc.dirs.push(g.dir[0], g.dir[1]); dirIndex.set(`${g.dir[0]},${g.dir[1]}`, d); }
     const [a0, a1, across] = alongAcross(g);
-    out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0; out.slant[k] = g.sl ? 1 : 0;
+    out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0; out.slant[k] = g.sl ? 1 : 0; out.sheared![k] = g.sh ? 1 : 0;
     out.color[k] = g.col; out.dir[k] = d; out.x[k] = g.x; out.y[k] = g.y; out.box.set(g.bb, 4 * k);
     out.ink.set(g.ink ? g.ink.map(r2) : g.bb, 4 * k);
     out.a0[k] = a0; out.a1[k] = a1; out.across[k] = across; out.seq[k] = g.sq; out.last[k] = g.last ?? g.sq; out.raw[k] = g.raw; out.op[k] = g.op;

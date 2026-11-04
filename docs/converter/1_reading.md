@@ -423,6 +423,11 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
   by a face. A formula reads it italic (MathJax's italic π, θ, λ), and so does a text's run (`structure/runs.ts`): kept
   upright before, 347 text objects drew upright what printed slanted; set italic, the 17 courses printing
   such letters compare no worse.
+- A glyph whose baseline is turned off the page's axes (its run and rise both past `TURNED`, 0.05 of its size: 3° or
+  more) and leans off it either way by `SLANT[0]` is `sheared`, never `slant`: lettering drawn on a face in perspective,
+  a box's "THIS WAY UP" (N5 Applications 2023 Q7), an isometric drawing's sizes (AH Engineering Science 2023-25), a
+  burette's scale round its cylinder (Higher Chemistry 2025 Q25). The site turns text but never shears it, so furniture
+  draws it as printed (`DRAWN_TEXT`). A face turned twice and seated level (`seated()`, AH Biology 2016 Q9's 2D) is not.
 - The origin is `glyphOrigin()`; `adv = kind.adv × size` (0 for a ligature's later letter).
 - With `asc` the font's share: `y0 = oy − asc·size`, `y1 = oy + (1 − asc)·size`, or the other way up when the glyph
   is flipped (`(m[3] > 0 and |dir.x| = 1)` or `(m[1] ≠ 0 and m[1] = −m[2])`). The box `[ox, y0, ox + adv, y1]` is
@@ -877,10 +882,10 @@ for content, and the header bands; furniture is visible to the index but never c
 | `FIXED` | 4 | a fixed phrase, and the lines it runs on to; one printed over two rows; a section heading's second line; the bold instructions under a section heading |
 | `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading; never a box's side (`boxSide`: an upright within `CORNER`, 1 pt, of body rules ending at both its ends, AH History 2026's source boxes, drawn at one place on many pages, left with three sides) |
 | `HEADER` | 6 | a scheme's column titles, in a table (an upright rule through their row: free-standing, over a box, they stay in the frame, old Higher Mathematics 2010-12); "MARKS"; the margin note; drawings in a header band; a row free of the page's other content within `HEADING_GAP` (2 sizes) over a scheme's header band (`headingsOver`: the "Section 1" over its table, which trailed the page before's last question); a row in the shading a scheme's titles are set on, though no title (`underTitles`: "Give one mark for each •") |
-| `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it |
+| `CONTINUED` | 7 | "12. (b) continued" or "Continued.": a row continued from a page before, with its label run and its label set in cells of its own before it ("7. \| (b) \| Continued", a bare capital among them: Higher Environmental Science's "10. \| A"), and its mark printed again under the header's "mark" title (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it, or for a line of cells carried over, its band from the table's top border (`continuedRules`) |
 | `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
 | `HIDDEN` | 9 | white text on no fill; text and drawings under a later cover (an opaque image, paint-out or filled shape, each within its clip) |
-| `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`); a tick or cross a stroke crosses, in any document, so that the two stay together (`struckMarks`: set as text the tick would move off its stroke and read as awarded) |
+| `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`); lettering sheared off a turned baseline, in any document (the glyphs' `sheared`); a tick or cross a stroke crosses, in any document, so that the two stay together (`struckMarks`: set as text the tick would move off its stroke and read as awarded) |
 | `CHOICE` | 11 | a bold "OR" just above a question's first line, or the list of questions under an "Attempt EITHER" (papers) |
 | `ACKNOWLEDGEMENTS` | 12 | a paper's acknowledgements, from their heading to the footer |
 | `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers of an old series) |
@@ -949,7 +954,7 @@ band (old Higher Physics' Section B title, from x 505), or just left of the top 
 that starts part way down) (papers); the margin note's words in capitals in
 the right band or turned, only where the page prints the heading's words together (`marginHeading()`: three different
 words of it or more, each within 2 sizes of another), never on a scheme: a word of it alone is content (a scheme's "…
-correct use of IN", AH Physics 2019's drawn sign "IN EMERGENCY"); "continued" with its label run (schemes); "(n)" within one em of the totals column (papers; a parity printing too few totals to measure takes the other parity's column, old Higher Geography 2012 Paper 2's one on an even page),
+correct use of IN", AH Physics 2019's drawn sign "IN EMERGENCY"); "continued" (or "Continued.") with its label run and its label cells, and a lone mark under the header's "mark" title on its row (`repeatedMarks`) (schemes); "(n)" within one em of the totals column (papers; a parity printing too few totals to measure takes the other parity's column, old Higher Geography 2012 Paper 2's one on an even page),
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:
@@ -1002,7 +1007,14 @@ Then:
 - **A continued row's rules** (`continuedRules()`, schemes): a "(continued)" row's own rules, those starting at most a
   line above its words and ending at or above the first rule under them, go with its words (`CONTINUED`); that rule
   stays content, the top border of what follows, so the page's content starts there and no empty ruled strip opens a
-  row carried over (AH GC 2025 MS Q1 (a)).
+  row carried over (AH GC 2025 MS Q1 (a)). With no such rule within a line under it, the row is a line of the cells
+  carried over (`cellLine()`, N5 History 2014 MS's "3. (Continued)", its columns' rules running on down the page): the
+  table's top border over it (the nearest level rule within a line above, its pieces end to end) and the rule pieces
+  between that border and its foot go with it, and the band from the border to its foot is the page's `continued`
+  furniture, so the index starts the page's content under it (G10) and the columns' rules are cut there: the line and
+  the room it takes are gone, as the maintainer asked (2026-11-04). Only where nothing else prints in the band (no glyph
+  outside furniture, no picture): a line it shares with other cells' content stays, its rules the columns' (old AH
+  Mathematics 2013 MS Q10's, drawn line by line).
 - **Rule pieces** (`rulePieces()`): a repeated H or V piece with an unmarked piece of its line (within `RULE_EDGE` ×
   2, 0.5 pt across) running on from either end (within `JOIN`, 2 pt) is content after all, repeated until nothing
   changes. In the body a piece repeats only because a table does, at one place page after page (an old scheme draws its
