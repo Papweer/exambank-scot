@@ -175,6 +175,12 @@ def site(_):
     print(f"{len(files)} files; changed keys (labels only: meta, spec_notes, in_spec, topics, unit, kind, depends_on, given):")
     for k, v in keys.most_common():
         print(f"  {v} {k}")
+    new = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", f"site/data/{COURSE}/"], capture_output=True, text=True).stdout.split()
+    if new:                                         # (export-site copies every file of a question's development export
+        print(f"{len(new)} untracked files (figures no question draws, from a stale local export): do not add them;"   # folder)
+              " commit the changed files by name")
+        for f in new[:10]:
+            print("  ", f)
     if subprocess.run(["git", "diff", "--quiet", "--", "site/data/manifest.json"]).returncode:
         print("site/data/manifest.json changed: the export read a local convert run other than the committed one; with the "
               "question bodies unchanged, git restore it")
