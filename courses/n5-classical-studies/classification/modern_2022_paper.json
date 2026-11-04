@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The text describes a situation in which a woman or women behaved in a shocking way in classical times, as the candidate described in (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -185,7 +188,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The conflict described in part (a) is one in a classical text in which both sides suffered."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

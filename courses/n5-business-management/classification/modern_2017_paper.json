@@ -136,9 +136,12 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The method of production described in (b)(i) is batch production, where a group of identical products are made with all processes being carried out simultaneously.",
+    "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -367,9 +370,12 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The sources of finance available to a private limited company for expansion are those described in (b)(i).",
+    "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",

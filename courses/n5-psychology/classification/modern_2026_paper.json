@@ -253,7 +253,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The study relating to kin-selection theory of altruism that was described is the one named by the candidate, with its aims and results as given in their answer to the previous part."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,
@@ -305,7 +308,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The study relating to the contribution of nature (innate) to NVC that you described is Matsumoto's study comparing the facial expressions of blind and sighted athletes at the 2004 Paralympic games, which found no differences in how their facial expressions conveyed emotion."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 6,

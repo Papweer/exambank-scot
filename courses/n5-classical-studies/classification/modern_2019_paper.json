@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described a conflict in a classical text, giving its characters, the nature and causes of the conflict and its results."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -187,7 +190,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The heroic actions of a character or characters in a classical text have been described, as in the candidate's answer to part (a)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

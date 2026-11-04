@@ -388,8 +388,11 @@
      "e.i",
      "e.ii"
     ],
-    "given": "A Utilitarian would advise you to return the extra £10 because doing so is best for everyone's happiness in the long run, including the shop assistant. A follower of your other moral theory would also advise you to return it, because of their theory's own reasons.",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 5,

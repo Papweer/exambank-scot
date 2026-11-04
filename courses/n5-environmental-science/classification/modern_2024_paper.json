@@ -792,10 +792,11 @@
     "depends_on": [
      "f.i"
     ],
-    "given": "The chosen method for testing the soil condition is the one described in part (f)(i), using a probe, pH paper or dipstick.",
+    "given": "",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "given"
     ],
     "material": "context"
    },

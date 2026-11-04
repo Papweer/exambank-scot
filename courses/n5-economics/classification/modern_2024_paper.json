@@ -404,7 +404,10 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The famous Scottish entrepreneur is a person named in part (a)(i), whose business operates in the UK."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "b",

@@ -182,9 +182,12 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "The method of distribution identified in (d)(i) is road (lorry or van).",
+    "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "e",

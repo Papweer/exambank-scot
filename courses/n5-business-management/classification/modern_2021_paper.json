@@ -323,8 +323,11 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The external factor that could affect an organisation is the one identified in (c)(i).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,

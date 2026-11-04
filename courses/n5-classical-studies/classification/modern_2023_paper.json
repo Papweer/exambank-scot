@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "A difficult decision made by a leader in a classical text of the candidate's choice has been described, with the leader in context, the decision, the reasons for it and its consequences."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -185,7 +188,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described the actions of a woman or women from a classical text who were treated badly, and the ways in which she or they were treated badly."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

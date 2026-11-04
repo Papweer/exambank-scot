@@ -61,9 +61,12 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The type of training used by Who Made Your Pants is on the job training.",
+    "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "context",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "d",

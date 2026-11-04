@@ -153,7 +153,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The study into the genetic inheritance of phobias described in part (c)(i) is Distel et al. (2008), in which Dutch twins and their siblings completed a fear questionnaire, longitudinal data was gathered, and scores of MZ twins, DZ twins and non-twin siblings were compared."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 3,

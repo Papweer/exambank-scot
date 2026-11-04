@@ -220,8 +220,11 @@
     "depends_on": [
      "f.i"
     ],
-    "given": "The sceptical argument of Descartes selected is the one named in part (f)(i).",
-    "challenging": false
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "f.iii",
@@ -233,8 +236,11 @@
     "depends_on": [
      "f.i"
     ],
-    "given": "The sceptical argument of Descartes selected is the one named in part (f)(i).",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "g.i",

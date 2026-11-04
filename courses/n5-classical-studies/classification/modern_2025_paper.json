@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The situation described in part (a) is a situation in a classical text in which a leader deals with a problem."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -185,7 +188,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described a conflict in a classical text which ended badly for one or more of the characters involved."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

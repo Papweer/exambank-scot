@@ -468,10 +468,11 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The two external factors that could affect an organisation are the ones you identified in (c)(i).",
+    "given": "",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "given"
     ]
    }
   ],

@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described a situation in a classical text in which a character was unable to escape their fate, giving the character, the context, what the character did to try to escape it and the result."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -155,7 +158,10 @@
     "depends_on": [
      "b"
     ],
-    "given": "The candidate has explained what the situation described tells us about how the idea of fate was viewed in the classical world, for example that people believed destiny was inescapable and trusted in gods, prophecies and oracles."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
@@ -187,7 +193,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described a situation in a classical text where conflict put a character's life in danger, giving the character involved, their actions, the reasons for them and the result."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

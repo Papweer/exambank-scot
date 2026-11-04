@@ -143,7 +143,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The situation described in part (a) is one in which a character in a classical text was not in control of his or her destiny."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "c",
@@ -155,7 +158,10 @@
     "depends_on": [
      "b"
     ],
-    "given": "The classical view of fate, as explained in part (b), was that destiny was unchangeable and ruled by the gods."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
@@ -187,7 +193,10 @@
     "depends_on": [
      "a"
     ],
-    "given": "The candidate has described the actions of a leader in a classical text, including the character involved, examples of their leadership and the results of these actions."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 8,

@@ -33,7 +33,10 @@
     "depends_on": [
      "b"
     ],
-    "given": "The topic from individual behaviour that you named and described is the one you chose in part (b)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    },
    {
     "label": "d",
@@ -45,7 +48,10 @@
     "depends_on": [
      "b"
     ],
-    "given": "The topic from individual behaviour that you named and described is the one you chose in part (b)."
+    "given": "",
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 1,

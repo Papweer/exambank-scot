@@ -476,8 +476,11 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The two methods of advertising identified are [the candidate's own two methods from (c)(i)].",
-    "challenging": true
+    "given": "",
+    "challenging": true,
+    "fixed": [
+     "given"
+    ]
    }
   ],
   "q": 7,
