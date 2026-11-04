@@ -381,7 +381,7 @@
     "marks": 11,
     "topic": "CALC.second_order",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "d/dx(eˣ)"
     ],

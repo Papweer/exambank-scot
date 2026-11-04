@@ -225,8 +225,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "∫(1/x)dx",
-     "∫eᵃˣdx"
+     "∫(1/x)dx"
     ],
     "depends_on": [],
     "given": "",

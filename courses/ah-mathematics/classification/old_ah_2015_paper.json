@@ -491,7 +491,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The height of the water is given by $h=\\left(12-\\dfrac{1}{80}t\\right)^2$.",
+    "given": "The height of the water, in cm, after t hours is given by $h=\\left(12-\\dfrac{1}{80}t\\right)^{2}$.",
     "routine": true,
     "challenging": false
    },
