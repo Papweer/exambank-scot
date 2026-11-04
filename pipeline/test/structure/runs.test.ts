@@ -78,6 +78,13 @@ test("runs: a space beside a sign at another size is the text's (AH CS 2026 Q1's
 });
 
 
+test("runs: a Word equation's signs spaced an eighth of an em get that space back; its decimal point's room is tracking, the number whole (N5 Mathematics 2016 scheme Q1)", () => {
+  const out = runsOf(apart(["35", "+", "0", "·", "08"], [0.12, 0.12, 0.12, 0.12]));
+  assert.equal(text(out), "35 + 0·08");
+  assert.deepEqual(out.filter((r) => r.track).map((r) => [r.s, r.track]), [["0·", 120]]);   // (its two gaps alike: one run, CSS spacing after each)
+  assert.equal(text(runsOf(apart(["a", "+", "b"], [0.04, 0.04]))), "a+b");   // (a tracked line's gaps: no space)
+});
+
 test("runs: × printed in Trebuchet 2010 is its variant, the character and U+FE00 (Symbol's × is the plain one)", () => {
   const specs = set("2×3", 100, kern), narrow = 0.025 * 11;
   specs[1]!.w = width("×", 11) - narrow; specs[2]!.x -= narrow;

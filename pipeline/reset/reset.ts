@@ -29,7 +29,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { styleOf } from "../structure/style.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
+import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TableIR, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
 import { fitGroup, fitText, lines, over, ownStyle, squeezed, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
@@ -47,6 +47,7 @@ const SIZE_GRID = 0.12;             // pt: Word's PDFs print a size rounded to a
                                     // steps kept in points (scaled with it, a re-set text's lines stepped 0.05 pt short each, a
                                     // long text's last lines a point off their row: )
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
+export const BESIDE_ROW = 2;        // em: a text this close beside a table, its middle in a row, rides that row
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
 
@@ -127,6 +128,26 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
     let line = 0;
     ts.forEach((top, n) => { if (top <= rel + 2) line = n; });
     out.set(s, { to, line: line === ts.length - 1 && ts.length > 1 ? -1 : line, dy: rel - ts[line]! });
+  }
+}
+
+/** a text beside a table (wholly left or right of it, within BESIDE_ROW em), its middle in one of its rows, rides that row:
+ *  a row key's letter stays level with its row, whatever moves the text above it (old Higher Physics 2011 Q13's A to E,
+ *  carried 10 pt up off their rows with the re-set paragraph over them, the table held by the formula beside it) */
+export function rowAnchors(list: readonly ObjIR[], em: number, out: Map<ObjIR, { to: ObjIR; line: number; dy: number }>): void {
+  const tables = list.filter((o): o is TableIR => o.t === "table");
+  for (const s of list) {
+    if (s.t !== "text" || out.has(s)) continue;
+    const cy = s.y + s.h / 2;
+    for (const t of tables) {
+      const x1 = t.x + t.cols.reduce((a, b) => a + b, 0), gap = s.x + s.w <= t.x + 1 ? t.x - (s.x + s.w) : s.x >= x1 - 1 ? s.x - x1 : null;
+      if (gap === null || gap > BESIDE_ROW * em) continue;
+      let top = t.y, row = -1;
+      t.rows.forEach((h, r) => { if (row < 0 && top <= cy && cy <= top + h) row = r; top += h; });
+      if (row < 0) continue;
+      out.set(s, { to: t, line: row, dy: s.y - (t.y + t.rows.slice(0, row).reduce((a, b) => a + b, 0)) });
+      break;
+    }
   }
 }
 
@@ -245,15 +266,19 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {
       anchorsOf(objs, tops, anchors);
+      rowAnchors(objs, style.size, anchors);
       for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
     };
     lists(frame.objects);
     alongLines(anchors, style, keepsSizes(texts.map(([t]) => t), scale), held, (to, line) => nextBeside(obstaclesOf(to.printed.region), line, to)?.ob.owner ?? null,
       (s) => drawnAt(obstaclesOf(s.printed.region), s.printed.box));
     const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));
-    compact(frame, {                                  // (lineTop: of a text's lines)
+    compact(frame, {                                  // (lineTop: of a text's lines, a table's rows)
       height: (o) => height.get(o), was: (o) => was.get(o), anchors,
-      lineTop: (t, n) => { const ts = lineTops(t as TextIR, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
+      lineTop: (t, n) => {
+        if ((t as ObjIR).t === "table") return (t as TableIR).rows.slice(0, n).reduce((a, b) => a + b, 0);
+        const ts = lineTops(t as TextIR, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0;
+      },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
     report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));

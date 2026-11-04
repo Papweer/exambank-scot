@@ -507,6 +507,12 @@ test("a bar drawn over one letter spans it, as over several (AH Statistics 2021 
   assert.deepEqual(texs([{ c: "X", x: 100, y: 120, f: IT, w: 7.3 }], [bar(100, 107.5, 110)]), ["\\overline{X}"]);
 });
 
+test("a text-face sign set against a barred letter, what it acts on the text's, is the text's (N5 Engineering Science 2024 Q12's (Ā + C))", () => {
+  const gs = [{ c: "A", x: 100, y: 120, f: TEXT, w: 6.3 }, { c: "+", x: 108.4, y: 120, f: TEXT, w: 5.8 }, { c: "C", x: 116.3, y: 120, f: TEXT, w: 6.3 }];
+  const got = texs(gs, [bar(100, 106.3, 110)]);
+  assert.ok(got.length === 1 && got[0]!.includes("overline") && !got[0]!.includes("+"), JSON.stringify(got));
+});
+
 test("a rule in a colour its glyphs are not is an examiner's, no overline of the line under it (old Higher Mathematics 2011 MS's red underlines)", () => {
   const gs = [{ c: "−", x: 100, y: 120, f: SYM, w: 5.5 }, { c: "p", x: 106, y: 120, f: IT, w: 5 }, { c: "<", x: 113, y: 120, f: SYM, w: 5.5 }, ...word("133", 120, { y: 120, f: UP, w: 5 })];
   assert.ok(!texs(gs, [{ ...bar(100, 136, 110), stroke: 0xff0000 }]).some((t) => t?.includes("overline")));

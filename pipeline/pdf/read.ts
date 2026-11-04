@@ -32,6 +32,9 @@ const ARROWS = new Set("→←↔⟶⟵");
 const SHORTER = 0.1;             // em: a Symbol × whose pen advance falls this far short of its glyph's is Symbol's ⋅
 const DOTMATH = 0.25;            // em: Symbol's ⋅'s advance (its AFM width)
 const STROKED = 0.02;            // em: a stroke whose box is a glyph's ink within this, each side, traces the glyph
+const INSIDE = 0.05;             // pt: ink reaching no further than this into its clip window prints nothing (a rounding's
+                                 // worth: N5 Engineering Science 2015 MS Q10's hidden "28", its text box's foot 0.003 pt
+                                 // into its ink; the next least, a bullet's 0.072 pt, prints)
 const SLANT: [number, number] = [0.1, 0.6];   // a glyph's upright leaning forward this far along its advance (per unit up,
                                               // its matrix's shear) is slanted: MathType's Symbol Greek, a formula's italic
 
@@ -77,12 +80,13 @@ function advance(c: string): number {
   return c.length === (c.codePointAt(0)! > 0xFFFF ? 2 : 1) ? advances[c] ?? 500 : 500;   // (one character)
 }
 
-/** a glyph's ink meets its op's clip window on the page: it prints. (Structured text's verdict, a character kept at the
- *  glyph's origin, holds only for a glyph without ink: it re-places a combining mark at the character before it, and
- *  drops some lines outright, N5 D&M 2021 Q8's "high carbon steel") */
+/** a glyph's ink reaches more than INSIDE into its op's clip window on the page: it prints. (Structured text's verdict, a
+ *  character kept at the glyph's origin, holds only for a glyph without ink: it re-places a combining mark at the
+ *  character before it, and drops some lines outright, N5 D&M 2021 Q8's "high carbon steel") */
 function printsIn(ink: Rect, page: RawPage, op: number): boolean {
   const w = 4 * page.ops.window[op]!, ws = page.windows, pb = page.box;
-  return ink[2] >= Math.max(ws[w]!, pb[0]!) && ink[0] <= Math.min(ws[w + 2]!, pb[2]!) && ink[3] >= Math.max(ws[w + 1]!, pb[1]!) && ink[1] <= Math.min(ws[w + 3]!, pb[3]!);
+  return ink[2] - Math.max(ws[w]!, pb[0]!) > INSIDE && Math.min(ws[w + 2]!, pb[2]!) - ink[0] > INSIDE
+    && ink[3] - Math.max(ws[w + 1]!, pb[1]!) > INSIDE && Math.min(ws[w + 3]!, pb[3]!) - ink[1] > INSIDE;
 }
 
 /** 5.3-5.4: the page's printed glyphs, named, in walk order */

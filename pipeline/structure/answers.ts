@@ -1,11 +1,12 @@
 // Printed answer space (docs/converter/3_structure.md, "Answer space and working notes"; needed by the
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
-//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?) -> AnswerRun[] in reading order: a run of answer
-//     lines (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with the
-//     ruled lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template);
+//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?, given?) -> AnswerRun[] in reading order: a run of
+//     answer lines (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with
+//     the ruled lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template);
 //     short: lines short of the edge under the text they answer too (the structure's, not the index's: what follows one
-//     can still be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture "shown below")
+//     can still be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture "shown below"); given: the top left
+//     corners [y, x] of boxes that are answer space though short of the edge (index_overrides.json's "box")
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
 //     its outlines is no answer line), no picture beside them
 
@@ -32,14 +33,15 @@ const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
 type R = [number, number, number, number];
 
 export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>, labelled = false,
-  short = false): AnswerRun[] {
+  short = false, given: readonly [number, number][] = []): AnswerRun[] {
   if (!ruled) return [];
   const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
   const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
   const black = (d: number) => dark(ds.stroke[d] !== -1 ? ds.stroke[d]! : ds.fill[d] !== -1 ? ds.fill[d]! : 0);
   const inside = (b: R) => rect[1] - 1 <= (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 <= rect[3] + 1;
   const thin = (d: number) => ds.width[d]! <= LINE_W;
-  const hs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.H && thin(d) && black(d) && Math.abs(r(d)[3] - r(d)[1]) < 0.6 && inside(r(d))).sort((a, b) => r(a)[1] - r(b)[1]);
+  const hs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.H && !ds.dash[d] && thin(d) && black(d) && Math.abs(r(d)[3] - r(d)[1]) < 0.6 && inside(r(d))).sort((a, b) => r(a)[1] - r(b)[1]);   // (solid: a
+                                                      // dashed rule is a figure's, a box's edge or a graph's grid, N5 Engineering Science 2015 Q10's braking system)
   const vs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.V && thin(d) && inside(r(d)));
   const onlyRe = (d: number) => ds.items.start[d + 1]! - ds.items.start[d]! === 1 && ds.items.kind[ds.items.start[d]!] === Item.RE;
   const shapes = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.SHAPE && ds.stroke[d] !== -1 && ds.fill[d] === -1 && onlyRe(d) && thin(d) && black(d) && inside(r(d)));
@@ -59,15 +61,15 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     return unwritten(d) && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; });
   };
   // boxes: a stroked rectangle, or four rules, two of the lines as wide one over the other, joined at both ends
-  const boxes: AnswerRun[] = [];
+  const boxes: AnswerRun[] = [], edge = (x0: number, y0: number, x1: number) => x1 >= EDGE * W || given.some(([y, x]) => near(y, y0, 3) && near(x, x0, 3));
   for (const d of shapes) {
     const [x0, y0, x1, y1] = r(d);
-    if (x1 - x0 >= MIN_BOX[0] && y1 - y0 >= MIN_BOX[1] && x1 >= EDGE * W && empty(x0, y0, x1, y1, new Set([d]))) boxes.push({ k: "box", d: new Set([d]), top: y0, bottom: y1, x0, x1, ys: [] });
+    if (x1 - x0 >= MIN_BOX[0] && y1 - y0 >= MIN_BOX[1] && edge(x0, y0, x1) && empty(x0, y0, x1, y1, new Set([d]))) boxes.push({ k: "box", d: new Set([d]), top: y0, bottom: y1, x0, x1, ys: [] });
   }
   hs.forEach((t, i) => {
     for (const b of hs.slice(i + 1)) {
       const x0 = r(t)[0], y0 = r(t)[1], x1 = r(t)[2], y1 = r(b)[1];
-      if (!(near(r(b)[0], x0) && near(r(b)[2], x1)) || y1 - y0 < MIN_BOX[1] || x1 - x0 < MIN_BOX[0] || x1 < EDGE * W) continue;
+      if (!(near(r(b)[0], x0) && near(r(b)[2], x1)) || y1 - y0 < MIN_BOX[1] || x1 - x0 < MIN_BOX[0] || !edge(x0, y0, x1)) continue;
       const side = (x: number) => vs.find((v) => near(r(v)[0], x, 2.5) && r(v)[1] <= y0 + 2.5 && r(v)[3] >= y1 - 2.5);
       const left = side(x0), right = side(x1);
       if (left === undefined || right === undefined || !empty(x0, y0, x1, y1, new Set([t, b, left, right]))) continue;

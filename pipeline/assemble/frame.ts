@@ -129,6 +129,10 @@ function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run:
     const belows = placed.filter((o) => o.y >= r.bottom - 1).map((o) => o.y), below = belows.length ? Math.min(...belows) : null;
     const end = r.run ? r.bottom + Math.min(Math.max(0, rect[3] - r.bottom), TAIL) : rect[3];
     if (below === null && !more) { if (r.run) out.push({ run: r.run, y: 0, h: 0, note: null, end, trailing: true, atEnd: false }); continue; }
+    if (r.run && placed.some((o) => o.y < r.bottom && ends(o) > r.top)) continue;   // (inside the piece, something printed across its
+                                                      //  own rows, however little: beside it, not above or below; N5 Engineering Science 2018 Q17's
+                                                      //  "energy out" line, level with "energy in"'s. A part's last run keeps its space: a unit
+                                                      //  after it, "____ kDa", is its own)
     const foot = below ?? end;
     if ((!r.run && foot - above < WORKING_MIN) || placed.some((o) => o.y < foot - 1 && ends(o) > above + 1)) continue;
     const lead = r.note !== null ? 0 : Math.min(gap, (foot - above) / 2);

@@ -1,6 +1,10 @@
 {
  "about": "Glyphs named as data, for every course (docs/converter/1_reading.md, \"The names table\"; made once from the Python converter's hand names by the stage 1 re-keying). keys: an outline key (16 hex digits, glyphkeys.ts) named by hand, over the text layer too. frozen: names Python's names.py found through what the run no longer reads (glyph names, installed fonts), for glyphs the text layer cannot name. positions: \"<course>/<source>:<page>:<x>:<y>\", a glyph whose key cannot carry its name. A note says where it prints and why.",
  "keys": {
+  "8a143ef66a427506": {
+   "c": "★",
+   "note": "n5-applications-of-mathematics modern_2016_paper p24: Zapf Dingbats' black star round Card 1's \"Total Cost\" and its attractions, its text layer \"#\" (a subset's code), read by eye"
+  },
   "002335785c84a8d9": {
    "c": "S",
    "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"

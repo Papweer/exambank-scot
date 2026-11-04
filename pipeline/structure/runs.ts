@@ -34,6 +34,10 @@ import { UNDER } from "./decorations.ts";
 import { itemView, type Placeholder } from "../text/chunks.ts";
 
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
+// A Word equation's sign (and a decimal point it sets as one, Symbol's ⋅) stands apart, no space glyph either side: its two
+// gaps alike and WIDER or more past the line's letters' own spacing, which Word sets a little off sqa-scheme's advances
+// (N5 Mathematics 2016 scheme Q1's "35×0⋅08 = 2⋅8 → 35−3×2⋅8 = 26⋅6": 0.07 to 0.17 em round its signs, its digit pairs
+// 0.02 em tight); a tracked line's signs stand as its letters do
 export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop,
 const TWO_WIDTHS = "×−°";           // Trebuchet 2010's larger degree sign
 // ✓ and ✗ in their other two designs, by their face (the codes tell nothing: many read as U+FFFD or as ✓); the plain ones Wingdings'
@@ -73,7 +77,9 @@ export interface Run {
   _g?: number[];
   _t?: number[];                    // its letter pairs' printed spacing beyond the site face's, em (tracking: a paragraph's)
   _tk?: [number, number][];         // its pairs sqa-font kerns, in an InDesign house paragraph: their spacing as kerned and
-}                                   // as not (the paragraph's tracking measured with them once its kerning is known)
+                                    // as not (the paragraph's tracking measured with them once its kerning is known)
+  _own?: 1;                         // its track its own, a gap as printed (a Word equation's decimal point's room): track() leaves it
+}
 export interface RunCtx {
   size: number;                     // the body's size
   space: number;                    // its word space, em
@@ -227,19 +233,49 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     }                                                 //  (its stretch no padding), else the space glyph's (a unit's thin space no word's)
     return wide(gap, [...spaceGapsOf.filter((_, j) => j !== spaceAt.indexOf(i)), ...putGaps.values()], space) ?? signSpaces(before, after, gap) ?? " ";
   };
+  const at = (j: number) => (j >= 0 && j < chunk.length ? chunk[j]! : NONE), gapAt = (a: number, b: number) => v.a0(b) - v.a1(a);
+  const digit = (h: number) => h !== NONE && isDigit(ch(h));
+  const letterGap = (() => {                         // (the line's letters' own spacing, em: its pairs of letters and digits)
+    const gs: number[] = [];
+    for (let i = 1; i < chunk.length; i++) {
+      const a = chunk[i - 1]!, b = chunk[i]!;
+      if (a >= 0 && b >= 0 && lv(a) === 0 && lv(b) === 0 && /^[\p{L}\p{N}]$/u.test(ch(a)) && /^[\p{L}\p{N}]$/u.test(ch(b))) gs.push(gapAt(a, b) / v.size(a));
+    }
+    return gs.length >= TRACK_PAIRS ? median(gs) : 0;
+  })();
+  /** a sign set apart (chunk[j] the sign: its two gaps alike, under half a word space, WIDER or more past the line's
+   *  letters' spacing): its gap as printed in fixed spaces, else null */
+  const operatorSpace = (j: number): string | null => {
+    const op = at(j), before = at(j - 1), after = at(j + 1);
+    if (!ctx.spaces || op === NONE || before === NONE || after === NONE || sp(op) || sp(before) || sp(after) || lv(before) !== 0 || lv(after) !== 0 || lv(op) !== 0) return null;
+    const g0 = gapAt(before, op), g1 = gapAt(op, after), limit = MISSING_SPACE * ctx.space * v.size(op), mean = (g0 + g1) / 2 / v.size(op);
+    if (Math.abs(g0 - g1) > TOGETHER * limit || (g0 + g1) / 2 > limit || mean - letterGap < WIDER) return null;
+    return spacesFor(mean, ctx.spaces);
+  };
+  const fixedAt = new Map<number, string>();         // (a sign's gaps put back as fixed spaces: before chunk[i])
+  const pointTrack = new Map<number, number>();      // (a point's room as printed, em: on the digit before it and on itself)
+  chunk.forEach((k, i) => {
+    if (!POINTS.includes(ch(k)) || !digit(at(i - 1)) || !digit(at(i + 1))) return;
+    if (operatorSpace(i) === null) return;            // (a Word equation's point spaced as a sign: its room as tracking, the
+    for (const [j, a, b] of [[i - 1, at(i - 1), k], [i, k, at(i + 1)]] as const) pointTrack.set(j, gapAt(a, b) / v.size(a));   //  number kept whole)
+  });
   const apart = (i: number): boolean => {             // (a space left out between chunk[i] and the glyph before)
-    const k = chunk[i]!, p = chunk[i - 1]!, at = (j: number) => (j >= 0 && j < chunk.length ? chunk[j]! : NONE);
-    const gap = (a: number, b: number) => v.a0(b) - v.a1(a), limit = MISSING_SPACE * ctx.space * v.size(k);
-    const digit = (h: number) => h !== NONE && isDigit(ch(h));
+    const k = chunk[i]!, p = chunk[i - 1]!;
+    const limit = MISSING_SPACE * ctx.space * v.size(k);
     if ((POINTS.includes(ch(k)) && digit(p) && digit(at(i + 1))) || (POINTS.includes(ch(p)) && digit(k) && digit(at(i - 2)))) return false;
     for (const j of [i, i - 1]) {                     // (an operator, this glyph or the one before: its two gaps together)
       const op = at(j), before = at(j - 1), after = at(j + 1);
       if (op !== NONE && BINARY.has(ch(op)) && before !== NONE && after !== NONE && !sp(before) && !sp(after) && lv(before) === 0 && lv(after) === 0) {
-        const g0 = gap(before, op), g1 = gap(op, after);
-        if (Math.abs(g0 - g1) <= TOGETHER * limit) return (g0 + g1) / 2 > limit;
+        const g0 = gapAt(before, op), g1 = gapAt(op, after);
+        if (Math.abs(g0 - g1) <= TOGETHER * limit) {
+          if ((g0 + g1) / 2 > limit) return true;
+          const fixed = operatorSpace(j);             // (narrower, set apart: a Word equation's, as printed in fixed spaces)
+          if (fixed !== null && !(ch(op) === "-" && /\p{L}/u.test(ch(before)) && /\p{L}/u.test(ch(after)))) { fixedAt.set(i, fixed); return true; }   // (never
+          return false;                               //  a word's hyphen)
+        }
       }
     }
-    return gap(p, k) > limit;
+    return gapAt(p, k) > limit;
   };
   const putGaps = new Map<number, number>();         // (where a space left out is put back: its gap, em)
   {
@@ -285,13 +321,14 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       return;
     }
     let a: Attrs = maths(k) ? {} : attrs(k);
+    if (pointTrack.has(i)) a = { ...a, track: Math.round(pointTrack.get(i)! * 1000), _own: 1 };   // (its room after it: CSS spaces after a letter)
     if (prev && !spaced && lv(k) === 0) {
       const gap = (v.a0(k) - v.a1(prev[0])) / v.size(k);
       let put = "";
       if (putGaps.has(i)) {                             // (a gap as wide as a menu bar's, Higher CS 2018 Q13's: as printed)
         const narrow = ctx.spaces && gap < NARROW * ctx.space ? spacesFor(gap, ctx.spaces) : null;
         const others = [...spaceGapsOf, ...[...putGaps].filter(([j]) => j !== i).map(([, w]) => w)];
-        put = signSpaces(prev[0], k, gap) ?? narrow ?? (k >= 0 && isCode(k) ? null : wide(gap, others, wordOf(a))) ?? " ";
+        put = fixedAt.get(i) ?? signSpaces(prev[0], k, gap) ?? narrow ?? (k >= 0 && isCode(k) ? null : wide(gap, others, wordOf(a))) ?? " ";
       } else if (ctx.house && (maths(prev[0]) || maths(k)) && ctx.spaces && gap >= PADDING[0] / 2) {
         put = spacesFor(gap, ctx.spaces) ?? "";         // (a formula set against a word or a stop keeps MathType's padding:
       }                                                 //  "⟨t⟩.", 0.05 em)
@@ -428,7 +465,8 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
   }
 }
 
-/** the tracking of lines of runs set together (a line, a paragraph's lines), each run's `track` (thousandths of an em):
+/** the tracking of lines of runs set together (a line, a paragraph's lines), each run's `track` (thousandths of an em; a
+ *  run's own, `_own`, left as it is):
  *  per face drawn (sqa-font, sqa-code, sqa-serif), the median of their pairs' spacing over TRACK_PAIRS pairs at least
  *  (an InDesign house paragraph's pairs sqa-font kerns, `_tk`, too where its kerning is given: as kerned or as not),
  *  TRACK_MIN em or more (half that over TRACK_MANY pairs), on every run of that face; a line of LINE_PAIRS pairs whose
@@ -437,7 +475,7 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
 export function track(lines: readonly (readonly Run[])[], kerned?: "kerned" | "plain"): void {
   const faceOf = (r: Run) => r.font ?? "";
   const faces = new Set(lines.flat().filter((r) => r.s !== undefined).map(faceOf));
-  const pairs = (r: Run) => [...(r._t ?? []), ...(kerned && r._tk ? r._tk.map((p) => p[kerned === "kerned" ? 0 : 1]) : [])];
+  const pairs = (r: Run) => (r._own ? [] : [...(r._t ?? []), ...(kerned && r._tk ? r._tk.map((p) => p[kerned === "kerned" ? 0 : 1]) : [])]);
   for (const f of faces) {
     if (f === "scheme") continue;
     const of = (ln: readonly Run[]) => ln.filter((r) => r.s !== undefined && faceOf(r) === f), all = lines.flatMap((ln) => of(ln).flatMap(pairs));
@@ -447,7 +485,7 @@ export function track(lines: readonly (readonly Run[])[], kerned?: "kerned" | "p
       const mine = alone ? median(own) : whole, seen = alone ? own.length : all.length;
       const t = Math.abs(mine) >= (seen >= TRACK_MANY ? TRACK_MIN / 2 : TRACK_MIN) ? Math.round(mine * 1000) : 0;   // (a paragraph's many
                                     // pairs measure InDesign's −1 and −2: N5 GC 2018 Q3's lines a point long without)
-      for (const r of of(ln)) { if (t) r.track = t; else delete r.track; }
+      for (const r of of(ln)) { if (r._own) continue; if (t) r.track = t; else delete r.track; }   // (a run's own, as printed, kept)
     }
   }
 }

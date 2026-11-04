@@ -16,5 +16,23 @@
     "why": "printed with no marks under \"SECTION 3 — 20 marks\": the section's one question, an essay"
    }
   ]
+ },
+ "modern_2026": {
+  "1_3": [
+   {
+    "kind": "top",
+    "part": "a",
+    "page": 1,
+    "y": 504,
+    "why": "(a)'s label and mark printed level with the middle of its argument diagram: the diagram's \"1  2\" over them is (a)'s"
+   },
+   {
+    "kind": "top",
+    "part": "b",
+    "page": 1,
+    "y": 562,
+    "why": "(b)'s label and mark printed level with the middle of its diagram: (a)'s arrowheads and \"3\" under (a)'s mark are (a)'s, (b)'s \"1 + 2\" over its label (b)'s"
+   }
+  ]
  }
 }

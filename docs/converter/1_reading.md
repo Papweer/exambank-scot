@@ -396,8 +396,10 @@ character, bold and italic: ℎ is an italic "h"), `mathBold()`, and
 the readings.
 
 A glyph prints when its op is fill or stroke text, its opacity (the call's alpha times its groups') is over `UNSEEN`, 0.02 (N5 Geography 2023 Q14's photograph and N5 Modern Studies 2023 Q14's headlines carry a copy of their words at 0.01: text in 46 courses is painted at 0, 0.01, or 0.95 and over), it is not inside a soft mask's definition
-or a tile's cell, and either it is a space (U+0020) with no ink, or its ink meets its op's clip window on the page
-(`printsIn()`), or, without ink, structured text kept a character at its origin (`VISIBLE`). Structured text's verdict
+or a tile's cell, and either it is a space (U+0020) with no ink, or its ink reaches more than `INSIDE` (0.05 pt) into
+its op's clip window on the page (`printsIn()`: N5 Engineering Science 2015 MS Q10's hidden "28", its text box's foot
+0.003 pt into its ink, prints nothing; over every course three glyphs reach less than 0.011 pt in, the next a bullet's
+0.072 pt), or, without ink, structured text kept a character at its origin (`VISIBLE`). Structured text's verdict
 is not taken for a glyph with ink: it re-places a combining mark at the character before it (Word's v̄, Cambria Math's
 CID-coded letters read as marks: old AH Physics 2011 MS Q9's d and minus signs) and drops some printed lines outright
 (N5 D&M 2021 Q8's "high carbon steel", AH D&M 2022 Q1's "the reasons for selecting the method(s)"). Over every course

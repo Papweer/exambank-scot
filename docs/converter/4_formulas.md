@@ -513,7 +513,12 @@ From each seed or maths item, a formula's span:
   came since the last formula glyph, or where the formula has ended on a sign and this is what the sign acts on (`awaited`: a
   number, no word's start, "+ 3CO₂"; a minus): "x = 41", its "=" taken, not "v = 3·0" in a text face, its "=" left; anything
   else ends it, but that a function's name it has ended on takes its argument in the text's face (`argumentEnd`: `sin A`, `cos DEF`, a
-  Greek letter). A sentence's stop at its end is left out, after a number a sign took past a space too ("x < 2."). **Weight:** a bold
+  Greek letter). Signs in the text's face it ends on (`ACTS`: those MathJax spaces and the product dots; a formula face's sign is the
+  formula's, "x=" before a word), where it stops at what they act on
+  (a letter, digit or opening bracket the text keeps; never a word's start, two letters set together: "x-axis" keeps
+  its hyphen), are the text's with it: N5 Engineering Science 2024 Q12's
+  "(Ā + C)", its "+" set against the barred A with no space and the C a text's letter, was a formula "Ā+" beside the
+  text's C; at a line's end or before a wide gap a sign stays (a formula broken over lines). A sentence's stop at its end is left out, after a number a sign took past a space too ("x < 2."). **Weight:** a bold
   digit or bracket on the line joins a formula only where the formula's letters and digits (not Symbol's signs) are
   all bold too: the schemes print their marks in bold beside formulas set in regular weight ("(1)", "(1),(1)", old AH
   Mathematics 2011's "1M"), and old schemes reprint a question in bold, its formulas bold throughout ("y = −2, x = 3.");

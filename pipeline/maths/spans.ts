@@ -13,6 +13,7 @@ import { conGlyphs, FUNCTIONS, isCon, SIGNS_SPACED, type Item, type MG } from ".
 const OPERATOR_ROOM = 0.35;         // em more a formula may leave beside an operator than the widest word space
 const OPENING = "([", CLOSING = ")]";
 const OPERAND_START = "−-–±";        // what a sign can act on, beside a number
+const ACTS = new Set([...SIGNS_SPACED, "·", "∙", "⋅"]);   // signs that act on what follows them, the product dots too
 const ANGLE_LETTERS = 3;            // an angle's name, cos DEF, at most
 /** a kind a span grows over and can start from, at either end of it */
 const growsOver = (k: Kind) => k === "seed" || k === "maths" || k === "object";
@@ -142,9 +143,14 @@ function argumentEnd(ln: readonly Item[], k: number): number {
   return letter(j + 1) && touch(ln[j]!, ln[j + 1]!) ? -1 : j;
 }
 
-/** the last item of a span growing right from ln[i], over formula glyphs and what lies between them */
+/** the last item of a span growing right from ln[i], over formula glyphs and what lies between them. Signs in the text's
+ *  face it ends on, stopping at what they act on (a letter, digit or opening bracket the text keeps, no word's start), are
+ *  the text's with it: N5 Engineering Science 2024 Q12's "(Ā + C)", its "+" set against the barred A with no space, the C
+ *  a text's letter */
 function grownRight(ln: readonly Item[], kinds: readonly Kind[], i: number, widest: number): number {
   let last = i, spaced = false, prev: Item | null = null;   // (prev: what reaches furthest of what it has passed)
+  const against: [number, number][] = [];            // (the signs it took, each with the last before it)
+  let stop = -1;                                     // (a text's item the span stopped at)
   for (let k = i + 1; k < ln.length; k++) {
     const g = ln[k]!, passed = ln[k - 1]!;
     if (!sp(passed) && (!prev || along(passed)[1] > along(prev)[1])) prev = passed;
@@ -153,12 +159,20 @@ function grownRight(ln: readonly Item[], kinds: readonly Kind[], i: number, wide
     if (pastRoom(ln, kinds, i, k, prev, widest)) break;
     if (sp(g)) { if (!(g as MG).setBack) spaced = true; }
     else if (growsOver(kinds[k]!) || scriptAcross(ln, k, last, prev) || scriptAfter(ln, k, last)) { last = k; spaced = false; }
-    else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced || awaited(ln, last, k)) { last = k; spaced = false; } }
-    else {
+    else if (kinds[k] === "between" || kinds[k] === "name") {
+      if (spaced && !awaited(ln, last, k)) continue;
+      if (lvOf(g) === 0 && ACTS.has(ch(g)) && !formulaFace(g)) against.push([k, last]);   // (a formula face's sign is the formula's: "x=" before a word)
+      last = k; spaced = false;
+    } else {
       const end = nameEnds(ln, last) >= 0 ? argumentEnd(ln, k) : -1;
-      if (end < 0) break;
+      if (end < 0) { stop = k; break; }
       last = k = end; spaced = false;
     }
+  }
+  const wordAt = (m: number) => isAlpha(ch(ln[m]!)) && m + 1 < ln.length && !isCon(ln[m + 1]!) && isAlpha(ch(ln[m + 1]!)) && touch(ln[m]!, ln[m + 1]!);
+  if (stop >= 0 && !isCon(ln[stop]!) && (isAlnum(ch(ln[stop]!)) || OPENING.includes(ch(ln[stop]!))) && !wordAt(stop)) {   // (a word's start: a
+                                                      // compound's hyphen or a sign before words, "x-axis", kept)
+    while (against.length && against[against.length - 1]![0] === last && last > i) last = against.pop()![1];
   }
   // a prescript at its end takes what it stands on, N5 Chemistry 2025 scheme Q7's ₅₄Xe, an element's second letter with it
   if (last + 1 < ln.length && lvOf(ln[last]!) !== 0 && lvOf(ln[last + 1]!) === 0 && !isCon(ln[last + 1]!) && isUpper(ch(ln[last + 1]!)) && prescript(ln, last + 1)) {

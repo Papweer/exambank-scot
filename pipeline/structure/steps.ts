@@ -112,7 +112,8 @@ export function claimUnderlines(cl: Claiming): void {
 /** 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed */
 export function claimAnswers(cl: Claiming): void {
   const { s, pg, c, piece, r, out } = cl, g = pg.glyphs;
-  for (const run of runs(pg, s.ruled && !s.mcq, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true)) {
+  const given = s.boxes.filter((b) => b.page === r.page).map((b) => b.at);
+  for (const run of runs(pg, s.ruled && !s.mcq, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true, given)) {
     const id = s.next++;
     if (TRACING) trace(`answers.${run.k}`, [...run.d].map((d) => drawingSubject(pg, d)), { top: run.top, bottom: run.bottom });
     c.claimAll(ItemKind.DRAWING, r.page, [...run.d], id, Why.ANSWER);

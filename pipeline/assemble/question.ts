@@ -68,7 +68,7 @@ function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; 
   const by = new Map<number, number>(), text = runs.filter((r) => r.s !== undefined), own = text.some((r) => !r.font) ? text.filter((r) => !r.font) : text;
   for (const r of own) by.set(r.track ?? 0, (by.get(r.track ?? 0) ?? 0) + [...r.s!].length);
   const t = [...by].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0;
-  const out = runs.map(({ _g, _t, _tk, _f, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
+  const out = runs.map(({ _g, _t, _tk, _f, _own, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
   return { ...(t ? { track: t } : {}), ...(kern === 0 ? { kern } : {}), runs: out };
 }
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });

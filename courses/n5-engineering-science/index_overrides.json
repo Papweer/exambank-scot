@@ -1,0 +1,42 @@
+{
+ "modern_2015": {
+  "1_11": [
+   {
+    "kind": "box",
+    "page": 13,
+    "at": [
+     367.54,
+     110.8
+    ],
+    "why": "(a)'s a working box drawn short of the page's answer edge, 0.72 of its width (the course's others reach it): answer space"
+   },
+   {
+    "kind": "box",
+    "page": 13,
+    "at": [
+     587.45,
+     139.15
+    ],
+    "why": "(b)(i)'s a working box drawn short of the page's answer edge, 0.72 of its width (the course's others reach it): answer space"
+   },
+   {
+    "kind": "box",
+    "page": 14,
+    "at": [
+     136.17,
+     139.15
+    ],
+    "why": "(b)(ii)'s a working box drawn short of the page's answer edge, 0.72 of its width (the course's others reach it): answer space"
+   },
+   {
+    "kind": "box",
+    "page": 14,
+    "at": [
+     446.71,
+     110.8
+    ],
+    "why": "(d)'s a working box drawn short of the page's answer edge, 0.72 of its width (the course's others reach it): answer space"
+   }
+  ]
+ }
+}

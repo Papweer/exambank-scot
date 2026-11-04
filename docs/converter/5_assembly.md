@@ -164,7 +164,11 @@ and `note` objects of [3_structure.md](3_structure.md#answer-space-and-working-n
   between lines (`PITCH`, 27.35 pt, for a single line) and their ends from the frame's origin; a box is `{k: "box",
   top, pad, x0, x1}`.
 - **A run no space takes** (something printed beside it: answer cells beside their drawings) is drawn as printed: its
-  rules become line shapes in the frame.
+  rules become line shapes in the frame. Inside the piece, anything printed across a run's own rows, however little, is beside it, never
+  above or below it, and the run is no space (N5 Engineering Science 2018 Q17's "energy out" line, level with the
+  "energy in" line: the space ran from the heading above down to that line, and the line was lost). A part's last run
+  keeps its space, a unit printed after it too ("____ kDa", Higher Biology 2018 Q10 (b)(ii)): taken at a part's end as
+  well, it took 26 parts' spaces and grew 16 others to the blank under boxes drawn beside a drawing (full run 3).
 
 A course answered in a separate booklet takes the booklet's spaces instead, in the site export
 ([The site export](#the-site-export)).
@@ -398,7 +402,11 @@ close. They close by `SHRINK` (a third of a word space, TeX's: each space its ow
   formula kept), and its top moves by that, not its line, where the move is `BASE_MOVE` (0.05 pt) or more.
 - **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle, starting at or above it within
   `LEVEL` (2 pt); a text level (within `LEVEL`) with a printed line of a text on its left that ended before it rides
-  that line (a marks column, an old scheme's "(1)").
+  that line (a marks column, an old scheme's "(1)"). A text beside a table (`rowAnchors`: wholly left or right of it,
+  within `BESIDE_ROW`, 2 em, its middle in one of the rows) rides that row, so a row key's letter stays level with its
+  row whatever moves the text above it (old Higher Physics 2011 Q13's A to E had gone 10 pt up off their rows with the
+  re-set paragraph over them, the table held by the formula beside it; revised 2014 Q18's 2 pt: every one of Higher
+  Physics' 195 row keys now within 2 pt of print, measured on the export against the printed boxes).
 - **Set with a line** (`alongLines`): a rider printed within `SET_WITH` (1 em of the text's size: a space or two) after
   its line's end, the first thing printed beside it (`nextBeside`: nothing drawn between, as a structure's bond is),
   and no drawing meeting it (`drawnAt`: an atom on its bond, a label on its leader, stands where the drawing puts it),

@@ -17,7 +17,7 @@ import type { SourceName } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import type { Box } from "../core/geom.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { contentAt, indexOverrides } from "../index/overrides.ts";
+import { boxesAt, contentAt, indexOverrides } from "../index/overrides.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
 import { mathsContext, type FormulaRead, type MathsCtx } from "../maths/formulas.ts";
 import type { Style as MathsStyle } from "../maths/mathjax.ts";
@@ -73,6 +73,7 @@ export interface Side {
   drawnText: Map<number, Set<number>>;      // per page: glyphs in a face the site has nothing like (furniture's
                                             // drawn text): a paper's figure draws them
   ruled: boolean;                   // the course's papers rule their answer space
+  boxes: { page: number; at: [number, number] }[];   // answer boxes given by hand, short of the edge (index_overrides.json's "box")
   mcq: boolean;                     // a multiple-choice question's paper: no answer space, whatever is ruled on it
   formulas: SideFormula[];          // its formulas, in reading order (stage 3)
   next: number;                     // the next object id
@@ -172,7 +173,8 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     drawnText.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.DRAWN_TEXT && !titled.get(p)?.has(k) ? k : -1)).filter((k) => k >= 0)));
   }
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
-    ruled: ctx.course.config.answer_space === "ruled", mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
+    ruled: ctx.course.config.answer_space === "ruled", boxes: side === "paper" ? boxesAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
+    mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq);
   const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[], dm.dirs), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {

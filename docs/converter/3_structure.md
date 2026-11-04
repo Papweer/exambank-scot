@@ -351,6 +351,9 @@ Formulas are [4_formulas.md](4_formulas.md)'s.
 `UNDER_MIN` (2 pt) long, underlines the horizontal glyphs whose centres lie over it (within 0.5 pt) with their
 baseline 0.3 pt to 0.35 em above it (`UNDER`), when:
 
+- no glyph over it stands on it, its baseline less than 0.3 pt above the rule: that is a drawing's line under its
+  words, drawn as printed (Higher Philosophy 2021 Q4's "1 + 2", its "+" set larger and 1.1 pt lower than the digits,
+  0.1 pt over the line: the digits alone underlined left the line broken under it);
 - it is in the ink of the text it runs under, or black: an examiner's red rule under black working keeps its own colour
   as a shape;
 - it runs no more than half an em past the glyphs standing over it (within an em above it): a wire under a label is
@@ -377,7 +380,8 @@ letters too). An underline no text takes stays `PENDING`, and the coverage check
 multiple-choice question's paper, whose lines are its diagrams' (a lamp's wire, a graph's grid line: `Side.mcq`), among
 drawings nobody owns:
 
-- **Answer lines:** horizontal, black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least
+- **Answer lines:** horizontal, solid (a dashed rule is a figure's: a dashed box's edge, a graph's grid, N5 Engineering
+  Science 2015 Q10's braking system; none of the ruled courses' 40 dashed rules reaching `EDGE` is an answer line), black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least
   `MIN_LINE` (100 pt) long, reaching `EDGE` (0.75 of the page's width), or, for the structure only, short of it but
   starting where a line of the text above it starts (within 3 pt of a glyph with nothing on its row within `TAB`, 6 pt,
   before it: a label's tab, never a word space; the text within two `STEP`s above) with nothing after it on its row
@@ -543,9 +547,15 @@ A word space after code is the text's. A space after a script takes its base's s
   space printed at 5 pt). A space beside a sign printed at another size is the text's after it (AH CS 2026 Q1's 12 pt
   arrows, their 11 pt spaces).
 - **Spaces left out.** Where no space glyph was printed but the gap is wider than `MISSING_SPACE` (half a word
-  space), a space is put back. An operator's two gaps are judged together (within `TOGETHER`, 0.3); a decimal point
-  between digits never gets one (`POINTS`). A space put back is set as printed where it is narrower than `NARROW`
-  (0.75 of a word space) or wider, as the line's others are not (Higher CS 2018 Q13's menu bar).
+  space), a space is put back. An operator's two gaps are judged together (within `TOGETHER`, 0.3); narrower, alike and
+  `WIDER` (0.06 em) or more past the line's letters' own spacing (the median gap of its letter and digit pairs, which Word
+  sets a little off sqa-scheme's advances), the sign is set apart, a Word equation's, and its gaps are put back as
+  printed in fixed spaces, either side (N5 Mathematics 2016 scheme Q1's "35×0⋅08 = 2⋅8 → 35−3×2⋅8 = 26⋅6": 0.07 to
+  0.17 em round its signs, its digit pairs 0.02 em tight; a tracked line's signs stand as its letters do, and a word's
+  hyphen gets none: ). A decimal point between digits never gets a space (`POINTS`); one set apart so (Word
+  sets it as Symbol's ⋅, a sign) keeps its room as tracking on the digit before it and on itself, as printed (`_own`,
+  which `track()` leaves), so the number stays whole in the text and the line as long as print. A space put back is set as printed where it is narrower than
+  `NARROW` (0.75 of a word space) or wider, as the line's others are not (Higher CS 2018 Q13's menu bar).
 - **MathType's padding** (house papers): beside a formula, a gap `PADDING` (0.08 to 0.6 em) past the line's word space
   is a word space and fixed spaces for the padding. The word space is the line's own, so a justified line's stretch
   is no padding.

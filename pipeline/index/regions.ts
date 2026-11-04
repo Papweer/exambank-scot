@@ -1,6 +1,8 @@
 // Rules A and B at the index (docs/converter/2_index.md, "Settling the regions": the region adjustments, made
 // once where the regions are made): each question's pieces as they are converted.
 //   settlePaper(ix, q, parts) -> parts with the stem's and parts' regions settled
+//   handTops(parts, tops) -> parts with each part's top on a page placed by hand (index_overrides.json's "top"), the piece
+//     before it on that page ending there
 //   settleSchemes(ms, written) -> each written question's scheme area, boundaries between questions on one page kept
 //     to the table's rules; settleRows(ms, area, parts) -> parts with the scheme rows settled
 //   settleHead(ms, first) -> the header row over the question's first scheme row (a frame of its own), or null
@@ -16,6 +18,7 @@
 // own line); a page's repeated table header is no part of a row run on.
 
 import { isSpace, strip } from "../core/chars.ts";
+import { Code, PipelineError } from "../core/errors.ts";
 import { centreAt, centreIn, type Box } from "../core/geom.ts";
 import { r2Even as r2 } from "../core/geom.ts";
 import { DrawKind } from "../pdf/paths.ts";
@@ -215,6 +218,22 @@ export function settlePaper(ix: IxDoc, q: Question, parts: QuestionParts): Quest
   for (const p of pieces) for (const r of p.regions) reach(ix, r);
   const of = new Map(pieces.map((p) => [p.key, p.regions]));
   return { ...parts, stem: of.get("") ?? [], parts: parts.parts.map((p) => ({ ...p, regions: of.get(p.label) ?? p.regions })) };
+}
+
+export function handTops(parts: QuestionParts, tops: readonly { part: string; page: number; y: number }[]): QuestionParts {
+  if (!tops.length) return parts;
+  const pieces = [{ key: "", regions: copy(parts.stem) }, ...parts.parts.map((p) => ({ key: p.label, regions: copy(p.regions) }))];
+  for (const t of tops) {
+    const own = pieces.find((p) => p.key === t.part)?.regions.find((r) => r.page === t.page);
+    if (!own) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: no part ${t.part} on page ${t.page}`);
+    const was = own.rect[1], before = pieces.flatMap((p) => p.regions).filter((r) => r !== own && r.page === t.page && r.rect[1] < was)
+      .sort((a, b) => b.rect[1] - a.rect[1])[0];   // (the region over it, ending at its top)
+    if (!before || before.rect[1] >= t.y || t.y >= own.rect[3]) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: part ${t.part}'s top ${t.y} not between the region over it and its foot`);
+    before.rect = [before.rect[0], before.rect[1], before.rect[2], t.y];
+    own.rect = [own.rect[0], t.y, own.rect[2], own.rect[3]];
+  }
+  const of = new Map(pieces.map((p) => [p.key, p.regions]));
+  return { ...parts, stem: of.get("")!, parts: parts.parts.map((p) => ({ ...p, regions: of.get(p.label)! })) };
 }
 
 /** each written question's scheme area (copies), a boundary between two questions on one page moved up to the table's

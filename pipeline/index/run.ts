@@ -21,10 +21,10 @@ import { empty, ixDoc, linesOf, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps, unmapped } from "./maps.ts";
 import { GENERAL_N, readPrinciples } from "./principles.ts";
-import { indexOverrides, keysAt, marksFixes, typesAt } from "./overrides.ts";
+import { indexOverrides, keysAt, marksFixes, topsAt, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
-import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
+import { clearHeads, handTops, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { removals, startUnder } from "./removed.ts";
 import { strayNames } from "./studies.ts";
 import { onSoftware } from "./software.ts";
@@ -74,6 +74,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     const k = `${q.part}_${q.q}`, was = scheme.written.find((x) => x.part === q.part && x.q === q.q) ?? null;
     const w = was ? { ...was, regions: areas.get(k) ?? was.regions } : null;   // (its rows read in its settled area)
     let got = settlePaper(p.ix, q, readParts(p.ix, ms?.ix ?? null, q, w, overrides));   // (rules A and B: the regions as converted)
+    got = handTops(got, topsAt(indexOverrides(course), paper, k));   // (parts' tops placed by hand)
     if (ms && w) {
       got = settleRows(ms.ix, w.regions, got);
       heads.set(k, settleHead(ms.ix, [...got.ms.values()].find((rs) => rs.length)?.[0] ?? areas.get(k)?.[0]));
