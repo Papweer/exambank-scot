@@ -166,7 +166,7 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
 - **Which questions a review asks** (`select`): an older series' papers (any folder but the current papers'), those
   not on the course, both copies of a repeat whose labels disagree (words alike over `REPEAT`, 0.9, same type and
   marks: ), and a fixed `SAMPLE` (5%) of the rest, the same each time (by each id's hash), to see what the
-  rest would yield; never a question labelled by hand.
+  rest would yield; never a question labelled by hand, nor one a review has already asked (each question once).
 - **Checking its off-the-course calls** (`offcheck`): each question it answered partial or no, the rarer words of its
   note (one to three times in the whole specification, `course_spec.pdf`) that the specification prints, and where:
   in the key areas the model was given, or only in the course support notes, which also name assessable content. The

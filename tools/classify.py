@@ -802,8 +802,10 @@ def select(sample=SAMPLE):
     """the questions a review asks, the course's: those from an older series' papers (any folder
     but the current papers'), those not on the course ("partial", "no"), both copies of a repeat whose labels disagree
     (on_course or a part's topic), and a fixed share of the rest (the same each time: by each id's hash); never one
-    labelled by hand (a question whose parts have no answers) -> [(id, reason)]"""
+    labelled by hand (a question whose parts have no answers), nor one a review has asked (each question once: its
+    answer, held or read) -> [(id, reason)]"""
     st, entries = store(), catalogue()
+    reviewed = {q for r in st["runs"] if r.get("review") for k in ("answers", "held", "read") for q in r.get(k, {}) if ":" not in q}
     now = {e["id"]: current(e["id"]) for e in entries}
     answered = lambda e: all(f"{e['id']}:{l}" in st["parts"] for l, _ in units(e))
     words = {}
@@ -832,7 +834,7 @@ def select(sample=SAMPLE):
     for e in ids:
         if e["id"] not in out and int(hashlib.sha1(e["id"].encode()).hexdigest()[:8], 16) / 0xffffffff < sample:
             out[e["id"]] = "sample"
-    return sorted(out.items())
+    return sorted((q, why) for q, why in out.items() if q not in reviewed)
 
 
 def offcheck(batch=None):
