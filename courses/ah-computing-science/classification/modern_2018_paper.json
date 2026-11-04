@@ -79,7 +79,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a) (development methodologies: iterative prototyping, RAD, agile), (b) and (c)(i) (queues and a stack pushed onto a 1-D array) and (e) (ethical and social implications of driverless vehicles) are no longer on the course; (c)(ii) and (d) are."
+  "course_note": "Parts (a) (development methodologies: iterative prototyping, RAD, agile), (b) (why a queue suits stored instructions), (c)(i) (adding to a stack held in a 1-D array) and (e) (ethical and social implications of driverless vehicles) test content the current course no longer has. Parts (c)(ii) (linked list against a 1-D array) and (d) (binary search on a 2-D array) are on the course."
  },
  {
   "part": 1,
@@ -114,7 +114,7 @@
    {
     "label": "c",
     "marks": 5,
-    "topic": "WDD.php_database",
+    "topic": "WDD.server_processes",
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -151,7 +151,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e) asks for the legal and economic implications of an image licence (intellectual property, lost income) for their own sake; the current course no longer has them. Parts (a)–(d) are on the current course."
+  "course_note": "Part (e) asks for the legal and economic implications for users of a licence over uploaded images (intellectual property and lost income) for their own sake; the current course no longer has this content. Parts (a)–(d) are on the current course."
  },
  {
   "part": 1,

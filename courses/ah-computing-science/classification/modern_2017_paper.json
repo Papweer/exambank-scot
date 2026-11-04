@@ -105,7 +105,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i)–(iii) test recursion and the call stack, (e) tests queues, and (f) tests the environmental implications of cloud services. None of this is on the current course."
+  "course_note": "Parts (c)(i)-(iii) test recursion and the call stack, (e) tests queues, and (f) tests the environmental implications of cloud services. None of this is on the current course. Parts (a), (b) and (d) are on the course."
  },
  {
   "part": 1,
@@ -190,7 +190,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) traces a quicksort, which the current course no longer has; parts (a) to (c) are on the current course."
+  "course_note": "Part (d) applies the quicksort algorithm to a sub-array, which the current course no longer has (OFF.quicksort); parts (a) to (c) are on the current course."
  },
  {
   "part": 1,
@@ -274,7 +274,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) asks for an implication of big data analytics, which the current course no longer has."
+  "course_note": "Part (d) asks for an implication of big data analytics for an airline, which the current course no longer has (OFF.big_data). The other parts are on the course."
  },
  {
   "part": 1,
@@ -346,6 +346,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (d) and (e) are off the current course: (d) concurrent programming with multiple threads, and (e) intellectual property rights and copyright or design right."
+  "course_note": "Parts (d) and (e) are off the current course: (d) concurrent programming with multiple threads, and (e) intellectual property rights (copyright and design right). Parts (a), (b) and (c) are on the course."
  }
 ]

@@ -36,10 +36,8 @@
     "skills": [],
     "kind": "trace",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The WorkMeeting class inherits from Event and adds the properties meetingTitle, mileage and travelExpenses.",
+    "depends_on": [],
+    "given": "",
     "routine": true,
     "challenging": true
    },
@@ -53,7 +51,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "An object called sales of the WorkMeeting class has been instantiated.",
+    "given": "An object called sales of the WorkMeeting class has been instantiated, with its participants array empty and its index set to 0.",
     "routine": true,
     "challenging": false
    },
@@ -107,7 +105,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e) asks for the environmental implications of more servers (energy use and carbon emissions). The current course no longer has this content."
+  "course_note": "Part (e) asks for the environmental implications (energy use and carbon emissions) of more servers; this is OFF.implications content the current course no longer has. All other parts are on the course."
  },
  {
   "part": 1,
@@ -208,7 +206,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e), the legal implications of social media and online marketing (consent under data protection law, intellectual property), is no longer on the current course."
+  "course_note": "Part (e), the legal concerns (data protection consent, intellectual property) of using social media and online marketing, is off the current course. The other parts are on it."
  },
  {
   "part": 1,
@@ -302,7 +300,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(iii)(A) and (B) test recursion, and (b) tests adding an item to a queue (overflow check and rear pointer). Neither is on the current course."
+  "course_note": "(a)(iii)(A) and (a)(iii)(B) test recursion, and (b) tests adding an item to a queue (overflow check and rear pointer); these are old CfE content (OFF.recursion, OFF.stacks_queues). The other parts are on the current course."
  },
  {
   "part": 1,
@@ -361,7 +359,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "seatingPlan is a 2-D array of seatInfo records (name, contactNumber, cost, sold) with 13 rows and 4 columns.",
+    "given": "A record structure seatInfo stores a seat's information: name, contactNumber, cost and sold. seatingPlan is a 2-D array of seatInfo records with 13 rows and 4 columns.",
     "routine": true,
     "challenging": false
    },
@@ -374,9 +372,10 @@
     "relationships": [],
     "depends_on": [
      "b.i",
-     "b.ii"
+     "b.ii",
+     "c"
     ],
-    "given": "seatingPlan is a 2-D array of seatInfo records (name, contactNumber, cost, sold) with 13 rows and 4 columns.",
+    "given": "A record structure seatInfo stores a seat's information: name, contactNumber, cost and sold. seatingPlan is a 2-D array of seatInfo records with 13 rows and 4 columns, initialised so that every seat is \"Empty\", \"Null\", 0.0, false except the toilet seats, which are \"Toilet\", \"Null\", 0.0, true.",
     "routine": true,
     "challenging": true
    },
@@ -408,6 +407,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (e) tests concurrent programming (problems caused by multiple threads), which the current course no longer has; the other parts are on the current course."
+  "course_note": "Part (e) tests concurrent programming (problems from using multiple threads), which the current course no longer has. The other parts are on the current course."
  }
 ]

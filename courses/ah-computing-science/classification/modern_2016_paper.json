@@ -157,7 +157,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b)(i) tests intellectual property rights, copyright and trademarks (legal implications, not on the current course); (d) tests a queue's remove operation on a 1-D array (stacks and queues, removed)."
+  "course_note": "(b)(i) tests intellectual property rights, copyright and trademarks (legal implications, not on the current course); (d) tests removing an item from a queue implemented as a 1-D array (stacks and queues, not on the current course)."
  },
  {
   "part": 1,
@@ -223,7 +223,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The procedure call myTeam.introduce() calls the introduce method for each member in the team's teamList.",
+    "given": "The output displayed by the procedure call myTeam.introduce() is: Hello, my name is Ali / I’m an athlete on the team / Hello, my name is Omar / Hello, my name is Nour.",
     "routine": true,
     "challenging": true
    },
@@ -337,6 +337,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) compares quicksort with bubble sort; quicksort is no longer on the current course. Parts (a)(i) to (c) remain on the course."
+  "course_note": "Part (d) compares quicksort with the bubble sort used in (c), so it tests quicksort, which the current course no longer has. Parts (a)(i) to (c) are on the course."
  }
 ]
