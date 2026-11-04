@@ -316,8 +316,12 @@
   ],
   "q": 22,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Italy: the Renaissance was the field set from 2016 to 2019 and is not among the current course's fields.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 12,

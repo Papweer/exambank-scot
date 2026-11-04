@@ -1155,8 +1155,12 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (b) to (d), diauxic growth and the lac operon's regulation by the lac repressor and CAP, were the old AH Biotechnology content; part (a), counting cells for a growth curve, is on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 5,

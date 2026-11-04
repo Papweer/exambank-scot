@@ -229,8 +229,8 @@ All free. `classify.py report`:
   question's (each alternative's, for a question's alternatives);
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
   `on_course` yes, partial or no, and as its parts' topics say: "no" with every labelled part an `OFF` topic, "partial"
-  with a marked part off the course and one on it (so a question of one marked part is yes or no), anything but "yes"
-  only where the course's taxonomy has an `OFF` topic (: on 2026-11-04 it listed 268 in
+  with a marked part off the course and one on it (so a question of one marked part is yes or no), "yes" with no marked
+  part off it, anything but "yes" only where the course's taxonomy has an `OFF` topic (: on 2026-11-04 it listed 268 in
   20 courses, which a review run settled, 266 of them, the rest by hand);
 - every question the site keeps labelled;
 - every identical copy (`identical.json`) has its kept copy's facts (type, marks, its parts and their marks), and is

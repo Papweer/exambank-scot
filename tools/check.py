@@ -64,8 +64,8 @@ def main():
             if e.get("on_course", "yes") not in ("yes", "partial", "no"):
                 problem(f"{at}: on_course {e['on_course']}")
             # on_course against the parts' topics: "no" with a part on the course,
-            # "partial" without a marked part off it and one on it (a question of one marked part is yes or no), anything
-            # but "yes" in a course whose taxonomy has no OFF topic
+            # "partial" without a marked part off it and one on it (a question of one marked part is yes or no), "yes" with
+            # a marked part off it, anything but "yes" in a course whose taxonomy has no OFF topic
             got = [p for p in e["parts"] if "topic" in p]
             off = [p["topic"].startswith("OFF.") for p in got]
             marked = [o for p, o in zip(got, off) if p["marks"] > 0]
@@ -75,6 +75,8 @@ def main():
                 problem(f"{at}: on_course no, but {[p['label'] for p, o in zip(got, off) if not o]} on the course")
             elif e.get("on_course") == "partial" and got and all(marked):
                 problem(f"{at}: on_course partial, but every marked part off it")
+            elif e.get("on_course", "yes") == "yes" and any(marked):
+                problem(f"{at}: on_course yes, but {[p['label'] for p, o in zip(got, off) if o and p['marks'] > 0]} off it")
             elif e.get("on_course") == "partial" and got and not any(marked):
                 problem(f"{at}: on_course partial, but no marked part off it" + (" (one marked part: yes or no)" if len(marked) == 1 else ""))
     # identical copies (identical.json): the same facts (type, marks, parts and their marks), and never two of one paper,

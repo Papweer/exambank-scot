@@ -225,7 +225,9 @@ A series' fields:
   from its series' `calculator`;
 - named sections, each `{name, short, marks, minutes}`, with `or` naming the section a candidate may take instead and
   `units` naming the units whose questions belong to it on a paper that prints no section headings (Computing
-  Science, Design and Manufacture).
+  Science, Design and Manufacture), and the off-the-course topics that are not the section `OFF` is listed under (a
+  question off the course takes the section naming its main off-the-course topic: Higher Geography's
+  `OFF.limestone` and `OFF.succession`, physical, its other old topics human).
 
 A new subject family also needs its kinds of task (`shared/classification/kinds/<family>.md`), its command words
 (`shared/vocabulary.json` `commands.families`) and its site profile (`FAMILIES` in `site/js/profiles.js`: the command

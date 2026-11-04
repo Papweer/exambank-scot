@@ -1437,8 +1437,12 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (a) to (c), alarm calls as altruism and kin selection, were the old AH Animal Behaviour content; parts (d) and (e), reading the study's results and its design, are on the course.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 5,

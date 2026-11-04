@@ -122,7 +122,8 @@ function credits(course: Course, indexes: Map<string, IndexFile>): Map<string, C
 
 /** the exam's section a question is from, a course.json "exam" key: a calculator paper's ("calc", "noncalc"), the section
  *  it is printed in where its series names them ("sections": Computing Science's "core", then "database" or "web"), the
- *  section taking its unit where one does (an older paper's database questions, printed among the rest), or its type's
+ *  section taking its unit where one does (an older paper's database questions, printed among the rest; one off the
+ *  course, the section naming its main off-the-course topic, else the one naming OFF), or its type's
  *  (the sciences' "mcq", "written"; a course of named sections, its first) */
 function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: number | null): string {
   const exam = (course.config.exam ?? {}) as Record<string, { units?: string[] }>, s = course.series(e.paper);
@@ -134,7 +135,11 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
   if (papers) return papers[e.part - 1]!;
   const named = s.sections as string[] | undefined;
   if (named && printed) return named[printed - 1]!;
-  const byUnit = Object.entries(exam).find(([, x]) => unit !== undefined && x.units?.includes(unit))?.[0];
+  const off = new Map<string, number>();             // (a question off the course: its off-the-course topic with most marks, which a
+  for (const p of e.parts) if (p.topic?.startsWith("OFF.")) off.set(p.topic, (off.get(p.topic) ?? 0) + p.marks);   //  section may name: Higher
+  const offTopic = unit === "OFF" && off.size ? [...off].sort((a, b) => b[1] - a[1])[0]![0] : undefined;   //  Geography's old limestone, physical)
+  const byUnit = Object.entries(exam).find(([, x]) => offTopic !== undefined && x.units?.includes(offTopic))?.[0]
+    ?? Object.entries(exam).find(([, x]) => unit !== undefined && x.units?.includes(unit))?.[0];
   if (byUnit) return byUnit;
   return e.type in exam || !Object.keys(exam).length ? e.type : Object.keys(exam)[0]!;
 }

@@ -1300,20 +1300,27 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "MULTI.blood",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 14,
   "type": "written",
   "on_course": "yes",
-  "course_note": ""
+  "course_note": "",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 5,

@@ -829,8 +829,12 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (b)(ii), a lifestyle choice that lowers the risk of coronary heart disease, is not in the current course; the other parts are.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "marks": 3,

@@ -20,7 +20,7 @@
  "answer_space_like": "n5-design-and-manufacture",
  "share_codes": ["modern", "old_higher"],
  "vocabulary": {"fixed": [{"text": "SECTION @:", "where": "start"}]},
- "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55, "units": ["PHY"]},
+ "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55, "units": ["PHY", "OFF.limestone", "OFF.succession"]},
           "human": {"name": "Human environments", "short": "Human", "marks": 50, "minutes": 55, "units": ["HUM", "OFF"]},
           "global": {"name": "Global issues", "short": "Global issues", "marks": 40, "minutes": 47, "units": ["GLO"]},
           "skills": {"name": "Application of geographical skills", "short": "Skills", "marks": 20, "minutes": 23, "units": ["SKILLS"]}},

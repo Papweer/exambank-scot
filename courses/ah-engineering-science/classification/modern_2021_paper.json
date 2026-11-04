@@ -423,7 +423,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "DRIVE.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -432,7 +432,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "e",
@@ -476,6 +479,10 @@
   "q": 9,
   "type": "written",
   "on_course": "yes",
-  "course_note": ""
+  "course_note": "",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  }
 ]
