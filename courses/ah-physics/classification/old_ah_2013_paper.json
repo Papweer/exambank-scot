@@ -248,6 +248,7 @@
     "relationships": [
      "Ek=½mv²",
      "V=Q/4πε0r",
+     "W=QV",
      "energy-conservation"
     ],
     "depends_on": [],
@@ -265,9 +266,10 @@
      "given-relationship"
     ],
     "depends_on": [
-     "a.i"
+     "a.i",
+     "a.ii"
     ],
-    "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹.",
+    "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹. The distance of closest approach is given by r = qQ/(2πε0mv²).",
     "routine": true,
     "challenging": false
    },
@@ -299,7 +301,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) tests relativistic mass and energy at 0·8c, which the current course no longer has."
+  "course_note": "Part (b) tests the relativistic mass and energy of a proton at 0·8c (E = mc² with relativistic mass), which the current course no longer has. The other parts are on the course."
  },
  {
   "part": 1,
@@ -497,7 +499,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) asks for the potential inside a hollow conductor, the old course's conductors in electric fields, which the current course dropped."
+  "course_note": "Part (c) asks for the potential at the centre of a hollow conducting sphere (constant potential inside a hollow conductor), which is the old course's conductors in electric fields content and is no longer on the current course."
  },
  {
   "part": 1,

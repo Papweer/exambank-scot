@@ -1169,15 +1169,17 @@
      "random-uncertainty",
      "percentage-uncertainty"
     ],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The mean period of the pendulum for this pivot point is 1.624 s.",
     "routine": true,
     "challenging": true
    },
    {
     "label": "b",
     "marks": 3,
-    "topic": "QW.shm",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

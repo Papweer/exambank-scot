@@ -69,7 +69,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) and (a)(ii) test relativistic mass and energy, and (a)(iii) the weak force's link with beta decay; neither is on the current course. (b) wave–particle duality is on the course."
+  "course_note": "(a)(i) and (a)(ii) test relativistic mass and energy at relativistic speed, and (a)(iii) the weak force linked with beta decay; none of these is on the current course. (b)(i) and (b)(ii) test wave–particle duality, which is on the course."
  },
  {
   "part": 1,
@@ -198,8 +198,10 @@
      "a=-ω²y",
      "ω=2πf"
     ],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The angular frequency of the oscillation of the board is 4·8 rad s⁻¹.",
     "routine": false,
     "challenging": true
    },
@@ -228,7 +230,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The approximate moment of inertia of the diver, calculated by treating the body as two uniform rods, is 18·6 kg m².",
+    "given": "The approximate moment of inertia of the diver, calculated by treating the body as two uniform rods each rotating about one end, is 18·6 kg m².",
     "routine": false,
     "challenging": true
    },
@@ -242,8 +244,10 @@
      "L=Iω",
      "angular-momentum-conservation"
     ],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The diver's true moment of inertia about point G is 10·25 kg m².",
     "routine": true,
     "challenging": false
    },
@@ -257,9 +261,10 @@
      "Ek=½Iω²"
     ],
     "depends_on": [
+     "b.ii",
      "b.iii"
     ],
-    "given": "The angular velocity of the diver in the new position is 0·74 rad s⁻¹.",
+    "given": "The diver's true moment of inertia about point G is 10·25 kg m². The angular velocity of the diver in the new position is 0·74 rad s⁻¹.",
     "routine": true,
     "challenging": false
    },
@@ -640,7 +645,10 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "XC=1/2πfC",
+     "XL=2πfL"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -769,7 +777,7 @@
     "marks": 2,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "φ=2πx/λ"
     ],
@@ -808,9 +816,9 @@
      "y=Asin2π(ft-x/λ)"
     ],
     "depends_on": [
-     "b"
+     "a.ii"
     ],
-    "given": "The equation for the wave is y = 0·58 sin 2π(5·0t − x/0·25).",
+    "given": "The amplitude of the wave is 0·58 m.",
     "routine": true,
     "challenging": true
    }
@@ -869,7 +877,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a)(ii) and (b) test the Doppler effect for sound from a moving source, which the current Advanced Higher course no longer has."
+  "course_note": "Parts (a)(ii) and (b) test the Doppler effect for sound from a moving source (frequency heard by a stationary observer), which is old-course content; the current Advanced Higher course does not have it."
  },
  {
   "part": 1,
@@ -911,7 +919,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "QW.interference",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

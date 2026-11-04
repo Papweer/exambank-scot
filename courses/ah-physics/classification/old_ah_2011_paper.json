@@ -138,7 +138,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The moment of inertia of each spoke is 1·2 × 10⁻³ kg m².",
+    "given": "The moment of inertia of a spoke as the wheel rotates is 1·2 × 10⁻³ kg m².",
     "routine": true,
     "challenging": false
    },
@@ -291,7 +291,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) explains the periodic frequency variation of a spectral line from a binary star by the Doppler effect, which the current course no longer has."
+  "course_note": "Part (d) explains the periodic variation in the frequency of a spectral line from a star in a binary system (blue and red shift as it approaches and recedes), which is the Doppler effect, no longer on the current course. Parts (a) to (c)(iii) are on the course."
  },
  {
   "part": 1,
@@ -483,7 +483,7 @@
     "marks": 2,
     "topic": "OFF.conductors",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -492,7 +492,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i), (a)(iii) and (c) test conductors in electric fields (charging by induction, zero field inside a hollow conductor, induced charge on a conductor), which the current course dropped."
+  "course_note": "(a)(i), (a)(iii) and (c) test conductors in electric fields (charging by induction, zero field inside a conductor, induced charge distribution on an uncharged conductor in a field), which the current course dropped."
  },
  {
   "part": 1,
@@ -584,7 +584,9 @@
     "topic": "OFF.doppler",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "v=fλ"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,
@@ -620,7 +622,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(c)(i)–(c)(ii) test the Doppler effect for a moving sound source, which the current course no longer has; (a) on inductors and (b) on kinematics are on the course."
+  "course_note": "(c)(i), (c)(ii)(A) and (c)(ii)(B) test the Doppler effect for a moving sound source, including its derivation from wavefronts, which the current course no longer has. Parts (a) on inductors and (b) on kinematics are on the course."
  },
  {
   "part": 1,

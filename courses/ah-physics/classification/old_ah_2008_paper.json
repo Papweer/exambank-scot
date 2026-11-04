@@ -141,7 +141,7 @@
      "a",
      "b.i"
     ],
-    "given": "The radius of Mars is 3·4 × 10⁶ m. The angular velocity ω of a satellite in an orbit of radius R is given by ω = √(GM/R³).",
+    "given": "The mass of Mars is 6·4 × 10²³ kg and the radius of Mars is 3·4 × 10⁶ m. The angular velocity ω of a satellite in an orbit of radius R is given by ω = √(GM/R³).",
     "routine": true,
     "challenging": true
    },
@@ -164,7 +164,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "ROT.gravitation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -352,7 +352,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -441,7 +441,8 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "graph-gradient"
+     "graph-gradient",
+     "random-uncertainty"
     ],
     "depends_on": [],
     "given": "",
@@ -569,7 +570,9 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "V=IR"
+    ],
     "depends_on": [
      "a.ii"
     ],
@@ -602,7 +605,7 @@
      "a.iii",
      "b.i"
     ],
-    "given": "The maximum energy stored in the inductor in (a)(iii) is 0·26 J. The maximum current is the same as in (a)(ii).",
+    "given": "The maximum energy stored in the inductor in (a)(iii) is 0·26 J. The maximum current is the same as the maximum current calculated in (a)(ii).",
     "routine": true,
     "challenging": true
    },
@@ -766,7 +769,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "All parts test the Doppler effect: (a) the frequency heard by a moving observer and (b) a star's spectral lines shifted by its motion. The old AH course had this content; the current course does not."
+  "course_note": "All parts test the Doppler effect, which the current course no longer has: (a) the frequency heard by a moving observer, explained with wavefronts and calculated; (b) a star's spectral lines shifted by its motion. The old AH course had this content."
  },
  {
   "part": 1,
@@ -887,7 +890,9 @@
      "SKILLS.experimental"
     ],
     "kind": "experimental",
-    "relationships": [],
+    "relationships": [
+     "Δx=λD/d"
+    ],
     "depends_on": [],
     "given": "",
     "routine": true,

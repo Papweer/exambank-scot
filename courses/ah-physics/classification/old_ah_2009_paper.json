@@ -368,7 +368,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -401,7 +401,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c)(i) and (c)(ii) test the quark make-up of protons and mesons and baryon number, which the current course no longer has. Part (b), the strong force, is still on the course."
+  "course_note": "Parts (c)(i) and (c)(ii) test the quark make-up of protons and pi-mesons, quark charges and baryon number, which the current course no longer has. Parts (a) and (b) are on the course; the strong force's short range compared with the other forces is still on the course."
  },
  {
   "part": 1,
@@ -428,7 +428,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "F=QE",
      "F=qvB"
@@ -715,7 +715,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b), the definition of the tesla, is no longer on the current course; parts (a) and (c), on a wire's magnetic induction and the force between wires, are on it."
+  "course_note": "Part (b), the definition of the tesla, is no longer on the current course. Parts (a) and (c), on a wire's magnetic induction and the force between two wires, are on it."
  },
  {
   "part": 1,
@@ -760,8 +760,10 @@
     "relationships": [
      "percentage-uncertainty"
     ],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The thickness of the paper d is found from the wedge fringe separation Δx, the wavelength λ and the length of the glass plate l, using Δx = λl/2d. 10 fringe separations = (6·0 ± 0·5) × 10⁻⁴ m, wavelength λ = 580 nm ± 10 nm, length of glass plate l = (4·0 ± 0·1) × 10⁻² m. The thickness of the paper is 1·9 × 10⁻⁴ m.",
     "routine": true,
     "challenging": false
    },

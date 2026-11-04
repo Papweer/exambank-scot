@@ -1201,7 +1201,9 @@
     "label": "c.ii",
     "marks": 2,
     "topic": "EM.circuits",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],

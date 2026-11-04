@@ -35,7 +35,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test relativistic mass and relativistic energy E = mc² at relativistic speed, which the current course no longer has."
+  "course_note": "Both parts test relativistic mass and relativistic energy (E = mc² at relativistic speed), content the current course no longer has."
  },
  {
   "part": 1,
@@ -114,8 +114,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "F=GMm/r²",
-     "vectors"
+     "F=GMm/r²"
     ],
     "depends_on": [],
     "given": "",
@@ -213,10 +212,8 @@
     "relationships": [
      "V=Q/4πε0r"
     ],
-    "depends_on": [
-     "a.i"
-    ],
-    "given": "The electrostatic potential at point Y is +300 V (−180 V from sphere P and +480 V from sphere Q).",
+    "depends_on": [],
+    "given": "",
     "routine": false,
     "challenging": true
    },
@@ -234,7 +231,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b), the quark make-up of nucleons and a quark changing in beta decay, is no longer on the course (now Higher's). Parts (a)(i) and (a)(ii) on point-charge potentials are on the course."
+  "course_note": "Part (b), the quark make-up of protons and neutrons and a quark changing in beta decay, is no longer on the current course (now Higher's). Parts (a)(i) and (a)(ii), on potential due to point charges, are on the course."
  },
  {
   "part": 1,
@@ -457,7 +454,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "EM.circuits",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -658,7 +655,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on the Doppler effect (moving sound source, radar speed checks), which the current course dropped."
+  "course_note": "The whole question is on the Doppler effect (sound from a moving car, radar speed checks), which the current course dropped."
  },
  {
   "part": 1,

@@ -181,8 +181,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ROT.stellar_physics",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [
      "given-relationship"
@@ -341,7 +343,8 @@
     "kind": "explanation",
     "relationships": [
      "differentiation",
-     "a=-ω²y"
+     "a=-ω²y",
+     "y=Acosωt"
     ],
     "depends_on": [],
     "given": "",
@@ -520,7 +523,9 @@
      "SKILLS.uncertainty"
     ],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "Δx=λD/d"
+    ],
     "depends_on": [],
     "given": "",
     "routine": false,
@@ -751,7 +756,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "EM.circuits",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

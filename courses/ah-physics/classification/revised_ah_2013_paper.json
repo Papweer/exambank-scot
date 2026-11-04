@@ -652,7 +652,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EM.electric_fields",
+    "topic": "SKILLS.uncertainty",
     "skills": [
      "SKILLS.uncertainty"
     ],
@@ -788,7 +788,7 @@
     "marks": 2,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "given-relationship"
     ],

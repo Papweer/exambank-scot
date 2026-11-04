@@ -152,8 +152,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ROT.gravitation",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "given-relationship"
@@ -539,7 +541,7 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "QW.interference",
+    "topic": "SKILLS.uncertainty",
     "skills": [
      "SKILLS.uncertainty"
     ],
