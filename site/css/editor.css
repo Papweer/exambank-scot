@@ -208,7 +208,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxkey { display: grid; place-items: center; height: 40px; padding: 0 4px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: var(--paper); color: #000; cursor: pointer; overflow: hidden; }
 .ed-fxkey:hover { border-color: var(--overlay1); }
 .ed-fxk svg { max-width: 100%; max-height: 30px; }
-.ed-fxacts { display: flex; align-items: center; gap: 6px; }
+.ed-fxacts { display: flex; align-items: center; gap: 6px; position: sticky; bottom: -12px; margin: 0 -12px -12px; padding: 0 12px 12px; background: var(--base); }   /* (at the editor's foot when it scrolls: txFxPlace) */
 
 /* ---------- the panel's contents ---------- */
 .ed-inpart, .dt-kid { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input);

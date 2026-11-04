@@ -764,8 +764,8 @@ function txFxPlace(at) {
     top = Math.max(bar, Math.min(innerHeight - ph - 8, a.top));
     left = innerWidth - a.right >= pw + 16 ? a.right + 8 : Math.max(8, a.left - pw - 8);
   }
-  Object.assign(pop.style, { left: `${left}px`, top: `${top}px` });
-}
+  Object.assign(pop.style, { left: `${left}px`, top: `${top}px`, maxHeight: `${innerHeight - top - 8}px` });   // (never past the screen's foot: taller
+}                                                           //  than the room under the bar, its Cancel and Done stay at its foot, the rest scrolling)
 const txFxAgain = () => { if (FX?.pop.isConnected) txFxPlace(FX.target); };   // (the keyboard come or gone, the editor grown)
 window.visualViewport?.addEventListener("resize", txFxAgain);
 function txAnchor(at) {                                     // the formula, or the place it goes: {left, right, top, bottom} on the screen

@@ -333,7 +333,8 @@ own, Ctrl+M, or Formula in the Add group or the text tools opens the formula edi
 
 **Where it stands** (`txFxPlace`; the maintainer, 2026-11-03). With a mouse it stays clear of the
 formula: under it where it fits, else over it; where neither holds it, the page scrolls the formula up under the
-editor's bar and it opens under it; beside it only where no height does. On a touch screen it fills the page's room,
+editor's bar and it opens under it; beside it only where no height does. It never reaches past the screen's foot:
+taller than the room under the bar (a laptop's 720 px), it scrolls, its Remove, Cancel and Done kept at its foot. On a touch screen it fills the page's room,
 from the editor's bar to the keyboard (the system's, by `visualViewport`, or MathLive's formula keyboard, by its
 `geometrychange`), as wide as the screen, the formula left under it. It is placed again as it grows (MathLive loaded,
 a fold opened) and as a keyboard comes or goes.
