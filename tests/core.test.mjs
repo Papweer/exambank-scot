@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
 import { place, textBox, textRise, wordsOf, first } from "../site/js/core/layout.js";
 import { addMaths, mathsKey } from "../site/js/core/maths.js";
+import { rise, frameCuts } from "../site/js/core/frame.js";
 import { texSpeak, texSpeech, figureWords } from "../site/js/core/speech.js";
 import { compact } from "../site/js/core/compact.js";
 import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
@@ -56,6 +57,10 @@ addMaths(golden.maths);
   check(near(textRise(t([{ tex: "M", dy: 3 }]), st), 17 - top), "textRise: a formula drawn lower rises less");
   check(textRise(t([{ s: "Plain words" }]), st) === 0, "textRise: plain words rise nothing");
   check(golden.cases.every(c => textRise(c.section, c.style) >= 0), "textRise: never negative");
+  const label = { t: "text", x: 0, y: 2, w: 60, paras: [{ runs: [{ tex: "M" }] }] };   // (a figure's label, a matrix, 2 pt into its group)
+  check(near(rise({ t: "group", y: 0, children: [label] }, st), 20 - top - 2), "rise: a group's label's formula over the group's top", `${rise({ t: "group", y: 0, children: [label] }, st)}`);
+  check(rise({ t: "table", y: 0, rows: [30], cols: [80], cells: [{ r: 0, c: 0, children: [label] }] }, st) === 0, "rise: a table's cells are its own (its rules printed)");
+  check(near(frameCuts({ objects: [{ t: "text", y: 0, w: 100, paras: [{ runs: [{ s: "a" }] }] }, { t: "group", y: 60, children: [label] }] }, st)[0], 60 - (20 - top - 2)), "frameCuts: above a group's rising label");
 }
 
 const text = (id, x, y, w, h) => ({ id, t: "text", x, y, w, h, paras: [{ runs: [{ s: id }] }] });

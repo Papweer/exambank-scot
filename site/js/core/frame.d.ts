@@ -5,4 +5,6 @@ export interface Frame { h?: number; objects?: Obj[]; spaces?: { y: number; h: n
 export function walk<O extends Obj = Obj>(objects: readonly O[] | undefined, ox?: number, oy?: number): Generator<[O, number, number]>;   // (O: the
                                     // caller's own object type, its children of the same)
 export function frameHeight(frame: Frame, style: Style): number;
+export function rise(o: Obj, style: Style): number;   // (how far it draws above its y: a text's formulas, a group's children's)
+export function frameCuts(frame: Frame, style: Style): number[];
 export function closeSpaces<F extends Frame>(piece: F): F;

@@ -2,8 +2,10 @@
 // tall it is drawn, and a piece with its answer spaces closed up. Shared by the site's pages and the converter.
 //   walk(objects, ox, oy)            every object with its offset from the frame (a cell's objects placed in the cell)
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
+//   rise(o, style)                   how far an object draws above its top: a text's formulas over its first line
+//                                    (textRise), a group's children's, each from its place in the group
 //   frameCuts(frame, style)          where it can be cut between pages: the lines no object crosses (the builder's),
-//                                    a text's formula that rises above its top among them (textRise)
+//                                    what rises above an object's top among them
 //   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
 import { getMetrics } from "./fontmetrics.js";
 import { place, lineSize, sectionStyle, textRise } from "./layout.js";
@@ -36,6 +38,16 @@ function reach(o, oy, style) {
   if (o.t === "slot") return 0;
   return top + (o.h || 0);
 }
+// How far an object draws above its top (its y): a text its formulas taller than its first line (textRise), a group
+// its children's, each from where it stands in the group (old N5 Mathematics 2019 P1 Q10's vectors, labels in its
+// figure at the frame's top); a turned one, a table (its rows and rules are printed: a cell's formula over its rule is
+// a drawing's height, not the frame's) and anything else nothing
+export function rise(o, style) {
+  if (o.rot) return 0;
+  if (o.t === "text") return textRise(o, style);
+  if (o.t === "group") return Math.max(0, ...(o.children || []).map(c => rise(c, style) - (c.y || 0)));
+  return 0;
+}
 // How tall a frame of objects (a piece, a marking row's body) is drawn: its h, its least height, or as far down as its
 // lowest object reaches if that is lower (docs/format.md), so a text typed longer stays inside it. (No question as
 // converted reaches below its h.)
@@ -44,11 +56,11 @@ export function frameHeight(frame, style) {
 }
 // Where a frame can be cut between pages (a piece or a marking row taller than a page: the builder's booklet.js), top
 // down: each object's top that no object above it reaches past, as the converter joined a part printed over two pages
-// at such a line; a text's top the highest it draws (a first line's formula over its line: textRise). A turned
+// at such a line; an object's top the highest it draws (rise: a first line's formula over its line). A turned
 // object is taken to reach its width both ways (where it turns about is not known here); a slot reaches nothing.
 export function frameCuts(frame, style) {
   const spans = (frame.objects || []).filter(o => o.t !== "slot")
-    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [(o.y || 0) - (o.t === "text" ? textRise(o, style) : 0), reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
+    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [(o.y || 0) - rise(o, style), reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
   const cuts = [];
   let low = -Infinity;
   for (const [top, bottom] of spans) {

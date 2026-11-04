@@ -285,9 +285,12 @@ the converter's re-setting and text overrides and the editor's adding.
   reaches if that is lower. A text reaches its last line's descent (a turned one counts from its top only), a group its
   `h` and its children, a table its rows, a slot nothing. So a text typed longer in the editor stays inside its question
   everywhere it is drawn. No question as converted reaches below its `h`.
+- `rise(o, style)` → how far an object draws above its `y`: a text's `textRise`, a group's children's (each from its
+  place in the group: old N5 Mathematics 2019 P1 Q10's vectors, labels in a figure at the frame's top). A table's
+  cells count nothing, as its rows and rules are printed; a turned object nothing. The converter tops a frame by it.
 - `frameCuts(frame, style)` → where a frame could be cut between pages, top down: each object's top that no object
-  above it reaches past (a text's top less its `textRise`, so no cut goes through a formula; a turned object taken to
-  reach its width both ways; a slot nothing). The paper builder cuts
+  above it reaches past (its top less its `rise`, so no cut goes through a formula; a turned object taken to reach
+  its width both ways; a slot nothing). The paper builder cuts
   only questions of your own there: a bank question's part is cut only where its paper's page broke
   ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)).
 - `closeSpaces(piece)` → the piece with the answer spaces inside it closed up: what is under each space moves up to
