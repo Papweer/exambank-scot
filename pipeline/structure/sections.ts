@@ -3,7 +3,7 @@
 //   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
 //   buildSections(pg, recs, ctx) -> Section[]
 //   (a text whose paragraphs are justified to two edges is two texts: measuresApart)
-//   workingApart(secs, style) -> Section[]: a "Space for working" note printed as its text's last paragraph (Higher
+//   workingApart(secs, style) -> Section[]: a "Space for working" note printed as its text's last paragraph or line (Higher
 //     Computing Science 2019 Q4, 2022 Q2: "… 8 bits for the exponent." / "Space for working") a text of its own, to go
 //     with the space under it (assemble/frame.ts); a paper's only
 // A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
@@ -20,7 +20,7 @@
 // then gets its tracking and its kerning (runs.ts).
 
 import { isSpace, MIRRORED } from "../core/chars.ts";
-import { BASELINE, type Box, r2 } from "../core/geom.ts";
+import { BASELINE, type Box, r2, roundEven } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
@@ -33,7 +33,8 @@ export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
 
-export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number }
+export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number
+  steps?: readonly number[] }       // (the other line steps the document sets texts at: textprofile.ts)
 export interface Rec {
   glyphs: number[]; runs: Run[]; base: number; line: number; alone: boolean;
   items: number[];                  // its glyphs and formulas (−1 − the index in ph) in order
@@ -50,7 +51,7 @@ export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the sp
 export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
 export interface Section {
   t: "text"; x: number; y: number; w: number; paras: Para[]; page: number;
-  ps?: number; rot?: number;
+  ps?: number; lf?: number; rot?: number;
   lines: Rec[];                     // (its records, for the checks)
 }
 /** a formula as the text step places it: its run, where it printed, its page line (−1: a line of its own) */
@@ -198,7 +199,7 @@ const BESIDE = 1.5;                  // pt: a line whose baseline is this near a
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
   const style = ctx.style, letters = ctx.mcq ? recs.filter((r) => letter(r, ctx.options)) : [];
   const beside = (rec: Rec) => letters.some((l) => l !== rec && Math.abs(l.base - rec.base) <= BESIDE && l.x1 <= rec.x0 + 1);
-  type Sec = Section & { _x: number; _model: number; _ps?: number };
+  type Sec = Section & { _x: number; _model: number; _ps?: number; _lf?: number };
   const between = (a: Rec, b: Rec) => {               // (something printed between two lines over their extent)
     const x0 = Math.min(a.x0, b.x0), x1 = Math.max(a.x1, b.x1);
     if (recs.some((r) => r !== a && r !== b && a.base < r.base && r.base < b.base && r.x0 < x1 && r.x1 > x0)) return true;
@@ -209,18 +210,26 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     if (right === null || last.x1 > right + EDGE_TOL || last.x1 < right - NEAR_EDGE * style.size) return false;
     return last.x1 + style.space * style.size + firstWord(pg, rec) > right + 0.01;   // (the print's word space: its face's)
   };
-  const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | null => {
+  // a text's second line one of the document's other steps below its first (a step its texts print in runs of lines:
+  // textprofile.ts' steps) is set at that step, its lines judged by it from there, as by lf (N5 RMPS 2018's scheme sets
+  // texts at 12.3 pt beside its 12.78, AH Chemistry 2025's cells at 12.78 beside its 13.31: broken at every line once the
+  // document's step was measured exactly)
+  const ownStep = (st: number, size: number) => style.steps?.find((s) => Math.abs(st - s * size) <= STEP_TOL);
+  const own = (sec: Sec, rec: Rec, pred: number) => (sec._lf === undefined ? pred : layout.step(rec.runs, { ...style, lf: sec._lf }));
+  const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | "own" | null => {
     const last = sec.lines[sec.lines.length - 1]!;
     if (!last.alone || last.dir !== rec.dir || last.cell !== rec.cell) return null;   // (lines in two of a table's cells are
                                                       // two texts: AH CS 2026 MS Q8's code line in the cell under a note)
     if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)) || beside(rec))) return null;   // (an option's letter
                                                       // alone; an option's value starts on its letter's line: revised AH Chemistry 2013 Q10's equations)
-    const st = rec.base - sec._model;
-    const kind = Math.abs(st - pred) <= STEP_TOL ? "line" : Math.abs(st - pred - (sec._ps ?? style.ps)) <= STEP_TOL ? "para" : null;
+    const st = rec.base - sec._model, at = own(sec, rec, pred), size = layout.lineSize(rec.runs, style);
+    const kind = Math.abs(st - at) <= STEP_TOL ? "line" : Math.abs(st - at - (sec._ps ?? style.ps)) <= STEP_TOL ? "para"
+      : sec.lines.length === 1 && sec._lf === undefined && ownStep(st, size) !== undefined ? "own" : null;
     if (kind === null) return null;
     const item = rec.hang !== undefined;
-    const start = kind === "line" && !item ? sec._x + (sec.paras[sec.paras.length - 1]!.hang ?? 0) : sec._x;
+    const start = kind !== "para" && !item ? sec._x + (sec.paras[sec.paras.length - 1]!.hang ?? 0) : sec._x;
     if (Math.abs(rec.x0 - start) > STEP_TOL || between(last, rec)) return null;
+    if (kind === "own" && item) return null;
     if (item || kind === "para") { const ps = kind === "line" ? 0 : style.ps; if ((sec._ps ?? ps) !== ps) return null; }
     return kind;
   };
@@ -233,6 +242,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       for (let i = secs.length - 1; i >= 0 && !joined; i--) {
         const sec = secs[i]!, kind = step(sec, rec, pred);
         if (!kind) continue;
+        if (kind === "own") sec._lf = ownStep(rec.base - sec._model, layout.lineSize(rec.runs, style));   // (its own step from here)
         const fresh = kind === "para" || rec.hang !== undefined;
         if (fresh) { sec._ps = kind === "line" ? 0 : style.ps; sec.paras.push(para(rec)); }
         else {
@@ -241,7 +251,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
           p.runs.push(isSoft ? { lb: 1 } : { br: 1 }, ...rec.runs);
         }
         sec.lines.push(rec);
-        sec._model = fresh ? rec.base : sec._model + pred;   // (a paragraph's lines step from its first: the paragraph step,
+        sec._model = fresh ? rec.base : sec._model + (kind === "own" ? rec.base - sec._model : own(sec, rec, pred));   // (a paragraph's lines step from its first: the paragraph step,
                                                       //  printed as rounded and measured to a bin, is no error its lines inherit;
                                                       //  N5 History 2025's scheme measures 6.0 pt or 6.25 by its step's last digit)
         joined = true;
@@ -252,12 +262,14 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   return secs.flatMap((sec) => {
     const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
-    out.y = r2(first.base - layout.first(first.runs, style));
+    if (sec._lf !== undefined) out.lf = roundEven(sec._lf, 4);   // (its lines a step of their own)
+    const own = out.lf === undefined ? style : { ...style, lf: out.lf };   // (its first line placed as the site sets it: at its own
+    out.y = r2(first.base - layout.first(first.runs, own));               //  step, half its leading over the first line)
     const ends = sec.lines.map((l) => l.x1);
     out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - x0) : r2(Math.max(...ends) - x0);
     if (first.dir !== 0) {                            // (turned about its box's top-left corner)
       const g = pg.glyphs, k = first.glyphs.find((q) => !isSpace(g.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
-      const f = layout.first(first.runs, style);
+      const f = layout.first(first.runs, own);
       if (c < -0.99 && sec.lines.length === 1 && first.items.every((q) => q >= 0) && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!) {
         const ks = first.glyphs.filter((q) => !isSpace(g.c[q]!));   // (set leftwards, its ink over its baseline: mirrored, not turned
         out.x = r2(Math.min(...ks.map((q) => g.box[4 * q]!)));       //  (N5 Chemistry 2023 Q4's "+" and "H" in a diagram, symmetric):
@@ -344,9 +356,15 @@ function measuresApart(s: Section, edges: readonly (number | null)[], style: Sty
 export function workingApart(secs: readonly Section[], style: Style): Section[] {
   return secs.flatMap((s) => {
     const last = s.paras[s.paras.length - 1], n = last ? 1 + last.runs.filter((r) => r.lb || r.br).length : 0;
-    if (s.paras.length < 2 || s.rot !== undefined || !WORKING_ALONE.test(last!.runs.map((r) => r.s ?? "").join("")) || n >= s.lines.length) return [s];
-    const lines = s.lines.slice(-n), first = lines[0]!;
-    return [{ ...s, paras: s.paras.slice(0, -1), lines: s.lines.slice(0, -n) },
-      { t: "text" as const, x: r2(first.x0), y: r2(first.base - layout.first(first.runs, style)), w: r2(Math.max(...lines.map((l) => l.x1)) - first.x0), paras: [last!], page: s.page, lines }];
+    const apart = (keep: Para[], note: Para, k: number): Section[] => {   // (the note's k last lines a text of their own)
+      const lines = s.lines.slice(-k), first = lines[0]!;
+      return [{ ...s, paras: keep, lines: s.lines.slice(0, -k) },
+        { t: "text" as const, x: r2(first.x0), y: r2(first.base - layout.first(first.runs, style)), w: r2(Math.max(...lines.map((l) => l.x1)) - first.x0), paras: [note], page: s.page, lines }];
+    };
+    if (!last || s.rot !== undefined) return [s];
+    if (s.paras.length >= 2 && WORKING_ALONE.test(last.runs.map((r) => r.s ?? "").join("")) && n < s.lines.length) return apart(s.paras.slice(0, -1), last, n);
+    const cut = last.runs.findLastIndex((r) => r.lb || r.br);   // (or its last paragraph's last line: set at its text's own step
+    if (cut < 0 || !WORKING_ALONE.test(last.runs.slice(cut + 1).map((r) => r.s ?? "").join(""))) return [s];   //  under a full line)
+    return apart([...s.paras.slice(0, -1), { ...last, runs: last.runs.slice(0, cut) }], { runs: last.runs.slice(cut + 1) }, 1);
   });
 }

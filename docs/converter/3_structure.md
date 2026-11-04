@@ -455,7 +455,13 @@ first, and continues the first whose model carries on to it:
   set once: 0 for list items a line apart (written `ps: 0`), else the style's. The model baseline is the section's
   last line's predicted from the first line of its paragraph, so a paragraph step printed a little off the measured
   one is no error its lines inherit (N5 History 2025's scheme spaces paragraphs 6.0 or 6.25 pt over its lines' step:
-  carried down, a paragraph's last line fell off its text);
+  carried down, a paragraph's last line fell off its text). A text set at a leading of its own, one of the document's
+  other steps (`steps`, [1_reading.md](1_reading.md)): its second line joins it at that step, as one at `lf` would, and its lines are
+  judged by that step from there; the text carries it as its
+  own `lf`, its first line placed by it (half its leading over the line: placed by the document's, Higher Computing
+  Science 2019's prose stood 0.7 pt high), and in a body printed rounded keeps it in points as the document's step
+  (`target`, [5_assembly.md](5_assembly.md)). N5 RMPS 2018's scheme sets texts at 12.26 pt in a document stepping
+  12.78, which the document's step measured exactly broke at every line; ;
 - it starts at the section's left within `STEP_TOL` (a continuation line of a hanging paragraph, at its hang);
 - nothing is printed between the two lines over their extent (another record, or a drawing whose middle lies
   between);
@@ -499,8 +505,8 @@ order and its brackets mirrored (N5 Chemistry 2023 Q4's "+" and "H").
 ### Working notes in a text
 
 `workingApart` (paper only): a text of two paragraphs or more whose last is "Space for working" alone
-(`WORKING_ALONE`) is split in two, the note a text of its own, so assembly finds the space under it (Higher CS 2019
-Q4, 2022 Q2).
+(`WORKING_ALONE`), or whose last paragraph's last line is (set at the text's own step under a full line), is split in
+two, the note a text of its own, so assembly finds the space under it (Higher CS 2019 Q4, 2022 Q2).
 
 ## Runs
 

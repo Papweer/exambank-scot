@@ -13,7 +13,7 @@ const SPECIAL = { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, WIDE = {
 /** a document's text style, as the layout model reads it (its measured size, leading, paragraph step, scripts) */
 export function styleOf(m: DocMeasures): Style {
   const tp = m.text;
-  return { size: bodySize(m), lf: tp.lf, ps: tp.ps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
+  return { size: bodySize(m), lf: tp.lf, ps: tp.ps, steps: tp.steps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
 }
 
 /** a house-face document's kerning, decided once where it is printed unkerned throughout (DOC_PAIRS of the pairs

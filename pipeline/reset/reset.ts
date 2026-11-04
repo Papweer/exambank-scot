@@ -55,9 +55,12 @@ export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { grou
 
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
 
+/** a body of the house size printed rounded (SIZE_GRID): drawn at HOUSE_SIZE, its steps kept in points */
+const rounded = (size: number): boolean => size > HOUSE_SIZE && size <= HOUSE_SIZE + SIZE_GRID;
+
 export function target(ctx: QuestionContext, doc: SourceName, style: Style): { style: Style; scale: number } {
-  const scale = Math.min(1, HOUSE_SIZE / style.size), rounded = scale < 1 && style.size <= HOUSE_SIZE + SIZE_GRID;
-  let out: Style = { ...style, size: r2(style.size * scale), ...(rounded ? { lf: roundEven(style.lf / scale, 4) } : { ps: r2(style.ps * scale) }) };
+  const scale = Math.min(1, HOUSE_SIZE / style.size);
+  let out: Style = { ...style, size: r2(style.size * scale), ...(rounded(style.size) ? { lf: roundEven(style.lf / scale, 4) } : { ps: r2(style.ps * scale) }) };
   if (ctx.measures(doc).profile.body.family === "text-serif") {        // (the modern papers' spacing: the newest paper's)
     const newest = ctx.course.newest();
     if (newest) { const m = styleOf(ctx.measures(ctx.course.sourceOf(newest, "paper"))); out = { ...out, lf: m.lf, ps: m.ps, sup: m.sup, sub: m.sub }; }
@@ -76,7 +79,8 @@ const isCode = (t: TextIR) => {                       // (a text printing only c
   return rs.length > 0 && rs.every((r) => r.font === "code" || r.font === "serif");
 };
 
-/** a text's sizes times scale; code, Times and formulas keep their printed size */
+/** a text's sizes times scale; code, Times and formulas keep their printed size; its own steps scale with it, but in a
+ *  body printed rounded stay in points, as its document's do (target) */
 function scaleRuns(t: TextIR, printed: Style, scale: number): void {
   if (scale === 1) return;
   for (const p of t.paras) p.runs = p.runs.map((r): Run => {
@@ -85,7 +89,8 @@ function scaleRuns(t: TextIR, printed: Style, scale: number): void {
     if (r.font === "code" || r.font === "serif") return r.size !== undefined || r.s === undefined ? r : { ...r, size: r2(layout.size(r, printed)) };
     return r.size !== undefined ? { ...r, size: r2(r.size * scale) } : r;
   });
-  if (t.ps !== undefined) t.ps = r2(t.ps * scale);
+  if (rounded(printed.size)) { if (t.lf !== undefined) t.lf = roundEven(t.lf / scale, 4); }   // (a text at its own leading:
+  else if (t.ps !== undefined) t.ps = r2(t.ps * scale);                                       //  12.26 pt, not 12.21)
 }
 
 /** a text's first baseline, from its top, as the layout sets it */

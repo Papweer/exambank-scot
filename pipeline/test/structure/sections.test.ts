@@ -42,7 +42,9 @@ const other = (c: string, id: string, side: "paper" | "ms") =>
 test("sections: a working note printed as its text's last paragraph is a text of its own (Higher CS 2019 Q4)", () => {
   const os = other("higher-computing-science", "modern_2019_p1_q4", "paper");
   assert.equal(plain(find(os, "Space for working")), "Space for working");
-  assert.ok(!plain(find(os, "mantissa (including the sign bit)")).includes("Space for working"));
+  const text = os.find((x) => plain(x).includes("mantissa (including the sign bit)"));
+  assert.ok(text && !plain(text).includes("Space for working"));
+  assert.equal(text!.section.lf, 1.2);               // (its prose at the paper's other step, its code listings' 1.329 the paper's lf: whole)
 });
 
 test("sections: a last line longer than the line before it is no justified paragraph's (N5 Physics 2019 Q12's label)", () => {
@@ -111,4 +113,10 @@ test("a lone line with its spaces set tight, a graph's axis, is justified to its
   const s = claimSide(new QuestionContext(loadCourse("ah-biology"), "modern_2022_p2_q7", workerEnv()), "paper");
   const row = s.objects.find((o) => o.kind === "text" && o.section.paras[0]!.runs.some((r) => r.s?.startsWith("1988"))) as TextObj;
   assert.equal(row.section.paras[0]!.align, "ja");
+});
+
+test("sections: a text set at another of its document's line steps is one text at that step (N5 RMPS 2018 scheme Q21)", () => {
+  const t = other("n5-rmps", "modern_2018_p1_q21", "ms").find((x) => plain(x).includes("the father must"));   // (12.26 pt in a scheme stepping 12.78)
+  assert.ok(t && plain(t).includes("be present"), t && plain(t));
+  assert.equal(t!.section.lf, 1.1101);
 });
