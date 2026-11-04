@@ -7,7 +7,8 @@
 //     another design, among them)
 //   sameDesign(code, c, f) -> a letter printed in the face code codes, drawn as c in the site's face f, in its design
 //   heldAlong(t, lh) -> a text whose lines are held to their printed places along (the comparison's along): untracked,
-//     no Trebuchet MS letter, SAME_SHARE of its letters in their printed design
+//     nothing drawn in sqa-scheme (spacedAsSet), SAME_SHARE of its letters in their printed design
+//   spacedAsSet(face) -> a drawn face whose lines keep their letters' printed widths but not their printed spacing
 //   SOURCES_FILE: where each of sqa-font's glyphs was traced from (tools/sqa_font.py)
 //   KEEPS, SAME_SHARE: a frame's scale and a line's share of letters in their design for its places to be held
 //   SET_WITH: how far after a line's end a thing was set with it, for the re-set and the comparison alike
@@ -62,10 +63,20 @@ export function sameDesign(code: string, c: string, f: string): boolean {
   return d === "font" && (OF_FACE[code]?.includes(SOURCES[styleOf(f)]?.[c] ?? "") ?? false);
 }
 
-/** a text whose lines the comparison holds to their printed places along: not tracked, no letter printed in Trebuchet
- *  MS, SAME_SHARE of its letters (lh: their face codes, printedLetters' order) drawn in their printed design */
+/** a drawn face whose lines are not judged along: sqa-scheme draws Trebuchet MS on its printed advances, but a re-set
+ *  line's spaces as the fit sets them, not as Word stretched them, and some documents print other advances. Measured
+ *  2026-11-04 (B step 4): judged along like the rest, N5 and Higher Mathematics and Higher History's misses
+ *  of 2 pt or more went about 60 to 1,400, and their histogram from 0.25 pt up has no gap to set POS_ALONG in: words
+ *  2.5 pt apart word by word across a justified line (N5 Mathematics 2014 P1 Q6), 904 in Higher History 2015's scheme
+ *  alone (group O and P's fit and justification), and Higher Physics 2015's letters about 1.5% narrower
+ *  than the face's */
+export const spacedAsSet = (f: string): boolean => f.startsWith("Scheme");
+
+/** a text whose lines the comparison holds to their printed places along: not tracked, no letter drawn in a face spaced
+ *  as set, SAME_SHARE of its letters (lh: their face codes, printedLetters' order) drawn in their printed design */
 export function heldAlong(t: { paras: readonly { track?: number; runs: readonly Run[] }[] }, lh: string): boolean {
-  if (lh.includes("m") || t.paras.some((p) => p.track || p.runs.some((r) => r.track))) return false;
+  if (t.paras.some((p) => p.track || p.runs.some((r) => r.track || (/\S/.test(r.s ?? "") && spacedAsSet(face(r)))))) return false;   // (letters
+                                                      //  drawn so: spaces between other faces' are no line spaced as set)
   let n = 0, same = 0;
   for (const p of t.paras) for (const r of p.runs) for (const c of [...(r.s ?? "")]) {
     if (!c.trim() || isSelector(c)) continue;

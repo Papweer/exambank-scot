@@ -350,9 +350,9 @@ frame is re-set), placed by the ink in its own box within `LETTER_SHIFT` (0.15 e
 pixel at least) explaining ink, its neighbours' overlapping boxes left out:
 
 - a letter in its own design fails at `AREA_LETTER` (0.006 em²) or, in place, by its place: `POS`, or `POS_MS`
-  (2 pt) along its line for a letter printed in Trebuchet MS (drawn on Trebuchet 2010's widths with its paragraph's
-  tracking, a word mid-line sits a point or two off); the word's letters in their own design are weighed together, as
-  a house word is;
+  (2 pt) along its line for a letter drawn in sqa-scheme (`spacedAsSet`: its letters on their printed advances, its
+  line's spaces as the fit sets them, not as Word stretched them); the word's letters in their own design are weighed
+  together, as a house word is;
 - a letter in another design (the Black, a face the site has not, a raised full stop drawn as a middle dot) is judged
   at the formula look's tolerance, `FAR` (0.15 em), and `AREA_OTHER` (0.025 em²).
 
@@ -362,7 +362,12 @@ grew). Each line's move is its letters' median offset down (by their baselines, 
 its own design fails `POS_DOWN` (1 pt) off its line's move down, `POS_DOWN_OTHER` (1.5 pt) on a line mostly in
 another design than printed, or `POS_ALONG` (2 pt) along off the word before it (a jump, not the drift of widths a
 little apart). Along is judged only on a line with `SAME_SHARE` (0.8) of its letters in their own design, not
-tracked, with no Trebuchet MS letters. A re-broken text's places are not judged.
+tracked, with nothing drawn in sqa-scheme. Judged along like the rest (2026-11-04), N5 and Higher
+Mathematics and Higher History's misses of 2 pt or more went about 60 to 1,400, with no gap in their sizes to set a
+tolerance in: a justified line's words a few points off word by word, its spaces stretched in print and not in the
+re-set (the fit's), and documents whose Trebuchet MS advances differ from the face's. The
+re-set holds the same lines (`heldAlong`), so the two never pull a line two ways. A re-broken text's places are not
+judged.
 
 A turned text is compared in its own frame: both sides' planes sampled along its line from its corner, an em round.
 Words with a circled number or capital (`CIRCLED`, ① to ⑳, Ⓐ to Ⓩ) are not checked: sqa-font's rings are another

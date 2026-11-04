@@ -15,11 +15,11 @@
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
 // by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
-// letter printed in Trebuchet MS along its line at POS_MS (drawn on Trebuchet 2010's widths, its paragraph's tracking).
+// letter drawn in sqa-scheme along its line at POS_MS (its spacing as set, not as printed: design.ts' spacedAsSet).
 // A re-set text's words by their places against each other (re-setting moves whole blocks): each line's move from its
 // letters (down their median, along its first word's), a word in its own design off it down by POS_DOWN
 // (POS_DOWN_OTHER on a line mostly in another design) or along by POS_ALONG off the word before it (a jump, not
-// widths' drift; along only on a line of SAME_SHARE in their own design, not tracked, without Trebuchet MS's).
+// widths' drift; along only on a line of SAME_SHARE in their own design, not tracked, with nothing spaced as set).
 // Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is accounted for at
@@ -30,7 +30,7 @@ import { and, andNot, at, blobs, crop, dilate, inkRows, mask, or, overlap, place
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
 import { CIRCLED } from "../core/chars.ts";
-import { SAME_SHARE, sameDesign } from "../text/design.ts";
+import { SAME_SHARE, sameDesign, spacedAsSet } from "../text/design.ts";
 import { r2 } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 
@@ -45,8 +45,8 @@ export const SCRIPT = 0.85;         // a letter printed under this share of its 
                                     // shares of their text's tallest, scripts' 0.66-0.78, none from 0.78 to 0.90, then 0.90 up)
 export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
 export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
-export const POS_MS = 2;            // pt along its line: a letter printed in Trebuchet MS, drawn on Trebuchet 2010's widths (up to
-                                    // 0.1 em a letter apart) on its paragraph's tracking, mid-line (N5 CS 2016's, 1.0-1.7 pt off)
+export const POS_MS = 2;            // pt along its line: a letter drawn in sqa-scheme, its line spaced as set and not as printed
+                                    // (design.ts' spacedAsSet: a justified line's words up to a few points off, word by word)
 export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
 export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
 export const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing (TOL at AH Physics 2019 Q11's 2 pt label is
@@ -120,16 +120,16 @@ export interface WordBad { id: string; text: string; box: number[]; area?: numbe
 /** a re-set text's line as drawn against its print: its move (pt; down: its letters' median, by their baselines;
  *  along: its first word's letters', its start), whether its letters are drawn in the designs they printed in (same:
  *  SAME_SHARE of them; down then judged to POS_DOWN, else POS_DOWN_OTHER, another design's ink fitted to the print a
- *  little apart) and whether along is judged (same, on its printed widths: not a tracked line's nor one with Trebuchet
- *  MS's letters), its printed baseline (the frame's pt), its letters' number n and median scale s (drawn over
+ *  little apart) and whether along is judged (same, on its printed widths: not a tracked line's nor one with letters
+ *  drawn spaced as set, sqa-scheme's), its printed baseline (the frame's pt), its letters' number n and median scale s (drawn over
  *  printed), its first word and its words' drawn box; its words are judged down against its move, along each against
  *  the word before it (from its start, at their size) */
 export interface LineMove { l: number; n: number; size: number; move: [number, number]; same: boolean; along: boolean; base: number; s: number; text: string; box: number[]
   ends: [number, number] }          // (box: as drawn, the frame's pt; ends: its printed letters' first and last edge, the planes' px
                                     // over S; size: theirs, printed)
 export const POS_ALONG = 2;         // pt along its line: a re-set word off the word before it, or a line's start off its print
-                                    // (Times in sqa-serif drifts up to 1 pt by a line's tenth word); Trebuchet MS's, drawn on
-                                    // Trebuchet 2010's widths, not judged
+                                    // (Times in sqa-serif drifts up to 1 pt by a line's tenth word); a line drawn in sqa-scheme
+                                    // not judged (spacedAsSet)
 export const POS_DOWN = 1;          // pt down: a re-set word off its line, or a line off its print where the frame keeps it
 export const POS_DOWN_OTHER = 1.5;  // pt down: on a re-set line mostly in another design than printed (an old paper's Times re-set
                                     // in the house sans: its letters fitted 1.0-1.3 pt apart)
@@ -201,11 +201,11 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       const area = ink.most / (lem * lem), limit = same ? AREA_LETTER : AREA_OTHER;
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
-      const along = t.lh[k] === "m" ? POS_MS : POS;
+      const along = spacedAsSet(ch.f) ? POS_MS : POS;
       if (t.reset) {                                  // (any face's: down by its baseline, its box's top moving with its size;
         const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], down: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2), ends: [pb[0], pb[2]], sz: [] }).get(l)!;   //  along
         const a: At = { x: ink.off[0] - carryPx - (sk - 1) * (pb[0] - ln.x0), y: ink.off[1] + (sk - 1) * t.A * psz * S, base: pb[1] + t.A * psz * S, s: sk };   //  from its line's
-        ln.at.push(a); ln.ms ||= t.lh[k] === "m"; if (same) ln.same++;
+        ln.at.push(a); ln.ms ||= spacedAsSet(ch.f); if (same) ln.same++;
         if (!"()[]{}".includes(ch.c)) ln.down.push(a.y);   // (a bracket stands on no baseline: printed stretched, its ink no measure of the line's move, N5 Physics 2017 scheme Q1's "(1)")
         ln.ends = [Math.min(ln.ends[0], pb[0]), Math.max(ln.ends[1], pb[2])]; ln.sz.push(psz);   //  first letter, at its size)
         if (ln.wi === wi) ln.first.push(a.x);
@@ -222,7 +222,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
     else { const heavy = boldness(word.text, letters, t.lw) ?? weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) });
-      else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
+      else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => spacedAsSet(c.ch.f)) ? ownX : [], y: ownY }); }
   }
   if (!t.edited && j !== t.lh.length && last) {      // (both ends: a word lost at the end, or one drawn the print has not)
     const d = t.lh.length - j;
