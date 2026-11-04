@@ -1490,16 +1490,21 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   await page.mouse.move(5, 5);
   await page.evaluate(() => { BD.zoom = null; bdFit(); const s = $(".bd-sheets"); scrollBy(0, s.getBoundingClientRect().top - 150); });
   const p0 = await pt();
-  await page.evaluate(([x, y]) => {
+  const still = await page.evaluate(([x, y]) => {
     const el = document.elementFromPoint(x, y);
     const ptr = (type, id, dx) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
     const gest = (type, scale) => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale }));
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40); gest("gesturestart", 1);
+    const scrolls = () => [scrollY, $(".bd-scroll").scrollLeft, BD.z].join();
+    const before = scrolls();
     for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 5 * i); ptr("pointermove", 2, 40 + 5 * i); gest("gesturechange", (80 + 10 * i) / 80); }
+    const during = scrolls();
     ptr("pointerup", 1, -80); ptr("pointerup", 2, 80); gest("gestureend", 2);
+    return during === before;
   }, at);
   const p1 = await pt();
-  check(p1[2] > p0[2] * 1.5 && Math.abs(p1[0] - p0[0]) < 1 && Math.abs(p1[1] - p0[1]) < 1, "an iPad's pinch zooms the builder's pages about the fingers, its gesture events not moving the page", JSON.stringify({ p0, p1 }));
+  check(still && p1[2] > p0[2] * 1.5 && Math.abs(p1[0] - p0[0]) < 1 && Math.abs(p1[1] - p0[1]) < 1,
+    "an iPad's pinch stretches the builder's pages about the fingers, nothing scrolled or zoomed until a finger lifts, its gesture events not moving the page", JSON.stringify({ still, p0, p1 }));
   await page.evaluate(() => { BD.zoom = null; bdFit(); });
   await page.evaluate(() => { state.basket = []; BD.space.clear(); BD.pbreaks.clear(); });
 }

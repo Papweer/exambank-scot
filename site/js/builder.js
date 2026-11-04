@@ -145,13 +145,16 @@ function bdFit() {
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
   bdPlaceTools();
 }
-const bdObs = new ResizeObserver(() => bdFit());
+const bdObs = new ResizeObserver(() => { if (!bdPinch?.live) bdFit(); });   // (a pinch's stretch fitted as it is made)
 
 // The pages zoomed as a question or a sheet is (zoom.js; the maintainer's bug list, 2026-10-29): Ctrl and the wheel or
 // a trackpad's pinch over them, a pinch on a touch screen (a finger alone scrolls), Safari's gesture; 30 % to 300 %,
 // the point under the pointer or the fingers' middle kept where it is (moved with them): a gesture keeps the pages'
-// point it started on (bdPointAt) and puts it back under its pointer or the fingers at every step, as zoom.js does, so
-// a long pinch gathers no rounding of the scroll
+// point it started on (bdPointAt) and puts it back under its pointer or the fingers, so a long pinch gathers no
+// rounding of the scroll. A touch screen's pinch only stretches the pages as the fingers move (bdPinchLive: a transform
+// over their scale, nothing laid out or scrolled), and the zoom is made as a finger lifts (bdPinchSettle), as the
+// editor's and a sheet's pinch are: on an iPhone, the page scrolled by the script while the fingers were down fought
+// Safari's own scrolling, and jumped about. The browser's own pan is held off meanwhile (the touchmove below)
 const BD_ZMIN = 0.3, BD_ZMAX = 3;
 const bdPointAt = (sheets, [x, y]) => { const r = sheets.getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z]; };   // (in pt)
 function bdZoomAt(sheets, at, zoom, p = bdPointAt(sheets, at)) {   // zoomed, the pages' point p at a point of the screen
@@ -169,22 +172,38 @@ document.addEventListener("wheel", ev => {
   bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
 }, { passive: false });
 let bdPinch = null, bdGesture = null;                      // (the fingers on the pages: where each is; Safari's gesture: its start)
-const bdPinchNow = () => Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), p: bdPointAt(bdPinch.s, zmMid(bdPinch.ps)) });   // (from here)
+function bdPinchNow() {                                    // a pinch from here: the zoom, the fingers' spread, the point between them
+  bdPinchSettle();
+  Object.assign(bdPinch, { k0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), p: bdPointAt(bdPinch.s, zmMid(bdPinch.ps)) });
+}
+function bdPinchLive() {                                   // stretched to the fingers' spread, its point under their middle
+  const g = bdPinch, m = zmMid(g.ps), k = Math.min(BD_ZMAX, Math.max(BD_ZMIN, g.k0 * zmSpread(g.ps) / g.d0)), z = k * PRINT;
+  const t = g.live?.t || [0, 0], r = g.s.getBoundingClientRect(), lo = [r.left - t[0], r.top - t[1]];   // (where it lies, unmoved:
+  g.live = { k, m, t: [0, 1].map(i => m[i] - lo[i] - g.p[i] * z) };                                       //  its scale is about its top left)
+  g.s.style.transform = `translate(${g.live.t[0]}px, ${g.live.t[1]}px) scale(${z})`;
+}
+function bdPinchSettle() {                                 // the stretch made a zoom: the same view, the pages drawn at it
+  const live = bdPinch?.live;
+  if (!live) return;
+  bdPinch.live = null;
+  if (bdPinch.s.isConnected) bdZoomAt(bdPinch.s, live.m, live.k, bdPinch.p);
+}
 document.addEventListener("pointerdown", ev => {
   const s = ev.pointerType === "touch" && bdSheetsAt(ev.target);
   if (!s) return;
-  if (bdPinch?.s !== s) bdPinch = { s, ps: new Map() };
+  if (bdPinch?.s !== s) { bdPinchSettle(); bdPinch = { s, ps: new Map() }; }
   bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
   bdPinchNow();
 });
 document.addEventListener("pointermove", ev => {
   if (!bdPinch?.ps.has(ev.pointerId)) return;
   bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  if (bdPinch.ps.size < 2) return;                         // (one finger: the page's own scroll)
-  bdZoomAt(bdPinch.s, zmMid(bdPinch.ps), bdPinch.z0 * zmSpread(bdPinch.ps) / bdPinch.d0, bdPinch.p);
+  if (bdPinch.ps.size > 1) bdPinchLive();                  // (one finger: the page's own scroll)
 });
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => {
-  if (!bdPinch?.ps.delete(ev.pointerId)) return;
+  if (!bdPinch?.ps.has(ev.pointerId)) return;
+  bdPinchSettle();
+  bdPinch.ps.delete(ev.pointerId);
   if (!bdPinch.ps.size) bdPinch = null;
   else bdPinchNow();
 });
@@ -1257,7 +1276,7 @@ document.addEventListener("pointermove", ev => {
 });
 document.addEventListener("pointerup", () => bdDragEnd(true));
 document.addEventListener("pointercancel", () => bdDragEnd(false));
-document.addEventListener("touchmove", ev => { if (bdDrag?.on || bdSpaceDrag) ev.preventDefault(); }, { passive: false });   // (no scrolling while a row or a handle is held)
+document.addEventListener("touchmove", ev => { if (bdDrag?.on || bdSpaceDrag || bdPinch?.ps.size > 1) ev.preventDefault(); }, { passive: false });   // (no scrolling while a row or a handle is held, or the pages pinched)
 document.addEventListener("contextmenu", ev => { if (bdDrag?.touch && ev.target.closest?.(".bd-crow")) ev.preventDefault(); });   // (a long press holds the row)
 document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
 
