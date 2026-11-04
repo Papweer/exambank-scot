@@ -1,5 +1,5 @@
 // End-to-end check of the website (site/build/, made by `.venv/bin/python site/build.py`) in a headless browser:
-//   npm test                          (Firefox where Playwright has it, else Chromium, as on trinity; BROWSER=chromium or firefox to choose)
+//   npm test                          (Firefox where Playwright has it, else Chromium, as on the run machine; BROWSER=chromium or firefox to choose)
 // Serves the build on a free local port (site/serve.py: the page at every address, as a host serves it), walks every
 // page (Browse, a question's page by its address, Back and Forward, Practice in both modes and a shared set, the paper
 // builder with its covers, marking instructions, export and a share link, a question's credits on its page and on a built

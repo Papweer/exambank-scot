@@ -24,3 +24,6 @@ tests/out/
 site/build/
 site/.wrangler/
 
+
+# The AI sessions' working rules: kept on the maintainer's machine, out of the repository
+CLAUDE.md

@@ -1021,7 +1021,7 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
   `script_gap` do); operators spaced by ink alone (each formula's fit cancels what else is set wider or narrower, so
   ink and fit together); a matrix's edges spaced by its cells' ink (worse than TeX's).
 - **No store of typesets on disk.** A typeset costs about a millisecond in the worker (Higher Physics' formulas on
-  neo: 1.1 ms each, MathJax started in an eighth of a second); each worker memoises them.
+  the run machine: 1.1 ms each, MathJax started in an eighth of a second); each worker memoises them.
 - **Every per-formula setting can be changed in the editor**: `rel`, `bin`, `num` and `arrow` on the sign picked in the
   formula, `eq` ("Set as" the paper's or the scheme's), `ss`, `ss2`, `sy`, `digits` and `letters` for the whole formula
   ([../site/editor.md](../site/editor.md)). A setting the editor could not show is not stored; global tuning needs no
