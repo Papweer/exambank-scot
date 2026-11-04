@@ -117,6 +117,6 @@ test("a lone line with its spaces set tight, a graph's axis, is justified to its
 
 test("sections: a text set at another of its document's line steps is one text at that step (N5 RMPS 2018 scheme Q21)", () => {
   const t = other("n5-rmps", "modern_2018_p1_q21", "ms").find((x) => plain(x).includes("the father must"));   // (12.26 pt in a scheme stepping 12.78)
-  assert.ok(t && plain(t).includes("be present"), t && plain(t));
+  assert.ok(t && plain(t).includes("be present"));
   assert.equal(t!.section.lf, 1.1101);
 });
