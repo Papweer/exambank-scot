@@ -201,9 +201,10 @@ Code: `home.js`, `home.css`. Address: `/<course>/home`. The logo and `/` open it
 
 The page has two parts:
 
-- **The course.** The course shown is on a panel with Change course. Below it are figures: the questions on the course,
-  past papers, the years, and each section's questions where the exam has more than one section (`hmCourse`): "multiple
-  choice", or a named section as "Section 1: Your research".
+- **The course.** The course's name is on a panel with Change course. Below it are figures: the questions on the
+  course, past papers, the years, and each section's questions where the exam has more than one section (`hmCourse`):
+  "multiple choice", or a named section as "Section 1: Your research". They are words on the panel, without tiles of
+  their own: a tile looks like a button.
 - **Four cards, one per page**, in the bar's order: Find a question (Browse), Practise questions (Practice), Make a paper
   (Paper builder), Your papers and questions (My library). The cards are alike: each names its page as the bar does,
   says what it does in a line or two, and has an accent button to go there (`HM_PAGES`).

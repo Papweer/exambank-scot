@@ -3,13 +3,12 @@
 .hm { display: flex; flex-direction: column; gap: var(--gap-lg); max-width: 980px; margin: 0 auto; padding-top: 6px; }
 .hm-text { max-width: 76ch; color: var(--subtext0); line-height: 1.5; }
 
-/* the course shown: its name and Change course, its figures */
+/* the course shown: its name and Change course, its figures (words on the panel, no tiles: a tile looks like a button) */
 .hm-course { display: flex; flex-direction: column; gap: 16px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
-.hm-chead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hm-eyebrow { display: block; margin: 0 0 4px; color: var(--faint); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.hm-chead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .hm-cname { margin: 0; font-size: 1.4em; font-weight: 600; }
-.hm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0; }
-.hm-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--base); }
+.hm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, max-content)); gap: 14px 24px; margin: 0; }
+.hm-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
 .hm-figures dt { color: var(--subtext0); font-size: .88em; }
 .hm-figures dd { margin: 0; font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -24,7 +23,7 @@
 .hm-page { color: var(--subtext0); font-size: .88em; }
 @container app (max-width: 959px) { .hm-cards.hm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container app (max-width: 559px) { .hm-cards, .hm-cards.hm-row { grid-template-columns: minmax(0, 1fr); }
-                                    .hm-figures > div { padding: 8px 10px; } .hm-figures dd { font-size: 1.2em; } }
+                                    .hm-figures dd { font-size: 1.2em; } }
 
 /* the start page's way to About; About (home.js): one column of prose */
 .ab { max-width: 760px; margin: 0 auto; }

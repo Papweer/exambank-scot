@@ -17,7 +17,7 @@ function hmCourse() {                                      // the course shown, 
   const types = sectioned() ? courseSections().map(([k, name], i) => [on.filter(e => sectionOf(e) === k).length,   // ("Section 1: Your research",
     paperCourse() ? name : namedSections() ? (ownNameOf(k) ? `Section ${i + 1}: ${shortOfSection(k)}` : name) : name.toLowerCase()]) : [];                 //  "multiple choice", "Paper 1")
   const figures = [[on.length, "questions on the course"], [papers, "past papers"], [`${C.years[0]}–${C.years[1]}`, "years"], ...types];
-  return `<section class="hm-course" aria-labelledby="hm-cname"><div class="hm-chead"><div><span class="hm-eyebrow">The current course</span><h1 class="hm-cname" id="hm-cname">${esc(C.name)}</h1></div>
+  return `<section class="hm-course" aria-labelledby="hm-cname"><div class="hm-chead"><h1 class="hm-cname" id="hm-cname">${esc(C.name)}</h1>
       ${btn("Change course", "", { kind: "ghost", sm: true, attrs: 'data-act="course-menu" aria-haspopup="true"' })}</div>
     <dl class="hm-figures">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></section>`;
 }
