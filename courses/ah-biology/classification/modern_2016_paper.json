@@ -94,7 +94,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -108,8 +108,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Myosin movement along actin in muscle contraction is not named in the current key areas; this is old CfE AH content (2016-19) and is not on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -866,7 +866,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "CELLS.protein_structure",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

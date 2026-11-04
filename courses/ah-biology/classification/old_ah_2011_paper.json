@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Carbohydrate structure (glycosidic bonds in cellobiose, beta 1,4 linkage) is not in the current course's key areas; it was part of the old AH unit."
+  "course_note": "Carbohydrate structure (glycosidic bonds, the beta 1,4 linkage in cellobiose) is not named in the current course's key areas; it was part of the old AH course."
  },
  {
   "marks": 1,
@@ -63,7 +63,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plant tissue culture terms (explant, callus, protoplast) belong to the old AH biotechnology/plant cell culture content, which the current course does not have."
+  "course_note": "Plant tissue culture terminology (explant, callus, protoplast) is old AH biotechnology content (micropropagation and plant cell culture) that the current course specification does not list."
  },
  {
   "marks": 1,
@@ -72,12 +72,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.data",
      "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -87,8 +87,8 @@
   ],
   "q": 4,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Plant tissue culture and the effects of auxin and cytokinin on root and shoot development belong to the old AH Biotechnology unit, not the current key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -110,7 +110,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Formation of fats by condensation of glycerol and fatty acids (ester linkage) is old AH biological molecules content; the current AH key areas do not name it."
+  "course_note": "Ester linkage formed by condensation of glycerol and fatty acids is old AH biological molecules content; the current AH key areas (lipids are only said to be synthesised in the SER) do not name fat formation or ester linkages."
  },
  {
   "marks": 1,
@@ -132,7 +132,7 @@
   "q": 6,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nucleotide base structure (purine and pyrimidine rings) is not named in the current AH Biology key areas; it is Higher-level DNA content, so the question has no current-course topic."
+  "course_note": "Purine/pyrimidine base structure (guanine as a double-ring purine) is not listed in the current AH Biology key areas; it is DNA structure content from earlier courses, so the single part is off the course."
  },
  {
   "marks": 1,
@@ -165,7 +165,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -177,8 +177,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single part tests glycoproteins as the molecules responsible for cell-cell recognition. This was old AH membrane content. The current key areas (fluid mosaic model, integral and peripheral proteins, channels, transporters, receptors for signalling) do not name cell recognition by cell-surface glycoproteins."
  },
  {
   "marks": 1,
@@ -231,7 +231,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -259,7 +259,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -270,7 +270,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Restriction enzyme digestion of DNA (BamHI, EcoRI cut sites and fragment counts) is not a key area of the current course."
+  "course_note": "Restriction enzyme digestion of DNA (BamHI and EcoRI cut sites, counting fragments from a diagram) is not a key area of the current course; it came from the old AH recombinant DNA content."
  },
  {
   "marks": 1,
@@ -283,7 +283,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -294,7 +294,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Food webs with producers, herbivores, omnivores and carnivores are old AH Section A ecology content (trophic levels), which the current AH key areas do not name."
+  "course_note": "Identifying producers, herbivores, omnivores and carnivores in a food web (trophic levels) is old AH ecology content; the current key areas do not name food webs or trophic levels."
  },
  {
   "marks": 1,
@@ -303,7 +303,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -317,8 +317,8 @@
   ],
   "q": 14,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Energy capture by producers in an ecosystem (percentage of solar energy used in photosynthesis) is old AH ecology content; the current course has no energy flow in ecosystems key area."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -340,7 +340,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Ecological efficiency and energy transfer between trophic levels (ecosystem energy flow and productivity) is old AH Environmental Biology content that the current course does not have."
+  "course_note": "Ecological efficiency and the percentage of energy transferred between trophic levels (energy flow and productivity in ecosystems) is not in the current course key areas."
  },
  {
   "marks": 1,
@@ -351,7 +351,7 @@
     "marks": 1,
     "topic": "ORG.evolution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -384,7 +384,7 @@
   "q": 17,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nitrogen cycle and nitrogenase in nitrogen fixation belong to the old AH Biotechnology unit (nitrogen fixation), which the current course does not have."
+  "course_note": "The nitrogen cycle and the enzyme nitrogenase (nitrogen fixation) belong to the old AH Biotechnology unit; the current course specification does not list them."
  },
  {
   "marks": 1,
@@ -406,7 +406,7 @@
   "q": 18,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Leghaemoglobin and nitrogen fixation in root nodules belong to the old AH Biotechnology unit; the current course has no key area on them."
+  "course_note": "Leghaemoglobin and nitrogen fixation in root nodules belong to the old AH Biotechnology unit (nitrogen fixation); the current course has no key area on them."
  },
  {
   "marks": 1,
@@ -428,7 +428,7 @@
   "q": 19,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nitrogen cycle bacteria (denitrification by Pseudomonas, nitrification, nitrogen fixation) belong to the old AH Biotechnology/environmental content; the current course has no such key area."
+  "course_note": "Nitrogen cycle bacteria (denitrification by Pseudomonas in waterlogged soil, nitrification by Nitrobacter and Nitrosomonas, nitrogen fixation by Rhizobium) are not named in any key area of the current course."
  },
  {
   "marks": 1,
@@ -450,7 +450,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Density-dependent and density-independent population effects (ecology) are not in the current course's key areas; the question tests old AH population ecology content."
+  "course_note": "Density-dependent and density-independent effects on populations (population ecology) are not named in any key area of the current course (niches, parasitism, evolution, etc.), so the single part is off the course."
  },
  {
   "marks": 1,
@@ -472,7 +472,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Batesian and Müllerian mimicry as defence against predators is old AH animal behaviour content that the current course does not name."
+  "course_note": "Batesian and Müllerian mimicry (a palatable mimic resembling an unpalatable model) as defence against predators is old AH animal behaviour content (defence against predators) that the current course key areas do not name."
  },
  {
   "marks": 1,
@@ -494,7 +494,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Insect diapause and types of dormancy (hibernation, aestivation) belong to the old AH metabolism and survival content; the current course's key areas do not name them."
+  "course_note": "Dormancy in insects (diapause, hibernation, aestivation) comes from the old AH 'metabolism and survival' content. The current key areas do not name it."
  },
  {
   "marks": 1,
@@ -518,7 +518,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Tests regulators and conformers (internal environment against external variation and habitat range), which the current key areas do not name."
+  "course_note": "Tests regulators and conformers (how the internal environment varies with the external environment, and so which animal can occupy the widest range of habitats), content from the old AH Physiology/environmental physiology that the current key areas do not name."
  },
  {
   "marks": 1,
@@ -540,7 +540,7 @@
   "q": 24,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Eutrophication is an old AH Environmental Biology content point (the 2011 paper's course) that the current course does not name; the whole question is off the course."
+  "course_note": "Eutrophication (nutrient enrichment of water bodies) was old AH Environmental Biology content. The current course specification does not list it, so the single marked part is off the course."
  },
  {
   "marks": 1,
@@ -562,7 +562,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Agricultural ecosystem effects of monoculture, hedgerow clearance, soil erosion, species diversity and insect pests belong to the old AH Environmental/Biotechnology content, not the current key areas."
+  "course_note": "The question tests ecological effects of agricultural monoculture (hedgerow clearance, herbicide use, soil erosion, species diversity, insect pest density), which the current key areas do not list. It is not field techniques, niches or parasitism, so it takes the off-the-course code."
  },
  {
   "marks": 14,
@@ -621,7 +621,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -647,8 +647,10 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "ORG.parasitism",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -659,8 +661,10 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "ORG.parasitism",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -845,7 +849,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -873,7 +877,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -910,7 +914,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1077,7 +1081,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (prokaryote v eukaryote cells: ultrastructure, cell walls, plasmodesmata, plant cell features) is largely not in the current course; option B (cell cycle and its control, oncogenes, checkpoints) is on the course."
+  "course_note": "Option A (prokaryotic v eukaryotic cells: organisation of genetic material, ultrastructure, cell walls, capsule, pili, plasmodesmata, plant cell features) is not in the current course's key areas; both parts A.i and A.ii are off. Option B (cell cycle, checkpoints, mitosis, proto-oncogenes and tumour suppressors) is on the course."
  },
  {
   "marks": 7,
@@ -1229,7 +1233,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Industrial enzymes in fruit juice production (pectinase, cellulase, arabanase) belong to the old AH Biotechnology unit, which the current course no longer has."
+  "course_note": "Industrial enzymes in fruit juice production (pectinase, cellulase, arabanase breaking down plant cell wall components) belong to the old AH Biotechnology unit; the current course has no such content."
  },
  {
   "marks": 4,
@@ -1250,7 +1254,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1276,7 +1280,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy",
      "SKILLS.data"
@@ -1303,9 +1307,10 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.numeracy"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1315,7 +1320,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1354,7 +1359,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Optimal foraging and prey choice (parts a.ii, b, c) belong to the old AH Animal Behaviour unit; the current course does not name them. Part a.i only reads a graph."
+  "course_note": "Parts b and c test optimal foraging and prey choice (net energy gain, encounter rate and search time), which belong to the old AH Animal Behaviour unit and are not named in the current course. Parts a.i and a.ii need only the question's graph and are on the course."
  },
  {
   "marks": 5,
@@ -1376,7 +1381,7 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "Nature and nurture in behavioural development, comparing invertebrates and primates by life span, is from the old AH Animal Behaviour unit (nature and nurture, learning); the current course does not have it."
+  "course_note": "Nature and nurture in behavioural development (innate behaviour, learning, imprinting, habituation, cultural transmission) compared across invertebrates and primates by life span is from the old AH Animal Behaviour unit (nature and nurture, learning); the current course key areas do not list it."
  },
  {
   "marks": 7,
@@ -1409,7 +1414,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "ORG.behaviour",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1421,8 +1426,10 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1458,7 +1465,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Mostly old AH Animal Behaviour content (parental care, selfish genes, control in a behaviour experiment); parts a.ii, b and c test content the current course lacks, while a.i, d and e fit the current ORG.behaviour and INV topics."
+  "course_note": "Part a.ii (why genes controlling the behaviour might be called 'selfish') tests the selfish-gene idea from the old AH Animal Behaviour unit, which the current key areas do not name. The other parts are on the current course."
  },
  {
   "marks": 3,
@@ -1528,7 +1535,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "Atherosclerosis leading to myocardial infarction belongs to the old AH Physiology, Health and Exercise unit (cardiovascular disease), which the current course no longer has."
+  "course_note": "Atherosclerosis and myocardial infarction (plaque formation, thrombus, coronary artery blockage) is cardiovascular disease content from the old AH Physiology, Health and Exercise unit, which the current course does not list."
  },
  {
   "marks": 6,
@@ -1549,7 +1556,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1563,7 +1570,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1577,7 +1584,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1591,8 +1598,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests the old AH Physiology, Health and Exercise unit (blood lipids, HDL and LDL, statins and cardiovascular risk), which the current course does not include."
+  "on_course": "partial",
+  "course_note": "Part (a) tests the old AH Physiology, Health and Exercise unit (lifestyle factors that raise HDL:LDL and reduce cardiovascular risk), which the current course does not include. Parts (b)(i), (b)(ii) and (b)(iii) need only the data in the question (a given formula, a table and a percentage), so they are on the course."
  },
  {
   "marks": 5,
@@ -1638,7 +1645,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) and (b)(ii) test blood glucose regulation, waist to hip ratio and obesity from the old Physiology, Health and Exercise unit, which the current course dropped. Part (b)(i) on insulin receptors and GLUT4 is still on the course."
+  "course_note": "Part (a) tests blood glucose regulation (pancreas, insulin, liver and muscle uptake, glycogen storage) and part (b)(ii) tests waist to hip ratio as an indicator of obesity. Both come from the old Physiology, Health and Exercise unit, which the current course dropped. Part (b)(i), on insulin receptors and GLUT4 recruitment in insulin resistance, is still on the course."
  },
  {
   "marks": 5,
@@ -1660,9 +1667,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "OFF.physiology",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1686,9 +1691,7 @@
     "label": "b.iii",
     "marks": 1,
     "topic": "INV.evaluation",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1700,6 +1703,6 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a), (b)(i) and (b)(ii) test osteoporosis, bone mineral density and weight-bearing exercise, which belong to the old Physiology, Health and Exercise unit. Part (b)(iii) tests statistical significance and error bars, which are on the current course."
+  "course_note": "Parts (a), (b)(i) and (b)(ii) test osteoporosis, bone mineral density, peak bone mass and weight-bearing exercise, which belong to the old Physiology, Health and Exercise unit and are not in the current key areas. Part (b)(iii) tests statistical significance and error bars/sample variation, which are on the current course."
  }
 ]

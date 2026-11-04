@@ -43,7 +43,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nucleosomes, DNA packaging and histone charges are from the Revised AH (2013–15) course; the current key areas do not name them."
+  "course_note": "Part q: the charges on DNA and histone proteins in nucleosomes (chromatin packaging) are not named in the current key areas, so this content is off the course."
  },
  {
   "marks": 1,
@@ -87,7 +87,7 @@
   "q": 4,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Muscle contraction (actin-myosin cross-bridge cycle) was in the older Revised AH course and is not in the current course's key areas."
+  "course_note": "Muscle contraction (the actin-myosin cross-bridge cycle with ATP, phosphate release and myosin head movement) is not named in any key area of the current course."
  },
  {
   "marks": 1,
@@ -168,7 +168,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -588,7 +588,9 @@
     "label": "b",
     "marks": 1,
     "topic": "INV.evaluation",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -599,7 +601,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.lab_techniques",
     "skills": [
      "SKILLS.data"
     ],
@@ -613,11 +615,11 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.lab_techniques",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +629,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "CELLS.lab_techniques",
     "skills": [
      "SKILLS.data"
     ],
@@ -641,7 +643,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "CELLS.signalling",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -817,7 +819,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "INV.experimentation",
     "skills": [],
     "kind": "experimental",
     "relationships": [],
@@ -829,7 +831,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -859,7 +861,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -891,7 +893,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ORG.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -917,7 +919,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "ORG.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -965,7 +967,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1027,7 +1029,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1077,8 +1079,10 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
-    "given": "",
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "Antibodies against Pfs25 reach the mosquito gut when the mosquito bites, and they prevent the zygotes from escaping from the gut and moving to the salivary glands.",
     "routine": false,
     "challenging": true
    },
@@ -1165,7 +1169,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "INV.experimentation",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -1194,9 +1198,7 @@
     "label": "d",
     "marks": 1,
     "topic": "ORG.parasitism",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

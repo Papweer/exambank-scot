@@ -19,7 +19,7 @@
   "q": 1,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Comparing the structural components of prokaryotic cells (cell wall, plasma membrane, microtubules, ribosomes) is not a key area of the current AH course."
+  "course_note": "Prokaryotic cell structure (presence of cell wall, plasma membrane, microtubules and ribosomes in prokaryotes) is not listed in the current AH key areas; it is a Higher/earlier-course detail."
  },
  {
   "marks": 1,
@@ -63,7 +63,7 @@
   "q": 3,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "The lac operon and gene regulation in E. coli are not in the current Advanced Higher course, which has no gene regulation by operons in its key areas."
+  "course_note": "The lac operon (regulator gene, operator, inducer, regulation of transcription of structural genes in E. coli) is not in the current Advanced Higher course key areas, which have no gene regulation by operons."
  },
  {
   "marks": 1,
@@ -201,7 +201,7 @@
   "q": 10,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Plasmid transformation of E. coli with an antibiotic resistance marker and selection on ampicillin agar is old AH Biotechnology (genetically modified micro-organisms), not a current key area."
+  "course_note": "Transformation of E. coli with a plasmid carrying an antibiotic resistance marker and selecting on ampicillin agar is old AH Biotechnology (genetically modified micro-organisms). The current course does not list it; it has horizontal gene transfer by plasmids only in the sexual reproduction key area, and aseptic technique and plating out in lab techniques."
  },
  {
   "marks": 1,
@@ -210,7 +210,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -224,8 +224,8 @@
   ],
   "q": 11,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Bacterial transformation with plasmids and transformation efficiency is genetic engineering content from the old AH Biotechnology unit; the current AH course has no such key area."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -249,7 +249,7 @@
   "q": 12,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Restriction endonuclease digestion of DNA and counting the fragment bands is old AH gene-technology content that the current course key areas do not name."
+  "course_note": "Restriction endonuclease digestion of DNA, with fragment sizes separated by electrophoresis, is old AH gene-technology content (restriction mapping). The current key areas name gel electrophoresis only for separating proteins and nucleic acids, not restriction enzymes or fragment mapping."
  },
  {
   "marks": 1,
@@ -271,7 +271,7 @@
   "q": 13,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Terms for nutrition (herbivore, carnivore, omnivore, heterotroph, consumer) in a food web are old AH ecology content; the current course has no such key area."
+  "course_note": "Classifying organisms by nutrition (herbivore, carnivore, omnivore, heterotroph, consumer) in a food chain is old AH ecology content. No key area of the current course lists it."
  },
  {
   "marks": 1,
@@ -293,7 +293,7 @@
   "q": 14,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Ecological efficiency and energy transfer between trophic levels in food chains is old AH Environmental Biology content; the current course has no such key area."
+  "course_note": "Ecological efficiency (percentage of energy transferred between trophic levels in a food chain) is old AH Environmental Biology content; the current course specification has no key area on energy flow or trophic levels."
  },
  {
   "marks": 1,
@@ -315,7 +315,7 @@
   "q": 15,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Detritivores and their digestion (ecology of decomposers, old AH Section A) are not in the current course's key areas."
+  "course_note": "Detritivores and their type of digestion (decomposer ecology from the old AH Environmental/ecology content) are not named in any key area of the current course."
  },
  {
   "marks": 1,
@@ -324,7 +324,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -338,8 +338,8 @@
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Leaf fall, litter accumulation and decomposition rates in forest ecosystems (old AH ecology content) are not in the current course's key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -375,7 +375,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -397,7 +397,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -430,7 +430,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Exploitation and interference competition are old AH animal behaviour content (feeding and competition strategies); the current course names only niches, competitive exclusion and resource partitioning."
+  "course_note": "Exploitation versus interference competition (strategies for maximising energy intake) is old AH animal behaviour content; the current course names only fundamental and realised niches, competitive exclusion and resource partitioning, not these competition types."
  },
  {
   "marks": 1,
@@ -452,7 +452,7 @@
   "q": 21,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Conformers and regulators (regulation versus conformation in interacting with the environment) belong to the old AH Animal Behaviour/Physiology content and are not named in the current key areas."
+  "course_note": "Conformers and regulators (conformation versus regulation in interacting with the environment, with the range of habitats occupied and the energy cost) come from the old AH Environmental Physiology content. The current key areas do not name them."
  },
  {
   "marks": 1,
@@ -474,7 +474,7 @@
   "q": 22,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Dormancy (predictive and consequential, aestivation and hibernation) belongs to the old AH animal behaviour unit; the current course has no key area on it."
+  "course_note": "Dormancy (predictive and consequential, aestivation and hibernation) is content of the old AH animal behaviour unit; the current course has no key area on it."
  },
  {
   "marks": 1,
@@ -487,7 +487,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -498,7 +498,7 @@
   "q": 23,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Eutrophication from agricultural fertilisers (nutrient run-off into aquatic ecosystems) is old AH environmental content; the current key areas do not name it."
+  "course_note": "Eutrophication caused by fertiliser run-off (phosphate and nitrate concentration, nutrient release rate) is old AH environmental content that the current key areas do not name."
  },
  {
   "marks": 1,
@@ -544,7 +544,7 @@
   "q": 25,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Bioaccumulation and biomagnification of pollutants such as mercury in food chains (old AH environmental biology content) are not in the current course key areas."
+  "course_note": "Bioaccumulation, biomagnification, biodegradation and biotransformation of pollutants such as mercury in food chains (old AH environmental biology content) are not named in the current course key areas."
  },
  {
   "marks": 13,
@@ -670,7 +670,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Mostly old AH Section B data-handling on methane and peatland ecology. Part (a) is mutualism, which is on the current course (ORG.evolution). Parts (d), (e) and (g) test ecology and global warming, which the current course does not name."
+  "course_note": "Parts (d), (e), (f)(i) and (g) need content the current course does not name: the ecology of moss photosynthesis and methane oxidation, phytoplankton and light, the greenhouse gas term, and global warming consequences for tundra. Parts (a), (b), (c) and (f)(ii) are on the course."
  },
  {
   "marks": 4,
@@ -695,7 +695,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -768,9 +768,7 @@
     "label": "c",
     "marks": 1,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -781,7 +779,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "ORG.field_techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -793,8 +791,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts: sewage pollution, biochemical oxygen demand, nitrification in rivers and indicator species for freshwater monitoring come from the old AH Environmental/Biotechnology-style content, which the current course does not list."
+  "on_course": "partial",
+  "course_note": "Parts a, b and c are off the course: nitrification of ammonium in a polluted river, biochemical oxygen demand and the effects of sewage on algae are old AH ecology content that the current key areas do not list. Part d is on the course: indicator species, with susceptible and favoured species used to monitor an ecosystem."
  },
  {
   "marks": 5,
@@ -874,7 +872,7 @@
   "q": 5,
   "type": "written",
   "on_course": "no",
-  "course_note": "Carbohydrate structure (condensation, glycosidic bonds in sucrose, amylose and amylopectin, starch granules) is old AH biochemistry-style content that the current course specification does not have."
+  "course_note": "Carbohydrate structure (condensation forming glycosidic bonds, the alpha 1,2 link in sucrose, amylose versus amylopectin, osmotic role of insoluble starch granules) is not in the current course's key areas; it is old AH content on biological molecules."
  },
  {
   "marks": 4,
@@ -1078,7 +1076,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts A.i (organelles and their functions in general) and B.i, B.ii (DNA structure, replication) test content from the old AH course not named in the current key areas; A.ii, A.iii and B.iii are on the current course."
+  "course_note": "B.i (DNA structure: nucleotides, purines and pyrimidines, phosphodiester bonds, base pairing, antiparallel strands) and B.ii (DNA replication: DNA polymerase, ligase, 5'-3' direction, semi-conservative) test content that the current key areas do not name. A.i, A.ii, A.iii and B.iii are on the current course."
  },
  {
   "marks": 5,
@@ -1150,7 +1148,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a)(i)-(a)(iii) test microbial growth stages, lag phase and primary metabolites in fermenters, content from the old Biotechnology unit that the current course drops. Parts (b)(i) and (b)(ii) (haemocytometer count, vital staining) are still on the course."
+  "course_note": "Parts (a)(i)-(a)(iii) test microbial growth phases (lag, exponential), primary metabolites and maximising yield in fermenters, content from the old Biotechnology unit that the current course drops. Parts (b)(i) and (b)(ii) (haemocytometer count, vital staining) are still on the course."
  },
  {
   "marks": 6,
@@ -1195,7 +1193,7 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "ORG.parasitism",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1219,7 +1217,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "OFF.biotechnology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1231,8 +1229,8 @@
   ],
   "q": 2,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part b.ii is off the course. Naming myeloma cells as the cancer cell type used in monoclonal antibody production tests how monoclonal antibodies are produced. That is old AH Biotechnology content, because the current course covers monoclonal antibodies only as stocks of antibodies of one specificity used in immunoassays. The other parts are on the course."
  },
  {
   "marks": 5,
@@ -1254,7 +1252,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "Nitrogen fixation by Rhizobium, nif and nod genes and genetic modification of rhizobia belong to the old AH Biotechnology unit, which the current course no longer has."
+  "course_note": "Nitrogen fixation by Rhizobium, nif and nod genes, plasmid transfer and modification of rhizobia to improve crop yield belong to the old AH Biotechnology unit (genetically modified micro-organisms, crops and nitrogen fixation). No current key area lists this content."
  },
  {
   "marks": 4,
@@ -1323,7 +1321,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.animal_behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1376,7 +1374,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Panda scent-marking, signalling and sexual dimorphism in marking are the old AH Animal Behaviour unit, not named in the current key areas. Parts (a), (b), (c)(i), (c)(ii) and (d) are off the course; (d) on sexual dimorphism is borderline."
+  "course_note": "Parts (a), (c)(i) and (c)(ii) are off the course. They test the purposes of scent-marking, the dominance information in the height of a mark, and spraying behaviour, all from the old AH Animal Behaviour unit. Parts (b) and (d) are on the course: (b) is read from the graphs alone, and (d) uses sexual dimorphism with the data."
  },
  {
   "marks": 5,
@@ -1456,7 +1454,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question tests defence against predators (camouflage, mimicry, warning coloration, vigilance, escape), content of the old AH Animal Behaviour unit that the current course no longer has."
+  "course_note": "The whole question tests defence strategies against predation (mimicry, crypsis, masquerade, disruptive camouflage, warning coloration, vigilance, escape responses). This is content of the old AH Animal Behaviour unit that no current key area lists."
  },
  {
   "marks": 4,
@@ -1504,7 +1502,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a), (b) and (c) test the old AH Animal Behaviour unit (polygyny, territory size and food resources, reproductive success and fitness); (a) and (c) sit within mating systems on the current course, but (b) territory size is old-unit content."
+  "course_note": "Part (b), what limits the size of a male's territory (food resources and the energy cost of defence), is old AH Animal Behaviour content that the current key areas do not name. Parts (a) and (c) test polygyny as a mating system and the number of surviving offspring, which are on the current course."
  },
  {
   "marks": 6,
@@ -1537,7 +1535,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -1551,7 +1549,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1565,8 +1563,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "no",
-  "course_note": "Whole question tests the old AH physiology unit: blood pressure, hypertension and its risk factors, and the effect of diet and salt on blood pressure. The current course has none of this."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (b) test old AH physiology content (systolic blood pressure, risk factors for hypertension) which the current course does not have. Parts (c)(i) and (c)(ii) need only the graph's information (a percentage increase and conclusions from the data), so they are on the course as skills."
  },
  {
   "marks": 5,
@@ -1588,7 +1586,7 @@
   "q": 2,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is the old AH Physiology, Health and Exercise unit: cardiac hypertrophy, stroke volume and cardiac output changes with endurance training are not in the current course key areas."
+  "course_note": "The whole question tests the old AH Physiology, Health and Exercise unit: long-term cardiac adaptations to endurance training (hypertrophy, stroke volume, cardiac output, resting heart rate) and their importance to an athlete. The current course key areas do not list any of this."
  },
  {
   "marks": 3,
@@ -1634,7 +1632,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "All parts test old AH physiology content (body composition, densitometry, Siri equation, BIA, skinfold, waist:hip ratio) which the current course does not have."
+  "course_note": "All parts test old AH Physiology, Health and Exercise content (body composition: densitometry, body density, the Siri equation for % body fat, and other methods such as BIA, skinfold thickness, waist:hip ratio, mid upper arm circumference), which the current course does not list."
  },
  {
   "marks": 6,
@@ -1655,7 +1653,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1693,7 +1691,7 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Glucose tolerance curve, blood glucose control and risk factors for NIDDM (parts a(ii), b) belong to the old Physiology, Health and Exercise unit; insulin's effects in a(i) are covered by current signalling."
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

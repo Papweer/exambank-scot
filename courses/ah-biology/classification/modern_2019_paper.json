@@ -809,7 +809,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "CELLS.membranes",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -821,7 +821,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "CELLS.signalling",
     "skills": [
      "SKILLS.data"
     ],
@@ -835,7 +835,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "CELLS.signalling",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -849,8 +849,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (a)(iii) is off the course: bacteriorhodopsin in archaea, which absorbs light to pump protons and build a gradient. The current course names only the vertebrate eye's photoreceptors. The other parts are on the course."
  },
  {
   "marks": 6,

@@ -246,7 +246,7 @@
   "q": 11,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "ADH, aquaporin recruitment and urine production (osmoregulation) belonged to the old CfE AH course and are not named in the current key areas."
+  "course_note": "ADH, aquaporin recruitment and urine production (osmoregulation by antidiuretic hormone) are not named in the current key areas, which do not include the kidney or water balance."
  },
  {
   "marks": 1,
@@ -448,7 +448,7 @@
   "q": 20,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Linkage and recombination frequency gene mapping is from the older revised AH course; the current course specification does not include it."
+  "course_note": "Gene mapping from recombination frequencies (linked genes, ordering genes on a chromosome by percentage recombination) is not in the current course specification. Meiosis covers crossing over and chiasmata but not linkage maps."
  },
  {
   "marks": 1,
@@ -501,7 +501,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -513,8 +513,8 @@
   ],
   "q": 23,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The single marked part needs the macroparasite/microparasite distinction, which the current course does not name; it lists only ectoparasites and endoparasites. The ectoparasite/endoparasite half is on the course, but the marks cannot be earned without the micro/macro terminology."
  },
  {
   "marks": 1,
@@ -545,7 +545,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -559,8 +559,8 @@
   ],
   "q": 25,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Protein solubility in salt solutions (salting out, fibrous versus globular proteins and molecular mass) is old-course content that the current course specification does not name."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -569,7 +569,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -583,7 +583,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -597,7 +597,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -613,9 +613,10 @@
     "marks": 1,
     "topic": "SKILLS.numeracy",
     "skills": [
+     "SKILLS.numeracy",
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -625,7 +626,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -663,7 +664,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -760,7 +761,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (c) and (d) test DNA packaging in nucleosomes and histone-DNA charge binding, which the current key areas do not name. Parts (a) and (b) on alpha helix bonding and tertiary structure are still on the course."
+  "course_note": "Parts (c) and (d) test DNA packaging into nucleosomes and the binding of positively charged histones to negatively charged DNA; the current key areas do not name histones, nucleosomes or DNA packaging. Parts (a) and (b), on hydrogen bonding in alpha helices and tertiary structure, are on the course."
  },
  {
   "marks": 5,
@@ -841,7 +842,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1081,7 +1082,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1117,7 +1118,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "ORG.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1157,7 +1158,7 @@
     "marks": 1,
     "topic": "ORG.evolution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

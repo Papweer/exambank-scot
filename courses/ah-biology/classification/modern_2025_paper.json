@@ -506,7 +506,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -523,7 +523,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -537,7 +537,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -554,7 +554,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -568,7 +568,7 @@
    {
     "label": "d.i",
     "marks": 2,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -584,7 +584,7 @@
     "marks": 1,
     "topic": "ORG.behaviour",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -765,7 +765,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.cell_division",
+    "topic": "ORG.parasitism",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -780,7 +780,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "ORG.parasitism",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -811,10 +811,9 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

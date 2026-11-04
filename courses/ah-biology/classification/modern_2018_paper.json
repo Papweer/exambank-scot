@@ -358,7 +358,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "ORG.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -370,8 +370,8 @@
   ],
   "q": 16,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The single part tests convergent and divergent evolution, which the current course key areas do not name. It was set for the older CfE course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

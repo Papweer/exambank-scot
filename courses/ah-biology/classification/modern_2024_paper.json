@@ -795,9 +795,7 @@
     "label": "e",
     "marks": 1,
     "topic": "INV.evaluation",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

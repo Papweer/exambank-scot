@@ -43,7 +43,7 @@
   "q": 2,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Flow cytometry for counting cells is content of the older Revised AH course; the current course names haemocytometers and vital staining for cell counts, not flow cytometry."
+  "course_note": "Flow cytometry as a technique for counting cells is not named in the current course; it lists haemocytometers with vital staining and plating out for cell counts. The only way to answer is to know flow cytometry, so the part is off the course."
  },
  {
   "marks": 1,
@@ -109,7 +109,7 @@
   "q": 5,
   "type": "mcq",
   "on_course": "no",
-  "course_note": "Nucleosomes and histones in DNA packaging were in the older Revised AH (2013–15) course, not named in the current key areas. The whole question is off the current course."
+  "course_note": "Nucleosomes and histones (DNA packaging, DNA binding in loops by histones) were in the older Revised AH course but are not named in the current key areas. The single marked part is off the course."
  },
  {
   "marks": 1,
@@ -118,7 +118,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.numeracy",
     "skills": [
      "SKILLS.numeracy"
     ],
@@ -132,8 +132,8 @@
   ],
   "q": 6,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Enzyme kinetics (Kcat, Km, catalytic perfection) is from the older 2013-15 course; the current AH course has no enzyme kinetics content."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -164,7 +164,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -630,7 +630,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -746,7 +746,7 @@
     "skills": [
      "SKILLS.numeracy"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -768,7 +768,7 @@
     "marks": 1,
     "topic": "ORG.sexual_reproduction",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -838,7 +838,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -852,7 +852,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -938,7 +938,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1032,7 +1032,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.protein_structure",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1044,8 +1044,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test muscle contraction (myosin and actin cross bridges, ATPase activity, ATP binding and phosphate release), which is not in the current AH key areas; it belonged to the older CfE course."
+  "on_course": "partial",
+  "course_note": "Parts (a), (b) and (c) test muscle contraction (naming actin and myosin, the ATPase activity of the cross bridges, the power-stroke sequence), which the current AH key areas do not list. Part (d) asks about the significance of reversible phosphate binding, which is on the course as reversible phosphorylation and conformational change."
  },
  {
   "marks": 4,
@@ -1067,7 +1067,9 @@
     "label": "b",
     "marks": 1,
     "topic": "CELLS.protein_structure",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1126,7 +1128,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.signalling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1274,7 +1276,7 @@
     "marks": 4,
     "topic": "ORG.evolution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
