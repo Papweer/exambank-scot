@@ -79,18 +79,20 @@ const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
 // The text's tools, in the toolbar, greyed until a text is typed in (a click away or Esc ends typing: no Done, the
-// maintainer); x² and x₂, Inline formula and Symbols by name, Size and colour as Aa, the alignment one button whose
-// menu holds the four (txAlignHtml)
+// maintainer); x² and x₂, a formula in the line as √, Symbols as Ω and Size and colour as Aa, named by their tooltips
+// (the maintainer: Inline formula and Symbols, their look kept), the alignment one button whose menu holds the four
+// (txAlignHtml)
 const edTextTools = () => `${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
   <button class="iconbtn ed-tb" data-tx="sup" aria-pressed="false" aria-label="Raised" title="Raised (Ctrl+.)"><span>x<sup>2</sup></span></button>
   <button class="iconbtn ed-tb" data-tx="sub" aria-pressed="false" aria-label="Lowered" title="Lowered (Ctrl+,)"><span>x<sub>2</sub></span></button>
   ${C.profile.family === "computing" ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="Set as code, in the code font (as the papers print programs)"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
-  ${btn("Inline formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="Inline formula: a formula in the line, at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="Symbols, as the papers print them"' })}
+  <button class="iconbtn ed-tb" data-tx="maths" aria-label="Inline formula" title="Inline formula (Ctrl+M)">${icon("maths")}</button>
+  <button class="iconbtn ed-tb" data-tx="sym" aria-label="Symbols" title="Symbols">Ω</button>
   <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Size and colour" title="Size and colour: of the words highlighted, and where a paragraph's lines after the first start">Aa</button>
   <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
 const txAlignHtml = () => `<div class="pop-pad"><div class="tabs ed-talign" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, t]) =>
   `<button role="radio" data-tx="align" data-v="${v}" aria-selected="${(txToolsState()?.align || "l") === v}" title="${t}" aria-label="${t}">${icon(ic)}</button>`).join("")}</div></div>`;
-// a tool for what is picked: its icon, its name shown on a touch screen only (no tooltips there: )
+// a tool for what is picked: its icon, its name its tooltip and what a screen reader says
 const edTool = (ic, name, title, attrs, cls = "") => `<button class="btn ghost ea-ico ${cls}" ${attrs} aria-label="${esc(title)}" title="${esc(title)}">${icon(ic)}<span class="lbl">${esc(name)}</span></button>`;
 function edPageHtml() {
   const mcq = ED.q.type === "mcq";
@@ -213,8 +215,8 @@ const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`
 function edStatus() {                                       // [text, kind]: what the page says of saving
   const e = C.byId[ED.id];
   if (ED.saving) return ["Saving…", "saving"];
-  if (edDirty()) return [e.local ? "Unsaved changes" : "Unsaved changes · your copy is made when you save", "dirty"];
-  return e.local ? [`Saved in My questions ${edWhen(e.modified)}`, "saved"] : ["No changes yet", "clean"];
+  if (edDirty()) return ["Unsaved changes", "dirty"];      // (an orange dot; a green one once saved: the maintainer)
+  return e.local ? ["Saved", "saved"] : ["No changes yet", "clean"];
 }
 let edDraftTimer = 0, edDraftSeq = 0;                      // (a write begun before a newer one, or a save, writes nothing)
 function edDraftSoon() {                                    // (after every change: the draft written a moment later)

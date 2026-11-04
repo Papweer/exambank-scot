@@ -92,7 +92,7 @@ Laid out by the maintainer round by round in a lab of the real editor, 2026-11-0
 ```
 the site's bar (none on a touch screen)
 ┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
-│ Text Formula Picture Table Part │ B I U x² x₂ Inline formula Symbols Aa ≡▾ ── Several Group      │
+│ Text Formula Picture Table Part │ B I U x² x₂ √ Ω Aa ≡▾ ──────────────────────── Several Group      │
 │                                    Ungroup Duplicate Delete │ Marking Snap − Fit +               │
 │ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ──────────────────── Layout ▾ Duplicate Delete │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -111,8 +111,10 @@ the site's bar (none on a touch screen)
   with a plus on its corner; the text's tools, greyed until a text is typed in, and a typing aid's word beside them
   ("Raised (a space ends it…)"); at the right the tools for what is picked (Pick several, Group, Ungroup, Duplicate,
   Delete, as icons), out of the way while typing; Marking (the marking under each part shown or hidden, kept as
-  `ed-hidems`), Snap and the zoom. On a touch screen the things to add and the tools for what is picked keep their
-  names under their icons, as no tooltip shows there (the maintainer, 2026-10-26: `.ea-ico`). A third row holds the
+  `ed-hidems`), Snap and the zoom. On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
+  tools as icons, the Parts rows a computer's: the lab's round 12, A, the maintainer, 2026-11-04, in place of 40 px
+  controls and names under the icons), keeping only what a finger needs: the handles on the page and the fields' 16 px
+  text (an iPad zooms into smaller). A third row holds the
   picked thing's settings ([What is picked](#what-is-picked)). On a touch screen the site's bar is not
   shown over the editor (`setBare`, nav.js: the maintainer, 2026-11-03): the way back is the editor's
   own, and a tablet gets back the height the bar took. The bar sticks a pixel under the site's bar's border
@@ -291,8 +293,9 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Tab | In a table's cell: the next cell |
 
 **The text tools** (`edTextTools`, edpage.js), in the toolbar: B, I, U, x² (raised), x₂ (lowered), Code (a computing
-course only: `C.profile.family === "computing"`), Inline formula, Symbols, Aa (size and colour), and the alignment, one
-button whose menu holds the four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:
+course only: `C.profile.family === "computing"`), √ (a formula in the line), Ω (symbols), Aa (size and colour), each
+named by its tooltip ("Inline formula", "Symbols": the maintainer), and the alignment, one button whose menu holds the
+four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:
 a click away or Esc ends typing (the maintainer, 2026-11-04). Highlighted
 words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
 where the system's own menu is above: `txSelBar`). A style toggled with nothing highlighted applies to what is typed
@@ -585,8 +588,8 @@ table's cells either). Shown over the question, in the save's toast and on the c
   page is left or the tab closed (`edDraftFlush`, `pagehide`). A draft is keyed by the question's id, the bank's or
   yours, with its pictures as data URLs (`bkPortable`). Opening the question again puts the draft back (Undo takes it
   out again) and a toast says so, with Discard them.
-- **The saved state** says "No changes yet", "Unsaved changes · your copy is made when you save", "Unsaved changes",
-  "Saving…" or "Saved in My questions today at 14:02".
+- **The saved state**, beside Save, says "No changes yet", "Unsaved changes" (an orange dot), "Saving…" or "Saved" (a
+  green dot).
 - **The way back** leaves as every other link does: what is not saved stays a draft (the maintainer, 2026-10-26).
 - **Discard changes**, there only while something is not saved, asks, then throws the changes and the draft away and
   leaves. A question New question made and left as it was made is not kept.

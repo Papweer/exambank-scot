@@ -30,7 +30,7 @@
                                                              sticky layer on its own while scrolling, and two only meeting can open a
                                                              seam of a pixel, the page seen through it: the maintainer, 2026-11-04) */
 }
-@media (pointer: coarse) { :root { --ctl: 40px; --ctl-sm: 36px; } }
+@media (pointer: coarse) { :root:not(.bare) { --ctl: 40px; --ctl-sm: 36px; } }   /* (the editor's a computer's: .bare, the lab's round 12 A, the maintainer) */
 @container app (max-width: 719px) { .app > * { --gutter: 16px; } }
 
 /* ---------- basics ---------- */

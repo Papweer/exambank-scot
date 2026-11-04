@@ -944,7 +944,7 @@ async function saving() {
   await open(page, "modern_2026_p1_q1");
   // a change, not saved: kept as a draft over a reload
   await page.click('.ed-answer [data-v="C"]');
-  check((await status(page)).includes("your copy is made when you save"), "saving: unsaved, the copy made when saved", await status(page));
+  check(await status(page) === "Unsaved changes" && await page.$eval("[data-ed-status]", e => e.dataset.kind) === "dirty", "saving: unsaved, said so (its orange dot)", await status(page));
   await pause(800);
   await page.reload();
   await page.waitForSelector(".ed-sheet", { timeout: 30000 });
@@ -953,7 +953,7 @@ async function saving() {
   // Save: your copy (the address names it); again: a second version
   await page.keyboard.press("Control+s");
   await page.waitForFunction(() => C.mine.length === 1 && location.pathname.includes("/edit/local-"));
-  check((await status(page)).includes("Saved in My questions") && (await page.textContent("[data-ed-title]")).startsWith("Your copy of"), "saving: Save makes your copy, and the address names it", await status(page));
+  check(await status(page) === "Saved" && await page.$eval("[data-ed-status]", e => e.dataset.kind) === "saved" && (await page.textContent("[data-ed-title]")).startsWith("Your copy of"), "saving: Save makes your copy (Saved, its green dot), and the address names it", await status(page));
   await page.click('.ed-answer [data-v="D"]');
   await page.click('[data-ed="save"]');
   await pause(300);

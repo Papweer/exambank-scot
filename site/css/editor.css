@@ -141,7 +141,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-snapbtn[aria-pressed="true"] { color: var(--accent) !important; }
 .ed-snapbtn[aria-pressed="false"] .icon { opacity: .45; }
 .ed-status { font-size: .86em; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ed-status[data-kind="dirty"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--warn); vertical-align: 1px; }
+.ed-status:is([data-kind="dirty"], [data-kind="saved"])::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
+  background: var(--warn); vertical-align: 1px; }
+.ed-status[data-kind="saved"]::before { background: var(--ok); }
 
 /* ---------- typing in a text (edtext.js): its box, the caret and selection drawn, the browser's own copy, formulas ---------- */
 .ed-txlayer { position: absolute; transform-origin: 0 0; pointer-events: none; }
@@ -465,11 +467,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-oacts .iconbtn .icon { width: 14px; height: 14px; }
 .ed-plabel > .ed-oacts { display: none; margin: -3px 0 -3px auto; }   /* (a part's bar on the page: its row's tools, on hover, taller than its row: nothing moves) */
 @media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
-@media (pointer: coarse) {
-  .ed-orow { min-height: 42px; }
-  .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; }
-  .ed-oacts .iconbtn { width: 32px; height: 32px; }
-}
+@media (pointer: coarse) { .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; } }   /* (no hover: the part worked on's tools in view; its
+   rows and their tools a computer's size, as the lab's round 12 A) */
 .ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
                background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
 .ed-addstem:hover, .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
@@ -498,14 +497,9 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .ed-orow { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
-/* a touch screen shows no tooltips: each tool keeps its name, under its icon (the maintainer's choice of
-   2026-10-26): the things to add, and the tools for what is picked (named, their names shown only here: .ea-ico) */
+/* the tools for what is picked as icons, on a touch screen too (the lab's round 12, A: the maintainer, 2026-11-04,
+   in place of their names under them); a name for a screen reader (.ea-ico) */
 .ea-ico .lbl { display: none; }
-@media (pointer: coarse) {
-  :is(.ed-addgroup, .ea-objs) .btn, .ea-tools > .ea-ico { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
-  .ea .ea-tools :is(.ed-addgroup, .ea-objs) .btn .lbl, .ea .ea-tools > .ea-ico .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; font-size: .68em; line-height: 1.1; }
-  .ed-addgroup .ed-addico { margin: 0 0 4px; }              /* (its corner + clear of the name under it) */
-}
 /* a picked block's walls: each a check and its thickness (tbPanelHtml) */
 .ed-walls { display: grid; gap: 4px; }
 .ed-wall { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
