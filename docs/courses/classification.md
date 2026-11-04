@@ -185,6 +185,9 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   its skills; kinds by the family's list (a reading and one relationship is `formula`, several `calculation`; an essay
   `explanation`, never `open`); off the course only where the whole specification, support notes included, does not
   name it; `on_course` made to match its parts. Higher Biology: 196 changed, 109 kept, 31 by hand; N5 Biology: 14, 9.
+  A course with only a few questions to review is read by hand, no run: `review_run.py read` shows `select`'s
+  questions with their labels as they stand, a wrong label is put right in the classification file with its field in
+  `fixed`, and `review_run.py done ids…` records them as reviewed, so `select` never names them again.
 - **The answer's schema** (`schema()`) fixes the vocabulary: a topic, kind or relationship the course does not have
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with

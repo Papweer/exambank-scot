@@ -11,6 +11,14 @@ decisions laid on the latest answers; the merge checked against them. COURSE= as
   python tools/review_run.py site             after export-site: which keys changed in site/data/<course>
   python tools/review_run.py audit            the decisions as rows for 
 
+A course reviewed by hand, without a run (a few questions):
+  python tools/review_run.py read [ids…]      select's questions (or those named): the labels as they stand, what
+                                              check.py finds against them, the question and its marking instructions;
+                                              a wrong label is put right in the classification file, its field added
+                                              to the question's or part's "fixed"
+  python tools/review_run.py done ids…        the questions read recorded in runs.json as a hand review, so select
+                                              never names them again (each question reviewed once)
+
 DIR/<course>-decisions.txt, one decision a line; any change not listed is taken as the review gave it:
   <qid> <label>.<field> keep             # why     (the earlier label stays: a part's field, e.g. b.ii.kind)
   <qid> Q.on_course keep                 # why     (a question's field; its course_note is kept with it)
@@ -191,15 +199,46 @@ def audit(d):
         print(f"| `{qid}{':' + label if label else ''}` | {f} | {fmt(old)} | {fmt(rev)} | {decided} | {why or ''} |")
 
 
+def read(ids):
+    why = dict(classify.select()) if not ids else {}
+    ids = ids or list(why)
+    index = {e["id"]: e for e in classify.catalogue()}
+    q_fields = ["on_course", "course_note"] + (["dated", "dated_note"] if classify.DATES else [])
+    shown = [f for f in classify.LABELS if f not in classify.LEAN_DROPS]
+    for q in ids:
+        e = classify.current(q)
+        print(f"\n######## {q}{' (' + why[q] + ')' if q in why else ''}")
+        print("  NOW: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in q_fields))
+        for p in e["parts"]:
+            if "topic" in p:
+                print(f"  {p['label']}: " + "; ".join(f"{f}: {json.dumps(p.get(f), ensure_ascii=False)}" for f in shown if f in p))
+        found = classify.finding(e)
+        if found:
+            print("  CHECK: " + found)
+        t = re.sub(r"Scheme columns:[^\n]*\n", "", classify.question_text(index[q], classify.load_question(q))).split("\n", 1)[-1]
+        print(t[:3200] + (" …[cut]" if len(t) > 3200 else ""))
+
+
+def done(ids):
+    import time
+    st = classify.store()
+    st["runs"].append({"batch": "by-hand-" + time.strftime("%Y-%m-%d"), "when": time.strftime("%Y-%m-%d %H:%M"), "review": True,
+                       "by_hand_review": True, "questions": ids, "answers": {q: {"read_by_hand": True} for q in ids}})
+    save_json(classify.STORE, st)
+    print(f"{COURSE}: {len(ids)} questions recorded as read by hand")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit"])
+    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit", "read", "done"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--dir", default="/tmp/review-run", help="work files: <course>-review.json, <course>-decisions.txt")
     a = ap.parse_args()
     os.makedirs(a.dir, exist_ok=True)
     if a.cmd == "show":
         show(a.dir, int(a.args[0]), int(a.args[1]))
+    elif a.cmd in ("read", "done"):
+        (read if a.cmd == "read" else done)(a.args)
     elif a.cmd == "apply":
         apply(a.dir, a.args[0], a.args[1] if len(a.args) > 1 else "")
     else:
