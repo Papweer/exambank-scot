@@ -99,25 +99,51 @@ def decisions(d):
     return [LINE.match(l.rstrip("\n")).groups() for l in open(path) if l.strip() and not l.startswith("#")] if os.path.exists(path) else []
 
 
+def earlier(d):
+    """the labels as they stood before the run was merged, from the snapshot `changes` took: {(qid, "Q.field" or
+    "label.field"): value}, so that apply can be run again after a merge (the files then hold the review's values)"""
+    path = os.path.join(d, f"{COURSE}-review.json")
+    if not os.path.exists(path):
+        sys.exit(f"no {path}: run `changes` first (before merge), it keeps the labels as they stood")
+    out = {}
+    for x in json.load(open(path)):
+        out[(x["q"], "Q.course_note")] = x["old_note"]
+        for l, f, old, _ in x["changes"]:
+            out[(x["q"], f"Q.{f}" if l == "Q" else f"{l}.{f}")] = old
+        for l, fields in x["parts"].items():
+            for f, v in fields.items():
+                out.setdefault((x["q"], f"{l}.{f}"), v)
+    return out
+
+
 def apply(d, why_kept, why_hand):
+    """the decisions laid on the run's own answers: each time from the answers as collect left them (a decision dropped
+    since leaves nothing), a kept label taken from the snapshot `changes` made before the merge, never from the files
+    as they stand (after a merge they hold the review's values: audit, 2026-11-04, three courses merged twice)"""
     st = classify.store(); run = st["runs"][-1]; asked = set(run["questions"])
+    for key, a in run["answers"].items():                 # (the run's answers again: idempotent)
+        st["parts"][key] = json.loads(json.dumps(a))
+    before = earlier(d)
     ds = decisions(d); kept, hand = [], {}
     for qid, path, op, val, _ in ds:
         assert qid in asked, f"{qid}: not in the latest run"
         e = classify.current(qid)
         if path.startswith("Q."):
-            f, key, now = path[2:], qid, e
+            f, key = path[2:], qid
         else:
             label, f = path.rsplit(".", 1)
-            key, now = f"{qid}:{label}", next(p for p in e["parts"] if p["label"] == label)
+            key = f"{qid}:{label}"
         assert key in st["parts"] and f in st["parts"][key], f"{key}: no answer for {f}"
         name = f"{key}.{f}" if ":" in key else f"{key}:{f}"
         if op == "keep":
-            st["parts"][key][f] = now.get(f, "" if f == "course_note" else None); kept.append(name)
+            assert (qid, path) in before, f"{qid} {path}: not in the snapshot `changes` took"
+            st["parts"][key][f] = before[(qid, path)]; kept.append(name)
             if path == "Q.on_course" and not any(q == qid and p == "Q.course_note" for q, p, *_ in ds):
-                st["parts"][key]["course_note"] = e.get("course_note", ""); kept.append(f"{key}:course_note")
+                st["parts"][key]["course_note"] = before[(qid, "Q.course_note")]; kept.append(f"{key}:course_note")
         else:
             st["parts"][key][f] = json.loads(val); hand[name] = st["parts"][key][f]
+    for k in ("kept_before", "kept_before_why", "by_hand", "by_hand_why"):   # (an earlier apply's record replaced whole)
+        run.pop(k, None)
     if kept:
         run["kept_before"], run["kept_before_why"] = sorted(kept), why_kept
     if hand:
