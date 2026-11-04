@@ -566,12 +566,15 @@
    {
     "label": "q",
     "marks": 16,
-    "topic": "JAPAN.power",
+    "topic": "JAPAN.revolution",
     "skills": [],
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 39,

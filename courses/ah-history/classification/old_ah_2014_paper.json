@@ -797,7 +797,7 @@
   "q": 1,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is on Italy: the Renaissance, the field set until 2019 and no longer in the current course."
+  "course_note": "The whole question is on Italy: the Renaissance (Florentine civic humanism, Bruni, the Florentine constitution and the Medici), a field set until 2019 that is not among the ten fields of the current course specification."
  },
  {
   "marks": 16,
@@ -837,7 +837,7 @@
   "q": 3,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question tests Italy: the Renaissance (princely courts), the field set until 2019 and no longer in the current course."
+  "course_note": "The whole question tests Italy: the Renaissance (princely courts and the exercise of power), the field set until 2019 and not among the ten fields of the current course specification."
  },
  {
   "marks": 12,
@@ -986,7 +986,7 @@
    {
     "label": "q",
     "marks": 12,
-    "topic": "JAPAN.forces",
+    "topic": "JAPAN.revolution",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1126,7 +1126,7 @@
    {
     "label": "q",
     "marks": 12,
-    "topic": "AFRICA.pressures",
+    "topic": "AFRICA.nationalist",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],

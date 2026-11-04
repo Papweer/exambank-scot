@@ -317,7 +317,7 @@
   "q": 22,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is on Italy: the Renaissance, a field set only until 2019 and no longer in the current course."
+  "course_note": "The whole question is on Italy: the Renaissance (humanist scholars and the revival of classical learning), a field set only until 2019 and not among the ten fields of the current course specification."
  },
  {
   "marks": 16,
@@ -357,7 +357,7 @@
   "q": 24,
   "type": "written",
   "on_course": "no",
-  "course_note": "The whole question is on Italy: the Renaissance, a field set only until 2019 and no longer in the current Advanced Higher course."
+  "course_note": "The whole question is on Italy: the Renaissance (papal patronage of the arts in the High Renaissance), a field set only until 2019 and not among the ten fields of the current Advanced Higher course."
  },
  {
   "marks": 25,
@@ -706,7 +706,7 @@
    {
     "label": "q",
     "marks": 16,
-    "topic": "JAPAN.power",
+    "topic": "JAPAN.revolution",
     "skills": [],
     "kind": "interpretations",
     "relationships": [],
