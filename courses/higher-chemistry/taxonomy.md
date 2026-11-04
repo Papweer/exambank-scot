@@ -86,7 +86,7 @@ have. The Revised and CfE Highers' content is almost all on it.
 - `OFF.polymers` — Synthetic polymers (addition and condensation polymerisation, monomers and repeating units, polyesters and polyamides such as Kevlar, new polymers such as poly(ethenol) and photoconductive polymers, chain length controlled)
 - `OFF.fuels` — Fuels (petrol: its hydrocarbons, reforming, cracking, knocking, oxygenates such as MTBE; alternative fuels: methanol, hydrogen, biogas; synthesis gas and steam reforming)
 - `OFF.organic` — Carbon chemistry (alkynes and their additions, dehydration of alcohols and the addition of hydrogen halides as reactions to recall, benzene and aromatic compounds, amines)
-- `OFF.enthalpies` — Other enthalpy changes (the enthalpies of solution, neutralisation and formation as course definitions, and the experiments that measure the first two; a Hess's law calculation whose equation defines the enthalpy it asks for is on the course)
+- `OFF.enthalpies` — Other enthalpy changes (the enthalpies of solution, neutralisation and formation as course definitions; an enthalpy change measured with Eh = cmΔT and worked out per mole, whatever the reaction, is `CIS.enthalpy`, as the specification determines enthalpy changes so; a Hess's law calculation whose equation defines the enthalpy it asks for is on the course)
 - `OFF.catalysts` — Kinds of catalyst (heterogeneous and homogeneous catalysts, adsorption, catalyst poisoning and regeneration, catalytic converters)
 - `OFF.avogadro` — The Avogadro constant (the number of atoms, molecules or ions in a mass, a volume or an amount)
 - `OFF.industry` — The chemical industry (batch and continuous processes, raw materials told from feedstocks, capital, fixed and variable costs, siting a plant)

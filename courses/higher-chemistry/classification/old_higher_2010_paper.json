@@ -1528,7 +1528,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1537,12 +1537,15 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1551,12 +1554,15 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.enthalpies",
+    "topic": "CIS.enthalpy",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1565,7 +1571,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -1580,8 +1589,12 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "All parts concern the old Higher's enthalpies of solution and neutralisation and the experiment that measures the enthalpy of solution as part of verifying Hess's law, which the current course does not have. (a)(i) covers the measurements, (a)(ii) the polystyrene cup, (a)(iii) the enthalpy of solution, and (b) the definition of enthalpy of neutralisation."
+  "on_course": "partial",
+  "course_note": "Part (b) needs the enthalpy of neutralisation's definition (per mole of water formed), which the current course does not have. Parts (a)(i) to (a)(iii) measure an enthalpy change with Eh = cmΔT and work it out per mole, which it does.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "part": 2,
