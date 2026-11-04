@@ -116,6 +116,9 @@ const mcq = await count();
 await page.fill("#b-q", "capacitor");
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) < n, mcq);
 check(true, "the type filter and the search narrow the results");
+await until(() => C.searchIn === true);
+check(await page.evaluate(() => typeof C.searchV === "string" && Object.keys(C.search).length > C.entries.length / 2),
+      "the question words come in a file of their own, fetched as the search is first used");
 await page.click('[data-act="f-clear"]');
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) === n, all);
 await page.click(".card [data-act='b-open']");
@@ -951,6 +954,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-commun
 }
 await page.evaluate(async () => { await loadCourse("higher-physics"); go("browse"); });
 await until(() => document.querySelector("#b-q"));
+await page.evaluate(() => searchReady()); await until(() => C.searchIn === true);   // (the question words in: a search's own file)
 const searched = await page.evaluate(() => {
   const n = q => { B.q = q; return results().length; }, out = { dot: n("1.6"), middot: n("1·6"), unit: n("m s-1"), printed: n("m s − 1"), phrase: n('"kinetic energy"'), loose: n("kinetic energy") };
   B.q = ""; return out;

@@ -82,7 +82,25 @@ function test(f, e, st = B) {
   return values(f, e).some(v => s.has(v));
 }
 let wordsOf = ["", []];
-const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1];
+const words = () => { if (B.q.trim()) searchReady(); return wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1]; };
+// The course's question words, fetched as its search is first used (app.js loadSearch; the search box's focus starts
+// it): in, every question's words go into what the search looks in, and a search typed meanwhile is shown again. Until
+// then a search finds by topics and labels; a failed fetch is said once and tried again at the next search
+function searchReady() {
+  const course = C;
+  if (course.searchIn) return;
+  course.searchIn = "asked";
+  loadSearch(course).then(() => {
+    course.searchIn = true;
+    if (course !== C) return;                              // (another course shown meanwhile: its words kept for its return)
+    HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
+    if (state.page === "browse" && B.q.trim()) { updateFilters(); updateResults(); renderMore(); }
+  }, err => {
+    course.searchIn = false;
+    if (!course.searchSaid) { course.searchSaid = true; toast(`Could not load ${course.title}'s question words for the search (${err.message})`); }
+  });
+}
+document.addEventListener("focusin", ev => { if (ev.target.id === "b-q") searchReady(); });
 // The unit off the current course (every course's taxonomy puts what its current course lacks in a unit OFF) filters as
 // any topic does (the maintainer, 2026-10-26): with none of its topics chosen, questions wholly off the course are left
 // out and the off-course parts of the others hidden; with one chosen, they come in, and its parts that match show

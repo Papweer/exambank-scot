@@ -47,7 +47,7 @@ async function readCourse(meta) {
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
+                   tax: data.taxonomy, search: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
                    glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
@@ -204,6 +204,10 @@ function pointAt(q, urls) {                                 // each of a questio
 // set and its types, q.principles), fetched once with its first question -> course.rules {set id: set}
 const loadPrinciples = course => course.principles && once(course.loads, "principles", () => getJson(`data/${course.id}/principles.json?v=${course.principles}`, "principles")
   .then(d => { course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); }));
+// the course's search text, a file of its own (build.py): fetched when Browse's search is first used, not with the
+// course, whose pages it held up (three quarters of its file); yours are in C.search already (bank.js)
+const loadSearch = (course = C) => !course.searchV ? Promise.resolve() : once(course.loads, "search", () =>
+  getJson(`data/${course.id}/search.${course.searchV}.json?v=${course.searchV}`, `${course.title}'s search`).then(words => { Object.assign(course.search, words); }));
 const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () => fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
   .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
   .then(text => CORE.maths.useGlyphs(course.id, text)));                                    //  page before its formulas are drawn)

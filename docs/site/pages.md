@@ -287,7 +287,9 @@ challenging, Geography, Design and Manufacture and Graphic Communication routine
   ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The box says how many questions it searches, those on
   the course ("Search 433 questions"). When the filters hide some matches, the count offers "N more outside your
   filters: search all", and when questions off the course match, "N in questions not on the current course: show
-  them", which chooses the unit off the course.
+  them", which chooses the unit off the course. The question words come in a file of their own, fetched as the search box is first used
+  (focused, or a search typed or restored: `searchReady`); until they are in, a search finds by topics and labels, and
+  what is typed meanwhile is searched again as they arrive.
 - **Sort.** Newest first (the default; a year's papers one after another), Oldest first, Most marks, Fewest marks, By
   topic, Shuffled, and Best match while searching.
 - **The tools** under the search box: the count, then Filters (below 1024 px), the sort, the switch and Select. On a

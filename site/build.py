@@ -14,8 +14,9 @@ site/publish.py):
                                            licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
-    build/data/<course>/course.<v>.json    a course's index, search text, taxonomy, typeset relationships (from the
-                                           dataset: pipeline/tools/export-site.ts), its sheets and its questions' files
+    build/data/<course>/course.<v>.json    a course's index, taxonomy, typeset relationships (from the dataset:
+                                           pipeline/tools/export-site.ts), its sheets and its questions' files
+    build/data/<course>/search.<v>.json    its questions' search text, fetched when Browse's search is first used
     build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
                                            before drawing one of its formulas, which <use> its glyphs
@@ -544,6 +545,15 @@ def write_sitemap(out, courses):
                                      + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
 
 
+def write_search(search, out):
+    """A course's search text (each question's words, as the bank's search reads them) into search.<v>.json: about
+    three quarters of what the course's file was, which every page of the course waited for and only a search uses
+    (Lighthouse, 2026-11-04). Returns its version, for the course's file."""
+    text = json.dumps(search, ensure_ascii=False, separators=(",", ":")).encode()
+    (out / f"search.{version(text)}.json").write_bytes(text)
+    return version(text)
+
+
 def build_course(course, out):
     """A course's data folder (in out/data/); returns what the page lists of it."""
     cid, data = course["id"], SITE / "data" / course["id"]
@@ -570,13 +580,13 @@ def build_course(course, out):
         "index": [{**{k: e[k] for k in INDEX_KEYS if k in e},       # (a part's answer space and command words: the
                    "parts": [{k: v for k, v in p.items() if k not in ("space", "commands")} for p in e["parts"]]}   # full question's)
                   for e in index],
-        "search": search,
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
         "relationships": taxonomy.get("relationships", {}),
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res", pages_off),
         "supps": write_supps(cid, data, out / "res", pages_off, uses(full) - uses(index)),   # (a map only a hidden question uses: gone with it)
         "files": files,
         **({"glyphs": version(glyphs)} if glyphs else {}),
+        "search": write_search(search, out),                # (its search text a file of its own: fetched when Browse's search is first used)
         **({"principles": version(rules)} if rules else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
