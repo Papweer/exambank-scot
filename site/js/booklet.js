@@ -896,7 +896,8 @@ function bdSchemePages() {
         let n = 0, h = joined ? 0 : head;                   // (the header over the rows on this page, but joined)
         while (n < rows.length && (n === 0 || y + h + rows[n].h <= page.g.bottom)) { h += rows[n].h; n++; }
         if (y + h > page.g.bottom) {                        // (not even its first row fits)
-          const r = rows[0], cuts = r.h > BD_MSBOTTOM - BD_MSTOP - head ? bdCutsOf(r.frame, q, q.ms_style) : [];
+          const r = rows[0], alone = !page.items.some(it => !it.head);   // (alone: only headings over it, as on a page of its own:
+          const cuts = r.h > BD_MSBOTTOM - BD_MSTOP - head || alone ? bdCutsOf(r.frame, q, q.ms_style) : [];   //  a part's heading takes room a whole page has not)
           let cut = cuts.filter(c => y + head + c <= page.g.bottom).at(-1);
           if (cut == null && y > BD_MSTOP + 0.5 && onward()) continue;   // (the next page, unless this one holds only headings)
           if (cut == null && page.g === BD_MSG) { tallen((cuts.length ? head + bdMsRow(id, r.k, bdCutAt(r.frame, cuts[0])[0], true).h : h) - (page.g.bottom - y)); continue; }   // (else this

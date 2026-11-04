@@ -953,7 +953,9 @@ These follow the SQA's 2025 National 5 instructions:
   part does ([above](#placing-the-questions-place-in-bdbooklets)). Only the kept parts' rows are drawn, numbered and labelled
   as in the paper (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.
 - **No heading is left alone** at a page's foot: it goes on to the next page with what follows it (`onward`). A page
-  holding only headings keeps what follows, cut at its first page line where it is taller than the room.
+  holding only headings keeps what follows, cut where its paper's page broke where it is taller than the room, a row
+  no taller than a whole page too (the headings take room a page of its own has not: N5 History 2014's rows had
+  been drawn at 64%).
 - **Page numbers** count the cover. The wording and the modified-questions line go above the last page's number.
 - **Marking principles** (a social subject's: `rulesOf`) are printed once, before the questions' instructions, as the
   papers print them: for each set the paper's questions take (a course revision's, in the paper's order) its general
