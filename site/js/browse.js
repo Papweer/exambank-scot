@@ -385,7 +385,7 @@ function modalHtml() {                                     // a question opened 
 // (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
 //  question's again: browse.css shows the one in place)
 const questionTabs = (e, cur, act, cls) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], cur, act, cls);
-const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
+const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("external")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
 const pvSides = e => sidesOf(e.id, withRevealed(e.id, browseKeep(e)));   // (for the parts the window draws)
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
   const supps = pvSides(e), s = supps.find(x => x.id === B.previewSheet) || supps[0];
