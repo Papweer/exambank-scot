@@ -53,8 +53,8 @@
 .ed-h.nw { left: -5.5px; top: -5.5px; cursor: nwse-resize; } .ed-h.se { right: -5.5px; bottom: -5.5px; cursor: nwse-resize; }
 .ed-h.ne { right: -5.5px; top: -5.5px; cursor: nesw-resize; } .ed-h.sw { left: -5.5px; bottom: -5.5px; cursor: nesw-resize; }
 .ed-h.e, .ed-h.w { top: 50%; width: 5px; height: 18px; margin-top: -9px; border-radius: 3px; cursor: ew-resize; }
-.ed-h.e { right: -10px; } .ed-h.w { left: -10px; }   /* (a text's width: thin, outside its box, the target too, so every point of the text is the text's: ) */
-.ed-h.e::before { inset: -6px -6px -6px -3px; } .ed-h.w::before { inset: -6px -3px -6px -6px; }
+.ed-h.e { right: -3.25px; } .ed-h.w { left: -3.25px; }   /* (a text's width: thin, on its outline as the corners are; the target outside the text's box, */
+.ed-h.e::before { inset: -6px -8px -6px -1px; } .ed-h.w::before { inset: -6px -1px -6px -8px; }   /*  3 px out, so every point of the text is the text's: ) */
 .ed-h.rot { left: 50%; top: -30px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; cursor: grab; }
 .ed-h.rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 15px; margin-left: -.75px; background: var(--accent); }
 .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 36px); }
@@ -62,8 +62,8 @@
   .ed-h { width: 16px; height: 16px; border-radius: 50%; border-width: 2px; }
   .ed-h::before { inset: -14px; }
   .ed-h.nw { left: -9px; top: -9px; } .ed-h.se { right: -9px; bottom: -9px; } .ed-h.ne { right: -9px; top: -9px; } .ed-h.sw { left: -9px; bottom: -9px; }
-  .ed-h.e, .ed-h.w { width: 6px; height: 28px; margin-top: -14px; border-radius: 3px; } .ed-h.e { right: -14px; } .ed-h.w { left: -14px; }
-  .ed-h.e::before { inset: -10px -14px -10px -6px; } .ed-h.w::before { inset: -10px -6px -10px -14px; }   /* (a target 26 px wide, all outside) */
+  .ed-h.e, .ed-h.w { width: 6px; height: 28px; margin-top: -14px; border-radius: 3px; } .ed-h.e { right: -3.75px; } .ed-h.w { left: -3.75px; }
+  .ed-h.e::before { inset: -10px -20px -10px -.5px; } .ed-h.w::before { inset: -10px -.5px -10px -20px; }   /* (a target 26 px wide, all outside the text) */
   .ed-h.rot { top: -40px; width: 20px; height: 20px; margin-left: -10px; } .ed-h.rot::after { height: 20px; }
   .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 46px); }
 }
@@ -303,7 +303,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props details.ed-fold > summary { display: inline-flex; align-items: center; gap: 4px; height: var(--ctl-sm); margin: 0; padding: 0 10px; border-radius: var(--r-btn); list-style: none;
                                       background: var(--surface0); color: var(--text); font-size: 13px; }
 .ea-props details.ed-fold > summary::-webkit-details-marker { display: none; }
-.ea-props details.ed-fold > summary::after { content: "▾"; font-size: 11px; }
+.ea-props details.ed-fold > summary .caret { width: 12px; height: 12px; }   /* (the chevron the bars' other menus have) */
 .ea-props details.ed-fold > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
                                          background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ea-props details.ed-fold > .ed-props :is(.ed-grid2, .ed-grid3) { display: grid; }
@@ -366,7 +366,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ea-side .dt-fields > .ed-fld:has(.dt-demand) > span:first-child { display: none; }   /* (Routine / Non-routine names itself) */
 .ea-side .dt-fields .field.select { width: 100%; }
 .ea-side .dt-skills { gap: 4px; }
-.ea-side .dt-skills .chip { min-height: 0; height: auto; padding: 3px 8px; font-size: 12px; }
+.ea-side .dt-skills .chip { min-height: 0; height: auto; max-width: 100%; padding: 3px 8px; font-size: 12px; white-space: normal; text-align: left; }   /* (a long skill's
+   name on two lines in the panel, never past it: its 280 px on an iPad) */
 .dt-topline { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base);
               color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .dt-topline > span { flex: 1; min-width: 0; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

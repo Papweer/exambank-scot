@@ -1378,8 +1378,7 @@ function edPropsHtml() {
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
     body += `<div class="ed-grid2">${edField("Size", "size", edNum(edTextSize(o, st)))}</div>
-      <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>
-      ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { sm: true, attrs: 'data-ed="open"' })}`;
+      <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>`;   // (typed in, or its formula opened, by a double click or Enter: no button)
     layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
       <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
   } else if (o.t === "img") {
@@ -1387,8 +1386,7 @@ function edPropsHtml() {
       ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep its proportions")}`;
   } else if (o.t === "group") {
     const kids = o.children || [];
-    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>
-      ${btn("Go inside", "inside", { sm: true, attrs: 'data-ed="enter"' })}`;
+    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>`;   // (gone into by a double click, Enter or its menu)
     layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>`;
     if (o.role === "option" && ED.q.type === "mcq") {
       body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
@@ -1400,7 +1398,7 @@ function edPropsHtml() {
   }
   const changed = !ED.isNew && edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
-    <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout</summary><div class="ed-props">${layout}</div></details>
+    <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 // The panels: the parts' list (Parts ▾: edparts.js); the question's line at the right panel's top (its details' window:
@@ -1530,7 +1528,6 @@ function edAction(t) {
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
     case "enter": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edEnter(b, null); return; }
-    case "open": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edOpenObj(b, null); return; }
     case "swap": return optSwap(d.v);
     case "pickref": { const ref = { fk: d.fk, id: d.id }, sf = edSurfaceOf(ref), b = sf && edBoxOf(sf, ref);
       ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }

@@ -94,7 +94,7 @@ the site's bar (none on a touch screen)
 ┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
 │ Text Formula Picture Table Part │ B I U x² x₂ Inline formula Symbols Aa ≡▾ ── Several Group      │
 │                                    Ungroup Duplicate Delete │ Marking Snap − Fit +               │
-│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ · Edit the text ──── Layout ▾ Duplicate Delete │
+│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ──────────────────── Layout ▾ Duplicate Delete │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ┌ the sheets ─────────────────────────────────────────────┐ ┌ This question: 8 marks · unit ▾ ┐
 │ Question text   [the stem's sheet]                       │ │ Part (b)(i)                      │
@@ -157,16 +157,18 @@ has an empty text.
 Its settings, the bars' third row (`edPropsHtml`, the panel `props`), its room kept whether or not something is picked,
 so the page under the bars never moves as something is picked and a click again, a Shift-click or a drag lands where
 it was aimed (empty, it says what it is for; while typing, how typing ends). What it is and where
-("Text in (a)(ii)"), what it is and says (a text's size, its alignment as four icons, Edit the text); at the row's right
+("Text in (a)(ii)"), what it is and says (a text's size, its alignment as four icons); at the row's right
 Layout ▾, a dropdown of where it stands, its size and its spacing (kept open or folded as last left: `ed-layout`), then
-Reset to the original (where it differs from the bank's), Duplicate and Delete.
+Reset to the original (where it differs from the bank's), Duplicate and Delete. Nothing there opens what is picked: a
+double click or tap, or Enter, types in a text, opens a formula or goes into a group (`edOpenObj`), as the page's menu's
+Go inside does.
 
 | Picked | Fields |
 |---|---|
 | Anything | X and Y (pt), Move by (arrows, 0.5 or 5 pt), Reset to the original (where it differs from the bank's), Duplicate, Delete |
-| A text | Width, Turned (°), Size, Lines (`lf`, ×), Paragraphs (`ps`, pt), Alignment (left, centre, right, justify), Edit the text (or Edit the formula) |
+| A text | Width, Turned (°), Size, Lines (`lf`, ×), Paragraphs (`ps`, pt), Alignment (left, centre, right, justify) |
 | A picture or drawing | Width, Height, Keep its proportions |
-| A group (a figure, an option) | Width, Height (scaling what it holds), Go inside; an option also The right answer and Swap what it holds with |
+| A group (a figure, an option) | Width, Height (scaling what it holds); an option also The right answer and Swap what it holds with |
 | A table | Its size, the picked cells' width and height, Lines of (all, outside, inside, none), the picked cells' Walls (top, bottom, left, right: each drawn or not, and its thickness in pt, a rule's own `width` where it differs from the table's `stroke`), Merge, Split, Same widths. Every edit keeps each rule's width (`tbGrids`, `tbSetGrids`). |
 | A slot | A note: the paper fills it in; it moves, it is not typed |
 | Several things | Line them up (left, centre, right, top, middle, bottom), Move by, Group, Duplicate, Delete |
@@ -208,8 +210,8 @@ type in a table's cell), Esc (let go of a popover, the thing being added or Pick
   place wins a near tie. Guides show what snapped; "As printed" shows when both axes are on the printed place.
 - **Handles** (`edHandles`): small squares for a mouse, larger rounds on a coarse pointer (a small thing on a touch
   screen gets one corner). A text has its two sides and a turning handle; a turned text only the turning handle. A
-  text's sides are thin bars outside its box, their targets reaching outward only (26 px wide on a touch screen), so
-  every point of a short text is the text's. A table and a slot have none.
+  text's sides are thin bars on its outline, as the corners are, their targets reaching outward from the outline only
+  (26 px wide on a touch screen), so every point of a short text is the text's. A table and a slot have none.
 - **Resizing**: a text's sides change its width and its lines are broken again to it (`txReflow`). A picture's corners
   keep its proportions while "Keep its proportions" is on (Shift the other way). A group's or a table's corners scale
   everything in it, positions, sizes and text sizes, proportions kept (`edScaleBody`). The size shows by the outline.
