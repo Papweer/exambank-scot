@@ -610,16 +610,55 @@ export function install(MathJax, glyphs, tuning = {}) {
   }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;
-  Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
+  // a fraction in a power (x^{\tfrac{3}{2}}) stacked as MathType stacks it (style.script_frac, by the power's base, sup a
+  // letter's or digit's, close a closing bracket's: its numerator, bar and denominator raised that far over where TeX's
+  // rules set them; rule, its bar's thickness; em of the formula's size): TeX sets
+  // a \tfrac's parts at a script's size hugging a bar as thick as the line's, and raises the power only so far that its
+  // foot clears a quarter of an x-height; MathType leaves its parts 0.3-0.4 of their size from a thinner bar, the whole
+  // set higher (docs/converter/4_formulas.md, "A document's equation style")
+  const SCRIPTED = ["msub", "msubsup", "munder", "mover", "munderover"];
+  const lastOf = b => {                                   // (a group's last: {2x}'s x; a fence, \left(…\right), as it is)
+    while (b && b.childNodes?.length && !b.isToken && b.getProperty("close") === undefined) b = b.childNodes[b.childNodes.length - 1];
+    return b;
+  };
+  const powerOf = base => {                               // (a power's by its base: a letter's or digit's, a closing
+    const b = lastOf(base);                               //  bracket's, raised by its height or close_sup, or none: an
+    if (b?.isKind("mi") || b?.isKind("mn")) return "sup"; //  integral's beside it)
+    return b && ((b.isKind("mo") && ")]}".includes(b.getText())) || b.getProperty("close") !== undefined) ? "close" : null;
+  };
+  const positionOf = node => {                           // (its nearest script's position: msubsup's and munderover's children
+    for (let n = node, p = node.parent; p; n = p, p = p.parent) {   //  are base, sub or under, sup or over)
+      const i = p.childNodes.indexOf(n);
+      if (i < 1) continue;
+      if (p.isKind("msup") || (p.isKind("msubsup") && i === 2)) return powerOf(p.childNodes[0]);
+      if (SCRIPTED.some(k => p.isKind(k))) return null;   // (a subscript's or a limit's: placed by its box, which a
+                                                          //  shift would grow, so as TeX sets it)
+    }
+    return null;
+  };
+  const scriptShifts = w => {                             // (in the fraction's own em: its scale against the formula's)
+    const sf = style.script_frac, at = sf && positionOf(w.node);
+    if (!at || (!sf[at] && !sf.rule)) return null;
+    let scale = 1;
+    for (let x = w; x; x = x.parent) scale *= x.bbox?.rscale ?? 1;
+    return [...(sf[at] ?? [0, 0, 0]), sf.rule ?? 0].map(v => v / scale);
+  };
+  Mfrac.prototype.getFractionBBox = function (bbox, display, t) {
+    fracBox.call(this, bbox, display, t);
+    bbox.w += 2 * (overOf() - 0.1);
+    const s = scriptShifts(this);                         // (it grows by what its parts move out, never shrinks: a power's
+    if (s) { bbox.h += Math.max(0, s[0]); bbox.d += Math.max(0, -s[2]); }   //  rise is TeX's from its foot as set)
+  };
   Mfrac.prototype.makeFraction = function (display, t) {  // (MathJax's, its parts and bar set by over)
     const svg = this.dom, { numalign, denomalign } = this.node.attributes.getList("numalign", "denomalign");
     const [num, den] = this.childNodes, nbox = num.getOuterBBox(), dbox = den.getOuterBBox(), tex = this.font.params, a = tex.axis_height;
     const pad = this.node.getProperty("withDelims") ? 0 : tex.nulldelimiterspace, over = overOf();
     const W = Math.max((nbox.L + nbox.w + nbox.R) * nbox.rscale, (dbox.L + dbox.w + dbox.R) * dbox.rscale);
     const { T, u, v } = this.getTUV(display, t);
-    num.toSVG(svg); num.place(this.getAlignX(W, nbox, numalign) + over + pad, a + T + Math.max(nbox.d * nbox.rscale, u));
-    den.toSVG(svg); den.place(this.getAlignX(W, dbox, denomalign) + over + pad, a - T - Math.max(dbox.h * dbox.rscale, v));
-    this.adaptor.append(svg[0], this.svg("rect", { width: this.fixed(W + 2 * over), height: this.fixed(t), x: this.fixed(pad), y: this.fixed(a - t / 2) }));
+    const [sn, sb, sd, st] = scriptShifts(this) ?? [0, 0, 0, 0], bar = st > 0 ? st : t;   // (st: its bar's printed thickness, 0 TeX's)
+    num.toSVG(svg); num.place(this.getAlignX(W, nbox, numalign) + over + pad, a + T + Math.max(nbox.d * nbox.rscale, u) + sn);
+    den.toSVG(svg); den.place(this.getAlignX(W, dbox, denomalign) + over + pad, a - T - Math.max(dbox.h * dbox.rscale, v) + sd);
+    this.adaptor.append(svg[0], this.svg("rect", { width: this.fixed(W + 2 * over), height: this.fixed(bar), x: this.fixed(pad), y: this.fixed(a - bar / 2 + sb) }));
   };
   const Mspace = out.factory.getNodeClass("mspace"), spaceBox = Mspace.prototype.computeBBox;   // (its width in its place's
   Mspace.prototype.computeBBox = function (bbox, recompute) {                                       //  em: a space's own scale

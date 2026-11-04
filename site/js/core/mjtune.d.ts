@@ -9,7 +9,9 @@ export interface Style { script?: number; number?: number; fence?: number; strut
   op_ink?: Record<string, [number, number]>;
   matrix_gap?: number;
   frac?: { over?: number; ord?: number; rel?: number; bin?: number }; ink?: Record<string, [number, number]>; cdot?: Record<string, [number, number]>; point?: [number, number]; close_sup?: number; surd?: { floor: number; over: number; foot: number; left?: number; inside?: number; end?: number; index?: [number, number, number] }; fn?: number; script_gap?: number; matrix_row?: number;
-  space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
+  space?: Record<string, number>; params?: Record<string, number>;
+  script_frac?: { sup?: [number, number, number]; close?: [number, number, number]; rule?: number };   // (a fraction in a power, by its base (sup a letter's or digit's, close a closing bracket's): its numerator, bar and denominator raised; its bars' thickness, em)
+  [k: string]: unknown }
 export interface Own { ss?: number; ss2?: number; fs?: number; rel?: number; bin?: number; num?: number; arrow?: number; vec?: number;
   digits?: "serif" | null; letters?: "sans" | null; word?: number }
 export interface Typeset { ok: boolean; error: string | null; w: number; h: number; d: number; svg: string; node: unknown }

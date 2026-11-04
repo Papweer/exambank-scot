@@ -17,19 +17,20 @@
 // size. (A tall bracket's inside spaces are fitted to the printed ink, tools/fit-fences.ts: no glyph's place says them,
 // MathType's tall glyphs and pieces placed otherwise than MathJax's.) Its powers in a denominator or under a radical
 // (sup3), against what holds them: MathType sets them as on a line (the shared style's), the 2007 scheme lower, as
-// TeX's cramped style. Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL
+// TeX's cramped style. Its fractions in powers (script_frac), by the power's base: each part's and its bar's shift
+// over where TeX's rules set them, and the bars' thickness, MathType stacking them apart and higher. Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL
 // (floor: MathType's sign at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's
 // top (over), the sign's foot under the radicand's or its line (foot).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and packages, the document's stamp (pdf/raw.ts docStamp), course.json, the vocabulary and
 //     sqa-font's metrics); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
-//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, matrix_gap?, surd?}:
+//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, matrix_gap?, surd?, script_frac?}:
 //     as a question carries it (maths_styles), each where its own
 
 import fs from "node:fs";
 import path from "node:path";
-import { isDigit } from "../core/chars.ts";
+import { isAlnum, isDigit } from "../core/chars.ts";
 import { canonical, writeAtomic } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { ROOT } from "../core/root.ts";
@@ -45,7 +46,7 @@ import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } f
 import { pushTo } from "./items.ts";
 import { drawnPlaces, places, printedPlaces } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
-import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
+import { isCon, type Con, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
 
 const MIN_PLACES = 5;               // a place kind measured fewer times leaves its parameter as it is
 const KEEP = 0.01;                  // em: a median shift smaller than this moves nothing
@@ -208,6 +209,84 @@ function withPlaces(d: Measuring, start: Style): Style {
   return Object.keys(shift).length ? { ...style, op_shift: shift } : style;
 }
 
+const SCRIPT_PART = /(^|\/)(sup|sub|over|under)\/(num|den)$/;   // a place: a fraction's part in a script or a limit
+const SCRIPT_RULE = /(^|\/)(sup|sub|over|under)$/;              // a rule drawn in one
+type ScriptKind = "sup" | "close" | "sub" | "over" | "under";
+// (fitted in powers only: TeX raises a power from its foot, so its box grown by its parts leaves it where it is; a
+//  subscript and a limit are placed by their boxes, each round's growth moving them further, AH Mathematics 2018 MS's
+//  lower limits fitted 0.48 em down in two rounds)
+const POWERS = ["sup", "close"] as const;
+/** its fractions in powers (x^{3/2}; a subscript's and a limit's measured, not moved: POWERS), each position on its own
+ *  (TeX places each by its own rules), a power on a letter or digit (sup) apart from one on a closing bracket (close: raised by the
+ *  bracket's height or close_sup, its fractions near print already, median 0.4 pt short against a letter's 3.4): each
+ *  part's median shift up from where TeX's rules set it, its bar's (printed against drawn, paired along where a formula
+ *  prints and draws as many in that position), from formulas whose fractions in that place are all of one kind, ROUNDS
+ *  times, MIN_PLACES of each at least and KEEP em off what the style has; and its bars' printed thickness. MathType leaves a script fraction's parts 0.3-0.4 of their
+ *  size from its bar where TeX's \tfrac hugs them to a full-size one, and sets the whole higher (N5 Mathematics 2021
+ *  Q15's 16^(3/2): numerator, bar and denominator 2.7, 1.6 and 1.4 pt over MathJax's, its bar 0.3 pt thick to 0.7) */
+function withScriptFractions(d: Measuring, start: Style): Style {
+  let style = start;
+  const thick: number[] = [];
+  for (const { f, page } of d.found) for (const { c } of scriptFractions(f.tree, undefined)) {
+    const ds = d.page(page).drawings, bars = (c.node as Extract<MathNode, { k: "frac" }>).bar;
+    for (const i of bars) thick.push((ds.stroke[i]! >= 0 && ds.fill[i] === -1 ? ds.width[i]! : ds.box[4 * i + 3]! - ds.box[4 * i + 1]!) / f.size);
+  }
+  for (let round = 0; round < ROUNDS; round++) {
+    const got: Record<ScriptKind, [number[], number[], number[]]> = { sup: [[], [], []], close: [[], [], []], sub: [[], [], []], over: [[], [], []], under: [[], [], []] };
+    for (const { f, page } of d.found) {
+      const pr = d.prints.get(f)!, set = settingsOf(f, pr.expect, d.page(page), style, pr.tex), t = typeset(pr.tex, set.own, style);
+      if (!t.ok) continue;
+      const all = [...scriptFractions(f.tree, undefined)], one = (place: string) => {   // (the kind of all its fractions in that place)
+        const ks = new Set(all.filter((x) => (x.kind === "close" || x.kind === null ? "sup" : x.kind) === place).map((x) => x.kind));   // (none: a power's)
+        return ks.size === 1 && !ks.has(null) ? [...ks][0]! : null;
+      };
+      for (const sh of places(pr.expect, t, f.size, set.own.num ?? numberShare(style)).shifts) {
+        const m = SCRIPT_PART.exec(sh.place), kind = m ? one(m[2]!) : null;
+        if (kind) got[kind][m![3] === "num" ? 0 : 2].push(-sh.dy / f.size);
+      }
+      for (const place of ["sup", "sub", "over", "under"]) {
+        const kind = one(place);
+        if (!kind) continue;
+        const printed = all.filter((x) => x.kind === kind).map((x) => x.c).sort((a, b) => a.box[0] - b.box[0]);
+        const drawn = t.rules.filter((r) => SCRIPT_RULE.exec(r.place)?.[2] === place).sort((a, b) => a.x - b.x);
+        if (printed.length && printed.length === drawn.length) printed.forEach((c, k) => got[kind][1].push((drawn[k]!.y + drawn[k]!.h / 2) - (c.axis - f.baseline) / f.size));
+      }
+    }
+    const had = style.script_frac ?? {}, next: NonNullable<Style["script_frac"]> = { ...had };
+    const own = (xs: number[], was: number) => (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP ? round3(was + median(xs)) : was);
+    for (const kind of POWERS) {                            // (its three together, or none: a bar moved without its parts runs into them)
+      if (got[kind].some((xs) => xs.length < MIN_PLACES)) continue;
+      const was = had[kind] ?? [0, 0, 0], now = was.map((v, k) => own(got[kind][k]!, v)) as [number, number, number];
+      if (now.some((v, k) => v !== was[k])) next[kind] = now;
+    }
+    if (thick.length >= MIN_PLACES && Math.abs(median(thick) - (had.rule ?? 0)) >= KEEP) next.rule = round3(median(thick));
+    if (canonical(next) === canonical(had)) break;
+    style = { ...style, script_frac: next };
+  }
+  return style;
+}
+
+/** a formula's fractions in its scripts and limits (and theirs), each with its nearest position: a power's by its base,
+ *  a letter or digit's (sup), a closing bracket's (close), another's none (an integral's beside it: placed by its height) */
+function* scriptFractions(row: Row, kind: ScriptKind | null | undefined): Generator<{ c: Con; kind: ScriptKind | null }> {
+  for (const a of row.atoms) {
+    if (a.base && isCon(a.base)) yield* fractionsIn(a.base, kind);
+    const b = a.base, up: ScriptKind | null = !b ? null : !isCon(b) ? (isAlnum(b.c) ? "sup" : CLOSES.includes(b.c) ? "close" : null)
+      : b.node.k === "fence" && b.node.close ? "close" : null;
+    for (const [s, k] of [[a.sup, up], [a.presup, null], [a.sub, "sub"], [a.presub, "sub"]] as const) if (s) yield* scriptFractions(s, k);
+  }
+}
+function* fractionsIn(c: Con, kind: ScriptKind | null | undefined): Generator<{ c: Con; kind: ScriptKind | null }> {
+  const n = c.node;
+  if (n.k === "frac" && kind !== undefined) yield { c, kind };
+  const rows: [Row, ScriptKind | null | undefined][] = n.k === "row" ? [[n, kind]] : n.k === "frac" || n.k === "case" ? [[n.num, kind], [n.den, kind]]
+    : n.k === "sqrt" ? [[n.body, kind]] : n.k === "over" || n.k === "vec" ? [[n.body, kind]]
+    : n.k === "fence" ? [[n.body, kind], ...(n.rows ?? []).map((r): [Row, ScriptKind | null | undefined] => [r, kind])] : n.k === "matrix" ? n.cells.flat().map((r): [Row, ScriptKind | null | undefined] => [r, kind])
+    : n.k === "bigop" ? [...(n.lower ? [[n.lower, n.side ? "sub" : "under"]] : []), ...(n.upper ? [[n.upper, n.side ? null : "over"]] : [])] as [Row, ScriptKind | null][]
+    : n.k === "arrow" ? [...(n.over ? [[n.over, "over"]] : []), ...(n.under ? [[n.under, "under"]] : [])] as [Row, ScriptKind][] : [];
+  for (const [r, k] of rows) yield* scriptFractions(r, k);
+}
+
 /** its radicals: the bar's top over its line where the radicand is short (floor), over the radicand's top where it is tall
  *  (over), the sign's foot under the radicand's or its line (foot), as printed */
 function withRadicals(d: Measuring, style: Style): Style {
@@ -238,7 +317,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   // (a tree's LaTeX: no style's)
   const d: Measuring = { found, prints: new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })])), page: (p) => ctx.page(doc, p) };
   let style = STYLE;
-  for (const stage of [withParams, withPoints, withBrackets, withOperatorInk, withPlaces, withRadicals]) style = stage(d, style);
+  for (const stage of [withParams, withScriptFractions, withPoints, withBrackets, withOperatorInk, withPlaces, withRadicals]) style = stage(d, style);
   return style;
 }
 
@@ -372,13 +451,15 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
-  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; matrix_gap?: number; surd?: Style["surd"] } {
+  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; matrix_gap?: number; surd?: Style["surd"];
+  script_frac?: Style["script_frac"] } {
   // by value: a style read from the cache is a copy, never the shared style's own objects
-  const own = (k: "ink" | "cdot" | "stretch_pad" | "bracket" | "matrix_gap" | "surd") => !sameValue(st[k], STYLE[k]);
+  const own = (k: "ink" | "cdot" | "stretch_pad" | "bracket" | "matrix_gap" | "surd" | "script_frac") => !sameValue(st[k], STYLE[k]);
   return { params: st.params ?? {}, ...(own("ink") ? { ink: st.ink } : {}), ...(own("cdot") ? { cdot: st.cdot } : {}),
     ...(st.point ? { point: st.point } : {}), ...(own("stretch_pad") ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
     ...(own("bracket") ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}),
-    ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}) };
+    ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}),
+    ...(own("script_frac") ? { script_frac: st.script_frac } : {}) };
 }
 const sameValue = (a: unknown, b: unknown) => (a === undefined || b === undefined ? a === b : canonical(a) === canonical(b));
 

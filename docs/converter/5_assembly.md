@@ -111,8 +111,12 @@ are in its frame, or in its cell or group.
   a two-column page's numbers far from it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and the grid an old
   paper is moved onto with them. On a scheme, x = 0 is the leftmost upright line drawn in the region
   (its table's left rule), else the region's left.
-- **The y origin** of each region is its first object's top. Each region records where its origin sits on the page
-  (`at`) and where it starts in the frame (`dy`).
+- **The y origin** of each region is its first object's top, a text's the highest it draws: a formula on its first
+  line rising past the line's top (the core's `layout.textRise`, the drawn formula's height over its line's half
+  leading and ascent) raises it (old AH Mathematics 2011 Q4 (b)'s matrix had run into (a)'s, N5 Mathematics 2021 Q15's
+  16^(3/2) cut at the frame's top in the comparison's captures: 401 pieces and 8 marking rows in nine courses, the
+  website session's scan). Each region records where its origin sits on the page (`at`) and where it starts in the
+  frame (`dy`).
 - **Regions stack** in their printed order. A region after the first starts a paragraph step below the frame so far
   (`bottom + ps + lf × size − size`). On a scheme, a region whose first object is a table or a rule at its top, after
   a region ending on its table's rule, joins with no gap: a row run on over a page.

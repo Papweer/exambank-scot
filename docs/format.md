@@ -183,6 +183,7 @@ paper's, 1 the scheme's). The site draws from `maths`; the editor typesets with 
 | `bracket` | Where its own: brackets' ink gaps to what stands beside and inside them, by side and by neighbour (a letter or other); `null`: the document sets no brackets by ink |
 | `stretch_pad` | Where its own: a stretched bracket's inside spaces |
 | `matrix_gap` | Where its own: a matrix's column spacing |
+| `script_frac` | Where its own: a fraction in a power as MathType stacks it, by the power's base (`sup` a letter's or digit's, `close` a closing bracket's: its numerator, bar and denominator raised, em) and `rule` (its bar's thickness, em) |
 | `surd` | Where its own: a radical as MathType sets it: its bar's `floor` over the line, its height `over` its radicand, its sign's `foot` under it, an operand `left` of its sign's ink, its radicand's ink `inside` from it, its bar `end` past that ink |
 
 ## A piece

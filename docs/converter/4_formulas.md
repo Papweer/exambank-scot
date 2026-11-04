@@ -707,6 +707,7 @@ shared value stands. In order:
 | `op_ink` | each relation and binary operator between two operands on its line: the gaps from their ink to its, by character | kept where its formulas, each with its own spacing fit, come out nearer the print (every glyph's step from the one before, summed) |
 | `op_shift` | each spaced operator's place in its gap: half its printed step before less the drawn, less the same after | by character, added to the shared value |
 | `matrix_gap` | the step from a matrix row's column to the next, printed less drawn | added |
+| `script_frac` | fractions in powers, by the power's base (`sup` a letter's or digit's, `close` a closing bracket's or a fence's): each part's median shift up, numerator and denominator by their glyphs' places (`sup/num`, `sup/den`), the bar by its printed axis against the drawn rule (paired along where a formula prints and draws as many), from formulas whose fractions in powers are all of one kind; and the bars' printed thickness (`rule`). A subscript's and a limit's are measured but not moved: TeX places them by their boxes, which the shift grows, so each round moved them further (AH Mathematics 2018 MS's lower limits fitted 0.48 em down) | a kind's three together where each has `MIN_PLACES`, added to the shared value; `rule` set |
 | `surd` | radicals on the formula's line: the bar's top over the line where the radicand is short (under `SURD_TALL` 0.78 em), its gap over a taller radicand's top, the sign's foot under the radicand's or its line | `floor`, `over`, `foot` |
 
 **Kept**: in `courses/<course>/pipeline/cache/maths-styles/<doc>.json`, stamped by `styles.ts` and every module it
@@ -717,7 +718,7 @@ document of the run once, in a `style` task, before its questions ([run_and_tool
 find it in the cache. A course with `"formulas": false`, or a process without MathJax, uses the shared style.
 
 **Carried**: a question's `maths_styles` lists its paper's document's style, then its scheme's (`styleEntry`: `params`
-always; `ink`, `cdot`, `bracket`, `matrix_gap`, `surd` where they differ from the shared style; `point`, `op_ink`,
+always; `ink`, `cdot`, `bracket`, `matrix_gap`, `surd`, `script_frac` where they differ from the shared style; `point`, `op_ink`,
 `op_shift` where present). A run's `eq` names its style: absent the paper's, 1 the scheme's. `useStyles` gives the
 export the question's styles, so each formula is drawn in its own document's; the editor typesets with them too
 ([../site/editor.md](../site/editor.md)).
@@ -783,6 +784,7 @@ the editor is drawn as the bank's are. Its three files:
 | `ink` | ⋅ [0.218, 0.217] em | MathType's operator dot by its ink |
 | `cdot` | · [0.19, 0.19] em | Word's Cambria Math dot, on its box |
 | `close_sup` | 0.56 em | a power on a closing bracket raised at least so far |
+| `script_frac` | sup [0.254, 0.193, 0.186], close [0, −0.047, −0.049] em; rule 0.023 em | a fraction in a power, by the power's base: its numerator, bar and denominator raised over where TeX's rules set them; its bar's thickness. TeX sets a power's `\tfrac` as a fraction in the line, its parts at a script's size hugging a bar 0.06 em thick, and raises it only until its foot clears a quarter of an x-height; MathType leaves its parts 0.3-0.4 of their size from a 0.023 em bar and sets the whole higher (over the 351 power fractions, a median 3.4 pt short on a letter, 0.4 on a bracket, before). The medians of the documents' own fits: 23 documents' powers on letters, 17 on brackets |
 | `tall_limits` | 0.33, 0.09 em | limits beside a tall ∫: their baselines under its top and over its foot, as the print, at any height |
 | `surd` | floor 0.955, over 0.247, foot 0.085, left 0.078, inside 0.667, end 0.09 em; index [0.321 em, 0.446, 0.579] | a radical's bar over its line at least, over a tall radicand's top; its sign's foot; an operand's ink before its sign's, its radicand's ink from its sign's left ink, its bar past that ink's end; its index: its ink's end from the sign's left ink, its foot over the sign's as a share of the sign's height, its size's share |
 | `fn` | 0.183 em | a function's name from an operand's ink before it and to its argument's ink after it |
@@ -828,7 +830,12 @@ reinstalling.
   ending the formula spaced before it and not after (`spaceTrailing`); function names by ink (`spaceFunctions`,
   `style.fn`); space beside fractions (`spaceFractions`, `style.frac`); then the formula's `num`, `arrow` and `ss2`, a
   centred matrix's `matrix_gap` and `matrix_row` (an augmented one without TeX's end padding; a pile, aligned or
-  `gathered`, keeps the pitches it was written with, as printed), and `close_sup`. A gap
+  `gathered`, keeps the pitches it was written with, as printed), and `close_sup`. A fraction in a power
+  (`makeFraction`, `getFractionBBox`) takes `script_frac` by the power's base (its nearest script's: a letter's or
+  digit's `sup`, a closing bracket's or a fence's `close`, another's none, an integral's beside it; a subscript's or a
+  limit's none):
+  its parts and bar moved by it in its own em (its scale against the formula's), its bar drawn `rule` thick, its box
+  grown by what its parts move out (never shrunk: a power's rise is TeX's from its foot as set). A gap
   after a script is measured from the script's ink: its bearing at its size and TeX's script space, less `script_gap`.
 
 **`settings(own)`** applies a formula's own settings: the script multiplier (`ss`, else the style's `script`), the

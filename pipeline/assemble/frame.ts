@@ -179,7 +179,10 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;   // (no edge with content printed left of it: a box of codes in the row, old Higher
       right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];   //  Mathematics 2007 MS, whose next row, with no rule, starts at the page's edge)
     }
-    const fy = placed.length ? Math.min(...placed.map((q) => q.y)) : rect[1];
+    // (its top the highest it draws: a formula on a text's first line rising past the line's top, the core's textRise,
+    //  old AH Mathematics 2011 Q4 (b)'s matrix into (a)'s, N5 Mathematics 2021 Q15's 16^(3/2) atop its page)
+    const top = (q: Placed) => q.y - (q.ir.t === "text" ? layout.textRise(q.ir, style) : 0);
+    const fy = placed.length ? Math.min(...placed.map(top)) : rect[1];
     const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
     w = Math.max(w ?? 0, Math.max(right, widest) - fx);   // (every region's: a shared stem's first region may hold only narrow
                                                          //  content, N5 Chemistry 2020 Q10's)
