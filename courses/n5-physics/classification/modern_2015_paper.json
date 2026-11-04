@@ -329,7 +329,9 @@
     "label": "q",
     "marks": 1,
     "topic": "DYN.acceleration",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "recall",
     "relationships": [
      "a=(v-u)/t"
