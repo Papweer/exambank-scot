@@ -636,7 +636,27 @@ function render() {
   setFoot();
   fit(main);
   document.title = pageTitle();
+  pageHead();
   for (const fn of renderHooks) fn();
+}
+// What a search engine reads of the page beside its title (Google runs the app; a question's address is served the
+// start page, build.py): a question's page its own description, its title and opening words, and its own canonical
+// address; any other page the description of the page it was opened at, and its canonical only where it is that page,
+// so none ever names another page
+const HEAD = { at: location.pathname, description: $('meta[name="description"]')?.content, canonical: $('link[rel="canonical"]')?.href ?? null };
+function pageHead() {
+  const e = state.page === "question" && C?.byId[state.arg];
+  let description = HEAD.description, canonical = location.pathname === HEAD.at ? HEAD.canonical : null;
+  if (e && !e.local) {
+    const sup = d => [...d].map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join("");   // (a power as printed, not search's "^")
+    const words = bkWords(C.q[e.id] || {}).replace(/\^(-?\d+)/g, (_, d) => sup(d)), lead = `${C.title} ${titleOf(e)}: `, room = 158 - lead.length;
+    description = lead + (words.length > room ? `${words.slice(0, words.lastIndexOf(" ", room - 1))}…` : words);
+    canonical = `https://${SITE.domain}${addressOf("question", e.id)}`;
+  }
+  if (description) $('meta[name="description"]')?.setAttribute("content", description);
+  let link = $('link[rel="canonical"]');
+  if (!canonical) link?.remove();
+  else (link ||= document.head.appendChild(Object.assign(document.createElement("link"), { rel: "canonical" }))).href = canonical;
 }
 // A page's title in the words people search for, as the build titles the pages search engines read (build.py's
 // write_pages): "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality | ExamBank Scot"

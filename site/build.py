@@ -670,7 +670,7 @@ def write_app(courses, out):
     faces, files = paper_fonts(out)
     editor = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR)).encode()
     (out / "edit.js").write_bytes(editor)
-    site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "editor": f"edit.js?v={version(editor)}",
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)

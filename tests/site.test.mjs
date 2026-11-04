@@ -189,6 +189,12 @@ await page.reload();
 await until(() => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
 check(await page.evaluate(id => document.title === pageTitle() && document.title.startsWith(`${C.title} ${titleOf(C.byId[id])}`), qid), "the tab's title names the course and the question", await page.title());
+{                                                               // (what a search engine reads beside the title: its address is served the start page)
+  const head = await page.evaluate(id => ({ d: $('meta[name="description"]').content, c: $('link[rel="canonical"]')?.href, s: $(".q-scheme-words")?.textContent || "",
+    lead: `${C.title} ${titleOf(C.byId[id])}: `, at: `https://${SITE.domain}${addressOf("question", id)}` }), qid);
+  check(head.d.startsWith(head.lead) && head.d.length > head.lead.length + 20 && head.d.length <= 160 && head.c === head.at && head.s.length > 20,
+        "a question's page has its own description and canonical address, and its marking scheme's words", JSON.stringify(head));
+}
 check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
 {                                                               // (a write the browser refuses, its storage full: said once)
   const refused = await page.evaluate(() => {

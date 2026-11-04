@@ -547,7 +547,7 @@ function renderQuestion(main, id) {
     <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
       <section class="qmain">
         <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
-        <div class="desk" id="desk"></div>
+        <div class="desk" id="desk"></div>${tab === "question" ? schemeWords(e, q) : ""}
       </section>
       <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
@@ -560,6 +560,11 @@ function renderQuestion(main, id) {
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else schemeInto(desk, q, base, { pad: 14, cls: "scheme-sheet" });
 }
+
+// The marking scheme's words, while the question is shown: what the Marking scheme tab draws, in words, kept closed
+// as the tab is, so a search engine reading the page has the answer with the question (a multiple-choice one: its letter)
+const schemeWords = (e, q) => `<section class="q-scheme-words" hidden aria-label="${e.type === "mcq" ? "Answer" : "Marking scheme"}">${
+  esc(q.type === "mcq" ? (e.answer ? `The answer is ${e.answer}.` : "") : bkWords({ pieces: q.ms || {} }))}</section>`;
 
 // ---------- actions ----------
 const filterMatch = (st = B) => {                          // what the parts shown must match: the part filters in use
