@@ -97,7 +97,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question tests declarative language features (facts, rules, variables), which the current course no longer has (OFF.paradigms)."
+  "course_note": "The whole question tests declarative language features (facts, rules, variables and instantiation in Prolog-style code), which the current course no longer has (OFF.paradigms)."
  },
  {
   "part": 1,
@@ -153,7 +153,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test client-side and server-side scripting (web technologies), which the current course dropped (2015 Q6 listed as off the course)."
+  "course_note": "Both parts test client-side and server-side scripting (what each generates on a shopping website), which is web technologies content the current course dropped (2015 Q6 is listed as off the course)."
  },
  {
   "part": 1,
@@ -197,7 +197,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question is on rapid application development and prototyping benefits, which the current course dropped (OFF.rad)."
+  "course_note": "The whole question tests the benefits of prototyping in rapid application development (RAD), content the current course dropped (OFF.rad). The current course has only the iterative and agile methodologies."
  },
  {
   "part": 1,
@@ -321,7 +321,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (d) asks how a total is placed in a report (SUM in a report footer or summary field); reports are off the current course. Parts (a)–(c) are on it."
+  "course_note": "Part (d) asks how a single total is produced in a report (SUM of quantity times cost, placed in the report footer or a summary field). Reports are off the current course. Parts (a)-(c) are on it."
  },
  {
   "part": 1,
@@ -391,7 +391,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (b), (c) and (e) are off the current course: video compression techniques (b), web apps against native apps (c), and partial passwords against keylogging and brute-force attacks (e). Parts (a), multi-core processors, and (d), public and private key encryption, are on it."
+  "course_note": "Parts (b), (c) and (e) are off the current course: compression of video (RLE, JPEG, LZW, MPEG) (b), web apps against native apps for cross-platform use (c), and partial passwords against keylogging and brute-force attacks (e). Parts (a), multi-core processors, and (d), public and private key encryption, are on it."
  },
  {
   "part": 1,
@@ -461,7 +461,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (c) tests passing by value or by reference, and parts (d)(i)–(ii) test hybrid clouds. The current course dropped both; parts (a) and (b) are on it."
+  "course_note": "Part (c) tests passing by value or by reference (byRef and why a value is passed out), which the current course dropped. Parts (d)(i) and (d)(ii) test hybrid clouds, which is also off the course. Parts (a) and (b) are on it."
  },
  {
   "part": 1,
@@ -555,7 +555,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (a), (b) and (c)(i) test operating systems, emulators and interface functions; (d) uncompressed video file size; (e) environmental impact of upgrading or replacing computers: all dropped from the current course. Only (c)(ii), bit-mapped against vector graphics, is on it."
+  "course_note": "Parts (a), (b) and (c)(i) test operating systems, emulators and virtual machines, access rights and interface functions; (d) the uncompressed size of a video clip; (e)(i) and (e)(ii) the environmental impact of upgrading or replacing computers. All of this is dropped from the current course. Only (c)(ii), bit-mapped against vector graphics, is on it."
  },
  {
   "part": 1,
@@ -637,7 +637,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (e) and (f) are off the current course: search engine optimisation and database-driven websites (web technologies) are no longer taught."
+  "course_note": "Parts (e) and (f) are off the current course: search engine optimisation (keywords, meta tags, sitemaps) and database-driven websites generating dynamic messages are web technologies the current specification no longer lists."
  },
  {
   "part": 1,

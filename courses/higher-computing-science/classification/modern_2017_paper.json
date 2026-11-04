@@ -63,7 +63,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "The whole question calculates an uncompressed sound file's size from sample rate, depth and channels, media content the current course dropped (OFF.media)."
+  "course_note": "The whole question calculates an uncompressed stereo sound file's size from sample rate, sample depth, duration and channels, which is sound data content the current course dropped (OFF.media)."
  },
  {
   "part": 1,
@@ -163,7 +163,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Both parts test features for users with impairments, an information-systems topic of the CfE Higher that the current specification dropped (2017 Q7 is listed as off the course)."
+  "course_note": "Both parts test features for users with visual and hearing impairments, an information-systems topic of the CfE Higher that the current specification does not list (2017 Q7 is named as off the course)."
  },
  {
   "part": 1,
@@ -185,7 +185,7 @@
    }
   ],
   "on_course": "no",
-  "course_note": "Object-oriented programming (classes, inheritance, objects, methods) is a CfE Higher paradigm topic the current course dropped."
+  "course_note": "Object-oriented programming (classes, subclasses, inheritance, objects, methods) is a CfE Higher programming paradigms topic that the current course no longer has."
  },
  {
   "part": 1,
@@ -303,7 +303,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (b) asks for an operating system function (file or memory management) and its task, content the current course dropped; the other parts are on the course."
+  "course_note": "Part (b) asks for an operating system function (file or memory management) and a task it performs when creating a file, content the current course dropped; the other parts are on the course."
  },
  {
   "part": 1,
@@ -409,7 +409,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (d) and (e) test meta tags and search engine techniques (web technologies), which the current course no longer has."
+  "course_note": "Parts (d) and (e) test meta tags and the techniques search engines use to rank results (search engines and search engine optimisation), which the current course no longer has."
  },
  {
   "part": 1,
@@ -549,7 +549,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(b) and (c) test client-side and server-side scripting and database-driven websites; (d)(i) and (d)(ii) test backup schedules and data-loss protection. The current course dropped these. (a) on usability testing and (e) on CSS are on the course."
+  "course_note": "(b) and (c) test client-side scripting and database-driven websites (web technologies); (d)(i) and (d)(ii) test backup schedules and strategies against data loss (information systems management). The current course dropped these. (a) usability testing and (e) CSS are on the course."
  },
  {
   "part": 1,
@@ -595,7 +595,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Part (a) tests public cloud security, an information-systems topic the current course dropped; parts (b)(i) and (b)(ii) on bit-mapped against vector graphics are on the course."
+  "course_note": "Part (a) tests the security of data on a public cloud (a public cloud is not open access, rented password-protected space, encryption, firewall), an information-systems topic the current course dropped. Parts (b)(i) and (b)(ii) on bit-mapped against vector graphics are on the course."
  },
  {
   "part": 1,
@@ -677,6 +677,6 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "Parts (c), (d)(i) and (d)(ii) test video bit depth and video compression (interframe and intraframe), which the current course dropped; (a) and (b) on fetch-execute and cache are on the course."
+  "course_note": "Parts (c), (d)(i) and (d)(ii) test video bit depth and video compression (interframe and intraframe), which the current course no longer has; (a), (b)(i) and (b)(ii) on the fetch-execute cycle and cache are on the course."
  }
 ]
