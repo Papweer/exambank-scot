@@ -681,7 +681,7 @@ const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
 let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, pop, snap0, undo0, shown}
-const FX_SETTINGS = ["ss", "ss2", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word", "sy", "dy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
+const FX_SETTINGS = ["ss", "ss2", "fs", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word", "sy", "dy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const fxParams = own => ED.q?.maths_styles?.[own.eq ?? 0] ?? null;   // (its document's equation style, {params, cdot?, point?}: absent eq, the paper's)
 const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
@@ -912,11 +912,12 @@ function txFxOwnSet(d) {                                    // a setting changed
 }
 // The formula's own settings for all of it, as the converter fitted them to the paper (docs/format.md): its
 // document's equation style (the paper's or the scheme's, where the question has both), its scripts' share of its size,
-// its second-level scripts' (ss² unless its own), its height (squashed or stretched as printed), its digits' face and its
-// upright letters'. One set back to what the style gives is not stored.
+// its second-level scripts' (ss² unless its own), its fractions' parts' (ss unless its own), its height (squashed or
+// stretched as printed), its digits' face and its upright letters'. One set back to what the style gives is not stored.
 const FX_ALL = {
   ss: { step: 0.02, min: 0.4, max: 1, std: () => SITE.mathjax.style.script, label: "Scripts", title: "A script's share of the formula's size" },
   ss2: { step: 0.02, min: 0.16, max: 1, std: () => (FX.own.ss ?? SITE.mathjax.style.script) ** 2, label: "Scripts on scripts", title: "A script's script: its share of the formula's size" },
+  fs: { step: 0.02, min: 0.4, max: 1, std: () => FX.own.ss ?? SITE.mathjax.style.script, label: "Fractions", title: "A fraction set in the line: its parts' share of the formula's size" },
   sy: { step: 0.05, min: 0.5, max: 2, std: () => 1, label: "Height", title: "Drawn squashed or stretched to this share of its height, at its width" },
 };
 function txFxAll() {
@@ -942,7 +943,7 @@ function txFxAllSet(d) {
     const S = FX_ALL[k], v = round2(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std()) + S.step * +d.d)));
     if (Math.abs(v - S.std()) < 0.005) delete FX.own[k]; else FX.own[k] = v;
   }
-  if (FX.own.ss2 != null && Math.abs(FX.own.ss2 - FX_ALL.ss2.std()) < 0.005) delete FX.own.ss2;   // (ss² now: not its own)
+  for (const k of ["ss2", "fs"]) if (FX.own[k] != null && Math.abs(FX.own[k] - FX_ALL[k].std()) < 0.005) delete FX.own[k];   // (as ss gives now: not its own)
   txFxAll();
   txFxPreview();
 }

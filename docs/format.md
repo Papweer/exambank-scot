@@ -160,8 +160,8 @@ keeps both, so it renders exactly as the bank's.
 
 `maths` maps each formula, as drawn, to its typeset: `{"<key>": {w, h, d, svg}}`, `w` its width, `h` its height over
 the baseline and `d` its depth under it, in pt at that size. The key is the size to two places, the formula's own
-settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, `v<vec>`
-(numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths), `y<sy>`, as in
+settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`,
+`v<vec>` (numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths), `y<sy>`, as in
 `12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
 `<use href="#g…">` from the course's glyph sheet; in the development export and in a question of yours the outlines
 are in the SVG itself
@@ -288,6 +288,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `eq` | Its document's equation style, `maths_styles[eq]`: absent the paper's, 1 the scheme's |
 | `ss` | Its scripts' share of its size |
 | `ss2` | Its second-level scripts' share, where it is not `ss`² |
+| `fs` | A fraction set in the line (`\frac` in text style): its parts' share, where it is not `ss` |
 | `rel`, `bin` | The space either side of its relations (= ≈ < →) and of its binary operators (+ − × ±), em, 0 to 1 |
 | `num` | Its numbers' share of its size: 1 where they are as big as its letters; absent, MathType's 11 pt in 12 pt |
 | `vec` | Its vectors' arrows' height (em): `\\overrightarrow`'s head drawn that tall, on a thin shaft (MathType's 0.14); absent, the font's (0.5) |

@@ -2,16 +2,17 @@
 // Roman's, traced), digits, circled numbers, operators, brackets, arrows and big operators over Termes's
 // (shared/mathjax/glyphs.json, tools/mathjax_glyphs.py), MathType's
 // spacing, script sizes and font parameters (a style: shared/mathjax/style.json's shape, a document's own vertical
-// metrics merged in), and a formula's own settings, as its run carries them (docs/format.md): ss and ss2 (its
-// first- and second-level scripts' share of its size), rel and bin (the space either side of its relations and of its
-// binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
-// shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
-// vec (its vectors' arrows' height, em: \overrightarrow's head that tall, MathType's 0.14, where it is no 0.5),
-// digits ("serif": Times New Roman's, as the Word schemes print them; else the house font's, MathType's Trebuchet) and
-// letters ("sans": its upright letters in the house font's face; else Times New Roman's). Decimal points as
-// printed: a point's variant picked by the variation selector after it (VARIANTS), operator dots and a document's text
-// points spaced by the style's ink, cdot and point. One module for the converter (pipeline/maths/mathjax.ts, under Node) and
-// the editor (edmaths.js), so a formula typeset in either is drawn the same.
+// metrics merged in), and a formula's own settings, as its run carries them (docs/format.md): ss and ss2 (its first-
+// and second-level scripts' share of its size), fs (a fraction set in the line: its parts' share, where not ss), rel
+// and bin (the space either side of its relations and of its binary operators, em), num (its numbers' share of its
+// size), arrow (its arrows' length, em: each drawn that long, its shaft lengthened as tools/mathjax_glyphs.py's
+// lengthened; a labelled arrow, \xrightarrow, stretched to it at least), vec (its vectors' arrows' height, em:
+// \overrightarrow's head that tall, MathType's 0.14, where it is no 0.5), digits ("serif": Times New Roman's, as the
+// Word schemes print them; else the house font's, MathType's Trebuchet) and letters ("sans": its upright letters in the
+// house font's face; else Times New Roman's). Decimal points as printed: a point's variant picked by the variation
+// selector after it (VARIANTS), operator dots and a document's text points spaced by the style's ink, cdot and point.
+// One module for the converter (pipeline/maths/mathjax.ts, under Node) and the editor (edmaths.js), so a formula
+// typeset in either is drawn the same.
 //   mathjaxConfig(paths) -> MathJax's configuration (its loader's paths given: the font's, under Node or the site)
 //   install(MathJax, glyphs) -> {setStyle, settings, typesetOne, typesetAsync}: the tuning put in place once per
 //       MathJax; hooks read the current style when they run, so a style is set (setStyle) without reinstalling
@@ -626,8 +627,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     const w = this.node.getProperty("em");
     if (w !== undefined) bbox.w = w / (this.bbox.rscale || 1);
   };
-  let numbers = null, numRatio = 1, arrowLength = null, level2 = null;   // the numbers' size against `number`; the arrows' length; the
-  const labelled = n => {                                 // second-level scripts' multiplier. The arrow of \xrightarrow
+  let numbers = null, numRatio = 1, arrowLength = null, level2 = null, fracShare = null;   // the numbers' size against `number`; the arrows' length; the
+  const labelled = n => {                                 // second-level scripts' and a fraction's parts' multipliers. The arrow of \xrightarrow
     const p = n.isKind("mo") && n.parent;                 // and its like: an over or under script's stretchy base
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
       arrows[n.getText().codePointAt(0)] !== undefined;
@@ -651,6 +652,14 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (n.attributes.get("scriptlevel") < 2) return;    //  0.4 at least)
       n.attributes.set("scriptsizemultiplier", level2);
       n.attributes.set("scriptminsize", "0em");
+    });
+    if (fracShare) data.root.walkTree(n => {              // a fraction set in the line, its parts at their own share
+      if (!n.isKind("mfrac") || n.attributes.get("scriptlevel") !== 0) return;   // (MathJax sets them a level down, at
+      for (const part of n.childNodes) part.walkTree(k => {                     //  the scripts' share; what is a level
+        if (k.attributes.get("scriptlevel") !== 1) return;                     //  further down stays at ss² or ss2)
+        k.attributes.set("scriptsizemultiplier", fracShare);
+        k.attributes.set("scriptminsize", "0em");
+      });
     });
     if (style.surd?.index) data.root.walkTree(n => {      // (a root's index, a digit at its share as a letter is: its formula's
       if (!n.isKind("mroot")) return;                     //  numbers' size no measure of it)
@@ -689,6 +698,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     N.math.MmlMath.defaults.scriptsizemultiplier = scale1 = own.ss || script;
     N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = own.ss || script;
     level2 = own.ss2 ? Math.sqrt(own.ss2) : null;
+    fracShare = own.fs || null;
     SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
     SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)

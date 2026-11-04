@@ -107,6 +107,16 @@ test("ss2 sizes the second level of scripts only", () => {
   s(two, "𝑏", 0.3);
 });
 
+test("fs sizes a fraction set in the line's parts only: a script's fraction, a script in a part and a display fraction as they are", () => {
+  const tex = "x^{\\frac{1}{2}}+\\frac{a^{b}}{c}", plain = typeset(tex, { ss: 0.5 }), own = typeset(tex, { ss: 0.5, fs: 0.7 });
+  const s = (t: Typeset, c: string, v: number) => assert.ok(Math.abs(glyph(t, c).s - v) < 1e-3, `${c} ${glyph(t, c).s}`);
+  s(plain, "𝑎", 0.5); s(plain, "𝑐", 0.5);
+  s(own, "𝑎", 0.7); s(own, "𝑐", 0.7);
+  s(own, "𝑏", glyph(plain, "𝑏").s);                          // (level 2: ss², to MathJax's least)
+  s(own, "1", glyph(plain, "1").s);                          // (a fraction in a script: level 2 too)
+  s(typeset("\\dfrac{a}{c}", { ss: 0.5, fs: 0.7 }), "𝑎", 1);
+});
+
 test("a decimal in a script is the script's size, as its neighbours are: the point spaced apart from its digits stays in the script", () => {
   const sizes = (tex: string, own = {}) => typeset(tex, own).glyphs.filter((g) => /[0-9.]/.test(g.c)).map((g) => g.s);
   for (const tex of ["e^{0.43t}", "z_{0.975}", "z_{0.\ufe00975}", "e^{-0.124t}"]) {

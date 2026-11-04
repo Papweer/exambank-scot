@@ -377,6 +377,7 @@ once.
 | Set as: The paper or The scheme (only where the question has both styles) | `eq` | | the paper's (absent) |
 | Scripts | `ss`, the scripts' share of the size | 0.02, 0.4 to 1 | the style's `script` (0.6621) |
 | Scripts on scripts | `ss2` | 0.02, 0.16 to 1 | `ss`² |
+| Fractions | `fs`, a fraction set in the line: its parts' share | 0.02, 0.4 to 1 | `ss` |
 | Height | `sy`, drawn squashed or stretched at its width | 0.05, 0.5 to 2 | 1 |
 | Digits: House or Serif | `digits` | | the house font's |
 | Upright letters: Serif or House | `letters` | | serif |
@@ -666,7 +667,7 @@ The editor was chosen from clickable concepts drawing real questions; what was p
   always open, the details in the sidebar.
 - **Saving is explicit**, with drafts; saving as you go was turned down.
 - **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people (a
-  formula's `rel`, `bin`, `num`, `arrow`, `ss`, `ss2`, `sy`, `digits`, `letters`, `eq`). Before adding a per-item
+  formula's `rel`, `bin`, `num`, `arrow`, `ss`, `ss2`, `fs`, `sy`, `digits`, `letters`, `eq`). Before adding a per-item
   setting to the converter, decide how the editor shows it; if that is too hard, leave the setting out. A choice the
   converter writes into the LaTeX itself (a bracket's size `\big`, an operator's `\mathop{\displaystyle\int}`, a
   letter's `\mathbf`, a label's `\textstyle`, an augmented matrix's `array{ccc|c}`) is changed with the formula's LaTeX

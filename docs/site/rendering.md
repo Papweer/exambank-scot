@@ -145,9 +145,9 @@ size, `h` above the baseline, `d` below), so the site draws formulas without Mat
 typeset what is changed ([editor.md](editor.md#formulas)).
 
 - **The key** (`mathsKey(tex, size, own)`): the size to two places, then the formula's own settings (`mathsOwn`), then
-  `|` and the LaTeX: `12.00e1b0.21n1.00t|1\times10^{25}`. The settings, in order: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`,
-  `b<bin>`, `n<num>`, `a<arrow>` (each number to two places but `eq`), `t` for serif digits, `l` for house upright
-  letters, `y<sy>`. The converter keys what it typesets the same way (`pipeline/maths/run.ts`).
+  `|` and the LaTeX: `12.00e1b0.21n1.00t|1\times10^{25}`. The settings, in order: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`,
+  `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, `v<vec>` (each number to two places but `eq`), `t` for serif digits, `l`
+  for house upright letters, `w` for Word's widths, `y<sy>`. The converter keys what it typesets the same way (`pipeline/maths/run.ts`).
 - `addMaths(entries)` adds a question's entries (`drawQuestion` and `drawScheme` do, in ui.js); `mathsBox(run, size)`
   finds a run's. A miss returns nothing on the site. In the converter, `onMathsMiss(fn)` typesets the formula as the
   layout first measures it (`mathsMisses`, maths/run.ts), at whatever size its text is set.
@@ -199,7 +199,7 @@ MathJax, from `mathjax/glyphs.json` in the build.
 |---|---|---|
 | No italic correction | Letters carry none (TeX's: f 0.15 em, V and T 0.08, I 0.05), so a formula is as wide as printed | `uncorrected` |
 | Scripts | A subscript starts at its base's advance; a superscript after the letter's italic correction; each shifted as the papers set it on that base | `sub`, `sup` in advances.json |
-| Script sizes | The first level at `script` (0.6621) or the formula's `ss`; the second at `ss2` where its own | `script`; `ss`, `ss2` |
+| Script sizes | The first level at `script` (0.6621) or the formula's `ss`; the second at `ss2` where its own; a fraction set in the line, its parts at `fs` where its own | `script`; `ss`, `ss2`, `fs` |
 | Digits | Both digit faces drawn at `number` of the size; `num` resizes numbers; `digits: "serif"` swaps in Times's digits, `letters: "sans"` the house font's upright letters | `number`; `num`, `digits`, `letters` |
 | Radicals | The sign as tall as the radicand needs, in 0.04 em steps up to 6 em (`SURD_STEP`, `SURD_MAX`), drawn as the papers print it (`surdGlyph`), not Termes's; its bar `over` the radicand's top, never below `floor` over the line; its foot `foot` under the radicand; an operand `left` from its sign's ink, the radicand's ink `inside` from it, its bar `end` past that ink (`spaceRoots`) | `surd` |
 | Tall brackets | Up to `stretch` (2.2 em) the normal glyph stretched upright about the axis; taller, pieces. They reach `fence` (0.08 em) past what they hold, at least a line's height and depth (`strut`) | `stretch`, `fence`, `strut`, `stretch_pad` |
@@ -218,9 +218,9 @@ MathJax, from `mathjax/glyphs.json` in the build.
 
 **Three layers of style.** The shared style (`style.json`); then each document's own, measured from all its formulas
 (the question's `maths_styles`, the paper's then the scheme's: [../format.md](../format.md#maths-and-maths_styles),
-made by `pipeline/maths/styles.ts`); then a formula's own settings on its run (`ss`, `ss2`, `rel`, `bin`, `num`, `arrow`,
-`digits`, `letters`, `sy`, `eq`: made by `pipeline/maths/settings.ts`). A run's `eq` names its document's style (absent
-the paper's, 1 the scheme's). The editor typesets with the shared style and the document's over it
+made by `pipeline/maths/styles.ts`); then a formula's own settings on its run (`ss`, `ss2`, `fs`, `rel`, `bin`, `num`,
+`arrow`, `digits`, `letters`, `sy`, `eq`: made by `pipeline/maths/settings.ts`). A run's `eq` names its document's style
+(absent the paper's, 1 the scheme's). The editor typesets with the shared style and the document's over it
 (`{...style, ...doc, params: {...style.params, ...doc.params}}`). How the converter reads formulas and fits these is
 [../converter/4_formulas.md](../converter/4_formulas.md).
 

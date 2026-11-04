@@ -528,7 +528,7 @@ async function formulas() {
     check(JSON.stringify(await atom()) === JSON.stringify(before), "spacing: undo puts both back", JSON.stringify(await atom()));
     // the formula's own settings for all of it (This formula): its height and its digits' face changed and kept; one set
     // back to its style's is not stored
-    const own = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { sy: a.sy ?? null, digits: a.digits ?? null }; }, eq);
+    const own = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { sy: a.sy ?? null, fs: a.fs ?? null, digits: a.digits ?? null }; }, eq);
     const high = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")));
     const o0 = await own();
     await reopen();
@@ -538,18 +538,20 @@ async function formulas() {
     await page.click('[data-fx="all"][data-k="sy"][data-d="1"]');
     await page.waitForFunction(h0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")) > h0, h0, { timeout: 5000 }).catch(() => {});
     check(await high() > h0, "formula settings: a greater height draws it taller", `${h0} -> ${await high()}`);
+    await page.click('[data-fx="all"][data-k="fs"][data-d="1"]');
     await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ? "" : "serif"}"]`);
     await page.click('[data-fx="done"]');
     await pause(600);
     const o1 = await own();
-    check(o1.sy > (o0.sy ?? 1) && o1.digits === (o0.digits ? null : "serif"), "formula settings: its height and digits changed and kept", JSON.stringify({ o0, o1 }));
+    check(o1.sy > (o0.sy ?? 1) && o1.fs != null && o1.digits === (o0.digits ? null : "serif"), "formula settings: its height, fractions and digits changed and kept", JSON.stringify({ o0, o1 }));
     await reopen();
     await page.click(".ed-fxmore > summary");
     await page.click('[data-fx="all"][data-k="sy"][data-d="0"]');
+    await page.click('[data-fx="all"][data-k="fs"][data-d="0"]');
     await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ?? ""}"]`);
     await page.click('[data-fx="done"]');
     await pause(600);
-    check(JSON.stringify(await own()) === JSON.stringify({ sy: null, digits: o0.digits }), "formula settings: Standard leaves it the style's, not stored", JSON.stringify(await own()));
+    check(JSON.stringify(await own()) === JSON.stringify({ sy: null, fs: null, digits: o0.digits }), "formula settings: Standard leaves it the style's, not stored", JSON.stringify(await own()));
   }
   // a scheme row printed for two parts (revised Higher 2014 P1 Q29: (b)'s marking in (a)'s row): edited under its first
   await open(page, "revised_higher_2014_p1_q29");                                                        // part
