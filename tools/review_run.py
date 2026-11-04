@@ -1,0 +1,208 @@
+"""Reading a classification review run before it is merged (docs/courses/classification.md, "Reading a review run"):
+each changed question with its changes, the review's reasons, the question and its marking instructions; the reader's
+decisions laid on the latest answers; the merge checked against them. COURSE= as classify.py. Work files go to --dir.
+
+  python tools/review_run.py changes          the latest run's changed questions -> DIR/<course>-review.json, a tally
+  python tools/review_run.py show A B         changed questions A to B-1: the changes, the review's note, the question
+  python tools/review_run.py apply WHY_KEPT [WHY_HAND]   DIR/<course>-decisions.txt onto the latest answers (the run's
+                                              kept_before and by_hand), then any on_course its topics contradict
+  python tools/review_run.py verify           after merge: each change in the classification files is the review's or a
+                                              decision (notes reworded outside the changed questions are listed apart)
+  python tools/review_run.py site             after export-site: which keys changed in site/data/<course>
+  python tools/review_run.py audit            the decisions as rows for 
+
+DIR/<course>-decisions.txt, one decision a line; any change not listed is taken as the review gave it:
+  <qid> <label>.<field> keep             # why     (the earlier label stays: a part's field, e.g. b.ii.kind)
+  <qid> Q.on_course keep                 # why     (a question's field; its course_note is kept with it)
+  <qid> <label>.<field> = <json value>   # why     (a value by hand, e.g. = "SKILLS.data", = "partial")
+"""
+import argparse, collections, glob, json, os, re, subprocess, sys
+import classify
+from common import COURSE, save_json
+
+FAM = lambda t: "OFF" if t.startswith("OFF") else "SKILLS" if t.startswith("SKILLS") else "content"
+FIELDS = ["topic", "skills", "kind", "relationships", "depends_on", "given"] + (["material"] if classify.MATERIALS else [])
+LINE = re.compile(r"(\S+) (\S+) (keep|= (.*?))\s*(?:#\s*(.*))?$")
+
+
+def latest():
+    run = classify.store()["runs"][-1]
+    if "answers" not in run:
+        sys.exit(f"{run['batch']} not collected yet: python tools/classify.py collect {run['batch']}")
+    return run
+
+
+def head(path):
+    return json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True).stdout)
+
+
+def changes(d):
+    run = latest(); A = run["answers"]
+    index = {e["id"]: e for e in classify.catalogue()}
+    out, fch, oc, moves = [], collections.Counter(), collections.Counter(), collections.Counter()
+    for q in run["questions"]:
+        if q not in A:
+            continue
+        e = classify.current(q); a = A[q]; ch = []
+        if a["on_course"] != e.get("on_course", "yes"):
+            ch.append(("Q", "on_course", e.get("on_course"), a["on_course"])); oc[f"{e.get('on_course')}→{a['on_course']}"] += 1
+        for p in e["parts"]:
+            k = f"{q}:{p['label']}"
+            for f in FIELDS if k in A else []:
+                old, new = p.get(f), A[k].get(f)
+                if f == "given" and (old or "").strip() == (new or "").strip() or old == new:
+                    continue
+                ch.append((p["label"], f, old, new)); fch[f] += 1
+                if f == "topic": moves[f"{FAM(old)}→{FAM(new)}"] += 1
+                if f == "kind": moves[f"{old}→{new}"] += 1
+        if ch:
+            out.append({"q": q, "changes": ch, "note": a.get("review_note", ""), "course_note": a.get("course_note", ""),
+                        "old_note": e.get("course_note", ""), "text": classify.question_text(index[q], classify.load_question(q)),
+                        "parts": {p["label"]: {f: p.get(f) for f in FIELDS} for p in e["parts"]}})
+    json.dump(out, open(os.path.join(d, f"{COURSE}-review.json"), "w"), ensure_ascii=False, indent=0)
+    print(f"{COURSE}: {len(out)} of {len(run['questions'])} questions changed (batch {run['batch']}, usage {run.get('usage')})")
+    print(f"  fields {dict(fch)}\n  on_course {dict(oc)}\n  moves {moves.most_common(16)}")
+
+
+def show(d, a, b):
+    rows = json.load(open(os.path.join(d, f"{COURSE}-review.json")))
+    for i, x in enumerate(rows[a:b], a):
+        print(f"\n######## [{i}] {x['q']}")
+        for l, f, o, n in x["changes"]:
+            print(f"  CHANGE {l}.{f}: {json.dumps(o, ensure_ascii=False)} -> {json.dumps(n, ensure_ascii=False)}")
+        print("  WHY:", x["note"])
+        if x["course_note"] != x["old_note"]:
+            print("  COURSE_NOTE:", x["course_note"])
+        print("  NOW:", "; ".join(f"{l}: {p['topic']}/{p['kind']}/{p['skills']}" for l, p in x["parts"].items() if p.get("topic")))
+        t = re.sub(r"Scheme columns:[^\n]*\n", "", x["text"]).split("\n", 1)[-1]
+        print(t[:3200] + (" …[cut]" if len(t) > 3200 else ""))
+
+
+def decisions(d):
+    path = os.path.join(d, f"{COURSE}-decisions.txt")
+    return [LINE.match(l.rstrip("\n")).groups() for l in open(path) if l.strip() and not l.startswith("#")] if os.path.exists(path) else []
+
+
+def apply(d, why_kept, why_hand):
+    st = classify.store(); run = st["runs"][-1]; asked = set(run["questions"])
+    ds = decisions(d); kept, hand = [], {}
+    for qid, path, op, val, _ in ds:
+        assert qid in asked, f"{qid}: not in the latest run"
+        e = classify.current(qid)
+        if path.startswith("Q."):
+            f, key, now = path[2:], qid, e
+        else:
+            label, f = path.rsplit(".", 1)
+            key, now = f"{qid}:{label}", next(p for p in e["parts"] if p["label"] == label)
+        assert key in st["parts"] and f in st["parts"][key], f"{key}: no answer for {f}"
+        name = f"{key}.{f}" if ":" in key else f"{key}:{f}"
+        if op == "keep":
+            st["parts"][key][f] = now.get(f, "" if f == "course_note" else None); kept.append(name)
+            if path == "Q.on_course" and not any(q == qid and p == "Q.course_note" for q, p, *_ in ds):
+                st["parts"][key]["course_note"] = e.get("course_note", ""); kept.append(f"{key}:course_note")
+        else:
+            st["parts"][key][f] = json.loads(val); hand[name] = st["parts"][key][f]
+    if kept:
+        run["kept_before"], run["kept_before_why"] = sorted(kept), why_kept
+    if hand:
+        run["by_hand"], run["by_hand_why"] = dict(sorted(hand.items())), why_hand or why_kept
+    save_json(classify.STORE, st)
+    print(f"{COURSE}: {len(ds)} decisions; {len(kept)} kept; {len(hand)} by hand")
+    bad = []
+    for q in run["questions"]:
+        e, a = classify.current(q), st["parts"].get(q)
+        if a:
+            parts = [{**p, "topic": st["parts"][f"{q}:{p['label']}"]["topic"]} if f"{q}:{p['label']}" in st["parts"] else p for p in e["parts"]]
+            found = classify.finding({**e, "on_course": a["on_course"], "parts": parts})
+            if found:
+                bad.append((q, a["on_course"], found))
+    print(f"contradictions left: {len(bad)}")
+    for b in bad:
+        print("  ", b)
+
+
+def verify(d):
+    run = latest(); A = run["answers"]; asked = set(run["questions"])
+    changed = {x["q"] for x in json.load(open(os.path.join(d, f"{COURSE}-review.json")))}
+    dec = {(q, p) for q, p, *_ in decisions(d)}
+    inside, outside, wrong = collections.Counter(), collections.Counter(), []
+    for path in sorted(glob.glob(os.path.join(classify.CLASSIFICATION_DIR, "*_paper.json"))):
+        old = {(e["part"], e["q"]): e for e in head(os.path.relpath(path, classify.ROOT))}
+        paper = os.path.basename(path)[:-len("_paper.json")]
+        for e in json.load(open(path)):
+            o = old[(e["part"], e["q"])]; q = f"{paper}_p{e['part']}_q{e['q']}"
+            op = {p["label"]: p for p in o["parts"]}
+            diffs = [("Q." + f, o.get(f), e.get(f)) for f in set(e) | set(o) if f != "parts" and e.get(f) != o.get(f)]
+            diffs += [(f"{p['label']}.{f}", op[p["label"]].get(f), p.get(f)) for p in e["parts"]
+                      for f in set(p) | set(op[p["label"]]) if p.get(f) != op[p["label"]].get(f)]
+            for path_, a, b in diffs:
+                if q not in changed:
+                    outside[f"{path_.split('.')[-1]}{'' if q in asked else ' (not asked!)'}"] += 1; continue
+                inside[path_.split(".")[-1]] += 1
+                rv = A[q].get(path_[2:]) if path_.startswith("Q.") else A[f"{q}:{path_.rsplit('.', 1)[0]}"].get(path_.rsplit(".", 1)[1])
+                if b != rv and (q, path_) not in dec and not (path_ == "Q.course_note" and (q, "Q.on_course") in dec):
+                    wrong.append((q, path_, a, b, rv))
+    print(f"{COURSE}: in the changed questions {dict(inside)}; outside them {dict(outside)} (should be course_note only)")
+    print(f"neither the review's nor decided: {len(wrong)}")
+    for w in wrong[:20]:
+        print("  ", w)
+
+
+def site(_):
+    files = subprocess.run(["git", "diff", "--name-only", "--", f"site/data/{COURSE}/"], capture_output=True, text=True).stdout.split()
+    keys = collections.Counter()
+    def walk(a, b, path):
+        if isinstance(a, dict) and isinstance(b, dict):
+            for k in set(a) | set(b):
+                if a.get(k) != b.get(k): walk(a.get(k), b.get(k), f"{path}.{k}")
+        elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+            for x, y in zip(a, b):
+                if x != y: walk(x, y, path + "[]")
+        else:
+            keys[path] += 1
+    for f in files:
+        walk(head(f), json.load(open(f)), "index" if f.endswith("index.json") else "q")
+    print(f"{len(files)} files; changed keys (labels only: meta, spec_notes, in_spec, topics, unit, kind, depends_on, given):")
+    for k, v in keys.most_common():
+        print(f"  {v} {k}")
+    if subprocess.run(["git", "diff", "--quiet", "--", "site/data/manifest.json"]).returncode:
+        print("site/data/manifest.json changed: the export read a local convert run other than the committed one; with the "
+              "question bodies unchanged, git restore it")
+
+
+def audit(d):
+    A = latest()["answers"]; files = {}
+    fmt = lambda v: "—" if v in ("", [], None) else (", ".join(v) if isinstance(v, list) else str(v))
+    print("| Part | Label | Earlier | The review's | Decided | Why |\n|---|---|---|---|---|---|")
+    for qid, path, op, val, why in decisions(d):
+        paper, part, q = re.match(r"(.+)_p(\d+)_q(\d+)$", qid).groups()
+        rel = os.path.relpath(os.path.join(classify.CLASSIFICATION_DIR, f"{paper}_paper.json"), classify.ROOT)
+        e = next(x for x in files.setdefault(rel, head(rel)) if x["part"] == int(part) and x["q"] == int(q))
+        if path.startswith("Q."):
+            f, label, old, rev = path[2:], "", e.get(path[2:], ""), A[qid].get(path[2:], "")
+        else:
+            label, f = path.rsplit(".", 1)
+            old, rev = next(p for p in e["parts"] if p["label"] == label).get(f), A[f"{qid}:{label}"].get(f)
+        if f == "course_note":
+            old = rev = "(note)"
+        decided = "kept" if op == "keep" else "set: " + ("(new note)" if f == "course_note" else fmt(json.loads(val)))
+        print(f"| `{qid}{':' + label if label else ''}` | {f} | {fmt(old)} | {fmt(rev)} | {decided} | {why or ''} |")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit"])
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--dir", default="/tmp/review-run", help="work files: <course>-review.json, <course>-decisions.txt")
+    a = ap.parse_args()
+    os.makedirs(a.dir, exist_ok=True)
+    if a.cmd == "show":
+        show(a.dir, int(a.args[0]), int(a.args[1]))
+    elif a.cmd == "apply":
+        apply(a.dir, a.args[0], a.args[1] if len(a.args) > 1 else "")
+    else:
+        {"changes": changes, "verify": verify, "site": site, "audit": audit}[a.cmd](a.dir)
+
+
+if __name__ == "__main__":
+    main()

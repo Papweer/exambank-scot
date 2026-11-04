@@ -172,6 +172,19 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   in the key areas the model was given, or only in the course support notes, which also name assessable content. The
   review of the 268 called three questions off for content the support notes name (Higher Human Biology's lysosomes,
   PKU and Huntington's disease); this lists such calls to read, at no cost, instead of the notes in every prompt.
+- **Reading a review run before merging it** (`tools/review_run.py`, the maintainer's way since Higher Biology's lean
+  review, 2026-11-04): `changes` writes the latest run's changed questions to a work folder with a tally; `show A B`
+  prints them, each with its changes, the review's note, the question and its marking instructions; every change is
+  read, and each one not taken goes into `<course>-decisions.txt` (`keep` the earlier label, or `=` a value by hand,
+  with its reason); `apply` lays them on the latest answers (the run's `kept_before` and `by_hand`) and lists any
+  on_course its topics contradict; then `classify.py merge`, `review_run.py verify` (each change the review's or a
+  decision), `tools/check.py`, `export-site`, `review_run.py site` (labels only; a moved `manifest.json` restored), and
+  the decisions' rows (`audit`) into  What decides them is set out there
+  (Higher Biology's section): a part answered from its own graph, table or stem takes its SKILLS topic, but reading a
+  diagram that is course content (a phylogenetic tree, a gel, a key) keeps that topic; a part's own skill stays among
+  its skills; kinds by the family's list (a reading and one relationship is `formula`, several `calculation`; an essay
+  `explanation`, never `open`); off the course only where the whole specification, support notes included, does not
+  name it; `on_course` made to match its parts. Higher Biology: 196 changed, 109 kept, 31 by hand; N5 Biology: 14, 9.
 - **The answer's schema** (`schema()`) fixes the vocabulary: a topic, kind or relationship the course does not have
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
