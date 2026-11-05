@@ -196,7 +196,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `edmaths.js` | MathJax (and MathLive) loaded when first needed, and typesetting: `edTypeset`, and `edTypesetRuns` for a given's formula typed in the builder or the editor ([editor.md](editor.md#formulas)). |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |
-| `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`), About. |
+| `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `CP_COLUMNS`), About. |
 | `themes.js` | The colour schemes, the theme menu and the site's font. |
 | `browse.js` | Browse and a question's own page. Also the filters, which Practice shares, and `partsShown`. |
 | `practice.js` | Practice. |

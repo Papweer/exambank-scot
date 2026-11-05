@@ -71,7 +71,7 @@
 /* ---------- popovers (sheets on phones) ---------- */
 .pop-layer { position: fixed; inset: 0; z-index: 100; }
 .pop-layer.as-sheet { display: flex; align-items: flex-end; background: var(--scrim); }
-.pop-layer.as-screen { background: var(--scrim); }
+.pop-layer.as-screen { display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--scrim); }   /* (the course picker in the middle) */
 .theme-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--surface0); }
 .pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior-y: none; padding: 6px; background: var(--base);
        border: 1px solid var(--surface1); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
@@ -104,7 +104,7 @@
 /* ---------- the course picker ---------- */
 .pop.cp { display: flex; flex-direction: column; overflow: hidden; padding: 12px 12px 0; background: var(--mantle); }
 .as-sheet .pop.cp { padding-bottom: 0; }
-.pop.cp.screen-pop { inset: 20px; width: auto; max-width: none; max-height: none; padding: 16px 20px 0; }
+.pop.cp.screen-pop { position: relative; inset: auto; width: min(1100px, 100%); max-width: none; max-height: 100%; padding: 16px 20px 0; }   /* (as tall as what is in it) */
 .as-sheet .pop.cp.screen-pop { inset: auto; max-height: 86dvh; padding: 12px 12px 0; }   /* (a sheet from the foot: its own height, the subjects scrolling) */
 .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 10px; font-size: 1.15em; }
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding-bottom: 12px; }
@@ -131,18 +131,17 @@
 .cp-sub-h { margin: 0; font-size: .8em; font-weight: 600; color: var(--subtext0); }
 .cp-short .hint { font-size: .92em; }
 
-/* the nested boxes: areas, their groups, the subjects as compact pills. The area with the most subjects spans the
-   width, its groups side by side; the others (--cp-n of them) share the row under it, each as tall as its own groups;
-   two columns, then one, on narrower screens */
-.cp-boxes { display: grid; grid-template-columns: repeat(var(--cp-n), minmax(0, 1fr)); align-items: start; gap: 10px; }
+/* the nested boxes: areas, their groups, the subjects as compact pills, in three columns (CP_COLUMNS), the same on
+   every level; two columns, then one, on narrower screens. Every level's drawn in the one place, the others hidden, so
+   the window is as tall as the tallest level's */
+.cp-levels { display: grid; }
+.cp-levels > .cp-boxes { grid-area: 1 / 1; }
+.cp-levels > .cp-boxes:not(.on) { visibility: hidden; }
+.cp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 10px; }
+.cp-col { display: grid; align-content: start; gap: 10px; min-width: 0; }
 .cp-box { display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--r-panel); background: var(--base); }
-.cp-box.cp-wide { grid-column: 1 / -1; }
 .cp-box-h { margin: 0 3px 9px; font-size: .95em; font-weight: 700; }   /* (even with the box's padding above) */
 .cp-subs { display: grid; align-content: start; gap: 5px; }
-/* the wide area's groups: each as wide as its subjects in a line, the line's room shared out; a group that does not fit
-   goes to the next line (a group wider than a line: its subjects wrap) */
-.cp-wide .cp-subs { display: flex; flex-wrap: wrap; }
-.cp-wide .cp-sub { flex: 1 1 auto; min-width: 0; }
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--mantle); }
 .cp-sub .cp-sub-h { margin: 0 1px 5px; }
 .cp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -156,4 +155,4 @@
 .cp-pill[aria-pressed="true"] .cp-star { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 @media (pointer: coarse) { .cp-pill { min-height: 34px; } }
 @media (max-width: 899px) { .cp-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 599px) { .cp-boxes { grid-template-columns: minmax(0, 1fr); } .cp-wide .cp-subs { flex-direction: column; } }
+@media (max-width: 599px) { .cp-boxes { grid-template-columns: minmax(0, 1fr); } }

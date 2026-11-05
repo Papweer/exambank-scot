@@ -56,7 +56,7 @@ check(await page.$eval("#sitefoot", el => !el.hidden && el.textContent.startsWit
         && el.querySelector(".sf-about").getAttribute("href") === "/about"), "and the start page's foot, its About at /about");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
   counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")),
-  listed: LEVELS.map(([id]) => cpBody(id).match(/data-act="cp-pick"/g).length), all: LEVELS.map(([, name]) => SITE.courses.filter(c => c.level === name).length) }));
+  listed: LEVELS.map(([id]) => cpBoxes(id).match(/data-act="cp-pick"/g).length), all: LEVELS.map(([, name]) => SITE.courses.filter(c => c.level === name).length) }));
 check(pills.levels.join() === pills.counts.join() && pills.listed.join() === pills.all.join(), "it lists every course on the site, level by level", JSON.stringify(pills));
 check(await page.evaluate(() => !state.starred.size && !localStorage.getItem("qb-course")), "a first visit: no course starred, none kept as chosen");
 check(!fontsAsked.length, "the start page fetches none of the questions' fonts", fontsAsked.join(" "));
@@ -67,7 +67,11 @@ const unstarring = await pillsAt();
 await page.click('[data-act="cp-star-edit"]');
 check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "Choose starred moves no subject");
 await page.click('[data-act="cp-star-edit"]');
-await page.click('.cp-boxes .cp-pill[data-act="cp-pick"][data-subject="Biology"]');   // (a course of both kinds of question, chosen by name)
+const cpSize = () => page.$eval(".pop.cp", el => `${Math.round(el.offsetWidth)}x${Math.round(el.offsetHeight)}`);
+const sizes = [await cpSize()];
+for (const lv of ["higher", "ah", "n5"]) { await page.click(`.pop [data-act="cp-level"][data-v="${lv}"]`); sizes.push(await cpSize()); }
+check(new Set(sizes).size === 1, "the picker keeps its size as the level changes", sizes.join(" "));   // (every level's boxes drawn, one over another)
+await page.click('.cp-boxes.on .cp-pill[data-act="cp-pick"][data-subject="Biology"]');   // (a course of both kinds of question, chosen by name)
 await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
 check(await page.evaluate(() => location.pathname === "/n5-biology/home"), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.$eval("#sitefoot", el => el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")),

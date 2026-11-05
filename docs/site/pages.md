@@ -45,14 +45,17 @@ phone), measured as each toast comes (`toastsClear`).
 
 ### The course picker (`coursePop`, `cpBody`)
 
-The picker covers the page. On phones it is a sheet rising from the foot. It holds, from the top:
+The picker is a window in the middle of the page, as tall as what is in it. On phones it is a sheet rising from the foot.
+It holds, from the top:
 
 - **Level cards:** N5, H and AH, each with its count of courses.
 - **Starred courses**, at any level. Choose starred turns every subject's pill into a star toggle, with the star on the
   pill's corner, so nothing moves.
-- **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`). The
-  area with the most subjects (STEM) spans the whole width, with its groups side by side. The other areas share one
-  row under it, as wide as each other.
+- **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`), in
+  three columns, the same on every level (`CP_COLUMNS`: STEM; Social studies and Business; Expressive arts and Health
+  and wellbeing); two, then one, on narrower screens. Every level's boxes are drawn in the one place, the others
+  hidden, so the window is as tall as the tallest level's and nothing moves as the level changes (the lab's rounds 15
+  and 16: the maintainer, 2026-11-05).
 
 The picker lists the courses on the site (`SITE.courses`, 69 in all; see [../courses/subjects.md](../courses/subjects.md)),
 arranged by `CATALOGUE`. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the

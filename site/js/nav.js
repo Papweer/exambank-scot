@@ -19,6 +19,10 @@ const CATALOGUE = [
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
                             ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]]],
 ];
+// the areas in three columns, the same on every level, so nothing moves as the level changes (the lab's rounds 15 and
+// 16: the maintainer, 2026-11-05); an area a level has no course in left out of its column. Every area of CATALOGUE in
+// one (the site test counts each level's courses listed)
+const CP_COLUMNS = [["STEM"], ["Social studies", "Business"], ["Expressive arts", "Health and wellbeing"]];
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
@@ -131,7 +135,8 @@ function settingsPop() {                                  // (Larger greyed wher
       <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
-// ---------- the course picker: it covers the page; level cards, starred courses, nested boxes (areas, groups) ----------
+// ---------- the course picker: a window as big as what is in it; level cards, starred courses, nested boxes (areas,
+// groups) in three columns ----------
 function coursePop() {
   const lv = state.cpLevel || state.course.level;
   return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
@@ -145,14 +150,18 @@ function cpPill(s, lv, short = false) {                    // a subject: a compa
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
   return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
 }                                                          //  pill, its star on its corner, so nothing moves)
+// every level's boxes drawn, one over another, the others hidden: the window as tall as the tallest level's, so it keeps
+// its size as the level changes
 function cpBody(lv) {
-  const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
+  return cpStarred(lv) + `<div class="cp-levels">${LEVELS.map(([l]) => `<div class="cp-boxes${l === lv ? " on" : ""}">${cpBoxes(l)}</div>`).join("")}</div>`;
+}
+function cpBoxes(lv) {                                     // a level's areas in their columns (CP_COLUMNS)
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
-  const most = Math.max(...tree.map(([, gs]) => gs.flatMap(([, ss]) => ss).length)), wide = tree.findIndex(([, gs]) => gs.flatMap(([, ss]) => ss).length === most);
-  // the area with the most subjects across the whole width, its groups side by side; the others in one row under it,
-  // as wide and as tall as each other
-  return cpStarred(lv) + `<div class="cp-boxes" style="--cp-n:${Math.max(1, tree.length - 1)}">${tree.map(([area, groups], k) => `<section class="cp-box${k === wide ? " cp-wide" : ""}">
-      <h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>`).join("")}</div>`;
+  const box = area => {
+    const groups = CATALOGUE.find(([a]) => a === area)[1].map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s))]).filter(([, ss]) => ss.length);
+    return groups.length ? `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>` : "";
+  };
+  return CP_COLUMNS.map(areas => `<div class="cp-col">${areas.map(box).join("")}</div>`).join("");
 }
 function cpStarred(lv) {                                   // starred courses first, at any level; Choose starred turns the pills into star toggles
   const cs = [...state.starred].map(k => k.split("|"));
