@@ -1817,9 +1817,11 @@ async function moving() {
   const aft = await page.evaluate(() => {                   // (a snap where text goes after the part's letter: the maintainer, 2026-11-05)
     const fk = "q:b", sf = edSurfaceOf({ fk }), b = edBoxes(sf).find(x => x.fk === fk && x.parent == null && x.o.t === "text"), a = edAfterLabel(fk);
     const fx = sf.frames.find(f => f.fk === fk).el.getBoundingClientRect().left - sf.el.getBoundingClientRect().left;
-    return { a, t: ptGrid(ED.q).t[0], at: edTargets(sf, [b]).xs.some(x => x.col && Math.abs(x.v - (fx + a * sf.s)) < 0.01) };
+    const T = edTargets(sf, [b]), mine = t => t.b?.o.t === "slot" && t.b.o.k === "label";
+    return { a, t: ptGrid(ED.q).t[0], at: T.xs.some(x => x.col && Math.abs(x.v - (fx + a * sf.s)) < 0.01), letterXs: T.xs.filter(mine).length,
+             letterYs: T.ys.filter(mine).map(t => t.bl ? "line" : "edge").join() };
   });
-  check(aft.a != null && Math.abs(aft.a - aft.t) < 3 && aft.at, "moving: a snap where text goes after the part's letter", JSON.stringify(aft));
+  check(aft.a != null && Math.abs(aft.a - aft.t) < 3 && aft.at && !aft.letterXs && aft.letterYs === "line", "moving: the part's letter snaps only after it, on its line: none of its edges", JSON.stringify(aft));
   {                                                         // (a new text dragged to near there: after the letter, on its line)
     const fk = "q:a.i";
     await page.evaluate(fk => edChange(q => { edObjects(fk, q).push({ id: "onew", t: "text", x: 160, y: 40, w: 150, paras: [{ runs: [{ s: "New words here" }] }] }); }), fk);

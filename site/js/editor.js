@@ -708,6 +708,10 @@ function edTargets(sf, moving) {
   const xs = [], ys = [];
   for (const b of edBoxes(sf)) {
     if (b.fk !== fk || b.parent !== parent || ids.has(b.id)) continue;
+    if (b.o.t === "slot" && (b.o.k === "label" || b.o.k === "num")) {   // (a part's letter, the question's number: its line alone, and the
+      for (const v of b.bl || []) ys.push({ v, b, bl: 1 });             //  place after it, a column's (edAfterLabel): the maintainer, 2026-11-05)
+      continue;
+    }
     xs.push({ v: b.x, b }, { v: b.x + b.w / 2, b, c: 1 }, { v: b.x + b.w, b });
     ys.push({ v: b.y, b }, { v: b.y + b.h / 2, b, c: 1 }, { v: b.y + b.h, b });
     for (const v of b.bl || []) ys.push({ v, b, bl: 1 });
