@@ -14,7 +14,7 @@ import type { Course } from "../core/course.ts";
 import { inNotes, wordsIn, type IxPage, type IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
-export interface Label { y: number; x: number; letter: string | null; roman: string | null; box: Box | null; text: string | null }
+export interface Label { y: number; x: number; letter: string | null; roman: string | null; box: Box | null; text: string | null; numbered?: true }
 export interface Found extends Label { seg: number }
 export interface TreePart { label: string; parent: string | null; seg: number; y: number; box: Box | null; text: string | null; introOnly?: boolean }
 
@@ -92,7 +92,9 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
     const after = line.filter((o) => o.box[0] >= w.box[2] - 0.5 && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)
       .sort((a, b) => a.box[0] - b.box[0])[0];       // (the first word after its labels: "(a) (i) (continued)", never a
     if (after && CONTINUED.test(strip(after.text))) continue;   // sentence's "continued", N5 Biology 2023 Q9 (a)(ii))
-    out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text) });
+    const before = scheme ? line.filter((o) => o.box[2] <= w.box[0] + 1 && strip(o.text)).sort((a, b) => b.box[2] - a.box[2])[0] : undefined;   // (headed by
+    const numbered = !!before && /^\p{Nd}{1,2}\.?$/u.test(strip(before.text));   //  its question's number, straight before it: "22 (a)", not "1. (b) (i)"'s (i))
+    out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text), ...(numbered ? { numbered: true as const } : {}) });
   }
   return out;
 }
@@ -130,14 +132,35 @@ export function dropStrayRomans(found: Found[]): Found[] {
   return out;
 }
 
-/** a scheme reprinting the question before its answers: the bracketed labels before the first bare one, each with a
- *  bare twin after it, are the question's (old AH Mathematics 2013) */
+/** a scheme reprinting the question before its answers: the bracketed labels before the first answer's, each with an
+ *  answer's twin after it, are the question's. An answer's label is bare (old AH Mathematics 2013), else, where none
+ *  is, headed by the question's number, its marking block's "22 (a)": the first such repeating a label before it
+ *  starts the answers (old Higher Mathematics 2010-12, the question restated over its blocks, its own first label
+ *  beside its number too; its restated "(a)" over them had started each row, so (a)'s marking fell in (b)'s row). Where
+ *  the blocks print no sub-part's label, a restated sub-part's label needs no twin, its letter's does: a block marks a
+ *  part's sub-parts together, "22 (a)" for (a)(i) and (ii), its row the part's */
 export function reprinted(found: Found[]): Found[] {
-  const bare = found.flatMap((f, k) => (f.text && !f.text.startsWith("(") ? [k] : []));
-  if (!bare.length) return found;
-  const early = found.slice(0, bare[0]).filter((f) => f.text && f.text.startsWith("("));
-  const twins = new Set(found.slice(bare[0]).filter((f) => f.text && !f.text.startsWith("(")).map((f) => `${f.letter}|${f.roman}`));
-  return early.length && early.length === bare[0] && early.every((f) => twins.has(`${f.letter}|${f.roman}`)) ? found.slice(bare[0]) : found;
+  const bare = (f: Found) => !!f.text && !f.text.startsWith("(");
+  if (found.some(bare)) return restated(found, bare, true);
+  const segs = [...new Set(found.map((f) => f.seg))];   // (numbered: each page's restatement over its own blocks, 2010 Q22's
+  return segs.flatMap((s, k) => restated(found.filter((f) => f.seg === s), (f) => !!f.numbered, false, k > 0));   //  (c) and (d)
+}                                                       //  restated atop page 10)
+
+/** found's restatement taken out (the labels before its answers'); on a page after the first, its first label kept, its
+ *  block's heading out instead: the restatement opens that part's row, never the row before it */
+function restated(found: Found[], answer: (f: Found) => boolean, byBare: boolean, keepFirst = false): Found[] {
+  const key = (f: Found) => `${f.letter}|${f.roman}`;
+  const first = byBare ? found.findIndex(answer) : found.findIndex((f, k) => answer(f) && found.slice(0, k).some((o) => key(o) === key(f)));
+  if (first < 0) return found;
+  const early = found.slice(0, first).filter((f) => f.text && f.text.startsWith("("));
+  const answers = found.slice(first).filter(answer), twins = new Set(answers.map(key)), letters = new Set(answers.map((f) => f.letter));
+  const whole = !byBare && !found.slice(first).some((f) => f.roman);   // (blocks marking each part whole: no sub-part's label among them; a page
+  const twinned = (f: Found) => twins.has(key(f)) || (whole && (f.letter ? letters.has(f.letter) : true));   //  carried over prints
+  // "1. (a)" and goes on "(iii)", the sub-parts before it its own rows: Higher Graphic Communication 2021 Q3)
+  if (!(early.length && early.length === first && early.every(twinned))) return found;
+  if (!keepFirst) return found.slice(first);
+  const lead = found[0]!, twin = found.findIndex((f, k) => k >= first && answer(f) && key(f) === key(lead));
+  return [lead, ...found.slice(first).filter((_, k) => k + first !== twin)];
 }
 
 /** a scheme's sub-item label on the line under its part's, in one cell: its row starts where that label's does */

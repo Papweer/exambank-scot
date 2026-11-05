@@ -54,6 +54,20 @@
   ]
  },
  "old_higher_2010": {
+  "1_22": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 5 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 5,
+    "why": "the scheme's marking block \"22 (a)\" marks (a)(i) and (ii) together, its row (a)'s since the reprinted question's labels are read as its (index/labels.ts reprinted); the paper prints 5 on (a)(ii)'s line for the whole of (a), as the classification records it"
+   }
+  ],
   "1_23": [
    {
     "kind": "label",
@@ -110,6 +124,18 @@
     "part": "c.ii",
     "marks": 4,
     "why": "the paper prints 4 at (c)(ii)'s line for the whole of (c); its scheme row is (c)'s block"
+   },
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 4 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 4,
+    "why": "the scheme's marking block \"23 (a)\" marks (a)(i) and (ii) together, its row (a)'s since the reprinted question's labels are read as its (index/labels.ts reprinted); the paper prints 4 on (a)(ii)'s line for the whole of (a), as the classification records it"
    }
   ],
   "2_2": [
@@ -147,9 +173,108 @@
     "marks": 3,
     "why": "the paper prints 3 at (b)(ii)'s line for the whole of (b); its scheme row is (b)'s block"
    }
+  ],
+  "2_3": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 17,
+    "at": [
+     51.8,
+     64.3
+    ],
+    "label": null,
+    "why": "the scheme restates the question over its marking block, whose heading \"(a)\" prints without its number, so the rule for restated questions (index/labels.ts reprinted) cannot tell them apart: the restated \"3 (a)\" is no row's, the block (a)'s (the maintainer's review of 2026-11-05: the rows followed the restatement)"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 17,
+    "at": [
+     51.8,
+     81.4
+    ],
+    "label": null,
+    "why": "and the restated \"(i)\""
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 17,
+    "at": [
+     90.5,
+     81.4
+    ],
+    "label": null,
+    "why": "and the restated \"(ii)\": the block marks (a)(i) and (ii) together, its row (a)'s"
+   },
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 5 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 5,
+    "why": "the paper prints 5 on (a)(ii)'s line for the whole of (a); its scheme row is (a)'s block, as the classification records it"
+   }
+  ],
+  "2_5": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 3 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 3,
+    "why": "the scheme's marking block \"5 (a)\" marks (a)(i) and (ii) together, its row (a)'s since the reprinted question's labels are read as its (index/labels.ts reprinted); the paper prints 3 on (a)(ii)'s line for the whole of (a), as the classification records it"
+   }
+  ],
+  "2_6": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 23,
+    "at": [
+     59.6,
+     63.6
+    ],
+    "label": null,
+    "why": "the scheme restates the question over its marking blocks, and its \"(b)\" block's number is not read, so the rule for restated questions (index/labels.ts reprinted) leaves them: the restated \"6 (a)\" is no row's, the block \"6 (a)\" its (the maintainer's review of 2026-11-05: (a)'s marking fell in (b)'s row)"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 23,
+    "at": [
+     113.0,
+     63.6
+    ],
+    "label": null,
+    "why": "and the restated \"(b)\": the block under (a)'s is (b)'s"
+   }
   ]
  },
  "old_higher_2011": {
+  "1_21": [
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": null,
+    "why": "marked with (c)(ii), whose 5 the paper prints on its line for the whole of (c)"
+   },
+   {
+    "kind": "marks",
+    "part": "c.ii",
+    "marks": 5,
+    "why": "the scheme's marking block \"21 (c)\" marks (c)(i) and (ii) together, its row (c)'s since the page's restated labels are read as its (index/labels.ts reprinted); the paper prints 5 on (c)(ii)'s line for the whole of (c), as the classification records it"
+   }
+  ],
   "1_22": [
    {
     "kind": "label",
@@ -184,6 +309,46 @@
     "part": "c.ii",
     "marks": 3,
     "why": "the paper prints 3 at (c)(ii)'s line for the whole of (c); its scheme row is (c)'s block"
+   },
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 2 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 2,
+    "why": "the scheme's marking block \"22 (a)\" marks (a)(i) and (ii) together, its row (a)'s since the reprinted question's labels are read as its (index/labels.ts reprinted); the paper prints 2 on (a)(ii)'s line for the whole of (a), as the classification records it"
+   }
+  ],
+  "2_2": [
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": null,
+    "why": "marked with (c)(ii), whose 5 the paper prints on its line for the whole of (c)"
+   },
+   {
+    "kind": "marks",
+    "part": "c.ii",
+    "marks": 5,
+    "why": "the scheme's marking block \"2 (c)\" marks (c)(i) and (ii) together, its row (c)'s since the page's restated labels are read as its (index/labels.ts reprinted); the paper prints 5 on (c)(ii)'s line for the whole of (c), as the classification records it"
+   }
+  ],
+  "2_3": [
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": null,
+    "why": "marked with (c)(ii), whose 3 the paper prints on its line for the whole of (c)"
+   },
+   {
+    "kind": "marks",
+    "part": "c.ii",
+    "marks": 3,
+    "why": "the scheme's marking block \"3 (c)\" marks (c)(i) and (ii) together, its row (c)'s since the page's restated labels are read as its (index/labels.ts reprinted); the paper prints 3 on (c)(ii)'s line for the whole of (c), as the classification records it"
    }
   ]
  },
@@ -233,6 +398,20 @@
     "part": "a.iii",
     "marks": 6,
     "why": "the paper prints 6 at (a)(iii)'s line for the whole of (a); its scheme row is (a)'s block"
+   }
+  ],
+  "2_1": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(ii), whose 3 the paper prints on its line for the whole of (a)"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii",
+    "marks": 3,
+    "why": "the scheme's marking block \"1 (a)\" marks (a)(i) and (ii) together, its row (a)'s since the reprinted question's labels are read as its (index/labels.ts reprinted); the paper prints 3 on (a)(ii)'s line for the whole of (a), as the classification records it"
    }
   ]
  },

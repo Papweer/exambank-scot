@@ -17,12 +17,14 @@
 //       part's label printed level with the middle of its diagram: Higher Philosophy 2026 Q3)
 //     {kind: "box", page, at: [y, x], why}: the empty box whose top left corner is at a place is answer space, though it
 //       stops short of the page's answer edge (N5 Engineering Science 2015 Q11's working boxes), for the structure stage
+//     {kind: "mark", page, at: [y, x], why}: the paper's mark printed at a place off its marks column is the mark (Higher
+//       Geography 2017 Q12's "10", 12.7 pt right of every other mark's edge), for the structure stage
 //   indexOverrides(course) -> IndexOverrides (a missing why is an error)
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
 //   questionsAt(ov, paper, side, part?) -> the question numbers placed by hand; typesAt(ov, paper) -> the types given by hand;
 //   keysAt(ov, paper) -> the answers given by hand, as the scheme's key has them; contentAt(ov, paper, key, side) -> the
 //   phrases given back as content; topsAt(ov, paper, key) -> the parts' tops placed by hand; boxesAt(ov, paper, key) ->
-//   the answer boxes given by hand
+//   the answer boxes given by hand; marksAt(ov, paper, key) -> the marks placed by hand
 
 import path from "node:path";
 import type { Course } from "../core/course.ts";
@@ -42,7 +44,8 @@ export type Override =
   | { kind: "key"; answer: string; why: string }
   | { kind: "content"; side?: "paper" | "scheme"; page: number; at: [number, number]; text: string; why: string }
   | { kind: "top"; part: string; page: number; y: number; why: string }
-  | { kind: "box"; page: number; at: [number, number]; why: string };
+  | { kind: "box"; page: number; at: [number, number]; why: string }
+  | { kind: "mark"; page: number; at: [number, number]; why: string };
 export type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
@@ -56,7 +59,7 @@ export function indexOverrides(course: Course): IndexOverrides {
     for (const [q, list] of Object.entries(qs)) {
       for (const o of list) {
         if (!o.why || !o.why.trim()) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: an override without its why`);
-        if (!["label", "marks", "question", "principles", "key", "content", "top", "box"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
+        if (!["label", "marks", "question", "principles", "key", "content", "top", "box", "mark"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
       }
     }
   }
@@ -87,6 +90,10 @@ export function topsAt(ov: IndexOverrides, paper: string, key: string): { part: 
 
 export function boxesAt(ov: IndexOverrides, paper: string, key: string): { page: number; at: [number, number] }[] {
   return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "box" ? [{ page: o.page, at: o.at }] : []));
+}
+
+export function marksAt(ov: IndexOverrides, paper: string, key: string): { page: number; at: [number, number] }[] {
+  return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "mark" ? [{ page: o.page, at: o.at }] : []));
 }
 
 export function marksFixes(ov: IndexOverrides): Fixes {

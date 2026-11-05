@@ -592,8 +592,17 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
    Higher Human Biology 2019 Q9 (a)-(d)), unless that line reaches down to this label (a label set lower on its line,
    N5 Physics 2017 Q7's "(E)").
    Then:
-   - `reprinted`: a scheme that reprints the question before its answers (bracketed labels, then their bare twins:
-     old AH Mathematics 2013) keeps the answers' labels;
+   - `reprinted`: a scheme that reprints the question before its answers keeps the answers' labels: bracketed labels,
+     then their bare twins (old AH Mathematics 2013); or, where no label is bare, region by region, the labels before the
+     first one headed by the question's number (the number straight before it) that repeats a label before it, each
+     with a number-headed twin (a page restating the parts it marks over its own blocks, 2010 Q22's (c) and (d) atop page
+     10: on a page after the first, the restatement opens its first part's row, that part's block heading out instead,
+     never the row before it): each marking block's "22 (a)" (old Higher Mathematics 2010-12, the question restated
+     over its blocks: its own "(a)" had started each row, so (a)'s marking fell in (b)'s row). Where no sub-part's label
+     follows, a restated sub-part's label needs no twin, its letter's does: a block marks a part's sub-parts together, its
+     row the part's (the paper's mark stays on the sub-part that prints it, by `marks` overrides, as the classification
+     keys it). A part carried over a page prints "9. (a)" again atop the next (AH Mechanics 2018 Q9): another region,
+     kept; one going on "(iii)" keeps its (i) and (ii) rows;
    - `ranged`: "(i)" over "to" over "(iv)" is one label, the range's parent's;
    - the ninth letter;
    - a letter naming no part of the paper's tree is no label (Higher Chemistry 2024 Q1's "(g)");
@@ -950,6 +959,7 @@ entry with its `why` (an entry without one, or of another kind, is a `BAD_INPUT`
 | `content` | `side?`, `page`, `at` [y, x], `text` | a phrase furniture took that is the question's content: the structure stage hands its glyphs (from `at`, spelling `text`) back to the question (revised AH Biology 2015 Q7's graph label "Section X", read as a heading); one found nowhere fails the question |
 | `top` | `part`, `page`, `y` | where the part's region starts on that page, after the regions are settled; the region over it (the stem's or the part before's) ends there. A part whose label and mark print level with the middle of its diagram, the diagram's top over the label and its foot past the mark (Higher Philosophy 2026 Q3's argument diagrams). A `y` not between the region over it and the part's foot is a `BAD_INPUT` error |
 | `box` | `page`, `at` [y, x] | the empty box whose top left corner lies within 3 pt of `at` is answer space, though it stops short of `EDGE` (the structure stage's `answers.ts`; the index's own boundary pass does not take it): N5 Engineering Science 2015 Q11's working boxes and Higher Computing Science 2015 Q3's answer box, drawn to 0.72-0.74 of the page's width |
+| `mark` | `page`, `at` [y, x] | the paper's mark printed off its marks column: the word on its line within 3 pt of `at` is the mark (the structure stage's mark slots, `paperMarks`' `given`; the index's facts read their marks as before). Higher Geography 2017 Q12's "10", set with its page's own grid 12.7 pt right of every other page's marks edge |
 
 Entries are for misprints and layouts no general rule reads: a scheme's misprinted labels, bare item letters, marks a
 scheme's column does not print. A new override is a last resort after a general rule has been tried on every course.

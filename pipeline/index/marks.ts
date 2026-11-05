@@ -143,7 +143,7 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
   return paperMarks(ix, regions, column, total).map((m) => m.value);
 }
 
-export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false, under?: MarkWord[]): MarkWord[] {
+export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false, under?: MarkWord[], given: readonly { page: number; at: [number, number] }[] = []): MarkWord[] {
   const out: MarkWord[] = [], seen = new Set<string>();
   for (const r of regions) {
     const page = ix.page(r.page), [, y0, , y1] = r.rect, foot = total && y1 >= page.bottom - 1;   // (a total at a page's
@@ -157,7 +157,8 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
     if (total) {
       const centre = column.kind === "centres" ? column.centres.get(r.page) : undefined;
       inColumn = (b) => b[0] > page.w * 0.85 || (centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5);
-    } else inColumn = (b) => inMarksColumn(r.page, b, column);
+    } else inColumn = (b) => inMarksColumn(r.page, b, column)   // (or where a mark is placed by hand: index_overrides.json's "mark")
+      || given.some((g) => g.page === r.page && Math.abs(mid(b) - g.at[0]) <= 3 && b[0] - 3 <= g.at[1] && g.at[1] <= b[2] + 3);
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       const lined = !total && column.kind === "centres" && page.words.some((o) => o !== w && MARKS.test(strip(o.text)) && inMarksColumn(r.page, o.box, column) && Math.abs(o.box[2] - w.box[2]) <= ALIGNED);   // (right-aligned

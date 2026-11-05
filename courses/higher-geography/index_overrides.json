@@ -3,7 +3,8 @@
   "1_12": [
    {"kind": "marks", "part": "q", "marks": 10, "why": "the skills question's page is set apart from the paper's grid (its number at x 28, its MARKS header 5 pt right of the other pages'): its \"10\" stands 8 pt right of the marks column; (a) and (b) are marked together, the scheme's row \"(a) and (b)\""},
    {"kind": "marks", "part": "a", "marks": null, "why": "marked with (b) as the question, above"},
-   {"kind": "marks", "part": "b", "marks": null, "why": "marked with (a) as the question, above"}
+   {"kind": "marks", "part": "b", "marks": null, "why": "marked with (a) as the question, above"},
+   {"kind": "mark", "page": 11, "at": [300.4, 559.3], "why": "its \"10\", the question's mark, set with the page's own grid 12.7 pt right of every other page's marks edge: the mark, read as text before (the maintainer's review of 2026-11-05, malformed: no marks in the paper)"}
   ]
  }
 }

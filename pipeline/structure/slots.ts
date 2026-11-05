@@ -14,6 +14,7 @@ import { boxOf, centreAt, union, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
 import { isAlternative, questionColumn } from "../index/labels.ts";
+import { indexOverrides, marksAt } from "../index/overrides.ts";
 import { bodySize } from "../measures/document.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -118,10 +119,11 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
     const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = bodySize(ctx.measures(doc));
     for (const p of spec.pieces) for (const r of p.regions) ctx.ixPage(doc, r.page);   // (the document's work, read once)
+    const [, sec, qn] = /_p(\d+)_q(\d+)$/.exec(spec.id)!, given = marksAt(indexOverrides(ctx.course), spec.paper, `${sec}_${qn}`);
     const words: MarkWord[] = [], seen = new Set<string>();   // (piece by piece, as the facts read them: parts may print
     for (const p of spec.pieces) {                            //  the same words, old 2017 Q4 (a)(ii)-(iv)'s "(B) … 2")
       const regions = p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] }));
-      const own = paperMarks(ix, regions, column), whole = !spec.parts.length || (isAlternative(p.key) && !p.key.includes(".") && !own.length);
+      const own = paperMarks(ix, regions, column, false, undefined, given), whole = !spec.parts.length || (isAlternative(p.key) && !p.key.includes(".") && !own.length);
       const totals = whole ? paperMarks(ix, regions, column, true).filter((m) => regions.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])
         && !spec.partTotals?.some((t) => t.page === m.page && Math.abs(t.box[0] - m.word.box[0]) < 0.5 && Math.abs(t.box[1] - m.word.box[1]) < 0.5)) : [];
       for (const m of [...own, ...totals]) {   // (a question without parts, or an alternative marked whole, prints its total:
