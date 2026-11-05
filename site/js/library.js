@@ -162,6 +162,29 @@ function lbDeleteNow(keys) {
     setActiveNav(); bdKeepNow(); redraw();
   }, "Undo", true);                                        // (the Undo stays until it is closed)
 }
+// A question of yours renamed (its ⋯'s Rename: the maintainer, 2026-11-05), as a paper is: in a window, empty for its
+// name as made; the editor's copy of it, if it is the one last opened there, named with it
+function lbRenameQuestion(id) {
+  const e = C.byId[id];
+  let name = bkName(C.q[id]) || bkDefaultLabel(e, true);
+  const done = async () => {
+    const v = name.trim().slice(0, 120), now = v === bkDefaultLabel(e, true) || v === bkDefaultLabel(e, false) ? "" : v;
+    if (now === bkName(C.q[id])) return;
+    await bkRename(id, now);
+    if (typeof ED !== "undefined" && ED.id === id && ED.course === C.id && ED.q) {
+      const clean = !edDirty();
+      ED.q.meta = { ...ED.q.meta, summary: now };
+      if (clean) ED.saved = edSnap();
+    }
+    redraw();
+  };
+  dialog("Rename the question", `<label class="field wide"><span class="sr">The question's name</span><input type="text" id="lb-qrename" maxlength="120" value="${esc(name)}" autocomplete="off"></label>
+    <p class="hint">Left empty, it is called as it was made: ${esc(bkDefaultLabel(e, true))}.</p>`, [["Cancel", "", null], ["Rename", "primary", done]]);
+  const input = $("#lb-qrename");
+  input.oninput = () => { name = input.value; };
+  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
+  input.focus(); input.select();
+}
 async function lbDuplicate(key) {
   const [kind, id] = key.split(":");
   if (kind === "paper") { const p = bdPaperList().find(x => x.id === id); bdCopyOf(p.snap, p.title); }
@@ -208,12 +231,13 @@ document.addEventListener("click", ev => {
       if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-rename" data-v="${id}"`, "Rename", "edit")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
         ${bdItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const inPaper = state.basket.includes(id);
-      return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}
+      return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}${bdItem(`data-act="lb-qrename" data-v="${id}"`, "Rename", "text")}
         ${bdItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
         ${bdItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
     case "lb-add": return toggleBasket(d.v);
     case "lb-rename": return bdRename(bdPaperList().find(p => p.id === d.v));
+    case "lb-qrename": return lbRenameQuestion(d.v);
     case "lb-dup": return lbDuplicate(d.v);
     case "lb-del": return lbDelete([d.v]);
     case "lb-down": return bkDownload(lbFileName([d.v]), bkFile([d.v]));

@@ -143,7 +143,7 @@ export from the course's classification files (`pipeline/tools/sitequestion.ts`)
 | `formulas` | Every relationship its parts use (the classification's `relationships`) |
 | `commands` | The command words it asks with, in the course family's order |
 | `dated_note` | A question whose answers rest on law, advice or current affairs that have changed: one short sentence, shown on the question |
-| `summary` | Yours only: what it asks, in a line (the editor's details) |
+| `summary` | Yours only: its name, as you gave it (the editor's title, My library's Rename), in place of what it is called as made ("Your copy of …", its first words); empty or absent: that |
 
 A question of yours keeps its `meta` derived from its parts as the editor sets them: routine when every marked part
 is, challenging when any is ([site/editor.md](site/editor.md#the-questions-details)).

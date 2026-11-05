@@ -150,11 +150,27 @@ function bkSync(id, listed = true) {                        // one of yours on t
 const bkList = () => { C.mine = [...BK.recs.values()].filter(r => r.q.course === C.id).sort((a, b) => b.q.modified.localeCompare(a.q.modified)).map(r => C.byId[r.q.id]); };
 onCourse(() => { for (const id of new Set([...BK.recs.keys(), ...Object.keys(C.byId).filter(id => C.byId[id].local)])) bkSync(id, false); bkList(); });
 const bkCopiesOf = id => (C.mine || []).filter(e => e.from === id);
-// what a question of yours is called: a copy by the question it came from, yours by its summary, else its first words
+// what a question of yours is called: the name you gave it (meta.summary: the editor's title, My library's Rename; the
+// maintainer, 2026-11-05), else a copy by the question it came from, yours by its first words (bkDefaultLabel)
+const bkCut = (words, long) => words.length > (long ? 80 : 34) ? `${words.slice(0, long ? 78 : 32).replace(/\s+\S*$/, "")}…` : words;
+const bkName = q => (q?.meta?.summary || "").trim();
 function bkLabel(e, long) {
+  const name = bkName(C.q[e.id]);
+  return name ? bkCut(name, long) : bkDefaultLabel(e, long);
+}
+function bkDefaultLabel(e, long) {
   if (e.from) { const o = C.byId[e.from]; return o ? (long ? `Your copy of ${longLabel(o)}` : `Your ${shortLabel(o)}`) : "Your copy"; }
-  const q = C.q[e.id], words = q?.meta?.summary || bkWords(q || {});
-  return words ? (words.length > (long ? 80 : 34) ? `${words.slice(0, long ? 78 : 32).replace(/\s+\S*$/, "")}…` : words) : "Your own question";
+  const words = bkWords(C.q[e.id] || {});
+  return words ? bkCut(words, long) : "Your own question";
+}
+async function bkRename(id, name) {                         // a question of yours named, kept at once ("": its name as made); its draft too
+  const rec = BK.recs.get(id);
+  if (!rec) return;
+  const named = q => ({ ...q, meta: { ...q.meta, summary: name } });
+  rec.q = { ...named(rec.q), modified: new Date().toISOString() };
+  const d = bkDraft(id, rec.q.course);
+  if (d) bkSetDraft(id, rec.q.course, { ...d, snap: JSON.stringify(named(JSON.parse(d.snap))) });
+  await bkPutRec(rec);
 }
 const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q.derived_from?.hash !== C.byId[e.from].v;
 

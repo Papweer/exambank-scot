@@ -75,7 +75,31 @@ function renderEdit(main, id) {
     if (t) txBegin({ fk: "q:stem", id: t.id }, null);
   }
 }
-const edTitleText = () => { const e = C.byId[ED.id]; return e.local ? longLabel(e) : `${longLabel(e)} · a copy`; };
+// The title: the question's name where it has one, else what it is called (a bank question's, "· a copy"); a click on it
+// renames it, an Enter or a click away keeping the name, Esc not, an empty one its name as made (meta.summary: an edit
+// like any, undone and saved with it; the maintainer, 2026-11-05)
+const edDefaultTitle = () => { const e = C.byId[ED.id]; return e.local ? bkDefaultLabel(e, true) : `${longLabel(e)} · a copy`; };
+const edTitleText = () => bkName(ED.q) || edDefaultTitle();
+function edRename() {
+  const b = $("[data-ed-title] .ea-tname");
+  if (!b || ED.showOrig) return;
+  const was = bkName(ED.q), input = html(`<input class="ea-tinput" maxlength="120" aria-label="The question's name" autocomplete="off">`).firstChild;
+  input.value = edTitleText();
+  b.replaceWith(input);
+  input.focus(); input.select();
+  let done = false;
+  const end = keep => {
+    if (done) return;
+    done = true;
+    const v = input.value.trim(), name = v === edDefaultTitle() ? "" : v;
+    input.replaceWith(html(edTitleBtn()).firstChild);
+    if (keep && name !== was) edChange(q => { q.meta = { ...q.meta, summary: name }; });
+    edRefreshChrome();
+  };
+  input.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); end(ev.key === "Enter"); } });
+  input.addEventListener("blur", () => end(true));
+}
+const edTitleBtn = () => `<button class="ea-tname" data-ed="rename" title="Rename the question">${esc(edTitleText())}</button>`;
 const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question"; };
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
@@ -100,7 +124,7 @@ function edPageHtml() {
   return `<div class="ea">
     <div class="ea-bar"><div class="ea-row ea-app">
         <a class="crumb ea-crumb" href="#" data-ed="back">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
-        <div class="ea-title"><h1 data-ed-title>${esc(edTitleText())}</h1></div>
+        <div class="ea-title"><h1 data-ed-title>${edTitleBtn()}</h1></div>
         <span class="grow"></span>
         <div class="ea-partsm${ED.partsOpen ? " open" : ""}"><button class="btn ghost ea-partsbtn" data-ed="parts" aria-haspopup="true" aria-expanded="${!!ED.partsOpen}">${icon("list")}<span class="lbl">Parts</span>${icon("down", "caret")}</button>
           <div class="ea-parts ed-outline" data-ed-panel="parts" aria-label="Parts"></div></div>
@@ -156,8 +180,8 @@ function edPageChrome() {                                   // (the title; typin
   arm.hidden = !ED.arming;
   if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap where the ${ED_ADD[ED.arming].toLowerCase()} goes: before or after what is there · Esc to cancel`;
   $(".ed-placestrip").hidden = !ED.placing;
-  const h1 = $("[data-ed-title]");
-  if (h1 && h1.textContent !== edTitleText()) h1.textContent = edTitleText();
+  const tn = $("[data-ed-title] .ea-tname");               // (not while it is renamed: its field in its place)
+  if (tn && tn.textContent !== edTitleText()) tn.textContent = edTitleText();
   const t = txToolsState();
   bar.classList.toggle("ea-typing", !!t);
   for (const b of $$('[data-pt="addpart"]')) b.setAttribute("aria-pressed", String(ED.placing));

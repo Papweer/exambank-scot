@@ -104,7 +104,10 @@ the site's bar (none on a touch screen)
 └──────────────────────────────────────────────────────────┘ └──────────────────────────────────┘
 ```
 
-- **The bar** (`edPageHtml`, edpage.js). Its first row: the way back and the title ("… · a copy" for a bank question);
+- **The bar** (`edPageHtml`, edpage.js). Its first row: the way back and the title ("… · a copy" for a bank question;
+  the question's name where it has one). A click on the title renames the question (`edRename`: Enter or a click away
+  keeps the name, Esc not, an empty one gives its name as made); the name is the question's `meta.summary`, an edit like
+  any, undone and saved with it (the maintainer, 2026-11-05);
   at the right Parts ▾ (the parts' list: [Parts](#parts)), Undo and Redo (while a text is typed in, the text's own in
   their place), Versions, ⋯ (Show the original, not on a question made from scratch; Discard changes, only with some:
   `edMoreHtml`), the saved state (`edStatus`) and Save. The second, the toolbar: the things to add, by name, each icon

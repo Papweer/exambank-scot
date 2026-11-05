@@ -1066,8 +1066,10 @@ My library is one page with both lists, each course's own.
 - **My questions**, as cards with their pictures (`lbQuestion`). Each is tagged "your copy" or "your own", with its
   topic, marks and when changed.
   - A click opens the question's page.
-  - Edit is on the card. Its ⋯ holds Open, Edit, Add to the paper (or Take it out of the paper), Duplicate, Download as
-    a file and Delete.
+  - Edit is on the card. Its ⋯ holds Open, Edit, Rename (a window, as a paper's: the question's name, `meta.summary`,
+    empty for its name as made; the maintainer, 2026-11-05), Add to the paper (or Take it out of the paper), Duplicate,
+    Download as a file and Delete. A question is called by its name where it has one (`bkLabel`), else a copy by the
+    question it came from and yours by its first words (`bkDefaultLabel`).
   - A badge on the picture marks a question still lacking something important: marks, a part's marking, an answer
     (`dtWarnings`, bank.js). "The bank's question has changed" shows where the bank question a copy came from has
     changed since (`bkBankChanged`: the copy's `derived_from.hash` against the index entry's `v`).

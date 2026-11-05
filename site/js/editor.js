@@ -1696,6 +1696,7 @@ function edAction(t) {
     case "redo": return edRedo();
     case "save": return edSave();
     case "add": return edAdd(d.v);
+    case "rename": return edRename();
     case "spkind": return spKind(d.v);
     case "spstep": return spStep(Number(d.d));
     case "spdel": return spDelete();

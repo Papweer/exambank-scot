@@ -1200,6 +1200,43 @@ async function formulaLine() {
   await ctx.close();
 }
 
+// A question's name (the maintainer, 2026-11-05): a click on the editor's title renames it, an edit like any (Unsaved,
+// undone), kept with the copy saved and its name in My library; My library's Rename names it too, empty its name as made
+async function rename() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const title = () => page.textContent("[data-ed-title]");
+  await page.click("[data-ed-title] .ea-tname");
+  await page.fill(".ea-tinput", "Nuclear decay, my set");
+  await page.press(".ea-tinput", "Enter");
+  check(await title() === "Nuclear decay, my set" && await status(page) === "Unsaved", "rename: the title renamed, Unsaved", await title());
+  await page.keyboard.press("Control+z");
+  check((await title()).endsWith("· a copy") && !(await page.evaluate(() => ED.q.meta.summary)), "rename: Undo takes the name away", await title());
+  await page.keyboard.press("Control+Shift+z");
+  await page.click("[data-ed-title] .ea-tname");
+  await page.press(".ea-tinput", "Escape");
+  check(await title() === "Nuclear decay, my set", "rename: Esc keeps it as it was");
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => C.byId[ED.id]?.local, null, { timeout: 15000 });
+  const id = await page.evaluate(() => ED.id);
+  check(await page.evaluate(id => shortLabel(C.byId[id]) === "Nuclear decay, my set" && longLabel(C.byId[id]) === "Nuclear decay, my set", id), "rename: saved, the copy is called by its name");
+  await page.evaluate(() => { LB.toMine = true; go("library"); });
+  await page.waitForSelector(`.lb-card [data-lb-open="q:${id}"], [data-lb-open="q:${id}"]`, { timeout: 15000 }).catch(() => {});
+  await page.click(`[data-lb-open="q:${id}"] [data-act="lb-menu"]`);
+  await page.click('.pop [data-act="lb-qrename"]');
+  await page.fill("#lb-qrename", "Decay again");
+  await page.press("#lb-qrename", "Enter");
+  await page.waitForFunction(id => shortLabel(C.byId[id]) === "Decay again", id, { timeout: 5000 }).catch(() => {});
+  check(await page.evaluate(id => shortLabel(C.byId[id]) === "Decay again" && ED.q.meta.summary === "Decay again" && !edDirty(), id), "rename: My library's Rename names it, the editor's copy with it");
+  await page.click(`[data-lb-open="q:${id}"] [data-act="lb-menu"]`);
+  await page.click('.pop [data-act="lb-qrename"]');
+  await page.fill("#lb-qrename", "");
+  await page.press("#lb-qrename", "Enter");
+  await page.waitForFunction(id => !bkName(C.q[id]), id, { timeout: 5000 }).catch(() => {});
+  check(await page.evaluate(id => shortLabel(C.byId[id]).startsWith("Your ") && !bkName(C.q[id]), id), "rename: an empty name gives it its name as made", await page.evaluate(id => shortLabel(C.byId[id]), id));
+  await ctx.close();
+}
+
 // what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
 // save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
 // and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
@@ -1824,7 +1861,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
