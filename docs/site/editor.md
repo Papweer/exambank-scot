@@ -463,7 +463,11 @@ drawn), so a row nothing changed in keeps its printed height. A row printed with
 holds it (`edPrinted`): the question's own row made (a)'s by Add parts keeps them, where it had been taken for a row of
 your own and cut to a new one's 40 pt (the maintainer, 2026-11-05). A row grown or shrunk takes along what else its
 frame holds from the line it stands on down, the rules the papers print as lines of their own and a box's foot, and the
-frame's foot (`edFollowRows`). Things in two columns are each in their cell's list, so they are not
+frame's foot (`edFollowRows`). Its sections are its table's cells: the main row's columns and the full-width rows under
+it (Notes, Commonly observed responses). A thing dragged in one joins the cell under the pointer when let go, where it
+was let go, the cell lit as it goes and named where it is another (`edSecLight`, `edSecName`: a row's first words, or
+the header's over a column); nothing else moves, the rows resizing to what they hold as after any change (the lab's
+round 14, A, the maintainer, 2026-11-05: by the pointer, not the thing's corner). Things in two columns are each in their cell's list, so they are not
 grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:

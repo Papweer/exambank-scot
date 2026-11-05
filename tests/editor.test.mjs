@@ -1661,6 +1661,22 @@ async function markingRows() {
   const s2 = await st("a");
   check(s2.rows[2] > s1.rows[2] + 20 && Math.abs(s2.h - s2.foot) < 1 && s2.low.length && s2.low.every(y => Math.abs(y - s2.foot) < 1),
         "marking rows: a row grown takes its frame's foot and the rules printed under it along", JSON.stringify(s2));
+  // a note dragged and let go with the pointer over Commonly observed responses is that section's (lit and named as it goes)
+  await page.goto(`${base}n5-mathematics/edit/modern_2019_p1_q10`);
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  const cellOf = id => page.evaluate(id => { const t = ED.q.ms.a.objects.find(o => o.t === "table"); return t.cells.findIndex(c => (c.children || []).some(o => o.id === id)); }, id);
+  const { id, cor } = await page.evaluate(() => { const t = ED.q.ms.a.objects.find(o => o.t === "table");
+    return { id: [...t.cells.find(c => c.r === 1).children].sort((a, b) => a.y - b.y)[2].id, cor: t.cells.findIndex(c => c.r === 2) }; });
+  await page.evaluate(id => edSelect([{ fk: "ms:a", id }]), id); await pause(150);
+  const g = await page.evaluate(() => { const sf = edSurfaceOf({ fk: "ms:a" }), fr = sf.frames.find(f => f.fk === "ms:a"), t = ED.q.ms.a.objects.find(o => o.t === "table");
+    window.scrollBy({ top: document.querySelector(".ed-selbox").getBoundingClientRect().top - innerHeight / 3, behavior: "instant" });
+    const b = document.querySelector(".ed-selbox").getBoundingClientRect(), fb = fr.el.getBoundingClientRect();
+    return { x: b.left + 15, y: b.top + 6, to: fb.top + (t.rows[0] + t.rows[1] + 10) * sf.s }; });
+  await page.mouse.move(g.x, g.y); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(g.x, g.y + (g.to - g.y) * i / 10);
+  const lit = await page.evaluate(() => document.querySelector(".ed-sec.ed-secnew span")?.textContent);
+  await page.mouse.up(); await pause(300);
+  check(lit === "Commonly observed responses" && await cellOf(id) === cor, "marking rows: a note let go with the pointer over another section joins it, lit and named as it goes", `${lit}, cell ${await cellOf(id)} (${cor})`);
   await ctx.close();
 }
 

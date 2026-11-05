@@ -213,6 +213,56 @@ function edFollowRows(f, t, was) {
   }
   f.h = round2(Math.max(0, (f.h || 0) + b1.at(-1) - b0.at(-1)));
 }
+// A marking row's sections: its table's cells, the main row's columns and the full-width rows under it (Notes, Commonly
+// observed responses), each holding what is placed from its corner. A thing dragged in one joins the cell under the
+// pointer when let go, lit with its name as it goes (the lab's round 14, A, the maintainer, 2026-11-05: by the pointer,
+// not the thing's corner); the one it joins grows to hold it, the one it left back to its least (edFitRows)
+function edCellOf(fk, id, q = ED.q) {                       // {t, c}: the frame's table and the cell holding a thing at its level
+  if (edSplit(fk)[0] !== "ms") return null;
+  const t = edHolder(fk, q)?.objects.find(o => o.t === "table"), c = t?.cells.find(x => (x.children || []).some(o => o.id === id));
+  return c ? { t, c } : null;
+}
+function edCellBox(t, c) {                                  // [x0, y0, x1, y1] in the frame
+  const ex = tbOffsets(t.cols).map(v => v + (t.x || 0)), ey = tbOffsets(t.rows).map(v => v + (t.y || 0));
+  return [ex[c.c], ey[c.r], ex[c.c + (c.cs || 1)], ey[c.r + (c.rs || 1)]];
+}
+function edCellAt(t, x, y) {                                // the cell over a point of the frame, or none
+  const ex = tbOffsets(t.cols).map(v => v + (t.x || 0)), ey = tbOffsets(t.rows).map(v => v + (t.y || 0));
+  if (y < ey[0] || y > ey.at(-1) || x < ex[0] || x > ex.at(-1)) return null;
+  const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(z => z <= v)), e.length - 2), k = tbCover(t)[at(ey, y)][at(ex, x)];
+  return k >= 0 ? t.cells[k] : null;
+}
+function edSecName(q, t, c) {                               // its first words (a row under the main one), or the header's over its column
+  const words = o => o?.t === "text" ? o.paras.flatMap(p => p.runs.filter(r => "s" in r).map(r => r.s)).join("").trim() : "";
+  const first = [...(c.children || [])].sort((a, b) => (a.y || 0) - (b.y || 0)).find(o => words(o));
+  if (c.r > 0 && first) return words(first).replace(/:.*$/, "").slice(0, 40);
+  const [x0, , x1] = edCellBox(t, c), head = [];
+  const walk = (list, dx, dy) => { for (const o of list || []) {
+    if (o.t === "text" && words(o)) head.push({ x: dx + (o.x || 0), y: dy + (o.y || 0), w: o.w || 0, s: words(o) });
+    if (o.t === "table") { const ex = tbOffsets(o.cols), ey = tbOffsets(o.rows); for (const cl of o.cells || []) walk(cl.children, dx + (o.x || 0) + ex[cl.c], dy + (o.y || 0) + ey[cl.r]); }
+    if (o.children) walk(o.children, dx + (o.x || 0), dy + (o.y || 0));
+  } };
+  walk(q.ms_head?.objects, 0, 0);
+  const over = head.filter(h => Math.min(h.x + h.w, x1) - Math.max(h.x, x0) > Math.min(h.w, x1 - x0) / 2).sort((a, b) => a.y - b.y || a.x - b.x);
+  return over.map(h => h.s).join(" ") || (c.r ? `Row ${c.r + 1}` : `Column ${c.c + 1}`);
+}
+function edSecUnder(p, ev) {                                // a drag's pointer over the dragged things' table: {t, c, k: their frame}, or none
+  const it = p.items[0], at = it && edCellOf(it.b.fk, it.b.id);
+  if (!at) return null;
+  const fr = p.sf.frames.find(f => f.fk === it.b.fk), b = fr.el.getBoundingClientRect(), s = p.sf.s;
+  const c = edCellAt(at.t, (ev.clientX - b.left) / s, (ev.clientY - b.top) / s);
+  return c && { t: at.t, c, fk: it.b.fk, fr };
+}
+function edSecLight(p, ev) {                                // (as it goes: the cell under the pointer lit, named where it is another;
+  const u = edSecUnder(p, ev), k = u ? u.t.cells.indexOf(u.c) : -1;   //  drawn again only as it moves to another)
+  if (p.sec?.k === k && (k < 0 || p.sf.over.querySelector(".ed-sec"))) return;
+  p.sf.over.querySelector(".ed-sec")?.remove();
+  p.sec = u && { fk: u.fk, k };
+  if (!u) return;
+  const base = p.sf.el.getBoundingClientRect(), fb = u.fr.el.getBoundingClientRect(), s = p.sf.s, b = edCellBox(u.t, u.c);
+  const other = p.items.some(it => edCellOf(it.b.fk, it.b.id)?.c !== u.c);
+  p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-sec${other ? " ed-secnew" : ""}" style="left:${fb.left - base.left + b[0] * s}px;top:${fb.top - base.top + b[1] * s}px;width:${(b[2] - b[0]) * s}px;height:${(b[3] - b[1]) * s}px"><span>${esc(edSecName(ED.q, u.t, u.c))}</span></div>`);
+}
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
 function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }
 // a toast's Undo: the step it names, only while that step is still the last
@@ -916,11 +966,24 @@ function edDragMove(p, ev, dx, dy) {
   if (p.box) { p.box.style.left = `${p.box0.l + m.dx}px`; p.box.style.top = `${p.box0.t + m.dy}px`; }
   for (const o of p.ones) { o.el.style.left = `${o.l + m.dx}px`; o.el.style.top = `${o.t + m.dy}px`; }
   edGuides(p.sf, p.G, snapping ? m : { dx: m.dx, dy: m.dy });
+  edSecLight(p, ev);                                        // (in a marking row: the section under the pointer)
 }
 function edDragEnd(p) {
-  const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0;
+  const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0, sec = p.sec;
   if (!dx && !dy) return edRefresh();
-  edChange(q => { for (const r of refs) { const o = edFind(edObjects(r.fk, q), r.id); o.x = round2(o.x + dx); o.y = round2(o.y + dy); } });
+  edChange(q => {
+    for (const r of refs) {
+      const o = edFind(edObjects(r.fk, q), r.id);
+      o.x = round2(o.x + dx); o.y = round2(o.y + dy);
+      const at = sec && sec.fk === r.fk && edCellOf(r.fk, r.id, q), to = at && at.t.cells[sec.k];
+      if (!to || to === at.c) continue;                     // (let go over another section: that one's, where it was let go)
+      const [ax, ay] = edCellBox(at.t, at.c), [bx, by] = edCellBox(at.t, to), list = at.c.children;
+      list.splice(list.indexOf(o), 1);
+      o.x = round2(o.x + ax - bx); o.y = round2(o.y + ay - by);
+      const kids = to.children ||= [], i = kids.findIndex(m => (m.y || 0) > o.y);
+      kids.splice(i < 0 ? kids.length : i, 0, o);           // (in the order read)
+    }
+  });
 }
 
 // a rectangle drawn on the paper: what it holds wholly, at the level

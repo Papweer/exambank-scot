@@ -68,6 +68,12 @@
   .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 46px); }
 }
 .ed-hover { position: absolute; border: 1px dashed var(--overlay1); border-radius: 3px; }
+/* a marking row's section under a dragged thing's pointer: lit, and named where it is another (edSecLight) */
+.ed-sec { position: absolute; pointer-events: none; border-radius: 3px; background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 35%, transparent); }
+.ed-sec.ed-secnew { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
+.ed-sec span { position: absolute; right: 4px; top: 3px; padding: 0 6px; border-radius: 5px; background: var(--accent); color: var(--on-accent); font: 600 11px/17px var(--font); white-space: nowrap; }
+.ed-sec:not(.ed-secnew) span { display: none; }
 /* ---------- answer spaces (edspace.js): a part's own under its piece, ruled in the sheet's pt; over each space its target,
    as any thing: outlined when pointed at; picked, its outline, its name and its grip (dragged only then) ---------- */
 .ed-spink { position: absolute; left: 0; width: 100%; pointer-events: none; }
