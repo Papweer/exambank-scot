@@ -76,14 +76,15 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
     if (g.sheared) for (let k = 0; k < g.n; k++) if (!mark[k] && g.sheared[k] && !isSpace(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;   // (lettering sheared onto a face drawn
                                                                      //  in perspective: drawn as printed, the site's text turns but never shears)
-    const shades: Box[] = [], pieces: Box[] = [];
+    const shades: Box[] = [], pieces: Box[] = [], frames: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
       const r: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
       if (ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF) shades.push(r);
       if (r[3] - r[1] <= THIN) pieces.push(r);
+      else if (ds.kind[d] === DrawKind.SHAPE) frames.push(r);   // (a drawn box)
     }
-    if (!paper) underHeads(pg, mark, headerRows, shades, page.rows.map((r) => r.box), pieces);
-    const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, page.rows.map((r) => r.box), pieces);
+    if (!paper) underHeads(pg, mark, headerRows, shades, page.rows.map((r) => r.box), pieces, frames);
+    const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, page.rows.map((r) => r.box), pieces, frames);
     if (!paper) { headingsOver(pg, mark, bands, page.segs, v); underTitles(mark, bands, page.segs, shades); }
     for (const row of later) {                     // (a title's second line, in a header band)
       const b = boxOf(g.box, row);

@@ -10,8 +10,8 @@ import { BANDS, Furn, questionRow, RULE_EDGE, tabled, type Band, type Seg } from
  *  drawingsOf's `tables`): a table nested in a cell reprints its own titles on every page the cell runs on (N5 History's
  *  "Possible factors | Key points of knowledge …", 70 questions; N5 Art and Design's "Response | Mark | Reason": its title
  *  row and shading had gone with the page's header). The header's bands are its titles' alone here */
-export function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[][], shades: Box[], texts: Box[], pieces: Box[]): void {
-  const g = pg.glyphs, bandsOf = (rows: number[][]) => headerBands(rows.map((r) => boxOf(g.box, r)), shades, texts, pieces).filter((b) => b[0] < pg.h * BANDS[0]);
+export function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[][], shades: Box[], texts: Box[], pieces: Box[], frames: Box[] = []): void {
+  const g = pg.glyphs, bandsOf = (rows: number[][]) => headerBands(rows.map((r) => boxOf(g.box, r)), shades, texts, pieces, frames).filter((b) => b[0] < pg.h * BANDS[0]);
   const heads = bandsOf(headerRows.filter((r) => mark[r[0]!] === Furn.HEADER)), at = headerRows.map((r) => boxOf(g.box, r));
   const ours = headerRows.filter((row, i) => {
     const b = at[i]!, repeated = mark[row[0]!] === Furn.REPEATED;
@@ -37,7 +37,7 @@ const STACKED = 0.5;                // pt: a rule's strokes drawn under each oth
  *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
  *  or over them, and to empty shading adjoining it (no text on it); each band [top, bottom, left, right], across what
  *  it is made of: its titles, the shading grown to, the rules over and under them where they run under the titles */
-export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Box[], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): Band[] {
+export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Box[], frames: Box[] = [], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): Band[] {
   const rules = pieces.filter((r) => r[2] - r[0] >= LONG);   // (a header's rules: its pieces as long as a title or more)
   const bands: { y0: number; y1: number; boxes: Box[] }[] = [];
   for (const b of rows.map((b, i) => ({ b, i })).sort((p, q) => p.b[1] - q.b[1] || p.i - q.i).map((e) => e.b)) {
@@ -62,10 +62,13 @@ export function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Bo
       for (const r of rules) if (Math.abs(r[1] - y) < 0.5) s += Math.max(0, Math.min(r[2], right) - Math.max(r[0], left));
       return s >= span / 2 && !nested(y);
     };
+    const boxed = (r: Box) => frames.some((b) => y1 < b[1] && b[1] < r[1] && b[0] <= r[0] + frame && r[2] <= b[2] + frame && r[3] <= b[3]);   // (a drawn box
+                                                    // begun under the titles holds it: the box's own rule, never the header's: old Higher
+                                                    // Mathematics 2008 MS's box of codes under its running head, at one place on every page)
     let top: number | null = null, under: Box | null = null;
     for (const r of rules) {
       if (y0 - join <= r[3] && r[3] <= y0 && across(r[1])) top = top === null ? r[1] : Math.max(top, r[1]);
-      if (y1 <= r[1] && r[1] <= foot + join && across(r[1]) && (under === null || r[1] < under[1])) under = r;   // (under the
+      if (y1 <= r[1] && r[1] <= foot + join && across(r[1]) && !boxed(r) && (under === null || r[1] < under[1])) under = r;   // (under the
                                                     //  shading the titles are set on: AH Chemistry 2018 MS's, 20 pt deep)
     }
     for (const y of [top, under?.[1]]) {             // (each rule's run: its pieces end to end at its height, one under

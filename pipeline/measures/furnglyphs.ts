@@ -117,7 +117,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     if (paper && (acknowledged || v.re.acknowledgements.test(c)) && b[1] < fy) { acknowledged = true; set(row, Furn.ACKNOWLEDGEMENTS); continue; }
     const lone = titles && !beside && b[1] >= BANDS[0] * pg.h && !n.known.has(c) && !(ws.length > 1 && c.startsWith("question"))   // (a row of titles
       && !(prev && (prev.why === Furn.HEADER || prev.why === Furn.REPEATED) && b[1] - prev.bottom < 2 * sz);                  //  in one run: N5 History 2014 MS's)
-    let why: FurnReason = Furn.NONE, fixed: Fixed | undefined;
+    let why: FurnReason = Furn.NONE, fixed: Fixed | undefined, tail: number[] = [];
     // (a sentence in a scheme's table, or a row under its last line, is that row's, however many questions print it at one
     //  place on their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its
     //  titles are not; and in a table or not, a row going on with a sentence kept: AH History's schemes' "… interpreting
@@ -150,7 +150,12 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                // capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript;
                                                // and printed once on its page: twice, it labels, AH Engineering's program listings)
       why = Furn.FIXED;
-      runsOn = fixed.until && !ends(t, fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
+      let close = fixed.until && ")]".includes(fixed.until) ? row.findIndex((k) => g.c[k] === fixed!.until) : -1;   // (a bracketed phrase
+      if (close >= 0 && g.c[row[close + 1]!] === ".") close++;                                                    //  closed part
+      if (close >= 0 && row.slice(close + 1).some((k) => !isSpace(g.c[k]!))) { tail = row.slice(close + 1); runsOn = null; }   //  way along
+      else runsOn = fixed.until && !ends(t, fixed.until) ? { until: fixed.until, bottom: b[3] } : null;   // its row, a stop
+                                               // after it its own: what follows is no part of it, N5 Applications 2015 P2 Q5
+                                               // (a)(ii)'s mark after "(An additional … fourteen)")
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …", "[END OF
       runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
@@ -174,7 +179,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     else if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
     else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions
     if (why) {                                                                                                                       //  go on: phrases,
-      set(row, why);                                                                                                                 //  bold rows; the
+      set(tail.length ? row.slice(0, row.length - tail.length) : row, why);                                                                                                                 //  bold rows; the
                                                                                                                                      //  margin's header
                                                                                                                                      //  between them)
       if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);

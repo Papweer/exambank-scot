@@ -917,7 +917,9 @@ exact halves are common on a 0.01 grid).
 5. working note;
 6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the
    terminator, or in it and a stop ("[END OF SECTION 1. … / … ANSWER BOOKLET]", "(An additional … / … Page
-   thirty-eight)."), and so are they under a footer row the phrase matches; a phrase printed over a row and the next
+   thirty-eight)."), and so are they under a footer row the phrase matches; a bracketed phrase closed part way along its
+   row (its terminator ")" or "]") ends there, what follows on the row no part of it (N5 Applications 2015 P2 Q5
+   (a)(ii)'s mark "2" after "(An additional … Page fourteen)"); a phrase printed over a row and the next
    that continues it (`continues()`, below), matching the two rows' text whole and nothing more (old Higher Geography's
    "DO NOT ANSWER THIS QUESTION IF YOU HAVE / ALREADY ANSWERED QUESTION 5"); a "SECTION @" phrase (a letter) only
    printed once on its page: twice, it labels something (AH Engineering Science's program listings);
@@ -1002,7 +1004,8 @@ Then:
   shading their titles are set on, the rules just over and under them (under that shading where it runs lower: AH
   Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under (a run within one title's shading is the top of a table nested in that column's cell, however wide, and stays out: N5 Health and Food Technology 2014 MS's)
   or over the titles themselves (to the rule under's top edge; a box's or table's top printed beside the titles, as
-  Higher CS 2015 Q3's code box under "MARKS", is no such rule), and empty shading adjoining; a title row's second line
+  Higher CS 2015 Q3's code box under "MARKS", is no such rule, nor is a rule inside a drawn box begun under the titles:
+  that box's own, old Higher Mathematics 2008 MS's box of codes under its running head, at one place on every page), and empty shading adjoining; a title row's second line
   inside a band is header too. Titles side by side under the header, within one column's shading, are a table nested in that cell, wherever it prints them (N5 Art and Design's "Response | Mark | Reason"); a header reprinted lower down has one title to a column.
 - **Drawings**: inside a header band and across the header, its titles, the shading it grew to and the rules over and
   under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
