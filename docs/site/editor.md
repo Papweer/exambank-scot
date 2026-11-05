@@ -92,9 +92,9 @@ Laid out by the maintainer round by round in a lab of the real editor, 2026-11-0
 ```
 the site's bar (none on a touch screen)
 ┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
-│ Text Formula Picture Table Part │ B I U x² x₂ √ Ω Aa ≡▾ ──────────────────────── Several Group      │
-│                                    Ungroup Duplicate Delete │ Marking Snap − Fit +               │
+│ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − Fit + │
 │ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ──────────────────── Layout ▾ Duplicate Delete │
+│   typing, in its place: B I U x² x₂ √ Ω Aa ≡▾  a typing aid's word ───── A click away or Esc ends typing │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ┌ the sheets ─────────────────────────────────────────────┐ ┌ This question: 8 marks · unit ▾ ┐
 │ Question text   [the stem's sheet]                       │ │ Part (b)(i)                      │
@@ -108,10 +108,13 @@ the site's bar (none on a touch screen)
   at the right Parts ▾ (the parts' list: [Parts](#parts)), Undo and Redo (while a text is typed in, the text's own in
   their place), Versions, ⋯ (Show the original, not on a question made from scratch; Discard changes, only with some:
   `edMoreHtml`), the saved state (`edStatus`) and Save. The second, the toolbar: the things to add, by name, each icon
-  with a plus on its corner; the text's tools, greyed until a text is typed in, and a typing aid's word beside them
-  ("Raised (a space ends it…)"); at the right the tools for what is picked (Pick several, Group, Ungroup, Duplicate,
-  Delete, as icons), out of the way while typing; Marking (the marking under each part shown or hidden, kept as
-  `ed-hidems`), Snap and the zoom. On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
+  with a plus on its corner; at the right the tools for what is picked (Pick several, Group, Ungroup, Duplicate,
+  Delete, as icons), out of the way while typing; Snap and the zoom. While a text is typed in, the third row holds the
+  text's tools in place of what is picked, a typing aid's word beside them ("Raised (a space ends it…)") and "A click
+  away or Esc ends typing" at its right (the maintainer, 2026-11-05: not the toolbar). Marking (the marking under each
+  part shown or hidden, kept as `ed-hidems`) is a floating button at the page's lower right corner, held above the
+  window's foot as the page scrolls (`.ed-floatms`; the maintainer, 2026-11-05); while a part is placed it shows the
+  marking hidden, as it is then, and waits (the maintainer). On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
   tools as icons, the Parts rows a computer's: the lab's round 12, A, the maintainer, 2026-11-04, in place of 40 px
   controls and names under the icons), keeping only what a finger needs: the handles on the page and the fields' 16 px
   text (an iPad zooms into smaller). A third row holds the
@@ -140,7 +143,13 @@ the site's bar (none on a touch screen)
 marking row by `renderScheme` ([rendering.md](rendering.md)), on a sheet with 16 pt of paper round it (`ED_PAD`). The
 content is at 1 px per pt, scaled by a CSS transform. "Fit" is the default: the widest sheet fitted to the space, at
 most 125 % of the printed size (`PRINT`, 4/3 px per pt, is 100 %). The zoom steps are 50 % to 300 % of the printed size
-(`ED_ZOOMS`); a pinch sets any zoom between them. The outlines, handles and guides are drawn over the sheets in screen
+(`ED_ZOOMS`); a gesture sets any zoom between them, as the site's other pages zoom (zoom.js; the maintainer,
+2026-11-05): Ctrl and the wheel or a trackpad's pinch over the page (Safari's gesture events on a Mac), two fingers on a
+touch screen. The page is stretched as it goes (a transform about the point under it) and drawn again at its new size
+once it stops (`edZoomTo`), the place under that point (in the sheet under it: `edZoomAnchor`) put back under it; the
+toolbar's − and + zoom about the middle of the page in view. The page stays in its pane, the lighter ground: what is
+wider (zoomed in, a picture past the paper) scrolls across in it, from its left, and nothing is drawn over the bars,
+the panel or the page's foot (`.ed-desk`, the maintainer). The outlines, handles and guides are drawn over the sheets in screen
 pixels (`.ed-over`), so they keep their size at any zoom. The sheets are built aside and swapped in at once, so the page
 keeps its scroll.
 
@@ -191,7 +200,7 @@ A picked thing inside groups shows its path over the fields ("Table › Text"), 
 | Straight | Shift while dragging | |
 | Nudge | Arrow keys: 0.5 pt, Shift 5 pt; a run of presses is one undo step | The panel's Move by pad |
 | Menu | Right click | Long press (500 ms) |
-| Zoom | The View group | Pinch |
+| Zoom | Ctrl and the wheel, a trackpad's pinch, or − and + | Pinch |
 | Undo, redo | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Two fingers tapped undo, three redo |
 
 Keys on the page (`edKey`, in the capture phase): Ctrl+S save, Ctrl+C, X, V and D (copy, cut, paste, duplicate),
@@ -324,7 +333,7 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Esc | Stop typing; the text stays picked |
 | Tab | In a table's cell: the next cell |
 
-**The text tools** (`edTextTools`, edpage.js), in the toolbar: B, I, U, x² (raised), x₂ (lowered), Code (a computing
+**The text tools** (`edTextTools`, edpage.js), in the bars' third row while a text is typed in: B, I, U, x² (raised), x₂ (lowered), Code (a computing
 course only: `C.profile.family === "computing"`), √ (a formula in the line), Ω (symbols), Aa (size and colour), each
 named by its tooltip ("Inline formula", "Symbols": the maintainer), and the alignment, one button whose menu holds the
 four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:

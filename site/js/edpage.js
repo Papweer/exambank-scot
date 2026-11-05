@@ -78,8 +78,8 @@ const edTitleText = () => { const e = C.byId[ED.id]; return e.local ? longLabel(
 const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question"; };
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
-// The text's tools, in the toolbar, greyed until a text is typed in (a click away or Esc ends typing: no Done, the
-// maintainer); x² and x₂, a formula in the line as √, Symbols as Ω and Size and colour as Aa, named by their tooltips
+// The text's tools, in the bars' third row while a text is typed in, in place of what is picked (the maintainer,
+// 2026-11-05: not the toolbar; a click away or Esc ends typing: no Done, the maintainer); x² and x₂, a formula in the line as √, Symbols as Ω and Size and colour as Aa, named by their tooltips
 // (the maintainer: Inline formula and Symbols, their look kept), the alignment one button whose menu holds the four
 // (txAlignHtml)
 const edTextTools = () => `${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
@@ -111,18 +111,20 @@ function edPageHtml() {
       <div class="ea-row ea-tools" role="toolbar" aria-label="Tools">
         <div class="ea-group ed-addgroup">${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"], ["space", "Answer space"]].map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}" title="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
           <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button></div>
-        ${edSep()}<div class="ea-group ea-text" role="group" aria-label="The text's tools">${edTextTools()}</div><span class="ed-tnote" data-ed-tnote></span><span class="grow"></span>
+        <span class="grow"></span>
         <div class="ea-group ea-objs">${edTool("select", "Several", "Pick several: each tap or click adds one or takes it away (as Shift-click)", 'data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false"', "ed-severalbtn")}${edTool("group", "Group", "Group (Ctrl+G)", 'data-ed="group"')}${edTool("ungroup", "Ungroup", "Ungroup (Ctrl+Shift+G)", 'data-ed="ungroup"')}${edTool("dup", "Duplicate", "Duplicate (Ctrl+D)", 'data-ed="dup"')}${edTool("trash", "Delete", "Delete", 'data-ed="delete"')}</div>
-        ${edSep()}${mcq ? "" : `<button class="btn ghost ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon("eye")}<span class="lbl">Marking</span></button>`}
-        ${edTool("magnet", "Snap", "Snap to edges, centres, baselines and the printed place (hold Alt to move freely)", 'data-ed="snap" aria-pressed="true"', "ed-snapbtn")}
+        ${edSep()}${edTool("magnet", "Snap", "Snap to edges, centres, baselines and the printed place (hold Alt to move freely)", 'data-ed="snap" aria-pressed="true"', "ed-snapbtn")}
         <span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span></div>
-      <div class="ea-row ea-props" data-ed-panel="props" aria-label="What is picked"></div></div>
+      <div class="ea-row ea-props"><div class="ea-pick" data-ed-panel="props" aria-label="What is picked"></div>
+        <div class="ea-group ea-text" role="group" aria-label="The text's tools">${edTextTools()}</div><span class="ed-tnote" data-ed-tnote></span>
+        <span class="grow"></span><span class="ea-typehint">A click away or Esc ends typing</span></div></div>
     <div class="ea-body">
       <div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
         <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes, between the parts on the page · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
-        <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div></div>
+        <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div>
+        ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button></div>`}</div>
       <aside class="ea-side panel" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;

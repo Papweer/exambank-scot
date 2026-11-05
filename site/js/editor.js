@@ -978,7 +978,7 @@ function edPinchStart() {
   const stack = $("#ed-canvas .ed-stack");
   if (!stack || !b) return;
   const r = stack.getBoundingClientRect(), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, py: mid.y - r.top, t: Date.now(), n: edTouches.size, moved: false, stack };
+  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, t: Date.now(), n: edTouches.size, moved: false, stack, anchor: edZoomAnchor(mid.x, mid.y) };
   stack.style.transformOrigin = `${mid.x - r.left}px ${mid.y - r.top}px`;
 }
 function edPinchMove() {
@@ -987,7 +987,7 @@ function edPinchMove() {
   edPinch.n = Math.max(edPinch.n, ts.length);
   const d = Math.hypot(ts[0].x - ts[1].x, ts[0].y - ts[1].y), f = d / edPinch.d0;
   if (Math.abs(f - 1) > 0.04 || ts.some(t => Math.hypot(t.x - t.x0, t.y - t.y0) > 12)) edPinch.moved = true;
-  edPinch.f = Math.max(0.4 / edPinch.z0, Math.min(3 / edPinch.z0, f));
+  edPinch.f = edZoomRange(edPinch.z0 * f) / edPinch.z0;
   if (edPinch.moved) edPinch.stack.style.transform = `scale(${edPinch.f})`;
 }
 function edPinchEnd() {
@@ -1001,10 +1001,7 @@ function edPinchEnd() {
     edUndo(); return toast("Undone", () => edRedo(), "Redo");
   }
   if (!p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
-  ED.zoom = round2(p.z0 * p.f);
-  edRefresh();
-  const r = $("#ed-canvas .ed-stack")?.getBoundingClientRect();
-  if (r) window.scrollBy(0, r.top + p.py * p.f - p.mid.y);
+  edZoomTo(p.z0 * p.f, p.anchor);                           // (the place under the fingers kept under them)
 }
 
 // the menu at a point (a right click, or a long press): what is under it, then the actions
@@ -1456,7 +1453,13 @@ function edRefreshChrome() {
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
-  for (const el of $$('[data-ed="marking"]')) el.setAttribute("aria-pressed", String(!ED.hideMs));
+  for (const el of $$('[data-ed="marking"]')) {              // (shown or hidden; hidden too while a part is placed, said so: the maintainer)
+    const shown = !ED.hideMs && !ED.placing;
+    el.setAttribute("aria-pressed", String(shown));
+    el.disabled = ED.placing || ED.showOrig;
+    el.title = ED.placing ? "The marking is hidden while you place a part" : "Show or hide the marking under each part";
+    el.querySelector(".icon").outerHTML = icon(shown ? "eye" : "eyeoff");
+  }
   for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
   for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
   edPageChrome();
@@ -1468,13 +1471,67 @@ function edRefresh() {                                      // after a change: t
   edPanels();
   edRefreshChrome();
 }
-function edZoom(d) {
+function edZoom(d) {                                        // the toolbar's − and +, and Fit: about the middle of the page in view
   const cur = ED.zoom ?? ED.scale / PRINT;
-  if (d === 0) ED.zoom = null;
-  else if (d > 0) ED.zoom = ED_ZOOMS.find(z => z > cur + 0.001) ?? ED_ZOOMS[ED_ZOOMS.length - 1];
-  else ED.zoom = [...ED_ZOOMS].reverse().find(z => z < cur - 0.001) ?? ED_ZOOMS[0];
-  edRefresh();
+  const z = d === 0 ? null : d > 0 ? ED_ZOOMS.find(z => z > cur + 0.001) ?? ED_ZOOMS.at(-1) : [...ED_ZOOMS].reverse().find(z => z < cur - 0.001) ?? ED_ZOOMS[0];
+  const desk = $(".ed-desk")?.getBoundingClientRect(), top = Math.max(desk?.top ?? 0, $(".ea-bar")?.getBoundingClientRect().bottom ?? 0);
+  edZoomTo(z, desk && edZoomAnchor((desk.left + desk.right) / 2, (top + Math.min(desk.bottom, innerHeight)) / 2));
 }
+// ---------- zoom as the site's pages zoom (zoom.js): Ctrl and the wheel or a trackpad's pinch over the page (Safari's
+// gesture events on a Mac), two fingers on a touch screen, the toolbar's − and + (the maintainer, 2026-11-05: "zoom in
+// the same as anywhere else"). A gesture stretches the page as it goes (a transform about the point under it), and once
+// it stops the page is drawn again at its new size (edZoomTo), the place under that point put back under it ----------
+const edZoomRange = z => Math.min(ED_ZOOMS.at(-1), Math.max(ED_ZOOMS[0], z));
+function edZoomAnchor(x, y) {                               // a point on the screen as a place on the page: the block it is in
+  let best = null;                                          // (or the nearest) and how far across and down it, in its sheet
+  $$("#ed-canvas .ed-stack > *").forEach((b, i) => {        // where it is on one (a name over it keeps its size: a share of the
+    const r = b.getBoundingClientRect(), d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;   //  block's would drift)
+    if (!best || d < best.d) best = { i, d, b };
+  });
+  if (!best) return null;
+  const sh = best.b.querySelector(":scope > .ed-sheet"), sr = sh?.getBoundingClientRect(), on = sr && y >= sr.top && y <= sr.bottom;
+  const r = on ? sr : best.b.getBoundingClientRect();
+  return { i: best.i, sheet: on, fx: (x - r.left) / (r.width || 1), fy: (y - r.top) / (r.height || 1), x, y };
+}
+function edZoomTo(z, anchor) {                              // z: of the printed size (null: fitted to the pane)
+  const stack = $("#ed-canvas .ed-stack");
+  if (stack) stack.style.transform = "";
+  ED.zoom = z == null ? null : round2(edZoomRange(z));
+  edRefresh();
+  if (ET) { ET.ce = null; txCeMount(); }                    // (the sheets drawn again: the text's editable copy again)
+  const bl = anchor && $$("#ed-canvas .ed-stack > *")[anchor.i], b = anchor?.sheet ? bl?.querySelector(":scope > .ed-sheet") : bl, desk = $(".ed-desk");
+  if (!b || !desk) return;
+  const r = b.getBoundingClientRect();
+  desk.scrollLeft += r.left + anchor.fx * r.width - anchor.x;
+  window.scrollBy(0, r.top + anchor.fy * r.height - anchor.y);
+}
+let edWheel = null;                                         // Ctrl and the wheel going on: {z0, f, anchor, stack, timer}
+function edStretch(x, y) {                                  // (a wheel's or Safari's gesture's start: the page about the point)
+  const stack = $("#ed-canvas .ed-stack");
+  if (!stack) return null;
+  const r = stack.getBoundingClientRect();
+  stack.style.transformOrigin = `${x - r.left}px ${y - r.top}px`;
+  return { z0: ED.scale / PRINT, f: 1, anchor: edZoomAnchor(x, y), stack };
+}
+const edStretchTo = (g, z) => { g.f = edZoomRange(z) / g.z0; g.stack.style.transform = `scale(${g.f})`; };
+document.addEventListener("wheel", ev => {
+  if (!ev.ctrlKey || state.page !== "edit" || !ED.q || !ev.target.closest?.(".ed-desk")) return;
+  ev.preventDefault();                                      // (not the browser's zoom of the whole page)
+  edWheel ||= edStretch(ev.clientX, ev.clientY);
+  const w = edWheel;
+  if (!w) return;
+  edStretchTo(w, w.z0 * w.f * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));   // (zoom.js's step)
+  clearTimeout(w.timer);
+  w.timer = setTimeout(() => { edWheel = null; edZoomTo(w.z0 * w.f, w.anchor); }, 200);
+}, { passive: false });
+let edSafari = null;                                        // Safari's pinch on a Mac's trackpad (on a touch screen the pointers do it)
+document.addEventListener("gesturestart", ev => {
+  if (state.page !== "edit" || !ED.q || !ev.target.closest?.(".ed-desk")) return;
+  ev.preventDefault();
+  edSafari = edTouches.size ? null : edStretch(ev.clientX, ev.clientY);
+});
+document.addEventListener("gesturechange", ev => { if (edSafari) { ev.preventDefault(); edStretchTo(edSafari, edSafari.z0 * ev.scale); } });
+document.addEventListener("gestureend", () => { const g = edSafari; edSafari = null; if (g && Math.abs(g.f - 1) > 0.01) edZoomTo(g.z0 * g.f, g.anchor); else if (g) g.stack.style.transform = ""; });
 
 // ---------- popovers (anchored to a button, or at a point) ----------
 function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed by a scroll (the formula editor, as a

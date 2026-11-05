@@ -279,10 +279,10 @@ async function adding() {
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   // a marking row is a box round its texts, not a table (the maintainer's bug list): a text in it is picked by a click,
   // at the row's level, the table never is; dragged down past the row's foot, the row grows, and back up, shrinks
-  const boxOf = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "ms:c" }), b = edBoxes(sf).find(x => x.fk === "ms:c" && x.id === id);
-    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 4, behavior: "instant" });   // (in view, room under it to drag)
+  const boxOf = (id, at = 1 / 4) => page.evaluate(([id, at]) => { const sf = edSurfaceOf({ fk: "ms:c" }), b = edBoxes(sf).find(x => x.fk === "ms:c" && x.id === id);
+    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight * at, behavior: "instant" });   // (in view, room under it, or over it, to drag)
     const r = sf.el.getBoundingClientRect();
-    return { x: r.left + b.x + Math.min(15, b.w / 2), y: r.top + b.y + b.h / 2, parent: b.parent }; }, id);
+    return { x: r.left + b.x + Math.min(15, b.w / 2), y: r.top + b.y + b.h / 2, parent: b.parent }; }, [id, at]);
   await page.evaluate(() => edSelect([]));
   let bx = await boxOf("o90");
   await page.mouse.click(bx.x, bx.y);
@@ -293,7 +293,7 @@ async function adding() {
   await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y + 300, { steps: 8 }); await page.mouse.up();
   await pause(300);
   const rowB = await rowOf();
-  bx = await boxOf("o90");
+  bx = await boxOf("o90", 3 / 4);                          // (low in the window: the drag back up kept in it, where its let-go is heard)
   await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y - 300, { steps: 8 }); await page.mouse.up();
   await pause(300);
   check(rowB > rowA + 20 && Math.abs(await rowOf() - rowA) < 1.5, "marking: a text dragged past the row's foot grows it, and back up the row shrinks again (to where the drag left it)", `${rowA} -> ${rowB} -> ${await rowOf()}`);
@@ -1600,10 +1600,50 @@ async function spaces() {
   await ctx.close();
 }
 
+// The page's view (the maintainer's notes of 2026-11-05): the text's tools in the bars' third row while typing, never
+// the toolbar; Marking a floating button at the page's corner; Ctrl and the wheel zooming about the point under it; the
+// page kept in its pane, scrolled across in it when wider
+async function view() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const vis = sel => page.evaluate(sel => !!document.querySelector(sel)?.checkVisibility(), sel);
+  check(!(await page.$(".ea-tools .ea-text")) && !(await vis(".ea-text")), "view: no text tools in the toolbar, none shown while nothing is typed in");
+  await page.evaluate(() => { const fk = "q:b", o = edObjects(fk).find(x => x.t === "text"); txBegin({ fk, id: o.id }, null, "all"); });
+  await pause(200);
+  check(await vis(".ea-props .ea-text [data-tx=\"b\"]") && !(await vis(".ea-pick")) && await vis(".ea-typehint"), "view: typing, the text's tools in the third row, in place of what is picked");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  check(!(await page.$(".ea-tools [data-ed=marking]")) && await vis(".ed-floatms [data-ed=marking]"), "view: Marking a floating button, not in the toolbar");
+  await page.click(".ed-floatms [data-ed=marking]");
+  check(await page.evaluate(() => ED.hideMs && !document.querySelector(".ed-msblock")), "view: the floating Marking hides the marking");
+  await page.click(".ed-floatms [data-ed=marking]");
+  const ms = () => page.evaluate(() => { const b = document.querySelector(".ed-floatms [data-ed=marking]"); return { placing: ED.placing, pressed: b.getAttribute("aria-pressed"), off: b.disabled }; });
+  await page.click('[data-pt="addpart"]');
+  let m = await ms();
+  check(m.placing && m.pressed === "false" && m.off, "view: placing a part, the floating Marking says the marking is hidden", JSON.stringify(m));
+  await page.click('.ed-placestrip [data-pt="unplace"]');
+  m = await ms();
+  check(!m.placing && m.pressed === "true" && !m.off, "view: and shown again once the part is placed or given up", JSON.stringify(m));
+  const sh = page.locator('.ed-block[data-key="b"] > .ed-sheet');
+  await sh.scrollIntoViewIfNeeded();
+  const b = await sh.boundingBox(), top = Math.max(b.y, await page.evaluate(() => document.querySelector(".ea-bar").getBoundingClientRect().bottom));   // (on the sheet,
+  const px = b.x + b.width * 0.4, py = top + 80, z0 = await page.evaluate(() => ED.scale / PRINT);   //  under the bars)
+  await page.mouse.move(px, py);
+  await page.keyboard.down("Control"); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, -100); await pause(30); } await page.keyboard.up("Control");
+  await pause(600);
+  const b2 = await sh.boundingBox(), z1 = await page.evaluate(() => ED.zoom), off = [b2.x + (px - b.x) * b2.width / b.width - px, b2.y + (py - b.y) * b2.width / b.width - py];
+  check(z1 > z0 * 2 && Math.abs(off[0]) < 3 && Math.abs(off[1]) < 3, "view: Ctrl and the wheel zoom the page about the point under the pointer", `${z0} -> ${z1}, ${off.map(Math.round)}`);
+  const pane = await page.evaluate(() => { const d = document.querySelector(".ed-desk"), r = d.getBoundingClientRect(), side = document.querySelector(".ea-side").getBoundingClientRect();
+    return { across: d.scrollWidth > d.clientWidth, clear: side.left >= r.right, clip: getComputedStyle(d).overflowX }; });
+  check(pane.across && pane.clear && pane.clip === "auto", "view: zoomed wider than its pane, the page scrolls across in it, clear of the panel", JSON.stringify(pane));
+  await page.click('[data-ed="zoom"][data-d="0"]');
+  check(await page.evaluate(() => ED.zoom === null), "view: Fit back");
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
