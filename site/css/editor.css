@@ -306,12 +306,14 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-app { gap: 6px 8px; }
 .ea-title { flex: 0 1 auto; min-width: 0; }
 .ea-title h1 { font-size: 1.3em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* the title renames the question: a click on it, its field in its place (edRename) */
-.ea-tname { max-width: 100%; margin: -3px -6px; padding: 3px 6px; border: 0; border-radius: var(--r-input); background: none; color: inherit; font: inherit;
+/* the title renames the question: a click on it, its field in its place (edRename); the button its padding past the
+   heading's edges, so as wide as the heading and 12 px more (at 100% its words came 12 px short: trimmed with room) */
+.ea-tname { max-width: calc(100% + 12px); margin: -3px -6px; padding: 3px 6px; border: 0; border-radius: var(--r-input); background: none; color: inherit; font: inherit;
             text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; cursor: text; }
 .ea-tname:hover { background: var(--hover-row, var(--surface0)); }
-.ea-tinput { width: min(560px, 100%); margin: -4px -7px; padding: 3px 6px; border: 1px solid var(--accent); border-radius: var(--r-input); background: var(--base);
-             color: var(--text); font: inherit; box-shadow: var(--focus-ring); outline: none; }
+.ea-title h1:has(> .ea-tinput) { overflow: visible; }      /* (its field's edge and ring whole: the title clips its words, not the field) */
+.ea-tinput { box-sizing: border-box; max-width: min(60vw, 720px); margin: -4px -7px; padding: 3px 6px; border: 1px solid var(--accent); border-radius: var(--r-input);
+             background: var(--base); color: var(--text); font: inherit; box-shadow: var(--focus-ring); outline: none; }   /* (as wide as its words: edRename) */
 .ea-row > .grow { flex: 1; }
 .ea-bar .ed-sep { align-self: center; height: 22px; margin: 0 6px; }
 .ea-group { display: inline-flex; align-items: center; gap: 1px; }

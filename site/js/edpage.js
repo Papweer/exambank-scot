@@ -86,6 +86,9 @@ function edRename() {
   const was = bkName(ED.q), input = html(`<input class="ea-tinput" maxlength="120" aria-label="The question's name" autocomplete="off">`).firstChild;
   input.value = edTitleText();
   b.replaceWith(input);
+  const fit = () => { input.style.width = "0"; input.style.width = `${input.scrollWidth + 16}px`; };   // (as wide as its words, as they are typed)
+  fit();
+  input.addEventListener("input", fit);
   input.focus(); input.select();
   let done = false;
   const end = keep => {
