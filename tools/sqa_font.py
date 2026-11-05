@@ -101,6 +101,13 @@ MS_SEEN = 3             # prints a character needs for its Trebuchet MS width to
 METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
+# em: the underline the papers print under each family's text, bold or not: its centre under the baseline and its
+# thickness, as Word and InDesign draw it from the font's own (2026-11-05: Trebuchet MS's 2,381 regular underlines in 477
+# documents, 586 bold, Trebuchet 2010's 31 alike; Times's 868 regular, 145 bold). A browser places an underline by the
+# font's, its own guess where the font gives none: N5 Applications 2026 MS Q6's a stroke's width under print. None for
+# sqa-code: the papers underline too little code to measure
+UNDERLINE = {FAMILY: {False: (0.163, 0.065), True: (0.179, 0.098)}, SERIF_FAMILY: {False: (0.134, 0.049), True: (0.157, 0.093)}}
+UNDERLINE[SCHEME_FAMILY] = UNDERLINE[FAMILY]
 SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.path.join(SHARED_DIR, "font_sources", "*.pdf")]
 OUT_DIR = os.path.join(SITE_DIR, "fonts")
 SOURCES_FILE = os.path.join(SHARED_DIR, "fonts", "sqa-font-sources.json")
@@ -745,6 +752,10 @@ def _name(font, style, meta, family=FAMILY, keep=()):
     head.macStyle = (1 if bold else 0) | (2 if italic else 0)
     if italic and meta["italic_angle"]:
         font["post"].italicAngle = meta["italic_angle"]
+    if family in UNDERLINE:                           # (the format's position is the stroke's top)
+        centre, thick = UNDERLINE[family][bold]
+        font["post"].underlinePosition = -round((centre - thick / 2) * head.unitsPerEm)
+        font["post"].underlineThickness = round(thick * head.unitsPerEm)
 
 
 # ---- made glyphs ----------------------------------------------------------------------------------------------------

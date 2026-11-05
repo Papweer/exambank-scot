@@ -438,8 +438,7 @@ are re-set), each grown by `LINE_TOL`. On a re-set frame the print is moved firs
 label column widened (`columns` in the work file, a `COLUMN_BAND` of 1.5 pt either side), a table or shape placed
 `MOVED` (1 pt) or more from its print. A rule in the head plane explains a rule drawn on the frame's top.
 
-A line printed and not drawn, or drawn and not printed, `LINE_TOL` (1.5 pt: a CSS underline sits a point off the
-printed one) from the other side's, in a piece of `LINE_PIECE` (2 pt²) or more, fails: "a line printed here is not
+A line printed and not drawn, or drawn and not printed, `LINE_TOL` (1.5 pt) from the other side's, in a piece of `LINE_PIECE` (2 pt²) or more, fails: "a line printed here is not
 drawn", "a line drawn here is not printed". Only what lies outside the left-out boxes is judged, but any of the other
 side's ink explains it, a left-out box's too: a box's edge running along a rule cuts it where it is printed and where
 it is drawn a pixel apart differently (old AH Chemistry 2015 P2 Q1's orbital boxes, their arrows' texts grown over
@@ -783,8 +782,8 @@ print, re-set sides, and formulas a little unlike their print where MathJax cann
 - **House words are compared whole only in the house face.** Other faces differ from the site's by design (curly
   quotes, Trebuchet MS's widths against Trebuchet 2010's), so they are compared letter by letter and by place.
 - **Re-set text is judged by its places against each other,** since re-setting moves whole blocks on purpose.
-- **Underlines are graphics on both sides,** as the papers print them; a CSS underline sits about a point off, which
-  `LINE_TOL` allows.
+- **Underlines are graphics on both sides,** as the papers print them; the site draws them where the font puts them,
+  which is where the papers do ([fonts.md](../fonts.md#underlines)).
 - **No emulation in the capture.** A clip or an emulated scale factor let Chromium copy before it rastered the tiles
   under load (blank tiles, a `devicePixelRatio` of 1 for the next question); the window is sized to each column and
   captured whole instead.

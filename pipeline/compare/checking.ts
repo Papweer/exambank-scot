@@ -11,8 +11,8 @@ import { at, crop, mask, set, type Mask, type Plane } from "../look/ink.ts";
 export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, CROSS_FORMULA = 0.005, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: the formula look's; the
                                     // words' 0.93 left 13 of Higher GC's figure files failing at 81-92% of ink explained)
 export const PIECE = 2;             // pt²: a piece of a picture unexplained (an arrowhead) fails it
-export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains a line (a CSS underline sits a point off
-                                    // the printed one); pt²: a line printed and not drawn, or drawn and not printed
+export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains a line; pt²: a line printed and not
+                                    // drawn, or drawn and not printed
 export const LINES_INK = 180;       // a rule or shape this dark is a line (a light fill is not)
 export const RULE_THICK = 0.6, RULE_THIN = 0.3;   // pt eroded from either side: a rule left by RULE_THICK (some 1.5 pt or
                                     // more) beside one RULE_THIN wipes out (some 0.7 pt or less) is drawn at the wrong weight

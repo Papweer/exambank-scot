@@ -220,6 +220,18 @@ The converter gives a scheme's Times sign its variant where its ink starts as lo
   unless told to) per document. The paragraph's `kern` is 0 and the site leaves sqa-font's pairs out
   ([format.md](format.md)).
 
+## Underlines
+
+The papers' underlines are the font's own (Word and InDesign draw them from its `post` table), so each family carries
+the underline the papers print under its text, bold or not (`UNDERLINE` in `tools/sqa_font.py`; the format stores the
+stroke's top and thickness): sqa-font and sqa-scheme Trebuchet MS's, its centre 0.163 em under the baseline and 0.065
+em thick, bold 0.179 and 0.098 (2,381 and 586 printed underlines in 477 and 159 documents, Trebuchet 2010's 31 alike);
+sqa-serif Times's, 0.134 and 0.049, bold 0.157 and 0.093 (868 and 145). sqa-code has none: the papers underline too
+little code to measure. Chromium places an underline by its own rule unless told to take the font's: `piece.js` sets
+`text-underline-position` and `text-decoration-thickness` to `from-font` on an underlined run, but sqa-code's (a font
+with none draws a hairline on the baseline). Before (2026-11-05), every underline sat about a stroke's width under its
+print (N5 Applications 2026 P2 MS Q6's reference table).
+
 ## Who reads the fonts
 
 | Reader | What it takes |

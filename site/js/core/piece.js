@@ -69,7 +69,10 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   st.fontVariantLigatures = "none";
   st.textRendering = "geometricPrecision";               // (the font's own advances: Chromium on Linux otherwise rounds
                                                          // each to whole pixels, a line 4.5% wider than layout.js sets it)
-  if (run.u) st.textDecoration = "underline";
+  if (run.u) {                                           // (its place and weight the font's, as the papers print them: a
+    st.textDecoration = "underline";                     //  browser's own guess otherwise; not sqa-code's, which has none)
+    if (run.font !== "code") st.textUnderlinePosition = st.textDecorationThickness = "from-font";
+  }
   if (run.color) st.color = run.color;
   if (spacing) st.wordSpacing = `${spacing / sx}px`;     // (a justified line's spacing, as the model sets it: unscaled)
   const tr = tracking(run, style);
