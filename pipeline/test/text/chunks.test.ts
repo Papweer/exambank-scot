@@ -148,3 +148,19 @@ test("a step named in a sentence stays in its line (\"lose •⁴ and\")", () =>
   const ws = word("lose", 100), x = end(ws) + 0.6 * SZ;
   assert.deepEqual(cut([...ws, { c: "•", x, y: 100, sz: SZ, w: 5 }, { c: "4", x: x + 5, y: 96, sz: 6, w: 3 }]), ["lose•4"]);
 });
+
+test("a scale's words, each centred in its column under a drawn grid or on its tick, are cut apart (Higher Applications 2026 P1 Q2's days); a line under no strokes, or off its columns, is one", () => {
+  const pitch = 1.3 * SZ, nums = ["10", "11", "12", "13", "14"], line: Spec[] = [], centres: number[] = [];
+  nums.forEach((t, i) => {
+    const x = 100 + i * pitch, ws = word(t, x);
+    centres.push((x + end(ws)) / 2);
+    line.push(...ws);
+    if (i < nums.length - 1) line.push(sp(end(ws)));
+  });
+  const up = (x: number) => [x, 100 - 0.75 * SZ - 2, 0, -1, 1];   // (a grid's upright, ending 2 pt over the digits, running up)
+  const columns = new Ends([...centres.map((c) => up(c - pitch / 2)), up(centres.at(-1)! + pitch / 2)]);
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: columns }), nums);
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends(centres.map(up)) }), nums);
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26 }), [nums.join(" ")]);
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends(centres.map((c) => up(c + 0.4 * SZ))) }), [nums.join(" ")]);
+});

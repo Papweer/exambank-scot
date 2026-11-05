@@ -109,10 +109,10 @@ test("slots: an old scheme row's reprinted parent letter is that part's label, d
   assert.ok(!s.objects.some((o) => o.kind === "text" && o.section.paras.map((p) => p.runs.map((r) => r.s ?? "").join("")).join("").trim() === "c"));
 });
 
-test("a lone line with its spaces set tight, a graph's axis, is justified to its printed width: each number stays over its tick (AH Biology 2022 Q7)", () => {
+test("a graph's axis, its numbers each over its tick, is a label to each number at its printed place (AH Biology 2022 Q7's years: one line justified to its width drifted off its ticks, Higher Applications 2026 Q2's)", () => {
   const s = claimSide(new QuestionContext(loadCourse("ah-biology"), "modern_2022_p2_q7", workerEnv()), "paper");
-  const row = s.objects.find((o) => o.kind === "text" && o.section.paras[0]!.runs.some((r) => r.s?.startsWith("1988"))) as TextObj;
-  assert.equal(row.section.paras[0]!.align, "ja");
+  const years = s.objects.filter((o): o is TextObj => o.kind === "text" && /^19[89]\d$/.test(o.section.paras.map((p) => p.runs.map((r) => r.s ?? "").join("")).join("").trim()));
+  assert.equal(years.length, 9, years.map((t) => t.section.paras[0]!.runs.map((r) => r.s).join("")).join(" "));
 });
 
 test("sections: a text set at another of its document's line steps is one text at that step (N5 RMPS 2018 scheme Q21)", () => {

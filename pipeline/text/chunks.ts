@@ -61,6 +61,9 @@ export const PATTERN = 3;           // strokes (path items, a drawing's or sever
                                     // (a double bond's two lines are; a bar's corners are one stroke)
 export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
 export const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
+export const SCALE_MIN = 4;         // words on their strokes in a line: a scale's (an axis's numbers, a chart's days)
+export const SCALE_ALIGN = 0.15;    // em: a scale's word centred this close on its stroke, or between its column's two
+export const SCALE_REACH = 1.5;     // em: its strokes end this near it, straight over or under it
 
 export interface ChunkCtx {
   widest: number;                   // the document's widest word space (em)
@@ -278,6 +281,22 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     }
     return b;
   };
+  // (a scale's words, each centred on a drawn stroke ending straight over or under it, a tick or a grid's line, or between
+  //  two such on either side, its column: SCALE_MIN in the line or more are cut apart, each at its printed place; set as
+  //  one justified line they drifted off their columns, Higher Applications 2026 P1 Q2's days 1 to 36)
+  const starts = (i: number) => !sp[i] && (i === 0 || sp[i - 1] === 1 || v.a0(ids[i]!) - v.a1(ids[i - 1]!) >= CROSS_GAP * v.size(ids[i]!));
+  const scale = new Set<number>();
+  if (ctx.ends) {
+    for (let i = 0; i < n; i++) {
+      if (!starts(i) || v.dir(ids[i]!) !== 0) continue;
+      const b = wordBox(i, 1, n), sz = v.size(ids[i]!), cx = (b[0]! + b[2]!) / 2, near = SCALE_ALIGN * sz;
+      const xs = ctx.ends.at(b, SCALE_REACH * sz).map(([j]) => ctx.ends!.get(j)).filter((e) => Math.abs(e[2]!) < 0.2 && (e[1]! <= b[1]! || e[1]! >= b[3]!)).map((e) => e[0]!);
+      const left = Math.max(...xs.filter((x) => x < cx - near)), right = Math.min(...xs.filter((x) => x > cx + near));
+      if (xs.some((x) => Math.abs(x - cx) <= near) || (Number.isFinite(left) && Number.isFinite(right) && Math.abs((left + right) / 2 - cx) <= near)) scale.add(i);
+    }
+    if (scale.size < SCALE_MIN) scale.clear();
+  }
+  let wordAt = -1;                               // (the index the word being added started at)
   const close = () => {
     while (cur.length && sp[cur[cur.length - 1]!]) cur.pop();
     if (cur.length) out.push(cur.map((i) => ids[i]!));
@@ -337,11 +356,13 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
       if (!cut && ctx.ends && space !== null && !words() && jump > (space + SPACED) * sz && bonded(ctx.ends, wordBox(i - 1, -1, cur[0]! - 1), wordBox(i, 1, n), END_REACH * sz)) {
         cut = true; why = "chunks.bonded";            // (two words strokes end at: atoms on their bonds)
       }
+      if (!cut && scale.has(i) && scale.has(wordAt)) { cut = true; why = "chunks.scale"; }   // (a scale's next word)
       if (cut) {
         if (TRACING) trace(why, [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz, widest });
         close();
       }
     }
+    if (starts(i)) wordAt = i;
     cur.push(i);
     end = cur.length === 1 ? e : Math.max(end, e);
   }
