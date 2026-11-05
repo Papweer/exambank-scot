@@ -948,7 +948,9 @@ function edDragStart(p) {
     if (was) p.G.orig = { dx: (was.x - bs[0].o.x) * sf.s, dy: (was.y - bs[0].o.y) * sf.s };   // (there or not: moved straight, it holds)
   }
   p.box = sf.over.querySelector(".ed-selbox");
-  p.ones = [...sf.over.querySelectorAll(".ed-selone")].map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));
+  p.ones = [...sf.over.querySelectorAll(".ed-selone, .ed-tbsel, .ed-tbl, .ed-tbbar, .ed-tbcorner, .ed-tbadd")]   // (each picked thing's outline, a
+    .map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));                            //  table's lines and bars: moved with it, the maintainer)
+  p.up = edRoomAbove(sf, ED.sels) * sf.s;                    // (no higher than its page's top: the maintainer, 2026-11-05)
   p.box0 = p.box && { l: parseFloat(p.box.style.left), t: parseFloat(p.box.style.top) };
   ED.hover = null;
   sf.over.querySelector(".ed-hover")?.remove();
@@ -960,6 +962,7 @@ function edDragMove(p, ev, dx, dy) {
   const snapping = ED.snap !== ev.altKey;
   p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
+  if (m.dy < -p.up) m.dy = -p.up;
   const s = p.sf.s;
   p.dx = m.dx / s; p.dy = m.dy / s;
   for (const it of p.items) { it.el.style.left = `${it.o.x + p.dx}px`; it.el.style.top = `${it.o.y + p.dy}px`; }
@@ -1163,8 +1166,16 @@ function edKey(ev) {                                        // (in the capture p
 }
 
 // ---------- actions ----------
+// how far what is picked can go up, pt: to its frame's top, the page's first line (none for what already lies above it)
+function edRoomAbove(sf, refs) {
+  const bs = sf ? refs.map(r => edBoxOf(sf, r)).filter(Boolean) : [], fr = bs.length && sf.frames.find(f => f.fk === bs[0].fk);
+  if (!fr) return Infinity;
+  return Math.max(0, (edUnion(bs).y - (fr.el.getBoundingClientRect().top - sf.el.getBoundingClientRect().top)) / sf.s);
+}
 function edNudge(ax, ay, step) {
   const refs = ED.sels.slice();
+  if (ay < 0) step = Math.min(step, round2(edRoomAbove(edSurfaceOf(refs[0]), refs)));   // (no higher than its page's top)
+  if (!(step > 0)) return;
   edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = round2(t.x + ax * step); t.y = round2(t.y + ay * step); } },
            { merge: `nudge:${refs.map(r => r.id).join(",")}` });
 }

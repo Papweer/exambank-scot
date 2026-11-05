@@ -214,6 +214,9 @@ type in a table's cell), Esc (let go of a popover, the thing being added or Pick
   browser's box of it: Chromium puts that 1.3 pt lower at 11 pt, so things added under a text or a mark, and snaps to
   them, came lower there than in Firefox. A marking row's table has no box: what it holds is picked at the row's level
   ([Tables and options](#tables-and-options)).
+- **Its page's top** stops a drag or a nudge upwards: what is picked goes no higher than its frame's top, where the
+  page's first line is (`edRoomAbove`; the maintainer, 2026-11-05), and what already lies above it moves only down. A
+  picked table's lines and bars go with it as it is dragged, as its outline does.
 - **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
   snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
   piece's column (the number edge, the text edge, the right edge) and, for one thing, to where the paper printed it.

@@ -1714,10 +1714,46 @@ async function unsaved() {
   await ctx.close();
 }
 
+// Moving, its limits and its look (the maintainer, 2026-11-05): nothing dragged or nudged above its page's top (its
+// frame's, where the page's first line is); a table's lines and bars move with it as it is dragged
+async function moving() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const topOf = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "q:b" }), b = edBoxOf(sf, { fk: "q:b", id }), fr = sf.frames.find(f => f.fk === "q:b");
+    return (b.y - (fr.el.getBoundingClientRect().top - sf.el.getBoundingClientRect().top)) / sf.s; }, id);
+  const id = await page.evaluate(() => ED.q.pieces.b.objects.find(o => o.t === "text" && o.y > 200).id);
+  await page.evaluate(id => edSelect([{ fk: "q:b", id }]), id); await pause(150);
+  const p = await inFrame(page, "q:b", (await page.evaluate(id => edFind(edObjects("q:b"), id).x, id)) + 20, (await page.evaluate(id => edFind(edObjects("q:b"), id).y, id)) + 6);
+  await page.mouse.move(p.x, p.y); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(p.x, p.y - 45 * i);
+  await page.mouse.up(); await pause(300);
+  const t1 = await topOf(id);
+  check(Math.abs(t1) < 1, "moving: a text dragged up stops at its page's top", String(t1));
+  await page.keyboard.press("Shift+ArrowUp"); await page.keyboard.press("Shift+ArrowUp"); await pause(200);
+  const t2 = await topOf(id);
+  check(t2 > -0.5, "moving: and nudged up, no further", String(t2));
+  // a table's lines and bars go with it as it is dragged
+  await page.click('[data-ed="add"][data-v="table"]');
+  const at = await inFrame(page, "q:b", 200, 120);
+  await page.mouse.click(at.x, at.y); await pause(400);
+  await page.keyboard.press("Escape"); await pause(100);
+  const tid = await page.evaluate(() => { const r = ED.sels[0], o = r && edObj(r); return o?.t === "table" ? r.id : null; }) ||
+              await page.evaluate(() => ED.q.pieces.b.objects.filter(o => o.t === "table").at(-1)?.id);
+  await page.evaluate(id => edSelect([{ fk: "q:b", id }]), tid); await page.evaluate(() => edRefresh()); await pause(200);
+  const corner = () => page.evaluate(() => { const c = document.querySelector(".ed-tbcorner"); return c && [parseFloat(c.style.left), parseFloat(c.style.top)]; });
+  const c0 = await corner(), sb = await page.locator(".ed-selbox").boundingBox();
+  await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await page.mouse.down();
+  for (let i = 1; i <= 5; i++) await page.mouse.move(sb.x + sb.width / 2 + 8 * i, sb.y + sb.height / 2 + 6 * i);
+  const c1 = await corner();
+  await page.mouse.up(); await pause(200);
+  check(c0 && c1 && Math.abs(c1[0] - c0[0] - 40) < 6 && Math.abs(c1[1] - c0[1] - 30) < 6, "moving: a table's lines and bars move with it as it is dragged", JSON.stringify([c0, c1]));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
