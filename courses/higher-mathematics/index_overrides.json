@@ -53,6 +53,78 @@
    }
   ]
  },
+ "old_higher_2010": {
+  "1_23": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     64.16,
+     84.24
+    ],
+    "label": null,
+    "why": "the scheme marks (c) as one block, \"23 (c)\", (i) and (ii) together: the restated \"(i)\" over it is no row's, the block (c)'s (the maintainer's review of 2026-11-05: no marking row for (c)(i))"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     79.64,
+     84.24
+    ],
+    "label": null,
+    "why": "and the restated \"(ii)\": the block is (c)'s"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     628.64,
+     86.04
+    ],
+    "label": null,
+    "why": "a candidate's answer under \"Regularly occurring responses\" (Response 3), its \"(c) (i)\" no row's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 12,
+    "at": [
+     685.16,
+     87.72
+    ],
+    "label": null,
+    "why": "and Response 3's \"(ii)\""
+   }
+  ],
+  "2_2": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 16,
+    "at": [
+     65.8,
+     77.88
+    ],
+    "label": null,
+    "why": "the scheme marks (b) as one block, \"2 (b)\", (i) and (ii) together: the restated \"(i)\" over it is no row's, the block (b)'s (no marking row for (b)(i))"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 16,
+    "at": [
+     79.24,
+     77.88
+    ],
+    "label": null,
+    "why": "and the restated \"(ii)\": the block is (b)'s"
+   }
+  ]
+ },
  "old_higher_2011": {
   "1_22": [
    {
@@ -88,6 +160,43 @@
     "part": "c.ii",
     "marks": 3,
     "why": "the paper prints 3 at (c)(ii)'s line for the whole of (c); its scheme row is (c)'s block"
+   }
+  ]
+ },
+ "old_higher_2012": {
+  "1_21": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 6,
+    "at": [
+     51.36,
+     90.38
+    ],
+    "label": null,
+    "why": "the scheme marks (a) as one block, \"21 (a)\" for 6, (i) to (iii) together: the restated \"(i)\" over it is no row's, the block (a)'s (no marking row for (a)(i))"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 6,
+    "at": [
+     67.56,
+     87.74
+    ],
+    "label": null,
+    "why": "and the restated \"(ii)\": the block is (a)'s"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 6,
+    "at": [
+     81.74,
+     85.22
+    ],
+    "label": null,
+    "why": "and the restated \"(iii)\": the block is (a)'s"
    }
   ]
  },
