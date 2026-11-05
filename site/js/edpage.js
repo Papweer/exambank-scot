@@ -104,15 +104,16 @@ const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
 // The text's tools, in the bars' third row while a text is typed in, in place of what is picked (the maintainer,
-// 2026-11-05: not the toolbar; a click away or Esc ends typing: no Done, the maintainer); x² and x₂, a formula in the line as √, Symbols as Ω and Size and colour as Aa, named by their tooltips
-// (the maintainer: Inline formula and Symbols, their look kept), the alignment one button whose menu holds the four
-// (txAlignHtml)
+// 2026-11-05: not the toolbar; a click away or Esc ends typing: no Done, the maintainer); x² and x₂, a formula in the
+// line and a symbol, as the toolbar's Add buttons are, an icon with a plus and a name (the lab's round 18, C: Inline
+// formula and Symbols, set apart from Size and colour, Aa, by a line), the alignment one button whose menu holds the
+// four (txAlignHtml)
+const edInsBtn = (k, ico, name, title) => `<button class="btn ghost ed-tb ed-insbtn" data-tx="${k}" aria-label="${name}" title="${title}"><span class="ed-addico">${ico}${icon("plus", "ed-addplus")}</span><span class="lbl">${name}</span></button>`;
 const edTextTools = () => `${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
   <button class="iconbtn ed-tb" data-tx="sup" aria-pressed="false" aria-label="Raised" title="Raised (Ctrl+.)"><span>x<sup>2</sup></span></button>
   <button class="iconbtn ed-tb" data-tx="sub" aria-pressed="false" aria-label="Lowered" title="Lowered (Ctrl+,)"><span>x<sub>2</sub></span></button>
   ${C.profile.family === "computing" ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="Set as code, in the code font (as the papers print programs)"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
-  <button class="iconbtn ed-tb" data-tx="maths" aria-label="Inline formula" title="Inline formula (Ctrl+M)">${icon("maths")}</button>
-  <button class="iconbtn ed-tb" data-tx="sym" aria-label="Symbols" title="Symbols">Ω</button>
+  ${edInsBtn("maths", icon("maths"), "Inline formula", "Inline formula (Ctrl+M)")}${edInsBtn("sym", `<span class="ed-omega">Ω</span>`, "Symbols", "Symbols")}${edSep()}
   <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Size and colour" title="Size and colour: of the words highlighted, and where a paragraph's lines after the first start">Aa</button>
   <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
 const txAlignHtml = () => `<div class="pop-pad"><div class="tabs ed-talign" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, t]) =>

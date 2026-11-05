@@ -87,6 +87,9 @@
 .ed-sp.ed-spzero::before { top: -6px; bottom: auto; height: 12px; }   /* (none yet: a strip on its line) */
 .ed-sp::after { content: ""; position: absolute; inset: var(--sp-gap) -2px -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint, the maintainer) */
 .ed-sp.ed-spzero::after { inset: -2px; }
+/* striped inside, picked or not: a space kept free (the lab's round 19, D: the maintainer, 2026-11-05); on the outline's
+   layer, which takes no clicks; grey, the paper being light in every scheme */
+.ed-sp:not(.ed-spzero)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='%239ca0b0' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E"); }
 .ed-sp:hover:not(.on)::after { border-color: var(--overlay1); }
 .ed-sp.on { cursor: grab; }
 .ed-sp.on::after { inset: calc(var(--sp-gap) - 1px) -3px -3px; border: 1.5px solid var(--accent); }
@@ -200,6 +203,8 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-cem > i { position: absolute; left: 0; width: 100%; }
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
 .ea-text .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
+.ea-text .ed-insbtn { color: var(--text); padding-left: 7px; padding-right: 9px; }   /* (Inline formula, Symbols: an icon with a plus, a name) */
+.ed-omega { display: inline-grid; place-items: center; width: 18px; height: 18px; font: 600 15px/1 "sqa-serif", serif; }
 .ed-tb[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 .ed-tb sup, .ed-tb sub { font-size: .7em; }
 .ed-talign button { padding-inline: 7px; }

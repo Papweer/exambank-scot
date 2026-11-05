@@ -94,7 +94,7 @@ the site's bar (none on a touch screen)
 ┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
 │ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − Fit + │
 │ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ──────────────────── Layout ▾ Duplicate Delete │
-│   typing, in its place: B I U x² x₂ √ Ω Aa ≡▾  a typing aid's word ───── A click away or Esc ends typing │
+│   typing, in its place: B I U x² x₂ │ √ Inline formula Ω Symbols │ Aa ≡▾  an aid's word ── Esc ends│
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ┌ the sheets ─────────────────────────────────────────────┐ ┌ This question: 8 marks · unit ▾ ┐
 │ Question text   [the stem's sheet]                       │ │ Part (b)(i)                      │
@@ -291,7 +291,8 @@ are things on the page as any other (`edspace.js`; the lab's round 13, B, with t
 A part's own is drawn under the piece's frame, the sheet made as much taller (`spSheet`); one inside, by the piece
 (`renderPiece`). Over each, unscaled, is its target (`.ed-sp`):
 
-- **Where it is**, a faint dashed outline always (the maintainer, 2026-11-05); pointed at, the darker one the other
+- **Where it is**, light diagonal stripes inside a faint dashed outline, always, picked or not (the lab's round 19, D:
+  the maintainer, 2026-11-05); pointed at, the darker outline the other
   things get; nothing else shows until it is picked. The outline and the place a click takes it start 8 px under the
   space's top, its name inside it once picked, so neither touches the text over it (the maintainer: it touched and got
   in the way); the ruling inside stays where it prints. A multiple-choice question has no Answer space to add.
@@ -351,8 +352,9 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Tab | In a table's cell: the next cell |
 
 **The text tools** (`edTextTools`, edpage.js), in the bars' third row while a text is typed in: B, I, U, x² (raised), x₂ (lowered), Code (a computing
-course only: `C.profile.family === "computing"`), √ (a formula in the line), Ω (symbols), Aa (size and colour), each
-named by its tooltip ("Inline formula", "Symbols": the maintainer), and the alignment, one button whose menu holds the
+course only: `C.profile.family === "computing"`), Inline formula and Symbols (`edInsBtn`: √ and Ω with a plus, as the
+toolbar's Add buttons, and their names, the names hidden on a narrow screen; the lab's round 18, C, the maintainer
+2026-11-05), a line, Aa (size and colour, named by its tooltip), and the alignment, one button whose menu holds the
 four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:
 a click away or Esc ends typing (the maintainer, 2026-11-04). Highlighted
 words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
