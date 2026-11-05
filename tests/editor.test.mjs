@@ -774,6 +774,8 @@ async function tableRows() {
 async function options() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p1_q1");
+  const mc = await page.evaluate(() => ({ space: !!document.querySelector('[data-ed="add"][data-v="space"]'), label: document.querySelector(".ed-block:has(.ed-answer)")?.firstElementChild?.textContent.trim() }));
+  check(!mc.space && mc.label === "Marking", "options: a multiple-choice question has no Answer space to add, its marking named Marking alone (the maintainer, 2026-11-05)", JSON.stringify(mc));
   await page.click('.ed-answer [data-v="C"]');
   check(await page.evaluate(() => ED.q.answer) === "C", "options: the marking's C makes it the answer");
   await page.keyboard.press("Control+z");
@@ -931,6 +933,9 @@ async function details() {
   await page.click('.ed-pslots .ed-slot[data-op="after"][data-k="d"]');
   await pause(200);
   check(await page.evaluate(() => ET?.ref?.fk) === "q:e" && !(await page.$(".ed-pslots")), "parts: the place after (d) adds (e), typed in at once, the places gone");
+  const e0 = await page.evaluate(() => ({ marks: ED.q.parts.find(p => p.label === "e").marks,
+    shown: fillSlots(ED.q, ED.q.pieces.e, 1).objects.find(o => o.t === "slot" && o.k === "marks")?._fill?.s }));
+  check(e0.marks === 0 && e0.shown === "0", "parts: a new part's marks are 0, a 0 shown (the maintainer, 2026-11-05)", JSON.stringify(e0));
   await page.keyboard.type("Explain your answer.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.click(".dt-topline");                          // (the details' window)
@@ -1173,6 +1178,25 @@ async function sameIds() {
   got = await at();
   check(got.q === "higher-geography" && got.undo === 0, "same ids: nor after a reload", JSON.stringify(got));
   check(await page.evaluate(id => !!bkDraft(id, "n5-mathematics"), id), "same ids: N5 Mathematics' draft kept, for its own question");
+  await ctx.close();
+}
+
+// A text with a formula taller than its line (old Higher Mathematics 2007 P2 Q11 (b)'s "(−1/2, b)"): its words stay
+// where they are as typing in it begins (the maintainer, 2026-11-05: they moved down 2.9 px)
+async function formulaLine() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(async () => { await loadCourse("higher-mathematics"); });
+  await open(page, "old_higher_2007_p2_q11");
+  const ref = await page.evaluate(() => ({ fk: "q:b", id: ED.q.pieces.b.objects.find(o => o.t === "text" && o.paras.some(p => p.runs.some(r => "tex" in r))).id }));
+  const words = sel => page.evaluate(([sel, ref]) => {
+    const root = sel === "drawn" ? edSurfaceOf(ref).frames.find(f => f.fk === ref.fk).el.querySelector(`[data-id="${ref.id}"]`) : ET.ce, out = [];
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) { const m = n.data.match(/\S+/); if (!m) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); out.push(r.getBoundingClientRect().bottom); }
+    return out; }, [sel, ref]);
+  const before = await words("drawn");
+  await page.evaluate(ref => { edSelect([ref]); txBegin(ref); }, ref); await pause(300);
+  const after = await words("typing"), moved = before.map((y, i) => after[i] - y);
+  check(before.length > 1 && after.length === before.length && moved.every(d => Math.abs(d) < 0.3), "formula line: typing begun in a text with a tall formula, no word moves", moved.map(d => d.toFixed(2)).join(" "));
   await ctx.close();
 }
 
@@ -1753,19 +1777,32 @@ async function unsaved() {
 async function moving() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q6");
-  const topOf = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "q:b" }), b = edBoxOf(sf, { fk: "q:b", id }), fr = sf.frames.find(f => f.fk === "q:b");
-    return (b.y - (fr.el.getBoundingClientRect().top - sf.el.getBoundingClientRect().top)) / sf.s; }, id);
-  const id = await page.evaluate(() => ED.q.pieces.b.objects.find(o => o.t === "text" && o.y > 200).id);
+  const aft = await page.evaluate(() => {                   // (a snap where text goes after the part's letter: the maintainer, 2026-11-05)
+    const fk = "q:b", sf = edSurfaceOf({ fk }), b = edBoxes(sf).find(x => x.fk === fk && x.parent == null && x.o.t === "text"), a = edAfterLabel(fk);
+    const fx = sf.frames.find(f => f.fk === fk).el.getBoundingClientRect().left - sf.el.getBoundingClientRect().left;
+    return { a, t: ptGrid(ED.q).t[0], at: edTargets(sf, [b]).xs.some(x => x.col && Math.abs(x.v - (fx + a * sf.s)) < 0.01) };
+  });
+  check(aft.a != null && Math.abs(aft.a - aft.t) < 3 && aft.at, "moving: a snap where text goes after the part's letter", JSON.stringify(aft));
+  const edges = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "q:b" }), b = edBoxOf(sf, { fk: "q:b", id });
+    return { left: b.x / sf.s, right: (b.x + b.w) / sf.s, bottom: (b.y + b.h) / sf.s, w: sf.el.getBoundingClientRect().width / sf.s }; }, id);
+  const id = await page.evaluate(() => ED.q.pieces.b.objects.filter(o => o.t === "text" && txHasText(o)).sort((a, b) => a.y - b.y)[0].id);   // (near the top: a drag in the window takes it past)
   await page.evaluate(id => edSelect([{ fk: "q:b", id }]), id); await pause(150);
   const p = await inFrame(page, "q:b", (await page.evaluate(id => edFind(edObjects("q:b"), id).x, id)) + 20, (await page.evaluate(id => edFind(edObjects("q:b"), id).y, id)) + 6);
   await page.mouse.move(p.x, p.y); await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(p.x, p.y - 45 * i);
   await page.mouse.up(); await pause(300);
-  const t1 = await topOf(id);
-  check(Math.abs(t1) < 1, "moving: a text dragged up stops at its page's top", String(t1));
+  let e = await edges(id);
+  check(Math.abs(e.bottom - 8) < 1, "moving: a text dragged up goes past its page's top till 8 pt of it is left on the page (the maintainer, 2026-11-05)", JSON.stringify(e));
   await page.keyboard.press("Shift+ArrowUp"); await page.keyboard.press("Shift+ArrowUp"); await pause(200);
-  const t2 = await topOf(id);
-  check(t2 > -0.5, "moving: and nudged up, no further", String(t2));
+  e = await edges(id);
+  check(e.bottom > 7.5, "moving: and nudged up, no further", JSON.stringify(e));
+  await page.evaluate(() => edNudge(-1, 0, 2000)); await pause(200);   // (a nudge as far as it goes: Shift's 5 pt steps, at once)
+  e = await edges(id);
+  check(Math.abs(e.right - 8) < 1, "moving: nudged left, 8 pt of it stays on the page", JSON.stringify(e));
+  await page.evaluate(() => edNudge(1, 0, 4000)); await pause(200);
+  e = await edges(id);
+  check(Math.abs(e.w - e.left - 8) < 1, "moving: and right, the same", JSON.stringify(e));
+  await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z"); await page.keyboard.press("Escape"); await pause(150);   // (back, nothing picked)
   // a table's lines and bars go with it as it is dragged
   await page.click('[data-ed="add"][data-v="table"]');
   const at = await inFrame(page, "q:b", 200, 120);
@@ -1787,7 +1824,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

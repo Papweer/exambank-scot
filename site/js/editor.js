@@ -462,7 +462,7 @@ function edCanvas(box) {
     const name = edPieceLabel(key), piece = q.pieces[key];
     blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW, s), "", key) });
     if (q.type === "mcq") {
-      if (key === "stem" && msShown) blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock") });
+      if (key === "stem" && msShown) blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b>`, edAnswerCard(q), "ed-msblock") });
       continue;
     }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
@@ -713,12 +713,24 @@ function edTargets(sf, moving) {
   if (parent == null) {                                     // (the column: in the piece's own frame)
     const fr = sf.frames.find(f => f.fk === fk), base = sf.el.getBoundingClientRect(), o0 = fr.el.getBoundingClientRect();
     const fx = o0.left - base.left, w = edHolder(fk, edShown()).w;
-    const edge = edTextEdge(fk, ids);
+    const edge = edTextEdge(fk, ids), after = edAfterLabel(fk);
     const col = v => ({ v: fx + v * sf.s, col: 1 });
     xs.push(col(0), col(w));
     if (edge != null && edge > 1) xs.push(col(edge));
+    if (after != null && Math.abs(after - (edge ?? -9)) > 0.5) xs.push(col(after));
   }
   return { xs, ys };
+}
+// Where text goes after a part's letter, pt in its piece (the maintainer, 2026-11-05: a snap there): its own label's
+// right edge and the gap the question's parts leave after theirs (ptGrid), or, with no label of its own, its level's
+// text place; the question's text, the first level's
+function edAfterLabel(fk) {
+  const [kind, key] = edSplit(fk);
+  if (kind !== "q" || !ED.q.pieces?.[key]) return null;
+  const g = ptGrid(ED.q), d = key === "stem" ? 0 : Math.min(ptDepth(key), PT_MAX);
+  const own = key !== "stem" && edObjects(fk).find(o => o.t === "slot" && o.k === "label" && o.part === key);
+  if (!own) return g.t[d];
+  return round2(own.x + CORE.layout.width([{ s: `(${key.split(".").pop()})` }], ED.q.style || {}) + (g.t[d] - g.r[d]));
 }
 function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge: the left edge most of its texts share (col: in [l, r))
   const xs = edObjects(fk).filter(o => o.t === "text" && !o.rot && !skip.has(o.id) && (!col || (o.x >= col[0] && o.x < col[1]))).map(o => o.x);
@@ -950,7 +962,7 @@ function edDragStart(p) {
   p.box = sf.over.querySelector(".ed-selbox");
   p.ones = [...sf.over.querySelectorAll(".ed-selone, .ed-tbsel, .ed-tbl, .ed-tbbar, .ed-tbcorner, .ed-tbadd")]   // (each picked thing's outline, a
     .map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));                            //  table's lines and bars: moved with it, the maintainer)
-  p.up = edRoomAbove(sf, ED.sels) * sf.s;                    // (no higher than its page's top: the maintainer, 2026-11-05)
+  p.room = edRoom(sf, ED.sels);                             // (never wholly off its page)
   p.box0 = p.box && { l: parseFloat(p.box.style.left), t: parseFloat(p.box.style.top) };
   ED.hover = null;
   sf.over.querySelector(".ed-hover")?.remove();
@@ -962,7 +974,8 @@ function edDragMove(p, ev, dx, dy) {
   const snapping = ED.snap !== ev.altKey;
   p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
-  if (m.dy < -p.up) m.dy = -p.up;
+  m.dx = Math.max(-p.room.left, Math.min(p.room.right, m.dx));
+  if (m.dy < -p.room.up) m.dy = -p.room.up;
   const s = p.sf.s;
   p.dx = m.dx / s; p.dy = m.dy / s;
   for (const it of p.items) { it.el.style.left = `${it.o.x + p.dx}px`; it.el.style.top = `${it.o.y + p.dy}px`; }
@@ -1166,15 +1179,19 @@ function edKey(ev) {                                        // (in the capture p
 }
 
 // ---------- actions ----------
-// how far what is picked can go up, pt: to its frame's top, the page's first line (none for what already lies above it)
-function edRoomAbove(sf, refs) {
-  const bs = sf ? refs.map(r => edBoxOf(sf, r)).filter(Boolean) : [], fr = bs.length && sf.frames.find(f => f.fk === bs[0].fk);
-  if (!fr) return Infinity;
-  return Math.max(0, (edUnion(bs).y - (fr.el.getBoundingClientRect().top - sf.el.getBoundingClientRect().top)) / sf.s);
+// How far what is picked can go up, left and right, px on its surface: never wholly off its page, ED_ON pt of it (all of
+// it, where it is smaller) kept on the page past its top, left or right edge; down as far as it likes, the page
+// growing (the maintainer, 2026-11-05, in place of no higher than its frame's top)
+const ED_ON = 8;
+function edRoom(sf, refs) {                                 // -> {up, left, right}
+  const bs = sf ? refs.map(r => edBoxOf(sf, r)).filter(Boolean) : [];
+  if (!bs.length) return { up: Infinity, left: Infinity, right: Infinity };
+  const u = edUnion(bs), on = ED_ON * sf.s, w = sf.el.getBoundingClientRect().width, kh = Math.min(on, u.h), kw = Math.min(on, u.w);
+  return { up: Math.max(0, u.y + u.h - kh), left: Math.max(0, u.x + u.w - kw), right: Math.max(0, w - u.x - kw) };
 }
 function edNudge(ax, ay, step) {
-  const refs = ED.sels.slice();
-  if (ay < 0) step = Math.min(step, round2(edRoomAbove(edSurfaceOf(refs[0]), refs)));   // (no higher than its page's top)
+  const refs = ED.sels.slice(), sf = edSurfaceOf(refs[0]), r = edRoom(sf, refs);   // (never wholly off its page)
+  step = Math.min(step, round2((ay < 0 ? r.up : ax < 0 ? r.left : ax > 0 ? r.right : Infinity) / (sf?.s || 1)));
   if (!(step > 0)) return;
   edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = round2(t.x + ax * step); t.y = round2(t.y + ay * step); } },
            { merge: `nudge:${refs.map(r => r.id).join(",")}` });

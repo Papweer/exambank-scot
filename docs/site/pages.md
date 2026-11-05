@@ -794,7 +794,8 @@ its scheme keeps the question at the top of the view where it was on the screen 
   selectable. Print fidelity outside Chromium (sheet size, the browser's own
   headers and footers) is to be checked by hand in Firefox, Safari and on a Chromebook (the window says to print at
   100% without headers and footers).
-- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, or "Unsaved"
+- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says, close under the paper's name
+  (the maintainer, 2026-11-05: its gaps took too much height), "Saved" and when, or "Unsaved"
   by a red dot (the maintainer, 2026-11-05): a paper is as saved only when it was opened from the saved papers, and any
   other (new, or from a shared link) is unsaved (`bdLoad`, `bdDirty`). Leaving the page with a paper of questions
   unsaved makes the browser ask first (`beforeunload`). Opening another paper, or a shared link, with changes

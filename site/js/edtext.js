@@ -443,7 +443,11 @@ function txCeRender() {                                     // the lines as the 
   ce.innerHTML = G.lines.map(L => {
     const spans = L.runs.map(pr => {
       const r = pr.run, s0 = L.starts.get(r), sz = txSize(r, st);
-      if ("tex" in r) { const mb = mathsBox(r, sz); return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px;height:${mb ? mb.h + mb.d : sz}px;vertical-align:${-(mb?.d || 0)}px">${mb?.svg || ""}</span>`; }
+      if ("tex" in r) {                                     // (a formula: its box no height on the line, its drawing hung from the baseline
+        const mb = mathsBox(r, sz);                         //  as the page draws it: one taller than the line moved its words down as
+                                                            //  typing began, the maintainer 2026-11-05)
+        return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="height:${mb ? mb.h + mb.d : sz}px;bottom:${-(mb?.d || 0)}px">${mb?.svg || ""}</i></span>`;
+      }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st), sx = r.sx ?? 1, sy = r.sy ?? 1, scaled = sx !== 1 || sy !== 1;
       const scale = scaled ? `display:inline-block;transform:scale(${sx},${sy});transform-origin:0 ${txBaselineIn(r, sz)}px;margin-right:${pr.width - pr.width / sx}px;` : "";   // (as the page draws it, about its baseline: )

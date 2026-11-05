@@ -214,12 +214,15 @@ type in a table's cell), Esc (let go of a popover, the thing being added or Pick
   browser's box of it: Chromium puts that 1.3 pt lower at 11 pt, so things added under a text or a mark, and snaps to
   them, came lower there than in Firefox. A marking row's table has no box: what it holds is picked at the row's level
   ([Tables and options](#tables-and-options)).
-- **Its page's top** stops a drag or a nudge upwards: what is picked goes no higher than its frame's top, where the
-  page's first line is (`edRoomAbove`; the maintainer, 2026-11-05), and what already lies above it moves only down. A
-  picked table's lines and bars go with it as it is dragged, as its outline does.
+- **Never wholly off its page**: a drag or a nudge may take what is picked partly past its page's top, left or right
+  edge, but 8 pt of it (all of it, where it is smaller) stays on the page (`edRoom`, `ED_ON`); down it goes as far as
+  it likes, the page growing (the maintainer, 2026-11-05, in place of no higher than its frame's top). A picked table's
+  lines and bars go with it as it is dragged, as its outline does.
 - **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
   snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
-  piece's column (the number edge, the text edge, the right edge) and, for one thing, to where the paper printed it.
+  piece's column (the number edge, the text edge, the right edge, and where text goes after the part's letter:
+  `edAfterLabel`, its label's right edge and the gap the question's parts leave after theirs; the maintainer,
+  2026-11-05) and, for one thing, to where the paper printed it.
   Each axis snaps by itself, so a thing moved straight down stays in line with its printed place, and the printed
   place wins a near tie. Guides show what snapped; "As printed" shows when both axes are on the printed place.
 - **Handles** (`edHandles`): small squares for a mouse, larger rounds on a coarse pointer (a small thing on a touch
@@ -286,7 +289,9 @@ A part's own is drawn under the piece's frame, the sheet made as much taller (`s
 (`renderPiece`). Over each, unscaled, is its target (`.ed-sp`):
 
 - **Where it is**, a faint dashed outline always (the maintainer, 2026-11-05); pointed at, the darker one the other
-  things get; nothing else shows until it is picked.
+  things get; nothing else shows until it is picked. The outline and the place a click takes it start 8 px under the
+  space's top, its name inside it once picked, so neither touches the text over it (the maintainer: it touched and got
+  in the way); the ruling inside stays where it prints. A multiple-choice question has no Answer space to add.
 - **A click picks it** (`ED.space`: its piece and `"own"` or its place among the piece's spaces): its outline, its
   name and a grip on its foot, its settings in the settings row: Blank, Lines or Box, its size in lines with − and +,
   Delete. Only a picked space is dragged: a press on one not picked picks it and moves nothing. Picked, it is drawn
@@ -556,8 +561,8 @@ is its last row, Add parts on a question of none.
   uses and what uses it, and its marking become the (i); the part becomes a lead-in with no text of its own, whose
   label the (i)'s piece prints. A lead-in left with nothing under it and no piece of its own goes.
 - **A new part** has a piece (a text at its level's indent, its marks slot), a marking row (an empty row of the
-  scheme's grid with a text in each column of words: `ptNewRow`), `space: 150` and no marks yet,
-  which is one of the things to finish.
+  scheme's grid with a text in each column of words: `ptNewRow`), `space: 150` and 0 marks, a 0 shown on the page,
+  which is one of the things to finish (the maintainer, 2026-11-05; the marks' − at 1 makes 0, never none).
 - **A lead-in's text.** A lead-in with no piece of its own has a dashed "Text for (a)" line over the part printing its label.
   It makes the piece, moves the label to it and types in it (`ptAddLead`). Left empty, it is folded away and the label goes
   back to that part's line (`ptFoldLead`).

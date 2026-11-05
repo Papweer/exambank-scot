@@ -46,8 +46,8 @@ function dtDerive(q) {                                      // the question's ow
 }
 function dtSetMarks(q, key, d) {                            // a part's marks (a question of no parts: its own), its marking piece's with them
   const p = key === "q" ? q : dtPart(q, key);
-  p.marks = Math.max(0, (p.marks || 0) + d) || (key === "q" ? 0 : null);
-  if (q.ms?.[key]) q.ms[key].marks = p.marks == null ? "" : String(p.marks);
+  p.marks = Math.max(0, (p.marks || 0) + d);               // (0 shown as 0, as a new part's: the maintainer, 2026-11-05)
+  if (q.ms?.[key]) q.ms[key].marks = String(p.marks);
   dtDerive(q);
 }
 const dtEarlier = (q, key) => { const ks = dtKeys(q); return ks.slice(0, ks.indexOf(key)); };
