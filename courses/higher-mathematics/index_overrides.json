@@ -98,6 +98,18 @@
     ],
     "label": null,
     "why": "and Response 3's \"(ii)\""
+   },
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": null,
+    "why": "marked with (c)(ii), whose 4 the paper prints on its line for the whole of (c), as the classification records it"
+   },
+   {
+    "kind": "marks",
+    "part": "c.ii",
+    "marks": 4,
+    "why": "the paper prints 4 at (c)(ii)'s line for the whole of (c); its scheme row is (c)'s block"
    }
   ],
   "2_2": [
@@ -122,6 +134,18 @@
     ],
     "label": null,
     "why": "and the restated \"(ii)\": the block is (b)'s"
+   },
+   {
+    "kind": "marks",
+    "part": "b",
+    "marks": null,
+    "why": "marked with (b)(ii), whose 3 the paper prints on its line for the whole of (b), as the classification records it"
+   },
+   {
+    "kind": "marks",
+    "part": "b.ii",
+    "marks": 3,
+    "why": "the paper prints 3 at (b)(ii)'s line for the whole of (b); its scheme row is (b)'s block"
    }
   ]
  },
@@ -197,6 +221,18 @@
     ],
     "label": null,
     "why": "and the restated \"(iii)\": the block is (a)'s"
+   },
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with (a)(iii), whose 6 the paper prints on its line for the whole of (a), as the classification records it"
+   },
+   {
+    "kind": "marks",
+    "part": "a.iii",
+    "marks": 6,
+    "why": "the paper prints 6 at (a)(iii)'s line for the whole of (a); its scheme row is (a)'s block"
    }
   ]
  },
