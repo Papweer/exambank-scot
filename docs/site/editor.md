@@ -282,7 +282,8 @@ are things on the page as any other (`edspace.js`; the lab's round 13, B, with t
 A part's own is drawn under the piece's frame, the sheet made as much taller (`spSheet`); one inside, by the piece
 (`renderPiece`). Over each, unscaled, is its target (`.ed-sp`):
 
-- **Pointed at**, the dashed outline the other things get; nothing else shows until it is picked.
+- **Where it is**, a faint dashed outline always (the maintainer, 2026-11-05); pointed at, the darker one the other
+  things get; nothing else shows until it is picked.
 - **A click picks it** (`ED.space`: its piece and `"own"` or its place among the piece's spaces): its outline, its
   name and a grip on its foot, its settings in the settings row: Blank, Lines or Box, its size in lines with − and +,
   Delete. Only a picked space is dragged: a press on one not picked picks it and moves nothing.

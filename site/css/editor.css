@@ -74,9 +74,10 @@
 .ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first) */
 .ed-sp { position: absolute; pointer-events: auto; }
 .ed-sp.ed-spzero::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; }   /* (none yet: a strip on its line) */
-.ed-sp:hover:not(.on)::after { content: ""; position: absolute; inset: -2px; border: 1px dashed var(--overlay1); border-radius: 3px; pointer-events: none; }
+.ed-sp::after { content: ""; position: absolute; inset: -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint, the maintainer) */
+.ed-sp:hover:not(.on)::after { border-color: var(--overlay1); }
 .ed-sp.on { cursor: grab; }
-.ed-sp.on::after { content: ""; position: absolute; inset: -3px; border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; }
+.ed-sp.on::after { inset: -3px; border: 1.5px solid var(--accent); }
 .ed-sp > :is(.ed-tag, .ed-spgrip) { display: none; }
 .ed-sp.on > .ed-tag { display: block; left: -4.5px; bottom: calc(100% + 7px); }
 .ed-sp.on > .ed-spgrip { display: grid; }
