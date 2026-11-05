@@ -1,12 +1,15 @@
-// Moves (docs/converter/5_assembly.md, "Moves"): what a question prints inside a box drawn moved, by hand, where
-// re-setting left it out of place and no rule can say where it goes (old Higher Business Management 2012 P1 Q8's logo,
-// low in its gap once the case study's lines around it were re-set tighter). The course's moves.json:
-//   {question id: [{side: "paper" | "ms", page, box: [x0, y0, x1, y1], dx, dy, why}]}, page coordinates of the side's
-//   document (pages from 0), dx and dy in pt.
-// An object printed wholly inside a move's box moves in its frame; a figure's ink inside it moves within the figure's
-// file (each op every item of which lies inside: its drawings, pictures and glyphs, and a clip whose window does, an
-// image's clip with it); the comparison replays its print with the same ops moved, so a move opens no review side.
-//   movesOf(ctx) -> Move[]; movedOps(pg, raw, moves) -> Map<op, [dx, dy]>; inside(box, move)
+// Moves (docs/converter/5_assembly.md, "Moves"): what a question prints inside a box drawn moved, or left out, by hand,
+// where re-setting left it out of place and no rule can say where it goes (old Higher Business Management 2012 P1 Q8's
+// logo, low in its gap once the case study's lines around it were re-set tighter), or where a hand-set text takes over
+// what it printed (revised Higher Biology 2013 P1 Q30's dash drawn between two circled numbers, the text's own dash
+// once text_overrides.json sets "①–⑩"). The course's moves.json:
+//   {question id: [{side: "paper" | "ms", page, box: [x0, y0, x1, y1], dx, dy | drop: true, why}]}, page coordinates
+//   of the side's document (pages from 0), dx and dy in pt.
+// An object printed wholly inside a move's box moves in its frame (a drop: is left out); a figure's ink inside it moves
+// within (is left out of) the figure's file (each op every item of which lies inside: its drawings, pictures and
+// glyphs, and a clip whose window does, an image's clip with it); the comparison replays its print with the same ops
+// moved (left out), so a move opens no review side.
+//   movesOf(ctx) -> Move[]; opsIn(pg, raw, moves) -> Map<op, Move>; shifts(ops), dropped(ops); inside(box, move)
 
 import path from "node:path";
 import { readJsonOr } from "../core/json.ts";
@@ -15,13 +18,13 @@ import type { PageModel } from "../pdf/page.ts";
 import { Op, type RawPage } from "../pdf/trace.ts";
 import type { QuestionContext } from "../run/context.ts";
 
-export interface Move { side: "paper" | "ms"; page: number; box: [number, number, number, number]; dx: number; dy: number; why: string }
+export interface Move { side: "paper" | "ms"; page: number; box: [number, number, number, number]; dx: number; dy: number; drop?: true; why: string }
 
 const TOL = 0.5;                    // pt: an item this little past a move's box is inside it
 
-/** the question's moves (the course's moves.json) */
+/** the question's moves (the course's moves.json; a drop moves by nothing) */
 export function movesOf(ctx: QuestionContext): Move[] {
-  return readJsonOr<Record<string, Move[]>>(path.join(ctx.course.dir, "moves.json"), {})[ctx.spec().id] ?? [];
+  return (readJsonOr<Record<string, Move[]>>(path.join(ctx.course.dir, "moves.json"), {})[ctx.spec().id] ?? []).map((m) => ({ ...m, dx: m.dx ?? 0, dy: m.dy ?? 0 }));
 }
 
 /** box b lies inside the move's box */
@@ -30,10 +33,10 @@ export const inside = (b: ArrayLike<number>, m: Move): boolean =>
 
 const CLIPS = new Set<number>([Op.CLIP_PATH, Op.CLIP_STROKE_PATH, Op.CLIP_TEXT, Op.CLIP_STROKE_TEXT, Op.CLIP_IMAGE_MASK]);
 
-/** the ops a page's moves move, each with its move's [dx, dy]: an op every item of which (its drawings, pictures and
- *  glyphs) lies inside a move's box, and a clip whose window does */
-export function movedOps(pg: PageModel, raw: RawPage, moves: readonly Move[]): Map<number, [number, number]> {
-  const out = new Map<number, [number, number]>();
+/** the ops a page's moves take, each with its move: an op every item of which (its drawings, pictures and glyphs) lies
+ *  inside a move's box, and a clip whose window does */
+export function opsIn(pg: PageModel, raw: RawPage, moves: readonly Move[]): Map<number, Move> {
+  const out = new Map<number, Move>();
   if (!moves.length) return out;
   const extent = new Map<number, number[]>();
   const add = (op: number, b: ArrayLike<number>) => {
@@ -46,14 +49,21 @@ export function movedOps(pg: PageModel, raw: RawPage, moves: readonly Move[]): M
   for (let k = 0; k < g.n; k++) add(g.op[k]!, g.ink.subarray(4 * k, 4 * k + 4));
   for (let k = 0; k < d.n; k++) { const b = d.box.subarray(4 * k, 4 * k + 4); add(d.op[k]!, b); add(d.op2[k]!, b); }
   for (let k = 0; k < pi.n; k++) add(pi.op[k]!, pi.full.subarray(4 * k, 4 * k + 4));
-  for (const [op, e] of extent) { const m = moves.find((v) => inside(e, v)); if (m) out.set(op, [m.dx, m.dy]); }
+  for (const [op, e] of extent) { const m = moves.find((v) => inside(e, v)); if (m) out.set(op, m); }
   for (let op = 0; op < raw.ops.n; op++) {
     if (!CLIPS.has(raw.ops.kind[op]!)) continue;
     const w = 4 * raw.ops.window[op]!, m = moves.find((v) => inside(raw.windows.subarray(w, w + 4), v));
-    if (m) out.set(op, [m.dx, m.dy]);
+    if (m) out.set(op, m);
   }
   return out;
 }
+
+/** the ops moved, each with its [dx, dy] */
+export const shifts = (ops: ReadonlyMap<number, Move>): Map<number, [number, number]> =>
+  new Map([...ops].filter(([, m]) => !m.drop).map(([op, m]) => [op, [m.dx, m.dy]]));
+
+/** the ops left out */
+export const dropped = (ops: ReadonlyMap<number, Move>): Set<number> => new Set([...ops].filter(([, m]) => m.drop).map(([op]) => op));
 
 /** the page box every moved op's items take once moved, or null where none moves */
 export function movedExtent(pg: PageModel, ops: ReadonlyMap<number, readonly [number, number]>): Box | null {

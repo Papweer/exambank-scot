@@ -17,6 +17,7 @@ import { readJsonOr } from "../core/json.ts";
 import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
+import type { Packed } from "../render/layers.ts";
 import { frameSelections } from "../render/selections.ts";
 import { paperIndex } from "../index/spec.ts";
 import { DrawKind } from "../pdf/paths.ts";
@@ -42,7 +43,7 @@ import { objectsOf, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
-import { inside, movedExtent, movedOps, movesOf, type Move } from "./moves.ts";
+import { dropped, inside, movedExtent, movesOf, opsIn, shifts, type Move } from "./moves.ts";
 
 type Json = Record<string, unknown>;
 /** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
@@ -225,7 +226,7 @@ interface Assembled {
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
   edited: Set<ObjIR>;                               // (the texts the course's text overrides changed)
   fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
-  moves: Move[]; moved: Set<ObjIR>;                 // (the course's moves.json's, and the objects they moved whole)
+  moves: Move[]; moved: Set<ObjIR>;                 // (the course's moves.json's, its drops too, and the objects they moved whole)
 }
 
 /** each side claimed and its frames built; the corrections and text overrides; the old paper's grid move, the re-set
@@ -257,6 +258,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
   const { fills, stale } = applyCorrections(ctx, sided, letters), { stale: lost, edited } = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
+  const moves = movesOf(ctx);
+  handMoves(ctx, moves.filter((m) => m.drop), sided, work);   // (before re-setting: nothing set round what is left out)
   const ticking = spec.type === "mcq" && !!course.series(spec.paper).ticks;
   const plans = spec.type === "mcq" && !ticking ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
                                                     // option holds, as printed: assemble/options.ts)
@@ -285,20 +288,25 @@ function assembleSides(ctx: QuestionContext): Assembled {
     const got = tickOptions(f, tickSquares(ctx, f), course.options);
     if (got.length) { ticks.set(f, got); work.options = { kind: "ticks", keys: got.map((t) => t.key) }; }
   }
-  const moves = movesOf(ctx), moved = moveObjects(ctx, moves, sided, work);
+  const moved = handMoves(ctx, moves.filter((m) => !m.drop), sided, work);
   return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, edited, ticks, moves, moved };
 }
 
 /** the course's moves (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
- *  re-setting); a move that moves no object and no ink of a figure is stale (work.corrections) -> the objects moved */
-function moveObjects(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Set<ObjIR> {
+ *  re-setting), or left out of its frame (a drop); one that takes no object and no ink of a figure is stale
+ *  (work.corrections) -> the objects moved */
+function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Set<ObjIR> {
   const moved = new Set<ObjIR>();
   for (const mv of moves) {
     const s = sided.find(([sd]) => sd.side === mv.side)?.[0], frames = sided.find(([sd]) => sd.side === mv.side)?.[1] ?? [];
     let n = 0;
-    for (const f of frames) for (const o of f.objects) if (o.printed.page === mv.page && inside(o.printed.box, mv)) { o.x += mv.dx; o.y += mv.dy; moved.add(o); n++; }
-    if (!n && s && !movedOps(ctx.page(s.doc, mv.page), ctx.doc(s.doc).raw.pages[mv.page]!, [mv]).size)
-      ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `moves.json p${mv.page} [${mv.box.join(", ")}] moves nothing` });
+    for (const f of frames) for (const o of [...f.objects]) if (o.printed.page === mv.page && inside(o.printed.box, mv)) {
+      if (mv.drop) f.objects.splice(f.objects.indexOf(o), 1);
+      else { o.x += mv.dx; o.y += mv.dy; moved.add(o); }
+      n++;
+    }
+    if (!n && s && !opsIn(ctx.page(s.doc, mv.page), ctx.doc(s.doc).raw.pages[mv.page]!, [mv]).size)
+      ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `moves.json p${mv.page} [${mv.box.join(", ")}] ${mv.drop ? "drops" : "moves"} nothing` });
   }
   return moved;
 }
@@ -328,9 +336,10 @@ class QuestionWriter {
     const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
     const mine = whole ? [] : this.a.moves.filter((m) => m.side === s.side && m.page === f.page);   // (its ink a move moves: within
-    const shift = movedOps(pg, raw, mine), own = new Map([...shift].filter(([op]) => sel.ops[op]));   //  its file, its clips with it,
-    const to = (bends ?? []).map((b) => [b[2]!, b[3]!]), ext = own.size ? movedExtent(pg, own) : null;   //  the box grown to it; moved
-    if (ext) to.push([ext[0], ext[1]], [ext[2], ext[3]]);                                                //  whole: none)
+    const ops = opsIn(pg, raw, mine), shift = shifts(ops), own = new Map([...shift].filter(([op]) => sel.ops[op]));   //  its file, its
+    for (const op of dropped(ops)) sel.ops[op] = 0;                                                       //  clips with it, the box grown
+    const to = (bends ?? []).map((b) => [b[2]!, b[3]!]), ext = own.size ? movedExtent(pg, own) : null;   //  to it; a drop's left out;
+    if (ext) to.push([ext[0], ext[1]], [ext[2], ext[3]]);                                                //  moved whole: none)
     const box: Box = [Math.min(f.cluster[0], ...to.map((p) => p[0]!)), Math.min(f.cluster[1], ...to.map((p) => p[1]!)),
       Math.max(f.cluster[2], ...to.map((p) => p[0]!)), Math.max(f.cluster[3], ...to.map((p) => p[1]!))];
     const hooks = { ...this.hooks, ...(bends ? { points: bends } : {}), ...(own.size ? { shift } : {}) };
@@ -386,8 +395,15 @@ class QuestionWriter {
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed)).map((rp, k) => {   // (its shapes: answer rules drawn as printed among them;
       const r = f.regions[k]!, mine = this.a.moves.filter((m) => m.side === s.side && m.page === r.page);   //  the ink a hand move moves,
-      const ops = mine.length ? movedOps(ctx.page(s.doc, r.page), ctx.doc(s.doc).raw.pages[r.page]!, mine) : null;   //  replayed moved)
-      return ops?.size ? { ...rp, shift: [...ops].map(([op, [dx, dy]]) => [op, dx, dy]) } : rp;
+      const ops = mine.length ? opsIn(ctx.page(s.doc, r.page), ctx.doc(s.doc).raw.pages[r.page]!, mine) : null;   //  replayed moved, a
+      if (!ops?.size) return rp;                                                                                   //  drop's left out)
+      const shift = shifts(ops), gone = dropped(ops);
+      const keep = (p: Packed | null): Packed | null => {
+        if (!p || !gone.size) return p;
+        const q = { ...p, whole: p.whole.filter((op) => !gone.has(op)), part: p.part.filter((op) => !gone.has(op)) };
+        return q.whole.length || q.part.length ? q : null;
+      };
+      return { ...rp, text: keep(rp.text), lines: keep(rp.lines), ...(shift.size ? { shift: [...shift].map(([op, [dx, dy]]) => [op, dx, dy]) } : {}) };
     }));
     const objs = readingOrder(f.objects, this.textSize);
     return { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,

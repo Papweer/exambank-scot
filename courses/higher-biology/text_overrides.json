@@ -2,21 +2,14 @@
  "revised_higher_2013_p1_q30": [
   {
    "piece": "stem",
-   "was": ".  The table shows the type",
+   "was": "①          ⑩ ",
    "runs": [
     {
-     "s": ".",
-     "size": 10
-    },
-    {
-     "lb": 1
-    },
-    {
-     "s": "The table shows the type",
-     "size": 10
+     "s": "① – ⑩ ",
+     "size": 16
     }
    ],
-   "why": "the line's circled numbers are wider in the site's face and it runs 49 pt past the sheet's margin: a one-line text has no break the fit can move"
+   "why": "\"①–⑩\" printed with its dash drawn as a line over ten spaces (moves.json drops the line): re-set, the spaces took 28 pt where they printed in 11.6, the circles parted, the dash stayed at its printed place and the line ran past the margin; the text's own en dash, thin spaces for the print's gaps (the maintainer's review of 2026-11-05)"
   }
  ],
  "modern_2016_p2_q2": [
