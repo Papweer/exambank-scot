@@ -11,13 +11,13 @@
 import { CLS, cls } from "../core/chars.ts";
 import tables from "../../shared/symbols.json" with { type: "json" };
 
-export type Encoding = "symbol" | "maths-extra" | "double-struck" | "wingdings" | "wingdings2" | "wingdings3" | "chem" | null;
+export type Encoding = "symbol" | "maths-extra" | "euclid-one" | "double-struck" | "wingdings" | "wingdings2" | "wingdings3" | "chem" | null;
 
 // the tables are shared/symbols.json's, which tools/symbols.py reads too
 const T = tables as { symbol: Record<string, string>; pieces: string; closing: string; integralPieces: string;
   symbolPieces: { pieces: string; closing: string; integral: string }; privateUse: { pieces: string; closing: string; more: Record<string, string> };
   wingdings: Record<string, string>; wingdings2: Record<string, string>; wingdings3: Record<string, string>;
-  mathsExtra: Record<string, string[]>; chem: Record<string, string> };
+  mathsExtra: Record<string, string[]>; euclidOne: Record<string, string>; chem: Record<string, string> };
 const codes = (t: Record<string, string>) => new Map(Object.entries(t).map(([k, v]) => [Number(k), v]));
 const SYMBOL = codes(T.symbol);
 for (let c = 0x20; c < 0x7F; c++) if (!SYMBOL.has(c)) SYMBOL.set(c, String.fromCharCode(c));   // (ASCII keeps its meaning)
@@ -43,7 +43,11 @@ const PUA_PIECES = new Map([...run(T.privateUse.pieces, PIECES), ...run(T.privat
 const WINGDINGS = codes(T.wingdings), WINGDINGS2 = codes(T.wingdings2), WINGDINGS3 = codes(T.wingdings3);
 // MathType's maths-extra face: its codes and what they show (a code not here is no Symbol character either)
 const MATHS_EXTRA = new Map(Object.entries(T.mathsExtra).map(([k, [, c]]) => [Number(k), c!]));
-// the chemistry society's font: its text layer names its arrows by other characters' codes, alike in every subset
+// MathType's Euclid Math One: its codes the papers print, each read off its glyph (a code not here is unnamed, no Symbol
+// character: revised AH Chemistry 2015 Q10's single electrons, ↿, read "≡")
+const EUCLID_ONE = codes(T.euclidOne);
+// the chemistry society's font: its text layer names its arrows (and its π, "ɰ": revised AH Chemistry 2015 Q10's π*) by
+// other characters' codes, alike in every subset
 const CHEM = new Map(Object.entries(T.chem));
 // MathType's Euclid Math Two: its capitals are the double-struck ones (Higher Mathematics 2017-2021's "k ∈ ℝ", read "R")
 const DOUBLE_STRUCK: Readonly<Record<string, string>> = { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" };
@@ -67,6 +71,7 @@ const low = (o: number) => (o >= 0xF000 && o <= 0xF0FF ? o - 0xF000 : o);
 export function fontChar(ch: string, encoding: Encoding): string | null {
   const o = ch.codePointAt(0)!;
   if (encoding === "maths-extra" && ((o >= 0xF020 && o <= 0xF0FF) || (o >= 0x20 && o <= 0xFF))) return MATHS_EXTRA.get(low(o)) ?? null;
+  if (encoding === "euclid-one" && ((o >= 0xF020 && o <= 0xF0FF) || (o >= 0x20 && o <= 0xFF))) return EUCLID_ONE.get(low(o)) ?? null;
   if (encoding === "chem") return CHEM.get(ch) ?? ch;
   if (encoding === "double-struck" && o >= 0x41 && o <= 0x5A) return doubleStruck(ch);
   const hit = dingbatChar(ch, encoding);

@@ -1,5 +1,5 @@
 {
- "about": "Characters as the papers encode them (docs/converter/1_reading.md, \"What the text layer says\"), read by pipeline/pdf/symbols.ts and tools/symbols.py: the Adobe Symbol encoding (ASCII keeps its meaning where not listed), the pieces of tall brackets and a tall integral, Adobe's private-use pieces, the dingbat faces' codes the schemes use (a code missing is unnamed), MathType's MT Extra (its glyph names and what they show) and the chemistry society's font's arrows",
+ "about": "Characters as the papers encode them (docs/converter/1_reading.md, \"What the text layer says\"), read by pipeline/pdf/symbols.ts and tools/symbols.py: the Adobe Symbol encoding (ASCII keeps its meaning where not listed), the pieces of tall brackets and a tall integral, Adobe's private-use pieces, the dingbat faces' codes the schemes use (a code missing is unnamed), MathType's MT Extra (its glyph names and what they show) and Euclid Math One (its codes the papers print, each read off its glyph's shape: a code missing is unnamed), and the chemistry society's font's arrows and π, its text layer naming them by other characters",
  "symbol": {
   "0x22": "∀",
   "0x24": "∃",
@@ -387,6 +387,10 @@
  "chem": {
   "Ý": "⇌",
   "∏": "⇌",
-  "↓": "→"
+  "↓": "→",
+  "ɰ": "π"
+ },
+ "euclidOne": {
+  "0xBA": "↿"
  }
 }

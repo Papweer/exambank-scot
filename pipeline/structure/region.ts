@@ -23,7 +23,8 @@ import { mathsContext, type FormulaRead, type MathsCtx } from "../maths/formulas
 import type { Style as MathsStyle } from "../maths/mathjax.ts";
 import { documentStyle } from "../maths/styles.ts";
 import type { Expect } from "../maths/tree.ts";
-import { Furn } from "../measures/furn.ts";
+import { Furn, stem } from "../measures/furn.ts";
+import { unknownFaces } from "../measures/furnglyphs.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -176,7 +177,8 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", boxes: side === "paper" ? boxesAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
     mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
-  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq);
+  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq,
+    ctx.course.config.unknown_faces === "drawn" ? unknownFaces(dm.fonts, m.profile.body.font ? stem(m.profile.body.font) : null) : undefined);
   const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[], dm.dirs), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
     for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }

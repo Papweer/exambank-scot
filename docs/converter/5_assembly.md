@@ -121,7 +121,12 @@ are in its frame, or in its cell or group.
   frame (`dy`).
 - **Regions stack** in their printed order. A region after the first starts a paragraph step below the frame so far
   (`bottom + ps + lf × size − size`). On a scheme, a region whose first object is a table or a rule at its top, after
-  a region ending on its table's rule, joins with no gap: a row run on over a page.
+  a region ending on its table's rule, joins with no gap: a row run on over a page. Where the row runs on, the region's
+  top within `RUN_ON` (2 pt) of its page's "(continued)" band left out (`runOnTables`), the table over the join loses
+  its foot rule, the page's, and its last row runs down to the table under it, their uprights meeting (N5 History 2014
+  P2 Q3's scheme: a rule across the row at the join, its uprights 0.9 pt apart). The rule stays over a column whose
+  content ends on it, within `RUN_ON`: printed as one with a nested table's own foot (2014 P6 Q2's sources table). The work file marks the table
+  (`runOn`): the comparison leaves the print's page-foot rule over it out ([6_checks.md](6_checks.md#lines)).
 - **The width** `w` is the widest of its regions' columns less the origin: on a paper the text profile's right edge
   (or the region's, where nearer), on a scheme its rightmost upright; wider where an object of any region reaches
   further (a shared stem's first region may hold only narrow content: N5 Chemistry 2020 Q10's later text was cut). **The height**
@@ -278,8 +283,10 @@ Both are applied to the frames as printed, before re-setting.
   denominator printed as an empty box, N5 Mathematics 2018 MS Q4's lone vector components in their rows; a misprint longer
   or shorter than its correction, which `show` cannot give letter for letter), or of a paragraph whose runs spell `was`
   (a label printed twice and read letter by letter, revised AH Biology 2014 Q1's "11000"), and that run must be found
-  exactly once in the piece. The text grows and its frame with it (`compact.js`). An entry found 0 or 2+ times is stale and fails
-  the stage.
+  exactly once in the piece. An entry's `w` sets the text's width too, where its runs join a printed line's words that
+  were set as texts apart (old Higher Biology 2012 MS Q5 (a)(i)'s first line, its spaces stretched wide in print: one text
+  at the first's place, the others emptied). The text grows and its frame with
+  it (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
 
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
 weakness, and spacing only where leaving it makes something visibly wrong. AH Biology has a `corrections.json` (2016
@@ -337,7 +344,9 @@ fitted to the room it printed in (`reset/`).
 level a little apart from where the newest paper does. Each level's text column moves onto the newest paper's grid.
 
 - **The grid** (`courseGrid`): for each level (`num`, a multiple-choice stem's `mcq`, `part`, `sub`, `subsub`), the
-  median x, from the number's edge, of the text next on each label's line in the newest paper (on its line: its top
+  median x, from the number's edge, of the text next on each label's line in the newest paper (not one set more than
+  `DISPLAYED`, 40 pt, past its label: a displayed line, old Higher Chemistry 2008 P1 Q19's equation, which had moved
+  that question's stem 40 pt left as its column's start) (on its line: its top
   within `LINE` of the label's, or its box across the label's line, a text a tall formula lifts: old AH Mathematics
   2012 and 2013 P1 Q8's "∫ x² cos 3x dx", its top 4.3 pt over the number's, had left the line's tail 207.9 pt in its
   column and thrown the stem off its frame). It is kept in

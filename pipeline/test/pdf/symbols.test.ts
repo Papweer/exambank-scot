@@ -18,6 +18,9 @@ test("codes read as their fonts encode them", () => {
   assert.equal(fontChar("", "wingdings"), "☐");                  // (a ballot box, as ☑ and ☒: never □, N5 CS 2019 Q17)
   assert.equal(fontChar("", "wingdings"), null);              // (a dingbat code no table knows: unnamed)
   assert.equal(fontChar("Ý", "chem"), "⇌");
+  assert.equal(fontChar("ɰ", "chem"), "π");                         // (the society's π, its text layer's U+0270: revised AH Chemistry 2015 Q10)
+  assert.equal(fontChar("\uF0BA", "euclid-one"), "↿");              // (Euclid Math One's single electron, never Symbol's ≡)
+  assert.equal(fontChar("\uF0BB", "euclid-one"), null);             // (a code its table lacks: unnamed)
 });
 
 test("blank and unnamed codes", () => {
@@ -32,6 +35,6 @@ test("fonts by family", () => {
     ["ImprintMT", "text-serif"], ["CIDFont+F2", "mathtype"], ["MT Extra", "maths-extra"], ["MT-Extra", "maths-extra"],
     ["Wingdings 3", "wingdings3"], ["Wingdings-Regular", "wingdings"], ["SymbolMT", "symbol"], ["Gen_Symbol", "symbol"],
     ["CambriaMath", "word-maths"], ["Cambria", "other"], ["RO_MathPhys", "other"], ["BC39ShortHR", "barcode"],
-    ["RoyalSocietyofChemistryN", "chem"], ["CourierNewPSMT", "code"]];
+    ["RoyalSocietyofChemistryN", "chem"], ["CourierNewPSMT", "code"], ["EuclidMathOne-Bold", "euclid-one"], ["EuclidMathTwo", "double-struck"]];
   for (const [name, family] of cases) assert.equal(familyOf(name), family, name);
 });

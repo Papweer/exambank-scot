@@ -181,14 +181,15 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
  *  ("stem", "a.i", "ms.<key>" for a marking row), after (the words a run ends with, once in the piece) or was (a run's
  *  whole text or a formula run's whole LaTeX, or a paragraph's its runs spell, once in the piece: revised AH Biology 2014
  *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box), runs
- *  (text runs and line breaks put in after it, or in its place, a formula's keeping its printed box), why}]}; nothing
+ *  (text runs and line breaks put in after it, or in its place, a formula's keeping its printed box), w (the text's width,
+ *  where runs join a printed line's words set as texts apart: old Higher Biology 2012 MS Q5's), why}]}; nothing
  *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
  *  Q8's scheme headed with question 7's number and words), before re-setting; the frame grows under the text
  *  (compact.js) -> those whose words are not found once (stale), and the texts they changed (their letters no longer the
  *  print's one for one: the comparison takes them as known) */
 function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): { stale: string[]; edited: Set<ObjIR> } {
   const stale: string[] = [], edited = new Set<ObjIR>();
-  const fixes = readJsonOr<Record<string, { piece: string; after?: string; was?: string; runs: Run[] }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
+  const fixes = readJsonOr<Record<string, { piece: string; after?: string; was?: string; runs: Run[]; w?: number }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
   for (const fix of fixes) {
     const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
     const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
@@ -201,6 +202,7 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
     const [t, runs, at, n] = spots[0]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
     const formula = n === 1 && runs[at]!.tex !== undefined ? runs[at]! : null;   // (a formula's LaTeX put right keeps its printed box and settings)
     runs.splice(at, n, ...fix.runs.map((r) => (formula && r.tex !== undefined ? { ...formula, ...r } : { ...r })));
+    if (fix.w !== undefined) t.w = fix.w;             // (its width too: a line's words printed as texts apart, joined into the first)
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
     t.h = r2(h);
@@ -326,7 +328,7 @@ class QuestionWriter {
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(edited.has(o) ? { edited: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
-      ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
+      ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}), ...(o.t === "table" && o.runOn ? { runOn: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => readingOrder(xs, this.textSize).map((c) => this.object(c, region));
     switch (o.t) {
       case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? this.textSize, this.maths);   // (its formulas as the site draws

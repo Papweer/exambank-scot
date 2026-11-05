@@ -92,6 +92,8 @@ export interface RunCtx {
   docKern: "kerned" | "unkerned" | "mixed" | null;   // a re-set document's kerning, decided once (docKern); null: a house
                                     // document's, each paragraph's own (paraKern)
   code: readonly Family[]; codeSize: Partial<Record<Family, number>>;   // the faces it prints code in
+  foreign?: readonly boolean[];     // per font: a face the site has nothing like, where the course draws them (unknown_faces
+                                    // "drawn"): a glyph of one kept as text keeps its printed advance
   fonts: readonly FontInfo[];
   hasChar(c: string): boolean;
 }
@@ -303,7 +305,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     const from = frm ?? prev;
     if (!from || maths(from[0])) return {};
     const { u, sup, sub, ...rest } = from[1];
-    return rest;
+    if (rest._own) { delete rest.track; delete rest._own; }   // (a glyph's own room as printed is its alone: Higher Human Biology
+    return rest;                                            //  2016 Q3's Arial "→ ", its space set again by the arrow's)
   };
   chunk.forEach((k, i) => {
     if (sp(k)) {
@@ -322,6 +325,11 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     }
     let a: Attrs = maths(k) ? {} : attrs(k);
     if (pointTrack.has(i)) a = { ...a, track: Math.round(pointTrack.get(i)! * 1000), _own: 1 };   // (its room after it: CSS spaces after a letter)
+    else if (k >= 0 && ctx.house && ctx.foreign?.[g.font[k]!] && i + 1 < chunk.length) {   // (a glyph of a face drawn elsewhere, kept in a
+      const nx = chunk[i + 1]!, m = metrics(face(a)), adv = m.adv[ch(k)];                  //  line the site sets: what follows it where it
+      if (nx >= 0 && adv !== undefined && g.dir[nx] === g.dir[k] && lv(nx) === lv(k))      //  printed, N5 Engineering Science 2025 Q14's
+        a = { ...a, track: Math.round(((v.a0(nx) - v.a0(k)) / v.size(k) - adv / m.upem) * 1000), _own: 1 };   //  Arial t in "−t°")
+    }
     if (prev && !spaced && lv(k) === 0) {
       const gap = (v.a0(k) - v.a1(prev[0])) / v.size(k);
       let put = "";

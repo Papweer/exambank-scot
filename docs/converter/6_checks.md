@@ -408,7 +408,9 @@ Chemistry 2011 Q12's arrow had been drawn 21.5 pt off its equation, 2.6 pt in pr
 ### Pictures
 
 Each `img` object (a picture, a figure's file) with a printed box: the lines plane in its printed box against the
-graphics plane in its drawn box, ink at `LIGHT_INK`. A picture printing under `MIN_INK` (20 px) of ink is not compared.
+graphics plane in its drawn box, ink at `LIGHT_INK`, a run-on table's foot band left out of both, as of the lines
+([Lines](#lines): the print's page-foot rule there, which a nested table's foot shares, the site's a little lower). A
+picture printing under `MIN_INK` (20 px) of ink is not compared.
 
 | Fails | When |
 |---|---|
@@ -430,8 +432,9 @@ that outline is 2,208 px. Not every pixel is judged by its tone: the print draws
 
 Per frame, its rules, shapes and underlines: the printed lines plane against the drawn graphics plane, at
 `LINES_INK` (180: a light fill is no line). Left out of both: pictures (their own check) and answer space (the site
-rules it its own way), and on a re-set frame its texts' boxes (their underlines go where they are re-set), each grown
-by `LINE_TOL`. On a re-set frame the print is moved first where the export moved something: a scheme column rule its
+rules it its own way), a table run on over a page's foot band (`runOn` in the work file: the `RUN_ON` over its foot,
+where the print's page-foot rule is left out), and on a re-set frame its texts' boxes (their underlines go where they
+are re-set), each grown by `LINE_TOL`. On a re-set frame the print is moved first where the export moved something: a scheme column rule its
 label column widened (`columns` in the work file, a `COLUMN_BAND` of 1.5 pt either side), a table or shape placed
 `MOVED` (1 pt) or more from its print. A rule in the head plane explains a rule drawn on the frame's top.
 

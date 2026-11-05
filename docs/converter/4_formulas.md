@@ -405,7 +405,10 @@ em, its bar within `UNDERLINED` 0.25 em under the numerator) is Word's (its nume
 underlined) and set in that row. A construct set small against a row beside it, in that row's band, is its script,
 unless it is a bar's part (within `PART` 0.5 em of it). With no such row, its own rows inside it (within `OWN_ROW`, 0.45
 em under a bar) or a line `AXIS` under its axis. `homeless` gives a construct with no row the row of a construct set
-against it, measured to what stands on that row: a power between them is no gap ((3x)^{8−r}(−2/x²)^r).
+against it, measured to what stands on that row: a power between them is no gap ((3x)^{8−r}(−2/x²)^r). A construct whose
+row a wider one took after it is homed again; a vector or an overline, standing on its body's row, which it took itself,
+stays on it where that finds no row (letters printed on a line of their own: N5 Mathematics 2025 scheme Q15's GF, homed
+by its middle half an em high; Higher Mathematics 2021 Q13's QD finds its sentence's).
 
 ### Rows and scripts (`rows.ts`)
 

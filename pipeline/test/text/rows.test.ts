@@ -77,3 +77,13 @@ test("a list's number before full-size words keeps them text beside a fraction's
   const lv = buildLines(pg).lv;
   assert.deepEqual([lv[3], lv[8], lv[lv.length - 1]], [0, 0, 0]);   // ("A", "t" of Accept, "r" of for)
 });
+
+test("labels stepped one by one round a curve are no scripts of each other; a full-size script beside its text is (Higher Biology 2020 Q5's codon wheel; the R_f of old Higher Biology 2009)", () => {
+  const arc = page([{ c: "G", x: 364.1, y: 550.1, sz: 11, w: 7.4 }, { c: "A", x: 373.8, y: 545.0, sz: 11, w: 6.3 }, { c: "C", x: 385.4, y: 536.4, sz: 11, w: 6.3 },
+    { c: "U", x: 393.5, y: 530.7, sz: 11, w: 7.1 }]);
+  assert.deepEqual([...buildLines(arc).lv], [0, 0, 0, 0]);
+  assert.equal(buildLines(arc).n, 4);
+  const rf = page([{ c: "R", x: 10, y: 100, sz: 11, w: 7 }, { c: "f", x: 17, y: 104.7, sz: 11, w: 3.5 }, { c: " ", x: 20.5, y: 100, sz: 11, w: 3 },
+    ...[..."value"].map((c, i) => ({ c, x: 23.5 + 5.5 * i, y: 100, sz: 11, w: 5.5 }))]);
+  assert.equal(buildLines(rf).lv[1], -1);
+});

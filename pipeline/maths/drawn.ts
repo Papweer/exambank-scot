@@ -339,7 +339,7 @@ export function cancels(glyphs: readonly MG[], sh: Shapes): Map<MG, number> {
 }
 
 /** set in MathType's own fonts (MT Extra, or the anonymous subsets of its exports: "CIDFont+F2") */
-const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "mathtype";
+const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "euclid-one" || g.family === "mathtype";
 
 /** arrows set over several glyphs (a vector, AB→), less than an em and a fifth over what they span: MathType's, MT
  *  Extra's extenders and its head end to end on a baseline of their own (AH Mathematics 2024 P2 Q14), Word's the same

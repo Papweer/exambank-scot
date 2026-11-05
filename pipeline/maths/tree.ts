@@ -62,6 +62,7 @@ export interface Con {
   alnum: boolean;         // it holds a letter or digit
   bars: [number, number][];   // its own bars' extents along (a fraction's, a root's vinculum)
   line: number;           // the page line of the row it sits in (−1: a line of its own)
+  onBody?: true;          // it stands on its body's row, its mark only over it (a vector, an overline: constructs.ts's onBody)
 }
 export type Item = MG | Con;
 

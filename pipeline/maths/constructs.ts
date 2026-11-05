@@ -779,6 +779,7 @@ export class Builder {
   private onBody(con: Con, body: readonly Item[]): Con {
     con.y = median(body.map((t) => t.y));
     con.line = body.find((t) => t.line >= 0)?.line ?? con.line;
+    con.onBody = true;
     return con;
   }
 

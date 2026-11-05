@@ -164,3 +164,17 @@ test("lifted: a chunk's level is its full-size glyphs', a step's number raised o
   assert.ok(mol.some((k) => cg.c[k] === "-" && cg.size[k]! > 14), JSON.stringify(mol.map((k) => cg.c[k])));
   assert.equal(lifted(cp, mol), null);
 });
+
+test("runs: a glyph of a face the site has nothing like, kept in a house line, keeps its printed advance as its own tracking (N5 Engineering Science 2025 Q14's Arial t in \"−t°\")", () => {
+  const arial: FontInfo = { ...font, name: "ArialMT", family: "sans" }, fonts = [font, times, arial];
+  const specs: Spec[] = [{ c: "−", x: 100, y: 100, sz: 11, w: 5.76 }, { c: "t", x: 105.76, y: 100, sz: 11, w: 3.05, font: 2 }, { c: "°", x: 108.82, y: 100, sz: 11, w: 4.14 }];
+  const pg = page(specs), ln = pg.lines(), ids = Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!));
+  const set = (foreign?: boolean[]) => runs(pg, ln, ids, { ...ctx, fonts, ...(foreign ? { foreign } : {}) });
+  const t = set([false, false, true]).find((r) => r.s === "t"), want = Math.round((3.06 / 11 - (m.adv["t"] ?? 0) / m.upem) * 1000);
+  assert.equal(t?.track, want);
+  assert.equal(t?._own, 1);
+  assert.ok(set().every((r) => r.track === undefined), "a course that sets such faces' text: none");
+  const spaced: Spec[] = [{ c: "→", x: 100, y: 100, sz: 11, w: 11, font: 2 }, { c: " ", x: 111, y: 100, sz: 11, w: 3.06, font: 2 }, { c: "2", x: 114.06, y: 100, sz: 11, w: 6.12 }];
+  const sp = page(spaced), sl = sp.lines(), out = runs(sp, sl, Array.from(sl.order.subarray(sl.start[0]!, sl.start[1]!)), { ...ctx, fonts, foreign: [false, false, true] });
+  assert.deepEqual(out.filter((r) => r.track !== undefined).map((r) => r.s), ["→"], "the space after it its own");   // (Higher Human Biology 2016 Q3)
+});

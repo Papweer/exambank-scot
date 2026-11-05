@@ -29,10 +29,15 @@ export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCt
   const onLine = new Map<number, MG[]>();
   for (const g of rest) if (!sp(g)) pushTo(onLine, g.line, g);
   // a row a construct homed on that a wider one took after: 2023 Higher scheme Q1's x^{5/3}, its exponent on the "10"
-  // over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it
+  // over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it. One standing
+  // on its body's row, which it took itself, that finds no row there stays on it: a vector over letters printed on a line
+  // of their own (N5 Mathematics 2025 scheme Q15's GF, a little stretched, 0.6 pt off its text: homed by its middle, half
+  // an em high; Higher Mathematics 2021 Q13's QD finds its sentence's row)
   for (const p of cons) {
-    if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line))
-      [p.y, p.line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
+    if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line)) {
+      const [y, line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
+      if (line >= 0 || !p.onBody) [p.y, p.line] = [y, line];
+    }
     if (p.line >= 0) continue;
     const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
     // its row by its axis, as axis.ts homes it; to what stands on that line, not past a power of the construct: 2023 AH

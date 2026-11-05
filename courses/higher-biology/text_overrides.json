@@ -1,6 +1,74 @@
 {
-  "revised_higher_2013_p1_q30": [
-    {"piece": "stem", "was": ".  The table shows the type", "runs": [{"s": ".", "size": 10}, {"lb": 1}, {"s": "The table shows the type", "size": 10}],
-     "why": "the line's circled numbers are wider in the site's face and it runs 49 pt past the sheet's margin: a one-line text has no break the fit can move"}
-  ]
+ "revised_higher_2013_p1_q30": [
+  {
+   "piece": "stem",
+   "was": ".  The table shows the type",
+   "runs": [
+    {
+     "s": ".",
+     "size": 10
+    },
+    {
+     "lb": 1
+    },
+    {
+     "s": "The table shows the type",
+     "size": 10
+    }
+   ],
+   "why": "the line's circled numbers are wider in the site's face and it runs 49 pt past the sheet's margin: a one-line text has no break the fit can move"
+  }
+ ],
+ "modern_2016_p2_q2": [
+  {
+   "piece": "ms.c.i",
+   "was": "́",
+   "runs": [],
+   "why": "A combining acute accent printed over the 3 of \"3′ end\" (the print's prime drawn with it): it stood over the 3, the prime after (the maintainer's review of 2026-11-05)"
+  }
+ ],
+ "old_higher_2012_p2_q5": [
+  {
+   "piece": "ms.a.i",
+   "was": "The",
+   "runs": [
+    {
+     "s": "The warmer/hotter the zone/climate the greater the "
+    },
+    {
+     "s": "%",
+     "u": 1
+    },
+    {
+     "s": " (of"
+    }
+   ],
+   "w": 298,
+   "why": "(a)(i)'s first line printed with its spaces stretched wide, each word group a text at its place, the last 3 pt past its cell: one line at its spaces (the maintainer's review of 2026-11-05: \"the spaces should be removed instead of shrinking\")"
+  },
+  {
+   "piece": "ms.a.i",
+   "was": "warmer/hotter",
+   "runs": [],
+   "why": "(a)(i)'s first line printed with its spaces stretched wide, each word group a text at its place, the last 3 pt past its cell: one line at its spaces (the maintainer's review of 2026-11-05: \"the spaces should be removed instead of shrinking\")"
+  },
+  {
+   "piece": "ms.a.i",
+   "was": "the",
+   "runs": [],
+   "why": "(a)(i)'s first line printed with its spaces stretched wide, each word group a text at its place, the last 3 pt past its cell: one line at its spaces (the maintainer's review of 2026-11-05: \"the spaces should be removed instead of shrinking\")"
+  },
+  {
+   "piece": "ms.a.i",
+   "was": "zone/climate",
+   "runs": [],
+   "why": "(a)(i)'s first line printed with its spaces stretched wide, each word group a text at its place, the last 3 pt past its cell: one line at its spaces (the maintainer's review of 2026-11-05: \"the spaces should be removed instead of shrinking\")"
+  },
+  {
+   "piece": "ms.a.i",
+   "was": "the greater the % (of",
+   "runs": [],
+   "why": "(a)(i)'s first line printed with its spaces stretched wide, each word group a text at its place, the last 3 pt past its cell: one line at its spaces (the maintainer's review of 2026-11-05: \"the spaces should be removed instead of shrinking\")"
+  }
+ ]
 }

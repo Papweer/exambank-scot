@@ -56,10 +56,11 @@ export function starts(frames: readonly FrameIR[], mcq: boolean): Partial<Record
     const lv = levelOf(s, mcq);
     if (!lv || heading(s)) continue;
     const next = beside(f, s).reduce<ObjIR | null>((a, o) => (!a || o.x < a.x ? o : a), null);
-    if (next?.t === "text") (out[lv] ??= []).push(next.x);   // (from the number's edge, the frame's origin; not "(a)" then "(i)")
-  }
-  return out;
+    if (next?.t === "text" && next.x - s.x <= DISPLAYED) (out[lv] ??= []).push(next.x);   // (from the number's edge, the frame's
+  }                                                   //  origin; not "(a)" then "(i)"; nor a displayed line set far in, old
+  return out;                                         //  Higher Chemistry 2008 P1 Q19's equation: its stem moved 40 pt left)
 }
+const DISPLAYED = 40;               // pt past its label: a text beside it set this far in is a displayed line, no column's start
 
 const grids = new Map<string, Grid>();
 

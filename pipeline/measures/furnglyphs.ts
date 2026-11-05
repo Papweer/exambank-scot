@@ -7,7 +7,7 @@ import { Grid } from "../core/spatial.ts";
 import { compact, matchFixed, matchFixedWhole, setUpNumbers, type Fixed } from "../core/vocabulary.ts";
 import { covers } from "../pdf/covers.ts";
 import { isBlack, isFallback, isTrebuchetMS, lookOf, type Family } from "../pdf/faces.ts";
-import type { DocModel, PageModel } from "../pdf/page.ts";
+import type { DocModel, FontInfo, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 import { allBold, BANDS, codePoints, continues, Furn, HEADER_TOP, inBands, MARGIN_SIDE, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
@@ -240,6 +240,11 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   return { mark, headerRows, later, continued, marginHead };
 }
 
+/** per font: a face the site has nothing like (a display face; a sans face but Trebuchet MS, sqa-font's design; a sans
+ *  Black weight), never the document's body (`body`: its font's stem, which is re-set) */
+export const unknownFaces = (fonts: readonly FontInfo[], body: string | null): boolean[] => fonts.map((ft) => !isFallback(ft.name)
+  && (((ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft))) && stem(ft.name) !== body) || (lookOf(ft.family) === "sans" && isBlack(ft.name))));
+
 /** text in a face the site has nothing like (course.json's unknown_faces "drawn"): its figure's (Trebuchet MS:
  *  sqa-font's design; a weight it has not, Trebuchet's Black, drawn), and a mock-up's text its clip cuts. Never the
  *  document's body, which is re-set (an old paper's unnamed TrueType), nor a symbol of such a face in a line of text
@@ -247,8 +252,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
  *  line would part round it) */
 export function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
   const { doc } = f, g = pg.glyphs, ln = pg.lines(), keys = doc.course.options.split("");
-  const unknown = doc.fonts.map((ft) => !isFallback(ft.name) && (((ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft))) && stem(ft.name) !== f.body)
-    || (lookOf(ft.family) === "sans" && isBlack(ft.name))));
+  const unknown = unknownFaces(doc.fonts, f.body);
   const open = (k: number) => !mark[k] && !isSpace(g.c[k]!), ours = (k: number | undefined) => k !== undefined && unknown[g.font[k]!]!;
   const near = (a: number | undefined, b: number | undefined, gap: number) => a !== undefined && b !== undefined && g.box[4 * b]! - g.box[4 * a + 2]! <= gap * g.size[b]!;
   const theirs = Array.from({ length: g.n }, (_, k) => k).filter((k) => open(k) && ours(k));
@@ -328,7 +332,7 @@ function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
   }                                                      //  2019 P2 Q4's; a lone digit is an equation object's, old Higher 2015 P1 Q9's 3π/4's 4)
 }
 const CUT = 0.5, CLIP_WORD = 3;
-const MATHS: readonly Family[] = ["word-maths", "mathtype", "maths-extra", "double-struck", "greek", "symbol"];   // (an equation object's faces; never
+const MATHS: readonly Family[] = ["word-maths", "mathtype", "maths-extra", "euclid-one", "double-struck", "greek", "symbol"];   // (an equation object's faces; never
                                                                    //  Times, which a house paper's mock-up prints in too)
 
 /** white text on no fill, and text and drawings a later cover hides whole, their ink (pdf/covers.ts: hidden

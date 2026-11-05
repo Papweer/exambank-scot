@@ -22,7 +22,8 @@ export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks" |
   key?: string }                    // (a table row's option letter: its key slot's own; an option group's slot takes the group's)
 export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
 export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number;
-  rowkeys?: string[] }              // (the option each row is: a "which row is correct?" table)
+  rowkeys?: string[];               // (the option each row is: a "which row is correct?" table)
+  runOn?: true }                    // (its foot rule left out, the next page's table run on from it: frame.ts's runOnTables, for the comparison)
 export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number;
   bends?: number[][] }              // (its bonds' ends moved with their re-set atoms: [x0, y0, x1, y1], page coordinates; reset/strokes.ts)
 export interface OptionIR extends Base { t: "group"; role: "option"; key: string; children: ObjIR[] }   // (a multiple-choice option: assemble/options.ts)

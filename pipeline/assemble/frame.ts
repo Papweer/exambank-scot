@@ -23,7 +23,8 @@ import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import { WORKING, WORKING_ALONE, type Section, type Style } from "../structure/sections.ts";
-import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TextIR } from "./ir.ts";
+import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TableIR, TextIR } from "./ir.ts";
+import { RUN_ON } from "./exported.ts";
 import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
@@ -144,6 +145,40 @@ function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run:
 
 const OUTSIDE = 3;                  // pt: content this far left of a scheme frame's leftmost rule stands outside it
 
+/** a marking row running on to the next page, its "(continued)" band left out over the region's top: the table over the
+ *  join loses its foot rule, and its last row runs down to the table under it, their uprights meeting (N5 History
+ *  2014 P2 Q3's scheme: the page's foot rule across the row at the join, its uprights 0.9 pt apart); but over a column
+ *  whose content ends on the foot, where the rule closes a nested table too (2014 P6 Q2's) */
+function runOnTables(ctx: QuestionContext, s: Side, regions: readonly { page: number; rect: Box }[], objects: ObjIR[], starts: readonly number[]): void {
+  const foot = (t: TableIR) => t.y + t.rows.reduce((a, b) => a + b, 0);
+  for (let rno = 1; rno < regions.length; rno++) {
+    const r = regions[rno]!, band = ctx.measures(s.doc).furniture[r.page]!.continued;
+    let carried = false;
+    for (let k = 0; k < band.length; k += 2) if (Math.abs(band[k + 1]! - r.rect[1]) <= RUN_ON) carried = true;
+    if (!carried) continue;
+    const above = objects.slice(starts[rno - 1], starts[rno]).filter((o): o is TableIR => o.t === "table");
+    const below = objects.slice(starts[rno], starts[rno + 1] ?? objects.length).filter((o): o is TableIR => o.t === "table");
+    if (!above.length || !below.length) continue;
+    const upper = above.reduce((a, b) => (foot(b) > foot(a) ? b : a)), lower = below.reduce((a, b) => (b.y < a.y ? b : a)), gap = lower.y - foot(upper);
+    if (gap < -RUN_ON || gap > RUN_ON) continue;
+    const end = foot(upper), last = upper.rows.length - 1, closed = new Set<number>();   // (columns whose content ends on the
+    for (const c of upper.cells) {                                                     //  foot: a nested table's own foot rule,
+      const top = upper.y + upper.rows.slice(0, c.r).reduce((a, b) => a + b, 0);       //  printed as one with the page's: kept,
+      if (c.r + (c.rs ?? 1) - 1 === last && c.children.some((k) => Math.abs(top + k.y + k.h - end) <= RUN_ON))   //  2014 P6 Q2)
+        for (let j = c.c; j < c.c + (c.cs ?? 1); j++) closed.add(j);
+    }
+    const kept = upper.rules.h.flatMap((h): number[][] => {
+      if (h[0] !== upper.rows.length) return [h];
+      const out: number[][] = [];
+      for (let j = h[1]!; j < h[2]!; j++) if (closed.has(j)) { const prev = out.at(-1); if (prev && prev[2] === j) prev[2] = j + 1; else out.push([h[0], j, j + 1, ...h.slice(3)]); }
+      return out;
+    });
+    upper.rules = { ...upper.rules, h: kept };
+    upper.runOn = true;
+    upper.rows = [...upper.rows.slice(0, -1), r2(upper.rows.at(-1)! + Math.max(0, gap))];
+  }
+}
+
 export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: Style): FrameIR {
   const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
   const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
@@ -160,7 +195,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
     return vs;
   });
+  const starts: number[] = [];                      // (each region's first object)
   p.regions.forEach((r, rno) => {
+    starts.push(objects.length);
     const ds = ctx.page(s.doc, r.page).drawings, rect = r.rect;
     const mine: Placeable[] = s.objects.filter((o) => o.piece === piece && s.regionOf.get(o.id) === rno && !inside.has(o.id));
     for (const sl of slots) {                         // (a slot to the piece and region holding it, unless a cell has it)
@@ -240,6 +277,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       objects.push(ir);
     }
   });
+  if (s.side === "ms") runOnTables(ctx, s, p.regions, objects, starts);
   const left = Math.min(0, ...objects.map((o) => o.x));
   if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;   // (a blank too small to write in, unruled)
   return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects,

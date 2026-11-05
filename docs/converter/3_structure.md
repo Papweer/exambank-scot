@@ -561,7 +561,10 @@ A word space after code is the text's. A space after a script takes its base's s
   0.17 em round its signs, its digit pairs 0.02 em tight; a tracked line's signs stand as its letters do, and a word's
   hyphen gets none: ). A decimal point between digits never gets a space (`POINTS`); one set apart so (Word
   sets it as Symbol's ⋅, a sign) keeps its room as tracking on the digit before it and on itself, as printed (`_own`,
-  which `track()` leaves), so the number stays whole in the text and the line as long as print. A space put back is set as printed where it is narrower than
+  which `track()` leaves), so the number stays whole in the text and the line as long as print. So does a glyph of a face
+  the site has nothing like (`unknownFaces`) kept as text in a house paper of a course that draws such faces (`foreign`,
+  [1_reading.md](1_reading.md)'s `DRAWN_TEXT`): its printed advance as its own tracking, so what follows it stands where
+  it printed (N5 Engineering Science 2025 Q14's Arial t in "−t°", 0.09 em narrower than sqa-font's). A space put back is set as printed where it is narrower than
   `NARROW` (0.75 of a word space) or wider, as the line's others are not (Higher CS 2018 Q13's menu bar).
 - **MathType's padding** (house papers): beside a formula, a gap `PADDING` (0.08 to 0.6 em) past the line's word space
   is a word space and fixed spaces for the padding. The word space is the line's own, so a justified line's stretch

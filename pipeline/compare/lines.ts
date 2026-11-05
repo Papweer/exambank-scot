@@ -4,13 +4,15 @@
 //   an arrowhead, a leader; in a figure holding a picture, what a pixel's erosion leaves of it, half that: a
 //   resampled picture's soft edges cross the threshold a pixel or two apart). A vector figure's dark ink is explained
 //   only by ink nearly as dark (darkApart): by place alone a grey band's edge explained a black line lost beside it.
-// - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
-//   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
-//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more, or
-//   drawn there at another weight (thick against thin: RULE_THICK, RULE_THIN). On a
-//   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
+//   A run-on table's foot band (runOnBands) is left out of both, as of the lines.
+// - lines: the frame's rules, shapes and underlines (the graphics plane but pictures, answer space, which the site
+//   rules its own way, a run-on table's foot band, and on a re-set frame its texts, whose underlines go where they are
+//   re-set) against the print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE
+//   pt² or more, or drawn there at another weight (thick against thin: RULE_THICK, RULE_THIN). On a re-set frame a
+//   table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
 
 import { and, andNot, at, blobs, count, crop, dilate, erode, INK, LIGHT_INK, mask, or, place, rectMask, rows, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
+import { RUN_ON } from "../assemble/exported.ts";
 import { box2, cut, LINE_PIECE, LINE_TOL, LINES_INK, PICTURE, PIECE, RULE_THICK, RULE_THIN, SHAPE, type Box, type Checking } from "./checking.ts";
 
 const MIN_INK = 20;                 // px: a picture printing less is not compared (a white shape)
@@ -48,20 +50,40 @@ function darkApart(printed: Plane, drawn: Plane, dx: number, dy: number, tol: nu
   const da = mask(printed, INK), db = mask(drawn, INK), na = mask(printed, INK + TONE), nb = mask(drawn, INK + TONE);
   return or(andNot(da, shiftMask(dilate(nb, tol), dx, dy)), andNot(shiftMask(db, dx, dy), dilate(na, tol)));
 }
+/** the bands over the foot of each table run on over a page (`runOn` in the work file), frame coordinates: the print's
+ *  page-foot rule left out there, or kept over a column whose content ends on it, its last row run down to the next
+ *  page's table up to RUN_ON */
+function runOnBands({ f, all }: Checking): Box[] {
+  const out: Box[] = [];
+  for (const [o, ox, oy] of all) if (o.t === "table" && o.id && f.work[o.id]?.runOn) {
+    const foot = oy + (o.rows ?? []).reduce((a, b) => a + b, 0);
+    out.push([ox, foot - RUN_ON, ox + (o.cols ?? []).reduce((a, b) => a + b, 0), foot]);
+  }
+  return out;
+}
+/** a plane cut at (x, y) in px, white over each band (px, grown by tol) */
+function whiten(p: Plane, x: number, y: number, bands: readonly Box[], tol: number): Plane {
+  for (const b of bands) {
+    const x1 = Math.max(0, Math.floor(b[0] - x) - tol), x2 = Math.min(p.w, Math.ceil(b[2] - x) + tol);
+    if (x2 > x1) for (let r = Math.max(0, Math.floor(b[1] - y) - tol); r < Math.min(p.h, Math.ceil(b[3] - y) + tol); r++) p.data.fill(255, r * p.w + x1, r * p.w + x2);
+  }
+  return p;
+}
 /** the pictures */
 export function checkPictures(c: Checking): void {
-  const { f, S, x0, px, toFrame, P, rep, all } = c;
+  const { f, S, x0, px, toFrame, P, rep, all } = c, bands = runOnBands(c).map(px), tol = Math.round(LINE_TOL * S);
   for (const [o, ox, oy] of all) {
     if (o.t !== "img" || !o.id || !f.work[o.id]) continue;
     const pb = px(toFrame(f.work[o.id]!, f.work[o.id]!.box)), db = px([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)]);
     const W = Math.ceil(Math.max(pb[2] - pb[0], db[2] - db[0])), H = Math.ceil(Math.max(pb[3] - pb[1], db[3] - db[1]));
-    const ma = mask(cut(P().lines, pb[0], pb[1], W, H), LIGHT_INK), mb = mask(cut(f.drawn.graphics, db[0], db[1], W, H), LIGHT_INK);
+    const pp = whiten(cut(P().lines, pb[0], pb[1], W, H), Math.floor(pb[0]), Math.floor(pb[1]), bands, tol);   // (a run-on join's
+    const dp = whiten(cut(f.drawn.graphics, db[0], db[1], W, H), Math.floor(db[0]), Math.floor(db[1]), bands, tol);   //  rule: the lines')
+    const ma = mask(pp, LIGHT_INK), mb = mask(dp, LIGHT_INK);
     const na = count(ma), nb = count(mb), at = box2([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)]);
     if (na < MIN_INK) continue;
     rep.pictures.n++;
     if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)`, malformed: true }); continue; }
     const fit = place(ma, mb, { dx: 3, dy: 3, tol: TOL_FIT }), share = 1 - fit.cost / Math.max(1, fit.ink), raster = !!f.work[o.id]!.raster;
-    const pp = cut(P().lines, pb[0], pb[1], W, H), dp = cut(f.drawn.graphics, db[0], db[1], W, H);
     const dark = raster ? null : darkApart(pp, dp, fit.dx, fit.dy, TOL_FIT), apart = raster ? toneApart(fit.unexplained, pp, dp, fit.dx, fit.dy) : or(fit.unexplained, dark!);
     const piece = raster ? blobs(erode(apart, 1), Math.ceil(PIECE * S * S * 0.5))[0]   // (a picture's soft edges cross the threshold
       : blobs(fit.unexplained, Math.ceil(PIECE * S * S))[0] ?? blobs(dark!, Math.ceil(DARK_PIECE * S * S))[0];   //  apart where resampled:
@@ -90,6 +112,7 @@ export function checkLines(c: Checking): void {
       if (f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box)));
     }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
+    for (const b of runOnBands(c)) blank(px(b));       // (a table run on over a page: the print's page-foot rule left out)
     const inside = mask(keep), drawn = mask(crop(dg, [0, 0, W, H]), LINES_INK), md = and(drawn, inside), deep = Math.max(H, pl.h);
     let mp = mask(crop(pl, [0, 0, W, deep]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand;
     for (const [x, dx] of f.columns ?? []) {              //  a column rule its labels' column widened moved: the band round

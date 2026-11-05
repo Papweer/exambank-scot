@@ -15,7 +15,7 @@ export const WORDS_TOO = new Set(["min", "max"]);   // function names that are w
 export const STACK_TOUCH = 0.25;    // em: a base stands this close beside a stack of scripts
 export const STOPS = ".,;:", BRACKETS = "()[]{}";
 export const QUOTES = "“”‘";        // double quotation marks and an opening single one: the text's (a ’ may be a prime)
-export const MATHS_ONLY: readonly Family[] = ["word-maths", "maths-extra", "greek", "mathtype"];   // a glyph in these is maths even upright
+export const MATHS_ONLY: readonly Family[] = ["word-maths", "maths-extra", "euclid-one", "greek", "mathtype"];   // a glyph in these is maths even upright
 
 export const ch = (t: Item) => (isCon(t) ? "￼" : t.c);
 export const sp = (t: Item) => !isCon(t) && isSpace(t.c);

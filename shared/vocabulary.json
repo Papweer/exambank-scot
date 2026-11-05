@@ -87,7 +87,7 @@
   },
   {
    "match": "euclid ?math ?one",
-   "family": "mathtype"
+   "family": "euclid-one"
   },
   {
    "match": "euclid ?math ?two",

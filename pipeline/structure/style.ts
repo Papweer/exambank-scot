@@ -1,7 +1,7 @@
 // What the text step needs of a document (docs/converter/3_structure.md, "Text"), apart from the claim steps so that the
 // re-set and the checks can read a style without the reader.
 //   styleOf(m) -> its text style, as the layout model reads it
-//   textContext(m, fonts, dirs, options, ...) -> its style, spaces, code faces and kerning
+//   textContext(m, fonts, dirs, options, mcq, foreign?) -> its style, spaces, code faces and kerning
 
 import { hasChar, metrics } from "../core/site.ts";
 import { bodySize, type DocMeasures } from "../measures/document.ts";
@@ -24,12 +24,13 @@ function houseKern(k: { plain: number; kerned: number }): "unkerned" | null {
 }
 
 /** what the text step needs of its document: the style, its spaces, its code faces, its kerning (a re-set document's,
- *  decided once; an InDesign house paper's per paragraph, unless printed unkerned throughout) */
-export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly number[], options: string, mcq: boolean) {
+ *  decided once; an InDesign house paper's per paragraph, unless printed unkerned throughout), the faces the course draws
+ *  (`foreign`, per font) */
+export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly number[], options: string, mcq: boolean, foreign?: readonly boolean[]) {
   const tp = m.text, size = bodySize(m), reg = metrics("Regular");
   const have = (want: Record<string, number>) => { const out: Record<string, number> = {}; for (const [c, nominal] of Object.entries(want)) if (c in reg.adv && Math.abs(reg.adv[c]! / reg.upem - nominal) < 0.01) out[c] = reg.adv[c]! / reg.upem; return Object.keys(out).length ? out : null; };
   const style = styleOf(m);
   return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house", serifBody: m.profile.body.family === "serif",
     docKern: m.profile.body.family === "house" ? houseKern(tp.kerning) : docKern(tp.kerning),
-    code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], options, mcq, fonts, style, dirs };
+    code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar, ...(foreign ? { foreign } : {}) }, widest: tp.widest, space: tp.space, vrules: [], options, mcq, fonts, style, dirs };
 }

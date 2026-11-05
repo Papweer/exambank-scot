@@ -241,8 +241,10 @@ const RUN_OFF = 0.1;                // em: a point or sign this little off their
 const AS_LARGE = 1.15;              // of its base's size: a script no larger, set after it, is known by where it stands, not by its size
 const RISE_LARGE = 0.2;             // em: and it stands this far off its base's baseline at least (N5 Physics 2019 Q12's V_s 0.24; Imprint's "d" 0.16 under its "y" no script),
 const DROP_LARGE = 0.7;             // this far under it at most (a full-size subscript drops further than a small one: θ_c's 0.57 em)
+const STEP_LIKE = 2;                // a staircase's steps alike: the next no more than this times the last (its curve)
 const STARTS: [number, number] = [0.15, 0.25];   // em: it starts this close to its base's end, back and on
 const starts = (gap: number, em: number) => -STARTS[0] * em <= gap && gap <= STARTS[1] * em;
+const LABEL = /^[\p{L}\p{N}]+$/u;   // a label of a staircase (staircase)
 const LARGE = /^[\p{L}\p{N}−-]+$/u, BASES = /^[\p{L}\p{N})\]]$/u;
 const LEVEL = 0.2;                  // of the base's size: that little (a fraction's parts, a matrix's rows, stand further off: scripts of its line)
 const BULLETS = "•●", TICKS = "✓✔✗✘", CLOSING = /^[)\]}.,;:’”]+$/u;
@@ -393,7 +395,22 @@ export function buildLines(pg: PageModel): Lines {
     const stacked = info.some((o, m) => m !== j && m !== i && o.d === s.d && (o.b - s.b) * up < 0 && Math.abs(o.b - s.b) <= SUP[1] * em
       && segs[m]!.some((q) => !space(q) && starts(s.a0 - a1(q), g.size[q]!)));   // (what follows two glyphs one over the other stands on its own line: the x of ½x, after a fraction's parts)
     if (stacked) return 0;
-    return RISE_LARGE * em <= up && up <= SUP[1] * em ? 1 : RISE_LARGE * em <= -up && -up <= DROP_LARGE * em ? -1 : 0;
+    const l = RISE_LARGE * em <= up && up <= SUP[1] * em ? 1 : RISE_LARGE * em <= -up && -up <= DROP_LARGE * em ? -1 : 0;
+    return l && staircase(i, j, h, em) ? 0 : l;
+  }
+
+  /** segment i and glyph h of segment j two steps of a staircase of labels: the two and a third, as large, a few letters
+   *  or digits each and no sign, the third starting within NEAR of the pair's end or ending within it of its start, stepped
+   *  on the same way RISE_LARGE or more and STEP_LIKE times the pair's step at most (a script's text goes back to its
+   *  base's level, or ends: a codon wheel's letters round its ring, Higher Biology 2020 Q5, steps 0.46 to 1.17 em; a
+   *  fraction's other part is further off, or a formula's line with its signs, Higher Mathematics 2017 MS Q17's x − x²/2) */
+  function staircase(i: number, j: number, h: number, em: number): boolean {
+    const s = info[i]!, t = info[j]!, first = s.a0 < a0(h), label = (o: (typeof info)[number]) => o.printed <= PRESCRIPT && LABEL.test(o.text);
+    if (!label(s) || !label(t)) return false;
+    const [x0, b0, x1, b1] = first ? [s.a0, s.b, a1(h), t.b] : [a0(h), t.b, s.a1, s.b], step = b1 - b0;
+    const like = (d: number) => d * step > 0 && RISE_LARGE * em <= Math.abs(d) && Math.abs(d) <= STEP_LIKE * Math.abs(step);
+    return info.some((o, m) => m !== i && m !== j && o.d === s.d && label(o) && o.sz > SCRIPT_SIZE * em && o.sz <= AS_LARGE * em
+      && ((o.a0 >= x1 - STARTS[0] * em && o.a0 - x1 <= NEAR * em && like(o.b - b1)) || (o.a1 <= x0 + STARTS[0] * em && x0 - o.a1 <= NEAR * em && like(b0 - o.b))));
   }
 
   /** a segment of scripts split where a larger letter or digit stands between two of them */

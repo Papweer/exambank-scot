@@ -11,7 +11,7 @@ import { readJson } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import type { Encoding } from "./symbols.ts";
 
-export type Family = "house" | "sans" | "text-serif" | "serif" | "word-maths" | "mathtype" | "maths-extra" | "double-struck" | "greek"
+export type Family = "house" | "sans" | "text-serif" | "serif" | "word-maths" | "mathtype" | "maths-extra" | "euclid-one" | "double-struck" | "greek"
   | "symbol" | "code" | "wingdings" | "wingdings2" | "wingdings3" | "zapf-dingbats" | "chem" | "barcode" | "other";
 export type Role = "text" | "maths" | "symbol" | "dingbat" | "furniture";
 
@@ -29,6 +29,7 @@ export const FAMILIES: Readonly<Record<Family, FamilyInfo>> = {
   "word-maths": { role: "maths", encoding: null, face: "serif" },    // Word's equation font
   mathtype: { role: "maths", encoding: null, face: "look" },         // MathType's anonymous fonts
   "maths-extra": { role: "maths", encoding: "maths-extra", face: null },
+  "euclid-one": { role: "maths", encoding: "euclid-one", face: null },   // MathType's Euclid Math One: its arrows and relations (↿)
   "double-struck": { role: "maths", encoding: "double-struck", face: null },   // MathType's Euclid Math Two: its capitals ℝ, ℤ…
   greek: { role: "maths", encoding: null, face: null },
   symbol: { role: "symbol", encoding: "symbol", face: null },
