@@ -88,8 +88,6 @@
 body:is(.ed-spmoving, .ed-spsizing) { user-select: none; }
 body.ed-spmoving, body.ed-spmoving * { cursor: grabbing !important; }
 body.ed-spsizing, body.ed-spsizing * { cursor: ns-resize !important; }
-.ed-spkind { width: auto; }
-.ed-spkind button { padding-inline: 10px; }
 .ed-spstep { display: inline-flex; align-items: center; gap: 2px; }
 .ed-spstep b { min-width: 62px; text-align: center; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) {
@@ -261,8 +259,12 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-num input { width: 100%; font-variant-numeric: tabular-nums; }
 .ed-num i { font-style: normal; font-size: .86em; color: var(--subtext0); }
 @media (pointer: coarse) { .ed-num input, .ed-details select { font-size: 16px; } .ed-num { height: var(--ctl); } }   /* (iOS zooms into smaller fields) */
+/* the editor's switch (a .tabs of choices): a small control's height, as the fields and buttons beside it are, each
+   choice padded as the site's own small switch (.tabs.choice); across a panel its choices share the width, a long name
+   cut short where the panel is narrow. It had 2 px either side, which ran a switch sized to its words together (the
+   maintainer: "ugly with its margins") */
 .ed-seg { display: flex; width: 100%; }
-.ed-seg button { flex: 1; padding-inline: 2px; }
+.ed-seg button { flex: 1; min-width: 0; height: calc(var(--ctl-sm) - 4px); padding-inline: calc(var(--ctl-sm) * .36); overflow: hidden; text-overflow: ellipsis; }
 .ed-nudge, .ed-align { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ed-nudge .iconbtn, .ed-align .iconbtn { background: var(--base); }
 .ed-step { margin-left: auto; }
@@ -325,7 +327,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props .ed-fld { flex-direction: row; align-items: center; gap: 6px; }
 .ea-props .ed-num { width: 72px; }
 .ea-props .ed-seg { width: auto; }
-.ea-props .ed-alignseg button { height: 26px; padding: 0 7px; }
+.ea-props .ed-alignseg button { padding-inline: 7px; }
 .ea-props .ed-alignseg .icon { width: 16px; height: 16px; }
 .ea-props .ed-pacts { padding: 0; border: 0; }
 .ea-props .hint { margin: 0; font-size: .86em; }
