@@ -20,7 +20,7 @@ import { textContext } from "../structure/style.ts";
 import { buildSections, lineRecords, type Section, type Style, type TextCtx } from "../structure/sections.ts";
 import { uprightBox } from "../text/chunks.ts";
 import { buildFrame, printedLines } from "./frame.ts";
-import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
+import { objectsOf, type FrameIR, type ObjIR, type SlotIR, type TextIR } from "./ir.ts";
 import { schemeGrid } from "../index/schemegrid.ts";
 import { trace, TRACING } from "../core/trace.ts";
 
@@ -35,6 +35,11 @@ export function slotAsText(list: ObjIR[], slot: SlotIR, style: Style): void {
 }
 
 export interface SchemeFrame extends FrameIR { marks: string | null }
+
+/** a mark printed with its marking point's bullet after it, "2•" in old Higher Physics 2007-14 schemes' "Inner Margin",
+ *  "2●" in 2015's: no slot (the index reads digits alone), the text its row's mark as printed, each glyph's face, size
+ *  and weight kept (2013's bold 2 and regular bullet, 2008's the other way round) */
+const BULLETED = /^\p{Nd}{1,2}[•●]$/u;
 
 /** every marks slot of a frame's objects, in reading order, with the list holding it */
 export function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; abs: number }[] = [], ox = 0): typeof out {
@@ -135,7 +140,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
   const grid = (page: number) => schemeGrid(ctx.ruled(s.doc, page), ctx.ixPage(s.doc, page).words);
   const marksColumn = (page: number | undefined) =>   // (the page's Max mark column, else the header page's: a page
     page === undefined ? null : grid(page).marks ?? (spec.head ? grid(spec.head.page).marks : null);   //  run on prints no titles)
-  const frames: SchemeFrame[] = [];
+  const frames: SchemeFrame[] = [], maxColumns = ctx.docWork(s.doc, () => ctx.ix(s.doc).maxColumns());
   const subjects = (ids: number[]) => ids.flatMap((id) => { const sl = s.slots.find((x) => x.id === id); return sl ? [`${s.doc}/${sl.page}/g${sl.glyphs[0]}`] : []; });
   s.pieces.forEach((p, k) => {
     if (p.key === "head") return;
@@ -143,6 +148,10 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     const column = marksColumn(f.regions[0]?.page);
     const fx = f.regions[0]?.at[0] ?? 0, inColumn = (abs: number) => !!column && column.x0 - 1 <= abs + fx && abs + fx <= column.x1 + 1;
     const max = slots.find((x) => inColumn(x.abs)) ?? slots[0];
+    for (const [o] of objectsOf(f.objects)) {         // (in the column the index reads the scheme's marks in, "Inner Margin" too)
+      const col = maxColumns[o.printed.page], cx = (o.printed.box[0] + o.printed.box[2]) / 2;
+      if (o.t === "text" && col && col[0] <= cx && cx <= col[1] && BULLETED.test(o.paras.flatMap((q) => q.runs).map((r) => r.s ?? "").join("").trim())) o.mark = true;
+    }
     const asText = (x: (typeof slots)[number]) => slotAsText(x.list, x.slot, style);
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
     const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));

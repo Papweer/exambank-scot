@@ -222,7 +222,11 @@ part.
 A merged frame has no mark of its own ([Merged frames](#merged-frames)). The site shows a frame's mark in its max mark
 slot, or a part's own marks where the frame has none (`scheme.js` `filled()`). So every marks slot that printed
 something else (a line's mark, a part's mark in a frame marked line by line) becomes a text of its printed run, with
-`mark: true` in the work file, which the structure check counts as marked. The paper's marks slots follow the same rule
+`mark: true` in the work file, which the structure check counts as marked. A mark printed with its marking point's
+bullet after it, "2•" in the "Inner Margin" of old Higher Physics 2007-14 schemes ("2●" in 2015's), is no slot (the
+index reads a mark's digits alone) and stays the text it printed, each glyph's face, size and weight kept (2013's bold 2
+and regular bullet, 2008's the other way round), `mark: true` where it stands in the index's marks column
+(`maxColumns`). The paper's marks slots follow the same rule
 (`paperMarks`): the site fills one with its part's marks (a question without parts: its own), by its steps where they
 add up to them, else the mark (`fillSlots`), so a slot whose part has none, or whose steps do not add up and whose
 printed number ("(3)" prints 3) is not the mark, is its printed text (old AH Mathematics 2009 Q13 and 2010 Q16, one

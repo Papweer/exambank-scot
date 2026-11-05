@@ -191,7 +191,7 @@ function regionContents(ix: IxDoc, p: number, rect: Region["rect"], pad: number,
   // Higher CS 2023 Q5's fetch-execute table)
   const inRect = new Set(free), words = glyphs.filter((k) => !isSpace(g.c[k]!)).map((k) => boxOf(g.box, [k]));
   const tables = new Set(grids(pg, rect as Box, (d) => inRect.has(d), (d) => inRect.has(d), words, false).flatMap((t) => t.drawings));
-  return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables, labelled).filter((f) => clearRun(pg, f, free)) };
+  return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables, labelled, false, [], (k) => ix.doc.fonts[g.font[k]!]?.family === "code").filter((f) => clearRun(pg, f, free)) };
 }
 
 function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {

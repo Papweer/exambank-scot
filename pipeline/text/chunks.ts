@@ -72,6 +72,7 @@ export interface ChunkCtx {
   crossings?: Crossings;            // the region's drawn lines, as segments (a structural formula's bonds among them)
   ends?: Ends;                      // where the region's strokes no structure step has taken end (a figure's, to come)
   starts: readonly number[] | null; // in a multiple-choice piece only: where its lines start
+  values?: readonly number[] | null; // and where what follows each line's opening option letter starts
   options: string;                  // the course's option letters
   fonts: readonly { family: Family }[];   // DocModel.fonts: a code face's space is no word space
 }
@@ -324,10 +325,14 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
         if (LABEL.test(t)) { cut = true; why = "chunks.label"; }
         else if (option(t) && jump / sz > (med ?? space) + OPTION_JUMP) { cut = true; why = "chunks.option"; }
         else if (ctx.starts && option(t) && ((!sp[cur[cur.length - 1]!] && spaces >= 2)
-            || (cur.length <= 2 && ctx.starts.some((s) => Math.abs(a - s) <= 0.3)))) { cut = true; why = "chunks.option-start"; }
+            || (cur.length <= 2 && ctx.starts.some((s) => Math.abs(a - s) <= 0.3))
+            || (cur[0] === 0 && (ctx.values?.filter((s) => Math.abs(a - s) <= 0.3).length ?? 0) >= 2))) { cut = true; why = "chunks.option-start"; }
           // (a jump with no space glyph where the line's words have theirs is a tab, however far a justified line's
           // spaces stretch: old Higher Chemistry 2010 Q4's "D the minimum …"; or one landing where the option's next
-          // line starts: old 2012 Q24's "D Benzene undergoes …")
+          // line starts: old 2012 Q24's "D Benzene undergoes …"; or one opening its line and landing where another
+          // option's value starts after its letter, a tab stop the options share, its line's gaps all as wide and so
+          // read as justified: AH Chemistry 2017 Q28's "A C₆H₅NH₂ + Br₂ → …", Higher Biology 2019 Q2's "D CCA AAG …";
+          // never an article opening a justified line of the stem, "A possible structural …", old AH 2011 Q40)
       }
       // a rule cuts where there is room for it between the glyphs, as a crossing needs, a word space, or its stroke
       // standing clear between them: one through a word's letters cut 64 words in 30 questions, while

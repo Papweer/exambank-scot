@@ -102,7 +102,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   claimTables(cl);
   if (maths) claimFormulas(cl, text.style.size, maths);
   claimUnderlines(cl);
-  claimAnswers(cl);
+  claimAnswers(cl, text.run.fonts);
   claimTexts(cl, text);
   claimFigures(cl, text.style.size, text.mcq ? text.options : null);
   serifLabels(cl, text.run.fonts);

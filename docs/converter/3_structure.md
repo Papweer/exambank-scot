@@ -398,7 +398,9 @@ drawings nobody owns:
   "shown below"). Not a line inside an answer box, framed by a
   drawing or a picture, written on (a glyph's foot within `ON`, 9 pt, above it), labelled (a glyph on its baseline
   within `LABEL`, 150 pt, to its left: a template, "Mantissa ____"), or with an upright at either end or along it (a
-  table's rule; a drawing's, N5 Biology 2015 Q3's DNA strand: an answer line stands alone). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.
+  table's rule; a drawing's, N5 Biology 2015 Q3's DNA strand: an answer line stands alone), or with code set straight
+  after it on its row (in the code face, within `AFTER`, 12 pt, of its end: a program's printed blank, "____ ;" in Higher
+  CS 2022 Q16 (a)'s CSS; a unit after an answer line, "____ kDa", is in the body's face and its line stays answer space). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.
 - **Answer boxes:** a stroked rectangle (one path) or four rules, at least `MIN_BOX` (150 × 20 pt), reaching `EDGE`,
   holding nothing but their own rules, not framed by another drawing or a picture (a mock web page's frame belongs to
   its figure). Blank lines short of `EDGE` that end at most `BESIDE` (60 pt) left of a kept box and fill its height
@@ -689,7 +691,11 @@ assembly, on the frame ([5_assembly.md](5_assembly.md#multiple-choice-options)).
 - `chooseLetters(cands, keys)`: one letter of each key, read in order along rows (letters whose tops are within `ROW`,
   5 pt) or down columns: all in one column (lefts within 2 pt) if they can be, else two columns, else any (a grid with
   E centred under it). Where a letter is printed twice, the choice spanning the least height. More than eight
-  candidates are a diagram's lettering, not options.
+  candidates are a diagram's lettering, not options. A lone letter drawn strokes end at (within `END_REACH`)
+  running two ways (their directions' cosine under `SAME_WAY`, 0.9) is a structure's atom, bonded on two sides, and no
+  candidate (`claimFigures`): AH Chemistry 2024 Q25's options are structures, their carbons lone C's among A to D. A
+  diagram's lettered part has one leader (Higher Biology 2010 Q21), and a bar's two sides end over its letter running
+  one way (Higher Human Biology 2012 Q29's crops): they stay candidates.
 
 In structure, the letters keep figures from taking them as labels and keep the text step from joining them to
 anything.

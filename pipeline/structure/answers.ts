@@ -1,7 +1,7 @@
 // Printed answer space (docs/converter/3_structure.md, "Answer space and working notes"; needed by the
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
-//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?, given?) -> AnswerRun[] in reading order: a run of
+//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?, given?, code?) -> AnswerRun[] in reading order: a run of
 //     answer lines (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with
 //     the ruled lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template);
 //     short: lines short of the edge under the text they answer too (the structure's, not the index's: what follows one
@@ -23,6 +23,9 @@ export const ON = 9.0;              // pt: a glyph's foot this close above a lin
 export const LABEL = 150.0;         // baseline left of it, this far, labels it ("Mantissa ____": a template)
 export const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
 export const TAB = 6.0;            // pt: a gap before a word this wide or more starts a column of text (a label's tab, not a space)
+export const AFTER = 12.0;          // pt: code starting this close after a line's end on its row fills it in: a program's
+                                    // printed blank ("____ ;", Higher CS 2022 Q16 (a)), never answer space; a unit after an
+                                    // answer line, "____ kDa", is the body's face, its line answer space
 export const BESIDE = 60.0;         // pt: ruled lines ending this close left of a kept box and filling its height (from its
                                     // top to its bottom, no further apart than STEP) are its answer area's (N5 D&M 2023-2026
                                     // Q1's lines beside a sketch box, 14-33 pt from it)
@@ -33,7 +36,7 @@ const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
 type R = [number, number, number, number];
 
 export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>, labelled = false,
-  short = false, given: readonly [number, number][] = []): AnswerRun[] {
+  short = false, given: readonly [number, number][] = [], code: (k: number) => boolean = () => false): AnswerRun[] {
   if (!ruled) return [];
   const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
   const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -101,9 +104,13 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
       && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x1 - 2 <= b[0] && b[0] <= x1 + LABEL; });   // lines, never
   };                                                    // a template's "____;", Higher CS 2019 Q16 (b), nor a dimension arrow's half
                                                         // under a word, N5 CS 2022 Q18 (d)'s "2500px"
+  const filled = (d: number) => {                      // (code set straight after it on its row)
+    const [, y, x1] = r(d);
+    return printed.some((k) => { const b = gb(k); return code(k) && Math.abs(b[3] - y) <= ON && x1 - 2 <= b[0] && b[0] <= x1 + AFTER; });
+  };
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
-    if (inBox.has(d) || (x1 < EDGE * W && !(short && under(d))) || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
+    if (inBox.has(d) || (x1 < EDGE * W && !(short && under(d))) || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d)) || filled(d)) return false;
     if (vs.some((v) => x0 - 2.5 <= r(v)[0] && r(v)[0] <= x1 + 2.5 && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (an answer line stands
                                                       // alone: an upright at an end is a table's rule, one along it a drawing's, N5 Biology 2015 Q3's DNA strand)
     return true;

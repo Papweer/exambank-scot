@@ -15,7 +15,7 @@ import { TIMES } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import { segments, strokeEnds } from "../pdf/strokes.ts";
-import { Crossings, Ends, uprightBox } from "../text/chunks.ts";
+import { Crossings, END_REACH, Ends, uprightBox } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { runs } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
@@ -111,10 +111,10 @@ export function claimUnderlines(cl: Claiming): void {
 }
 
 /** 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed */
-export function claimAnswers(cl: Claiming): void {
-  const { s, pg, c, piece, r, out } = cl, g = pg.glyphs;
+export function claimAnswers(cl: Claiming, fonts: readonly FontInfo[]): void {
+  const { s, pg, c, piece, r, out } = cl, g = pg.glyphs, code = (k: number) => fonts[g.font[k]!]?.family === "code";
   const given = s.boxes.filter((b) => b.page === r.page).map((b) => b.at);
-  for (const run of runs(pg, s.ruled && !s.mcq, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true, given)) {
+  for (const run of runs(pg, s.ruled && !s.mcq, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true, given, code)) {
     const id = s.next++;
     if (TRACING) trace(`answers.${run.k}`, [...run.d].map((d) => drawingSubject(pg, d)), { top: run.top, bottom: run.bottom });
     c.claimAll(ItemKind.DRAWING, r.page, [...run.d], id, Why.ANSWER);
@@ -224,8 +224,15 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
     words: t.section.paras.map((p) => p.runs.map((q) => q.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean), rot: t.section.rot !== undefined }));
   const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
   const cellOf = (b: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cells.findIndex((q) => q[0] <= cx && cx <= q[2] && q[1] <= cy && cy <= q[3]); };
-  const letters = keys ? texts.flatMap((t) => { const key = t.section.paras.length === 1 ? optionLetter(t.section.paras[0]!.runs.map((x) => x.s ?? "").join(""), keys) : null;
-    return key ? [{ key, x: t.section.x, y: t.section.y, id: t.id, t }] : []; }) : [];
+  const ends = keys ? new Ends(items.flatMap((m) => (m.kind === "drawing" ? strokeEnds(pg, m.id) : []))) : null;   // (a lone letter strokes end
+  const atom = (t: TextObj) => {                                                                                  //  at running two ways: a
+    const at = ends ? ends.at(t.box, END_REACH * textSize).map(([i]) => ends.get(i)) : [];                       //  structure's atom, bonded
+    return at.some((a, j) => at.some((b, k) => k > j && a[2]! * b[2]! + a[3]! * b[3]! < SAME_WAY));             //  on two sides, no option's
+  };                                                                                                              //  letter: AH Chemistry 2024
+  const letters = keys ? texts.flatMap((t) => { const key = t.section.paras.length === 1 ? optionLetter(t.section.paras[0]!.runs.map((x) => x.s ?? "").join(""), keys) : null;   // Q25's
+    return key && !atom(t) ? [{ key, x: t.section.x, y: t.section.y, id: t.id, t }] : []; }) : [];   //  carbons, C among A to D; a diagram's lettered
+                                                     // part has one leader, Higher Biology 2010 Q21's A to D, and a bar's two sides end over its letter
+                                                     // running one way, Higher Human Biology 2012 Q29's crops: still options)
   const chosen = Object.values((keys && chooseLetters(letters, keys)) ?? {}), options = new Set(chosen.map((l) => l.id));
   const values = new Map<number, readonly [number, number]>();   // (an option's value, a text on its letter's line right of it:
   for (const t of texts) {                           //  that line's band)
@@ -337,6 +344,7 @@ export const CELL_PAST = 2;         // pt a text may reach past its cell's side 
 export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
+export const SAME_WAY = 0.9;        // cos: two strokes ending at a letter whose ways are this alike run one way (a bar's sides)
 export const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
                                     // (a figure's label only where the figure reaches that line)
 
