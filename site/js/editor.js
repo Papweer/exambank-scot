@@ -163,13 +163,23 @@ function edFeet(t, h) {                                     // each row's: the f
 // A table's rows as the question opened: each row's least height (as printed, or as first seen) and the space it keeps
 // under what it holds: the papers' margin, or the row's own where it was printed tighter, so a row nothing changed in
 // keeps its printed height (: the first change anywhere regrew 7,253 printed rows by up to 14 pt)
+// The printed table is found by its id in whichever frame of the bank's question holds it: a row renamed, the question's
+// own made part (a)'s by Add parts, keeps its printed rows (it had been taken for one of yours, its rows cut to a new
+// one's 40 pt with room under them reckoned from that, below nothing: every row of it 40 pt, what it held over the lines)
+function edPrinted(fk, id) {
+  if (ED.isNew || !ED.orig) return null;
+  const own = edFind(edObjects(fk, ED.orig), id);
+  if (own) return own;
+  for (const [k, f] of edFramesOf(ED.orig)) if (edSplit(k)[0] === edSplit(fk)[0]) { const o = edFind(f.objects || [], id); if (o) return o; }
+  return null;
+}
 function edRowSpace(fk, t, style) {                         // -> {floor, margin}
   const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
   if (had?.floor.length === t.rows.length) return had;
-  const printed = !ED.isNew && edFind(edObjects(fk, ED.orig), t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length;
+  const printed = edPrinted(fk, t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length, rows = asPrinted ? printed.rows : t.rows;
   const floor = asPrinted ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
-  const feet = edFeet(asPrinted ? printed : t, m => edTall(m, style));
-  const space = { floor, margin: floor.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
+  const feet = edFeet(asPrinted ? printed : t, m => edTall(m, style));   // (its room under what it holds: as printed, or as it opened, never its floor's)
+  const space = { floor, margin: rows.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
   (ED.rowSpace ||= new Map()).set(key, space);
   return space;
 }
@@ -178,12 +188,30 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
   if (!q || q !== ED.q) return;
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
-    const style = edStyle(fk, q), { floor, margin } = edRowSpace(fk, t, style);
+    const style = edStyle(fk, q), { floor, margin } = edRowSpace(fk, t, style), was = t.rows.slice();
     edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
       const h = round2(Math.max(floor[r], ft == null ? 0 : ft + margin[r]));
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
+    if (f.objects.includes(t)) edFollowRows(f, t, was);
   }
+}
+// A frame's table's rows grown or shrunk: what else the frame holds goes with the line it stands on or under (the rules
+// the papers print as lines of their own, a box's foot) and the frame with its foot, so the marking always holds what it
+// shows (the maintainer, 2026-11-05: its own rules had stayed where they were printed, over what had grown)
+function edFollowRows(f, t, was) {
+  const ty = t.y || 0, b0 = [ty], b1 = [ty];
+  was.forEach((h, i) => b0.push(b0[i] + h));
+  t.rows.forEach((h, i) => b1.push(b1[i] + h));
+  if (b1.every((v, i) => Math.abs(v - b0[i]) < 0.005)) return;
+  const by = y => { for (let i = b0.length - 1; i >= 0; i--) if (y >= b0[i] - 0.5) return b1[i] - b0[i]; return 0; };   // (above the table: none)
+  for (const o of f.objects) {
+    if (o === t) continue;
+    const y = o.y || 0, d = by(y);
+    if (o.t === "shape" && o.h > 0) { const foot = by(y + o.h); if (foot !== d) o.h = round2(o.h + foot - d); }   // (one standing over rows: its foot with theirs)
+    if (d) o.y = round2(y + d);
+  }
+  f.h = round2(Math.max(0, (f.h || 0) + b1.at(-1) - b0.at(-1)));
 }
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
 function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }

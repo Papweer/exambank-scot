@@ -1640,10 +1640,34 @@ async function view() {
   await ctx.close();
 }
 
+// A marking row's table and what goes with it (the maintainer, 2026-11-05: Add parts on a question of none broke its
+// marking): the question's own row made (a)'s keeps its printed rows (found by its id, not by the row's name), and a row
+// grown carries the rules printed as lines of their own and the frame's foot with it
+async function markingRows() {
+  const { ctx, page } = await fresh();
+  await page.goto(`${base}n5-mathematics/edit/modern_2019_p1_q1`);
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 });
+  await pause(300);
+  const st = k => page.evaluate(k => { const f = ED.q.ms[k], t = f.objects.find(o => o.t === "table"), foot = (t.y || 0) + t.rows.reduce((a, b) => a + b, 0);
+    return { rows: t.rows.slice(), h: f.h, foot, low: f.objects.filter(o => o.t === "shape").map(o => o.y).filter(y => y > foot - 40) }; }, k);
+  const s0 = await st("q");
+  await page.click('[data-pt="op"][data-op="parts"]'); await pause(400);
+  const s1 = await st("a");
+  check(s1.rows.every((h, i) => Math.abs(h - s0.rows[i]) < 0.01) && Math.abs(s1.h - s0.h) < 0.01, "marking rows: Add parts on a question of none, (a)'s marking keeps its printed rows", JSON.stringify([s0.rows, s1.rows]));
+  await page.evaluate(() => { const t = ED.q.ms.a.objects.find(o => o.t === "table"), c = t.cells.find(x => x.r === 2), o = [...c.children].sort((a, b) => b.y - a.y)[0]; txBegin({ fk: "ms:a", id: o.id }, null); });
+  await page.keyboard.press("Control+End");
+  for (let i = 0; i < 4; i++) { await page.keyboard.press("Enter"); await page.keyboard.type("another response"); }
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await pause(200);
+  const s2 = await st("a");
+  check(s2.rows[2] > s1.rows[2] + 20 && Math.abs(s2.h - s2.foot) < 1 && s2.low.length && s2.low.every(y => Math.abs(y - s2.foot) < 1),
+        "marking rows: a row grown takes its frame's foot and the rules printed under it along", JSON.stringify(s2));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

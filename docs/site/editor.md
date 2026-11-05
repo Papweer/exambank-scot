@@ -458,7 +458,11 @@ again by a click. The row's height follows what it holds: after every change eac
 (as printed; a question of your own: as it opened), or, where what its cells hold needs more, that and the cells'
 bottom margin under it (`edFitRows`, `ED_CELL_FOOT`: 4.3 pt, the space the papers' rows leave under the text that fills
 them), or the row's own printed margin where that is tighter (`edRowSpace`, measured as the question opens, its formulas
-drawn), so a row nothing changed in keeps its printed height. A row printed with room keeps its height while typed lines fit in it. Things in two columns are each in their cell's list, so they are not
+drawn), so a row nothing changed in keeps its printed height. A row printed with room keeps its height while typed lines fit in it. Its printed rows are found by the table's id in whichever frame of the bank's question
+holds it (`edPrinted`): the question's own row made (a)'s by Add parts keeps them, where it had been taken for a row of
+your own and cut to a new one's 40 pt (the maintainer, 2026-11-05). A row grown or shrunk takes along what else its
+frame holds from the line it stands on down, the rules the papers print as lines of their own and a box's foot, and the
+frame's foot (`edFollowRows`). Things in two columns are each in their cell's list, so they are not
 grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:
