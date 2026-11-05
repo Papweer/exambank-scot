@@ -123,7 +123,7 @@ Contents:
 | `marks` | Its marks; `null` on a lead-in, a part that only groups others |
 | `meta.material` | What it does with the material printed for it (a `source:` piece, or a supplementary sheet): `uses` (its answer needs it), `helps` (it can be answered alone, but the material makes it easier) or `context` (it only sets the scene). `uses` and `helps` open the material beside it; `context` a closed tab |
 | `space` | The answer space it had on its paper (pt). A course answered in a separate answer booklet (`"answers": "booklet"` in `course.json`: AH Mathematics, Higher and AH Design and Manufacture): its space in that booklet, the SQA's booklet's where published (`answer_space.json`), else its marks × the booklets' space a mark, at most 690 pt (a page) |
-| `space_style` | How the paper rules the space, where it does (Computing Science): `{k: "lines", first, pitch, x0, x1}`, lines from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame; or `{k: "box", top, pad, x0, x1}`, a box from `top` to `pad` above its foot. Absent in a booklet course. |
+| `space_style` | How the paper rules the space, where it does (Computing Science's papers, and many since; set in the editor too: Blank, Lines or Box): `{k: "lines", first, pitch, x0, x1}`, lines from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame; or `{k: "box", top, pad, x0, x1}`, a box from `top` to `pad` above its foot. Absent in a booklet course. |
 | `meta` | Its labels: `topic`, `skills`, `kind`, `formulas` (the relationships it uses), `routine`, `challenging`, `commands` (the command words its own text asks with, else its nearest ancestor's). Every part has it; a lead-in's are null and empty. |
 | `depends_on` | The earlier parts it uses |
 | `given` | What a paper prints for them when they are left out: runs, so powers show as printed (`[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`), a formula a formula run (`{"tex": "y=2e^{5x}"}`) drawn from the question's `maths` at the question's text size |
@@ -209,7 +209,7 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | `x0` | Where something is printed left of x = 0 (a figure's labels in the margin, a two-digit number, old AH Mathematics' working): the frame's left edge, 0 or less |
 | `source` | The page regions it came from: `doc`, `page`, `rect` (the region on the page) and `at` (where the frame's origin sits on the page); a part printed over page breaks has one a page (up to five in the old AH Mathematics schemes), `dy` being where each starts in the frame (the paper builder cuts it only there) |
 | `objects` | Its objects ([Objects](#objects)) |
-| `spaces` | Answer space inside the piece with more of it after (below) |
+| `spaces` | Answer space inside the piece with more of it after (below); the editor sizes, rules, moves and adds them |
 | `marks` | A marking row's max mark ([Marking schemes](#marking-schemes)) |
 | `same` | In place of all the above: `{"same": "<first part>"}`, a part printed in another part's frame (below) |
 

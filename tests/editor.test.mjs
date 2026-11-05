@@ -1555,10 +1555,55 @@ async function copyNeeds() {
   await ctx.close();
 }
 
+// Answer spaces (edspace.js): a part's own under its piece, picked as any thing (a press before it is picked moves
+// nothing), its grip, Blank / Lines / Box, ↑ and ↓ moving it among the piece's rows (its own again under the last), one
+// added between rows, Delete, and undo back to the question as opened
+async function spaces() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const st = () => page.evaluate(() => { const p = ED.q.parts.find(x => x.label === "b"), pc = ED.q.pieces.b;
+    return { pick: ED.space, own: p.space, kind: p.space_style?.k || "blank", inner: (pc.spaces || []).map(s => ({ y: s.y, h: s.h, k: s.k })), text2: pc.objects.find(o => o.t === "text" && o.y > 200)?.y,
+             props: document.querySelector(".ea-props")?.innerText.replace(/\s+/g, " ") || "" }; });
+  const target = async (i = "own") => { const e = page.locator(`.ed-block[data-key="b"] .ed-sp[data-i="${i}"]`); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
+  let b = await target(), s0 = await st();
+  check(!!b && b.height > 100 && s0.own === 394.95 && !s0.pick, "spaces: (b)'s own space drawn under it, nothing picked", JSON.stringify(s0));
+  await page.mouse.move(b.x + b.width / 2, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 120, { steps: 5 }); await page.mouse.up();
+  let s = await st();
+  check(s.pick?.key === "b" && s.pick.i === "own" && s.own === 394.95 && /^Answer space in \(b\)/.test(s.props) && await page.isVisible(".ed-sp.on .ed-tag"), "spaces: a press picks it, its name and settings shown, and moves nothing", JSON.stringify(s));
+  const g = await page.locator(".ed-sp.on .ed-spgrip").boundingBox(), sc = await page.evaluate(() => ED.scale);
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 42 * sc, { steps: 6 }); await page.mouse.up();
+  s = await st();
+  check(Math.abs(s.own - (394.95 + 42)) <= 5.3 && Math.abs(s.own / 10.5 - Math.round(s.own / 10.5)) < 0.01, "spaces: its grip makes it taller, by half lines", String(s.own));
+  await page.click('.ea-props [data-ed="spkind"][data-v="lines"]');
+  s = await st();
+  const n = (s.own - 2 * 24.87) / 27.37;
+  check(s.kind === "lines" && Math.abs(n - Math.round(n)) < 0.01 && /\d+ lines/.test(s.props), "spaces: Lines rules it as the SQA's papers, a whole number of lines", JSON.stringify(s));
+  const h = s.own;
+  await page.keyboard.press("ArrowUp");
+  s = await st();
+  check(!s.own && s.inner.length === 1 && Math.abs(s.inner[0].y - 236.7) < 0.6 && s.inner[0].h === h && s.inner[0].k === "lines" && Math.abs(s.text2 - (236.7 + h)) < 0.6 && s.pick?.i === 0,
+        "spaces: ↑ moves it between the rows, what is under it moved down", JSON.stringify(s));
+  await page.keyboard.press("ArrowDown");
+  s = await st();
+  check(s.own === h && !s.inner.length && Math.abs(s.text2 - 236.7) < 0.6 && s.pick?.i === "own", "spaces: ↓ under the last row: the part's own again", JSON.stringify(s));
+  await page.click('[data-ed="add"][data-v="space"]');
+  const at = await inFrame(page, "q:b", 200, 200);
+  await page.mouse.click(at.x, at.y); await pause(300);
+  s = await st();
+  check(s.inner.length === 1 && Math.abs(s.inner[0].y - 236.7) < 0.6 && s.inner[0].k === "lines" && Math.abs(s.inner[0].h - 104.48) < 0.01 && s.pick?.i === 0 && s.own === h,
+        "spaces: Add › Answer space puts three ruled lines between the rows clicked, picked", JSON.stringify(s));
+  await page.keyboard.press("Delete");
+  s = await st();
+  check(!s.inner.length && !s.pick && Math.abs(s.text2 - 236.7) < 0.6, "spaces: Delete takes it away, what was under it back up", JSON.stringify(s));
+  await page.evaluate(() => { while (ED.undo.length) edUndo(); });
+  check(await page.evaluate(() => !edDirty()), "spaces: undo brings the question back as it opened");
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

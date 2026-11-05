@@ -83,7 +83,7 @@ HIDDEN = SITE / "hidden.json"                                    # {course: {que
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme", "speech"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "zoom.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js",
            "booklet.js", "builder.js", "pdf.js", "cover.js", "library.js", "home.js"]
-EDITOR = ["editor.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
+EDITOR = ["editor.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it;
                                                                  #  the editor's, edit.js, loaded after app.js when it is first opened)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",

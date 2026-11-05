@@ -1,0 +1,287 @@
+// ---------- the answer spaces (docs/site/editor.md, "Answer spaces"): a part's own, under its piece (the part's
+// `space` and `space_style`; the question's own where it has no parts), and those inside a piece with more of it after
+// them (the piece's `spaces`, a note over some: "Space for working"). Each is drawn as the paper prints it, blank, ruled
+// or boxed (a part's own: booklet.js's bdSpaceInk; one inside a piece: renderPiece), and is a thing on the page as any
+// other (the lab's round 13, B, the maintainer, 2026-11-05): pointed at, the outline the others get; a click picks it,
+// its outline, its name and a grip on its foot shown only then, its settings in the settings row (Blank, Lines or Box,
+// its size in lines, Delete); only a space picked is dragged. Its grip makes it taller or shorter by whole lines (a
+// ruled space's pitch, else the paper builder's half line, BD_SNAP); the space itself dragged moves it up or down
+// between the rows of its piece, its note with it (the maintainer: "so that you can place them in the middle of a
+// question"): under the last row it is the part's own, anywhere else one inside, what is under it moved down by it
+// (spShift). ↑ and ↓ move it a place, Delete takes it away. More are added as any other thing (the toolbar's Answer
+// space, then a click: the maintainer), three ruled lines, between the rows clicked or as the part's own under the
+// last (in a course answered in a booklet only its own, never ruled there). A new ruling is the SQA's (Computing Science's 1,055 ruled
+// spaces: the first line 24.87 pt under the top, every 27.37 pt, as far from the last line to the foot; a box 11.67 pt
+// under the top and 24.85 over the foot; from the part's text edge to 19.3 pt short of its piece's width) ----------
+const SP = { first: 24.87, pitch: 27.37, top: 11.67, pad: 24.85, edge: 19.3, max: 690 };
+const SP_RULING = ["k", "first", "pitch", "top", "pad", "x0", "x1"];  // (a ruling's fields, as space_style has them)
+let spDrag = null;                                          // a picked space's grip or body being dragged
+const spInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
+const spBooklet = () => C.profile.answers === "booklet";    // (its own space in the answer booklet, never ruled there)
+// what holds the own space under a piece: a part with none under it, or the question where it has no parts
+function spHolder(key, q = ED.q) {
+  if (!q || q.type === "mcq" || q.pieces?.[key]?.same) return null;
+  const parts = q.parts || [];
+  if (key === "stem") return parts.length ? null : q;
+  const p = parts.find(x => x.label === key);
+  return p && !parts.some(x => x.parent === key) ? p : null;
+}
+// a space by its ref ({key, i}: "own", or its place among the piece's spaces top down): {own, o (its holder or itself),
+// h, st (how it is ruled: null for blank)}
+function spGet(ref, q = ED.q) {
+  if (!ref || !q?.pieces?.[ref.key]) return null;
+  if (ref.i === "own") { const o = spHolder(ref.key, q); return o ? { own: true, o, h: o.space || 0, st: o.space_style || null } : null; }
+  const s = spInner(q.pieces[ref.key])[ref.i];
+  return s ? { own: false, o: s, h: s.h, st: s.k === "blank" ? null : s } : null;
+}
+const spIs = ref => !!ED.space && !!ref && ED.space.key === ref.key && ED.space.i === ref.i;
+const spLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
+const spSize = (h, st) => { const n = spLines(h, st); return h ? `${n} line${n === 1 ? "" : "s"}` : "No space"; };
+function spSnap(h, st) {                                    // a height as the paper's lines allow it (0: none)
+  h = Math.max(0, Math.min(SP.max, h));
+  if (st?.k === "lines") { const n = Math.round((h - 2 * st.first) / st.pitch) + 1; return n < 1 ? 0 : round2(2 * st.first + (n - 1) * st.pitch); }
+  return round2(Math.round(h / BD_SNAP) * BD_SNAP);
+}
+function spRuling(k, key, q) {                              // a new ruling, as the SQA's papers rule theirs
+  if (k === "blank") return null;
+  const piece = q.pieces[key] || {}, texts = (piece.objects || []).filter(o => o.t === "text");
+  const x0 = texts.length ? Math.min(...texts.map(o => o.x || 0)) : 0, x1 = round2((piece.w || 420) - SP.edge);
+  return k === "lines" ? { k, first: SP.first, pitch: SP.pitch, x0, x1 } : { k, top: SP.top, pad: SP.pad, x0, x1 };
+}
+const spFields = st => st ? Object.fromEntries(SP_RULING.filter(f => st[f] != null).map(f => [f, st[f]])) : null;
+// what starts at or under `from` in a piece moved d down (a space opened or closed over it): its objects, its spaces
+// and their notes, where its later page regions start, a tick box's boxes; the piece as much taller
+function spShift(piece, from, d) {
+  if (!d) return;
+  const under = y => y >= from - 0.5, by = y => round2(y + d);
+  for (const o of piece.objects) if (under(o.y || 0)) o.y = by(o.y || 0);
+  for (const s of piece.spaces || []) { if (under(s.y)) s.y = by(s.y); if (s.note != null && under(s.note)) s.note = by(s.note); }
+  for (const r of piece.source || []) if (r.dy > 0 && under(r.dy)) r.dy = by(r.dy);
+  for (const t of piece.ticks || []) for (const b of [t.at, t.box]) if (b && under(b[1])) b[1] = by(b[1]);
+  piece.h = round2(Math.max(0, (piece.h || 0) + d));
+}
+// a space taken out of q: {h, st, notes (its note's objects, y from its top), noteH}; one inside closed up, as
+// closeSpaces does; a part's own set to none
+function spTakeOut(ref, q) {
+  const sp = spGet(ref, q), piece = q.pieces[ref.key];
+  if (!sp) return null;
+  if (sp.own) { delete sp.o.space_style; sp.o.space = 0; return { h: sp.h, st: spFields(sp.st), notes: [], noteH: 0 }; }
+  const s = sp.o, top = s.note ?? s.y, end = s.y + s.h;
+  const notes = piece.objects.filter(o => (o.y || 0) >= top - 0.5 && (o.y || 0) < end - 0.5);
+  piece.objects = piece.objects.filter(o => !notes.includes(o));
+  for (const n of notes) n.y = round2((n.y || 0) - top);
+  piece.spaces = piece.spaces.filter(x => x !== s);
+  if (!piece.spaces.length) delete piece.spaces;
+  spShift(piece, end, top - end);
+  return { h: s.h, st: s.k === "blank" ? null : spFields(s), notes, noteH: round2(s.y - top), top, end };
+}
+// a space put in at y (a row's top, in the piece as it now is), or as the part's own -> its ref
+function spPutIn(key, q, at, it) {
+  const piece = q.pieces[key];
+  if (at.own) {
+    const o = spHolder(key, q);
+    o.space = it.h;
+    if (it.st) o.space_style = it.st; else delete o.space_style;
+    return { key, i: "own" };
+  }
+  spShift(piece, at.y, it.noteH + it.h);
+  const first = piece.objects.findIndex(o => (o.y || 0) >= at.y + it.noteH + it.h - 0.5);
+  piece.objects.splice(first < 0 ? piece.objects.length : first, 0, ...it.notes.map(n => ({ ...n, y: round2(n.y + at.y) })));
+  const s = { y: round2(at.y + it.noteH), h: it.h, ...(it.st || { k: "blank" }), ...(it.notes.length ? { note: round2(at.y) } : {}) };
+  piece.spaces = [...piece.spaces || [], s].sort((a, b) => a.y - b.y);
+  return { key, i: piece.spaces.indexOf(s) };
+}
+
+// ---------- the settings ----------
+function spKind(k) {
+  const ref = ED.space;
+  edChange(q => {
+    const sp = spGet(ref, q);
+    if (!sp || (sp.st?.k || "blank") === k) return;
+    const st = spRuling(k, ref.key, q), h = sp.h || (st ? 2 * SP.first + 3 * SP.pitch : 0);   // (none yet: four lines' worth)
+    if (sp.own) { if (st) sp.o.space_style = st; else delete sp.o.space_style; sp.o.space = spSnap(h, st); return; }
+    for (const f of SP_RULING) delete sp.o[f];
+    Object.assign(sp.o, st || { k: "blank" });
+    spSetH(ref, q, spSnap(h, st));
+  });
+}
+function spSetH(ref, q, h) {                                // (one inside: what is under it moved with its foot)
+  const sp = spGet(ref, q);
+  if (!sp) return;
+  if (sp.own) { sp.o.space = h; return; }
+  spShift(q.pieces[ref.key], sp.o.y + sp.o.h, h - sp.o.h);
+  sp.o.h = h;
+}
+function spStep(d) {
+  const ref = ED.space, sp = spGet(ref);
+  if (!sp) return;
+  const st = sp.st, n = st?.k === "lines" ? Math.max(0, spLines(sp.h, st) + d) : null;
+  const h = st?.k === "lines" ? (n ? 2 * st.first + (n - 1) * st.pitch : 0) : spSnap(sp.h + d * BD_LINE, st);
+  edChange(q => spSetH(ref, q, h), { merge: `sp:${ref.key}:${ref.i}` });
+}
+function spDelete() {
+  const ref = ED.space;
+  ED.space = null;
+  edChange(q => { spTakeOut(ref, q); });
+}
+function spPropsHtml() {
+  const sp = spGet(ED.space);
+  if (!sp) return "";
+  const where = ED.space.key === "stem" ? "the question" : label(ED.space.key), book = sp.own && spBooklet();
+  return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
+    ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="How it is ruled">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
+      `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
+    <span class="ed-spstep">${iconbtn("minus", "A line less", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spSize(sp.h, sp.st))}</b>${iconbtn("plus", "A line more", 'data-ed="spstep" data-d="1"')}</span>
+    <div class="ed-pacts">${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
+}
+
+// ---------- drawn on the sheet (edPieceSheet): a part's own under the piece's frame, the paper made as much taller,
+// its ink in the sheet's pt; over every space, unscaled, what picks it (its outline, name and grip shown when picked) ----------
+function spSheet(el, q, key, left, s) {
+  const holder = spHolder(key, q), inner = spInner(q.pieces[key]);
+  if (!holder && !inner.length) return el;
+  const box = el.querySelector(":scope > .ed-sheet-inner"), frame = box.firstElementChild, piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0);
+  el._sp = { key, s, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };
+  if (!ED.showOrig) {
+    const one = (i, top, h) => `<div class="ed-sp${h ? "" : " ed-spzero"}" data-i="${i}" style="left:${el._sp.x * s}px;width:${el._sp.w * s}px;top:${top * s}px;height:${h * s}px">
+      <span class="ed-tag">Answer space</span><span class="ed-spgrip" title="Drag to make it taller or shorter"><i></i><b></b></span></div>`;
+    el.insertAdjacentHTML("beforeend", `<div class="ed-spaces">${inner.map((sp, i) => one(i, ED_PAD + sp.y, sp.h)).join("")}${holder ? one("own", el._sp.top, holder.space || 0) : ""}</div>`);
+  }
+  if (holder) spPaint(el, holder.space || 0, holder.space_style || null);
+  return el;
+}
+function spPaint(el, h, st) {                               // (a part's own, at h: as drawn, and as a drag goes)
+  const L = el._sp, box = el.querySelector(":scope > .ed-sheet-inner");
+  box.style.height = `${L.base + h}px`;
+  el.style.height = `${(L.base + h) * L.s}px`;
+  let ink = box.querySelector(":scope > .ed-spink");
+  if (!ink) { ink = document.createElement("div"); ink.className = "ed-spink"; box.appendChild(ink); }
+  Object.assign(ink.style, { top: `${L.top}px`, height: `${h}px` });
+  ink.innerHTML = spBooklet() ? "" : bdSpaceInk(st, h, ED_PAD - L.left);
+  const e = el.querySelector(':scope > .ed-spaces > .ed-sp[data-i="own"]');
+  if (e) { e.style.height = `${h * L.s}px`; e.classList.toggle("ed-spzero", !h); e.querySelector(".ed-spgrip b").textContent = spSize(h, st); }
+}
+function spMark() {                                         // (edOverlay: the space picked lit, whichever sheets were kept)
+  if (ED.space && !spGet(ED.space)) ED.space = null;
+  for (const sf of ED.surfaces) for (const e of sf.el.querySelectorAll(":scope > .ed-spaces > .ed-sp")) {
+    const ref = { key: sf.el._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i }, on = spIs(ref);
+    e.classList.toggle("on", on);
+    if (on) { const sp = spGet(ref); e.querySelector(".ed-spgrip b").textContent = spSize(sp.h, sp.st); }
+  }
+}
+
+// ---------- picked, and dragged ----------
+const spRefOf = e => ({ key: e.closest(".ed-sheet")._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i });
+function spPress(ev, base) {                                // (edPointerDown: a press on a space) -> handled
+  const e = ev.target.closest(".ed-sp"), ref = spRefOf(e);
+  if (base.type !== "touch") ev.preventDefault();          // (the page keeps the keys: ↑, ↓, Delete)
+  if (!spIs(ref)) {                                         // (not picked: picked, a drag only once it is)
+    edSelect([]);
+    ED.space = ref;
+    ED.part = ptPartOfFk(`q:${ref.key}`);
+    edRefresh();
+    return true;
+  }
+  const sp = spGet(ref), sf = e.closest(".ed-sheet")._sf;
+  spDrag = { ref, grip: !!ev.target.closest(".ed-spgrip"), sf, sheet: e.closest(".ed-sheet"), x: base.x, y: base.y, id: base.id, h0: sp.h, h: sp.h, st: sp.st, s: sf.s, moved: false };
+  if (spDrag.grip && !sp.own) edBegin();
+  document.body.classList.add(spDrag.grip ? "ed-spsizing" : "ed-spmoving");
+  return true;
+}
+// the places a space can go in a piece, top down: before each row but the first ({y: the row's top, line: where it
+// shows, pt in the frame}), and under the last: the part's own where `own` (it has none, or this is it), else one
+// inside at the last row's foot. band: a space's own [top, foot], its note's objects left out of the rows (they go with it)
+function spPlacesIn(sf, key, band, own) {
+  const inBand = b => band && b.o.y >= band[0] - 0.5 && b.o.y < band[1] - 0.5;
+  const rows = edRows(sf, `q:${key}`, [-Infinity, Infinity], b => b.parent == null && !inBand(b));
+  const out = rows.slice(1).map((r, k) => ({ y: Math.min(...r.items.map(i => i.o.y || 0)), line: (rows[k].bottom + r.vtop) / 2 }));   // (its things' own tops: a space moved back is where it was)
+  const foot = rows.length ? rows.at(-1).bottom : 0;
+  out.push(own && spHolder(key) ? { own: true, line: foot + 3 } : { y: round2(foot), line: foot + 3 });
+  return out;
+}
+function spPlaces(sf, ref) {                                // (a noted one never the part's own: own spaces have no note)
+  const sp = spGet(ref), holder = spHolder(ref.key), noted = !sp.own && sp.o.note != null;
+  return spPlacesIn(sf, ref.key, sp.own ? null : [sp.o.note ?? sp.o.y, sp.o.y + sp.o.h], !noted && (sp.own || !(holder?.space > 0)));
+}
+const spNearest = (places, line) => places.reduce((a, p) => Math.abs(p.line - line) < Math.abs(a.line - line) ? p : a);
+// Add › Answer space: where the click put it (edAddAt's place), three ruled lines, picked
+function spAdd(at) {
+  const [kind, key] = edSplit(at.fk), holder = spHolder(key), book = spBooklet();
+  if (kind !== "q" || ED.q.type === "mcq") return toast(kind !== "q" ? "An answer space goes in the question, not its marking" : "A multiple-choice question is answered in the grid");
+  if (book && !holder) return toast("This course is answered in a booklet: a part's space there is the one under it");
+  if (book && holder.space > 0) return toast("This course is answered in a booklet: this part has its space there");
+  const sf = edSurfaceOf({ fk: at.fk }), place = spNearest(spPlacesIn(sf, key, null, !!holder && !(holder.space > 0)), at.line);
+  const st = book ? null : spRuling("lines", key, ED.q), h = st ? round2(2 * SP.first + 2 * SP.pitch) : 3 * BD_LINE;
+  let ref = null;
+  edChange(q => { ref = spPutIn(key, q, place, { h, st, notes: [], noteH: 0 }); });
+  if (!ref) return;
+  if (!document.activeElement?.closest("#ed-canvas")) document.activeElement?.blur();   // (the Add button lets go of the keys: ↑, ↓, Delete)
+  edSelect([]);
+  ED.space = ref;
+  ED.part = ptPartOfFk(at.fk);
+  edRefresh();
+}
+// where a space is among its places: the one under its band (or the last, the part's own)
+function spPlaceNow(places, ref) {
+  const sp = spGet(ref);
+  if (sp.own) return places.length - 1;
+  const i = places.findIndex(p => !p.own && Math.abs(p.y - (sp.o.y + sp.o.h)) < 1);
+  return i < 0 ? places.length - 1 : i;
+}
+function spMove(ref, at) {                                  // (one undo step; the space picked where it went)
+  let now = null;
+  edChange(q => {
+    const it = spTakeOut(ref, q);
+    if (!it) return;
+    const to = at.own ? at : { y: it.end != null && at.y >= it.end - 0.5 ? round2(at.y - (it.end - it.top)) : at.y };
+    now = spPutIn(ref.key, q, to, it);
+  });
+  if (now) { ED.space = now; edRefresh(); }
+}
+function spMoveBy(d) {                                      // ↑ and ↓: a place up or down
+  const ref = ED.space, sf = edSurfaceOf({ fk: `q:${ref.key}` });
+  if (!sf) return;
+  const places = spPlaces(sf, ref), i = spPlaceNow(places, ref), j = i + d;
+  if (j < 0 || j >= places.length || j === i) return;
+  spMove(ref, places[j]);
+}
+addEventListener("pointermove", ev => {
+  const d = spDrag;
+  if (!d || ev.pointerId !== d.id) return;
+  if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
+  d.moved = true;
+  if (d.grip) {
+    const h = spSnap(d.h0 + (ev.clientY - d.y) / d.s, d.st);
+    if (h === d.h) return;
+    d.h = h;
+    if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);
+    else { spSetH(d.ref, ED.q, h); edRefresh(); }           // (one inside: drawn again as it goes, one step at its end)
+    return;
+  }
+  d.places ||= spPlaces(d.sf, d.ref);                       // (the body: the place it would go, shown as a line)
+  const fr = d.sf.frames.find(f => f.fk === `q:${d.ref.key}`), b = fr.el.getBoundingClientRect(), py = (ev.clientY - b.top) / d.s;
+  d.at = spNearest(d.places, py);
+  const base = d.sf.el.getBoundingClientRect();
+  d.sf.over.querySelector(".ed-addghost")?.remove();
+  d.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left}px;top:${b.top - base.top + d.at.line * d.s}px;width:${b.width}px"></div>`);
+});
+function spDragEnd(done) {
+  const d = spDrag;
+  if (!d) return;
+  spDrag = null;
+  document.body.classList.remove("ed-spsizing", "ed-spmoving");
+  d.sf.over.querySelector(".ed-addghost")?.remove();
+  if (d.grip && !spGet(d.ref)?.own) {                       // (one inside: changed as it went, one step; let go of, as it was)
+    if (done) return edCommit();
+    const was = ED.gestBefore;
+    ED.gestBefore = null;
+    return was ? edRestore(was) : edRefresh();
+  }
+  if (d.grip) return done && d.h !== d.h0 ? edChange(q => spSetH(d.ref, q, d.h)) : edRefresh();
+  if (done && d.moved && d.at) {
+    const now = spPlaceNow(d.places, d.ref);
+    if (d.places[now] !== d.at) spMove(d.ref, d.at);
+  }
+}
+addEventListener("pointerup", ev => { if (spDrag && ev.pointerId === spDrag.id) spDragEnd(true); });
+addEventListener("pointercancel", ev => { if (spDrag && ev.pointerId === spDrag.id) spDragEnd(false); });

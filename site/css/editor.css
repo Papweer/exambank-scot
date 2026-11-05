@@ -68,6 +68,34 @@
   .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 46px); }
 }
 .ed-hover { position: absolute; border: 1px dashed var(--overlay1); border-radius: 3px; }
+/* ---------- answer spaces (edspace.js): a part's own under its piece, ruled in the sheet's pt; over each space its target,
+   as any thing: outlined when pointed at; picked, its outline, its name and its grip (dragged only then) ---------- */
+.ed-spink { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first) */
+.ed-sp { position: absolute; pointer-events: auto; }
+.ed-sp.ed-spzero::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; }   /* (none yet: a strip on its line) */
+.ed-sp:hover:not(.on)::after { content: ""; position: absolute; inset: -2px; border: 1px dashed var(--overlay1); border-radius: 3px; pointer-events: none; }
+.ed-sp.on { cursor: grab; }
+.ed-sp.on::after { content: ""; position: absolute; inset: -3px; border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; }
+.ed-sp > :is(.ed-tag, .ed-spgrip) { display: none; }
+.ed-sp.on > .ed-tag { display: block; left: -4.5px; bottom: calc(100% + 7px); }
+.ed-sp.on > .ed-spgrip { display: grid; }
+.ed-spgrip { position: absolute; z-index: 1; left: 0; right: 0; bottom: -12px; height: 18px; place-items: center; cursor: ns-resize; touch-action: none; }
+.ed-spgrip i { width: 40px; height: 6px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 2px var(--base); }
+.ed-spgrip b { position: absolute; left: calc(50% + 28px); padding: 0 6px; border-radius: 5px; background: var(--text); color: var(--base); font: 600 11px/18px var(--font);
+  white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; }
+.ed-spgrip:hover b, .ed-spsizing .ed-sp.on .ed-spgrip b { opacity: 1; }
+body:is(.ed-spmoving, .ed-spsizing) { user-select: none; }
+body.ed-spmoving, body.ed-spmoving * { cursor: grabbing !important; }
+body.ed-spsizing, body.ed-spsizing * { cursor: ns-resize !important; }
+.ed-spkind { width: auto; }
+.ed-spkind button { padding-inline: 10px; }
+.ed-spstep { display: inline-flex; align-items: center; gap: 2px; }
+.ed-spstep b { min-width: 62px; text-align: center; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .ed-spgrip { bottom: -18px; height: 30px; } .ed-spgrip i { width: 56px; height: 8px; }
+  .ed-sp.ed-spzero::before { top: -10px; height: 20px; }
+}
 .ed-inbox { position: absolute; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 5px;
             background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .ed-band { position: absolute; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 2px; }

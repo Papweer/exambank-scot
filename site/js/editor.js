@@ -44,6 +44,7 @@ const ED = {
   part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
                                                             //  "q", the question): its details in the panel, lit on the page and in the sidebar
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
+  space: null,                                              // an answer space picked: {key (its piece), i ("own", or its place among the piece's), edspace.js}
   hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
   partsOpen: false,                                         // Parts ▾ open (edpage.js, edPartsMenu)
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
@@ -105,7 +106,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", space: null });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -290,7 +291,7 @@ function edPieceSheet(q, key, left, wPt, s) {
   const piece = q.pieces[key];
   const p = renderPiece(fillSlots(q, piece, q.source?.q ?? 1), q.style, { fill: true });
   sizeFrame(p, piece, left);
-  return edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
+  return spSheet(edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s)), q, key, left, s);   // (its answer spaces: edspace.js)
 }
 // A part's marking drawn apart from the row above it (under its part, without the header) has the line along its top
 // that the scheme prints as the row above's bottom: drawn on the table of its first row where that table has no rule
@@ -401,7 +402,7 @@ function edCanvas(box) {
     blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
   }
   for (const b of blocks) b.sig = JSON.stringify(b.sig);
-  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null,
+  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null, q.space ?? null, q.space_style ?? null,
                               q.ms_head ?? null, (q.parts || []).map(({ meta, ...p }) => p), printedSteps(q)]);
   const was = ED.drawn;
   ED.surfaces = [];
@@ -554,6 +555,7 @@ function edOverlay() {
     sf.over.appendChild(box);
     tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
   }
+  spMark();                                                  // (the answer space picked: edspace.js)
 }
 function edEmptyHints(sf) {                                 // an empty text: where its words go ("Type here", "Option C")
   if (ED.showOrig || !sf.frames.some(fr => [...CORE.frame.walk(edObjects(fr.fk))].some(([o]) => o.t === "text" && !txHasText(o)))) return;   // (none: its boxes not measured)
@@ -567,6 +569,7 @@ function edEmptyHints(sf) {                                 // an empty text: wh
 }
 function edSelect(refs, { keepInside = false } = {}) {
   refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
+  ED.space = null;                                          // (an answer space picked let go of: edspace.js picks one after this)
   if (ET && !(refs.length === 1 && edSame(refs[0], ET.ref))) txEnd({ quiet: true });   // (picking something else ends the typing)
   if (ED.tbSel && !(refs.length === 1 && edSame(refs[0], ED.tbSel))) ED.tbSel = null;  // (and lets go of a table's cells)
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
@@ -718,6 +721,7 @@ function edPointerDown(ev) {
   const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
   const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
+  if (ev.target.closest(".ed-sp") && spPress(ev, base)) return;   // (an answer space: edspace.js)
   const sf = sheet._sf, at = edAt(sf, ev);
   const tb = tbPointerDown(ev, sf, at, base);               // (a picked table's lines, bars and cells first: edtables.js)
   if (tb === true || tb === "button") return;
@@ -746,6 +750,7 @@ function edLongPress() {                                    // a finger held sti
   edBandDraw(p, p.at);
 }
 function edPointerMove(ev) {
+  if (spDrag) return;                                       // (an answer space dragged: edspace.js)
   if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
   const p = edPress;
   if (ED.arming && ev.pointerType === "mouse") {            // (where the thing to add would go, shown as the mouse moves)
@@ -1043,7 +1048,7 @@ function edKey(ev) {                                        // (in the capture p
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.arming) return edArm(null);
-    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } return edUp(); }
+    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.space) { ED.space = null; return edRefresh(); } return edUp(); }
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
@@ -1056,6 +1061,10 @@ function edKey(ev) {                                        // (in the capture p
   if (ev.key === "Tab" && onPage && (ED.sels.length || ED.tbSel)) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }   // (nothing picked: Tab leaves the page)
   if (ED.tbSel && onPage && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); return tbClear(); }   // (a table's cells: what they hold)
   if (ED.tbSel && onPage && ev.key === "Enter") { ev.preventDefault(); return tbTypeIn(ED.tbSel, ED.tbSel, null, null); }
+  if (ED.space && onPage && !ED.sels.length) {              // (an answer space: ↑ and ↓ a place, Delete away)
+    if (ev.key === "ArrowUp" || ev.key === "ArrowDown") { ev.preventDefault(); return spMoveBy(ev.key === "ArrowUp" ? -1 : 1); }
+    if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return spDelete(); }
+  }
   if (!ED.sels.length) return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (arrows[ev.key]) { ev.preventDefault(); return edNudge(...arrows[ev.key], ED_NUDGE[ev.shiftKey ? 1 : 0]); }
@@ -1081,6 +1090,7 @@ function edSelectAll() {
   edSelect(list.map(o => ({ fk, id: o.id })), { keepInside: true });
 }
 function edDelete() {
+  if (!ED.sels.length && ED.space) return spDelete();
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
   if (!objs.length) return;
   if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
@@ -1149,7 +1159,7 @@ function edAlign(how) {                                     // several picked th
 // nearest, up or down), at the place between what the piece holds that is nearest: before or after a row of it (things
 // side by side are one row), at the piece's text edge; in a marking row, in the column clicked. What comes after it
 // moves down to make room, keeping its gap.
-const ED_ADD = { text: "Text", maths: "Formula", picture: "Picture", table: "Table" };
+const ED_ADD = { text: "Text", maths: "Formula", picture: "Picture", table: "Table", space: "Answer space" };
 const ED_GAP = 8;                                           // pt above an added thing, at most (a smaller gap there: that one)
 function edAdd(kind, at = null) {                           // at: where it goes (edAddAt); none, the next click or tap on the page
   if (ED.showOrig) return toast("Back to your copy first");
@@ -1157,6 +1167,7 @@ function edAdd(kind, at = null) {                           // at: where it goes
   edArm(null);
   if (kind === "maths") return txFormula({ fresh: true, at });
   if (kind === "table") return tbNew(at);
+  if (kind === "space") return spAdd(at);
   if (kind === "picture") {
     const input = document.createElement("input");
     input.type = "file"; input.accept = "image/png,image/jpeg,image/svg+xml";
@@ -1409,7 +1420,7 @@ const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
-  if (kind === "props") return ED.sels.length && !ED.showOrig ? edPropsHtml() : "";
+  if (kind === "props") return ED.showOrig ? "" : ED.sels.length ? edPropsHtml() : ED.space ? spPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
   if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, k: cur };
@@ -1441,7 +1452,7 @@ function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.space, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
@@ -1504,6 +1515,9 @@ function edAction(t) {
     case "redo": return edRedo();
     case "save": return edSave();
     case "add": return edAdd(d.v);
+    case "spkind": return spKind(d.v);
+    case "spstep": return spStep(Number(d.d));
+    case "spdel": return spDelete();
     case "disarm": return edArm(null);
     case "delete": return edDelete();
     case "cut": return edCut();

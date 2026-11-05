@@ -232,9 +232,9 @@ The constants are in editor.js: `ED_SLOP` (px a click may miss by: mouse 3, pen 
 press is a drag: mouse and pen 4, touch 8), `ED_NUDGE` (0.5 and 5 pt), `ED_SNAP` (8 px), `ED_LONG` (500 ms), `ED_DBL`
 (400 ms, a double click or tap).
 
-## Adding a text, formula, picture or table
+## Adding a text, formula, picture, table or answer space
 
-Text, Formula, Picture or Table in the Add group arms the button; the next click or tap on the page places the new
+Text, Formula, Picture, Table or Answer space in the Add group arms the button; the next click or tap on the page places the new
 thing, and a strip under the toolbar says so (Esc, Cancel or the same button lets go). With a mouse a line shows the
 place as the pointer moves. A finger places on lifting, so a scroll can still follow.
 
@@ -260,8 +260,40 @@ stay at the piece's start (`edPinned`); a marks slot rides the line of the text 
 | Formula | The formula editor opens; Done places a text holding the formula, as wide as it is drawn |
 | Picture | A PNG, JPEG or SVG file, at most 240 pt wide (or the room, or its pixels × 0.75). A picture over 2000 px across is made 2000 px across: a JPEG as a JPEG at quality 0.85, any other as a PNG, its transparency kept (`edPictureData`). It is kept as a data URL. |
 | Table | Three columns of 80 pt by three rows of 22 pt, every line drawn, a text in each cell, as a row or column added has (`tbNew`, `tbFillLine`) |
+| Answer space | Three ruled lines between the rows clicked, or the part's own under its last row where it has none, picked ([Answer spaces](#answer-spaces)) |
 
 Drawing shapes has no button ([gaps](#known-problems-and-gaps)).
+
+## Answer spaces
+
+A part's own answer space, under its piece (the part's `space` and `space_style`; the question's own where it has no
+parts), and those inside a piece with more of it after them (the piece's `spaces`, some under a note such as "Space
+for working": [../format.md](../format.md#a-piece)) are each drawn as the paper prints them, blank, ruled or boxed, and
+are things on the page as any other (`edspace.js`; the lab's round 13, B, with the maintainer's notes of 2026-11-05).
+A part's own is drawn under the piece's frame, the sheet made as much taller (`spSheet`); one inside, by the piece
+(`renderPiece`). Over each, unscaled, is its target (`.ed-sp`):
+
+- **Pointed at**, the dashed outline the other things get; nothing else shows until it is picked.
+- **A click picks it** (`ED.space`: its piece and `"own"` or its place among the piece's spaces): its outline, its
+  name and a grip on its foot, its settings in the settings row: Blank, Lines or Box, its size in lines with − and +,
+  Delete. Only a picked space is dragged: a press on one not picked picks it and moves nothing.
+- **Its grip** makes it taller or shorter: a ruled space by whole lines (its pitch, with as much under the last line as
+  over the first), any other by the paper builder's half line (`BD_SNAP`, 10.5 pt). One inside moves what is under it
+  as it goes (one undo step: `edBegin`, `edCommit`).
+- **Dragged, the space moves** up or down between the rows of its piece (`edRows`; a line shows the place): it is
+  taken out (closed up, as `closeSpaces` does, its note's objects going with it) and put in before the row (what is
+  under it moved down by it, `spShift`: the objects, the later spaces and notes, where later page regions start, a tick
+  box's boxes, the piece's height). Under the last row it is the part's own where the part has none (or it is that
+  one); one with a note stays one inside. ↑ and ↓ move it a place, Delete takes it away (a part's own: none).
+- **Lines or Box** given to a space rules it as the SQA's papers rule theirs (measured on Computing Science's 1,055
+  ruled spaces): lines every 27.37 pt from 24.87 pt under its top, as far from the last line to its foot; a box 11.67
+  pt under its top and 24.85 pt over its foot; from the part's text edge to 19.3 pt short of its piece's width. A
+  space given Lines or Box with none yet gets four lines' worth.
+- **A course answered in a booklet** (`answers: "booklet"`): a part's own is its space there, never ruled (no
+  switch), and a space is added only as a part's own.
+
+The paper builder prints each as set (`bdExamSpace`, `bdSpaceInk`, `bdSlices`); every other page closes them up, as
+before. A multiple-choice question has none.
 
 ## Text
 
@@ -639,6 +671,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 | `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)`, `edTypesetRuns` (in app.js: the builder typesets a given's formula with it) |
 | `site/js/edtables.js` | Tables (`tbInsert`, `tbDelete`, `tbMove`, `tbMerge`, `tbSplit`, `tbLines`, the bars and lines on screen, typing in cells) and options (`optSwap`) |
 | `site/js/edparts.js` | The parts: the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the list in Parts ▾, Part's places, the settle animation |
+| `site/js/edspace.js` | Answer spaces: drawn (`spSheet`, `spPaint`), picked (`spPress`, `spMark`), sized, ruled, moved (`spPlaces`, `spMove`, `spShift`) and added (`spAdd`); their settings (`spPropsHtml`) |
 | `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`); what is missing (`dtWarnings`) is in bank.js, which My library badges with too |
 | `site/js/edpage.js` | The page (`renderEdit`, `edPageHtml`), the way in (`editQuestion`, `edNewQuestion`), saving (`edSave`), drafts, Cancel, versions, the original, the notes |
 | `site/js/bank.js` | Your questions in IndexedDB (`BK`): records, versions, drafts, pictures as data or object URLs, index entries for yours, the bank file ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
@@ -660,8 +693,8 @@ resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the
 MathJax, the settings), `tables`, `tablerows`, `options`, `details` (and the parts), `saving` (a copy, a draft over a
 reload, versions, Cancel, My questions, a new question, the bank's question changed, Browse's filter for your own, the
 builder taking your copy), `copies` (a copy with a drawing reopened after a reload), `storage`, `fixes`, `rulewidths`
-`redraw` (a change drawing again only its own sheet, its undo, a drag given up, new marks) and `mathjax` (`\cancel` with
-`enclose.js` arriving last). It fails on any failed check,
+`redraw` (a change drawing again only its own sheet, its undo, a drag given up, new marks), `mathjax` (`\cancel` with
+`enclose.js` arriving last) and `spaces` (an answer space picked, sized, ruled, moved with ↑ and ↓, added, deleted). It fails on any failed check,
 page error or console error. Both need a build (`site/build.py`); they serve their own copy of it
 ([overview.md](overview.md#tests)).
 
