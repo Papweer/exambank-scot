@@ -270,6 +270,10 @@ the converter's re-setting and text overrides and the editor's adding.
   places; a thing with nothing over it stays.
 - **Shapes stretch.** A drawn upright (a column's rule, a box's side) keeps what lies inside it inside, so its foot
   moves with them; placing runs again until no shape changes (at most 3 passes, `PASSES`).
+- **Joints go with their rule.** A short shape (no taller than 4 pt) whose foot stands on a flat one, within 0.5 pt of
+  its top (`STANDS`) and within its span, moves with it when nothing over it moved it: a cell's joint drawn at a row's
+  foot, its column's rule printed only there (revised Higher Chemistry 2012 MS Q3 (b)'s label columns, left above the
+  rule when a hand fix grew the row).
 - **Answer spaces** go with what is above them, their note too.
 - **The measure** (each optional): `height(o)`, a thing's height now (a text's as the layout sets it); `was(o)`, its top
   and bottom before (a thing added is given `[f, f]`, `f` the foot of the place it went in, so what is under it keeps

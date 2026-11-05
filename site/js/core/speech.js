@@ -144,6 +144,7 @@ export function texSpeak(tex) {                           // -> {words, unknown:
     if (SILENT.has(c)) return [];
     if (DELIMITED.has(c)) return delimiter();
     if (KERNS.has(c)) { kern(); return []; }
+    if (c === "raise" || c === "lower") { raw(); return arg(); }   // (moved up or down by its length, unsaid: a hand fix's \raise{0.225em}{…})
     if (c in DROPPED) { optional(); for (let k = 0; k < DROPPED[c]; k++) raw(); return []; }
     if (WORDS.has(c)) { const w = raw().trim(); return w ? [word(SAY[w] ?? w)] : []; }
     if (CONTENT.has(c)) { const x = arg(); op = x.at(-1)?.op || false; return x; }

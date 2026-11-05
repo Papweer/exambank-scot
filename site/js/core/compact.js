@@ -6,7 +6,8 @@
 // children, h}) or a table ({t: "table", rows, cells}). A frame or a group keeps the space under its lowest content
 // (it grows or shrinks with it); a table's row grows to hold its cells, keeping the row's own space under them (a
 // spanning cell's growth goes to its last row); a figure is rigid; a drawn shape (a column's rule, a box) keeps what
-// lies inside it inside, so its foot moves with them; an answer space goes with what is above it, its note too.
+// lies inside it inside, so its foot moves with them, and a short one standing on a rule that moved goes with it; an
+// answer space goes with what is above it, its note too.
 // The measure (each optional):
 //   height(o)      a thing's height now (a text as the layout sets it); undefined: its h
 //   was(o)         its top and bottom before, [y0, y1] in its container; undefined: [y, y + its h (or its height)]. A
@@ -19,6 +20,7 @@
 export const ABOVE = 2;      // pt: a thing starting above another is above it though their boxes overlap this much
 const SIDE = 0.5;            // pt: things this close side by side count as one over the other
 const PASSES = 3;            // a shape stretched moves what is under it: placed again (twice is enough in practice)
+const STANDS = 0.5;          // pt: a short shape whose foot is this near a flat shape's top, within its span, stands on it
 
 const sum = (a, i = 0, j = a.length) => { let s = 0; for (let k = i; k < j; k++) s += a[k]; return s; };
 const round = v => Math.round(v * 100) / 100;
@@ -93,6 +95,12 @@ function settle(list, m, spaces = []) {
       if (Math.abs(h - s.h) > 0.005) { s.h = h; moved = true; }
     }
     if (!moved) break;
+  }
+  for (const it of items) {                // (a short shape standing on a flat one that moved goes with it: a cell's joint
+    if (it.o?.t !== "shape" || tall(it) || flat(it) || Math.abs(it.ny - it.y) > 0.005) continue;   //  at a row's foot, its column's
+    const on = items.find(p => p !== it && p.o?.t === "shape" && flat(p) && Math.abs(it.bottom - p.top) <= STANDS   //  rule printed only
+      && p.x0 - SIDE <= it.x0 && it.x1 <= p.x1 + SIDE && Math.abs(p.ny - p.y) > 0.005);                         //  there, nothing over
+    if (on) it.ny = it.y + (on.ny - on.y);                                                                       //  it to push it down)
   }
   let now = -Infinity, was = -Infinity;
   for (const it of items) {

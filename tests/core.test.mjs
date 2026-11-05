@@ -125,6 +125,15 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   compact({ h: 40, objects: [tb] }, grown({ span: 46 }));
   check(near(tb.rows[0], 20) && near(tb.rows[1], 30), "compact: a spanning cell grows its last row", JSON.stringify(tb.rows));
 }
+// a short rule standing on the foot rule (a cell's joint, its column drawn only there, nothing over it) goes with the
+// foot as it moves; one standing clear of it stays (revised Higher Chemistry 2012 MS Q3 (b)'s label columns)
+{
+  const foot = { t: "shape", x: 0, y: 60, w: 400, h: 0 }, joint = { t: "shape", x: 50, y: 59.52, w: 0, h: 0.48 }, apart = { t: "shape", x: 50, y: 40, w: 0, h: 0.48 };
+  const f = { h: 61, objects: [text("a", 100, 0, 200, 20), foot, joint, apart] };
+  compact(f, grown({ a: 30 }));
+  check(near(foot.y, 70) && near(joint.y, 69.52) && near(apart.y, 40), "compact: a joint standing on the moved foot rule goes with it", JSON.stringify([foot.y, joint.y, apart.y]));
+}
+
 // an option group grows with its texts; a figure is rigid (its labels are not compacted)
 {
   const opt = { t: "group", role: "option", x: 0, y: 0, w: 200, h: 30, children: [text("o1", 10, 0, 180, 12), text("o2", 10, 14, 180, 12)] };
