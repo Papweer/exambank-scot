@@ -1,4 +1,8 @@
 {
+  "old_ah_2009_p1_q13": [
+    {"piece": "ms.q", "was": "∞", "runs": [{"tex": "\\infty", "size": 12}],
+     "why": "\"⇒ … as x → ∞\": the ∞ read apart from its formula, a lone sign in the house face beside the formula's serif; set as a formula (the maintainer's list, ; the formula before it, printed twice in the row, cannot be told apart)"}
+  ],
   "old_ah_2014_p1_q13": [
     {"piece": "ms.q", "was": "andsosin ", "runs": [{"s": "and so sin "}],
      "why": "MathType's words in the formula's line, 0.1 em apart with no space characters: under the half word space that puts a left-out space back, which spaced letters elsewhere need"}

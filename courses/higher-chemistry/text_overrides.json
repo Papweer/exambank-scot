@@ -1,1 +1,61 @@
-{}
+{
+ "old_higher_2009_p2_q14": [
+  {
+   "piece": "a",
+   "was": "Volume of 0·︀1 mol l",
+   "runs": [
+    {
+     "s": "Volume of 0·︀1 mol l",
+     "font": "serif"
+    }
+   ],
+   "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list, ; its superscript 3, printed thrice in the part, cannot be told apart)"
+  },
+  {
+   "piece": "a",
+   "was": "–1",
+   "runs": [
+    {
+     "s": "–1",
+     "size": 7,
+     "sup": 1,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list, ; its superscript 3, printed thrice in the part, cannot be told apart)"
+  },
+  {
+   "piece": "a",
+   "was": "sodium hydroxide to",
+   "runs": [
+    {
+     "s": "sodium hydroxide to",
+     "font": "serif"
+    }
+   ],
+   "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list, ; its superscript 3, printed thrice in the part, cannot be told apart)"
+  },
+  {
+   "piece": "a",
+   "was": "neutralise 20 cm",
+   "runs": [
+    {
+     "s": "neutralise 20 cm",
+     "font": "serif"
+    }
+   ],
+   "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list, ; its superscript 3, printed thrice in the part, cannot be told apart)"
+  },
+  {
+   "piece": "a",
+   "was": " acid",
+   "runs": [
+    {
+     "s": " acid",
+     "font": "serif"
+    }
+   ],
+   "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list, ; its superscript 3, printed thrice in the part, cannot be told apart)"
+  }
+ ]
+}

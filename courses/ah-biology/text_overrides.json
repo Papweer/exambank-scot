@@ -40,5 +40,91 @@
    ],
    "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
   }
+ ],
+ "old_ah_2009_p3_q4": [
+  {
+   "piece": "d",
+   "was": "0·︀7",
+   "runs": [
+    {
+     "s": "0·︀7",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀6",
+   "runs": [
+    {
+     "s": "0·︀6",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀5",
+   "runs": [
+    {
+     "s": "0·︀5",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀4",
+   "runs": [
+    {
+     "s": "0·︀4",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀3",
+   "runs": [
+    {
+     "s": "0·︀3",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀2",
+   "runs": [
+    {
+     "s": "0·︀2",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  },
+  {
+   "piece": "d",
+   "was": "0·︀1",
+   "runs": [
+    {
+     "s": "0·︀1",
+     "size": 10,
+     "font": "serif"
+    }
+   ],
+   "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
+  }
  ]
 }
