@@ -22,6 +22,7 @@ import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { claimedSides, type SideFormula } from "../structure/region.ts";
+import { replacedFormulas } from "../assemble/textfixes.ts";
 
 export const WIDTH = 0.05;          // of its printed width (a formula over 2 em wide)
 export const ACROSS = 0.25;         // em
@@ -124,9 +125,10 @@ function apart(fs: readonly SideFormula[]): Map<SideFormula, SideFormula> {
 export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts: Record<string, number> = { formulas: 0, failing: 0 };
   if (ctx.course.config.formulas === false) return { failures, counts };
+  const replaced = replacedFormulas(ctx);           // (one a hand fix replaced: drawn as the fix sets it)
   for (const s of claimedSides(ctx)) {
     const side = s.side;
-    const runs = formulaRuns(ctx, s), typeset = runs.filter((r) => r.typeset.ok);   // (their printed inks made together:
+    const runs = formulaRuns(ctx, s).filter((r) => !replaced.has(`${side === "ms" ? "ms." : ""}${s.pieces[r.f.piece]?.key}|${r.f.tex}`)), typeset = runs.filter((r) => r.typeset.ok);   // (their printed inks made together:
     const inks = printedInks(ctx, s.doc, typeset.map(({ f }) => ({ ...f, glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k) })));   //  a page run once)
     const printed = new Map(typeset.map((r, i) => [r, inks[i]!]));
     const against = apart(runs.map((r) => r.f));

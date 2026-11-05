@@ -286,7 +286,8 @@ Both are applied to the frames as printed, before re-setting.
   exactly once in the piece. An entry's `w` sets the text's width too, where its runs join a printed line's words that
   were set as texts apart (old Higher Biology 2012 MS Q5 (a)(i)'s first line, its spaces stretched wide in print: one text
   at the first's place, the others emptied). The text grows and its frame with
-  it (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
+  it (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage. `assemble/textfixes.ts` reads the file
+  for both: the maths check leaves out a formula an entry replaced.
 
 ### Moves
 

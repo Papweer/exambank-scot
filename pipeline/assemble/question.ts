@@ -10,10 +10,8 @@
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
 // the work file is where it printed, before re-setting moved it.
 
-import path from "node:path";
 import { compact } from "../../site/js/core/compact.js";
 import { isSelector } from "../core/chars.ts";
-import { readJsonOr } from "../core/json.ts";
 import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
@@ -44,6 +42,7 @@ import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 import { dropped, inside, movedExtent, movesOf, opsIn, shifts, type Move } from "./moves.ts";
+import { textFixes } from "./textfixes.ts";
 
 type Json = Record<string, unknown>;
 /** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
@@ -191,8 +190,7 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
  *  print's one for one: the comparison takes them as known) */
 function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): { stale: string[]; edited: Set<ObjIR> } {
   const stale: string[] = [], edited = new Set<ObjIR>();
-  const fixes = readJsonOr<Record<string, { piece: string; after?: string; was?: string; runs: Run[]; w?: number }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
-  for (const fix of fixes) {
+  for (const fix of textFixes(ctx)) {
     const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
     const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
     const spots: [TextIR, Run[], number, number][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)

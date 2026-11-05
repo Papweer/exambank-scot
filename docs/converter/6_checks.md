@@ -64,9 +64,13 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   the replay no longer writes into a figure). A material number of another question in the question's paper words
   ("Map Q1A" in question 2) is a `foreign` failure, the coverage stage's, as review reasons are (the export stage's own
   failures stop export-site: a reason a verdict clears must not), malformed: a region given to the wrong question (`foreignMaterial`,
-  `checks/coverage.ts`; , Higher Geography 2016's maps passed as ok). It keys on the numbering alone, never
-  on the word before it, so a quartile's "Q3" (AH Statistics 2021, 2022 Q1, 2025 P2 Q2) and a quarter's "Q1" (N5
-  Economics 2021 Q2) and a charge's "Q1" (AH Physics' Q₁ and Q₂) are listed too, each cleared once by a verdict. A text
+  `checks/coverage.ts`; , Higher Geography 2016's maps passed as ok). It keys on how the numbering prints,
+  never on the word before it: the papers print a material number as plain text ("Diagram Q13A", "Photograph Q8B",
+  "Image for Q8"), so a Q whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃: AH Physics, AH
+  Statistics 2025 P2 Q2), one in the code face a program's output (AH Statistics 2021-22 Q1's quartiles), and numbers
+  running three on end with the question's own among them number something of its own (N5 Economics 2021 Q2's quarters
+  Q1 to Q4): a question's material is numbered for it alone (Q8A, Q8B), so no misplaced region runs so. Those ten false
+  alarms are none. A text
   whose letters or digits stand one over another by `OVERPRINT` (0.75) of the narrower's width, on one baseline, is
   `overprinted` (coverage's too), malformed: a label printed
   twice and read as two ("11000" for 100: revised AH Biology 2014 Q1). The drawn text's characters pair
@@ -196,7 +200,9 @@ its frame's move, so only what the re-set moved reads as a new overlap.
 
 ### maths
 
-`checks/maths.ts`, on a course with formulas: each formula of each side as MathJax sets it against its print. A
+`checks/maths.ts`, on a course with formulas: each formula of each side as MathJax sets it against its print, but one
+a `text_overrides.json` entry replaced (`assemble/textfixes.ts` `replacedFormulas`: its piece and its LaTeX as read),
+whose drawing is the hand fix's (old Higher Mathematics 2014 MS Q21's dy/dx row stayed "Malformed" once fixed). A
 formula fails with its worst reason's code, in this order:
 
 | Code | Fails when |

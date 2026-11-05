@@ -128,19 +128,30 @@ export function borders(ctx: QuestionContext): StageFailure[] {
 
 /** a material number ("Q1A", "Q7": a map's or a diagram's, as the papers number them) in the question's paper words that
  *  is another question's: a region given to the wrong question (: Higher Geography 2016's maps, passed as
- *  ok). Keyed on the numbering alone, not on the word before it, so a quartile "Q3" or a quarter "Q1" is listed too (AH
- *  Statistics 2021-22 Q1, N5 Economics 2021 Q2): a verdict clears them */
+ *  ok). The papers print a material number as plain text ("Diagram Q13A", "Photograph Q8B", "Image for Q8"), so a Q
+ *  whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃: AH Physics, AH Statistics 2025 Q2) and one
+ *  in the code face a program's output (AH Statistics 2021-22 Q1's quartiles); and numbers running three on end, the
+ *  question's own among them, number something of its own (N5 Economics 2021 Q2's quarters Q1 to Q4): a question's
+ *  material is numbered for it alone (Q8A, Q8B), so no misplaced region runs so */
 const MATERIAL = /(?<![\w.])Q(\d{1,2})[A-Z]?(?!\w)/g;
 export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): StageFailure[] {
-  const found = new Set<string>(), ids: string[] = [];
+  const found = new Set<string>(), ids: string[] = [], numbers = new Set<number>();
   let piece: string | undefined;
   for (const [key, frame] of Object.entries(q.pieces)) for (const [o] of walk(frame.objects ?? [])) {
     if (o.t !== "text" || !o.id) continue;
-    const s = (o.paras ?? []).flatMap((p) => p.runs.map((r) => r.s ?? "")).join(""), mine = [...s.matchAll(MATERIAL)].filter((m) => Number(m[1]) !== q.source.q);
-    if (!mine.length) continue;
-    for (const m of mine) found.add(m[0]);
+    const runs = (o.paras ?? []).flatMap((p) => p.runs), of: number[] = [];   // (each character's run)
+    runs.forEach((r, k) => { for (let i = 0; i < (r.s ?? "").length; i++) of.push(k); });
+    const s = runs.map((r) => r.s ?? "").join(""), mine = [...s.matchAll(MATERIAL)].filter((m) => {
+      const letter = runs[of[m.index!]!]!, digit = runs[of[m.index! + 1]!]!;
+      return !digit.sub && !digit.sup && letter.font !== "code";
+    });
+    for (const m of mine) numbers.add(Number(m[1]));
+    const others = mine.filter((m) => Number(m[1]) !== q.source.q);
+    if (!others.length) continue;
+    for (const m of others) found.add(m[0]);
     ids.push(o.id); piece ??= key;
   }
+  if ([...numbers].some((n) => numbers.has(n + 1) && numbers.has(n + 2)) && numbers.has(q.source.q)) return [];
   return found.size ? [{ code: "foreign", side: "paper", ...(piece ? { piece } : {}), ids, message: `material numbered for another question (${[...found].join(", ")}) in question ${q.source.q}: a region given to the wrong question?` }] : [];
 }
 
