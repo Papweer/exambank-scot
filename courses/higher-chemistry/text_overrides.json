@@ -64,11 +64,11 @@
    "was": "\\frac{50}{0.00145}",
    "runs": [
     {
-     "tex": "\\kern-0.41em\\raise{0.225em}{\\dfrac{50}{\\kern0.63em0.00145\\kern0.63em}}",
+     "tex": "\\kern-0.07em\\raise{0.225em}{\\dfrac{50}{\\kern0.63em0.00145\\kern0.63em}}",
      "size": 9.81
     }
    ],
-   "why": "a typed fraction, its parts Arial 9 pt in an 11 pt line under a 45 pt bar, read as a fraction in the line drawn at the script share (7.8 pt) with a bar to its parts: set at its parts' printed size, its bar as long as printed, as the same line's 50000/1.45 is drawn (the maintainer's review of 2026-11-05); raised 0.225 em and kerned 0.41 em back onto its print, where display shifts set it 2.2 pt deeper and the re-set words before it 4 pt wider (the website session's recheck: the row grew 2.2 pt)"
+   "why": "a typed fraction, its parts Arial 9 pt in an 11 pt line under a 45 pt bar, read as a fraction in the line drawn at the script share (7.8 pt) with a bar to its parts: set at its parts' printed size, its bar as long as printed, as the same line's 50000/1.45 is drawn (the maintainer's review of 2026-11-05); raised 0.225 em onto its print, where display shifts set it 2.2 pt deeper, and kerned 0.07 em to the print's 3.3 pt after \"ratio\" (it follows the re-set words, not the print's x) (the website session's recheck: the row grew 2.2 pt)"
   }
  ]
 }
