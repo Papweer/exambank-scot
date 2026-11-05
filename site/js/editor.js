@@ -1366,7 +1366,8 @@ function edAddAt(sf, cx, cy) {
     return edAddInCell(sf, fk, t, cell, [ex[cell.c], ey[cell.r], ex[cell.c + (cell.cs || 1)], ey[cell.r + (cell.rs || 1)]], py, all);
   }
   const col = [0, edHolder(fk).w], rows = all, { k, prev, next } = edRowAt(rows, py), between = prev && next ? next.top - prev.bottom : null;   // (lines a text each: a little under 0)
-  const x = edTextEdge(fk, undefined, kind === "ms" ? col : null) ?? (kind === "ms" ? col[0] + 3 : 24.8);
+  const x = kind === "q" ? edAfterLabel(fk) ?? edTextEdge(fk) ?? 24.8   // (the question's: where text goes after its letter, as the snap,
+    : edTextEdge(fk, undefined, col) ?? col[0] + 3;                     //  never left of the letter: the maintainer, 2026-11-05)
   const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.top : ED_GAP;
   return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line: edAddLine(prev, next, y),
            move: rows.slice(k).flatMap(r => r.items).filter(i => !edPinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,

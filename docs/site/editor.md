@@ -262,8 +262,8 @@ Where it goes (`edAddAt`): into the piece under the press, or the nearest up or 
 grouped into rows (things side by side are one row, `edRows`), and the new thing goes at the nearest place between
 rows, never at the exact point:
 
-- **x**: the piece's text edge, the left edge most of its texts share (`edTextEdge`), else 24.8 pt (3 pt in a marking
-  row).
+- **x**: in the question, where text goes after the part's letter (`edAfterLabel`, the snap's place: never left of
+  the letter; the maintainer, 2026-11-05); in a marking row, the text edge its texts share (`edTextEdge`), else 3 pt.
 - **y**: under the row above, by that row's gap to the next or 8 pt, whichever is less (`ED_GAP`).
 - **Width**: the room from there to the column's right edge, less 4 pt, at least 30 pt.
 - **In a marking row's table** the new thing goes into the clicked cell, at its texts' left edge (else 4 pt in),

@@ -223,7 +223,7 @@ async function adding() {
   check(await page.isVisible(".ed-armstrip") && await page.getAttribute('[data-ed="add"][data-v="text"]', "aria-pressed") === "true", "adding: Add › Text waits for a click, the strip says so");
   let was = await ys("q:b");
   const at21 = await page.evaluate(() => edObjects("q:b").findIndex(o => o.id === "o21"));
-  const edge = await page.evaluate(() => edTextEdge("q:b"));
+  const edge = await page.evaluate(() => edAfterLabel("q:b"));   // (where text goes after the letter: the maintainer, 2026-11-05)
   let p = await inFrame(page, "q:b", 200, 50);
   await page.mouse.move(p.x, p.y); await page.mouse.move(p.x + 2, p.y);
   const ghost = await page.$(".ed-addghost") && await page.textContent("[data-ed-armtext]");
@@ -232,7 +232,7 @@ async function adding() {
   await pause(200);
   let m = await made(), now = await ys("q:b"), h = await lineOf("q:b");
   const d = moved(was, now, ["o19", "o20", "o21", "o29", "o30"]);
-  check(m?.fk === "q:b" && m.t === "text" && m.x === edge && Math.abs(m.y - 53) < 0.6 && m.idx === at21, "adding: a click between two rows puts it after the first, at the text edge", JSON.stringify(m));
+  check(m?.fk === "q:b" && m.t === "text" && m.x === edge && Math.abs(m.y - 53) < 0.6 && m.idx === at21, "adding: a click between two rows puts it after the first, where text goes after the letter", JSON.stringify(m));
   check(d[0] === 0 && d[1] === 0 && Math.abs(d[2] - (h + 8)) < 0.6 && Math.abs(d[2] - d[3]) < 0.15 && Math.abs(d[3] - d[4]) < 0.15, "adding: what comes after moves down to make room", d.join());   // (moved alike: 21.25 can round either way)
   await page.keyboard.type("Placed text.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
@@ -240,7 +240,7 @@ async function adding() {
   // before a part's first row: its label stays; a table, undone in one step
   await page.click('[data-ed="add"][data-v="table"]');
   was = await ys("q:c");
-  const edgeC = await page.evaluate(() => edTextEdge("q:c"));
+  const edgeC = await page.evaluate(() => edAfterLabel("q:c"));
   p = await inFrame(page, "q:c", 200, 2);
   await page.mouse.click(p.x, p.y);
   await pause(200);
