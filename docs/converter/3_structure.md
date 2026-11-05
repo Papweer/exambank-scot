@@ -117,6 +117,7 @@ Then `claimRegion` runs for each piece's regions, in order:
 | 4 | `claimAnswers` | Answer lines and boxes (ruled courses); working notes | `ANSWER`, `NOTE` |
 | 5 | `claimTexts` | The glyphs nobody owns, as text sections; each takes its underlines and formulas | `TEXT` |
 | 6 | `claimFigures` | The drawings and pictures nobody owns, clustered, with their labels | `FIGURE`, `IMAGE` |
+| | `serifLabels` | Nothing: a diagram's text printed in a serif face (Times, an old paper's Imprint) set in sqa-serif: a figure's labels but a long one (five words or more) or a piece of prose on its line beside it, and a text no figure took within 12 pt of one whose lines are three words or fewer (a graph's stacked axis title, its column of values); a run of signs alone (no letter or digit) keeps the house face's traced signs (Higher Mathematics 2015 MS's ×). The prose stays the house face (the maintainer, 2026-11-05) | |
 | 7 | `placeInCells` | Nothing: each table cell takes the objects inside it | |
 | 8 | `schemeRules` | Nothing: on a scheme, the frame's rules no table draws become line shapes | |
 
@@ -537,7 +538,7 @@ below) and `_ms`. Neighbouring glyphs with the same attributes are one run. A fo
 | `color` | Where the glyph is not black |
 | `u` | Under one of the region's underline rules ([Underlines](#underlines)) |
 | `font: "code"` | A glyph in one of the document's code faces at its code size (within `CODE_SIZE_TOL`, 0.6 pt): sqa-code; `"serif"` where that face is a Times (Computing Science 2014-2017's code, `code_faces`) |
-| `font: "serif"` | Times on a house paper (mock web pages, flowcharts), and an old scheme's Times body where sqa-serif has the character: sqa-serif. A character sqa-serif lacks, and a special space, drops the font |
+| `font: "serif"` | Times on a house paper (mock web pages, flowcharts), an old scheme's Times body, and a diagram's text printed in a serif face (`serifLabels`: an old paper's labels in Imprint, revised Higher Chemistry 2015 P1 Q8's atoms) where sqa-serif has the character: sqa-serif. A character sqa-serif lacks, and a special space, drops the font |
 
 A word space after code is the text's. A space after a script takes its base's style.
 

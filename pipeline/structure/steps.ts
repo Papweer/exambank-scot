@@ -4,14 +4,15 @@
 
 import { isSpace } from "../core/chars.ts";
 import { boxOf, meets as near, r2, union, type Box } from "../core/geom.ts";
-import { metrics } from "../core/site.ts";
+import { hasSerifChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 import type { SpecRegion } from "../index/spec.ts";
 import { readFormulas, type MathsCtx } from "../maths/formulas.ts";
 import { print } from "../maths/latex.ts";
 import type { Style as MathsStyle } from "../maths/mathjax.ts";
 import { settle } from "../maths/run.ts";
-import type { PageModel } from "../pdf/page.ts";
+import { TIMES } from "../pdf/faces.ts";
+import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import { segments, strokeEnds } from "../pdf/strokes.ts";
 import { Crossings, Ends, uprightBox } from "../text/chunks.ts";
@@ -254,6 +255,33 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
       pictures: f.members.filter((m) => m.kind === "picture").map((m) => m.id), glyphs: f.members.filter((m) => m.kind === "glyph").map((m) => m.id), labels: f.labels, far: f.far, long: f.long });
   }
 }
+
+/** 9b. a diagram's text printed in a serif face (Times, an old paper's Imprint) set in sqa-serif where it has the
+ *  character, as a house paper's Times is: a structure's atoms on their bonds at their printed widths (revised Higher
+ *  Chemistry 2015 P1 Q8, re-set in sqa-font they missed them). A diagram's text: a figure's label but a long one
+ *  (LONG_LABEL words or more: a sentence it took), and a text no figure took beside one (DIAGRAM_NEAR) whose lines are
+ *  DIAGRAM_WORDS words or fewer, a graph's axis title stacked word under word or its column of values (old AH Biology
+ *  2007 P1 Q11's "Rate of / sucrose / breakdown"). The body, its prose, stays the house face (the maintainer, 2026-11-05) */
+export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
+  const g = cl.pg.glyphs, texts = cl.out.filter((o): o is TextObj => o.kind === "text"), byId = new Map(texts.map((t) => [t.id, t]));
+  const serif = (r: Run) => {
+    const ks = (r._g ?? []).filter((k) => k >= 0);
+    return r.s !== undefined && r.font === undefined && ks.length > 0 && ks.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...r.s].every((c) => isSpace(c) || hasSerifChar(c))
+      && /[\p{L}\p{N}]/u.test(r.s);   // (signs alone keep the house face's traced ones: Times' × drawn 0.69 of the printed ink, Higher
+  };                                  //  Mathematics 2015 MS's marks)
+  const set = (t: TextObj) => { for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? { ...r, font: "serif" as const } : r)); };
+  const figs = cl.out.filter((o) => o.kind === "figure"), labelled = new Set(figs.flatMap((f) => f.labels));
+  const short = (t: TextObj) => t.section.lines.every((l) => l.runs.map((r) => r.s ?? " ").join("").split(/\s+/).filter(Boolean).length <= DIAGRAM_WORDS);
+  const prose = texts.filter((t) => !labelled.has(t.id) && !short(t));
+  const inProse = (t: TextObj) => prose.some((b) => {   // (a piece of a sentence a figure took, on its line beside it: revised
+    const ov = Math.min(t.box[3], b.box[3]) - Math.max(t.box[1], b.box[1]), h = Math.min(t.box[3] - t.box[1], b.box[3] - b.box[1]);   //  Higher Biology
+    return h > 0 && ov > h / 2 && Math.max(t.box[0] - b.box[2], b.box[0] - t.box[2]) < textSize(t);   //  2013 P1 Q30's "and ⑩ ?")
+  });
+  const textSize = (t: TextObj) => (t.glyphs.length ? g.size[t.glyphs[0]!]! : 10);
+  for (const f of figs) for (const id of f.labels) { const t = byId.get(id); if (t && !f.long.includes(id) && !inProse(t)) set(t); }
+  for (const t of texts) if (!labelled.has(t.id) && short(t) && figs.some((f) => near(t.box, f.box, DIAGRAM_NEAR))) set(t);
+}
+const DIAGRAM_WORDS = 3, DIAGRAM_NEAR = 12;   // words a line; pt: a diagram's text beside its figure
 
 /** 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
  *  but one run on across a side of its cell with no rule by it, CELL_PAST; slots; tables set in a cell, inside it to

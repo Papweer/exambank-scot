@@ -20,7 +20,7 @@ import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { APART, textOf, wordsOf } from "../text/rows.ts";
-import { BANDS, count, crossed, drawKey, footerLine, Furn, inBands, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
+import { BANDS, count, crossed, drawKey, footerLine, Furn, inBands, REPEATS, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
 import { continuedRules, drawingsOf, revisionBars } from "./furndrawings.ts";
 import { drawnFaces, glyphReasons, hidden, struckMarks } from "./furnglyphs.ts";
 import { headerBands, headingsOver, THIN, underHeads, underTitles } from "./furnheaders.ts";
@@ -55,7 +55,7 @@ function marginKey(pg: PageModel, d: number): string | null {
   return null;
 }
 
-export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array } {
+export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array; numbers: Float64Array } {
   const v = vocabulary(doc.course), paper = doc.course.parse(doc.source).kind === "paper", { letter, roman, capital, subroman } = v.labels;
   const f: DocCtx = { doc, prof, v, paper, columns: paper && doc.course.series(doc.source).layout !== "current",
     drawn: doc.course.config.unknown_faces === "drawn", body: prof.body.font ? stem(prof.body.font) : null,
@@ -63,9 +63,12 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     labelish: new RegExp(`^(\\p{Nd}{1,2}\\.?|\\((?:${letter}|${roman}|${capital}|${subroman})\\)|${letter}|${roman})$`, "u"),
     cellLabel: new RegExp(`^(\\p{Nd}{1,2}\\.?|\\((?:${letter}|${roman}|${capital}|${subroman})\\)|${letter}|${roman}|${capital})$`, "u") };
   const n = counted(f), pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [], footer = new Float64Array(doc.pages);
+  const numbers = pageNumbers(doc);
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, page = n.info[p]!, dmark = new Uint8Array(ds.n);
-    const { mark, headerRows, later, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = footerLine(pg, v)), found);
+    const num = numbers.get(p);
+    const { mark, headerRows, later, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = Math.min(footerLine(pg, v), num ? num.top - 4 : Infinity)), found);
+    if (num) for (const k of num.ids) if (!mark[k]) mark[k] = Furn.FOOTER;
     hidden(doc, pg, mark, dmark);
     struckMarks(pg, mark);
     if (paper && f.drawn) drawnFaces(f, pg, mark);
@@ -95,8 +98,30 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   }
   const totals = found.filter((t) => t.ids.every((k) => pages[t.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
     .map((t) => ({ page: t.page, value: t.value, box: boxOf(doc.page(t.page).glyphs.box, t.ids) }));
-  return { pages, totals, footer };
+  return { pages, totals, footer, numbers: Float64Array.from({ length: doc.pages }, (_, p) => numbers.get(p)?.top ?? NaN) };
 }
+
+/** a page's number printed alone, no "page" with it: one to three digits alone on a row in the page's foot, at one place
+ *  on REPEATS pages or more, counting up with them (old Higher Mathematics 2007 MS's "16": no footer found, its marking
+ *  blocks ran to 97% of the page round it) -> page: its glyphs and top, the footer's */
+function pageNumbers(doc: DocModel): Map<number, { ids: number[]; top: number }> {
+  const seen = new Map<string, { p: number; ids: number[]; top: number }[]>();
+  for (let p = 0; p < doc.pages; p++) {
+    const pg = doc.page(p), rows = pg.rows();
+    for (let r = 0; r < rows.n; r++) {
+      const ws = wordsOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)).filter((w) => strip(textOf(pg, w)));
+      if (ws.length !== 1) continue;
+      const t = strip(textOf(pg, ws[0]!)), b = boxOf(pg.glyphs.box, ws[0]!);
+      if (!/^\d{1,3}$/.test(t) || b[1] < pg.h * PAGE_FOOT) continue;
+      const key = `${Math.round((b[0] + b[2]) / 2 / NUMBER_AT)}:${Math.round(b[1] / NUMBER_AT)}:${Number(t) - p}`;   // (its place, and its page's)
+      (seen.get(key) ?? seen.set(key, []).get(key)!).push({ p, ids: ws[0]!, top: b[1] });
+    }
+  }
+  const out = new Map<number, { ids: number[]; top: number }>();
+  for (const hits of seen.values()) if (hits.length >= REPEATS) for (const h of hits) out.set(h.p, { ids: h.ids, top: h.top });
+  return out;
+}
+const PAGE_FOOT = 0.88, NUMBER_AT = 3;   // of the page's height: its foot; pt: one place
 
 const MARK_TITLE = /^marks?$/, LONE_MARK = /^\(?\p{Nd}{1,2}\)?$/u;
 /** a continued row's mark printed again: a lone number right of it on its row, under the header's "mark" title (its

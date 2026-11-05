@@ -836,7 +836,7 @@ record is `core/packed.ts`'s format, magic "MES1". `measureDoc(doc)` measures wi
 body size, 11 pt where the document shows none.
 
 `DocMeasures`: `source`, `paper` (a question paper, not a scheme), `profile`, `text`, `furniture` (per page),
-`totals`, `footer` (per page: the footer line), `columns` (the index's marks columns and usual "MARKS" header top:
+`totals`, `footer` (per page: the footer line), `numbers` (per page: the top of its number printed alone, else NaN), `columns` (the index's marks columns and usual "MARKS" header top:
 [2_index.md](2_index.md#the-document-view), measured here so that no worker reads every page's words for them again).
 
 ### Profile
@@ -1058,6 +1058,11 @@ Then:
 sentence runs into, within 12 pt after another word on its line, is the sentence's: "Page thirty-five"); their top,
 else 97% of the height; less 4 pt. With `turn` false (the index's content foot), a "[Turn over" is left out unless
 within 10 pt of the rest: a two-column page prints it at the right column's foot while the left column runs on.
+
+A page's number printed alone, no "page" with it (`pageNumbers()`): one to three digits alone on a row below 88% of the
+height, at one place (3 pt) on three pages or more, counting up with them (its value less its page's index the same).
+It is footer, and the footer line and the index's content foot go 4 pt over its top (old Higher Mathematics 2007 MS's
+"16": with no footer found its marking blocks ran to 97% of the page and took it in).
 
 ## The vocabulary
 

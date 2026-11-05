@@ -187,8 +187,9 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
     out.push({ y0, y1, x0: levels.from[i]!, x1: levels.to[i]! });
   }
   // (the content's foot: the footer's line, a "[Turn over" above it left out: a two-column page prints it at the
-  // right column's foot while the left column runs on below, old AH Chemistry 2010 Q4's graph)
-  const bottom = footerLine(pg, vocabulary(ix.course), false);
+  // right column's foot while the left column runs on below, old AH Chemistry 2010 Q4's graph; over a page's number
+  // printed alone, old Higher Mathematics 2007 MS's)
+  const num = ix.measures.numbers[p]!, bottom = Math.min(footerLine(pg, vocabulary(ix.course), false), Number.isNaN(num) ? Infinity : num - 4);
   return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
 }
 

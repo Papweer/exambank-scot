@@ -27,6 +27,7 @@ export interface DocMeasures {
   furniture: FurniturePage[];       // per page
   totals: Total[];                  // question totals "(9)" (papers)
   footer: Float64Array;             // per page: the footer line
+  numbers: Float64Array;            // per page: its number's top, printed alone at its foot (furniture.ts pageNumbers), else NaN
   columns: IxColumns;               // the marks columns and usual "MARKS" header the index reads (index/doc.ts, G9)
 }
 
@@ -40,7 +41,7 @@ const stores = new Map<string, Store>();
 export function measureDoc(doc: DocModel): DocMeasures {
   const prof = profile(doc), fu = furniture(doc, prof);
   return { source: doc.source, paper: doc.course.parse(doc.source).kind === "paper", profile: prof, text: textProfile(doc, prof, fu.pages),
-    furniture: fu.pages, totals: fu.totals, footer: fu.footer, columns: measureColumns(doc, fu.pages) };
+    furniture: fu.pages, totals: fu.totals, footer: fu.footer, numbers: fu.numbers, columns: measureColumns(doc, fu.pages) };
 }
 
 export function docMeasures(doc: DocModel, names: NameTable): DocMeasures {

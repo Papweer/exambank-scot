@@ -383,3 +383,12 @@ test("a face the site has nothing like is drawn as printed, a hand's or a list b
   const eq = drawnOn("ah-physics", "revised_ah_2013_paper", 27);
   for (let k = 0; k < eq.pg.glyphs.n; k++) if (/symbol/i.test(eq.doc.fonts[eq.pg.glyphs.font[k]!]!.name)) assert.notEqual(eq.mark[k], Furn.DRAWN_TEXT, `${eq.pg.glyphs.c[k]}`);
 });
+
+test("a page's number printed alone at its foot, counting up with the pages, is footer and the footer line goes over it (old Higher Mathematics 2007 MS)", () => {
+  const c = loadCourse("higher-mathematics"), doc = loadDoc(c, "old_higher_2007_ms", buildNames(c)), fu = furniture(doc, profile(doc));
+  for (const [p, n] of [[15, "16"], [31, "16"], [6, "7"]] as const) {
+    assert.equal(byReason(doc.page(p), fu.pages[p]!.glyph).get(Furn.FOOTER), n, `page ${p}`);
+    assert.ok(fu.footer[p]! < fu.numbers[p]! && fu.numbers[p]! - fu.footer[p]! <= 4.01, `page ${p}: line ${fu.footer[p]} over ${fu.numbers[p]}`);
+  }
+});
+
