@@ -16,6 +16,9 @@ export const course = { id: "", items: [], verdicts: {}, index: {}, answers: {},
 export const key = (it, s) => `${it.id}:${s}`;
 export const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
 export const verdictOf = (it, s) => course.verdicts[key(it, s)];
+/** the note a side's box opens with: its verdict's, none where the side changed since (the earlier note judged what showed
+ *  before: question.js shows it greyed, and a new verdict does not carry it) */
+export const noteOf = (it, s) => (it.todo[s]?.verdict === "changed" ? "" : verdictOf(it, s)?.note ?? "");
 export const sidesOf = it => Object.keys(SIDES).filter(s => (s === "labels" ? course.index[it.id] : it.todo[s]));   // (multiple choice: no scheme)
 export const labelOf = it => course.index[it.id]?.source?.label ?? it.id.replace(/_/g, " ");
 /** the paper and section a question is in, and its number within them */

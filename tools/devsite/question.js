@@ -6,7 +6,7 @@ import { addMaths, useGlyphs } from "/site/js/core/maths.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { renderScheme } from "/site/js/core/scheme.js";
 import { labelsHtml } from "./labels.js";
-import { CHANGED, SIDES, STATES, course, labelOf, sidesOf, stateOf, verdictOf } from "./queue.js";
+import { CHANGED, SIDES, STATES, course, labelOf, noteOf, sidesOf, stateOf, verdictOf } from "./queue.js";
 import { $, esc, pref } from "./util.js";
 
 const SCALE = 2;                                         // px per pt of the server's originals
@@ -98,7 +98,10 @@ export function paintVerdict(it, side) {
 function paintBar(it, side) {
   $("q-label").textContent = labelOf(it);
   $("q-meta").textContent = [it.id, it.type === "mcq" ? "multiple choice" : "written", it.marks && `${it.marks} mark${it.marks === 1 ? "" : "s"}`, it.reset?.[side] && "changed by re-setting"].filter(Boolean).join(" · ");
-  $("note").value = verdictOf(it, side)?.note ?? "";
+  const note = $("note"), was = it.todo[side]?.verdict === "changed" && verdictOf(it, side)?.note;
+  note.dataset.hint ??= note.placeholder;
+  note.value = noteOf(it, side);
+  note.placeholder = was ? `Earlier note, on what showed before: ${was}` : note.dataset.hint;
   paintVerdict(it, side);
   paintView(side);
 }

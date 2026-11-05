@@ -615,7 +615,8 @@ original and question are fetched ahead, and the last few kept, so moving on is 
 A verdict counts at once on the page and goes to the server behind it, in order, and is tried until the server has it:
 one given while the server restarts is kept, a band saying so, and leaving with any unsaved asks first. A note is kept
 when you leave its field: on the verdict there is, or as Wrong where there is none (a note says what is wrong). `Esc`
-in it puts it back as it was.
+in it puts it back as it was. A side changed since its verdict opens with the box empty, the earlier note greyed in it
+(it judged what showed before): a new verdict carries only what is typed.
 
 | Key | Action |
 |---|---|

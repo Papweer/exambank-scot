@@ -6,7 +6,7 @@ import { meter, showCourses } from "./courses.js";
 import { glyphKey, showGlyphs } from "./glyphs.js";
 import { showOutlines } from "./outlines.js";
 import { nextMark, paintVerdict, preload, ready, setZoom, showQuestion, stepZoom, toggleDiff, toggleMarks } from "./question.js";
-import { CHANGED, CHECKS, DOUBTS, SIDES, STATES, STATUSES, course, entries, groupOf, key, malformed, natural, numberOf, sidesOf, stateOf, tally, verdictOf } from "./queue.js";
+import { CHANGED, CHECKS, DOUBTS, SIDES, STATES, STATUSES, course, entries, groupOf, key, malformed, natural, noteOf, numberOf, sidesOf, stateOf, tally, verdictOf } from "./queue.js";
 import { $, esc, json, pref, report, save } from "./util.js";
 
 const FIND_WAIT = 150;                                   // ms after the last key before a search is applied
@@ -137,7 +137,7 @@ function judge(status, note = $("note").value.trim()) {
 /** a note left, kept: on the verdict there is, else as Wrong (a note says what is wrong) */
 function keepNote() {
   const e = onShow(), note = $("note").value.trim();
-  if (e && note !== (verdictOf(e.it, side)?.note ?? "")) judge(verdictOf(e.it, side)?.status || "wrong", note);
+  if (e && note !== noteOf(e.it, side)) judge(verdictOf(e.it, side)?.status || "wrong", note);
 }
 
 function toggleFilter(name, value) {
@@ -199,7 +199,7 @@ function wire() {
   note.onblur = keepNote;
   note.onkeydown = e => {
     if (e.key === "Enter") { note.blur(); if (!verdictOf(onShow().it, side)) judge("wrong"); goTo(cur + 1); }
-    else if (e.key === "Escape") note.value = verdictOf(onShow().it, side)?.note ?? "";
+    else if (e.key === "Escape") note.value = noteOf(onShow().it, side);
   };
   $("zoom").onclick = () => setZoom("fit");
   $("zoom-in").onclick = () => stepZoom(1);

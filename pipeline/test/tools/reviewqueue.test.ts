@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { course, entries, key, marked, sidesOf, stateOf, tally } = await import(new URL("../../../tools/devsite/queue.js", import.meta.url).href);
+const { course, entries, key, marked, noteOf, sidesOf, stateOf, tally } = await import(new URL("../../../tools/devsite/queue.js", import.meta.url).href);
 
 const side = (why: string[] = [], more = {}) => ({ why, ...more });
 const item = (id: string, todo: object, more = {}) => ({ id, paper: "modern_2020_paper", reset: {}, todo, ...more });
@@ -18,7 +18,7 @@ function load() {
       item("modern_2020_p2_q2", { paper: side(["look"], { malformed: ["look"] }), ms: side(["look"], { verdict: "changed" }) }),
       item("modern_2020_p2_q3", { paper: side(["look"]), ms: side(["look"]) }),
     ],
-    verdicts: { "modern_2020_p2_q2:ms": { status: "ok" }, "modern_2020_p2_q3:paper": { status: "ok" }, "modern_2020_p2_q3:ms": { status: "wrong", note: "a note" } },
+    verdicts: { "modern_2020_p2_q2:ms": { status: "ok", note: "an earlier note" }, "modern_2020_p2_q3:paper": { status: "ok" }, "modern_2020_p2_q3:ms": { status: "wrong", note: "a note" } },
     index: Object.fromEntries(["modern_2020_p2_q1", "modern_2020_p2_q2"].map((id) => [id, { source: { label: `Higher 2020 Paper 2 Q${id.at(-1)}` }, ...parts }])),
     answers: { "modern_2020_p2_q2:a": { sure: false } }, reports: {}, series: [],
   });
@@ -35,6 +35,15 @@ test("review queue: each side stands in one state, and the labels wait for a ver
   assert.equal(stateOf(q2, "ms"), "changed", "a verdict that no longer holds, whatever it said");
   assert.equal(stateOf(q3, "paper"), "ok");
   assert.equal(stateOf(q3, "ms"), "wrong");
+});
+
+test("review queue: a side changed since its verdict opens its note box empty, the earlier note judged what showed before", () => {
+  load();
+  const [, , q2, q3] = course.items;
+  assert.equal(noteOf(q2, "ms"), "");
+  assert.equal(noteOf(q3, "ms"), "a note");
+  q2.todo.ms.verdict = "holds";
+  assert.equal(noteOf(q2, "ms"), "an earlier note", "judged again: its own note");
 });
 
 test("review queue: the tally counts the conversion's sides only, what is malformed only while it is to look at", () => {
