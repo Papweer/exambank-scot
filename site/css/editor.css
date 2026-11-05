@@ -176,7 +176,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-snapbtn[aria-pressed="false"] .icon { opacity: .45; }
 .ed-status { font-size: .86em; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ed-status:is([data-kind="dirty"], [data-kind="saved"])::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
-  background: var(--warn); vertical-align: 1px; }
+  background: var(--bad); vertical-align: 1px; }
 .ed-status[data-kind="saved"]::before { background: var(--ok); }
 
 /* ---------- typing in a text (edtext.js): its box, the caret and selection drawn, the browser's own copy, formulas ---------- */

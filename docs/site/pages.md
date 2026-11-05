@@ -105,7 +105,7 @@ How the palettes are made (`thPalette`):
   - every accent and the text on it reach 4.5:1.
 - **Text in a faint or a status colour** (`thInks`: `--faint`, `--ok-ink`, `--bad-ink`, `--warn-ink`) is that colour
   mixed towards the text until it reads at 4.5:1 on the page, Mantle and Surface 0: the credit lines,
-  the foot, captions, scores, "Changes not saved". Fills, borders and icons keep the colours themselves.
+  the foot, captions, scores, "Unsaved". Fills, borders and icons keep the colours themselves.
 - **Every dark scheme is flipped** (`flip`, `TH_FLIPPED`): on each Mantle background but the bar, Mantle and Surface 0
   trade places.
 - **In a light scheme**, Surface 0 is Mantle where it sits on Base and Base where it sits on Mantle
@@ -791,16 +791,17 @@ its scheme keeps the question at the top of the view where it was on the screen 
   selectable. Print fidelity outside Chromium (sheet size, the browser's own
   headers and footers) is to be checked by hand in Firefox, Safari and on a Chromebook (the window says to print at
   100% without headers and footers).
-- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, "Changes not
-  saved", or "Not saved yet": a paper is as saved only when it was opened from the saved papers, and any other (new,
-  or from a shared link) is not saved yet (`bdLoad`, `bdDirty`). Opening another paper, or a shared link, with changes
+- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, or "Unsaved"
+  by a red dot (the maintainer, 2026-11-05): a paper is as saved only when it was opened from the saved papers, and any
+  other (new, or from a shared link) is unsaved (`bdLoad`, `bdDirty`). Leaving the page with a paper of questions
+  unsaved makes the browser ask first (`beforeunload`). Opening another paper, or a shared link, with changes
   not saved asks first (`bdAskToSave`). A question no longer on the site drops out of a paper opened.
 - **Kept in this browser.** Each course's saved papers and the paper in hand are kept in IndexedDB, one record a
   course ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)): read when the site starts, written at
   once when the saved papers change (Save, a copy, a delete and its Undo), soon after any change to the paper in hand
   (half a second after a page is drawn or a question added, `bdKeepSoon`), and when the page is hidden. The paper in
-  hand comes back with its changes, saying "Changes not saved" where it has any. The first save asks the browser to
-  keep the site's storage (`bkKeep`).
+  hand comes back with its changes, saying "Unsaved" where it has any. A save asks the browser to keep the site's
+  storage (`bkKeep`), the only place the paper builder asks.
 - **Share** opens a window (`bdShareWindow`):
   - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
     base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,

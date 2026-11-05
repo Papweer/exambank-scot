@@ -130,6 +130,9 @@ function bdPapersHeard(course, rec) {
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);
 document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
+addEventListener("beforeunload", ev => {                    // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
+  if (state.page === "build" && state.basket.length && bdDirty()) { ev.preventDefault(); ev.returnValue = ""; }
+});
 const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
 
 // the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
@@ -459,7 +462,7 @@ const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
 const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${bdWhen(t)}`; };
 function bdSaveLine() {
   const dirty = bdDirty();
-  return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : BD.savedSig == null ? "Not saved yet" : "Changes not saved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
+  return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : "Unsaved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
 }
 // A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
 // questions yet, its only way

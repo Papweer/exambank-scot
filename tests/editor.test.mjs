@@ -21,6 +21,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } } = {}) {
   const ctx = await browser.newContext({ viewport, hasTouch: touch, acceptDownloads: true });
   const page = await ctx.newPage();
+  page.on("dialog", d => d.type() === "beforeunload" ? d.accept() : d.dismiss());   // (a reload with changes not saved: the browser's asking, answered)
   page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n").slice(0, 5).join(" < ") || ""})`));
   page.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
   await page.goto(`${base}higher-physics/browse`);           // (the checks below use Higher Physics' questions)
@@ -944,7 +945,7 @@ async function saving() {
   await open(page, "modern_2026_p1_q1");
   // a change, not saved: kept as a draft over a reload
   await page.click('.ed-answer [data-v="C"]');
-  check(await status(page) === "Unsaved changes" && await page.$eval("[data-ed-status]", e => e.dataset.kind) === "dirty", "saving: unsaved, said so (its orange dot)", await status(page));
+  check(await status(page) === "Unsaved" && await page.$eval("[data-ed-status]", e => e.dataset.kind) === "dirty", "saving: unsaved, said so (its red dot)", await status(page));
   await pause(800);
   await page.reload();
   await page.waitForSelector(".ed-sheet", { timeout: 30000 });
@@ -1693,10 +1694,30 @@ async function markingRows() {
   await ctx.close();
 }
 
+// Work not saved (the maintainer, 2026-11-05): the browser asked to keep this site's storage only by a Save, never on
+// making a question; till then the state says Unsaved, a red dot, and leaving the page with changes makes the browser ask
+async function unsaved() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(() => { window.asked = 0; const f = navigator.storage?.persist?.bind(navigator.storage);
+    if (navigator.storage) navigator.storage.persist = () => { window.asked++; return f ? f() : Promise.resolve(false); }; });
+  await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
+  await page.waitForSelector(".ed-sheet", { timeout: 30000 }); await pause(300);
+  const leave = () => page.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; });
+  const kind = () => page.$eval("[data-ed-status]", e => e.dataset.kind);
+  check(await page.evaluate(() => window.asked) === 0 && await status(page) === "Unsaved" && await kind() === "dirty", "unsaved: a new question says Unsaved, a red dot, the browser not asked to keep storage", `${await page.evaluate(() => window.asked)} ${await status(page)}`);
+  await page.keyboard.type("A question of my own.");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await pause(200);
+  check(await leave(), "unsaved: leaving with changes not saved, the browser asks first");
+  await page.keyboard.press("Control+s");
+  await page.waitForFunction(() => document.querySelector("[data-ed-status]")?.textContent === "Saved", null, { timeout: 10000 }).catch(() => {});
+  check(await page.evaluate(() => window.asked) >= 1 && await status(page) === "Saved" && !(await leave()), "unsaved: Save asks the browser to keep the storage; saved, leaving asks nothing", `${await page.evaluate(() => window.asked)} ${await status(page)}`);
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

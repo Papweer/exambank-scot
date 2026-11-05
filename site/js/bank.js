@@ -71,7 +71,9 @@ const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questio
 function bkDraft(key) { return BK.drafts.get(key) || null; }
 function bkSetDraft(key, draft) { BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
 function bkDropDraft(key) { if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
-const bkKeep = () => navigator.storage?.persist?.().catch(() => false);   // (asked when the first question is kept)
+// The browser asked to keep this site's storage only from a Save button (the maintainer, 2026-11-05: the whole site), a
+// question's or a paper's: the browser asks once, later calls answered at once
+const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
 
 // ---------- drawings and pictures: object URLs on the page, data URLs kept ----------
 function bkUrlOf(data) {                                    // a data URL as an object URL (the same one each time)
@@ -215,8 +217,8 @@ async function bkSave(q, from) {                           // q: the editor's (o
     const id = `local-${Date.now().toString(36)}`;
     Object.assign(kept, { id, origin: "local", created: now, derived_from: { id: from, hash: C.byId[from]?.v ?? null } });
     rec = { q: kept, versions: [] };
-    bkKeep();
   }
+  bkKeep();                                                 // (every save: a question New question made asks at its first)
   kept.modified = now;
   const snap = bkSnapOf(kept);
   if (rec.versions[0]?.snap !== snap) rec.versions = [{ at: now, snap }, ...rec.versions].slice(0, BK_VERSIONS);
@@ -262,8 +264,7 @@ async function bkNew(type) {                                // a new question, i
     const at = grid.num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
     if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
   }
-  await bkPutRec({ q, versions: [] });
-  bkKeep();
+  await bkPutRec({ q, versions: [] });                     // (the browser not asked yet: at its first Save)
   return id;
 }
 async function bkDuplicate(id) {
@@ -323,7 +324,6 @@ async function bkTake(qs, course, versions = {}) {
     courses[own] = (courses[own] || 0) + 1;
     added++;
   }
-  if (added) bkKeep();
   return { map, added, refused, courses };
 }
 function bkVersionsOf(q, list) {                            // a backup's versions of a question: those that pass as the question does

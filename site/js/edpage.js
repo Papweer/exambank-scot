@@ -214,12 +214,18 @@ addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftF
 
 // ---------- keeping it: saving, the draft, Cancel ----------
 const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
+// Unsaved till a Save: changes, or a question New question made never saved (its record kept at once, no version yet);
+// a red dot, a green one once saved (the maintainer, 2026-11-05)
+const edUnsaved = () => edDirty() || (edMadeNow === ED.id && !BK.recs.get(ED.id)?.versions.length);
 function edStatus() {                                       // [text, kind]: what the page says of saving
   const e = C.byId[ED.id];
   if (ED.saving) return ["Saving…", "saving"];
-  if (edDirty()) return ["Unsaved changes", "dirty"];      // (an orange dot; a green one once saved: the maintainer)
+  if (edUnsaved()) return ["Unsaved", "dirty"];
   return e.local ? ["Saved", "saved"] : ["No changes yet", "clean"];
 }
+addEventListener("beforeunload", ev => {                    // (the page left, reloaded or closed with changes not saved: the browser asks)
+  if (state.page === "edit" && ED.q && !ED.showOrig && edDirty()) { ev.preventDefault(); ev.returnValue = ""; }
+});
 let edDraftTimer = 0, edDraftSeq = 0;                      // (a write begun before a newer one, or a save, writes nothing)
 function edDraftSoon() {                                    // (after every change: the draft written a moment later)
   if (!ED.q) return;

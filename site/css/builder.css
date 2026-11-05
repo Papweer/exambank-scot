@@ -211,7 +211,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 .bd-saved, .bd-unsaved { display: flex; align-items: center; gap: 6px; font-size: .9em; }
 .bd-saved { color: var(--subtext0); }
 .bd-saved .icon { --icon: 14px; color: var(--ok); }
-.bd-unsaved { color: var(--warn-ink); font-weight: 600; }
+.bd-unsaved { color: var(--bad-ink); font-weight: 600; }
+.bd-unsaved::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }   /* (unsaved: a red dot, as the editor's) */
 .bd-saveline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .bd-sharewin { width: min(440px, 100%); }

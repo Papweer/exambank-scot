@@ -643,8 +643,10 @@ table's cells either). Shown over the question, in the save's toast and on the c
   page is left or the tab closed (`edDraftFlush`, `pagehide`). A draft is keyed by the question's id, the bank's or
   yours, with its pictures as data URLs (`bkPortable`). Opening the question again puts the draft back (Undo takes it
   out again) and a toast says so, with Discard them.
-- **The saved state**, beside Save, says "No changes yet", "Unsaved changes" (an orange dot), "Saving…" or "Saved" (a
-  green dot).
+- **The saved state**, beside Save, says "No changes yet", "Unsaved" (a red dot: changes not saved, or a question New
+  question made never saved), "Saving…" or "Saved" (a green dot). Leaving the page with changes not saved makes the
+  browser ask first (`beforeunload`); a Save asks the browser to keep the site's storage, the only time the editor does
+  (`bkKeep`; the maintainer, 2026-11-05).
 - **The way back** leaves as every other link does: what is not saved stays a draft (the maintainer, 2026-10-26).
 - **Discard changes**, there only while something is not saved, asks, then throws the changes and the draft away and
   leaves. A question New question made and left as it was made is not kept.

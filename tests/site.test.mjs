@@ -14,6 +14,8 @@ const { base, out: OUT, close } = await serveBuild();
 
 const browser = await (useChromium() ? chromium : firefox).launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+const answerLeave = p => p.on("dialog", d => d.type() === "beforeunload" ? d.accept() : d.dismiss());   // (a reload with work not saved: the browser's asking, answered)
+answerLeave(page);
 const problems = [];
 let failed = 0, attacking = false, blocked = 0;
 const check = (ok, label, info = "") => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && info ? `: ${info}` : ""}`); };
@@ -369,7 +371,7 @@ await until(() => document.querySelectorAll(".pr-section").length > 0);
 check(await page.evaluate(ids => location.pathname.endsWith("/practice/mark") && PR.run?.finished && PR.run.items.map(it => it.id).join() === ids, run),
       "a set being marked comes back after a reload");
 const set = await page.evaluate(() => { const ids = C.entries.slice(0, 3).map(e => e.id); return { ids: ids.join(), link: shareLink(ids, null, "paper") }; });
-const shared = await browser.newPage();
+const shared = await browser.newPage(); answerLeave(shared);
 watch(shared);
 await shared.goto(set.link);
 await shared.waitForFunction(() => typeof PR !== "undefined" && PR.src?.from === "link" && document.querySelector(".pr-sum"), null, { timeout: 30000 });
@@ -381,7 +383,7 @@ await shared.close();
 // share link ----------
 await visit(["build"], () => document.querySelector(".bd-canvas .empty"));
 check(await page.evaluate(() => !state.basket.length && !bdPaperList().length), "the builder starts on an empty paper, no paper saved");
-check(/Not saved yet/.test(await page.textContent(".bd-saveline")), "a paper never saved says so");
+check(/Unsaved/.test(await page.textContent(".bd-saveline")), "a paper never saved says so");
 {                                                               // (axe's rules: )
   await page.setViewportSize({ width: 360, height: 800 });
   await page.waitForTimeout(300);
@@ -566,7 +568,7 @@ await page.evaluate(() => { CV.words.line = "Prelim"; });   // (the cover as cha
 await page.click('[data-act="bd-share"]');
 const link = await page.$eval(".bd-sharewin .share-link input", el => el.value);
 const basket = await page.evaluate(() => paperItems().all.join());
-const other = await browser.newPage();
+const other = await browser.newPage(); answerLeave(other);
 watch(other);
 await other.goto(link);
 await other.waitForFunction(() => document.querySelectorAll(".bd-page").length > 0, null, { timeout: 30000 });
@@ -608,7 +610,7 @@ await page.evaluate(() => toggleBasket(state.basket[0]));
 await page.waitForTimeout(800);                                 // (kept soon after a change)
 await page.reload();
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
-check(await page.evaluate(n => state.basket.length === n - 1, saved.split(",").length) && /Changes not saved/.test(await page.textContent(".bd-saveline")),
+check(await page.evaluate(n => state.basket.length === n - 1, saved.split(",").length) && /Unsaved/.test(await page.textContent(".bd-saveline")),
       "a change not saved: kept, and said to be not saved");
 
 // ---------- My library ----------
@@ -618,7 +620,7 @@ check(await page.$$eval("#lb-papers .lb-item", els => els.length === 1), "My lib
 // ---------- paper files: a paper holding one of your questions, written out and read into a fresh browser; a tampered
 // file (script in an id, a formula and the cover, layout values out of range) brings in nothing that runs ----------
 const paperFile = await page.evaluate(() => JSON.stringify(bdFileOf({ ...bdSnap(), title: "Shared prelim", basket: [...state.basket.slice(0, 3), C.mine[0].id] })));
-const reader = await browser.newPage();
+const reader = await browser.newPage(); answerLeave(reader);
 watch(reader);
 await reader.goto(`${base}${await page.evaluate(() => C.id)}/library`);
 await reader.waitForFunction(() => typeof lbImported !== "undefined" && document.querySelector(".lb"), null, { timeout: 30000 });
