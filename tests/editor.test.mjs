@@ -1132,15 +1132,21 @@ async function ruleWidths() {
   const thin = await page.evaluate(r => { const t = edFind(edObjects(r.fk), r.id); return [...t.rules.h, ...t.rules.v].every(x => x.length === 3 || Math.abs(x[3] - (t.stroke || 0.5)) > 0.25); }, ref);
   check(thin, "rule widths: a width is written only where it differs from the stroke");
   await page.evaluate(r => { ED.sels = [r]; ED.tbSel = { ...r, r0: 0, c0: 0, r1: 0, c1: 0 }; edPanels(); }, ref);
-  await page.waitForSelector('.ea-props [data-tbwallw="top"]');
-  await page.fill('.ea-props [data-tbwallw="top"]', "2.5");
-  await page.press('.ea-props [data-tbwallw="top"]', "Enter");
+  check(!await page.$('.ea-props [data-tbwall]'), "rule widths: the walls not in the bars' row, only Walls ▾");   // (four stacked made the row tall)
+  await page.click('.ea-props [data-tb="walls"]');
+  await page.waitForSelector('.ed-wallspop [data-tbwallw="top"]');
+  await page.fill('.ed-wallspop [data-tbwallw="top"]', "2.5");
+  await page.press('.ed-wallspop [data-tbwallw="top"]', "Enter");
   await page.evaluate(() => document.activeElement?.blur());
   const top = await page.evaluate(r => edFind(edObjects(r.fk), r.id).rules.h.find(x => x[0] === 0 && x[1] === 0), ref);
-  check(top && top[3] === 2.5, "rule widths: a picked cell's top wall set to 2.5 pt", JSON.stringify(top));
-  await page.uncheck('.ea-props [data-tbwall="left"]').catch(async () => { await page.click('.ea-props label:has([data-tbwall="left"])'); });
+  check(top && top[3] === 2.5, "rule widths: a picked cell's top wall set to 2.5 pt, in Walls ▾'s menu", JSON.stringify(top));
+  await page.uncheck('.ed-wallspop [data-tbwall="left"]').catch(async () => { await page.click('.ed-wallspop label:has([data-tbwall="left"])'); });
   const left = await page.evaluate(r => edFind(edObjects(r.fk), r.id).rules.v.some(x => x[0] === 0 && x[1] <= 0 && x[2] > 0), ref);
   check(!left, "rule widths: a wall taken away");
+  const kept = await page.evaluate(() => { const p = document.querySelector(".ed-wallspop"); return p && `${p.querySelector('[data-tbwallw="top"]').value} ${p.querySelector('[data-tbwall="left"]').checked} ${p.querySelector('[data-tbwallw="left"]').value}`; });
+  check(kept === "2.5 false ", "rule widths: the menu open through the changes, showing them", kept);
+  await page.keyboard.press("Escape");
+  check(!await page.$(".ed-wallspop"), "rule widths: Esc closes the menu");
   await ctx.close();
 }
 

@@ -180,7 +180,7 @@ Go inside does.
 | A text | Width, Turned (°), Size, Lines (`lf`, ×), Paragraphs (`ps`, pt), Alignment (left, centre, right, justify) |
 | A picture or drawing | Width, Height, Keep its proportions |
 | A group (a figure, an option) | Width, Height (scaling what it holds); an option also The right answer and Swap what it holds with |
-| A table | Its size, the picked cells' width and height, Lines of (all, outside, inside, none), the picked cells' Walls (top, bottom, left, right: each drawn or not, and its thickness in pt, a rule's own `width` where it differs from the table's `stroke`), Merge, Split, Same widths. Every edit keeps each rule's width (`tbGrids`, `tbSetGrids`). |
+| A table | Its size, the picked cells' width and height, Lines of (all, outside, inside, none), the picked cells' Walls ▾ (a menu, open while they are changed, so the four do not stack in the bars' row: top, bottom, left, right, each drawn or not, and its thickness in pt, a rule's own `width` where it differs from the table's `stroke`), Merge, Split, Same widths. Every edit keeps each rule's width (`tbGrids`, `tbSetGrids`). |
 | A slot | A note: the paper fills it in; it moves, it is not typed |
 | Several things | Line them up (left, centre, right, top, middle, bottom), Move by, Group, Duplicate, Delete |
 

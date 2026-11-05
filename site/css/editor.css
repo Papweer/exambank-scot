@@ -312,8 +312,10 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-text [data-tx="sub"] sub { top: .38em; }
 .ed-charbtn { font: 600 13px/1 var(--font) !important; }
 .ed-alignbtn { gap: 2px; padding-inline: 6px !important; }
-:is(.ed-alignbtn, .ea-partsbtn) .caret { width: 12px; height: 12px; }
+:is(.ed-alignbtn, .ea-partsbtn, .ed-wallsbtn) .caret { width: 12px; height: 12px; }
 .ed-alignpop { width: auto; }
+.ed-wallsbtn { gap: 4px; }
+.ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
 /* Marking: a floating button at the page's lower right corner, in view as the page scrolls (the maintainer, 2026-11-05:
    out of the toolbar); a line of no height after the page, held above the window's foot, the button over it */
 .ed-floatms { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: flex-end; height: 0; padding-right: 14px; pointer-events: none; }
@@ -546,7 +548,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 /* the tools for what is picked as icons, on a touch screen too (the lab's round 12, A: the maintainer, 2026-11-04,
    in place of their names under them); a name for a screen reader (.ea-ico) */
 .ea-ico .lbl { display: none; }
-/* a picked block's walls: each a check and its thickness (tbPanelHtml) */
+/* a picked block's walls, in Walls ▾'s menu: each a check and its thickness (tbWallsHtml) */
 .ed-walls { display: grid; gap: 4px; }
 .ed-wall { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .ed-wall .ed-num { width: 72px; }

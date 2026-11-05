@@ -450,20 +450,36 @@ function tbMenuItems() {                                    // the right-click m
   return `${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}
     ${item("delrow", "trash", "Delete the row", !s)}${item("delcol", "trash", "Delete the column", !s)}${item("merge", "group", "Merge the cells", !s || (s.r0 === s.r1 && s.c0 === s.c1))}${item("split", "ungroup", "Split the cell", !merged)}<div class="pop-sep"></div>`;
 }
+// The picked cells' walls, a menu from Walls ▾ (the maintainer, 2026-11-05: the four stacked made the bars' row tall),
+// open while they are changed (tbWallsSync)
+const tbWhat = s => s.r0 === s.r1 && s.c0 === s.c1 ? `the cell in row ${s.r0 + 1}, column ${s.c0 + 1}` : `${(s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)} cells`;
+function tbWallsHtml(o, s) {
+  return `<div class="ed-fld"><span>Walls of ${tbWhat(s)}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
+    const w = tbWallOf(o, s, side);
+    return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} wall's thickness"><i>pt</i></span></div>`;
+  }).join("")}</div></div>`;
+}
+function tbWallsSync(skip) {                                // the open menu's checks and thicknesses as the table now has them
+  const P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null, pop = $(".ed-wallspop");
+  if (!pop) return;
+  if (!s) return edPopClose();
+  for (const [side] of TB_WALLS) {
+    const w = tbWallOf(P.t, s, side), c = pop.querySelector(`[data-tbwall="${side}"]`), n = pop.querySelector(`[data-tbwallw="${side}"]`);
+    c.checked = !!w.on;
+    if (n !== skip) { n.value = w.on !== false && w.w != null ? edNum(w.w) : ""; n.placeholder = w.on === null ? "some" : ""; }
+  }
+}
 function tbPanelHtml(o) {                                   // the panel for a picked table
   const s = ED.tbSel && edSame(ED.tbSel, edOne()) ? ED.tbSel : null, r = s || tbWhole(o);
   const merged = o.cells.some(c => c.r >= r.r0 && c.r <= r.r1 && c.c >= r.c0 && c.c <= r.c1 && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
-  const what = s ? (s.r0 === s.r1 && s.c0 === s.c1 ? `the cell in row ${s.r0 + 1}, column ${s.c0 + 1}` : `${(s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)} cells`) : "the whole table";
+  const what = s ? tbWhat(s) : "the whole table";
   const lines = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
   const field = (lbl, axis, k, v) => `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-tbsize="${axis}" data-k="${k}" value="${edNum(v)}"><i>pt</i></span></label>`;
   const sizes = s ? `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>` : "";
-  const walls = s ? `<div class="ed-fld"><span>Walls of ${what}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
-    const w = tbWallOf(o, s, side);
-    return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} wall's thickness"><i>pt</i></span></div>`;
-  }).join("")}</div></div>` : "";
+  const walls = s ? `<button class="btn sm ed-wallsbtn" data-tb="walls" aria-haspopup="true">Walls${icon("down", "caret")}</button>` : "";   // (its four in a menu: tbWallsHtml)
   return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Picked: ${what}.` : "Click it again to pick a cell, drag across cells for several."} Tap a line on it to draw it or take it away; drag a line to resize.</p>
     ${sizes}
-    <div class="ed-fld"><span>Lines of ${what}</span><div class="ed-btnrow">${lines}</div></div>
+    <div class="ed-fld"><span>Lines</span><div class="ed-btnrow">${lines}</div></div>
     ${walls}
     <div class="ed-fld"><span>Cells</span><div class="ed-btnrow">${btn("Merge", "group", { sm: true, attrs: `data-tb="merge" ${s && !(s.r0 === s.r1 && s.c0 === s.c1) ? "" : "disabled"}` })}${btn("Split", "ungroup", { sm: true, attrs: `data-tb="split" ${merged ? "" : "disabled"}` })}
       ${btn("Same widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
@@ -473,7 +489,9 @@ document.addEventListener("click", ev => {
   if (!t || t.disabled) return;
   ev.preventDefault();
   edPopClose();
-  tbAction(t.dataset.tb);
+  if (t.dataset.tb !== "walls") return tbAction(t.dataset.tb);
+  const P = tbPicked();                                     // (Walls ▾: its menu under it)
+  if (P && ED.tbSel && edSame(ED.tbSel, P.ref)) edPop(t, tbWallsHtml(P.t, ED.tbSel), "ed-wallspop");
 });
 document.addEventListener("change", ev => {                 // a picked block's wall drawn or not, or its thickness typed
   const t = ev.target, side = t.dataset.tbwall || t.dataset.tbwallw, P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null;
@@ -482,6 +500,7 @@ document.addEventListener("change", ev => {                 // a picked block's 
   if (t.dataset.tbwallw && !(Number.isFinite(w) && w > 0 && w <= 12)) return;
   const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : round2(w);
   edChange(q => tbSetWall(edFind(edObjects(P.ref.fk, q), P.ref.id), s, side, value));
+  tbWallsSync(t);
 });
 document.addEventListener("change", ev => {                 // a picked column's width, or row's height, typed
   const t = ev.target;
