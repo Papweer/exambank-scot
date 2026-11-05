@@ -288,6 +288,19 @@ Both are applied to the frames as printed, before re-setting.
   at the first's place, the others emptied). The text grows and its frame with
   it (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
 
+### Moves
+
+**`courses/<c>/moves.json`** (`assemble/moves.ts`): what a question prints inside a box drawn moved, by hand, where
+re-setting left it out of place and no rule can say where it goes: `{id: [{side, page, box: [x0, y0, x1, y1], dx, dy,
+why}]}`, the box in page coordinates of the side's document (pages from 0), dx and dy in pt. An object printed wholly
+inside the box moves in its frame, from where the conversion set it; a figure's ink inside it moves within the figure's
+file: each op every item of which lies inside (its drawings, pictures and glyphs), and a clip whose window does, so an
+image's clip goes with it, the file's box grown to hold what moved (`movedOps`, replay's `shift` hook). The work file's
+selections carry the moved ops (`shift`), so the comparison replays the print with them moved: a move opens no review
+side. A move that moves nothing is stale and fails the stage. Old Higher Business Management 2012 P1 Q8's Peter Scott
+logo, a picture in the case study's figure beside the four lines its text wraps round, centred on them as printed:
+re-set tighter, those lines' middle stands 15.3 pt higher, so the logo moves up 15.3.
+
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
 weakness, and spacing only where leaving it makes something visibly wrong. AH Biology has a `corrections.json` (2016
 Q9's upright glyphs), Higher Biology one (old 2007 Q5's misprinted label); AH History has a `text_overrides.json` (2016 Q8's scheme headed with question 7's number and

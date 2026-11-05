@@ -38,7 +38,8 @@ export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[
                                     // site draws them as characters: a circled number's ring, ①, the outline or picture one was read from)
 /** a selection packed: its whole and partial ops, its path commands and glyph rows */
 export interface Packed { whole: number[]; part: number[]; cmds: number[]; glyphs: number[] }
-export interface RegionPlanes { text: Packed | null; lines: Packed | null; above?: Packed | null }
+export interface RegionPlanes { text: Packed | null; lines: Packed | null; above?: Packed | null;
+  shift?: number[][] }                                // ([op, dx, dy]: its page's ops a hand move draws moved, assemble/moves.ts)
 
 const indices = (a: Uint8Array | undefined, v?: number): number[] => {
   const out: number[] = [];
@@ -96,7 +97,8 @@ export function framesPlanes(doc: OpenDoc, wanted: readonly PlanesWanted[], scal
         const pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, -above, W, bh], false);
         pix.clear(255);
         const dev = new mupdf.DrawDevice(at, pix);
-        jobs.push({ sel: unpack(packed, raw), target: dev, hooks: kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : {} });
+        const shift = selections[k]?.shift ? new Map(selections[k]!.shift!.map(([op, dx, dy]) => [op!, [dx!, dy!] as const])) : null;
+        jobs.push({ sel: unpack(packed, raw), target: dev, hooks: { ...(kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] as [mupdf.ColorSpace, number[]] } : {}), ...(shift ? { shift } : {}) } });
         done.push(() => {
           try {
             dev.close();

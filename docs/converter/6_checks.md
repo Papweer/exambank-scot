@@ -288,7 +288,8 @@ All twelve faces (sqa-font, sqa-code, sqa-serif in four styles) are loaded befor
 
 The printed planes are made by replaying the PDF's own drawing operations into a grey pixmap, each region in its band
 of the frame (`render/layers.ts`, `compare/original.ts`): the page run at `SCALE`, each region's draw device moving it
-to its place, so several frames' regions on one page take one run (`framesPlanes`):
+to its place, so several frames' regions on one page take one run (`framesPlanes`), the ops a hand move moves drawn
+moved (the selection's `shift`, [5_assembly.md](5_assembly.md#moves)):
 
 | Printed plane | What it holds |
 |---|---|

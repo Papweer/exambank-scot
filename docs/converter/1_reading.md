@@ -680,6 +680,8 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
 - **Moved points** (`hooks.points`, [x0, y0, x1, y1] in page coordinates): a path a job is sent is rebuilt with each
   point drawn within `MOVED_TOL` (0.02 pt) of an old place drawn at its new one (a re-set structure's bond ends,
   [5_assembly.md](5_assembly.md#labels-at-their-strokes)).
+- **Moved ops** (`hooks.shift`, op -> [dx, dy] in page pt): an op drawn with its matrix moved by that much in device
+  space, a clip too (a hand move, [5_assembly.md](5_assembly.md#moves)).
 - **Always forwarded**: clips, groups, masks and layers, so every target's state stays balanced (MuPDF's SVG
   writer opens a clip or group only around what is drawn in it); and a soft mask's definition whole to every target,
   since it paints the mask and no selection holds it (without it a masked gradient draws as nothing: N5 GC 2023 Q2).

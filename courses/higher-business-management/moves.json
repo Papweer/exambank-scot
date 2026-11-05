@@ -1,0 +1,12 @@
+{
+ "old_higher_2012_p1_q8": [
+  {
+   "side": "paper",
+   "page": 1,
+   "box": [352.9, 332.4, 523, 384.6],
+   "dx": 0,
+   "dy": -15.3,
+   "why": "the Peter Scott logo, set beside the four lines its text wraps round, centred on them as printed (its middle 0.5 pt above theirs): re-set tighter, those lines' middle stands 15.3 pt higher in the figure, the logo left low against the line under it (the maintainer's review of 2026-11-05)"
+  }
+ ]
+}

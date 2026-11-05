@@ -1,0 +1,33 @@
+{
+ "old_higher_2014_p1_q21": [
+  {
+   "piece": "ms.a",
+   "was": "\\dfrac{dy}{dx}-{}_{0}",
+   "runs": [
+    {
+     "tex": "\\dfrac{dy}{dx}",
+     "_ph": {
+      "w": 15.3,
+      "h": 17.2,
+      "d": 13.74
+     }
+    },
+    {
+     "s": "   −",
+     "size": 11.96
+    },
+    {
+     "s": "   ",
+     "size": 11.96
+    },
+    {
+     "font": "serif",
+     "s": "0",
+     "size": 12.32,
+     "sx": 0.928
+    }
+   ],
+   "why": "a nature table's label dy/dx and the first two entries in its row, \"−\" and \"0\" across the table's upright, read as one formula, the 0 a script with no base: the label a formula, its entries text at their printed places as the row's others are (the maintainer's review of 2026-11-05)"
+  }
+ ]
+}

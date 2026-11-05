@@ -10,7 +10,8 @@
 // the selection holds it (a tile picture: its cell whole), with id 0, so its cell is always sent; one it does not hold
 // is left out whole, with the fill MuPDF paints with it. A job's hooks may move points of the paths it sends (`points`:
 // a re-set structure's bond ends, reset/strokes.ts): each path point drawn within MOVED_TOL of one's old place (page
-// coordinates) is drawn at its new place.
+// coordinates) is drawn at its new place; and whole ops (`shift`: a hand move, assemble/moves.ts), each drawn moved by
+// its [dx, dy] (page pt), a clip too.
 
 import fs from "node:fs";
 import * as mupdf from "mupdf";
@@ -27,7 +28,9 @@ export interface ReplayHooks {
   image?: (img: mupdf.Image, m: mupdf.Matrix) => mupdf.Image | null;   // a replacement sent on instead (null: the image itself); m: as drawn
   textColour?: [mupdf.ColorSpace, number[]];          // text sent on in this colour
   points?: readonly (readonly number[])[];             // [x0, y0, x1, y1] page coordinates: a path point at (x0, y0) drawn
-}                                                      // at (x1, y1)
+                                                       // at (x1, y1)
+  shift?: ReadonlyMap<number, readonly [number, number]>;   // op -> [dx, dy] page pt: the op drawn moved
+}
 const MOVED_TOL = 0.02;                                // pt
 export interface Job { sel: Selection; target: mupdf.Device; hooks?: ReplayHooks }
 
@@ -132,11 +135,17 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
   };
   const moves = new Map<Job, number[][]>();          // (each job's moved points in device space)
   for (const j of jobs) if (j.hooks?.points?.length) moves.set(j, j.hooks.points.map(([x0, y0, x1, y1]) => [...apply(ctm, x0!, y0!), ...apply(ctm, x1!, y1!)]));
-  const path = (op: number, pa: mupdf.Path, m: mupdf.Matrix, send: (j: Job, pa: mupdf.Path) => void) => {
+  /** the matrix op o is drawn with for job j: m, or m moved by the job's shift of it (page pt, to device space by ctm) */
+  const at = (j: Job, op: number, m: mupdf.Matrix): mupdf.Matrix => {
+    const v = j.hooks?.shift?.get(op);
+    return v ? mupdf.Matrix.concat(m, mupdf.Matrix.translate(ctm[0] * v[0] + ctm[2] * v[1], ctm[1] * v[0] + ctm[3] * v[1])) : m;
+  };
+  const each = (op: number, f: (t: mupdf.Device, mm: mupdf.Matrix) => void, m: mupdf.Matrix) => { for (const j of live()) f(j.target, at(j, op, m)); };
+  const path = (op: number, pa: mupdf.Path, m: mupdf.Matrix, send: (j: Job, pa: mupdf.Path, mm: mupdf.Matrix) => void) => {
     for (const j of chosen(op)) {
       const part = whole(j, op) ? null : partialPath(page, op, j.sel.cmds ?? new Uint8Array(0)), mv = moves.get(j);
       const moved = mv ? movedPath(part ?? pa, m, mv) : null;
-      send(j, moved ?? part ?? pa);
+      send(j, moved ?? part ?? pa, at(j, op, m));
       release(moved, part);
     }
   };
@@ -144,36 +153,36 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
     (j.hooks?.textColour ?? [cs, c]) as [mupdf.ColorSpace, mupdf.Color];
   const dev = new mupdf.Device({
     fillPath: guard((pa, eo, m, cs, c, a) => {
-      try { path(next(Op.FILL_PATH), pa, m, (j, x) => j.target.fillPath(x, eo, m, cs, c as mupdf.Color, a)); } finally { release(pa, cs); }
+      try { path(next(Op.FILL_PATH), pa, m, (j, x, mm) => j.target.fillPath(x, eo, mm, cs, c as mupdf.Color, a)); } finally { release(pa, cs); }
     }, undefined),
     strokePath: guard((pa, st, m, cs, c, a) => {
-      try { path(next(Op.STROKE_PATH), pa, m, (j, x) => j.target.strokePath(x, st, m, cs, c as mupdf.Color, a)); } finally { release(pa, st, cs); }
+      try { path(next(Op.STROKE_PATH), pa, m, (j, x, mm) => j.target.strokePath(x, st, mm, cs, c as mupdf.Color, a)); } finally { release(pa, st, cs); }
     }, undefined),
-    clipPath: guard((pa, eo, m) => { try { next(Op.CLIP_PATH); all((t) => t.clipPath(pa, eo, m)); } finally { release(pa); } }, undefined),
-    clipStrokePath: guard((pa, st, m) => { try { next(Op.CLIP_STROKE_PATH); all((t) => t.clipStrokePath(pa, st, m)); } finally { release(pa, st); } }, undefined),
+    clipPath: guard((pa, eo, m) => { try { each(next(Op.CLIP_PATH), (t, mm) => t.clipPath(pa, eo, mm), m); } finally { release(pa); } }, undefined),
+    clipStrokePath: guard((pa, st, m) => { try { each(next(Op.CLIP_STROKE_PATH), (t, mm) => t.clipStrokePath(pa, st, mm), m); } finally { release(pa, st); } }, undefined),
     fillText: guard((t, m, cs, c, a) => {
-      try { text(next(Op.FILL_TEXT), t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.fillText(x, m, s, k, a); }); } finally { release(t, cs); }
+      try { const op = next(Op.FILL_TEXT); text(op, t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.fillText(x, at(j, op, m), s, k, a); }); } finally { release(t, cs); }
     }, undefined),
     strokeText: guard((t, st, m, cs, c, a) => {
-      try { text(next(Op.STROKE_TEXT), t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.strokeText(x, st, m, s, k, a); }); } finally { release(t, st, cs); }
+      try { const op = next(Op.STROKE_TEXT); text(op, t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.strokeText(x, st, at(j, op, m), s, k, a); }); } finally { release(t, st, cs); }
     }, undefined),
-    clipText: guard((t, m) => { try { next(Op.CLIP_TEXT); all((d) => d.clipText(t, m)); } finally { release(t); } }, undefined),
-    clipStrokeText: guard((t, st, m) => { try { next(Op.CLIP_STROKE_TEXT); all((d) => d.clipStrokeText(t, st, m)); } finally { release(t, st); } }, undefined),
-    ignoreText: guard((t, m) => { try { const op = next(Op.IGNORE_TEXT); for (const j of chosen(op)) j.target.ignoreText(t, m); } finally { release(t); } }, undefined),
-    fillShade: guard((sh, m, a) => { try { const op = next(Op.FILL_SHADE); for (const j of chosen(op)) j.target.fillShade(sh, m, a); } finally { forget(sh); } }, undefined),
+    clipText: guard((t, m) => { try { each(next(Op.CLIP_TEXT), (d, mm) => d.clipText(t, mm), m); } finally { release(t); } }, undefined),
+    clipStrokeText: guard((t, st, m) => { try { each(next(Op.CLIP_STROKE_TEXT), (d, mm) => d.clipStrokeText(t, st, mm), m); } finally { release(t, st); } }, undefined),
+    ignoreText: guard((t, m) => { try { const op = next(Op.IGNORE_TEXT); for (const j of chosen(op)) j.target.ignoreText(t, at(j, op, m)); } finally { release(t); } }, undefined),
+    fillShade: guard((sh, m, a) => { try { const op = next(Op.FILL_SHADE); for (const j of chosen(op)) j.target.fillShade(sh, at(j, op, m), a); } finally { forget(sh); } }, undefined),
     fillImage: guard((img, m, a) => {
       try {
         const op = next(Op.FILL_IMAGE);
         for (const j of chosen(op)) {
           const other = j.hooks?.image?.(img, m) ?? null;
-          j.target.fillImage(other ?? img, m, a);
+          j.target.fillImage(other ?? img, at(j, op, m), a);
         }
       } finally { release(img); }
     }, undefined),
     fillImageMask: guard((img, m, cs, c, a) => {
-      try { const op = next(Op.FILL_IMAGE_MASK); for (const j of chosen(op)) j.target.fillImageMask(img, m, cs, c as mupdf.Color, a); } finally { release(img, cs); }
+      try { const op = next(Op.FILL_IMAGE_MASK); for (const j of chosen(op)) j.target.fillImageMask(img, at(j, op, m), cs, c as mupdf.Color, a); } finally { release(img, cs); }
     }, undefined),
-    clipImageMask: guard((img, m) => { try { next(Op.CLIP_IMAGE_MASK); all((t) => t.clipImageMask(img, m)); } finally { release(img); } }, undefined),
+    clipImageMask: guard((img, m) => { try { each(next(Op.CLIP_IMAGE_MASK), (t, mm) => t.clipImageMask(img, mm), m); } finally { release(img); } }, undefined),
     popClip: guard(() => { next(Op.POP_CLIP); all((t) => t.popClip()); }, undefined),
     beginMask: guard((area, lum, cs, c) => { try { next(Op.BEGIN_MASK); all((t) => t.beginMask(area, lum, cs, c as mupdf.Color)); } finally { release(cs); } }, undefined),
     endMask: guard(() => { next(Op.END_MASK); all((t) => t.endMask()); }, undefined),

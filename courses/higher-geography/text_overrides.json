@@ -1,0 +1,44 @@
+{
+ "modern_2016_p1_q1": [
+  {
+   "piece": "b",
+   "was": "23 21  °︀N",
+   "runs": [
+    {
+     "s": "23½°︀N"
+    }
+   ],
+   "why": "the map's latitude 23½°, its ½ printed stacked in a course that reads no formulas: read a subscript 2 and a superscript 1, no bar, the °N spaced off (the maintainer's review of 2026-11-05)"
+  },
+  {
+   "piece": "b",
+   "was": "23  21  °︀S",
+   "runs": [
+    {
+     "s": "23½°︀S"
+    }
+   ],
+   "why": "the January map's 23½°S, as its 23½°N"
+  },
+  {
+   "piece": "b",
+   "was": "23 21  °︀N",
+   "runs": [
+    {
+     "s": "23½°︀N"
+    }
+   ],
+   "why": "the July map's 23½°N, as the January map's"
+  },
+  {
+   "piece": "b",
+   "was": "23 21  °︀S",
+   "runs": [
+    {
+     "s": "23½°︀S"
+    }
+   ],
+   "why": "the July map's 23½°S, as the January map's"
+  }
+ ]
+}

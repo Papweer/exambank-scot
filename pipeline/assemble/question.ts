@@ -42,6 +42,7 @@ import { objectsOf, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
+import { inside, movedExtent, movedOps, movesOf, type Move } from "./moves.ts";
 
 type Json = Record<string, unknown>;
 /** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
@@ -224,6 +225,7 @@ interface Assembled {
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
   edited: Set<ObjIR>;                               // (the texts the course's text overrides changed)
   fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
+  moves: Move[]; moved: Set<ObjIR>;                 // (the course's moves.json's, and the objects they moved whole)
 }
 
 /** each side claimed and its frames built; the corrections and text overrides; the old paper's grid move, the re-set
@@ -283,7 +285,22 @@ function assembleSides(ctx: QuestionContext): Assembled {
     const got = tickOptions(f, tickSquares(ctx, f), course.options);
     if (got.length) { ticks.set(f, got); work.options = { kind: "ticks", keys: got.map((t) => t.key) }; }
   }
-  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, edited, ticks };
+  const moves = movesOf(ctx), moved = moveObjects(ctx, moves, sided, work);
+  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, edited, ticks, moves, moved };
+}
+
+/** the course's moves (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
+ *  re-setting); a move that moves no object and no ink of a figure is stale (work.corrections) -> the objects moved */
+function moveObjects(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Set<ObjIR> {
+  const moved = new Set<ObjIR>();
+  for (const mv of moves) {
+    const s = sided.find(([sd]) => sd.side === mv.side)?.[0], frames = sided.find(([sd]) => sd.side === mv.side)?.[1] ?? [];
+    let n = 0;
+    for (const f of frames) for (const o of f.objects) if (o.printed.page === mv.page && inside(o.printed.box, mv)) { o.x += mv.dx; o.y += mv.dy; moved.add(o); n++; }
+    if (!n && s && !movedOps(ctx.page(s.doc, mv.page), ctx.doc(s.doc).raw.pages[mv.page]!, [mv]).size)
+      ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `moves.json p${mv.page} [${mv.box.join(", ")}] moves nothing` });
+  }
+  return moved;
 }
 
 /** the assembled frames as the format writes them: each object with its id in reading order and its work entry, each
@@ -307,13 +324,17 @@ class QuestionWriter {
 
   /** a figure's file, made by replay (the white painted inside its box drawn by it; its bonds' ends moved with their re-set
    *  atoms, bends, its box grown to hold them): its name and how far its box grew each way [left, top, right, bottom] */
-  private figure(fig: number, bends?: number[][]): { name: string; grew: number[] } {
+  private figure(fig: number, bends?: number[][], whole = false): { name: string; grew: number[] } {
     const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
-    const to = (bends ?? []).map((b) => [b[2]!, b[3]!]);
+    const mine = whole ? [] : this.a.moves.filter((m) => m.side === s.side && m.page === f.page);   // (its ink a move moves: within
+    const shift = movedOps(pg, raw, mine), own = new Map([...shift].filter(([op]) => sel.ops[op]));   //  its file, its clips with it,
+    const to = (bends ?? []).map((b) => [b[2]!, b[3]!]), ext = own.size ? movedExtent(pg, own) : null;   //  the box grown to it; moved
+    if (ext) to.push([ext[0], ext[1]], [ext[2], ext[3]]);                                                //  whole: none)
     const box: Box = [Math.min(f.cluster[0], ...to.map((p) => p[0]!)), Math.min(f.cluster[1], ...to.map((p) => p[1]!)),
       Math.max(f.cluster[2], ...to.map((p) => p[0]!)), Math.max(f.cluster[3], ...to.map((p) => p[1]!))];
-    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, box, bends ? { ...this.hooks, points: bends } : this.hooks), name = `q/${ctx.spec().id}/fig-${this.figs++}.${kind}`;
+    const hooks = { ...this.hooks, ...(bends ? { points: bends } : {}), ...(own.size ? { shift } : {}) };
+    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, box, hooks), name = `q/${ctx.spec().id}/fig-${this.figs++}.${kind}`;
     ctx.files.push({ path: name, bytes });
     const faults = kind === "svg" ? svgFaults(new TextDecoder().decode(bytes)) : [];
     if (faults.length) (this.a.work.figures ??= []).push({ side: s.side, file: name, faults });
@@ -346,7 +367,7 @@ class QuestionWriter {
         children: o.children.map((c) => this.object(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
         return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
         if (c.t !== "img") return this.object(c, region);
-        const { name, grew: [l, t, r, b] } = this.ctx.time("figures", () => this.figure(o.figure, o.bends));
+        const { name, grew: [l, t, r, b] } = this.ctx.time("figures", () => this.figure(o.figure, o.bends, this.a.moved.has(o)));
         const img = { ...c, src: name, x: r2(c.x - l!), y: r2(c.y - t!), w: r2(c.w + l! + r!), h: r2(c.h + t! + b!) };   // (grown with a bond's end)
         atOf.set(img, atOf.get(c)!);
         const written = this.object(img, region);
@@ -363,7 +384,11 @@ class QuestionWriter {
     const ctx = this.ctx, { pOut, mOut, work } = this.a;
     this.textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; this.textSide = s;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
-      f.objects.filter((o) => o.t === "shape").map((o) => o.printed)));   // (its shapes: answer rules drawn as printed among them)
+      f.objects.filter((o) => o.t === "shape").map((o) => o.printed)).map((rp, k) => {   // (its shapes: answer rules drawn as printed among them;
+      const r = f.regions[k]!, mine = this.a.moves.filter((m) => m.side === s.side && m.page === r.page);   //  the ink a hand move moves,
+      const ops = mine.length ? movedOps(ctx.page(s.doc, r.page), ctx.doc(s.doc).raw.pages[r.page]!, mine) : null;   //  replayed moved)
+      return ops?.size ? { ...rp, shift: [...ops].map(([op, [dx, dy]]) => [op, dx, dy]) } : rp;
+    }));
     const objs = readingOrder(f.objects, this.textSize);
     return { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
       objects: objs.map((o) => this.object(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
