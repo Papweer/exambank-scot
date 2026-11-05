@@ -5,6 +5,7 @@
  "subject": "Biology",
  "family": "sciences",
  "answer_space": "ruled",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
    "name": "Higher (2019 on)", "short": "H 2019–"},

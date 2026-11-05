@@ -4,6 +4,7 @@
  "level": "Advanced Higher",
  "subject": "Chemistry",
  "family": "sciences",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 25, "label": "AH {year} Section {part} Q{q}",
    "name": "AH (2020 on)", "short": "AH 2020–", "part_name": "Section"},

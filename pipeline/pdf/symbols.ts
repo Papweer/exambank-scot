@@ -11,7 +11,7 @@
 import { CLS, cls } from "../core/chars.ts";
 import tables from "../../shared/symbols.json" with { type: "json" };
 
-export type Encoding = "symbol" | "maths-extra" | "wingdings" | "wingdings2" | "wingdings3" | "chem" | null;
+export type Encoding = "symbol" | "maths-extra" | "double-struck" | "wingdings" | "wingdings2" | "wingdings3" | "chem" | null;
 
 // the tables are shared/symbols.json's, which tools/symbols.py reads too
 const T = tables as { symbol: Record<string, string>; pieces: string; closing: string; integralPieces: string;
@@ -45,6 +45,9 @@ const WINGDINGS = codes(T.wingdings), WINGDINGS2 = codes(T.wingdings2), WINGDING
 const MATHS_EXTRA = new Map(Object.entries(T.mathsExtra).map(([k, [, c]]) => [Number(k), c!]));
 // the chemistry society's font: its text layer names its arrows by other characters' codes, alike in every subset
 const CHEM = new Map(Object.entries(T.chem));
+// MathType's Euclid Math Two: its capitals are the double-struck ones (Higher Mathematics 2017-2021's "k ∈ ℝ", read "R")
+const DOUBLE_STRUCK: Readonly<Record<string, string>> = { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" };
+const doubleStruck = (ch: string) => DOUBLE_STRUCK[ch] ?? String.fromCodePoint(0x1D538 + ch.charCodeAt(0) - 0x41);
 
 // what sqa-font draws for a sign it lacks: the text's, not a formula's (Higher Graphic Communication 2026 Q3's key; an emoji
 // else; Segoe UI Symbol's heavy tick, AH Biology 2022 scheme Q9's), and the character a font's map names for the glyph
@@ -65,6 +68,7 @@ export function fontChar(ch: string, encoding: Encoding): string | null {
   const o = ch.codePointAt(0)!;
   if (encoding === "maths-extra" && ((o >= 0xF020 && o <= 0xF0FF) || (o >= 0x20 && o <= 0xFF))) return MATHS_EXTRA.get(low(o)) ?? null;
   if (encoding === "chem") return CHEM.get(ch) ?? ch;
+  if (encoding === "double-struck" && o >= 0x41 && o <= 0x5A) return doubleStruck(ch);
   const hit = dingbatChar(ch, encoding);
   if (hit === null && (encoding === "wingdings" || encoding === "wingdings2" || encoding === "wingdings3")
     && ((o >= 0xF021 && o <= 0xF0FF) || (o >= 0x21 && o <= 0xFF)) && o !== 0xA0) return null;   // (unnamed)

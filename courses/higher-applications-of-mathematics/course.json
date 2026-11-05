@@ -4,6 +4,7 @@
  "level": "Higher",
  "subject": "Applications of Mathematics",
  "family": "mathematics",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
    "label": "Higher {year} Q{q}", "name": "Higher (2022 on)", "short": "H 2022–"}

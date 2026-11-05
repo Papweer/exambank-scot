@@ -212,7 +212,8 @@ What a family is for is behaviour, in `pdf/faces.ts`'s `FAMILIES`:
 | `text-serif` | `imprint`, `goudy` | text | — | serif: the old papers' serif and their headings' |
 | `serif` | `times` | maths, but text where it is the document's body or a course's code face | — | serif |
 | `word-maths` | `cambria ?math` | maths | — | serif (Word's equation font) |
-| `mathtype` | `^(cidfont\+)?f\d+$` | maths | — | none (MathType's anonymous fonts) |
+| `mathtype` | `^(cidfont\+)?f\d+$`, `euclid ?math ?one` | maths | — | none (MathType's anonymous fonts, and its Euclid Math One: revised AH Chemistry 2015's ≡) |
+| `double-struck` | `euclid ?math ?two` | maths | double-struck: its capitals ℂ, ℝ, ℤ… | none (MathType's Euclid Math Two: Higher Mathematics 2017-2021's "k ∈ ℝ", once read "R") |
 | `maths-extra` | `mt[- ]?extra` | maths | maths-extra | none |
 | `greek` | `porsongreek` | maths | — | none |
 | `symbol` | `symbol` (anywhere in the name) | symbol | symbol | none |
@@ -972,11 +973,27 @@ Then:
   corners where text prints, old AH Physics 2012 Q3's; a photograph cut round its gymnast lets the beam under it show,
   AH Physics 2019 Q3); a paint-out cover; a filled shape over its outline by its fill rule (a rectangle by its way
   round: Higher CS 2018 Q14's grey pill over the first copy of its label). A thin rule never covers.
-- **Drawn text** (papers of `unknown_faces: "drawn"` courses): a glyph in the `other` family, in a `sans` face that is
-  neither Trebuchet MS nor the body's face (by stem: "Arial-BoldMT" and "ArialMT" are both "arial"), or in a Black or
-  Heavy cut of a sans face; and a line's text that its clip cuts (`clipped()`: a glyph's ink 0.5 pt past its clip
-  window, and the rest of its line in that window: a list box's last item half shown). On any paper, a glyph no name
-  reads (U+FFFD) is drawn so too, never set as "�" (old Higher Biology 2013's Wingdings arrows).
+- **Drawn text** (papers of `unknown_faces: "drawn"` courses, all of them since 2026-11-05, the maintainer: "all labels
+  with different fonts that are not on the website and not specifically reset should be drawn"): a glyph in the `other`
+  family or in a `sans` face that is not Trebuchet MS, neither the body's face (by stem: "Arial-BoldMT" and "ArialMT"
+  are both "arial"; the body is re-set, an old paper's unnamed TrueType too), or in a Black or Heavy cut of a sans
+  face. Not a run of two glyphs or fewer kept in a line set as text: touching a glyph set as text (within 0.15 of its
+  size), part of its word (AH Chemistry 2020 P2 Q11's iodine I in Tahoma, "I₂(aq)"), or with no ASCII letter or digit
+  (which every face has) within its size of one, a sign or stop set in another face beside its words (old Higher
+  Chemistry 2008's litre sign in an unnamed font, "mol ℓ–1", N5 Electronics 2026's Ω, N5 Graphic Communication's Ø, old
+  Higher Mathematics 2012's full stops in Comic Sans); a label's or a hand's letters and digits stand apart, as N5 CS
+  2023's entries 0.3 of their size after their printed colons, and stay its figure's. Nor one of the course's option letters
+  (course.json `options`) alone, on its line, no other glyph of such a face within 1.5 of its size and no drawing
+  within its size: a key (N5 Chemistry 2015 P1 Q13's and Higher Fashion 2023's options' letters in Myriad Pro); a word
+  set round a curve, a glyph to a line, stays drawn (AH Graphic Communication 2025's "USE ECO BAG"), as do a seat map's
+  letters by their seats and a section mark's in its circle (Higher Graphic Communication 2023 and 2022). A sign or two
+  set as text touching a drawn label, with no set word on its other side, is drawn with it (N5 Mathematics 2016 P2 Q5's
+  143°, its digits in Myriad Pro, its ° in Trebuchet). And a line's text that its clip
+  cuts (`clipped()`: a glyph's ink 0.5 pt past its clip window, a word or more of the line in that window, half of it
+  cut or more: a list box's last item half shown, never a clip that shaves a descender or two, Higher Chemistry 2019 P2
+  Q4's "distance moved by the solvent", nor a lone digit, old Higher 2015 P1 Q9's 3π/4's 4), never in an equation
+  object's window (one holding a glyph of a maths or symbol face: revised AH Physics 2013's λ and θ). On any paper, a glyph no name reads
+  (U+FFFD) is drawn so too, never set as "�" (old Higher Biology 2013's Wingdings arrows).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt of each other are one band, grown to the
   shading their titles are set on, the rules just over and under them (under that shading where it runs lower: AH
   Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under (a run within one title's shading is the top of a table nested in that column's cell, however wide, and stays out: N5 Health and Food Technology 2014 MS's)

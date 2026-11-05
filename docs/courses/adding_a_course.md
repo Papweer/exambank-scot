@@ -182,7 +182,7 @@ The course's fields:
 | `formulas` | `false`: the papers set no formulas. No formula is read, MathJax is not started and the maths check is skipped | the converter |
 | `code_faces` | The families an older series prints code in (`["times"]`: Computing Science 2014-2017's code set in Times) | the converter's profile |
 | `answer_space` | `"ruled"`: the papers rule their answer space (lines and boxes); what follows a part's ruled space belongs to the next part | the index (`afterSpaces`) |
-| `unknown_faces` | `"drawn"`: text in a face the site has nothing like (a display face, a sans that is neither the body nor Trebuchet MS) is its figure's, drawn as printed | furniture (`DRAWN_TEXT`) |
+| `unknown_faces` | `"drawn"`: text in a face the site has nothing like (a display face, a sans that is neither the body nor Trebuchet MS) is its figure's, drawn as printed; every course sets it since 2026-11-05 (the maintainer), so a new one does too | furniture (`DRAWN_TEXT`) |
 | `answers` | `"booklet"`: answered in a separate answer booklet; the export needs `answer_space.json` | the export, the builder |
 | `materials` | `true`: its questions draw on case studies, articles or booklets, so the model says what each marked part does with them (`uses`, `helps`, `context`). Set it before the course's batch: each question is asked once | `tools/classify.py` |
 | `dates` | `true`: its answers rest on law, advice or current affairs that change (Modern Studies, Care, Health and Food Technology), so the model flags a question to rely on no longer, with a short note. Set it before the course's batch | `tools/classify.py` |

@@ -4,6 +4,7 @@
  "level": "Higher",
  "subject": "Mathematics",
  "family": "mathematics",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2020 on)", "short": "H 2020–"},

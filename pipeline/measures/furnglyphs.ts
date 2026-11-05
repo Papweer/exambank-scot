@@ -6,7 +6,7 @@ import { boxOf, type Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { compact, matchFixed, matchFixedWhole, setUpNumbers, type Fixed } from "../core/vocabulary.ts";
 import { covers } from "../pdf/covers.ts";
-import { isBlack, isFallback, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
+import { isBlack, isFallback, isTrebuchetMS, lookOf, type Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
@@ -241,14 +241,54 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
 }
 
 /** text in a face the site has nothing like (course.json's unknown_faces "drawn"): its figure's (Trebuchet MS:
- *  sqa-font's design; a weight it has not, Trebuchet's Black, drawn), and a mock-up's text its clip cuts */
+ *  sqa-font's design; a weight it has not, Trebuchet's Black, drawn), and a mock-up's text its clip cuts. Never the
+ *  document's body, which is re-set (an old paper's unnamed TrueType), nor a symbol of such a face in a line of text
+ *  the site sets (old Higher Chemistry 2008's litre sign in an unnamed font among its Imprint, "mol ℓ–1": drawn, the
+ *  line would part round it) */
 export function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
-  const { doc } = f, g = pg.glyphs;
-  const unknown = doc.fonts.map((ft) => !isFallback(ft.name) && (ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft) && stem(ft.name) !== f.body)
+  const { doc } = f, g = pg.glyphs, ln = pg.lines(), keys = doc.course.options.split("");
+  const unknown = doc.fonts.map((ft) => !isFallback(ft.name) && (((ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft))) && stem(ft.name) !== f.body)
     || (lookOf(ft.family) === "sans" && isBlack(ft.name))));
-  for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
+  const open = (k: number) => !mark[k] && !isSpace(g.c[k]!), ours = (k: number | undefined) => k !== undefined && unknown[g.font[k]!]!;
+  const near = (a: number | undefined, b: number | undefined, gap: number) => a !== undefined && b !== undefined && g.box[4 * b]! - g.box[4 * a + 2]! <= gap * g.size[b]!;
+  const theirs = Array.from({ length: g.n }, (_, k) => k).filter((k) => open(k) && ours(k));
+  const apart = (k: number, b: ArrayLike<number>, i: number) => Math.max(b[4 * i]! - g.box[4 * k + 2]!, g.box[4 * k]! - b[4 * i + 2]!,
+    b[4 * i + 1]! - g.box[4 * k + 3]!, g.box[4 * k + 1]! - b[4 * i + 3]!);
+  const alone = (k: number) => theirs.every((o) => o === k || apart(k, g.box, o) > LONE * g.size[k]!)
+    && Array.from({ length: pg.drawings.n }, (_, d) => apart(k, pg.drawings.box, d)).every((d) => d > g.size[k]!);
+  for (let l = 0; l < ln.n; l++) {
+    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!)).filter(open);
+    for (let i = 0, j = 0; i < ids.length; i = j + 1) {
+      for (j = i; j + 1 < ids.length && ours(ids[i]) && ours(ids[j + 1]);) j++;
+      if (!ours(ids[i])) continue;
+      const run = ids.slice(i, j + 1), beside = (gap: number) => near(ids[i - 1], ids[i], gap) || near(ids[j], ids[j + 1], gap);
+      if (ids.length === 1 && keys.includes(g.c[ids[0]!]!) && alone(ids[0]!)) continue;   // (an option's letter alone, no other of such
+                                                          //  a face near nor a drawing: a key, N5 Chemistry 2015 P1 Q13's in Myriad;
+                                                          //  never a word set round a curve, a glyph to a line, AH Graphic
+                                                          //  Communication 2025's, nor a seat map's or a section mark's letter)
+      if (run.length <= INLINE_MAX && (beside(TOUCH) || (run.every((k) => !ASCII_WORD.test(g.c[k]!)) && beside(SIGN_GAP)))) continue;
+      for (const k of run) mark[k] = Furn.DRAWN_TEXT;   // (part of a set word, AH Chemistry 2020 P2 Q11's iodine I in Tahoma, "I₂"; or a
+    }                                                   //  sign or a stop set in another face beside its words, borrowed, or old Higher
+  }                                                     //  Mathematics 2012's stops in Comic Sans: a label's or a hand's letters and
+                                                        //  digits stand apart, N5 CS 2023's entries 0.3 em after their printed colons)
+  for (let k = 0; k < g.n; k++) if (ln.line[k] === -1 && open(k) && ours(k)) mark[k] = Furn.DRAWN_TEXT;
+  for (let l = 0; l < ln.n; l++) {                  // (a set sign or two touching a drawn label, and no set word, go with it: N5
+    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!)).filter((k) => !isSpace(g.c[k]!));   //  Mathematics 2016
+    const drawn = (k: number | undefined) => k !== undefined && mark[k] === Furn.DRAWN_TEXT, set = (k: number | undefined) => k !== undefined && !mark[k];   //  P2 Q5's 143°,
+    for (let i = 0, j = 0; i < ids.length; i = j + 1) {                                                              //  its ° in Trebuchet)
+      for (j = i; j + 1 < ids.length && set(ids[i]) && set(ids[j + 1]);) j++;
+      if (!set(ids[i]) || j - i + 1 > INLINE_MAX) continue;
+      const left = near(ids[i - 1], ids[i], TOUCH), right = near(ids[j], ids[j + 1], TOUCH);
+      if ((left && drawn(ids[i - 1]) && !(right && set(ids[j + 1]))) || (right && drawn(ids[j + 1]) && !(left && set(ids[i - 1]))))
+        for (let k = i; k <= j; k++) mark[ids[k]!] = Furn.DRAWN_TEXT;
+    }
+  }
   clipped(doc, pg, mark);
 }
+const INLINE_MAX = 2, TOUCH = 0.15, SIGN_GAP = 1, LONE = 1.5;   // a run kept in its set line: this many glyphs at most, touching a set glyph
+                                                    // (of its size), or a sign or stop this near one; an option's letter alone,
+                                                    // no other of its face nearer (a drawing: an em)
+const ASCII_WORD = /[A-Za-z0-9]/;   // (every face has ASCII's letters and digits: one set in a face of its own is meant so)
 
 /** a tick or a cross with a stroke through it (a mark withdrawn, old Higher Mathematics 2011 MS) is drawn as printed, in
  *  its stroke's figure: set as text it would move off the stroke and read as awarded */
@@ -266,24 +306,30 @@ export function struckMarks(pg: PageModel, mark: Uint8Array): void {
 }
 
 /** a mock-up's text its clip cuts (a list box's last item, half shown: AH CS 2017 Q4) is drawn as printed, its
- *  figure's: a glyph whose ink runs CUT pt past its clip window, with the rest of its line's glyphs in that window */
+ *  figure's: a glyph whose ink runs CUT pt past its clip window, with the rest of its line's glyphs in that window.
+ *  Never an equation object's, a window holding a glyph of a maths or symbol face: its clip shaves the formula's ink
+ *  (revised AH Physics 2013's λ and θ, AH Physics 2017's digits beside its brackets) */
 function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
-  const g = pg.glyphs, raw = doc.raw.pages[pg.index]!, ws = raw.windows, ln = pg.lines();
+  const g = pg.glyphs, raw = doc.raw.pages[pg.index]!, ws = raw.windows, ln = pg.lines(), equation = new Set<number>();
+  for (let k = 0; k < g.n; k++) if (g.op[k]! >= 0 && MATHS.includes(doc.fonts[g.font[k]!]!.family)) equation.add(raw.ops.window[g.op[k]!]!);
   const cut = (k: number) => {
     if (g.op[k]! < 0) return false;
     const w = raw.ops.window[g.op[k]!]!;
-    if (w <= 0) return false;
+    if (w <= 0 || equation.has(w)) return false;
     const b = g.ink.subarray(4 * k, 4 * k + 4);
     return b[0]! < ws[4 * w]! - CUT || b[1]! < ws[4 * w + 1]! - CUT || b[2]! > ws[4 * w + 2]! + CUT || b[3]! > ws[4 * w + 3]! + CUT;
   };
   for (let l = 0; l < ln.n; l++) {
-    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!));
-    if (!ids.some((k) => !mark[k] && !isSpace(g.c[k]!) && cut(k))) continue;
-    const window = raw.ops.window[g.op[ids.find(cut)!]!];
-    for (const k of ids) if (!mark[k] && !isSpace(g.c[k]!) && g.op[k]! >= 0 && raw.ops.window[g.op[k]!] === window) mark[k] = Furn.DRAWN_TEXT;
-  }
+    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!)).filter((k) => !mark[k] && !isSpace(g.c[k]!));
+    if (!ids.some(cut)) continue;
+    const window = raw.ops.window[g.op[ids.find(cut)!]!], inside = ids.filter((k) => g.op[k]! >= 0 && raw.ops.window[g.op[k]!] === window);
+    if (inside.length < CLIP_WORD || 2 * inside.filter(cut).length < inside.length) continue;   // (a word or more, half its letters
+    for (const k of inside) mark[k] = Furn.DRAWN_TEXT;   //  cut: a clip shaving a descender or two shows the line whole, Higher Chemistry
+  }                                                      //  2019 P2 Q4's; a lone digit is an equation object's, old Higher 2015 P1 Q9's 3π/4's 4)
 }
-const CUT = 0.5;
+const CUT = 0.5, CLIP_WORD = 3;
+const MATHS: readonly Family[] = ["word-maths", "mathtype", "maths-extra", "double-struck", "greek", "symbol"];   // (an equation object's faces; never
+                                                                   //  Times, which a house paper's mock-up prints in too)
 
 /** white text on no fill, and text and drawings a later cover hides whole, their ink (pdf/covers.ts: hidden
  *  text left in the file, revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it; Higher CS 2018

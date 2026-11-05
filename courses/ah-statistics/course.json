@@ -4,6 +4,7 @@
  "level": "Advanced Higher",
  "subject": "Statistics",
  "family": "mathematics",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": true, "paper_sections": ["paper1", "paper2"],
    "label": "AH {year} Paper {part} Q{q}", "name": "AH (2021 on)", "short": "AH 2021–"},

@@ -84,6 +84,14 @@
   {
    "match": "^(cidfont\\+)?f\\d+$",
    "family": "mathtype"
+  },
+  {
+   "match": "euclid ?math ?one",
+   "family": "mathtype"
+  },
+  {
+   "match": "euclid ?math ?two",
+   "family": "double-struck"
   }
  ],
  "labels": {

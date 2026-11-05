@@ -355,8 +355,31 @@ test("a \"(continued)\" line of cells carried over is a band of furniture, its t
 test("lettering sheared onto a face drawn in perspective is drawn as printed; a fallback face's glyphs turned twice are not (N5 Applications 2023 P, AH Biology 2016 P)", () => {
   const a = loadCourse("n5-applications-of-mathematics"), doc = loadDoc(a, "modern_2023_paper", buildNames(a)), fu = furniture(doc, profile(doc)).pages[8]!, g = doc.page(8).glyphs;
   let drawn = "";
-  for (let k = 0; k < g.n; k++) if (g.sheared?.[k]) { drawn += g.c[k]; assert.equal(fu.glyph[k], Furn.DRAWN_TEXT); }
+  for (let k = 0; k < g.n; k++) if (g.sheared?.[k] && !/\s/.test(g.c[k]!)) { drawn += g.c[k]; assert.equal(fu.glyph[k], Furn.DRAWN_TEXT); }   // (its spaces left out, 5b4bb4716d)
   assert.equal(drawn.replace(/ /g, "").split("").sort().join(""), "THISWAYUPTHISWAYUP".split("").sort().join(""));   // (Box A's and Box B's "THIS WAY UP")
   const b = loadCourse("ah-biology"), bio = loadDoc(b, "modern_2016_paper", buildNames(b)).page(4).glyphs;
   assert.ok(!bio.sheared?.some((v) => v), "Q9's 2D seated level, not sheared");
+});
+
+test("a face the site has nothing like is drawn as printed, a hand's or a list box's half shown; a symbol borrowed for its line's face, a letter in a set word, a clip shaving a descender and an equation object's clip are not (old Higher Chemistry 2014 and 2008 P, AH Chemistry 2020 P, AH CS 2017 P, Higher Chemistry 2019 P, revised AH Physics 2013 P)", () => {
+  const drawnOn = (id: string, source: string, p: number) => {
+    const c = loadCourse(id), doc = loadDoc(c, source, buildNames(c)), pg = doc.page(p);
+    return { doc, pg, mark: furniture(doc, profile(doc)).pages[p]!.glyph };
+  };
+  const hand = drawnOn("higher-chemistry", "old_higher_2014_paper", 13);
+  for (let k = 0; k < hand.pg.glyphs.n; k++) if (/bradley/i.test(hand.doc.fonts[hand.pg.glyphs.font[k]!]!.name) && !/\s/.test(hand.pg.glyphs.c[k]!)) assert.equal(hand.mark[k], Furn.DRAWN_TEXT, "Q3's plan in Bradley Hand");
+  const litre = drawnOn("higher-chemistry", "old_higher_2008_paper", 6);
+  for (let k = 0; k < litre.pg.glyphs.n; k++) if (litre.pg.glyphs.c[k] === "ℓ") assert.notEqual(litre.mark[k], Furn.DRAWN_TEXT, "mol ℓ–1's litre sign");
+  const keys = drawnOn("n5-chemistry", "modern_2015_paper", 6);
+  for (let k = 0; k < keys.pg.glyphs.n; k++) if (/myriad/i.test(keys.doc.fonts[keys.pg.glyphs.font[k]!]!.name)) assert.notEqual(keys.mark[k], Furn.DRAWN_TEXT, "Q13's option letters, each alone");
+  const angle = drawnOn("n5-mathematics", "modern_2016_paper", 20);
+  assert.ok(byReason(angle.pg, angle.mark).get(Furn.DRAWN_TEXT)?.includes("143°"), "Q5's 143° drawn whole");
+  const iodine = drawnOn("ah-chemistry", "modern_2020_paper", 33);
+  for (let k = 0; k < iodine.pg.glyphs.n; k++) if (/tahoma/i.test(iodine.doc.fonts[iodine.pg.glyphs.font[k]!]!.name)) assert.notEqual(iodine.mark[k], Furn.DRAWN_TEXT, "I₂(aq)'s I in Tahoma");
+  const box = drawnOn("ah-computing-science", "modern_2017_paper", 12);
+  assert.ok(byReason(box.pg, box.mark).get(Furn.DRAWN_TEXT)?.includes("visitmyfriends"));
+  const rf = drawnOn("higher-chemistry", "modern_2019_paper", 25);
+  assert.ok(!byReason(rf.pg, rf.mark).get(Furn.DRAWN_TEXT)?.includes("solvent"));
+  const eq = drawnOn("ah-physics", "revised_ah_2013_paper", 27);
+  for (let k = 0; k < eq.pg.glyphs.n; k++) if (/symbol/i.test(eq.doc.fonts[eq.pg.glyphs.font[k]!]!.name)) assert.notEqual(eq.mark[k], Furn.DRAWN_TEXT, `${eq.pg.glyphs.c[k]}`);
 });

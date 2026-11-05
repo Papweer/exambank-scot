@@ -4,6 +4,7 @@
  "level": "National 5",
  "subject": "Physics",
  "family": "sciences",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2018, "layout": "current", "parts": 2, "mcq": 25, "label": "N5 {year} Section {part} Q{q}",
    "name": "N5 (2018 on)", "short": "N5 2018–", "part_name": "Section"},

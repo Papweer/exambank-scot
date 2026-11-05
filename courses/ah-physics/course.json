@@ -4,6 +4,7 @@
  "level": "Advanced Higher",
  "subject": "Physics",
  "family": "sciences",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
    "name": "AH (2020 on)", "short": "AH 2020–"},
