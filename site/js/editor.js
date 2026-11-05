@@ -44,7 +44,7 @@ const ED = {
   part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
                                                             //  "q", the question): its details in the panel, lit on the page and in the sidebar
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
-  space: null,                                              // an answer space picked: {key (its piece), i ("own", or its place among the piece's), edspace.js}
+  spaces: [],                                               // answer spaces picked, beside sels: [{key (its piece), i ("own", or its place among the piece's)}], edspace.js
   hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
   partsOpen: false,                                         // Parts ▾ open (edpage.js, edPartsMenu)
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
@@ -106,7 +106,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", space: null });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [] });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -645,9 +645,9 @@ function edEmptyHints(sf) {                                 // an empty text: wh
   }
   if (parts.length) sf.over.insertAdjacentHTML("beforeend", parts.join(""));
 }
-function edSelect(refs, { keepInside = false } = {}) {
+function edSelect(refs, { keepInside = false, keepSpaces = false } = {}) {
   refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
-  ED.space = null;                                          // (an answer space picked let go of: edspace.js picks one after this)
+  if (!keepSpaces) ED.spaces = [];                          // (answer spaces picked let go of, but where Shift adds to them: edspace.js)
   if (ET && !(refs.length === 1 && edSame(refs[0], ET.ref))) txEnd({ quiet: true });   // (picking something else ends the typing)
   if (ED.tbSel && !(refs.length === 1 && edSame(refs[0], ED.tbSel))) ED.tbSel = null;  // (and lets go of a table's cells)
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
@@ -659,12 +659,12 @@ function edSelect(refs, { keepInside = false } = {}) {
   edPanels();
   edRefreshChrome();
 }
-function edToggle(b) {                                      // Shift: add to what is picked, or take away (one level only)
-  const ref = { fk: b.fk, id: b.id };
-  if (edPicked(ref)) return edSelect(ED.sels.filter(r => !edSame(r, ref)), { keepInside: true });
+function edToggle(b) {                                      // Shift: add to what is picked, or take away (one level only; the answer
+  const ref = { fk: b.fk, id: b.id }, keep = { keepInside: true, keepSpaces: !b.parent };   //  spaces picked kept beside things at the top)
+  if (edPicked(ref)) return edSelect(ED.sels.filter(r => !edSame(r, ref)), keep);
   const sf = edSurfaceOf(ref), first = ED.sels[0] && edBoxOf(sf, ED.sels[0]);
-  if (first && (first.fk !== b.fk || first.parent !== b.parent)) { ED.inside = b.parent ? { fk: b.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
-  edSelect([...ED.sels, ref], { keepInside: true });
+  if (first && (first.fk !== b.fk || first.parent !== b.parent)) { ED.inside = b.parent ? { fk: b.fk, id: b.parent } : null; return edSelect(ref, keep); }
+  edSelect([...ED.sels, ref], keep);
 }
 function edEnter(b, at) {                                   // into a group: its child under the point, or its first
   if (!edKids(b.o)?.length) return false;
@@ -1002,8 +1002,10 @@ function edBandEnd(p) {
   const inBand = edBoxes(p.sf).filter(b => b.parent === level && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h);
   const byFrame = inBand.length ? inBand.filter(b => b.fk === inBand[0].fk) : [];
   const refs = byFrame.map(b => ({ fk: b.fk, id: b.id }));
-  if (p.shift) { const keep = ED.sels.filter(s => s.fk === refs[0]?.fk && edBoxOf(p.sf, s)?.parent === level); return edSelect([...keep, ...refs.filter(x => !keep.some(k => edSame(k, x)))], { keepInside: true }); }
-  edSelect(refs, { keepInside: true });
+  const spaces = level == null ? spInBand(p.sf, r) : [];   // (the answer spaces wholly in it, at the top: edspace.js)
+  if (p.shift) { const keep = ED.sels.filter(s => s.fk === refs[0]?.fk && edBoxOf(p.sf, s)?.parent === level); edSelect([...keep, ...refs.filter(x => !keep.some(k => edSame(k, x)))], { keepInside: true, keepSpaces: true }); }
+  else edSelect(refs, { keepInside: true });
+  if (spaces.length) { ED.spaces = [...ED.spaces.filter(x => !spaces.some(y => spSame(x, y))), ...spaces]; edRefresh(); }
 }
 
 // resizing and turning one picked thing (the copy changed as it goes: the sheet drawn again; one undo step)
@@ -1136,7 +1138,7 @@ function edKey(ev) {                                        // (in the capture p
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.arming) return edArm(null);
-    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.space) { ED.space = null; return edRefresh(); } return edUp(); }
+    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.spaces.length) { ED.spaces = []; if (!ED.sels.length) return edRefresh(); } return edUp(); }
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
@@ -1149,9 +1151,9 @@ function edKey(ev) {                                        // (in the capture p
   if (ev.key === "Tab" && onPage && (ED.sels.length || ED.tbSel)) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }   // (nothing picked: Tab leaves the page)
   if (ED.tbSel && onPage && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); return tbClear(); }   // (a table's cells: what they hold)
   if (ED.tbSel && onPage && ev.key === "Enter") { ev.preventDefault(); return tbTypeIn(ED.tbSel, ED.tbSel, null, null); }
-  if (ED.space && onPage && !ED.sels.length) {              // (an answer space: ↑ and ↓ a place, Delete away)
-    if (ev.key === "ArrowUp" || ev.key === "ArrowDown") { ev.preventDefault(); return spMoveBy(ev.key === "ArrowUp" ? -1 : 1); }
-    if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return spDelete(); }
+  if (ED.spaces.length && onPage) {                         // (answer spaces picked: one alone ↑ and ↓ a place; Delete them, and what else is)
+    if (spOne() && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); return spMoveBy(ev.key === "ArrowUp" ? -1 : 1); }
+    if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
   }
   if (!ED.sels.length) return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -1178,13 +1180,16 @@ function edSelectAll() {
   edSelect(list.map(o => ({ fk, id: o.id })), { keepInside: true });
 }
 function edDelete() {
-  if (!ED.sels.length && ED.space) return spDelete();
+  if (!ED.sels.length && ED.spaces.length) return spDelete();
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
   if (!objs.length) return;
   if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
-  const refs = ED.sels.slice();
-  ED.sels = [];
-  edChange(q => { for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); } });
+  const refs = ED.sels.slice(), spaces = ED.spaces.slice();
+  ED.sels = []; ED.spaces = [];
+  edChange(q => {                                           // (the answer spaces picked too, the same step)
+    for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); }
+    spTakeAll(spaces, q);
+  });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
 function edCopy() {
@@ -1508,7 +1513,7 @@ const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
-  if (kind === "props") return ED.showOrig ? "" : ED.sels.length ? edPropsHtml() : ED.space ? spPropsHtml() : "";
+  if (kind === "props") return ED.showOrig ? "" : ED.spaces.length ? spPropsHtml() : ED.sels.length ? edPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
   if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, k: cur };
@@ -1540,7 +1545,7 @@ function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.space, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));

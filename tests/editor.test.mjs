@@ -1562,7 +1562,7 @@ async function spaces() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q6");
   const st = () => page.evaluate(() => { const p = ED.q.parts.find(x => x.label === "b"), pc = ED.q.pieces.b;
-    return { pick: ED.space, own: p.space, kind: p.space_style?.k || "blank", inner: (pc.spaces || []).map(s => ({ y: s.y, h: s.h, k: s.k })), text2: pc.objects.find(o => o.t === "text" && o.y > 200)?.y,
+    return { pick: ED.spaces.length === 1 ? ED.spaces[0] : null, picks: ED.spaces.length, sels: ED.sels.length, own: p.space, kind: p.space_style?.k || "blank", inner: (pc.spaces || []).map(s => ({ y: s.y, h: s.h, k: s.k })), text2: pc.objects.find(o => o.t === "text" && o.y > 200)?.y,
              props: document.querySelector(".ea-props")?.innerText.replace(/\s+/g, " ") || "" }; });
   const target = async (i = "own") => { const e = page.locator(`.ed-block[data-key="b"] .ed-sp[data-i="${i}"]`); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
   let b = await target(), s0 = await st();
@@ -1595,6 +1595,19 @@ async function spaces() {
   await page.keyboard.press("Delete");
   s = await st();
   check(!s.inner.length && !s.pick && Math.abs(s.text2 - 236.7) < 0.6, "spaces: Delete takes it away, what was under it back up", JSON.stringify(s));
+  // Shift adds an answer space to what is picked, a text too; Delete takes them all away, one step
+  b = await target();
+  const under = await page.evaluate(() => document.querySelector(".ea-bar").getBoundingClientRect().bottom);   // (in view, under the bars:
+  await page.mouse.click(b.x + b.width / 2, Math.max(b.y, under) + 40);                                       //  the space is tall)
+  const to = await page.evaluate(() => { const o = ED.q.pieces.b.objects.find(o => o.t === "text" && o.y > 200); return { x: o.x + 20, y: o.y + 6 }; });
+  const tp = await inFrame(page, "q:b", to.x, to.y);       // (in view: the space is tall)
+  await page.keyboard.down("Shift"); await page.mouse.click(tp.x, tp.y); await page.keyboard.up("Shift"); await pause(200);
+  s = await st();
+  check(s.picks === 1 && s.sels === 1 && /^2 things/.test(s.props), "spaces: Shift adds a text to an answer space picked, both picked", JSON.stringify(s));
+  const undo0 = await page.evaluate(() => ED.undo.length);
+  await page.keyboard.press("Delete"); await pause(200);
+  s = await st();
+  check(!s.own && s.text2 === undefined && await page.evaluate(n => ED.undo.length === n + 1, undo0), "spaces: Delete takes the space and the text away, one step", JSON.stringify(s));
   await page.evaluate(() => { while (ED.undo.length) edUndo(); });
   check(await page.evaluate(() => !edDirty()), "spaces: undo brings the question back as it opened");
   await ctx.close();

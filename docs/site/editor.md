@@ -286,7 +286,12 @@ A part's own is drawn under the piece's frame, the sheet made as much taller (`s
   things get; nothing else shows until it is picked.
 - **A click picks it** (`ED.space`: its piece and `"own"` or its place among the piece's spaces): its outline, its
   name and a grip on its foot, its settings in the settings row: Blank, Lines or Box, its size in lines with − and +,
-  Delete. Only a picked space is dragged: a press on one not picked picks it and moves nothing.
+  Delete. Only a picked space is dragged: a press on one not picked picks it and moves nothing. Picked, it is drawn
+  over the page's other marks (its name never under a "Type here").
+- **Shift** (or Pick several) adds a space to what is picked, things or other spaces, or takes it away, and a rectangle
+  drawn on the page takes in the spaces wholly inside it (`ED.spaces`, beside `ED.sels`; the maintainer, 2026-11-05).
+  Several picked, the settings row says how many, with Delete, which takes them all away in one step; a click on one of
+  them picks it alone, and a drag moves or sizes it alone.
 - **Its grip** makes it taller or shorter: a ruled space by whole lines (its pitch, with as much under the last line as
   over the first), any other by the paper builder's half line (`BD_SNAP`, 10.5 pt). One inside moves what is under it
   as it goes (one undo step: `edBegin`, `edCommit`).

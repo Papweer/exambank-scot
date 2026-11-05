@@ -2,9 +2,11 @@
 // `space` and `space_style`; the question's own where it has no parts), and those inside a piece with more of it after
 // them (the piece's `spaces`, a note over some: "Space for working"). Each is drawn as the paper prints it, blank, ruled
 // or boxed (a part's own: booklet.js's bdSpaceInk; one inside a piece: renderPiece), and is a thing on the page as any
-// other (the lab's round 13, B, the maintainer, 2026-11-05): pointed at, the outline the others get; a click picks it,
-// its outline, its name and a grip on its foot shown only then, its settings in the settings row (Blank, Lines or Box,
-// its size in lines, Delete); only a space picked is dragged. Its grip makes it taller or shorter by whole lines (a
+// other (the lab's round 13, B, the maintainer, 2026-11-05): a faint outline where it is, pointed at the outline the
+// others get; a click picks it, its outline, its name and a grip on its foot shown only then, its settings in the
+// settings row (Blank, Lines or Box, its size in lines, Delete); only a space picked is dragged. Shift (or Pick several)
+// adds one to what is picked, things or spaces, or takes it away, and a rectangle drawn takes in those inside it
+// (`ED.spaces`, beside `ED.sels`: the maintainer); several picked, Delete takes them all away. Its grip makes it taller or shorter by whole lines (a
 // ruled space's pitch, else the paper builder's half line, BD_SNAP); the space itself dragged moves it up or down
 // between the rows of its piece, its note with it (the maintainer: "so that you can place them in the middle of a
 // question"): under the last row it is the part's own, anywhere else one inside, what is under it moved down by it
@@ -34,7 +36,9 @@ function spGet(ref, q = ED.q) {
   const s = spInner(q.pieces[ref.key])[ref.i];
   return s ? { own: false, o: s, h: s.h, st: s.k === "blank" ? null : s } : null;
 }
-const spIs = ref => !!ED.space && !!ref && ED.space.key === ref.key && ED.space.i === ref.i;
+const spSame = (a, b) => !!a && !!b && a.key === b.key && a.i === b.i;
+const spIs = ref => ED.spaces.some(r => spSame(r, ref));
+const spOne = () => ED.spaces.length === 1 && !ED.sels.length ? ED.spaces[0] : null;   // (a space picked alone: its settings, ↑ and ↓)
 const spLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
 const spSize = (h, st) => { const n = spLines(h, st); return h ? `${n} line${n === 1 ? "" : "s"}` : "No space"; };
 function spSnap(h, st) {                                    // a height as the paper's lines allow it (0: none)
@@ -94,7 +98,7 @@ function spPutIn(key, q, at, it) {
 
 // ---------- the settings ----------
 function spKind(k) {
-  const ref = ED.space;
+  const ref = spOne();
   edChange(q => {
     const sp = spGet(ref, q);
     if (!sp || (sp.st?.k || "blank") === k) return;
@@ -113,21 +117,29 @@ function spSetH(ref, q, h) {                                // (one inside: what
   sp.o.h = h;
 }
 function spStep(d) {
-  const ref = ED.space, sp = spGet(ref);
+  const ref = spOne(), sp = spGet(ref);
   if (!sp) return;
   const st = sp.st, n = st?.k === "lines" ? Math.max(0, spLines(sp.h, st) + d) : null;
   const h = st?.k === "lines" ? (n ? 2 * st.first + (n - 1) * st.pitch : 0) : spSnap(sp.h + d * BD_LINE, st);
   edChange(q => spSetH(ref, q, h), { merge: `sp:${ref.key}:${ref.i}` });
 }
+function spTakeAll(refs, q) {                              // (every one picked taken out, each piece's from the bottom up: its places hold)
+  for (const r of [...refs].sort((a, b) => (b.i === "own" ? Infinity : b.i) - (a.i === "own" ? Infinity : a.i))) spTakeOut(r, q);
+}
 function spDelete() {
-  const ref = ED.space;
-  ED.space = null;
-  edChange(q => { spTakeOut(ref, q); });
+  const refs = ED.spaces.slice();
+  ED.spaces = [];
+  edChange(q => spTakeAll(refs, q));
 }
 function spPropsHtml() {
-  const sp = spGet(ED.space);
+  const one = spOne(), sp = spGet(one);
+  if (!one) {                                               // (several picked, spaces among them: how many, and Delete)
+    const n = ED.spaces.length + ED.sels.length;
+    return `<div class="ed-props"><div class="ed-phead"><b>${n} things</b><span class="dim">${plural(ED.spaces.length, "answer space")} among them</span></div>
+      <div class="ed-pacts">${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
+  }
   if (!sp) return "";
-  const where = ED.space.key === "stem" ? "the question" : label(ED.space.key), book = sp.own && spBooklet();
+  const where = one.key === "stem" ? "the question" : label(one.key), book = sp.own && spBooklet();
   return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
     ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="How it is ruled">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
@@ -162,7 +174,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
   if (e) { e.style.height = `${h * L.s}px`; e.classList.toggle("ed-spzero", !h); e.querySelector(".ed-spgrip b").textContent = spSize(h, st); }
 }
 function spMark() {                                         // (edOverlay: the space picked lit, whichever sheets were kept)
-  if (ED.space && !spGet(ED.space)) ED.space = null;
+  ED.spaces = ED.spaces.filter(r => spGet(r));
   for (const sf of ED.surfaces) for (const e of sf.el.querySelectorAll(":scope > .ed-spaces > .ed-sp")) {
     const ref = { key: sf.el._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i }, on = spIs(ref);
     e.classList.toggle("on", on);
@@ -172,12 +184,24 @@ function spMark() {                                         // (edOverlay: the s
 
 // ---------- picked, and dragged ----------
 const spRefOf = e => ({ key: e.closest(".ed-sheet")._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i });
+function spInBand(sf, r) {                                  // the spaces wholly in a rectangle drawn on a sheet (its px)
+  return [...sf.el.querySelectorAll(":scope > .ed-spaces > .ed-sp")].filter(e => {
+    const x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = parseFloat(e.style.width), h = parseFloat(e.style.height);
+    return x >= r.x && y >= r.y && x + w <= r.x + r.w && y + h <= r.y + r.h;
+  }).map(spRefOf);
+}
 function spPress(ev, base) {                                // (edPointerDown: a press on a space) -> handled
   const e = ev.target.closest(".ed-sp"), ref = spRefOf(e);
   if (base.type !== "touch") ev.preventDefault();          // (the page keeps the keys: ↑, ↓, Delete)
-  if (!spIs(ref)) {                                         // (not picked: picked, a drag only once it is)
+  if (base.shift) {                                         // (Shift, or Pick several: added to what is picked, or taken away)
+    ED.spaces = spIs(ref) ? ED.spaces.filter(r => !spSame(r, ref)) : [...ED.spaces, ref];
+    if (!ED.sels.length && ED.spaces.length) ED.part = ptPartOfFk(`q:${ED.spaces[0].key}`);
+    edRefresh();
+    return true;
+  }
+  if (!spIs(ref)) {                                         // (not picked: picked alone, a drag only once it is)
     edSelect([]);
-    ED.space = ref;
+    ED.spaces = [ref];
     ED.part = ptPartOfFk(`q:${ref.key}`);
     edRefresh();
     return true;
@@ -217,7 +241,7 @@ function spAdd(at) {
   if (!ref) return;
   if (!document.activeElement?.closest("#ed-canvas")) document.activeElement?.blur();   // (the Add button lets go of the keys: ↑, ↓, Delete)
   edSelect([]);
-  ED.space = ref;
+  ED.spaces = [ref];
   ED.part = ptPartOfFk(at.fk);
   edRefresh();
 }
@@ -236,10 +260,10 @@ function spMove(ref, at) {                                  // (one undo step; t
     const to = at.own ? at : { y: it.end != null && at.y >= it.end - 0.5 ? round2(at.y - (it.end - it.top)) : at.y };
     now = spPutIn(ref.key, q, to, it);
   });
-  if (now) { ED.space = now; edRefresh(); }
+  if (now) { ED.spaces = [now]; edRefresh(); }
 }
 function spMoveBy(d) {                                      // ↑ and ↓: a place up or down
-  const ref = ED.space, sf = edSurfaceOf({ fk: `q:${ref.key}` });
+  const ref = spOne(), sf = ref && edSurfaceOf({ fk: `q:${ref.key}` });
   if (!sf) return;
   const places = spPlaces(sf, ref), i = spPlaceNow(places, ref), j = i + d;
   if (j < 0 || j >= places.length || j === i) return;
@@ -249,6 +273,7 @@ addEventListener("pointermove", ev => {
   const d = spDrag;
   if (!d || ev.pointerId !== d.id) return;
   if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
+  if (!d.moved && (ED.sels.length || ED.spaces.length > 1)) { ED.sels = []; ED.spaces = [d.ref]; }   // (one of several dragged: it alone)
   d.moved = true;
   if (d.grip) {
     const h = spSnap(d.h0 + (ev.clientY - d.y) / d.s, d.st);
@@ -271,6 +296,11 @@ function spDragEnd(done) {
   spDrag = null;
   document.body.classList.remove("ed-spsizing", "ed-spmoving");
   d.sf.over.querySelector(".ed-addghost")?.remove();
+  if (!d.moved) {                                           // (a click, no drag: one of several picked is then picked alone)
+    if (d.grip && !spGet(d.ref)?.own) ED.gestBefore = null;
+    if (ED.sels.length || ED.spaces.length > 1) { edSelect([]); ED.spaces = [d.ref]; }
+    return edRefresh();
+  }
   if (d.grip && !spGet(d.ref)?.own) {                       // (one inside: changed as it went, one step; let go of, as it was)
     if (done) return edCommit();
     const was = ED.gestBefore;
@@ -278,10 +308,8 @@ function spDragEnd(done) {
     return was ? edRestore(was) : edRefresh();
   }
   if (d.grip) return done && d.h !== d.h0 ? edChange(q => spSetH(d.ref, q, d.h)) : edRefresh();
-  if (done && d.moved && d.at) {
-    const now = spPlaceNow(d.places, d.ref);
-    if (d.places[now] !== d.at) spMove(d.ref, d.at);
-  }
+  if (done && d.at && d.places[spPlaceNow(d.places, d.ref)] !== d.at) return spMove(d.ref, d.at);
+  edRefresh();                                              // (where it was: what is picked drawn again)
 }
 addEventListener("pointerup", ev => { if (spDrag && ev.pointerId === spDrag.id) spDragEnd(true); });
 addEventListener("pointercancel", ev => { if (spDrag && ev.pointerId === spDrag.id) spDragEnd(false); });
