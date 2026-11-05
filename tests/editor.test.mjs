@@ -1177,10 +1177,12 @@ async function storage() {
   const restored = await page.evaluate(async id => {
     const file = new File([JSON.stringify(bkBackup())], "backup.json");
     bkDelete([id]);
+    let asked = 0; const f = navigator.storage?.persist?.bind(navigator.storage);   // (restoring asks the browser to keep the storage, as a Save does)
+    if (navigator.storage) navigator.storage.persist = () => { asked++; return f ? f() : Promise.resolve(false); };
     await bkImport([file]);
-    return C.mine.map(e => BK.recs.get(e.id).versions.length);
+    return { versions: C.mine.map(e => BK.recs.get(e.id).versions.length), asked };
   }, id);
-  check(restored.length === 1 && restored[0] === 3, "storage: Import brings a backup's versions back", JSON.stringify(restored));
+  check(restored.versions.length === 1 && restored.versions[0] === 3 && restored.asked === 1, "storage: Import brings a backup's versions back, and asks the browser to keep the storage", JSON.stringify(restored));
   const papersBack = await page.evaluate(async () => {         // (its saved papers too, under its questions' new ids: )
     const mine = C.mine[0].id, snap = { ...bdBlank(), title: "With mine", basket: [mine], breaks: [mine], msbreaks: [mine] };
     bdPaperList().push({ id: "paper-t", title: snap.title, at: Date.now(), snap });

@@ -72,7 +72,7 @@ function bkDraft(key) { return BK.drafts.get(key) || null; }
 function bkSetDraft(key, draft) { BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
 function bkDropDraft(key) { if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
 // The browser asked to keep this site's storage only from a Save button (the maintainer, 2026-11-05: the whole site), a
-// question's or a paper's: the browser asks once, later calls answered at once
+// question's or a paper's, and on restoring a backup: the browser asks once, later calls answered at once
 const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
 
 // ---------- drawings and pictures: object URLs on the page, data URLs kept ----------
@@ -324,6 +324,7 @@ async function bkTake(qs, course, versions = {}) {
     courses[own] = (courses[own] || 0) + 1;
     added++;
   }
+  if (added) bkKeep();                                      // (a backup restored asks too: the maintainer, 2026-11-05)
   return { map, added, refused, courses };
 }
 function bkVersionsOf(q, list) {                            // a backup's versions of a question: those that pass as the question does

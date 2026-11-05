@@ -327,8 +327,9 @@ blocked site data), your questions last for the visit (`bkLoad`), and My library
 fails says so once a visit (`bkWrite`), and a save that fails is "Not saved", its changes still to save (`edSave`).
 Tabs of the site hear each other (a `BroadcastChannel`): a question or a course's papers kept in one is read again in
 the others, and a save merges in the versions another tab kept (`bkSave`). Where the browser has the API, the site asks
-the browser to keep its storage only from a Save button, a question's or a paper's (`navigator.storage.persist()`,
-`bkKeep`; the browser asks once): never on making a question or restoring a backup (the maintainer, 2026-11-05). Till
+the browser to keep its storage only from a Save button, a question's or a paper's, and on restoring a backup
+(`navigator.storage.persist()`, `bkKeep`; the browser asks once): never on making a question (the maintainer,
+2026-11-05). Till
 then the work says Unsaved, by a red dot, and leaving the page with it asks first (the editor's and the paper builder's
 `beforeunload`). Safari clears a site's storage after 7 days without a visit. On Safari,
 My library says so and offers a backup (a bank file).
