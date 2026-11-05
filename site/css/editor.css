@@ -77,7 +77,8 @@
 /* ---------- answer spaces (edspace.js): a part's own under its piece, ruled in the sheet's pt; over each space its target,
    as any thing: outlined when pointed at; picked, its outline, its name and its grip (dragged only then) ---------- */
 .ed-spink { position: absolute; left: 0; width: 100%; pointer-events: none; }
-.ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first) */
+.ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first; */
+.ed-spaces:has(> .ed-sp.on) { z-index: 3; }                 /*  one picked, nothing else is: over it, its name never under a "Type here") */
 .ed-sp { position: absolute; pointer-events: auto; }
 .ed-sp.ed-spzero::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; }   /* (none yet: a strip on its line) */
 .ed-sp::after { content: ""; position: absolute; inset: -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint, the maintainer) */
