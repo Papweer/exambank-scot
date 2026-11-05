@@ -13,7 +13,7 @@
 // copy saved takes the original's place in the paper; from anywhere else, the editor asks.
 
 let edWasViewport = null;                                   // (the page's own, while the editor has its own)
-const edLinked = new Set();                                 // (the bank questions whose drawings bank.js knows: bkLink)
+const edLinked = new Set();                                 // (the bank questions whose drawings bank.js knows, by course and id: bkLink)
 
 // ---------- the way in: a question's Edit (the bank's: Edit a copy; yours: Edit), New question ----------
 let edNoStoreSaid = false;
@@ -45,10 +45,11 @@ function renderEdit(main, id) {
       <p>Questions are edited on a tablet, a laptop or a desktop. On a phone they can be viewed and practised.</p>${btn("Back", "left", { attrs: 'data-act="back"' })}</div>`;
     return;
   }
-  if (ED.id !== id || !ED.q) {                              // (another question: the one open kept as a draft first)
+  if (ED.id !== id || ED.course !== C.id || !ED.q) {       // (another question, or another course's of its id: the one open kept as a
+                                                            //  draft first)
     const orig = e.local ? e.from : id;
-    if (orig && C.q[orig] && !edLinked.has(orig)) {         // (the bank question's drawings known by their data first: a copy's, or a
-      edLinked.add(orig);                                   //  draft's, are then the same pictures, not new ones)
+    if (orig && C.q[orig] && !edLinked.has(bkQuestionKey(orig, C.id))) {   // (the bank question's drawings known by their data first: a
+      edLinked.add(bkQuestionKey(orig, C.id));                             //  copy's, or a draft's, are then the same pictures, not new ones)
       main.innerHTML = `<p class="hint loading">Opening the question…</p>`;
       bkLink(C.q[orig]).then(() => { if (state.page === "edit" && state.arg === id) render(); });
       return;
@@ -66,7 +67,7 @@ function renderEdit(main, id) {
   if (ED.draftAt) {                                         // (a draft put back: said, with a way to throw it away)
     const at = ED.draftAt;
     ED.draftAt = null;
-    toast(`Your changes not saved, from ${edWhen(at)}, are back`, () => { edRestore(ED.saved); bkDropDraft(ED.id); }, "Discard them");
+    toast(`Your changes not saved, from ${edWhen(at)}, are back`, () => { edRestore(ED.saved); bkDropDraft(ED.id, ED.course); }, "Discard them");
   }
   if (ED.typeFirst) {
     ED.typeFirst = false;
@@ -235,14 +236,14 @@ function edDraftSoon() {                                    // (after every chan
 async function edDraftFlush() {
   clearTimeout(edDraftTimer);
   if (!ED.id || !ED.q || ED.saving) return;                 // (saving: the draft goes once it is saved)
-  const id = ED.id, snap = edSnap(), seq = ++edDraftSeq;
-  if (snap === ED.saved) return bkDropDraft(id);
+  const id = ED.id, course = ED.course, snap = edSnap(), seq = ++edDraftSeq;   // (both now: the course may change while it is written)
+  if (snap === ED.saved) return bkDropDraft(id, course);
   const kept = JSON.stringify(await bkPortable({ ...JSON.parse(snap), maths: bkMathsOf(ED.q) }));   // (its pictures as data URLs and its
                                                                                                         //  formulas' drawings: kept, they outlast this visit)
-  if (seq === edDraftSeq && bkDraft(id)?.snap !== kept) bkSetDraft(id, { at: new Date().toISOString(), snap: kept });
+  if (seq === edDraftSeq && bkDraft(id, course)?.snap !== kept) bkSetDraft(id, course, { at: new Date().toISOString(), snap: kept });
 }
 function edDraftBack() {                                    // (edOpen: a draft from before, put back; Undo takes it out again)
-  const d = bkDraft(ED.id), was = d && bkShort(JSON.parse(d.snap));
+  const d = bkDraft(ED.id, ED.course), was = d && bkShort(JSON.parse(d.snap));
   if (!was || bkSnapOf(was) === ED.saved) return;
   ED.undo.push(ED.saved);
   edAddMaths(was.maths);
@@ -258,7 +259,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
   const asPrinted = JSON.stringify(ED.q.pieces?.stem ?? null) === JSON.stringify(ED.orig?.pieces?.stem ?? null);   // (a stem as it opened: as printed, "Question 2" on its own line)
   if (!asPrinted && ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty, or one the editor made: folded away)
-  const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap(), q = ED.q;
+  const was = ED.id, course = ED.course, first = !C.byId[was].local, from = ED.from, snap = edSnap(), q = ED.q;
   ED.saving = true;
   clearTimeout(edDraftTimer);
   edDraftSeq++;                                             // (a draft being written now is not wanted)
@@ -274,10 +275,10 @@ async function edSave() {                                   // Save (Ctrl+S): yo
     ED.id = id;
     state.arg = id;
     if (ED.back?.page === "question" && ED.back.arg === was) ED.back.arg = id;   // (the way back: to your copy)
-    if (ok) bkDropDraft(was);
+    if (ok) bkDropDraft(was, course);
   }
   if ((ok || !BK.db) && location.pathname !== addressOf("edit", id)) history.replaceState(null, "", addressOf("edit", id));   // (the address names it, a reload opening it, once it is kept: )
-  if (ok) bkDropDraft(id);
+  if (ok) bkDropDraft(id, course);
   edRefreshChrome();
   edPanels();
   const w = dtWarnings();
@@ -299,7 +300,7 @@ function edBack() {                                         // the way back: as 
 function edLeave() {                                        // Discard changes: what is not saved thrown away, after asking
   const go_ = () => {
     clearTimeout(edDraftTimer);
-    if (ED.id) bkDropDraft(ED.id);
+    if (ED.id) bkDropDraft(ED.id, ED.course);
     const back = ED.back || { page: "browse" };
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false, view: null });
     if (back.mine) LB.toMine = true;

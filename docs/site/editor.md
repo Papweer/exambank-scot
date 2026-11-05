@@ -643,8 +643,10 @@ table's cells either). Shown over the question, in the save's toast and on the c
   Changes with the same key within 1.2 s join one step (a run of nudges, a field typed), a run of typing within 1.5 s
   (`txEdit`). 200 steps are kept.
 - **Drafts.** What is not saved is written as a draft 500 ms after each change (`edDraftSoon`), and at once when the
-  page is left or the tab closed (`edDraftFlush`, `pagehide`). A draft is keyed by the question's id, the bank's or
-  yours, with its pictures as data URLs (`bkPortable`). Opening the question again puts the draft back (Undo takes it
+  page is left or the tab closed (`edDraftFlush`, `pagehide`). A draft is keyed by the question's course and id
+  (`bkQuestionKey`: a bank question's id is only its course's own, `modern_2026_p1_q2` in each, so by the id alone one
+  course's draft came back in another's question), with its pictures as data URLs (`bkPortable`). The question open is
+  known by its course and id too (`ED.course`): Edit on another course's question of the same id opens that one. Opening the question again puts the draft back (Undo takes it
   out again) and a toast says so, with Discard them.
 - **The saved state**, beside Save, says "No changes yet", "Unsaved" (a red dot: changes not saved, or a question New
   question made never saved), "Saving…" or "Saved" (a green dot). Leaving the page with changes not saved makes the

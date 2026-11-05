@@ -68,9 +68,13 @@ if (bkChannel) bkChannel.onmessage = async ({ data }) => {
 };
 const bkPutRec = (rec, quiet = false) => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return bkWrite("questions", s => s.put(rec), { key: rec.q.id, quiet }); };
 const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questions", s => s.delete(id), { key: id }); };
-function bkDraft(key) { return BK.drafts.get(key) || null; }
-function bkSetDraft(key, draft) { BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
-function bkDropDraft(key) { if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
+// A question known by its course and its id: a bank question's id is only its course's own (modern_2026_p1_q2 in each),
+// so by the id alone one course's draft came back in another's question. A draft's course is always given, never C's:
+// it is written as the editor is left, while the next course may be loading
+const bkQuestionKey = (id, course) => `${course}/${id}`;
+function bkDraft(id, course) { return BK.drafts.get(bkQuestionKey(id, course)) || null; }
+function bkSetDraft(id, course, draft) { const key = bkQuestionKey(id, course); BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
+function bkDropDraft(id, course) { const key = bkQuestionKey(id, course); if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
 // The browser asked to keep this site's storage only from a Save button (the maintainer, 2026-11-05: the whole site), a
 // question's or a paper's, and on restoring a backup: the browser asks once, later calls answered at once
 const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
@@ -274,9 +278,9 @@ async function bkDuplicate(id) {
   return copy.id;
 }
 function bkDelete(ids) {                                    // -> undo: puts them back, their drafts too
-  const gone = ids.map(id => BK.recs.get(id)).filter(Boolean), drafts = gone.map(r => [r.q.id, BK.drafts.get(r.q.id)]).filter(([, d]) => d);
-  for (const rec of gone) { bkDelRec(rec.q.id); bkDropDraft(rec.q.id); }
-  return () => { for (const rec of gone) bkPutRec(rec); for (const [k, d] of drafts) bkSetDraft(k, d); };
+  const gone = ids.map(id => BK.recs.get(id)).filter(Boolean), drafts = gone.map(r => [r.q.id, r.q.course, bkDraft(r.q.id, r.q.course)]).filter(([, , d]) => d);
+  for (const rec of gone) { bkDelRec(rec.q.id); bkDropDraft(rec.q.id, rec.q.course); }
+  return () => { for (const rec of gone) bkPutRec(rec); for (const [id, course, d] of drafts) bkSetDraft(id, course, d); };
 }
 
 // ---------- files: a backup, a question or a few to share; importing them ----------

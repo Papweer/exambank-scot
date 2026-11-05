@@ -105,7 +105,7 @@ function edOpen(id) {                                       // a question to edi
   const e = C.byId[id], base = e.local ? e.from && C.q[e.from] : C.q[id];   // (what it came from: the bank's question, when loaded)
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
-                      from: e.local ? e.from : id, isNew: e.local && !e.from,
+                      course: C.id, from: e.local ? e.from : id, isNew: e.local && !e.from,                      // (known by its course and id: bkQuestionKey)
                       undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [] });
   ED.saved = edSnap();
   addMaths(q.maths);
@@ -1527,8 +1527,8 @@ function edPanelHtml(kind) {
   if (kind === "props") return ED.showOrig ? "" : ED.spaces.length ? spPropsHtml() : ED.sels.length ? edPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
-  if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, k: cur };
-  const k = cur && edHasDetails(cur) ? cur : ED.part || (ED.lastPart?.id === ED.id ? ED.lastPart.k : null);
+  if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, course: ED.course, k: cur };
+  const k = cur && edHasDetails(cur) ? cur : ED.part || (ED.lastPart?.id === ED.id && ED.lastPart.course === ED.course ? ED.lastPart.k : null);
   if (k && k !== "q" && edHasDetails(k)) return dtPartHtml(k);
   if (k === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts: its own details)
   return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>${ptMcq() ? "Its details are in This question, over this panel." : "Pick a part, on the page or in Parts, for its details."}</p></div>`;

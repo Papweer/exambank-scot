@@ -1150,6 +1150,32 @@ async function ruleWidths() {
   await ctx.close();
 }
 
+// Two courses' questions of one id (a course's ids its own: modern_2026_p1_q2 in each; the maintainer's steps,
+// 2026-11-05): N5 Mathematics' Q2 changed and not saved, Higher Geography chosen, its Q2's Edit opens Higher
+// Geography's, and the draft left in the one does not come back in the other's, then or after a reload
+async function sameIds() {
+  const { ctx, page } = await fresh();
+  const id = "modern_2026_p1_q2";
+  await page.evaluate(async () => { await loadCourse("n5-mathematics"); state.course = { level: "n5", subject: "Mathematics" }; });
+  await open(page, id);
+  await page.evaluate(() => edChange(q => { q.marks = (q.marks || 0) + 1; }));
+  await page.evaluate(() => pickCourse("higher", "Geography"));
+  await page.waitForFunction(() => C.id === "higher-geography" && state.page === "browse", null, { timeout: 30000 });
+  await page.waitForFunction(id => !!bkDraft(id, "n5-mathematics"), id, { timeout: 10000 });
+  await page.evaluate(id => loadEditor().then(() => editQuestion(id)), id);
+  await page.waitForFunction(() => state.page === "edit" && ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
+  const at = () => page.evaluate(() => ({ course: ED.course, q: ED.q.course, undo: ED.undo.length, draft: !!bkDraft(ED.id, "higher-geography") }));
+  let got = await at();
+  check(got.course === "higher-geography" && got.q === "higher-geography", "same ids: Edit in another course opens that course's question", JSON.stringify(got));
+  check(got.undo === 0 && !got.draft, "same ids: the other course's draft does not come back in it", JSON.stringify(got));
+  await page.reload();
+  await page.waitForFunction(() => state.page === "edit" && typeof ED !== "undefined" && ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
+  got = await at();
+  check(got.q === "higher-geography" && got.undo === 0, "same ids: nor after a reload", JSON.stringify(got));
+  check(await page.evaluate(id => !!bkDraft(id, "n5-mathematics"), id), "same ids: N5 Mathematics' draft kept, for its own question");
+  await ctx.close();
+}
+
 // what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
 // save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
 // and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
@@ -1761,7 +1787,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
