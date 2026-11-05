@@ -1237,6 +1237,28 @@ async function rename() {
   await ctx.close();
 }
 
+// An underlined word as typing begins in it: its underline where the page draws it, the font's (piece.js; the typing
+// copy builds its own spans, edtext.js: the converter session's underline fix, a7eb6912c5)
+async function underline() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2015_p2_q6");
+  const ref = await page.evaluate(() => {                   // (in its marking: a cell's text, the marking shown)
+    const find = (list, fk) => { for (const o of list || []) { if (o.t === "text" && o.paras.some(p => p.runs.some(r => r.u && r.s?.trim()))) return { fk, id: o.id };
+      const got = find(o.children, fk) || (o.cells || []).reduce((a, c) => a || find(c.children, fk), null); if (got) return got; } return null; };
+    for (const [k, row] of Object.entries(ED.q.ms || {})) { const r = find(row.objects, `ms:${k}`); if (r && edSurfaceOf({ fk: r.fk })) return r; }
+    return null; });
+  const look = sel => page.evaluate(([sel, ref]) => {
+    const root = sel === "drawn" ? edSurfaceOf(ref).frames.find(f => f.fk === ref.fk).el.querySelector(`[data-id="${ref.id}"]`) : ET.ce;
+    const span = [...root.querySelectorAll("span")].find(e => getComputedStyle(e).textDecorationLine.includes("underline") && e.textContent.trim());
+    const cs = span && getComputedStyle(span);
+    return cs && `${cs.textUnderlinePosition} ${cs.textDecorationThickness}`; }, [sel, ref]);
+  const drawn = await look("drawn");
+  await page.evaluate(ref => { edSelect([ref]); txBegin(ref); }, ref); await pause(200);
+  const typing = await look("typing");
+  check(!!ref && drawn === typing && /from-font/.test(drawn || ""), "underline: typing begun, an underline drawn as the page draws it (the font's)", `${drawn} / ${typing}`);
+  await ctx.close();
+}
+
 // what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
 // save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
 // and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
@@ -1876,7 +1898,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

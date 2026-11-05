@@ -450,8 +450,9 @@ function txCeRender() {                                     // the lines as the 
       }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st), sx = r.sx ?? 1, sy = r.sy ?? 1, scaled = sx !== 1 || sy !== 1;
+      // (an underline where the page draws it, the font's: piece.js; not sqa-code's, which has none)
       const scale = scaled ? `display:inline-block;transform:scale(${sx},${sy});transform-origin:0 ${txBaselineIn(r, sz)}px;margin-right:${pr.width - pr.width / sx}px;` : "";   // (as the page draws it, about its baseline: )
-      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
+      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? `text-decoration:underline;${r.font !== "code" ? "text-underline-position:from-font;text-decoration-thickness:from-font;" : ""}` : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
     }).join("");
     const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
