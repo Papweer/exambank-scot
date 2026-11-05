@@ -222,7 +222,8 @@ type in a table's cell), Esc (let go of a popover, the thing being added or Pick
   it likes, the page growing (the maintainer, 2026-11-05, in place of no higher than its frame's top). A picked table's
   lines and bars go with it as it is dragged, as its outline does.
 - **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
-  snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
+  snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and the baselines of a text and
+  of a part's letter, mark or number: `edSlotBase`; a text's line onto a line in reach before any edge), to the
   piece's column (the number edge, the text edge, the right edge, and where text goes after the part's letter:
   `edAfterLabel`, its label's right edge and the gap the question's parts leave after theirs; the maintainer,
   2026-11-05) and, for one thing, to where the paper printed it.

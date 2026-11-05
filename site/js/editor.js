@@ -556,6 +556,8 @@ function edBoxes(sf) {
           if (foot > b.y + b.h) b.h = foot - b.y;              //  nothing, but are in it, as while it is typed in)
         }
         if (o.t === "text" && !txHasText(o)) Object.assign(b, { x: ox + o.x * sf.s, y: oy + o.y * sf.s, w: o.w * sf.s, h: (o.size || style.size) * (style.lf || 1.2) * sf.s });   // (an empty text: the line it waits on)
+        if (o.t === "slot") b.bl = [oy + (o.y + edSlotBase(style)) * sf.s];   // (a letter's, a mark's, a number's line: a text's first snaps onto it,
+                                                                                  //  after a part's letter at edAfterLabel: the maintainer, 2026-11-05)
         const through = marking && o.t === "table";        // (a marking row's table: not picked, its cells' things at its level)
         if (!through) out.push(b);
         const k = edKids(o);
@@ -721,6 +723,13 @@ function edTargets(sf, moving) {
   }
   return { xs, ys };
 }
+// a slot's baseline under its top, pt: as a line of text in its frame's style sets it (each style's once)
+const edSlotBases = new Map();
+function edSlotBase(st) {
+  const k = `${st.size}|${st.lf}|${st.font || ""}`;
+  if (!edSlotBases.has(k)) edSlotBases.set(k, CORE.layout.place({ t: "text", x: 0, y: 0, w: 1000, paras: [{ runs: [{ s: "(a)" }] }] }, st)[0]?.baseline ?? st.size * 0.8);
+  return edSlotBases.get(k);
+}
 // Where text goes after a part's letter, pt in its piece (the maintainer, 2026-11-05: a snap there): its own label's
 // right edge and the gap the question's parts leave after theirs (ptGrid), or, with no label of its own, its level's
 // text place; the question's text, the first level's
@@ -737,14 +746,17 @@ function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge
   return xs.length ? xs.sort((a, b) => xs.filter(v => Math.abs(v - b) < 0.5).length - xs.filter(v => Math.abs(v - a) < 0.5).length)[0] : null;
 }
 // Where the paper printed it snaps on each axis by itself (moved straight down, a thing stays in line with its printed
-// place) and wins a near tie; the other targets snap the box's edges, centre and (one text) its first baseline.
+// place) and wins a near tie; the other targets snap the box's edges, centre and (one text) its first baseline, a
+// text's line onto a line in reach (another text's, or a part's letter's: edBoxes) before any edge.
 function edSnapMove(G, dx, dy) {
   const T = ED_SNAP, U = G.u, out = { dx, dy, gx: null, gy: null };
   const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.orig ? 2 : 0);
     if (Math.abs(e) <= T && (!best || score < best.score)) best = { e, t, v, score }; } return best; };
   const xs = G.orig ? [...G.t.xs, { v: U.x + G.orig.dx, orig: 1 }] : G.t.xs, ys = G.orig ? [...G.t.ys, { v: U.y + G.orig.dy, orig: 1 }] : G.t.ys;
   const bx = G.lockY ? null : near(xs, [U.x, U.x + U.w / 2, U.x + U.w], dx);
-  const by = G.lockX ? null : near(ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
+  const byAny = G.lockX ? null : near(ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
+  const byBl = G.lockX || !G.bl.length ? null : near(ys.filter(t => t.bl), G.bl, dy);   // (a text's line onto another's or a letter's, in
+  const by = byBl && !byAny?.t.orig ? byBl : byAny;                                     //  reach: before an edge, after the printed place)
   if (bx) { out.dx = dx + bx.e; out.gx = bx; }
   if (by) { out.dy = dy + by.e; out.gy = by; }
   return out;

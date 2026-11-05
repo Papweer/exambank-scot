@@ -1820,6 +1820,19 @@ async function moving() {
     return { a, t: ptGrid(ED.q).t[0], at: edTargets(sf, [b]).xs.some(x => x.col && Math.abs(x.v - (fx + a * sf.s)) < 0.01) };
   });
   check(aft.a != null && Math.abs(aft.a - aft.t) < 3 && aft.at, "moving: a snap where text goes after the part's letter", JSON.stringify(aft));
+  {                                                         // (a new text dragged to near there: after the letter, on its line)
+    const fk = "q:a.i";
+    await page.evaluate(fk => edChange(q => { edObjects(fk, q).push({ id: "onew", t: "text", x: 160, y: 40, w: 150, paras: [{ runs: [{ s: "New words here" }] }] }); }), fk);
+    await page.evaluate(fk => { edSelect([{ fk, id: "onew" }]); edSurfaceOf({ fk }).el.scrollIntoView({ block: "center" }); }, fk); await pause(250);
+    const d = await page.evaluate(fk => { const sf = edSurfaceOf({ fk }), bs = edBoxes(sf), t = bs.find(x => x.id === "onew"), l = bs.find(x => x.fk === fk && x.o.t === "slot" && x.o.k === "label" && x.o.part === "a.i"), r = sf.el.getBoundingClientRect();
+      const ax = sf.frames.find(f => f.fk === fk).el.getBoundingClientRect().left - r.left + edAfterLabel(fk) * sf.s;
+      return { x: r.left + t.x + t.w / 2, y: r.top + t.y + t.h / 2, dx: ax + 4 - t.x, dy: l.bl[0] + 4 - t.bl[0] }; }, fk);
+    await page.mouse.move(d.x, d.y); await page.mouse.down(); await page.mouse.move(d.x + d.dx, d.y + d.dy, { steps: 12 }); await page.mouse.up(); await pause(200);
+    const got = await page.evaluate(fk => { const sf = edSurfaceOf({ fk }), bs = edBoxes(sf), t = bs.find(x => x.id === "onew"), l = bs.find(x => x.fk === fk && x.o.t === "slot" && x.o.k === "label" && x.o.part === "a.i");
+      return { x: edFind(edObjects(fk), "onew").x, after: edAfterLabel(fk), line: +(t.bl[0] - l.bl[0]).toFixed(2) }; }, fk);
+    check(Math.abs(got.x - got.after) < 0.05 && Math.abs(got.line) < 0.05, "moving: a new text let go near there lands after the letter, its line on the letter's", JSON.stringify(got));
+    await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z"); await page.keyboard.press("Escape");
+  }
   const edges = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "q:b" }), b = edBoxOf(sf, { fk: "q:b", id });
     return { left: b.x / sf.s, right: (b.x + b.w) / sf.s, bottom: (b.y + b.h) / sf.s, w: sf.el.getBoundingClientRect().width / sf.s }; }, id);
   const id = await page.evaluate(() => ED.q.pieces.b.objects.filter(o => o.t === "text" && txHasText(o)).sort((a, b) => a.y - b.y)[0].id);   // (near the top: a drag in the window takes it past)
