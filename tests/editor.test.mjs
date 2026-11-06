@@ -1903,6 +1903,14 @@ async function moving() {
              letterYs: T.ys.filter(mine).map(t => t.bl ? "line" : "edge").join() };
   });
   check(aft.a != null && Math.abs(aft.a - aft.t) < 3 && aft.at && !aft.letterXs && aft.letterYs === "line", "moving: the part's letter snaps only after it, on its line: none of its edges", JSON.stringify(aft));
+  const stem = await page.evaluate(() => {                  // (the question's text: after its number, not a part's text place: the maintainer, 2026-11-06)
+    const fk = "q:stem", sf = edSurfaceOf({ fk }), objs = ED.q.pieces.stem.objects, n = objs.find(o => o.t === "slot" && o.k === "num");
+    const text = objs.filter(o => o.t === "text" && Math.abs(o.y - n.y) < 4).sort((a, b) => a.x - b.x)[0], a = edAfterLabel(fk);
+    const b = edBoxes(sf).find(x => x.fk === fk && x.parent == null && x.o.t === "text"), fx = sf.frames.find(f => f.fk === fk).el.getBoundingClientRect().left - sf.el.getBoundingClientRect().left;
+    return { a, text: text?.x, num: n.x, part: ptGrid(ED.q).t[0], at: edTargets(sf, [b]).xs.some(x => x.col && Math.abs(x.v - (fx + a * sf.s)) < 0.01) };
+  });
+  check(stem.a != null && Math.abs(stem.a - stem.text) < 0.05 && stem.a > stem.num && stem.a < stem.part - 5 && stem.at,
+        "moving: in the question's text the snap after the letter is after its number, where its text starts, not a part's text place", JSON.stringify(stem));
   {                                                         // (a new text dragged to near there: after the letter, on its line)
     const fk = "q:a.i";
     await page.evaluate(fk => edChange(q => { edObjects(fk, q).push({ id: "onew", t: "text", x: 160, y: 40, w: 150, paras: [{ runs: [{ s: "New words here" }] }] }); }), fk);

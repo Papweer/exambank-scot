@@ -739,14 +739,21 @@ function edSlotBase(st) {
 }
 // Where text goes after a part's letter, pt in its piece (the maintainer, 2026-11-05: a snap there): its own label's
 // right edge and the gap the question's parts leave after theirs (ptGrid), or, with no label of its own, its level's
-// text place; the question's text, the first level's
+// text place; the question's text, after the question's number
 function edAfterLabel(fk) {
   const [kind, key] = edSplit(fk);
   if (kind !== "q" || !ED.q.pieces?.[key]) return null;
-  const g = ptGrid(ED.q), d = key === "stem" ? 0 : Math.min(ptDepth(key), PT_MAX);
-  const own = key !== "stem" && edObjects(fk).find(o => o.t === "slot" && o.k === "label" && o.part === key);
+  const g = ptGrid(ED.q), d = key === "stem" ? 0 : Math.min(ptDepth(key), PT_MAX), st = ED.q.style || {};
+  if (key === "stem") {                                     // (the question's text: after its number as drawn, where its text on the
+    const n = fillSlots(ED.q, ED.q.pieces.stem, ED.q.source?.q ?? 1).objects.find(o => o.t === "slot" && o.k === "num" && o._fill);   //  number's line
+    if (!n) return null;                                    //  starts, or the parts' gap after it; not a part's text place: the maintainer,
+    const right = n.x + CORE.layout.width([n._fill], st);  //  2026-11-06. No number in it: none)
+    const t = edObjects(fk).filter(o => o.t === "text" && !o.rot && o.x > right - 0.5 && Math.abs(o.y - n.y) < 4).sort((a, b) => a.x - b.x)[0];
+    return round2(t ? t.x : right + (g.t[d] - g.r[d]));
+  }
+  const own = edObjects(fk).find(o => o.t === "slot" && o.k === "label" && o.part === key);
   if (!own) return g.t[d];
-  return round2(own.x + CORE.layout.width([{ s: `(${key.split(".").pop()})` }], ED.q.style || {}) + (g.t[d] - g.r[d]));
+  return round2(own.x + CORE.layout.width([{ s: `(${key.split(".").pop()})` }], st) + (g.t[d] - g.r[d]));
 }
 function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge: the left edge most of its texts share (col: in [l, r))
   const xs = edObjects(fk).filter(o => o.t === "text" && !o.rot && !skip.has(o.id) && (!col || (o.x >= col[0] && o.x < col[1]))).map(o => o.x);
