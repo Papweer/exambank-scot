@@ -77,6 +77,8 @@ check(await page.evaluate(() => location.pathname === "/n5-biology/home"), "the 
 check(await page.$eval("#sitefoot", el => el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")),
       "the start page's foot has its own line about the site's content");
 check(await page.$eval("#sitefoot .sf-about", (a, at) => a.getAttribute("href") === at, await page.evaluate(() => addressOf("about"))), "and a link to About");
+check(await page.$eval("#sitefoot .sf-maker", a => a.closest("p").textContent.endsWith("Made by Papweer") && a.href === "https://github.com/Papweer" && a.target === "_blank"),
+      "and who made it, linked to their GitHub in a new tab");
 const footWords = () => page.evaluate(() => [...document.querySelectorAll(".site-foot")].filter(f => !f.hidden).map(f => f.querySelector("p:not(:last-child)")?.textContent || "").join("|"));
 await visit(["practice"], () => document.querySelector(".pr-setup"));
 check(await footWords() === "", "Practice's setup, which shows no question, has no wording in its foot");

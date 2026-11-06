@@ -59,6 +59,7 @@ ROOT = SITE.parent
 OUT = SITE / "build"
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
+MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 LAUNCHED = False                                                 # until the maintainer launches it: every answer says noindex (X-Robots-Tag), so
                                                                  #  search engines keep the first deploys out (the maintainer, 2026-10-26: )
@@ -670,7 +671,7 @@ def write_app(courses, out):
     faces, files = paper_fonts(out)
     editor = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR)).encode()
     (out / "edit.js").write_bytes(editor)
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "editor": f"edit.js?v={version(editor)}",
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)

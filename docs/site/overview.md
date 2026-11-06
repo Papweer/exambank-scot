@@ -407,7 +407,8 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
    the same account, with a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`
-   in `site/build.py` is contact@exambank.scot; the pages' foot and About show it.
+   in `site/build.py` is contact@exambank.scot; the pages' foot and About show it. The foot ends "Made by Papweer",
+   linked to https://github.com/Papweer (`MAKER`).
 7. **Qualifications Scotland's form.** Done: the maintainer sent Qualifications Scotland's self-certification form to
    permissions@qualifications.gov.scot when the site was first published ([../courses/subjects.md](../courses/subjects.md),
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already

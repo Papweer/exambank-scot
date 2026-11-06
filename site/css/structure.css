@@ -253,6 +253,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .sf-in { display: flex; flex-direction: column; gap: 2px; max-width: 760px; margin: 0 auto; }
 .sf-in p { margin: 0; }
 .sf-in a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.sf-item { white-space: nowrap; }   /* (a narrow page breaks the line between its items, never inside one) */
 .pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: var(--gap-lg); }
 .ph-crumb { display: flex; flex-basis: 100%; margin-bottom: -4px; }     /* (the way back's own line; the link as wide as its words: a tap beside it stays) */
 .crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--subtext0); font-weight: 500; }
