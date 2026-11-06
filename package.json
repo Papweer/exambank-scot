@@ -1,6 +1,7 @@
 {
   "name": "exambank-scot",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "test": "node tests/core.test.mjs && .venv/bin/python tests/hide.test.py && node tests/site.test.mjs && node pipeline/tools/fontcheck.ts",

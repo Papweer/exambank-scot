@@ -130,3 +130,16 @@ The full list, with reasons: [docs/README.md](docs/README.md#working-rules).
   out, and commit it on its own.
 - The site is not public yet: no migrations or compatibility code.
 - `.env` holds the Anthropic API key: never print or commit it.
+
+## Licence
+
+Copyright (C) 2026 Ruslan Tylychko.
+
+- **The code, and everything else made here:** the GNU Affero General Public License, version 3 or later
+  ([LICENSE](LICENSE)).
+- **The labels** (`courses/*/classification/`: each question's topics, kinds and other labels): Creative Commons
+  Attribution 4.0 ([LICENSE-DATA](LICENSE-DATA)). Credit "ExamBank Scot" when you use them.
+- **Not ours to license:** the exam papers, marking instructions, reports and specifications belong to Qualifications
+  Scotland and other rights holders, and neither licence covers them or what is quoted or derived from them, such as
+  the courses' topic lists in `taxonomy.md`. Packages and fonts from elsewhere keep their own licences
+  ([site/licences/](site/licences/) and their packages).
