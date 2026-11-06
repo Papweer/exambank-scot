@@ -92,8 +92,10 @@ function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string;
 }
 
 /** a number slot's printed form where words stand with its number ("Question 3": "Question #", the social subjects'
- *  headings), which the site fills with the number shown; a number printed alone ("3.") has none */
-function numForm(o: { k: string; fill?: { s?: string } }): { form?: string } {
+ *  headings), which the site fills with the number shown; a number printed alone ("3.") has none; one joined to its
+ *  label ("10(a)."), the slots' own ("#", no stop) */
+function numForm(o: { k: string; fill?: { s?: string }; form?: string }): { form?: string } {
+  if (o.form) return { form: o.form };
   const m = o.k === "num" ? /^(\D*?)\s*(\p{Nd}{1,2})(\D*)$/u.exec((o.fill?.s ?? "").trim()) : null;
   return m && /\p{L}/u.test(m[1]! + m[3]!) ? { form: `${m[1]!.trim()} #${m[3]!}` } : {};
 }

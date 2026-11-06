@@ -4,6 +4,7 @@ import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { structureCheck } from "../../checks/structure.ts";
 import { claimSide } from "../../structure/region.ts";
+import { slots } from "../../structure/slots.ts";
 
 const env = workerEnv();
 const cells = (c: string, id: string) => structureCheck(new QuestionContext(loadCourse(c), id, env)).failures.filter((f) => f.code === "cell");
@@ -25,6 +26,23 @@ test("slots: a scheme's number heads its row: a part's top word out in a column 
   for (const [c, id, n] of [["ah-mathematics", "modern_2024_p1_q1", "1"], ["higher-mathematics", "modern_2026_p1_q4", "4"]] as const) {
     const s = claimSide(new QuestionContext(loadCourse(c), id, env), "ms");
     assert.ok(s.slots.filter((x) => x.kind === "num").every((x) => x.text.startsWith(n) && x.box[0] < 100), `${id}: ${JSON.stringify(s.slots.filter((x) => x.kind === "num"))}`);
+  }
+});
+
+const msSlots = (c: string, id: string) => { const ctx = new QuestionContext(loadCourse(c), id, env); return slots(ctx, "ms", new Map(), ctx.spec().msPieces); };
+
+test("slots: a scheme's number is on its row's first line at its left, under a formula's limits, a mark set high or a direction over the table; a heading one document prints at one place for each of its papers is no furniture (old AH History 2014)", () => {
+  for (const [c, id, n] of [["ah-mathematics", "modern_2018_p1_q12", "12."], ["higher-art-and-design", "modern_2019_p1_q1", "1."], ["higher-geography", "old_higher_2010_p1_q6", "Question 6:"],
+    ["ah-history", "old_ah_2014_p12_q2", "Question 2"]] as const) {
+    assert.deepEqual(msSlots(c, id).filter((x) => x.kind === "num").map((x) => x.text), [n], id);
+  }
+});
+
+test("slots: a scheme's number printed joined to its label is the number's slot, shown as printed (Higher 2015 Q10's \"10(a).\", old Biology's \"2A\")", () => {
+  for (const [c, id, n, label] of [["higher-mathematics", "modern_2015_p1_q10", "10", "(a)."], ["higher-biology", "old_higher_2011_p3_q2", "2", "A"]] as const) {
+    const s = msSlots(c, id), nums = s.filter((x) => x.kind === "num");   // (each alternative's: "2A", "2B")
+    assert.ok(nums.length && nums.every((x) => x.text === n && x.form === "#"), `${id}: ${JSON.stringify(nums)}`);
+    assert.ok(s.some((x) => x.kind === "label" && x.text === label), id);
   }
 });
 

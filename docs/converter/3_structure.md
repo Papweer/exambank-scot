@@ -221,7 +221,8 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 
 - **The number:** the glyphs whose centres lie in the index's number box grown by `PAD` (0.5 pt), left to right.
 - **Labels:** the glyphs in each label's index box. A label printed for several levels ("(b)(i)" over row b.i) is
-  split into each level's label on its own glyphs (`labelParts`). A single level's label printed on a deeper part's
+  split into each level's label on its own glyphs (`labelParts`), a stop after them the last's ("(b)(i)."). A single
+  level's label printed on a deeper part's
   row is that level's: "(iii)" on (iii)(A)'s row is (iii)'s (N5 CS 2016 Q19).
 - **Marks** (none for multiple choice): `index/marks.ts` `paperMarks`, read piece by piece with the index's marks
   column, so the facts and the slots use one rule; a question without parts also reads its totals. A digit printed at
@@ -237,13 +238,23 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 **On the scheme:**
 
 - **The number:** on each row region's first line of content (words whose middles lie within `LINE`, half the body
-  size, of the top word's), the leftmost word, when it is the question's number ("3", "3.", "3,"), or "Question" and the
-  number after it, or the two joined (AH History's "Question 6" headings, "Question79" in 2016: one slot, its form
-  "Question #" in the export, so a built paper's marking instructions show its own number). A scheme's number may sit
-  lower than its row's first line (N5 CS 2017's bold "1."). Each page's reprint of the number is a slot too. Further
-  down a top-level row, a line opening with the question's number and then the row's own label, at its left, is a
+  size, of the top word's), or else its first line at its left (of the topmost word starting within `LINE` of the page's
+  "Question" header's start or before it, or with no header of the region's leftmost word): what stands
+  higher out to the right is no line of the row's, a formula's limits or vector arrows, a mark set high, a header's second line, a direction over the
+  table: AH Mathematics 2018 Q12, Higher Art and Design 2019 Q1), the leftmost word, when it is the question's number
+  ("3", "3.", "3,", "3:"), or "Question" and the number after it, or the two joined (AH History's "Question 6"
+  headings, old Higher Geography's "Question 6:", "Question79" in 2016: one slot, its form "Question #" in the export,
+  so a built paper's marking instructions show its own number). A scheme's number may sit lower than its row's first
+  line (N5 CS 2017's bold "1."). Each page's reprint of the number is a slot too. A number printed joined to the label
+  after it, in the label's word ("10(a).", "21(b)(i).", old Biology's "1A"), is the number's slot and the label's: the
+  number's form "#", shown as printed with no stop before the label. Further down a top-level row, a line opening with
+  the question's number and then the row's own label, at its left, apart or joined ("5(b)", old 2012 P2 Q5), is a
   heading of it: number and label slots (a marking block's "22 (c)" under the restatement that opens its row, old Higher
   Mathematics 2010-12: shown "(c)", as the row's other blocks are; the site shows the number in the first piece only).
+  Not slots: a numbered list's "4. (a)" (N5 Mathematics' commonly observed responses), a reference to a part ("consistent
+  with 3(a)(i)"), a candidate's own "22a" in a worked response. A heading on a row's first line coding paper and
+  question, the question's two digits (old Higher Mathematics 2007-09's "1.06", at the line's left, 2009's at its
+  right; the paper's number its own), is the number slot, its form "1.##", the site padding the number to two digits.
 - **Labels:** as on the paper. On a row's first line, the words right after the number that repeat the row's
   ancestors' letters, in order (old schemes' "6 c iii"), are those ancestors' labels too, drawn in the house form as a
   modern scheme's repeated "(b)" is (they were bare letters beside "(iii)": 269 in 131 old questions).

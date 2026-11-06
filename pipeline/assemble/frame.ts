@@ -85,7 +85,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
     case "slot": {
       const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run], style), h = base - y + 0.25 * size;
       return { o, x: o.box[0], y, w: 0, h, ir: { t: "slot", id: o.id, printed, x: o.box[0], y, w: 0, h, k: o.slot, fill: run,
-        ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}) } };
+        ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}), ...(o.form ? { form: o.form } : {}) } };
     }
     case "table": {
       const xs = o.grid.xs, ys = o.grid.ys, w = xs[xs.length - 1]! - xs[0]!, h = ys[ys.length - 1]! - ys[0]!;

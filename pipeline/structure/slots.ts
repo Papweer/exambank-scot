@@ -25,9 +25,15 @@ import type { PageMembers } from "./regions.ts";
 
 export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
 const PAD = 0.5;                    // pt round an index box
-const NUM = /^(\p{Nd}{1,2})[.,]?$/u;
+const NUM = /^(\p{Nd}{1,2})[.,:]?$/u;   // (old Higher Geography's "Question 6:")
 const QUESTION = /^Question$/i, JOINED = /^Question(\p{Nd}{1,2})[.:]?$/iu;   // (a scheme's "Question 6" heading as its number,
                                     // AH History's; "Question79" joined, 2016)
+const LEADS = /^(\p{Nd}{1,2})\.?(?=[(\p{L}])/u;   // a scheme's number printed joined to its label: "10(a).", "1A", a block's "5(b)"
+const JOINED_FORM = "#";            // (the number shown as printed, with no stop of its own before the label)
+const CODE = /^(\p{Nd})\.(\p{Nd}{2})$/u;   // a scheme's heading coding paper and question, the question's two digits: old Higher
+                                    // Mathematics 2007-09's "1.06", at the left of its first line or (2009) at its right
+const HEADING = 1.2;                // of the body's size: a heading is set larger (the codes at 14 and 17 pt; a value "1.09"
+                                    // in a line, Higher Engineering Science 2021 Q9's, the body's)
 export const LINE = 0.5;            // of the body's size: words whose middles are closer are on one line (a scheme row's first)
 const TOKEN = /\((?:[a-z]|i{1,3}|iv|v|vi{1,3}|ix|x|[A-Z])\)/g;   // one part's label in a label printed for several
 
@@ -39,6 +45,7 @@ export interface Slot {
   glyphs: number[];                 // glyph ids on the page, in reading order
   text: string;
   steps?: number[];
+  form?: string;                    // a number's printed form (the site's slot form), where its text cannot say it
 }
 
 /** the printed glyphs whose centres lie in the box (grown by PAD), left to right */
@@ -59,14 +66,26 @@ function labelParts(pg: PageModel, ids: number[], part: string, key: string): [s
     const own = part.split("."), at = own.lastIndexOf(t.replace(/[\s()]/g, ""));   //  level's, N5 CS 2016 Q19's "(iii)" on (iii)(A)'s)
     return [[at >= 0 && at < own.length - 1 ? own.slice(0, at + 1).join(".") : part, ids]];
   }
-  if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "")) return [[part, ids]];
-  return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, m.index + m[0].length)]);
+  if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "").replace(/\.$/, "")) return [[part, ids]];
+  return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, k === tokens.length - 1 ? ids.length : m.index + m[0].length)]);   // (a stop
+}                                                   //  after them the last's: old Higher Mathematics 2015's "21(b)(i).")
+
+/** a scheme's number printed joined to the label after it ("10(a).", "1A"): its glyphs and the label's, or null */
+function leading(pg: PageModel, ids: number[], q: number): [number[], number[]] | null {
+  const m = LEADS.exec(text(pg, ids));
+  return m && Number(m[1]) === q ? [ids.slice(0, m[0].length), ids.slice(m[0].length)] : null;
 }
 
-function labels(ctx: QuestionContext, doc: string, pieces: readonly PieceSpec[]): Slot[] {
+/** a number slot on its glyphs (one joined to its label shown as printed, with no stop of its own) */
+const numSlot = (pg: PageModel, page: number, ids: number[], joined: boolean): Slot => ({ kind: "num", part: null, page, box: boxOf(pg.glyphs.box, ids), glyphs: ids,
+  text: text(pg, ids), ...(joined && !text(pg, ids).endsWith(".") ? { form: JOINED_FORM } : {}) });
+
+/** the pieces' printed labels; q, a scheme's: a number printed joined to a label is the question's number slot */
+function labels(ctx: QuestionContext, doc: string, pieces: readonly PieceSpec[], q: number | null = null): Slot[] {
   const out: Slot[] = [], seen = new Set<string>();
   for (const p of pieces) for (const lab of p.labels) {
-    const pg = ctx.page(doc, lab.page), ids = glyphsIn(pg, lab.box);
+    const pg = ctx.page(doc, lab.page), all = glyphsIn(pg, lab.box), lead = q === null ? null : leading(pg, all, q), ids = lead ? lead[1] : all;
+    if (lead && !seen.has(`${lab.page}:${lead[0][0]}`)) { seen.add(`${lab.page}:${lead[0][0]}`); out.push(numSlot(pg, lab.page, lead[0], true)); }
     if (!ids.length) continue;
     for (const [part, gs] of labelParts(pg, ids, lab.part, p.key)) {
       if (!gs.length || seen.has(`${lab.page}:${gs[0]}`)) continue;
@@ -142,17 +161,29 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     for (const s of marks) if (s.text.includes(",") || per.get(s.part)! > 1) s.steps = s.text.replace(/[()]/g, "").split(",").map(Number);
     return [...out, ...marks];
   }
-  const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>(), parents: Slot[] = [];
-  const same = LINE * bodySize(ctx.measures(doc));   // (a number set lower than its row's first line: N5 2017's "1.")
+  const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), [, sec, qn] = /_p(\d+)_q(\d+)$/.exec(spec.id)!, q = Number(qn), seen = new Set<string>(), parents: Slot[] = [];
+  const body = bodySize(ctx.measures(doc)), same = LINE * body;   // (a number set lower than its row's first line: N5 2017's "1.")
   ctx.docWork(doc, () => ix.maxColumns());
   for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
-    const words = ctx.ixPage(doc, r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
-    const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
-    const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t), lead = !m && QUESTION.test(t) && line[1] ? NUM.exec(line[1].text.trim()) : null;
-    const num = line.slice(0, lead ? 2 : 1);           // (its words: the number, or "Question" and its number)
-    const column = questionColumn(ctx.ixPage(doc, r.page));   // (a number stands under its header: a part with no number has its row's top word out in a column, AH 2024 Q1 (b)'s power's ½, Higher 2026 Q4 (b)(i)'s 4/5)
-    if (!w || Number((m ?? lead)?.[1]) !== q || (column && w.box[0] > column[1])) continue;
+    const pg = ctx.ixPage(doc, r.page), column = questionColumn(pg);   // (a number stands under its header: a part with no number has its row's top word out in a column, AH 2024 Q1 (b)'s power's ½, Higher 2026 Q4 (b)(i)'s 4/5)
+    const words = pg.words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
+    const lineAt = (top: number) => words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
+    // (its words: the number, or "Question" and its number, or the heading coding paper and question)
+    const numberOn = (line: IxWord[]): { line: IxWord[]; num: IxWord[]; form?: string } | null => {
+      const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t), lead = !m && QUESTION.test(t) && line[1] ? NUM.exec(line[1].text.trim()) : null;
+      if (w && Number((m ?? lead)?.[1]) === q && !(column && w.box[0] > column[1])) return { line, num: line.slice(0, lead ? 2 : 1) };
+      const code = line.find((x) => { const c = CODE.exec(x.text.trim()); return !!c && c[1] === sec && Number(c[2]) === q && x.size >= HEADING * body; });
+      return code ? { line, num: [code], form: `${sec}.##` } : null;   // (the site pads "##" to two digits)
+    };
+    // (on its first line, or its first at its left: what stands higher out to the right is none of its lines, a formula's
+    //  limits or arrows, a mark set high, a header's second line, a direction over the table: AH Mathematics 2018 Q12, Higher
+    //  Art and Design 2019 Q1)
+    const left = (column ? column[0] : Math.min(...words.map((w) => w.box[0]))) + same;   // (a number stands at its header's
+                                                    //  start or before it: Art and Design's "1." at 47 under a header at 62-108)
+    const found = numberOn(lineAt(Math.min(...words.map(mid)))) ?? numberOn(lineAt(Math.min(...words.filter((w) => w.box[0] <= left).map(mid))));
+    if (!found) continue;
+    const { line, num, form } = found, w = num[0]!;
     const ids = num.flatMap((x) => [...x.ids]).filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
     const above = p.key.includes(".") ? p.key.split(".").slice(0, -1) : [];   // (its ancestors' letters reprinted after it, in
     above.forEach((label, i) => {                                             //  order: old schemes' "6 c iii", the parent
@@ -162,7 +193,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     });
     if (seen.has(at)) continue;
     seen.add(at);
-    out.push({ kind: "num", part: null, page: r.page, box: num.reduce((b, x) => union(b, x.box), [...w.box] as Box), glyphs: ids, text: num.map((x) => x.text.trim()).join(" ") });
+    out.push({ kind: "num", part: null, page: r.page, box: num.reduce((b, x) => union(b, x.box), [...w.box] as Box), glyphs: ids, text: num.map((x) => x.text.trim()).join(" "), ...(form ? { form } : {}) });
   }
   const heads: Slot[] = [];                          // (a row's heading further down it, the question's number and then the
   for (const p of spec.msPieces) {                   //  row's own label opening a line at its left: a marking block's "22 (c)"
@@ -173,14 +204,21 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
       const mid = (w: IxWord) => (w.box[1] + w.box[3]) / 2, top = Math.min(...[...lines.values()].flat().map(mid));   // (never its first
       for (const ws of lines.values()) {                                                                             //  line: a page's reprint, above)
         const [n, l] = ws.sort((a, b) => a.box[0] - b.box[0]);
-        if (!n || !l || mid(n) - top < same || Number(NUM.exec(n.text.trim())?.[1]) !== q || l.text.trim() !== `(${p.key})` || (column && n.box[0] > column[1])) continue;
-        const ids = [...n.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
-        if (!seen.has(at)) { seen.add(at); out.push({ kind: "num", part: null, page: r.page, box: [...n.box] as Box, glyphs: ids, text: n.text.trim() }); }
+        if (!n || mid(n) - top < same || (column && n.box[0] > column[1])) continue;
+        const pm = ctx.page(doc, r.page), ids = [...n.ids].filter((k) => k >= 0), joined = leading(pm, ids, q);
+        if (joined && joined[1].length && text(pm, joined[1]) === `(${p.key})`) {   // (one word, "5(b)": old 2012 P2 Q5)
+          if (!seen.has(`${r.page}:${ids[0]}`)) { seen.add(`${r.page}:${ids[0]}`); out.push(numSlot(pm, r.page, joined[0], true)); }
+          heads.push({ kind: "label", part: p.key, page: r.page, box: boxOf(pm.glyphs.box, joined[1]), glyphs: joined[1], text: text(pm, joined[1]) });
+          continue;
+        }
+        if (!l || Number(NUM.exec(n.text.trim())?.[1]) !== q || l.text.trim() !== `(${p.key})`) continue;
+        if (!seen.has(`${r.page}:${ids[0]}`)) { seen.add(`${r.page}:${ids[0]}`); out.push({ kind: "num", part: null, page: r.page, box: [...n.box] as Box, glyphs: ids, text: n.text.trim() }); }
         heads.push({ kind: "label", part: p.key, page: r.page, box: [...l.box] as Box, glyphs: [...l.ids].filter((k) => k >= 0), text: l.text.trim() });
       }
     }
   }
-  const labelled = labels(ctx, doc, spec.msPieces), taken = new Set(labelled.map((l) => `${l.page}:${l.glyphs[0]}`));
+  const labelled = labels(ctx, doc, spec.msPieces, q).filter((l) => l.kind !== "num" || (!seen.has(`${l.page}:${l.glyphs[0]}`) && (seen.add(`${l.page}:${l.glyphs[0]}`), true)));
+  const taken = new Set(labelled.map((l) => `${l.page}:${l.glyphs[0]}`));
   out.push(...labelled, ...[...parents, ...heads].filter((l) => l.glyphs.length && !taken.has(`${l.page}:${l.glyphs[0]}`) && (taken.add(`${l.page}:${l.glyphs[0]}`), true)));
   if (spec.type === "mcq") return out;
   const tops = new Set(spec.parts.filter((pt) => !pt.label.includes(".")).map((pt) => pt.label));
