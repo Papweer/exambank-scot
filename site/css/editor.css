@@ -190,7 +190,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-zoom .zoomval { min-width: 70px; font-size: .9em; }
 .ed-scrim { position: fixed; inset: 0; z-index: 55; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .ed-scrim.open { opacity: 1; pointer-events: auto; }
-.ed-origbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .ed-snapbtn[aria-pressed="true"] { color: var(--accent) !important; }
 .ed-snapbtn[aria-pressed="false"] .icon { opacity: .45; }
 .ed-status { font-size: .86em; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -486,7 +485,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-warn > .icon { flex: none; margin-top: 1px; color: var(--warn); }
 .dt-warn > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .dt-wl { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: .92em; text-align: left; text-decoration: underline; text-decoration-color: var(--overlay1); cursor: pointer; }
-.dt-summary { height: auto; min-height: 52px; padding-block: 6px; resize: vertical; font: inherit; line-height: 1.35; }
 .ed-fld > small.hint, .dt-given small.hint { font-size: .8em; }
 .dt-fields { display: flex; flex-direction: column; gap: 10px; }
 .dt-fields .field { height: var(--ctl-sm); }

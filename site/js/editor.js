@@ -1506,8 +1506,6 @@ function edSetSize(dim, raw) {                              // a picture's or a 
 // ---------- the panel: what is picked, or the question's details ----------
 const edField = (lbl, prop, value, unit = "pt", attrs = "") =>
   `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-ed-prop="${prop}" value="${esc(value)}" ${attrs}>${unit ? `<i>${unit}</i>` : ""}</span></label>`;
-const edSeg = (prop, value, items) => `<div class="tabs ed-seg" role="radiogroup">${items.map(([v, l, t]) =>
-  `<button role="radio" data-ed="prop" data-p="${prop}" data-v="${v}" aria-selected="${value === v}" title="${esc(t || l)}"><span class="lbl">${l}</span></button>`).join("")}</div>`;
 const edNudgePad = () => `<div class="ed-fld"><span>Move by</span><div class="ed-nudge">
   ${iconbtn("left", "Left", 'data-ed="nudge" data-x="-1" data-y="0"')}${iconbtn("up", "Up", 'data-ed="nudge" data-x="0" data-y="-1"')}${iconbtn("down", "Down", 'data-ed="nudge" data-x="0" data-y="1"')}${iconbtn("right", "Right", 'data-ed="nudge" data-x="1" data-y="0"')}
   <div class="tabs ed-step">${ED_NUDGE.map((v, i) => `<button data-ed="step" data-v="${i}" aria-selected="${ED.step === i}"><span class="lbl">${v} pt</span></button>`).join("")}</div></div></div>`;

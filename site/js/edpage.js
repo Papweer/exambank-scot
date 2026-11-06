@@ -103,7 +103,6 @@ function edRename() {
   input.addEventListener("blur", () => end(true));
 }
 const edTitleBtn = () => `<button class="ea-tname" data-ed="rename" title="Rename the question">${esc(edTitleText())}</button>`;
-const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question"; };
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
 // The text's tools, in the bars' third row while a text is typed in, in place of what is picked (the maintainer,

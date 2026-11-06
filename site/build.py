@@ -595,7 +595,7 @@ def build_course(course, out):
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
-          + (f"; no glyph in its face (drawn in a fallback): " + ", ".join(f"{ch} U+{ord(ch):04X} ×{n} ({face})" for (face, ch), n in sorted(missing.items(), key=lambda x: -x[1])) if missing else ""))
+          + ("; no glyph in its face (drawn in a fallback): " + ", ".join(f"{ch} U+{ord(ch):04X} ×{n} ({face})" for (face, ch), n in sorted(missing.items(), key=lambda x: -x[1])) if missing else ""))
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
     return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 

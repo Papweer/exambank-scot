@@ -82,7 +82,7 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   compact(f, {});
   check(f.objects[0].y === 0.123 && f.objects[1].y === 30.456 && f.h === 100, "compact: nothing grown, nothing changed");
 }
-// a text shorter now: what is under it moves up, the frame with it (as Python's re-setting compacts)
+// a text shorter now: what is under it moves up, the frame with it (as re-setting compacts)
 {
   const f = { h: 100, objects: [text("a", 0, 0, 200, 40), text("b", 0, 50, 200, 20)] };
   compact(f, grown({ a: 30 }));
