@@ -28,6 +28,9 @@ regex:^courses/[^/]+/(index|parts_meta|formulas|dumps|catalogue|variants|variant
 regex:^courses/[^/]+/(course_reports|item_stats|answer_space|maths_model|routine_model)\.json$
 regex:^courses/[^/]+/question_catalogue\.csv$
 
+# The model's answers, with its reasoning on each part of each question (the labels stay, in the classification files)
+regex:^courses/[^/]+/classification/runs\.json$
+
 # Working notes: the AI sessions' rules, the audits and their screenshots, the maintainer's issue list and verdicts
 CLAUDE.md
 audit/
