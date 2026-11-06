@@ -87,7 +87,7 @@ sets `maximum-scale=1` on its viewport, so iOS does not zoom into a text being t
 
 ## The page
 
-Laid out by the maintainer round by round in a lab of the real editor, 2026-11-04 ([Decisions](#decisions)).
+Laid out by the maintainer round by round on the real editor, 2026-11-04 ([Decisions](#decisions)).
 
 ```
 the site's bar (none on a touch screen)
@@ -121,7 +121,7 @@ the site's bar (none on a touch screen)
   the icon alone, struck through when off as Marking's eye: the maintainer, 2026-11-06; `ED.trimSp`, kept as
   `ed-trimsp`, on by default; none in a multiple-choice question) shows long answer spaces trimmed
   ([Answer spaces](#answer-spaces)). On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
-  tools as icons, the Parts rows a computer's: the lab's round 12, A, the maintainer, 2026-11-04, in place of 40 px
+  tools as icons, the Parts rows a computer's: the maintainer, 2026-11-04, in place of 40 px
   controls and names under the icons), keeping only what a finger needs: the handles on the page and the fields' 16 px
   text (an iPad zooms into smaller). A third row holds the
   picked thing's settings ([What is picked](#what-is-picked)). On a touch screen the site's bar is not
@@ -292,7 +292,7 @@ Drawing shapes has no button ([gaps](#known-problems-and-gaps)).
 A part's own answer space, under its piece (the part's `space` and `space_style`; the question's own where it has no
 parts), and those inside a piece with more of it after them (the piece's `spaces`, some under a note such as "Space
 for working": [../format.md](../format.md#a-piece)) are each drawn as the paper prints them, blank, ruled or boxed, and
-are things on the page as any other (`edspace.js`; the lab's round 13, B, with the maintainer's notes of 2026-11-05).
+are things on the page as any other (`edspace.js`; the maintainer, 2026-11-05).
 A part's own is drawn under the piece's frame, the sheet made as much taller (`spSheet`); one inside, by the piece
 (`renderPiece`). Trim Answer Space (the floating button right of Marking, on by default: the maintainer, 2026-11-06)
 shows a part's own space taller than 98 pt trimmed to about 68 (`spPaint`, `spKeeps`): its top and its foot, ruling
@@ -305,8 +305,8 @@ changes its size, shown on the grip and the fold, while it stays as drawn, trimm
 or when it is let go (the maintainer). Spaces inside a piece stay whole (trimmed, what is under them would move: 56
 of the bank's are over 120 pt, against 17,358 parts' own). Over each, unscaled, is its target (`.ed-sp`):
 
-- **Where it is**, light diagonal stripes inside a faint dashed outline, always, picked or not (the lab's round 19, D:
-  the maintainer, 2026-11-05); pointed at, the darker outline the other
+- **Where it is**, light diagonal stripes inside a faint dashed outline, always, picked or not (the maintainer,
+  2026-11-05); pointed at, the darker outline the other
   things get; nothing else shows until it is picked. The outline and the place a click takes it start 8 px under the
   space's top, its name inside it once picked, so neither touches the text over it (the maintainer: it touched and got
   in the way); the ruling inside stays where it prints. A multiple-choice question has no Answer space to add.
@@ -367,7 +367,7 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 
 **The text tools** (`edTextTools`, edpage.js), in the bars' third row while a text is typed in: B, I, U, x² (raised), x₂ (lowered), Code (a computing
 course only: `C.profile.family === "computing"`), Inline formula and Symbols (`edInsBtn`: √ and Ω with a plus, as the
-toolbar's Add buttons, and their names, the names hidden on a narrow screen; the lab's round 18, C, the maintainer
+toolbar's Add buttons, and their names, the names hidden on a narrow screen; the maintainer,
 2026-11-05), a line, Aa (size and colour, named by its tooltip), and the alignment, one button whose menu holds the
 four (`txAlignHtml`); the text's Undo and Redo stand where the page's do. There is no Done:
 a click away or Esc ends typing (the maintainer, 2026-11-04). Highlighted
@@ -498,8 +498,8 @@ frame holds from the line it stands on down, the rules the papers print as lines
 frame's foot (`edFollowRows`). Its sections are its table's cells: the main row's columns and the full-width rows under
 it (Notes, Commonly observed responses). A thing dragged in one joins the cell under the pointer when let go, where it
 was let go, the cell lit as it goes and named where it is another (`edSecLight`, `edSecName`: a row's first words, or
-the header's over a column); nothing else moves, the rows resizing to what they hold as after any change (the lab's
-round 14, A, the maintainer, 2026-11-05: by the pointer, not the thing's corner). Things in two columns are each in their cell's list, so they are not
+the header's over a column); nothing else moves, the rows resizing to what they hold as after any change (the
+maintainer, 2026-11-05: by the pointer, not the thing's corner). Things in two columns are each in their cell's list, so they are not
 grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:
@@ -758,7 +758,7 @@ page error or console error. Both need a build (`site/build.py`); they serve the
 
 The editor was chosen from clickable concepts drawing real questions; what was picked and turned down:
 
-- **The page** (2026-11-04, laid out round by round in a lab of the real editor, `../editor-lab`, outside the repo):
+- **The page** (2026-11-04, laid out round by round on the real editor):
   an app bar (the way back and the name; Parts ▾, Undo and Redo, Versions, ⋯, the saved state and Save at its right)
   over one toolbar (the things to add by name, the text's tools greyed until typing, the tools for what is picked and
   the view at its right), a third row for what is picked; each part's block as before; the panel at the right the

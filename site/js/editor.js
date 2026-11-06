@@ -218,7 +218,7 @@ function edFollowRows(f, t, was) {
 }
 // A marking row's sections: its table's cells, the main row's columns and the full-width rows under it (Notes, Commonly
 // observed responses), each holding what is placed from its corner. A thing dragged in one joins the cell under the
-// pointer when let go, lit with its name as it goes (the lab's round 14, A, the maintainer, 2026-11-05: by the pointer,
+// pointer when let go, lit with its name as it goes (the maintainer, 2026-11-05: by the pointer,
 // not the thing's corner); the one it joins grows to hold it, the one it left back to its least (edFitRows)
 function edCellOf(fk, id, q = ED.q) {                       // {t, c}: the frame's table and the cell holding a thing at its level
   if (edSplit(fk)[0] !== "ms") return null;

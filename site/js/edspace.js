@@ -2,7 +2,7 @@
 // `space` and `space_style`; the question's own where it has no parts), and those inside a piece with more of it after
 // them (the piece's `spaces`, a note over some: "Space for working"). Each is drawn as the paper prints it, blank, ruled
 // or boxed (a part's own: booklet.js's bdSpaceInk; one inside a piece: renderPiece), and is a thing on the page as any
-// other (the lab's round 13, B, the maintainer, 2026-11-05): a faint outline where it is, pointed at the outline the
+// other (the maintainer, 2026-11-05): a faint outline where it is, pointed at the outline the
 // others get; a click picks it, its outline, its name and a grip on its foot shown only then, its settings in the
 // settings row (Blank, Lines or Box, its size in lines, Delete); only a space picked is dragged. Shift (or Pick several)
 // adds one to what is picked, things or spaces, or takes it away, and a rectangle drawn takes in those inside it

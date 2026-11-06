@@ -96,7 +96,7 @@
 .ed-sp.ed-spzero::before { top: -6px; bottom: auto; height: 12px; }   /* (none yet: a strip on its line) */
 .ed-sp::after { content: ""; position: absolute; inset: var(--sp-gap) -2px -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint, the maintainer) */
 .ed-sp.ed-spzero::after { inset: -2px; }
-/* striped inside, picked or not: a space kept free (the lab's round 19, D: the maintainer, 2026-11-05); on the outline's
+/* striped inside, picked or not: a space kept free (the maintainer, 2026-11-05); on the outline's
    layer, which takes no clicks; grey, the paper being light in every scheme */
 .ed-sp:not(.ed-spzero)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='%239ca0b0' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E"); }
 .ed-sp:hover:not(.on)::after { border-color: var(--overlay1); }
@@ -550,7 +550,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-plabel > .ed-oacts { display: none; margin: -3px 0 -3px auto; }   /* (a part's bar on the page: its row's tools, on hover, taller than its row: nothing moves) */
 @media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
 @media (pointer: coarse) { .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; } }   /* (no hover: the part worked on's tools in view; its
-   rows and their tools a computer's size, as the lab's round 12 A) */
+   rows and their tools a computer's size) */
 .ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
                background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
 .ed-addstem:hover, .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
@@ -579,7 +579,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .ed-orow { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
-/* the tools for what is picked as icons, on a touch screen too (the lab's round 12, A: the maintainer, 2026-11-04,
+/* the tools for what is picked as icons, on a touch screen too (the maintainer, 2026-11-04,
    in place of their names under them); a name for a screen reader (.ea-ico) */
 .ea-ico .lbl { display: none; }
 /* a picked block's walls, in Walls ▾'s menu: each a check and its thickness (tbWallsHtml) */

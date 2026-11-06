@@ -108,7 +108,7 @@ const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
 // The text's tools, in the bars' third row while a text is typed in, in place of what is picked (the maintainer,
 // 2026-11-05: not the toolbar; a click away or Esc ends typing: no Done, the maintainer); x² and x₂, a formula in the
-// line and a symbol, as the toolbar's Add buttons are, an icon with a plus and a name (the lab's round 18, C: Inline
+// line and a symbol, as the toolbar's Add buttons are, an icon with a plus and a name (Inline
 // formula and Symbols, set apart from Size and colour, Aa, by a line), the alignment one button whose menu holds the
 // four (txAlignHtml)
 const edInsBtn = (k, ico, name, title) => `<button class="btn ghost ed-tb ed-insbtn" data-tx="${k}" aria-label="${name}" title="${title}"><span class="ed-addico">${ico}${icon("plus", "ed-addplus")}</span><span class="lbl">${name}</span></button>`;
