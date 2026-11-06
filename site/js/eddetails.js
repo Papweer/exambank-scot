@@ -71,7 +71,7 @@ function dtMarksHtml(key) {
 // (the maintainer, 2026-11-06: AH Chemistry's ten as chips ran long)
 function dtSkillsHtml(key) {
   const on = dtGet(ED.q, key, "skills").filter(dtIsSkill);
-  return `<div class="chips dt-skills">${on.map(t => `<span class="tag" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</span>`).join("")}${btn(on.length ? "Change" : "Add", on.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="skills" data-k="${key}"` })}</div>`;
+  return `<div class="chips dt-skills">${on.map(t => `<span class="tag" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</span>`).join("")}${btn(on.length ? "Change" : "Add", on.length ? "edit" : "plus", { sm: true, attrs: `data-dt-act="skills" data-k="${key}"` })}</div>`;
 }
 function dtSkillsPop(key) {                                 // the course's skills, those it tests ticked
   const on = dtGet(ED.q, key, "skills");
@@ -83,7 +83,7 @@ function dtSkillsPop(key) {                                 // the course's skil
 const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""} title="Fewer than half of candidates get it right"`, "Challenging");
 function dtRelsTags(key) {
   const rels = dtGet(ED.q, key, "formulas");
-  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" role="img" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
+  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" role="img" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
 }
 function dtRelsPop(key) {                                   // the course's relationships, by unit, those used ticked; a search over them
   const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(C.tax.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };
