@@ -54,7 +54,7 @@
 .ed-h.ne { right: -5.5px; top: -5.5px; cursor: nesw-resize; } .ed-h.sw { left: -5.5px; bottom: -5.5px; cursor: nesw-resize; }
 .ed-h.e, .ed-h.w { top: 50%; width: 5px; height: 18px; margin-top: -9px; border-radius: 3px; cursor: ew-resize; }
 .ed-h.e { right: -3.25px; } .ed-h.w { left: -3.25px; }   /* (a text's width: thin, on its outline as the corners are; the target outside the text's box, */
-.ed-h.e::before { inset: -6px -8px -6px -1px; } .ed-h.w::before { inset: -6px -1px -6px -8px; }   /*  3 px out, so every point of the text is the text's: ) */
+.ed-h.e::before { inset: -6px -8px -6px -1px; } .ed-h.w::before { inset: -6px -1px -6px -8px; }   /*  3 px out, so every point of the text is the text's) */
 .ed-h.rot { left: 50%; top: -30px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; cursor: grab; }
 .ed-h.rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 15px; margin-left: -.75px; background: var(--accent); }
 .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 36px); }
@@ -275,7 +275,7 @@ body.ed-dragging .ed-tag { display: none; }
 .dt-kids { display: flex; flex-direction: column; gap: 4px; }
 .dt-kid { align-items: baseline; background: none; }
 .ed-props, .ed-details { display: flex; flex-direction: column; gap: 11px; }
-.ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (a picked thing's Layout, folded: ) */
+.ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (a picked thing's Layout, folded) */
 .ed-fold[open] > summary { margin-bottom: 10px; }
 .ed-phead { display: flex; flex-direction: column; gap: 1px; }
 .ed-phead b { font-size: 1.05em; font-weight: 600; }
@@ -498,7 +498,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
 .dt-givenp { display: block; padding: 4px 8px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: #fff; color: #000; }   /* (on paper: dtGivens) */
 .dt-popw { width: min(340px, calc(100vw - 16px)); }
-.pop.dt-markpop { min-width: 0; }                        /* (a part's marks over where they print: ) */
+.pop.dt-markpop { min-width: 0; }                        /* (a part's marks over where they print) */
 .dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .ed-poph { font-weight: 600; }
 .dt-rellist { display: flex; flex-direction: column; gap: 8px; max-height: min(320px, 50dvh); overflow: auto; }

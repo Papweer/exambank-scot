@@ -46,7 +46,7 @@ function lbFind() {
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
-// (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor: )
+// (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor)
 const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "This browser is not keeping your questions (its site data may be blocked, or this is a private window): download them before you leave."
   : lbSafari() ? "Your questions are stored on this device, and Safari deletes them after 7 days without a visit: download a backup to keep them, or to import them on another device."
   : "Your questions are stored on this device. To move them to another, download a backup and import it there."}</span>
@@ -92,9 +92,9 @@ async function lbImported(files) {
   if (!files.length) return;
   const { added, refused: alone, papers, other, courses } = await bkImport(files), took = [];
   for (const data of papers) took.push(await bdImportPaper(data));
-  const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too: )
+  const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too)
   const fresh = took.filter(t => t && !t.same), here = fresh.filter(t => t.course.id === C.id), there = fresh.filter(t => t.course.id !== C.id), bad = took.filter(t => !t).length + other;
-  const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);   //
+  const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);
   const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} this site cannot read left out` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
     bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);

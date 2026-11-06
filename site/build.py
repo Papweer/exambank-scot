@@ -62,9 +62,9 @@ CONTACT = "contact@exambank.scot"                                # its contact a
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 LAUNCHED = False                                                 # until the maintainer launches it: every answer says noindex (X-Robots-Tag), so
-                                                                 #  search engines keep the first deploys out (the maintainer, 2026-10-26: )
+                                                                 #  search engines keep the first deploys out (the maintainer, 2026-10-26)
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
-# the site's own scripts runs whatever a page holds (: inline styles, the themes' and the drawings', and data
+# the site's own scripts runs whatever a page holds (inline styles, the themes' and the drawings', and data
 # and blob pictures are the site's own), no MIME sniffing, the address kept to the site, and HTTPS only for a year, www
 # too (on exambank.scot since 2026-10-27; not preloaded: that list is slow to leave)
 SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
@@ -157,7 +157,7 @@ def without_notes(v):
 
 
 def css_without_comments(src):
-    """A stylesheet without its comments (they hold the site's notes and audit ids: ), its strings kept"""
+    """A stylesheet without its comments (they hold the site's notes), its strings kept"""
     return re.sub(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')|/\*.*?\*/', lambda m: m.group(1) or "", src, flags=re.S)
 
 
@@ -517,7 +517,7 @@ def write_supps(course, data, out, off=(), gone=()):
                               **({"size": [pg["w"], pg["h"]]} if s.get("map") else {})})
             credits = unprinted(data, [pg for pg in s["pages"] if f"{path.stem}-{Path(pg['src']).stem}" not in off], s.get("credits") or [])   # (a page taken down prints nothing)
             sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"map": True} if s.get("map") else {}), "pages": pages,
-                           **({"credits": credits} if credits else {})})   # (the acknowledgements its booklet prints for it: )
+                           **({"credits": credits} if credits else {})})   # (the acknowledgements its booklet prints for it)
         found[m["paper"]] = sheets
     return found
 
@@ -611,7 +611,7 @@ def package(path):
 def copy_scripts(out):
     """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts, the QR code maker and
     pdf-lib with fontkit, as the packages lay them out (npm install puts them in node_modules); a script's line naming a
-    source map is taken out, as no map is served (: the host would answer it with the page)."""
+    source map is taken out, as no map is served (the host would answer it with the page)."""
     for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE), ("pdf-lib", PDFLIB)]:
         for src, dst in files:
             a, b = package(src), out / folder / dst
@@ -651,7 +651,7 @@ def write_licences(out):
               f"MIT License\n\nCopyright (c) Devon Govett (fontkit) and Andrew Dillon (@pdf-lib/fontkit), as the package names them\n\n{mit}"),
              ("qrcode", f"QR Code Generator for JavaScript {pkg('qrcode-generator')['version']}", "MIT License", f"{qr_head}\n\n{mit}"),
              ("pdf-bundles", "What pdf-lib's and fontkit's files roll in (pako, zlib, tslib, Node's buffer and stream for the browser, and others)",
-              "MIT, Zlib, ISC, BSD-3-Clause and Apache 2.0 Licenses", (SITE / "licences" / "pdf-bundles.txt").read_text())]   #
+              "MIT, Zlib, ISC, BSD-3-Clause and Apache 2.0 Licenses", (SITE / "licences" / "pdf-bundles.txt").read_text())]
     (out / "licences").mkdir()
     listed = []
     for name, what, licence, text in items:
@@ -887,7 +887,7 @@ def main(out=OUT):
     write_icons(out)
     template, sha = page_template(v_js, v_css)
     write_headers(out, sha)
-    if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
+    if LAUNCHED:                                           # (every course's pages and questions, for search engines)
         write_sitemap(out, courses)
     for meta, info in built:
         write_pages(out, template, meta, info)

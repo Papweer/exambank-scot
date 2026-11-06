@@ -165,7 +165,7 @@ function edFeet(t, h) {                                     // each row's: the f
 }
 // A table's rows as the question opened: each row's least height (as printed, or as first seen) and the space it keeps
 // under what it holds: the papers' margin, or the row's own where it was printed tighter, so a row nothing changed in
-// keeps its printed height (: the first change anywhere regrew 7,253 printed rows by up to 14 pt)
+// keeps its printed height (the first change anywhere regrew 7,253 printed rows by up to 14 pt)
 // The printed table is found by its id in whichever frame of the bank's question holds it: a row renamed, the question's
 // own made part (a)'s by Add parts, keeps its printed rows (it had been taken for one of yours, its rows cut to a new
 // one's 40 pt with room under them reckoned from that, below nothing: every row of it 40 pt, what it held over the lines)
@@ -421,7 +421,7 @@ function edMathsDrawn(frames, style) {
 }
 const edSheetsIn = node => [...(node.matches?.(".ed-sheet") ? [node] : []), ...(node.querySelectorAll?.(".ed-sheet") || [])].map(el => el._sf);
 // The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
-// the top). After a change only the blocks whose inputs changed are made again (: every sheet of a 17-sheet
+// the top). After a change only the blocks whose inputs changed are made again (every sheet of a 17-sheet
 // question was 69-82 ms a nudge): each block keeps what it is drawn from as a signature (its frames, their formulas'
 // drawings, its name), and what every sheet is drawn from (the styles, the parts, the scale, the note) is one more;
 // that one changed, or the blocks are others, and every block is made again. A sheet changed on the screen as it was
@@ -831,7 +831,7 @@ function edPointerDown(ev) {
     txEnd({ quiet: true });
   }
   if (!ev.target.isConnected) {                             // (the typing ended or a field let go: the sheets drawn again, the press found
-    const target = document.elementFromPoint(ev.clientX, ev.clientY);   //  on them as they are now, so it picks at once: )
+    const target = document.elementFromPoint(ev.clientX, ev.clientY);   //  on them as they are now, so it picks at once)
     if (target) ev = new Proxy(ev, { get: (o, k) => k === "target" ? target : typeof o[k] === "function" ? o[k].bind(o) : o[k] });
   }
   const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
@@ -924,7 +924,7 @@ function edPointerUp(ev) {
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
   const dbl = edLastTap && target && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target.id;
   edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
-  const mk = !p.shift && !p.alt && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them, ; a double click too)
+  const mk = !p.shift && !p.alt && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them; a double click too)
   if (mk) {
     if (!p.onSel && p.type === "touch") { ED.inside = target.parent ? { fk: target.fk, id: target.parent } : null; edSelect({ fk: target.fk, id: target.id }, { keepInside: true }); }
     return dtMarksAt(mk.rect, mk.key);
@@ -1409,7 +1409,7 @@ function edAddGhost(sf, at) {                               // where it would go
   sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left + at.x * s}px;top:${b.top - base.top + at.line * s}px;width:${at.room * s}px"></div>`);
   sf.ghost = key;
 }
-function edPictureData(img, type, data) {                   // a picture over 2000 px across: made smaller (a JPEG kept a JPEG; any other a PNG, its transparency kept: )
+function edPictureData(img, type, data) {                   // a picture over 2000 px across: made smaller (a JPEG kept a JPEG; any other a PNG, its transparency kept)
   const big = Math.max(img.naturalWidth, img.naturalHeight);
   if (type === "image/svg+xml" || big <= 2000) return data;
   const k = 2000 / big, c = document.createElement("canvas");
@@ -1560,8 +1560,8 @@ function edPropsHtml() {
 }
 // The panels: the parts' list (Parts ▾: edparts.js); the question's line at the right panel's top (its details' window:
 // eddetails.js); the right panel, the details of the part worked on and nothing else (the maintainer's layout,
-// 2026-11-04): the part picked by its name, or the part of what is picked, else the part last worked on (ED.lastPart,
-// ), or, before any, a word on what to do; and what is picked, its settings in the bars' third row ("props")
+// 2026-11-04): the part picked by its name, or the part of what is picked, else the part last worked on (ED.lastPart),
+// or, before any, a word on what to do; and what is picked, its settings in the bars' third row ("props")
 const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();

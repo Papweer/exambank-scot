@@ -86,7 +86,7 @@ await visit(["about"], () => document.querySelector(".ab"));
 check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length
         && /Qualifications Scotland's grade statistics and course reports/.test(el.textContent)),
       "About gives the contact address, the privacy note, the fonts' licences and the reports' credit");
-const lic = await page.evaluate(async () => {                  //
+const lic = await page.evaluate(async () => {
   const texts = await Promise.all(SITE.software.map(([, , at]) => fetch(at).then(r => r.ok ? r.text() : ""))), lib = await fetch("pdf-lib/pdf-lib.min.js").then(r => r.text());
   return { all: texts.every(Boolean), pako: texts.some(t => /pako 1\./.test(t) && /Jean-loup Gailly/.test(t)), map: /sourceMappingURL/.test(lib) };
 });
@@ -174,7 +174,7 @@ check(true, "Show draws them, under a line with Hide");
 await page.click(".b-modal .q-shown .q-cut-show");
 await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut:not(.q-shown)").length === n && !document.querySelector(".b-modal .q-shown"), cuts);
 check(true, "Hide leaves them out again");
-await page.evaluate(() => { B.previewTab = "scheme"; renderModal(); });   // (the marking scheme cuts their rows too: )
+await page.evaluate(() => { B.previewTab = "scheme"; renderModal(); });   // (the marking scheme cuts their rows too)
 await until(() => document.querySelector(".b-modal .b-desk.filled .sheet"));
 check(await page.evaluate(id => { const q = C.q[id], keep = withRevealed(id, browseKeep(C.byId[id]));
   const out = CORE.scheme.schemeRows(q).length > CORE.scheme.schemeRows(q, k => k === "q" || keep.includes(k)).length;
@@ -219,7 +219,7 @@ check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starr
 }
 {                                                               // (two tabs: each writes on what is stored, not on its own copy, and
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }), at = `${base}${await page.evaluate(() => C.id)}/browse`;   //  hears the
-  const [one, two] = [await ctx.newPage(), await ctx.newPage()];   //  other's: )
+  const [one, two] = [await ctx.newPage(), await ctx.newPage()];   //  other's)
   for (const p of [one, two]) { watch(p); await p.goto(at); await p.waitForFunction(() => typeof C !== "undefined" && C && document.querySelector("#b-q"), null, { timeout: 30000 }); }
   const ids = await one.evaluate(() => C.entries.slice(0, 2).map(e => e.id));
   await one.evaluate(id => { toggleStar(id); noteTry(id, 1, 2); }, ids[0]);
@@ -231,7 +231,7 @@ check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starr
   check(both.stored === 2 && both.tries === 2 && both.heard, "two tabs: each one's stars and tries kept, and heard by the other", JSON.stringify(both));
   await ctx.close();
 }
-{                                                               // (the browser's print, : the page's title and its sheet
+{                                                               // (the browser's print; the page's title and its sheet
   const printedQ = () => page.evaluate(() => {                  //  at its printed size, nothing of the app's, in the light scheme's ink)
     const s = $(".main .desk > .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";
     return { title: shown($(".ph-title")), sheet: shown(s), width: s.getBoundingClientRect().width / Math.min(PRINT * s._fit.w, PRINT_ROOM.w),
@@ -246,7 +246,7 @@ check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starr
         "printed, a question's page is its title and its sheet at its printed size, black on white in a dark scheme too", JSON.stringify([light, dark]));
 }
 {                                                               // (a face of the questions' font that fails to load stops nothing: the
-  const p = await browser.newPage({ viewport: { width: 1200, height: 800 } }), errors = [];   //  question drawn, and a toast says so: )
+  const p = await browser.newPage({ viewport: { width: 1200, height: 800 } }), errors = [];   //  question drawn, and a toast says so)
   p.on("pageerror", e => errors.push(e.message));
   await p.route(/sqa-font-Bold\.woff2/, r => r.abort());
   await p.goto(`${base}${await page.evaluate(() => C.id)}/question/${qid}`);
@@ -304,7 +304,7 @@ const mix = await page.evaluate(() => {                   // (the papers in 10 q
   for (let seed = 1; seed <= 50; seed++) seen += new Set(prShuffled(pool, seed).slice(0, k).map(e => e.source.paper)).size;
   return [seen / 50, Object.values(by).reduce((s, n) => s + 1 - absent(n), 0)];
 });
-check(mix[0] > mix[1] * .85, "Shuffled mixes the papers: 10 questions from as many papers as a true shuffle's, on average (: 4.3)", mix.join(" for "));
+check(mix[0] > mix[1] * .85, "Shuffled mixes the papers: 10 questions from as many papers as a true shuffle's, on average (4.3)", mix.join(" for "));
 await page.click('[data-act="pr-opts"]');                   // (the orders: Shuffled, Newest paper first, each with multiple choice first)
 await page.click('[data-act="pr-order"][data-v="paper"]');
 const newest = await page.evaluate(() => prChosen().map(e => e.id));
@@ -390,7 +390,7 @@ await shared.close();
 await visit(["build"], () => document.querySelector(".bd-canvas .empty"));
 check(await page.evaluate(() => !state.basket.length && !bdPaperList().length), "the builder starts on an empty paper, no paper saved");
 check(/Unsaved/.test(await page.textContent(".bd-saveline")), "a paper never saved says so");
-{                                                               // (axe's rules: )
+{                                                               // (axe's rules)
   await page.setViewportSize({ width: 360, height: 800 });
   await page.waitForTimeout(300);
   const unnamed = await page.evaluate(() => $$("button").filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden")
@@ -402,7 +402,7 @@ check(/Unsaved/.test(await page.textContent(".bd-saveline")), "a paper never sav
 await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
   state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
 await until(() => document.querySelector(".bd-book .bd-page"));
-{                                                               // (a new paper is a test; Exam pages turns the exam's on: )
+{                                                               // (a new paper is a test; Exam pages turns the exam's on)
   const exam = () => page.evaluate(() => { const box = $("[data-bd-exam]"); return { on: box.checked, mixed: box.indeterminate, count: $(".bd-examfold").textContent.trim() }; });
   const test = await page.evaluate(() => ({ first: $(".bd-page").dataset.kind, firstQ: !!$(".bd-page .bd-block[data-first]"), sheets: $$('.bd-page:is([data-kind="sheet"], [data-kind="cover"])').length }));
   const none = await exam();
@@ -423,7 +423,7 @@ await until(() => document.querySelector(".bd-book .bd-page"));
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
-{                                                               //
+{
   const drawn = () => page.evaluate(() => $$(".bd-book .bd-page").map(p => p.outerHTML.replace(/blob:[^"]+/g, "blob:")).join("\n"));
   const first = await page.evaluate(async () => { scrollTo(0, 0); redraw(); await Promise.resolve();
     const blocks = $$(".bd-book .bd-block:not(.bd-space)"), done = blocks.filter(w => w.firstElementChild);
@@ -436,7 +436,7 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
   check(first.now > 0 && first.top && first.left > 0 && first.now + first.left === first.blocks && later === eager,
         "a change draws the questions in view at once and the rest after; then every page is as if drawn at once", JSON.stringify(first));
 }
-{                                                               //
+{
   const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-corner").getBoundingClientRect();
     return t.bottom <= f.top || t.top >= f.bottom ? "" : JSON.stringify([t.top, t.bottom, f.top, f.bottom]); });
   const wide = await clear();
@@ -445,7 +445,7 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
   await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(300);
   check(!wide && !phone, "a toast stands clear of the builder's zoom at the pages' foot, on a desktop and a phone", wide || phone);
 }
-{                                                               //
+{
   const tools = () => page.evaluate(() => {
     const id = paperItems().written[0], first = $(`.bd-block[data-item="${id}"][data-first]`);
     first.scrollIntoView({ block: "center" }); BD.hov = id; bdTools();
@@ -463,7 +463,7 @@ check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whol
   check(wide.inside && !wide.narrow && narrow.inside && narrow.narrow && narrow.named,
         "a question's tools stay on its page: with their words where they fit, icons still named where the page is narrow (1024 px, Layout open)", JSON.stringify({ wide, narrow }));
 }
-{                                                               //
+{
   const tools = () => page.evaluate(() => Object.fromEntries($$("#nb-tools [data-act='bd-undo']").map(b => [b.dataset.d, !b.disabled])));
   const was = await page.evaluate(() => BD.L.edges);
   await page.evaluate(() => bdApply({ edges: !BD.L.edges })); await page.waitForTimeout(300);
@@ -570,7 +570,7 @@ await page.click('.bd-printwin [data-act="bd-printclose"]');
   page.off("console", note);
   await until(() => !document.querySelector(".bd-printwin"));
 }
-await page.evaluate(() => { CV.words.line = "Prelim"; });   // (the cover as changed goes in the link: )
+await page.evaluate(() => { CV.words.line = "Prelim"; });   // (the cover as changed goes in the link)
 await page.click('[data-act="bd-share"]');
 const link = await page.$eval(".bd-sharewin .share-link input", el => el.value);
 const basket = await page.evaluate(() => paperItems().all.join());
@@ -590,8 +590,8 @@ await page.reload();
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 check(await page.evaluate(ids => paperItems().all.join() === ids && bdPaperList().length === 1, saved) && /Saved/.test(await page.textContent(".bd-saveline")),
       "after a reload: the saved paper, and the paper in hand as saved");
-// Rename; the covers' Reset to the exam with Undo; a question's answer spaces from its ⋯ by keyboard
-//; no answer space: no "Answer grid" in the booklet's name and no extra pages
+// Rename; the covers' Reset to the exam with Undo; a question's answer spaces from its ⋯ by keyboard;
+// no answer space: no "Answer grid" in the booklet's name and no extra pages
 await page.click('[data-act="bd-papers"]');
 await page.click('.pop [data-act="bd-rename"]');
 await page.fill("#bd-rename", "Waves test");
@@ -952,9 +952,9 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   await page.evaluate(id => BD.keep.delete(id), id);
 }
 
-// ---------- the audit's Browse and Practice fixes (2026-10-26): a unit counts what picking it lists, and is coloured so
-//; a kind found part by part; a search as printed; a year's papers one after another
-//; Practice's custom sizes for a course of named sections; its times rounded; End asks first
+// ---------- Browse and Practice (2026-10-26): a unit counts what picking it lists, and is coloured so;
+// a kind found part by part; a search as printed; a year's papers one after another;
+// Practice's custom sizes for a course of named sections; its times rounded; End asks first
 // while questions are left, and the results lead back ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-communication"))) {
   await page.evaluate(async () => { await loadCourse("n5-graphic-communication"); go("browse"); });
@@ -1056,7 +1056,7 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
     document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
   check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to the exam has Undo", JSON.stringify(reset));
-  const apart = await page.evaluate(() => {                  // (a sheet the SQA issues apart, as course.json's separate marks one: )
+  const apart = await page.evaluate(() => {                  // (a sheet the SQA issues apart, as course.json's separate marks one)
     const s = C.sheets[0]; if (!s) return null;
     s.separate = true; const was = BD.L.sheets[s.id]; delete BD.L.sheets[s.id];
     const out = { off: !sheetOn(s.id), line: cvFacts().sheets("") };
@@ -1080,7 +1080,7 @@ await page.click('[data-act="settings"]');
 await page.click('.pop [data-act="clear-record"]');
 check(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test(document.querySelector("#toasts").textContent)), "Settings clears the course's practice record, with Undo");
 
-// ---------- a label printed in a scheme row left out goes on the first row drawn under it (: old AH
+// ---------- a label printed in a scheme row left out goes on the first row drawn under it (old AH
 // Chemistry 2011 Q5, "(b) (i)" in one row, (b)(i) off the course: "(b)" drawn with "(ii)") ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-chemistry"))) {
   const id = "old_ah_2011_p2_q5";
@@ -1118,7 +1118,7 @@ await page.focus('[data-act="pr-count"][data-v="5"]');
 await page.keyboard.press("Enter");
 check(await page.evaluate(() => document.activeElement?.dataset?.act === "pr-count" && document.activeElement.dataset.v === "5"), "a redraw keeps the focus on the control pressed");
 await page.evaluate(() => { PR.count = "10"; });
-{                                                               // (the keyboard: )
+{                                                               // (the keyboard)
   await page.evaluate(() => go("browse"));
   await until(() => document.querySelector("#b-q"));
   await page.focus('#navbar a.nb-link[data-go="practice"]');
@@ -1154,7 +1154,7 @@ await page.evaluate(async () => {                          // (a question of AH 
 await until(() => document.querySelector(".main .sheet .maths[aria-label]"));
 const said = await page.$eval(".main .sheet .maths[aria-label]", el => [el.getAttribute("role"), el.getAttribute("aria-label")]);
 check(said[0] === "img" && said[1].length > 0 && !/\\/.test(said[1]), "a formula is an image named in words", said.join(": "));
-await page.evaluate(async () => { await loadCourse("higher-physics"); go("question", "modern_2024_p2_q7"); });   // (its two photographs: )
+await page.evaluate(async () => { await loadCourse("higher-physics"); go("question", "modern_2024_p2_q7"); });   // (its two photographs)
 await until(() => document.querySelectorAll(".main .sheet .group.figure").length === 2);
 const figs = await page.$$eval(".main .sheet .group.figure", els => els.map(el => `${el.getAttribute("role")}: ${el.getAttribute("aria-label")}`));
 check(figs.every(f => f === "img: Figure"), "a figure is an image named as a figure, with the words printed in it", figs.join("; "));
@@ -1638,14 +1638,14 @@ check(mcRun.join() === "2,0,2,1", "Practice marks it at its 2 marks, in the pape
 await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
-await page.evaluate(({ mc }) => startRun([C.byId[mc[2]]], { mode: "one", timer: "off", name: "One" }), oldHigher);   // (one at a time: )
+await page.evaluate(({ mc }) => startRun([C.byId[mc[2]]], { mode: "one", timer: "off", name: "One" }), oldHigher);   // (one at a time)
 await until(() => document.querySelector('.pr-one [data-act="pr-choose"]'));
 await page.click(`.pr-one [data-act="pr-choose"][data-v="${await page.evaluate(({ mc }) => C.byId[mc[2]].answer, oldHigher)}"]`);
 const oneMc = await page.evaluate(({ mc }) => recOf(mc[2]), oldHigher);
 check(oneMc?.got === 2 && oneMc?.of === 2, "one at a time, it is recorded at its 2 marks", JSON.stringify(oneMc));
 await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket = []; });   // (off its page first: its desks draw from the run)
 {                                                               // (paper marking: every part's mark bar beside the row drawing it, parts
-  await page.evaluate(async () => {                             //  marked in another's row among them: )
+  await page.evaluate(async () => {                             //  marked in another's row among them)
     await loadCourse("ah-biology");
     startRun([C.byId.modern_2016_p2_q11], { mode: "paper", timer: "off", name: "Bars" });
     PR.run.finished = true;
@@ -1662,7 +1662,7 @@ await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket 
 }
 {                                                               // (a part marked over unmarked sub-parts, kept alone: its sub-parts and
   const alone = await page.evaluate(async () => {               //  its scheme with it, in Browse's and Practice's drawing and the
-    await loadCourse("ah-statistics");                          //  builder's: )
+    await loadCourse("ah-statistics");                          //  builder's)
     await need(["modern_2017_p1_q7"]);
     const q = C.q.modern_2017_p1_q7, e = C.byId[q.id], keep = keptParts(e, ["b"]), d = drawQuestion(q, { keep, cut: partsCut(e) }), s = drawScheme(q, keep);
     BD.keep.set("modern_2019_p1_q11", ["b"]);
@@ -1854,7 +1854,7 @@ const contextPr = await page.evaluate(() => ({ sheet: PR.sheet, btn: $('[data-ac
 await page.evaluate(id => { C.byId[id].material = "helps"; startRun([C.byId[id]], { mode: "one", name: "Material" }); }, matId);
 await until(() => PR.sheet);
 check(!contextPr.sheet && contextPr.btn === "Case study", "in Practice it stays closed, its button the tab; `helps` opens with the question", JSON.stringify(contextPr));
-await page.evaluate(() => { PR.run.finished = true; go("practice", "results"); });   // (the set ended with its panel open: )
+await page.evaluate(() => { PR.run.finished = true; go("practice", "results"); });   // (the set ended with its panel open)
 await until(() => state.arg === "results" && document.querySelector(".main .pagehead"));
 check(await page.evaluate(() => !PR.sheet && !$("#pr-sheets")), "a set ended with its source open: no panel over the results");
 check(await page.evaluate(id => {
@@ -1880,7 +1880,7 @@ const realMaterial = await page.evaluate(() => {
   return [one("context") && state(one("context").id), one("uses") && state(one("uses").id), state(mixed.id, of("context")), state(mixed.id, of("helps"))].join();
 });
 check(realMaterial === "closed,open,closed,open", "a real course's material: a one-part question's own label reaches the page, and parts each have theirs", realMaterial);
-const sheetCredit = await page.evaluate(async () => {           // (a supplementary booklet's acknowledgements, : 2019's,
+const sheetCredit = await page.evaluate(async () => {           // (a supplementary booklet's acknowledgements; 2019's,
   const id = "modern_2019_p1_q1", s = suppsOf(id)[0];             //  printed on a page the site does not show; 2021's Source B, a CC
   await need([id]);                                               //  BY-SA photograph, on its last page, which it shows)
   state.basket = [id];
@@ -1996,7 +1996,7 @@ await until(() => document.querySelector(".toast"));
 const droppedParts = await page.evaluate(id => [BD.keep.get(id)?.join(), $(".toast").textContent, $(".bd-pwin") ? 1 : 0], q7);
 await page.evaluate(() => $(".toast .btn").click());
 check(droppedParts[0] === "a.i,b" && /\(a\)\(ii\) removed/.test(droppedParts[1]) && await page.evaluate(id => !BD.keep.has(id), q7), "a part's × takes it out where it stands, with Undo", JSON.stringify(droppedParts));
-{                                                               //
+{
   await page.evaluate(id => { BD.choosing = id; bdPartsWindow(); }, q7);
   const row = await page.evaluate(() => { const r = $$(".bd-pwin .bd-prow")[1].getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; });
   await page.mouse.move(row[0], row[1]); await page.mouse.move(row[0] + 2, row[1] + 1);

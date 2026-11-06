@@ -85,7 +85,7 @@ function formula(run, x, baseline, sz) {
   const el = document.createElement("span");
   el.className = "maths";
   const said = speech?.formula(run.tex);
-  if (said) { el.setAttribute("role", "img"); el.setAttribute("aria-label", said); }   // (said as words: )
+  if (said) { el.setAttribute("role", "img"); el.setAttribute("aria-label", said); }   // (said as words)
   el.dataset.h = String(m && m.svg ? m.h - dy : ph.h);  // (its height over its line's baseline: the comparison's)
   if (ph) {                                              // not typeset: its printed box (or a stand-in), marked
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - ph.h}px`,

@@ -32,7 +32,7 @@ async function snapshot() {
 }
 
 // the browser a suite runs in: BROWSER=chromium or firefox, else Firefox where Playwright has it and Chromium where it
-// has not (the run machine: ), said once
+// has not (the run machine), said once
 export function useChromium() {
   const want = process.env.BROWSER || (fs.existsSync(firefox.executablePath()) ? "firefox" : "chromium");
   if (!process.env.BROWSER) console.log(`(in ${want}: BROWSER=chromium or firefox to choose)`);

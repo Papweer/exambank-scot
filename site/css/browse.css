@@ -109,7 +109,7 @@
 .card .card-thumb { border-bottom: 1px solid var(--surface1); }
 .thumb-box { height: 100%; padding: 10px 10px 0; }
 .thumb-box .sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 0 0 1px rgba(16, 18, 22, .06); }
-.thumb-box[data-whole] { display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--ctl-sm) + 12px) 8px 8px; }   /* (the picture under the corner's marks and star: ) */
+.thumb-box[data-whole] { display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--ctl-sm) + 12px) 8px 8px; }   /* (the picture under the corner's marks and star) */
 .thumb-box[data-whole] .sheet { border-radius: var(--r-sheet); }
 .card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: calc(var(--pad) * .8) var(--pad) 0; }
 .card-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: .88em; color: var(--subtext0); }

@@ -37,7 +37,7 @@ function prCustom() {
 // or a tab the browser dropped, finds it again: written after each click, key or change on Practice and when the page
 // is hidden. A set not finished comes back with its clock stopped where it was last kept, until Carry on.
 const prRuns = store.get("practice", {});
-store.watch("practice", {}, v => refill(prRuns, v));       // (another tab's sets, each course's its own: )
+store.watch("practice", {}, v => refill(prRuns, v));       // (another tab's sets, each course's its own)
 function prKept() {
   const R = prRuns[C.id], items = R?.items.filter(it => C.byId[it.id]);
   if (!items?.length) return null;
@@ -686,7 +686,7 @@ function openLink(arg) {                                   // a shared set: its 
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
   const named = unpackIds(codes), list = named.filter(id => C.byId[id]), lost = named.length - list.length;
   if (!list.length) return toast("This link has no questions we know");
-  if (lost) toast(`${lost} of the set's questions ${lost === 1 ? "is" : "are"} not on the site`);   // (a link cut short, or a question taken down: )
+  if (lost) toast(`${lost} of the set's questions ${lost === 1 ? "is" : "are"} not on the site`);   // (a link cut short, or a question taken down)
   const values = (k, s = "") => {
     const w = placeWidth(keys[k]), out = [];
     for (let i = 0; i + w <= s.length; i += w) out.push(keys[k][w === 2 ? B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]) : B64.indexOf(s[i])]);

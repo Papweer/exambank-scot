@@ -40,7 +40,7 @@ const store = {                                            // the browser's stor
     catch { if (!this.said && $("#toasts")) { this.said = true; toast("This browser is not keeping your practice and settings: its storage is full or blocked", null, "", true); } return false; }
   },
   // A value every tab of the site shares, changed where it stands now, not as this tab last read it (another tab may
-  // have written since: ); `into`, this tab's copy, made the stored value. -> the value stored
+  // have written since); `into`, this tab's copy, made the stored value. -> the value stored
   change(key, fallback, fn, into = null) {
     const v = this.get(key, fallback);
     fn(v);
@@ -62,7 +62,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const sum = (list, f = x => x) => list.reduce((s, x) => s + f(x), 0);
 const round2 = v => Math.round(v * 100) / 100;
 // a string's hash, for shuffling (a list sorted by the hashes of seed|id): FNV-1a, then murmur3's final mixing, without
-// which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (: Higher
+// which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (Higher
 // Physics' 10 questions from 4.3 papers on average, 8.2 mixed, as a true shuffle)
 const hashOf = s => {
   let h = 2166136261;
@@ -335,8 +335,8 @@ const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated resul
 const cutBar = (words, word, open, attrs) => html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" ${attrs}>${word}</button></div>`).firstChild;
 const cutEl = (id, labels, words, act, word) => cutBar(words, word, act === "q-hide", `data-act="${act}" data-id="${esc(id)}" data-labels="${esc(labels.join(" "))}"`);
 // A part's stated result (its `given`, runs with formulas among them) drawn as a text of the paper's at x, broken into
-// lines at its width (a given has no breaks of its own), in a frame w wide: the pages', the builder's and the editor's
-//. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
+// lines at its width (a given has no breaks of its own), in a frame w wide: the pages', the builder's and the editor's.
+// Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
 // fraction): the pitch the tallest pair of lines needs with the paper's leading between them, at least the paper's,
 // the first moved down for its own, and the frame as tall as the last one's depth (textBox; a frame's reach counts the
 // font's only). A formula with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
@@ -622,7 +622,7 @@ const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="chec
 
 // ---------- overlays ----------
 // A toast stands clear of a bar a page floats at the screen's foot (the builder's tools, a selection's bar, Practice's
-// Start and marks on a phone: ), else 20 px over the foot (the phone's tabs above it)
+// Start and marks on a phone), else 20 px over the foot (the phone's tabs above it)
 const FOOT_BARS = ".bd-corner, .lb-bar, .b-bulkslot, .pr-startrow, .pr-marks-panel, .pr-onefoot";
 function toastsClear() {
   const nav = $("#bottomnav"), foot = nav.hidden ? innerHeight : nav.getBoundingClientRect().top;

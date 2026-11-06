@@ -24,7 +24,7 @@ function tbGrids(t) {
   return { H, V };
 }
 // the grids as rules: a run split where its width changes, a width written only where it differs from the stroke by
-// more than 0.25 pt (: the editor keeps the print's thick borders)
+// more than 0.25 pt (the editor keeps the print's thick borders)
 function tbSetGrids(t, { H, V }) {
   const s = tbStroke(t), wide = v => v === false || v == null ? null : v === true || Math.abs(v - s) <= 0.25 ? s : v;
   const runs = grid => grid.flatMap((row, e) => {
@@ -405,7 +405,7 @@ function tbTab(d) {                                         // Tab: the next cel
 const tbInSel = (s, c) => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1;
 function tbClear() {                                        // Delete with cells picked: what they hold taken out
   const s = ED.tbSel;
-  const inside = c => tbInSel(s, c), slots = c => (c.children || []).filter(o => o.t === "slot");   // (their slots kept: )
+  const inside = c => tbInSel(s, c), slots = c => (c.children || []).filter(o => o.t === "slot");   // (their slots kept)
   edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !inside(c) || c.rs > 1 || c.cs > 1 || slots(c).length).map(c => inside(c) ? { ...c, children: slots(c) } : c); });
 }
 

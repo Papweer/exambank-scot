@@ -28,7 +28,7 @@ const BD = {
   sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
   inview: null,                        // the question being looked at on the pages
   later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
-  eager: false,                        // every block drawn as the pages are made, as before  (a check: site.test.mjs)
+  eager: false,                        // every block drawn as the pages are made (a check: site.test.mjs)
   book: "1",                           // the booklet in view
   breaks: new Set(),                   // questions that start a new page
   pbreaks: new Set(),                  // "id|part": a new page after the part
@@ -292,7 +292,7 @@ function bdSetPart(id, part, on) {
 
 // ---------- the contents ----------
 // What a question's words say of the paper it was printed in: a question or a page by its number, which a built paper
-// numbers otherwise; its row says to check (one text rule over its words, never a change to them: )
+// numbers otherwise; its row says to check (one text rule over its words, never a change to them)
 const bdRefsSeen = new Map();                              // ("course/id": the courses share ids)
 function bdRefs(id) {
   const back = BD.L.space, key = `${C.id}/${id}/${back}`;     // (a line about graph paper or a diagram: this paper's page, or gone: bdRepaged)
@@ -383,7 +383,7 @@ function bdBalance() {
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------
 // the paper's marks as its cover counts them: of two sections a candidate chooses between, the larger, with both said
-// too (Computing Science's "55 marks (69 with both choices)": )
+// too (Computing Science's "55 marks (69 with both choices)")
 function bdSummaryMarks(ids) {
   const all = bdMarksOf(ids), marks = {};
   if (!choiceSections().length) return plural(all, "mark");
@@ -420,7 +420,7 @@ function bdExamPieces() {
           ...grid ? [{ k: "grid", on: L.grid, l: "Multiple choice answer grid" }] : [], ...grid && L.grid ? [{ k: "gridHow", on: L.gridHow, l: "Answer grid instructions" }] : [],
           { k: "pad", on: L.pad, l: `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>` },
           ...bdHasEdges() ? [{ k: "edges", on: L.edges, l: `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>` }] : [],
-          ...L.space ? [{ k: "extra", on: L.extra > 0, l: "Extra answer pages" }] : []];   // (made only with answer space: )
+          ...L.space ? [{ k: "extra", on: L.extra > 0, l: "Extra answer pages" }] : []];   // (made only with answer space)
 }
 function bdExamHtml() {
   const L = BD.L, ps = bdExamPieces(), n = ps.filter(p => p.on).length, open = store.get("bdexam") === "open";
@@ -541,7 +541,7 @@ function bdLink() {
   if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
   if (BD.msbreaks.size) data.m = [...BD.msbreaks].map(at);
   const cover = Object.fromEntries(Object.entries(cvSaved()).map(([k, v]) => [k, k === "words" ? Object.fromEntries(Object.entries(v).filter(([w, x]) => x !== CV_WORDS[w])) : v])
-    .filter(([, v]) => v && (typeof v !== "object" || Object.keys(v).length)));   // (the cover as changed: )
+    .filter(([, v]) => v && (typeof v !== "object" || Object.keys(v).length)));   // (the cover as changed)
   if (Object.keys(cover).length) data.c = cover;
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   return `${location.origin}${addressOf("build")}#p-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
@@ -558,7 +558,7 @@ function bdOpenLink(payload) {                             // a shared paper: a 
     toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);
   } catch { toast("This link isn't a paper we can open"); }
 }
-// A paper as kept, from a link or a file (anyone's: ): the layout's own settings only, each of its kind and
+// A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
 // in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
 // cleaned (cvFromFile) -> the paper, or null
 const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
@@ -589,7 +589,7 @@ const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, p
                                             questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
 const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
 // A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
-// (one list, so a question taken under a new id is renamed everywhere in a paper: )
+// (one list, so a question taken under a new id is renamed everywhere in a paper)
 const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
 function bdRenamed(snap, own) {
   const key = k => { const i = k.indexOf("|"); return `${own(k.slice(0, i))}${k.slice(i)}`; }, one = { id: own, key };
@@ -881,7 +881,7 @@ function bdKeepSpace(key, pt) {                            // (a space as set, o
   const [id, part] = key.split("|"), exam = bdExamSpace(id, part).h;
   if (Math.abs(pt - exam) < 0.5) BD.space.delete(key); else BD.space.set(key, pt);
 }
-// a question's answer spaces in a window (its ⋯'s Answer space…, for the keyboard: ): each with a line less, a
+// a question's answer spaces in a window (its ⋯'s Answer space…, for the keyboard): each with a line less, a
 // line more and the exam's size, as the pill over a space has
 function bdSpacesHtml(id) {
   const keys = [...new Set($$(`.bd-space[data-item="${id}"]`).map(el => `${id}|${el.dataset.part}`))];

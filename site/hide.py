@@ -37,7 +37,7 @@ def main():
         print("\n".join(rows) or "Nothing is hidden.")
         return
     why = f"{datetime.date.today()}{f': {args.why}' if args.why else ''}"
-    if args.pages is not None:                             # (a sheet's pages: )
+    if args.pages is not None:                             # (a sheet's pages)
         data = SITE / "data" / args.course
         if not (data / "profile.json").exists():
             sys.exit(f"No course {args.course} (site/data/)")

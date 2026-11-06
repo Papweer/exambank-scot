@@ -152,7 +152,7 @@ async function touch() {
   const { ctx, page } = await fresh({ touch: true, viewport: { width: 820, height: 1180 } });
   await open(page, "modern_2025_p1_q4");
   const bars = () => page.evaluate(() => ({ site: !!$("#navbar").offsetHeight, top: Math.round($(".ea-bar")?.getBoundingClientRect().top ?? -1) }));
-  const bare = await bars();                                // (the site's bar gone, the editor's at the top: )
+  const bare = await bars();                                // (the site's bar gone, the editor's at the top)
   check(!bare.site && bare.top === 0, "touch: the editor has no site bar, its own bar at the top", JSON.stringify(bare));
   const p = await where(page, "o7");
   await page.touchscreen.tap(p.x, p.y);
@@ -162,7 +162,7 @@ async function touch() {
   check(await picked(page) === "o7", "touch: a second tap picks its label", await picked(page));
   const q = await where(page, "o5");                         // ("not to scale", 87 by 20 px: a short text, a handle each side)
   for (let k = 0; k < 2 && await picked(page) !== "o5"; k++) { await pause(450); await page.touchscreen.tap(q.x, q.y); }
-  const grabbed = await page.evaluate(() => {               // (a point of the text's own box taken by a handle: )
+  const grabbed = await page.evaluate(() => {               // (a point of the text's own box taken by a handle)
     const sf = ED.surfaces.find(s => edBoxes(s).some(b => b.id === "o5")), b = edBoxes(sf).find(x => x.id === "o5"), r = sf.el.getBoundingClientRect(), y = r.top + b.y + b.h / 2;
     const xs = Array.from({ length: Math.floor(b.w) - 1 }, (_, k) => r.left + b.x + 1 + k);
     return { handles: $$(".ed-h.e, .ed-h.w").length, inside: xs.filter(x => document.elementFromPoint(x, y)?.closest(".ed-h")).length };
@@ -190,7 +190,7 @@ async function touch() {
   });
   check(row.tools === "op,op,rowmenu" && !row.under.length, "touch: a part's row has ↑ ↓ ⋯, its label and marks in view", JSON.stringify(row));
   await page.keyboard.press("Escape");
-  await open(page, "modern_2025_p1_q25");                    // (the formula editor over the page, from the bar to the keyboard: )
+  await open(page, "modern_2025_p1_q25");                    // (the formula editor over the page, from the bar to the keyboard)
   const fq = await seen(page, "o3");
   await page.touchscreen.tap(fq.x, fq.y); await pause(450); await page.touchscreen.tap(fq.x, fq.y);
   await page.waitForSelector(".ed-fx math-field", { timeout: 30000 }); await pause(500);
@@ -404,7 +404,7 @@ async function formulas() {
     await pause(300);
     check(await formulaOf(f) === f.tex && await page.evaluate(() => ED.undo.length) === 0, "formulas: opened and closed, it is untouched", await formulaOf(f));
     {                                                         // (clear of the formula, wherever it stands, on a laptop's
-      await page.setViewportSize({ width: 1400, height: 720 });   //  height too: )
+      await page.setViewportSize({ width: 1400, height: 720 });   //  height too)
       await pause(400);                                       // (the sheets fitted to it again first)
       const y0 = await page.evaluate(() => scrollY), mid = await seen(page, f.id);
       await page.mouse.dblclick(mid.x, mid.y);
@@ -824,7 +824,7 @@ async function details() {
   await page.click('.ed-orow[data-k="a.i"] .ed-olbl');
   await pause(600);                                          // (the page scrolling to the part: a menu opened meanwhile closes)
   check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: a part picked in the sidebar, its details in the panel");
-  {                                                           //
+  {
     const ai = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "text").id), at = await where(page, ai);
     await page.mouse.click(at.x, at.y);
     const props = await page.evaluate(() => ({ picked: ED.sels.map(r => r.id).join(), marks: !!$('.ea-side [data-dt-act="marks"][data-k="a.i"]'), inPanel: !!$(".ea-side [data-ed-prop]"),
@@ -841,7 +841,7 @@ async function details() {
     for (let k = 0; k < 3 && await page.evaluate(() => ED.sels.length || ED.part); k++) await page.keyboard.press("Escape");
     check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: nothing picked, the panel keeps the part last picked in");
   }
-  {                                                           //
+  {
     const slot = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "slot" && o.k === "marks").id);
     const marks = () => page.evaluate(() => ({ part: ED.q.parts.find(p => p.label === "a.i").marks, ms: ED.q.ms["a.i"].marks, undo: ED.undo.length }));
     const m0 = await marks();
@@ -976,7 +976,7 @@ async function saving() {
   await page.click('[data-ed="more"]');
   await page.click('.pop [data-ed="leave"]');
   await page.click('.app [role="dialog"] .btn.danger');
-  await page.waitForFunction(() => /\/question\/local-/.test(location.pathname));   // (opened by a reload: back to the question's page, now your copy's: )
+  await page.waitForFunction(() => /\/question\/local-/.test(location.pathname));   // (opened by a reload: back to the question's page, now your copy's)
   await page.waitForSelector(".sheet");
   check(!!(await page.$('[data-act="edit"][data-id^="local-"]')) && await page.evaluate(() => C.q[C.mine[0].id].answer) === "D", "saving: Cancel discards, the saved copy stays; the way back is to your copy's page");
   // the bank's question changed since: said over your copy and on its card
@@ -1056,8 +1056,8 @@ async function copies() {
   await ctx.close();
 }
 
-// the flows the audit found broken: "x10^" raises its power; typing over a bold word keeps it bold
-//; Delete on a marking row's cells keeps their slots; the Size field re-breaks a text; Ctrl+S
+// flows that broke: "x10^" raises its power; typing over a bold word keeps it bold;
+// Delete on a marking row's cells keeps their slots; the Size field re-breaks a text; Ctrl+S
 // keeps a field typed in; a click while typing picks at once; a toast's Undo takes back only its own
 // step; New question left untouched is not kept
 async function fixes() {
@@ -1326,7 +1326,7 @@ async function storage() {
     return { versions: C.mine.map(e => BK.recs.get(e.id).versions.length), asked };
   }, id);
   check(restored.versions.length === 1 && restored.versions[0] === 3 && restored.asked === 1, "storage: Import brings a backup's versions back, and asks the browser to keep the storage", JSON.stringify(restored));
-  const papersBack = await page.evaluate(async () => {         // (its saved papers too, under its questions' new ids: )
+  const papersBack = await page.evaluate(async () => {         // (its saved papers too, under its questions' new ids)
     const mine = C.mine[0].id, snap = { ...bdBlank(), title: "With mine", basket: [mine], breaks: [mine], msbreaks: [mine] };
     bdPaperList().push({ id: "paper-t", title: snap.title, at: Date.now(), snap });
     await bdKeepNow();
@@ -1385,7 +1385,7 @@ async function markingRoom() {
   await ctx.close();
 }
 
-// ---------- MathJax's extensions loaded each after those it needs, however its files arrive (: \cancel
+// ---------- MathJax's extensions loaded each after those it needs, however its files arrive (\cancel
 // ran before the enclose it is built on) ----------
 async function mathjaxOrder() {
   const { ctx, page } = await fresh();

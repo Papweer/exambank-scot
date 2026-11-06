@@ -1,6 +1,6 @@
 """Serves the built website (site/build/) as Cloudflare Workers does (site/wrangler.jsonc): each file as it is, the
 site's page at every other address (/higher-physics/practice, which the app then draws; a missing data file too, as
-Workers' single-page mode answers: ), and the build's _headers with each (its Content-Security-Policy,
+Workers' single-page mode answers), and the build's _headers with each (its Content-Security-Policy,
 noindex and caching), so what runs here runs there. A tablet on the same network opens it at this computer's address.
     python3 site/serve.py [--port 8100] [--bind 127.0.0.1] [--dir site/build]
 """

@@ -244,7 +244,7 @@ async function bkSave(q, from) {                           // q: the editor's (o
   if (rec.versions[0]?.snap !== snap) rec.versions = [{ at: now, snap }, ...rec.versions].slice(0, BK_VERSIONS);
   rec.q = kept;
   BK.recs.set(kept.id, rec); bkSync(kept.id);
-  const ok = await bkWrite("questions", s => {              // (versions another tab kept meanwhile merged in: )
+  const ok = await bkWrite("questions", s => {              // (versions another tab kept meanwhile merged in)
     const got = s.get(kept.id);
     got.onsuccess = () => {
       const seen = new Set(rec.versions.map(v => v.snap));
@@ -302,7 +302,7 @@ function bkDelete(ids) {                                    // -> undo: puts the
 // ---------- files: a backup, a question or a few to share; importing them ----------
 const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.map(id => BK.recs.get(id)?.q).filter(Boolean), assets: {} });
 // a backup: every course's questions of yours with their versions, each going back to its own course,
-// and every course's saved papers (: restored as paper files are)
+// and every course's saved papers (restored as paper files are)
 const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...BK.recs.values()].map(r => r.q),
                           versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])),
                           papers: [...new Set([...BK.papers.keys(), ...(bdShelfOf ? [bdShelfOf] : [])])].flatMap(course =>
@@ -358,10 +358,10 @@ function bkVersionsOf(q, list) {                            // a backup's versio
 // site. Every field the pages write into HTML must be of the format's kind (an id, a unit, a topic, a
 // part's label, a key: BK_KEY; a question's frame key: BK_FRAME), a frame's objects of the format's types, a picture a
 // data URL, and each formula's SVG is cut down to what MathJax draws; a copy's source (its paper and number, which it
-// prints: ) kept where it is of the format's kind -> the question, its id and origin left to the taker, or
+// prints) kept where it is of the format's kind -> the question, its id and origin left to the taker, or
 // null ----------
 const BK_KEY = /^[\w.@+-]{1,80}$/, BK_REL = /^[^<>"&`]{1,120}$/;   // (a relationship's name is a formula: "n=m/GFM", "l'=l√(1-v²/c²)")
-const BK_FRAME = /^(source:)?[\w.@+-]{1,80}$/;              // (docs/format.md's frame keys: stem, a part's label, a source's "source:A": )
+const BK_FRAME = /^(source:)?[\w.@+-]{1,80}$/;              // (docs/format.md's frame keys: stem, a part's label, a source's "source:A")
 const BK_MATHS = /^\d+\.\d\d[\w./]*\|[^]{1,4000}$/;     // (a formula's key, core/maths.js's mathsKey: a lookup, never written into the page)
 const BK_SVG = new Set(["svg", "g", "use", "rect", "line", "path"]);   // (MathJax's elements, and a copy's glyphs drawn as paths)
 const BK_SVG_ATTRS = new Set(["xmlns", "width", "height", "viewBox", "stroke", "fill", "stroke-width", "transform", "x", "y", "x1", "y1", "x2", "y2", "d", "preserveAspectRatio", "style", "href"]);

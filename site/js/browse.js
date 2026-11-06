@@ -12,7 +12,7 @@
 
 // ---------- what each question can be filtered by: made for each course from its data ----------
 const relText = k => C.rels[k]?.text || k;
-const relHtml = k => C.rels[k]?.svg ? (loadGlyphs(C).catch(() => {}), `<span class="b-math">${C.rels[k].svg}</span>`) : esc(relText(k));   // (its glyphs the course's sheet's: )
+const relHtml = k => C.rels[k]?.svg ? (loadGlyphs(C).catch(() => {}), `<span class="b-math">${C.rels[k].svg}</span>`) : esc(relText(k));   // (its glyphs the course's sheet's)
 const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", work: "Your paper and practice", saved: "Your questions" };
 let FILTERS = [], FILTER = {}, HAY = {};
 function browseFilters() {
@@ -24,9 +24,9 @@ function browseFilters() {
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     ...(sectioned() ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
+    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn)
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
-      opts: [["yes", "Challenging", "One that most candidates find hard"], ["no", "Normal", "One that most candidates manage"]],   // (an estimate where a year has no report: )
+      opts: [["yes", "Challenging", "One that most candidates find hard"], ["no", "Normal", "One that most candidates manage"]],   // (an estimate where a year has no report)
       info: "How candidates do on a part: from Qualifications Scotland's statistics and course reports where they say, else the site's estimate. Challenging: most find it hard. Normal: most manage it." }] : []),
     ...(labelled("routine") ? [{ id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
@@ -383,7 +383,7 @@ document.addEventListener("click", ev => {
   sideOpened = sideOpened === t.dataset.id ? null : t.dataset.id;
   redraw();
 });
-// the papers a kept question was also printed in, under its title (Browse's window, the question's page: )
+// the papers a kept question was also printed in, under its title (Browse's window, the question's page)
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it

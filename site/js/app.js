@@ -172,12 +172,12 @@ const findWords = q => [...searchNorm(q).matchAll(/["“”]([^"“”]*)["“�
 // The practice record: each question's last try (the mark entered, or none), kept in this browser for each course;
 // Practice writes it, Browse filters by it
 const record = store.get("record", {});
-store.watch("record", {}, v => refill(record, v));         // (another tab's tries: )
+store.watch("record", {}, v => refill(record, v));         // (another tab's tries)
 const recOf = id => record[C.id]?.[id];
 function noteTry(id, got, of) {                            // got: the mark entered, or null (tried, no mark)
   store.change("record", {}, r => { (r[C.id] ||= {})[id] = { got, of, at: Date.now() }; }, record);
 }
-function clearRecord() {                                   // (Settings: this course's record forgotten, Undo bringing it back: )
+function clearRecord() {                                   // (Settings: this course's record forgotten, Undo bringing it back)
   const was = record[C.id];
   if (!was || !Object.keys(was).length) return toast("Nothing to clear: no practice kept for this course");
   store.change("record", {}, r => { delete r[C.id]; }, record); redraw();
@@ -187,7 +187,7 @@ const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null 
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
 
 // ---------- loading: a question's file holds it in full and its drawings ----------
-// (one file a question, so a page fetches only what it draws: )
+// (one file a question, so a page fetches only what it draws)
 const MASKED = new Set();                                  // (drawings through a mask: printed as pictures, bdPrint)
 const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => {
   if (v.startsWith("data:")) return [src, v];
@@ -229,8 +229,8 @@ function loadQuestion(id) {
     .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
 const need = ids => Promise.all([faces(), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
-// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once: audit
-// ); a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that
+// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once);
+// a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that
 // fails stops nothing: the questions are drawn, and measured, in the face the browser falls back to, and a toast
 // says so once
 let facesIn = null, facesDone = false;
@@ -238,7 +238,7 @@ const faces = () => facesIn ||= Promise.all(["normal", "bold"].flatMap(w => ["no
   .catch(() => toast("The questions' font did not load, so they are drawn in another: reload the page to try again"))
   .then(() => { facesDone = true; });
 // draw(the question) once it is in, unless the page has moved on meanwhile: el gone, the course changed or the question
-// gone (yours deleted: )
+// gone (yours deleted)
 function whenLoaded(el, id, draw, failed) {
   const course = C;
   need([id]).then(() => { if (el.isConnected && course === C && C.q[id]) draw(C.q[id]); }, failed);
@@ -379,8 +379,8 @@ const sheetPage = s => (pg, k) => {
 // A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag, zoom.js); the course's keep the mouse for
 // their words. A large picture's pixels across (px) let it zoom further (zoom.js docMax). Its zoom, Back to its size,
 // is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be (the maintainer).
-// Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it (audit
-// "Source B" and its photograph's licence)
+// Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
+// ("Source B" and its photograph's licence)
 const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-frame"><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>
   <div class="sp-scroll"><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
   s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`;
@@ -567,7 +567,7 @@ const state = {
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (builder.js)
 };
-store.watch("starred-courses", [], v => { state.starred = new Set(v); });   // (another tab's: )
+store.watch("starred-courses", [], v => { state.starred = new Set(v); });   // (another tab's)
 function go(page, arg = null) {                           // (to a page of the course shown; the same address: drawn again)
   const url = addressOf(page, arg);
   if (url === location.pathname) return route();
@@ -597,8 +597,8 @@ function route() {
     return;
   }
   const page = ROUTES.includes(at.page) ? at.page : "home", arg = page === at.page ? at.arg : null;
-  if (at.course && !hasData(at.course)) toast(`There is no course at that address: here is ${C.name}`);   // (said, not a silent move:
-  else if (at.page && page !== at.page) toast("There is no page at that address: here is the start page");   //  )
+  if (at.course && !hasData(at.course)) toast(`There is no course at that address: here is ${C.name}`);   // (said, not a silent move)
+  else if (at.page && page !== at.page) toast("There is no page at that address: here is the start page");
   const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course the current one's, an unknown page or none the start page)
   if (url !== location.pathname) history.replaceState(null, "", url + location.hash);
   const changed = page !== state.page || arg !== state.arg;
@@ -635,7 +635,7 @@ function render() {
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
   const same = drawn === `${state.page}|${state.arg}`;
   drawn = `${state.page}|${state.arg}`;
-  if (same) keepingFocus(main, draw); else { draw(); focusHeading(main); }   // (the same page again: its control keeps the focus, ; a new one says so)
+  if (same) keepingFocus(main, draw); else { draw(); focusHeading(main); }   // (the same page again: its control keeps the focus; a new one says so)
   setActiveNav();
   setFoot();
   fit(main);
@@ -726,7 +726,7 @@ async function start() {
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   const named = [here().course, store.get("course")].find(hasData);
   const early = named && readCourse(SITE.courses.find(c => c.id === named)).then(c => { courses[named] ||= c; }, () => {});   // (the course's file
-  await Promise.all([bkLoad(), early]);                    //  fetched at once, beside your own questions: )
+  await Promise.all([bkLoad(), early]);                    //  fetched at once, beside your own questions)
   if (named) {
     try { await loadCourse(named); } catch { return courseFailed(named, () => location.reload()); }
     state.course = { level: C.levelId, subject: C.subject };
@@ -755,7 +755,7 @@ function landingRoute(first = false) {                     // the landing page, 
   foot.innerHTML = footHtml(about ? "" : SITE_WORDS);
   if (first && !about) openPop($(".nb-course"), coursePop(), "cp screen-pop");
 }
-document.addEventListener("DOMContentLoaded", () => start().catch(err => {   // (never a blank page: )
+document.addEventListener("DOMContentLoaded", () => start().catch(err => {   // (never a blank page)
   console.error(err);
   ($("#main") || document.body).innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>The site could not start</h2>
     <p>Check your connection, then reload the page.</p></div>`;

@@ -671,7 +671,7 @@ document.addEventListener("contextmenu", ev => {             // (a row's menu by
   ev.preventDefault();
   edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw", true);   // (Parts ▾ in the bars: kept through a scroll)
 });
-document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Alt+← → its level (Tab moves on: )
+document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Alt+← → its level (Tab moves on)
   if (state.page !== "edit" || !ED.q) return;
   if (ED.placing && ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return ptPlacing(false); }
   const row = ev.target.closest?.(".ed-orow[data-k]");

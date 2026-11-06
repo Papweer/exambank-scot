@@ -530,7 +530,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     grid: () => { const ids = gridded(); for (let k = 0; k < ids.length; k += BD_GRID_ROWS) own("grid", { ids: ids.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (Math.ceil(gridded().length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
     startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
-    extra: () => {                                         // (additional space only with answer space: )
+    extra: () => {                                         // (additional space only with answer space)
       ownGraphNow();
       if (!L.space) return;
       if (L.back) for (const k of held()) for (const id of groupOf(k)?.ids || []) for (const x of bdBackOf(id)) own(x.kind, x);
@@ -635,7 +635,7 @@ function bdCreditRows(ids, sheets = []) {                  // (sheets: the suppl
     }
     for (const [ref, texts] of by) rows.push({ ref: `${sec}Question ${nums[id]}${ref ? ` ${ref}` : ""}`, texts });
   }
-  for (const { s, name } of sheets) {                      // (a sheet's own, by its name in this paper: )
+  for (const { s, name } of sheets) {                      // (a sheet's own, by its name in this paper)
     const by = new Map();
     for (const c of s.credits || []) by.set(c.what || "", [...(by.get(c.what || "") || []), c.text]);
     for (const [what, texts] of by) rows.push({ ref: `${name}${what ? ` ${what}` : ""}`, texts });

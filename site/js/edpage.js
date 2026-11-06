@@ -295,7 +295,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   try { res = await bkSave(ED.q, from); } catch {} finally { ED.saving = false; }   // (a throw: not saved, Save works again)
   if (!res) { edRefreshChrome(); return toast("Not saved: something went wrong. Your changes are still here; try Save again."); }
   const { id, ok } = res;
-  if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written: )
+  if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written)
   if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
   if (first) {                                              // (the copy is yours now)
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });
@@ -304,7 +304,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
     if (ED.back?.page === "question" && ED.back.arg === was) ED.back.arg = id;   // (the way back: to your copy)
     if (ok) bkDropDraft(was, course);
   }
-  if ((ok || !BK.db) && location.pathname !== addressOf("edit", id)) history.replaceState(null, "", addressOf("edit", id));   // (the address names it, a reload opening it, once it is kept: )
+  if ((ok || !BK.db) && location.pathname !== addressOf("edit", id)) history.replaceState(null, "", addressOf("edit", id));   // (the address names it, a reload opening it, once it is kept)
   if (ok) bkDropDraft(id, course);
   edRefreshChrome();
   edPanels();
@@ -340,7 +340,7 @@ function edLeave() {                                        // Discard changes: 
 }
 
 // ---------- versions; the original; the bank's question changed since your copy was made ----------
-const edVersionName = v => {                                // (to the second where another was saved in the same minute: )
+const edVersionName = v => {                                // (to the second where another was saved in the same minute)
   const vs = BK.recs.get(ED.id)?.versions || [], same = vs.some(x => x !== v && x.at.slice(0, 16) === v.at.slice(0, 16));
   return `Saved ${edWhen(v.at)}${same ? `:${String(new Date(v.at).getSeconds()).padStart(2, "0")}` : ""}`;
 };

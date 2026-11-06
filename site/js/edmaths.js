@@ -19,8 +19,8 @@
 let edMJ = null, edMJStart = null;
 // The TeX extensions loaded one after another, each after those it needs (MathJax's own dependency map), before MathJax
 // is made: its loader in a browser fetches an extension with the ones it needs, and runs whichever arrives first, so
-// \cancel came before the enclose it is built on and failed (13 of 25 loads with the files' timings varied: audit
-// ). Under Node, the converter's, they are read in order.
+// \cancel came before the enclose it is built on and failed (13 of 25 loads with the files' timings varied).
+// Under Node, the converter's, they are read in order.
 async function edLoadInOrder(names) {
   const needs = MathJax.config.loader.dependencies || {}, asked = new Set();
   const loaded = name => MathJax._.components.package.Package.packages.get(name)?.isLoaded;   // (what input/tex holds: tex-base, ams…)

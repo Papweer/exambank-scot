@@ -1,4 +1,4 @@
-"""The takedown route (site/hide.py's site/hidden.json, as site/build.py applies it: ): AH Engineering
+"""The takedown route (site/hide.py's site/hidden.json, as site/build.py applies it): AH Engineering
 Science built with a question, a picture of another, a page of its data booklet and a page of a supplementary sheet
 hidden. The question is gone from the course's index, search and files, and so is the supplementary sheet only it
 uses; the picture and both pages are grey boxes saying they were removed, the pages with no text layer.

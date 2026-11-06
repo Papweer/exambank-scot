@@ -99,7 +99,7 @@ function openPop(anchor, content, cls = "") {
   closePop();
   const layer = document.createElement("div");
   layer.className = `pop-layer${state.mode === "phone" ? " as-sheet" : cls.includes("screen-pop") ? " as-screen" : ""}`;
-  const name = anchor?.getAttribute?.("aria-label") || anchor?.title || anchor?.textContent?.trim() || "Menu";   // (named: )
+  const name = anchor?.getAttribute?.("aria-label") || anchor?.title || anchor?.textContent?.trim() || "Menu";   // (named)
   layer.innerHTML = `<div class="pop ${cls}" role="dialog" aria-label="${esc(name.slice(0, 80))}">${content}</div>`;
   $("#app").appendChild(layer);
   placePop(anchor);
@@ -202,7 +202,7 @@ document.addEventListener("click", ev => {
       return refillCourse();
     case "cp-star": {
       const k = courseKey(d.level, d.subject);
-      const v = store.change("starred-courses", [], list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else list.push(k); });   // (as stored: )
+      const v = store.change("starred-courses", [], list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else list.push(k); });   // (as stored)
       state.starred = new Set(v);
       return refillCourse();
     }
