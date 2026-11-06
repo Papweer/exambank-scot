@@ -62,7 +62,7 @@ export function paperMarks(q: ExportQuestion, work: Work): Map<string, { first: 
 }
 
 /** what is drawn past the frame's edge and its marks' room (the site's sheet clips at its margin, SHEET_PAD past that:
- *  what lies further is lost, malformed, though the capture draws it whole: ) */
+ *  what lies further is lost, malformed, though the capture draws it whole) */
 const pastEdge = (d: number, room: number) => `${r2(d)} pt past the frame's edge${clipped(d, room) ? ", past the sheet's margin: the site cuts it" : ""}`;
 const clipped = (d: number, room: number) => d > room + SHEET_PAD;
 

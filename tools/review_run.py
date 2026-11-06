@@ -9,7 +9,6 @@ decisions laid on the latest answers; the merge checked against them. COURSE= as
   python tools/review_run.py verify           after merge: each change in the classification files is the review's or a
                                               decision (notes reworded outside the changed questions are listed apart)
   python tools/review_run.py site             after export-site: which keys changed in site/data/<course>
-  python tools/review_run.py audit            the decisions as rows for 
 
 Questions printed again:
   python tools/review_run.py repeats          pairs the identical.json merges have not taken: words 90% alike (select's
@@ -119,7 +118,7 @@ def earlier(d):
 def apply(d, why_kept, why_hand):
     """the decisions laid on the run's own answers: each time from the answers as collect left them (a decision dropped
     since leaves nothing), a kept label taken from the snapshot `changes` made before the merge, never from the files
-    as they stand (after a merge they hold the review's values: audit, 2026-11-04, three courses merged twice)"""
+    as they stand (after a merge they hold the review's values)"""
     st = classify.store(); run = st["runs"][-1]; asked = set(run["questions"])
     for key, a in run["answers"].items():                 # (the run's answers again: idempotent)
         st["parts"][key] = json.loads(json.dumps(a))
@@ -218,25 +217,6 @@ def site(_):
               "question bodies unchanged, git restore it")
 
 
-def audit(d):
-    A = latest()["answers"]; files = {}
-    fmt = lambda v: "—" if v in ("", [], None) else (", ".join(v) if isinstance(v, list) else str(v))
-    print("| Part | Label | Earlier | The review's | Decided | Why |\n|---|---|---|---|---|---|")
-    for qid, path, op, val, why in decisions(d):
-        paper, part, q = re.match(r"(.+)_p(\d+)_q(\d+)$", qid).groups()
-        rel = os.path.relpath(os.path.join(classify.CLASSIFICATION_DIR, f"{paper}_paper.json"), classify.ROOT)
-        e = next(x for x in files.setdefault(rel, head(rel)) if x["part"] == int(part) and x["q"] == int(q))
-        if path.startswith("Q."):
-            f, label, old, rev = path[2:], "", e.get(path[2:], ""), A[qid].get(path[2:], "")
-        else:
-            label, f = path.rsplit(".", 1)
-            old, rev = next(p for p in e["parts"] if p["label"] == label).get(f), A[f"{qid}:{label}"].get(f)
-        if f == "course_note":
-            old = rev = "(note)"
-        decided = "kept" if op == "keep" else "set: " + ("(new note)" if f == "course_note" else fmt(json.loads(val)))
-        print(f"| `{qid}{':' + label if label else ''}` | {f} | {fmt(old)} | {fmt(rev)} | {decided} | {why or ''} |")
-
-
 def read(ids):
     why = dict(classify.select()) if not ids else {}
     ids = ids or list(why)
@@ -293,7 +273,7 @@ def done(ids):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "audit", "read", "done", "repeats"])
+    ap.add_argument("cmd", choices=["changes", "show", "apply", "verify", "site", "read", "done", "repeats"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--dir", default="/tmp/review-run", help="work files: <course>-review.json, <course>-decisions.txt")
     a = ap.parse_args()
@@ -307,7 +287,7 @@ def main():
     elif a.cmd == "apply":
         apply(a.dir, a.args[0], a.args[1] if len(a.args) > 1 else "")
     else:
-        {"changes": changes, "verify": verify, "site": site, "audit": audit}[a.cmd](a.dir)
+        {"changes": changes, "verify": verify, "site": site}[a.cmd](a.dir)
 
 
 if __name__ == "__main__":

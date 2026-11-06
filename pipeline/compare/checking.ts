@@ -16,7 +16,7 @@ export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains
 export const LINES_INK = 180;       // a rule or shape this dark is a line (a light fill is not)
 export const RULE_THICK = 0.6, RULE_THIN = 0.3;   // pt eroded from either side: a rule left by RULE_THICK (some 1.5 pt or
                                     // more) beside one RULE_THIN wipes out (some 0.7 pt or less) is drawn at the wrong weight
-                                    // (a ruled table's thick borders all drawn thin: )
+                                    // (a ruled table's thick borders all drawn thin)
 export type Box = [number, number, number, number];
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number; malformed?: true }   // (malformed:
                                     // content lost or misplaced, the review list's worst: not drawn, drawn empty, cut, run into a line)

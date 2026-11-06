@@ -222,7 +222,7 @@ export class Course {
   }
 
   /** a paper's questions, from its index file (none before its first index; a classified paper without one is an error,
-   *  or a convert would retire its exports: ) */
+   *  or a convert would retire its exports) */
   indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; section?: number | null; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {

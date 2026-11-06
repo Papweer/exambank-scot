@@ -117,7 +117,7 @@ export function readFormulas(input: ReadInput): FormulaRead[] {
   const { pg, fonts, body, codeFaces } = input;
   let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0 || mirrored(pg, k, input.dirs))
     // level glyphs only, a mirrored bracket as its mirror: a turned label stays text and keeps its turn, its scripts
-    // read on its own baseline; a formula is set level, 
+    // read on its own baseline; a formula is set level
     .map((k) => { const m = glyphOf(pg, k, fonts, body, codeFaces); return m.dir ? level(m) : m; }));
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
   // the drawings a glyph was read from are that glyph: never a root's sign, a slash, a bar; 2019 AH Q1's outlined 5
@@ -158,8 +158,8 @@ const numberGlyph = (g: MG) => (isDigit(g.c) || ".,·".includes(g.c)) && g.role 
 /** a formula's record: its glyphs and drawings, box, baseline, size (its maths faces' on its line; none there, its
  *  fractions' and roots' full-size glyphs'; only numbers, theirs at the numbers' share of it), and its tree */
 /** a function's name printed in one face, read in two (an outline reading guesses each letter's face), set upright unless
- *  every letter of it reads italic: AH Mathematics 2023 scheme's bold s\mathrm{in}, l\mathrm{n}y and ta\mathrm{n}^{-1}
- *. The name starts a run of letters touching at one level, a reading's glyph holding one or more; the
+ *  every letter of it reads italic: AH Mathematics 2023 scheme's bold s\mathrm{in}, l\mathrm{n}y and ta\mathrm{n}^{-1}.
+ *  The name starts a run of letters touching at one level, a reading's glyph holding one or more; the
  *  longest name wins ("cosec") */
 function functionFaces(line: readonly Item[]): void {
   const letter = (t: Item | undefined): t is MG => !!t && !isCon(t) && /^[A-Za-z]+$/.test(t.c);   // (a reading's "ta" one glyph)

@@ -471,7 +471,7 @@ def current(qid):
 
 def finding(e):
     """what tools/check.py finds wrong with a question's on_course against its parts' topics, as a contradiction to
-    resolve, or "" (the review's guard against restating a label: )"""
+    resolve, or "" (the review's guard against restating a label)"""
     topics = vocabulary()[0]
     has_off = any(t.startswith("OFF.") for t in topics)
     got = [p for p in e["parts"] if "topic" in p]

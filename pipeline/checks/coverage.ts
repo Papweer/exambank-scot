@@ -66,7 +66,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
     failures.push(...inkFailures(ctx, side, side === "paper" ? spec.pieces : [...spec.msPieces, ...(spec.head ? [{ key: "head", regions: [spec.head], labels: [] }] : [])]));
     for (const f of s.objects) {                      // (a figure's own drawing taken as the page's furniture: the page's
-      if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside: )
+      if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside)
       const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [], reason = ctx.measures(s.doc).furniture[f.page]!.drawing;
       for (let d = 0; d < ds.n; d++) {
         const b = ds.box.subarray(4 * d, 4 * d + 4);
@@ -127,7 +127,7 @@ export function borders(ctx: QuestionContext): StageFailure[] {
 }
 
 /** a material number ("Q1A", "Q7": a map's or a diagram's, as the papers number them) in the question's paper words that
- *  is another question's: a region given to the wrong question (: Higher Geography 2016's maps, passed as
+ *  is another question's: a region given to the wrong question (Higher Geography 2016's maps, passed as
  *  ok). The papers print a material number as plain text ("Diagram Q13A", "Photograph Q8B", "Image for Q8"), so a Q
  *  whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃: AH Physics, AH Statistics 2025 Q2) and one
  *  in the code face a program's output (AH Statistics 2021-22 Q1's quartiles); and numbers running three on end, the

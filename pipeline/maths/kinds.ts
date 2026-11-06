@@ -252,7 +252,7 @@ function setApartWords(line: readonly Item[], seeds: ReadonlySet<Item>): [number
 
 /** a word set letter-spaced: PITCH_LETTERS letters or more at one level and size, each apart from the next by gaps alike
  *  within PITCH_ALIKE em, [start, end) runs (Higher Environmental Science 2019 Q7's map label "M e d i t e r r a n e a n",
- *  read as a product of letters: ) */
+ *  read as a product of letters) */
 function pitchWords(line: readonly Item[]): [number, number][] {
   const out: [number, number][] = [];
   const letter = (t: Item | undefined): t is MG => !!t && !isCon(t) && isAlpha(t.c) && t.lv === 0;
@@ -297,7 +297,7 @@ function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, nu
 /** a step's number by its bullet anywhere in the region, as the constructs' and axis' page-pool tests take it (its first
  *  digit's left edge within half a bullet of the bullet's right, within a bullet's height), its digits smaller than the
  *  line's text: the bullet off the formula's line (Higher Mathematics 2015 scheme Q5's •⁸, the formula set 5 pt over its
- *  bullet), or no smaller than its number (Q8's •⁶, both 6.96 pt), ; a full-size digit by a bullet is the
+ *  bullet), or no smaller than its number (Q8's •⁶, both 6.96 pt); a full-size digit by a bullet is the
  *  formula's (2017 scheme Q10's "0") -> the digits' indexes */
 function stepByBullet(ln: readonly Item[], input: ReadInput): number[] {
   const g = input.pg.glyphs, bullets = input.glyphs.filter((k) => STEP.includes(g.c[k]!));

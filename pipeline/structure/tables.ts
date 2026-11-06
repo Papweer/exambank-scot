@@ -163,7 +163,7 @@ function extensions(comp: readonly Rule[], hs: readonly Head[]): boolean {
 
 /** a scheme table's own rules: its borders (across BORDER of its width, or where uprights across it end: a border
  *  outside the region) and the uprights at an x reaching two borders or more, each reaching one itself (a modulus bar
- *  in line with a column's rule reaches none: ) -> piece ids; those at such an x reaching none into
+ *  in line with a column's rule reaches none) -> piece ids; those at such an x reaching none into
  *  `unreached` */
 function frameOf(H: readonly Seg[], V: readonly Seg[], unreached: number[] = []): Set<number> {
   const out = new Set<number>();

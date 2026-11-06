@@ -50,7 +50,7 @@ const isText = (r: Run) => r.s !== undefined;
 export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; stretched: boolean; spaces: number; end: number }
 
 /** a paragraph's lines as the site draws them: measured in its paragraph style, its tracking and its kerning (a paragraph
- *  printed unkerned is drawn so, : the fit had measured it kerned); the one measure every step of the fit reads */
+ *  printed unkerned is drawn so; the fit had measured it kerned); the one measure every step of the fit reads */
 function paraLines(p: TextIR["paras"][number], st: Style): ModelLine[] {
   const hang = p.hang ?? 0, ps = layout.paraStyle(st, p) as Style, lns = layout.linesOf(p);
   return lns.map((ln, n) => {

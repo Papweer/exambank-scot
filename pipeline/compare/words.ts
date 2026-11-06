@@ -24,7 +24,7 @@
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is accounted for at
 // both ends: printed letters past the last drawn one, or drawn letters past the last printed one, fail the text (but
-// one a text override changed; : a last word deleted was flagged 0 times in 111).
+// one a text override changed; a last word deleted was flagged 0 times in 111).
 
 import { and, andNot, at, blobs, crop, dilate, inkRows, mask, or, overlap, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import type { Word } from "../../site/js/core/layout.js";

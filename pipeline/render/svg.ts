@@ -12,7 +12,7 @@
 //   round(svg), roundPath(d, places): its numbers rounded; slim(svg): without default attributes or a clip path twice;
 //   prune(svg) -> the SVG without empty groups, unused clip paths and the definitions nothing drawn uses
 //   svgFaults(svg) -> what a browser would draw wrong or not at all: a reference to an id the file lacks, a pattern
-//   tile painted with nothing that something fills with (the export stage's "figure" failures: )
+//   tile painted with nothing that something fills with (the export stage's "figure" failures)
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";

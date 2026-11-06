@@ -162,7 +162,7 @@ function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: nu
   return { page: to.page, y: ix.page(to.page).top };
 }
 
-/** a check (audit group G): a line a question still holds past its last mark that names another question by number,
+/** a check: a line a question still holds past its last mark that names another question by number,
  *  which no rule above claimed (no direction phrase, no lead, no set-up): a paper's new wording, listed for a look ->
  *  "Q5: past its last mark, a line names question 6: …" */
 export function strayNames(ix: IxDoc, questions: readonly Question[]): string[] {
@@ -202,8 +202,7 @@ export function leadIns(ix: IxDoc, questions: Question[]): void {
   const column = marksColumn(ix), names = new RegExp(`\\b${vocabulary(ix.course).index.questionWord}\\s+(\\p{Nd}{1,2})\\b(?!\\s*(?:\\(|(?:,|and|to)\\s*\\p{Nd}))`, "giu");   // (one
                                                     // question, no list after it nor a part: "In question 2, ONE mark …")
   /** a line of words furniture left, past the question before's last mark, naming the next question by its number alone:
-   *  how that question is marked, its lead (old Higher Biology's "In question 2, ONE mark is available for coherence …",
-   *  audit decision 4); the paper's other directions are furniture by then, its phrases' */
+   *  how that question is marked, its lead (old Higher Biology's "In question 2, ONE mark is available for coherence …"); the paper's other directions are furniture by then, its phrases' */
   const namesNext = (p: number, line: ReturnType<typeof linesOf>[number], next: Question, last: Question | undefined) => {
     const own = line.words.filter((w) => !w.furn && strip(w.text)), said = [...own.map((w) => w.text).join(" ").matchAll(names)].map((m) => Number(m[1]));
     if (!last || last.part !== next.part || own.length !== line.words.filter((w) => strip(w.text)).length || said.length !== 1 || said[0] !== next.q) return false;

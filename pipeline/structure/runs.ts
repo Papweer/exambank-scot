@@ -61,7 +61,7 @@ export const WIDE_AFTER = "→⇌+";
 export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
 /** the word space of the face a run is drawn in, em: a gap is summed in it (sqa-scheme's 0.30, sqa-serif's 0.25, not
- *  sqa-font Regular's 0.28 whatever the run: ) */
+ *  sqa-font Regular's 0.28 whatever the run) */
 const wordOf = (r: { font?: string; b?: 1; i?: 1 }) => { const m = metrics(face(r)); return m.adv[" "]! / m.upem; };
 const POINTS = "·⋅∙.";
 
@@ -136,7 +136,7 @@ const ON_FORMULA = 0.5;             // pt: text this near a formula's baseline s
 export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): { base: number; shift: number; formula: boolean } | null {
   // (its full-size glyphs' levels, against its median size: a step's number raised over its bullet is no level of the
   // chunk's, Higher Mathematics 2019 scheme Q7's "at •⁵.", its ⁵ at the line's level 0, a numerator's, the words under
-  // it set as a subscript: ; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
+  // it set as a subscript; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
   // "mol l⁻¹")
   const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), mid = glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0;
   const printed = glyphs.filter((k) => v.size(k) >= SCRIPT_SIZE * mid), levels = printed.map((k) => v.lv(k));

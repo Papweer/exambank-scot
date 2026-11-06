@@ -31,7 +31,7 @@ test("titles: whole, or a title's lines", () => {
   assert.ok(!matchTitles(v, ["Expected", "answer", "here"]));
 });
 
-test("a phrase over two rows matches their text whole; a line setting up questions reads its numbers (audit group F)", () => {
+test("a phrase over two rows matches their text whole; a line setting up questions reads its numbers", () => {
   const v = vocabulary();
   assert.ok(matchFixedWhole(v, compact("DO NOT ANSWER THIS QUESTION IF YOU HAVE") + compact("ALREADY ANSWERED QUESTION 5")));
   assert.equal(matchFixedWhole(v, compact("Turn over") + compact("Time (hours)")), null);
@@ -41,7 +41,7 @@ test("a phrase over two rows matches their text whole; a line setting up questio
   assert.equal(setUpNumbers(v, ["Question", "8", "you"]), null);
 });
 
-test("a line continues the line above at its column, a line under it, the sentence not ended (audit group F)", () => {
+test("a line continues the line above at its column, a line under it, the sentence not ended", () => {
   const above = { box: [56, 100, 400, 111] as [number, number, number, number], t: "for interpreting points from an" };
   assert.ok(continues([56, 113, 120, 124], above, 11));
   assert.ok(!continues([56, 113, 120, 124], { ...above, t: "from an individual source." }, 11));   // (ended)

@@ -2,7 +2,7 @@
 one waiting in a batch, never one answered), what merge keeps (a maintainer's fixed fields, the labels a course leaves
 out) and challenging --apply sets; the course reports' bands and the item statistics as read; and the catalogue and
 taxonomy as Python builds them against the site export's (pipeline/tools/export-site.ts), which keeps the same logic
-in TypeScript (: the paid path runs before the export, so each keeps its own, and this test keeps them one)."""
+in TypeScript (the paid path runs before the export, so each keeps its own, and this test keeps them one)."""
 import argparse, json, os, subprocess, sys
 import pytest
 import batches, classify, itemstats, reports

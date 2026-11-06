@@ -66,8 +66,8 @@ function seen(o: Obj): unknown {
 
 /** what a side's digest covers, frame by frame (for a look at what changed), and what the side tells beside them: its
  *  parts' marks and spaces, the question's marks, key and space, and the entries of its style its runs read (its size
- *  and spacing; the scripts' where a run is one), not the whole style, which would reopen sides on any drift (audit
- *  : marks, the key, a subscript's size and a formula's settings changed under verdicts that held) */
+ *  and spacing; the scripts' where a run is one), not the whole style, which would reopen sides on any drift
+ *  (marks, the key, a subscript's size and a formula's settings changed under verdicts that held) */
 export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
   const style = (side === "paper" ? q.style : q.ms_style) as unknown as Record<string, unknown> | undefined, runs: Run[] = [];
   for (const f of Object.values(framesOf(q, side))) for (const [o] of walk(f.objects ?? [])) for (const p of o.paras ?? []) runs.push(...p.runs);
@@ -84,8 +84,8 @@ export const sideDigest = (q: Question, side: "paper" | "ms"): string => crypto.
 
 /** a reason's kind: its words without its measures and the texts it quotes, which move on every run */
 export const kindOf = (why: string): string => why.replace(/"[^"]*"/g, '"…"').replace(/[-+]?\d+(?:\.\d+)?/g, "N");
-/** a side's reasons' kinds, each a short hash, sorted: a verdict keeps them, and a kind not among them reopens it (audit
- *  : an OK verdict outranked every reason found after it) */
+/** a side's reasons' kinds, each a short hash, sorted: a verdict keeps them, and a kind not among them reopens it
+ *  (an OK verdict outranked every reason found after it) */
 export const kindsOf = (why: readonly string[]): string[] => [...new Set(why.map((w) => crypto.createHash("sha256").update(kindOf(w)).digest("hex").slice(0, 6)))].sort();
 
 /** where things are drawn on one side: each frame's text lines (placed by the layout model) and its objects' boxes */
@@ -275,7 +275,7 @@ function objectReasons(out: Reasons, frames: ReturnType<typeof framesOf>, work: 
   const far = where((o, w) => figure(o) && !!w?.far), long = where((o, w) => figure(o) && !!w?.long), raised = where((o, w) => o.t === "text" && !!w?.raised);
   if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
   if (!why.length) return;                            // (a figure's labels hold no side open on their own: its words have passed, and 30 such sides judged
-                                                      //  against the print were all right, their "long labels" boxed passages and tables: )
+                                                      //  against the print were all right, their "long labels" boxed passages and tables)
   if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
   if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
 }

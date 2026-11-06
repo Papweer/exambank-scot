@@ -51,7 +51,7 @@ const OF_FACE: Record<string, readonly string[]> = { "1": ["2010", "ms", "made",
   d: ["dingbats", "wingdings", "wingdings2", "mtextra", "arial"] };
 const drawnDesign = (f: string) => (f.startsWith("Code") ? "code" : f.startsWith("Serif") ? "serif" : "font");
 /** a drawn face's style, its family's prefix off: sqa-scheme draws sqa-font's glyphs on Trebuchet MS's widths, so
- *  "SchemeBold" is traced from where "Bold" is (: looked up whole, a scheme's letters were another design) */
+ *  "SchemeBold" is traced from where "Bold" is (looked up whole, a scheme's letters were another design) */
 const styleOf = (f: string) => f.replace(/^(Code|Serif|Scheme)/, "");
 /** a letter printed in the face lh codes drawn in its design: Times in sqa-serif, Courier in sqa-code, the house face,
  *  Trebuchet MS, Symbol and the dingbats in sqa-font or sqa-scheme where its glyph is traced from that face (a sign's
@@ -65,10 +65,10 @@ export function sameDesign(code: string, c: string, f: string): boolean {
 
 /** a drawn face whose lines are not judged along: sqa-scheme draws Trebuchet MS on its printed advances, but a re-set
  *  line's spaces as the fit sets them, not as Word stretched them, and some documents print other advances. Measured
- *  2026-11-04 (B step 4): judged along like the rest, N5 and Higher Mathematics and Higher History's misses
+ *  2026-11-04: judged along like the rest, N5 and Higher Mathematics and Higher History's misses
  *  of 2 pt or more went about 60 to 1,400, and their histogram from 0.25 pt up has no gap to set POS_ALONG in: words
  *  2.5 pt apart word by word across a justified line (N5 Mathematics 2014 P1 Q6), 904 in Higher History 2015's scheme
- *  alone (group O and P's fit and justification), and Higher Physics 2015's letters about 1.5% narrower
+ *  alone, and Higher Physics 2015's letters about 1.5% narrower
  *  than the face's */
 export const spacedAsSet = (f: string): boolean => f.startsWith("Scheme");
 

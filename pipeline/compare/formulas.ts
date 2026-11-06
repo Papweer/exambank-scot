@@ -148,7 +148,7 @@ const TICK_LINE = /^the line "[✓✗]/, TICK_DROP = 0.25;   // em: a tick in a 
  *  just before it on that line in its container (within the re-set's SET_WITH, nothing printed between: set with it, an
  *  equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
  *  re-set scale, s: the frame's letters' median), where the line before is not judged along (re-setting moves what
- *  follows only such a line: reset.ts alongLines):  */
+ *  follows only such a line: reset.ts alongLines) */
 export function checkRows(c: Checking, items: RowItem[], s: number): void {
   const { rep } = c;
   items.sort((a, b) => a.base - b.base);

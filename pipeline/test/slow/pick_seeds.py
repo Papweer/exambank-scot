@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The seeded-fault suite's fixture (seeds.slow.ts; , plan-converter-fixes.md Batch 1), picked again when the
+# The seeded-fault suite's fixture (seeds.slow.ts), picked again when the
 # exports move under a seed (the test then refuses it): pick_seeds.py OUT COURSE...  (it reads the courses' exports and
 # review lists, writing nothing of theirs; run it where they are, on the run machine; then SEEDS_RECORD=1 the test)
 # each seed one fault in one question export, on a side clean today, as edits to its JSON: text (nth occurrence of find

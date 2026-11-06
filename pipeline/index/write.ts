@@ -33,7 +33,7 @@ export interface IndexQuestion {
   principles?: string[];            // the scheme's marking principles by type its parts take (principles.ts)
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
   part_totals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions, no
-                                                    // mark of its own: left to the page (facts.ts, audit group H)
+                                                    // mark of its own: left to the page (facts.ts)
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
   sheets_missing?: string[];        // supplementary sheets its words name that its paper lacks ("?": an unnumbered one)
   removed?: true;                   // its picture removed for copyright, a notice in its place: left out (removed.ts)

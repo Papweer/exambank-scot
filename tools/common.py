@@ -2,7 +2,7 @@
 
 Everything one course owns lives in courses/<course>/ (its papers, its course.json, classification, indexes and
 caches); the tools work on one course at a time, COURSE (environment variable, required by any tool that reads a
-course: without it they stop with a usage line, ; the font tools need none). What serves
+course: without it they stop with a usage line; the font tools need none). What serves
 every course lives in shared/ (the classification's definitions, sqa-font's extra sources, the booklet reference).
 
 The course's papers come in series (course.json "series": its versions of the course, newest first), each with the
@@ -40,7 +40,7 @@ if COURSE:
 
 
 def __getattr__(name):
-    """a course's name asked for with no COURSE set: stop with the usage line (never a default course: )"""
+    """a course's name asked for with no COURSE set: stop with the usage line (never a default course)"""
     if name in _COURSE_NAMES:
         import sys
         sys.exit(f"set the course: COURSE=<course> {' '.join(sys.argv)}  (one of courses/*/)")

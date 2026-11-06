@@ -7,7 +7,7 @@
 //     Management 2013's Section One)
 //   startUnder(notices, regions, wordsAbove, empty) -> the regions with each a question's notice opens starting under
 //     it, an empty one gone: the notice belongs to no region (N5 Business Management 2016's, printed alone on Q1's
-//     page, opened Q2's case study: )
+//     page, opened Q2's case study)
 
 import type { Box } from "../core/geom.ts";
 import type { Question } from "./questions.ts";

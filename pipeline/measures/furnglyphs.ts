@@ -95,12 +95,12 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   let choosing: number | null = null;   // (the foot of a choice's list of questions so far, from its "Attempt EITHER")
   const second = paper ? page.rows.map((r) => TWO_NAMED.exec(compact(textOf(pg, r.ids)))?.[1]).find(Boolean) : undefined;
   /** a question's number heads the line the row stands on, left of it, the two overlapping by half the lower's height
-   *  or more (N5 Economics 2023's "UK Inflation", 2.7 pt off "1."'s row: ) */
+   *  or more (N5 Economics 2023's "UK Inflation", 2.7 pt off "1."'s row) */
   const numbered = page.rows.filter((r) => questionRow(pg, wordsOf(pg, r.ids), v));
   const besideNumber = (b: Box) => numbered.some((r) => r.box[2] < b[0]
     && Math.min(r.box[3], b[3]) - Math.max(r.box[1], b[1]) >= 0.5 * Math.min(r.box[3] - r.box[1], b[3] - b[1]));
-  /** the row sets up questions, as the index's setUp reads it ("In your answers to Questions 8, 9 and 10 you …", audit
-   *  ): content, so no section's instructions */
+  /** the row sets up questions, as the index's setUp reads it ("In your answers to Questions 8, 9 and 10 you …"):
+   *  content, so no section's instructions */
   const setsUp = (ws: readonly (readonly number[])[]) => { const t = ws.map((w) => textOf(pg, w)); return t.some((_, k) => setUpNumbers(v, t.slice(k)) !== null); };
   const heading = marginHeading(f, pg, page.segs);
   const twice = (c: string) => page.segs.filter((s) => s.c === c).length >= 2;

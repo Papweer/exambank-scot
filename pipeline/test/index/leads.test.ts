@@ -1,5 +1,5 @@
-// What stands between a question's or part's last mark and the next one's label (audit plan-converter-fixes.md, group
-// G): the paper's directions, a coherence line, numbered material, a section's lead, a part's set-up over a page.
+// What stands between a question's or part's last mark and the next one's label: the paper's directions, a coherence
+// line, numbered material, a section's lead, a part's set-up over a page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
@@ -28,20 +28,20 @@ test("the coherence line is the lead of the question it names (old Higher Biolog
   assert.ok(textOf(qs, 2, part).includes("In question 2, ONE mark is available for coherence"));
 });
 
-test("material its title numbers stays with that question, past its last mark (Higher Geography 2016: )", () => {
+test("material its title numbers stays with that question, past its last mark (Higher Geography 2016)", () => {
   const qs = questions("higher-geography", "modern_2016");
   assert.ok(textOf(qs, 1).includes("Q1A") && !textOf(qs, 2).includes("Q1A"));
   assert.ok(textOf(qs, 7).includes("Q7") && !textOf(qs, 8).includes("Diagram Q7"));
 });
 
-test("a section's lead fills its heading's page, its question on the next (N5 Environmental Science 2018: )", () => {
+test("a section's lead fills its heading's page, its question on the next (N5 Environmental Science 2018)", () => {
   const qs = questions("n5-environmental-science", "modern_2018"), q10 = qs.find((x) => x.q === 10)!;
   assert.ok(!textOf(qs, 9).includes("Glen Clova"));
   assert.deepEqual(q10.sources?.map((s) => s.n), ["case"]);
   assert.equal(q10.section, 2);
 });
 
-test("a part's set-up over a page goes to the part it sets up, where no answer space ends the part (N5 Applications 2022 Q4: )", () => {
+test("a part's set-up over a page goes to the part it sets up, where no answer space ends the part (N5 Applications 2022 Q4)", () => {
   const c = loadCourse("n5-applications-of-mathematics"), names = buildNames(c);
   const doc = loadDoc(c, "modern_2022_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const msDoc = loadDoc(c, "modern_2022_ms", names), ms = ixDoc(msDoc, docMeasures(msDoc, names));

@@ -24,7 +24,7 @@ test("coverage: a converted question accounts for every item; an item no object 
   assert.deepEqual(coverage(ctx).failures.map((f) => f.code).sort(), ["doubled", "lost"]);
 });
 
-test("coverage: a border under a table cuts nothing, nor one through a cell, the parts merged by it ()", () => {
+test("coverage: a border under a table cuts nothing, nor one through a cell, the parts merged by it", () => {
   const ctx = new QuestionContext(loadCourse("higher-computing-science"), "modern_2023_p1_q5", env), [a, b] = ctx.spec().pieces;
   assert.deepEqual(borders(ctx), []);                                   // ((a)'s table ends at 285.9 pt, the border 302)
   (a!.regions[0]!.rect as unknown as number[])[3] = (b!.regions[0]!.rect as unknown as number[])[1] = 220;   // (into the third row)

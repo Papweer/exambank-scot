@@ -10,7 +10,7 @@
 //   docStamp(pdf, names): what anything made from its document model is made from: the trace's key, the glyphs' names
 //     (their digest), the page model's code (page.ts and its imports: the reader, rows, rule lines, the outline
 //     readings) and the character classes. Each cache made from a document model stamps it, and adds its own code and
-//     data (: a cache that received the model only as a type kept its records through a reader change)
+//     data (a cache that received the model only as a type kept its records through a reader change)
 
 import fs from "node:fs";
 import path from "node:path";

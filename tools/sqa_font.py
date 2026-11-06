@@ -1049,7 +1049,7 @@ def build_scheme(out_dir, style, recs, variants, printed):
     Unkerned: Word sets Trebuchet unkerned unless told to. A character Trebuchet MS never prints stays on sqa-font's
     -> (font, characters, how many took Trebuchet MS's width)"""
     # (never a fixed space: InDesign's are their own widths in every face, and the one PDF that printed U+2006, Higher
-    # Physics 2015's scheme, printed it at a word space's width, which set the face's sixth space to 0.30 em: )
+    # Physics 2015's scheme, printed it at a word space's width, which set the face's sixth space to 0.30 em)
     width = {chr(u): c.most_common(1)[0][0] for u, c in printed.items() if sum(c.values()) >= MS_SEEN and u not in FIXED_SPACES}
     on = {c: refit(rec, width[c]) if c in width else rec for c, rec in recs.items()}
     path = os.path.join(out_dir, f"{SCHEME_FAMILY}-{style}.ttf")

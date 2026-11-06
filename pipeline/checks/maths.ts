@@ -31,12 +31,12 @@ export const SIZE = 1.15;
 export const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one that does not compile, is set otherwise than
                                     // read, holds a glyph this far (em) off its printed level (a misreading: a power read as a
                                     // denominator, limits as a subscript), brackets round nothing, or a letter or digit read and
-                                    // not set (the printer's loss:  arrow label); spacing, sizes and ink a
+                                    // not set (the printer's loss: an arrow's label); spacing, sizes and ink a
                                     // little otherwise are not (no ink measure tells a lost glyph from a limit or an arrow set
                                     // otherwise; the comparison's collisions find a part read apart that the formula runs into)
 export const SCRIPT_SIZE = 0.8, SCRIPT_OFF = 0.1;   // a glyph printed at this share of its drawn size or less and this far (em)
                                     // off its line or more, drawn on its line (no script's place): printed as a script, set as
-                                    // text (E step 1). Each in the empty gap of the pairs drawn on their lines in
+                                    // text. Each in the empty gap of the pairs drawn on their lines in
                                     // the ten courses with size flags: off by 0.1 em or more, shares 0.58-0.75 (the misreadings)
                                     // then 0.85 up; at 0.8 or less, offsets 0.089 then 0.126 up
 const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;   // a read glyph the printer must set (signs it may fold into a construct: 41 do)

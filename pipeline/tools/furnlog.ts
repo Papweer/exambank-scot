@@ -1,5 +1,5 @@
-// Every furniture decision of a course's documents, for the before and after of a furniture change (audit
-// plan-converter-fixes.md, group F; docs/converter/run_and_tools.md, "furnlog"): each line of a page holding a word
+// Every furniture decision of a course's documents, for the before and after of a furniture change
+// (docs/converter/run_and_tools.md, "furnlog"): each line of a page holding a word
 // furniture took, its words, each marked with the reason it took ("Turn/FIXED over/FIXED"), one line a row. The
 // documents are measured fresh (measureDoc), never read from the cache, so the log is the code's as it stands.
 //   node pipeline/tools/furnlog.ts COURSE… > furn.tsv   (course, document, page, y, x, the marked words)

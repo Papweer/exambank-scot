@@ -20,7 +20,7 @@ test("serve: a verdict is recorded with the side's digest, only as JSON, the fil
     assert.equal(v.status, "ok");
     assert.match(v.digest, /^[0-9a-f]{16}$/);
     assert.equal((await post({ key: "modern_2024_p1_q2:paper", status: "ok", digest: "0123456789abcdef", kinds: ["a1b2c3"] })).status, 204);
-    const drawn = JSON.parse(fs.readFileSync(file, "utf8")).question["modern_2024_p1_q2:paper"];   // (what the page drew, not the server's: )
+    const drawn = JSON.parse(fs.readFileSync(file, "utf8")).question["modern_2024_p1_q2:paper"];   // (what the page drew, not the server's)
     assert.deepEqual([drawn.digest, drawn.kinds], ["0123456789abcdef", ["a1b2c3"]]);
     assert.equal((await post({ key: "modern_2024_p1_q2:paper", status: "" })).status, 204);
     assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).question, {});

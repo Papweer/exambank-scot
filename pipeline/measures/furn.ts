@@ -111,7 +111,7 @@ export interface Counts {
 
 const COLUMN = 1.0;                 // pt: a line stands at the column of the line above it, left edges or centres, this near
 const ENDED = /[.!?:;]["'’”)\]]*$/u;   // a line that ends its sentence
-/** the row continues the line above (audit group F's one continuation test): at its column, left-aligned or centred
+/** the row continues the line above (the one continuation test): at its column, left-aligned or centred
  *  alike, one line pitch under it (its top less than two sizes under the line's foot), the line above not having ended
  *  its sentence */
 export function continues(b: Box, above: { box: Box; t: string }, sz: number): boolean {

@@ -178,9 +178,8 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   with its reason); `apply` lays them on the latest answers (the run's `kept_before` and `by_hand`) and lists any
   on_course its topics contradict, starting each time from the run's own answers and taking a kept label from the
   snapshot `changes` made, so it can be run again after a merge (`changes` must run before the merge); then `classify.py merge`, `review_run.py verify` (each change the review's or a
-  decision), `tools/check.py`, `export-site`, `review_run.py site` (labels only; a moved `manifest.json` restored), and
-  the decisions' rows (`audit`) into  What decides them is set out there
-  (Higher Biology's section): a part answered from its own graph, table or stem takes its SKILLS topic, but reading a
+  decision), `tools/check.py`, `export-site`, `review_run.py site` (labels only; a moved `manifest.json` restored).
+  What decides them: a part answered from its own graph, table or stem takes its SKILLS topic, but reading a
   diagram that is course content (a phylogenetic tree, a gel, a key) keeps that topic; a part's own skill stays among
   its skills; kinds by the family's list (a reading and one relationship is `formula`, several `calculation`; an essay
   `explanation`, never `open`); off the course only where the whole specification, support notes included, does not

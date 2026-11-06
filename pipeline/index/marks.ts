@@ -5,7 +5,7 @@
 //   paperMarks(ix, regions, column, total?, under?) -> the marks (or, total, the old layout's question totals "(9)") in
 //     the regions' marks column, each its word and value; a region repeating an earlier one word for word counted once;
 //     a section's total printed right under another (underTotal) is none of them, given to under
-//   partTotal(totals, last, own, part, cut): a question's one printed total its part's (audit group H: the one reading
+//   partTotal(totals, last, own, part, cut): a question's one printed total its part's (the one reading
 //     the facts record, the slots and coverage ask)
 //   paperNumbers(...) -> their values
 //   schemeMarks(ms, regions) -> the "Max mark" column's numbers in a scheme's regions, each its word, never a graph's

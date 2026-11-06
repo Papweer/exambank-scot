@@ -329,7 +329,7 @@ class Printer {
       if (b.acc && b.acc.c !== STRUCK) this.add(canon(b.acc.c), join(at, "over"), b.acc, onItsLine(b.acc, b), false);
       const up = asciiAlpha(b.c) && !italic(b) && !b.acc && b.cancel === undefined && !bold(b);
       // an apostrophe in a word ("candidate's") is the word's, a quote opening the formula and the one closing it text, as
-      // printed ('5x', 'f(3)' = 27 − …); any other mark a prime (TeX reads ' as one: )
+      // printed ('5x', 'f(3)' = 27 − …); any other mark a prime (TeX reads ' as one)
       const mark = QUOTE_MARKS.includes(b.c) && !pre && !a.sup && !a.sub;
       if (mark && run.length && uprightLetter(atoms[n + 1]?.base ?? null) && ends[n + 1]![0] - b.box[2] < APOSTROPHE * b.size) {
         run.push("'"); prevC = b.c; prevEnd = b.box[2];

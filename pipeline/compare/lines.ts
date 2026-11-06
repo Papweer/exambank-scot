@@ -44,7 +44,7 @@ function toneApart(un: Mask, printed: Plane, drawn: Plane, dx: number, dy: numbe
 }
 /** of both sides' dark ink (under INK; the drawn placed by dx, dy), what no ink of the other side near as dark (under
  *  INK + TONE) explains within tol: a vector figure's black line lost along a grey band's edge, which the band's ink
- *  explains by place alone (: Higher Computing Science 2026 Q16's fig-2 lost a box outline beside a 188 grey
+ *  explains by place alone (Higher Computing Science 2026 Q16's fig-2 lost a box outline beside a 188 grey
  *  band). Not every pixel by its tone: the print draws a thin line darker than the site does */
 function darkApart(printed: Plane, drawn: Plane, dx: number, dy: number, tol: number): Mask {
   const da = mask(printed, INK), db = mask(drawn, INK), na = mask(printed, INK + TONE), nb = mask(drawn, INK + TONE);

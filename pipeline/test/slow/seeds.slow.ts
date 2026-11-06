@@ -1,4 +1,4 @@
-// (slow, opt-in: npm run test:slow) The seeded-fault suite (, Batch 1): each
+// (slow, opt-in: npm run test:slow) The seeded-fault suite: each
 // seed is one fault in one question's export, on a side the review list holds clean, written as fixed edits to its JSON
 // (seeds.json: a digit, a letter, a word mid-text or last in each frame class, a digit in a script, a formula's glyph
 // swapped, a part's or the question's marks, a scheme frame's foot cut, a bold word drawn regular, a figure's dark outline

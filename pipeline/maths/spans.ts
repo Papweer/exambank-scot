@@ -62,7 +62,7 @@ const sameScript = (a: Item, b: Item) => !sp(a) && lvOf(a) !== 0 && lvOf(a) === 
 const nameOf = (ln: readonly Item[], i: number) => !isCon(ln[i]!) && ch(ln[i]!) === "(" && lvOf(ln[i]!) === 0 && ownLetter(ln, i - 1) && touch(ln[i - 1]!, ln[i]!);
 /** ln[i] a prime set against ln[i-1], a letter of its own or a maths letter on the line, or a closing bracket: its base,
  *  the letter a formula starting at the prime left in the text (old Higher 2008 scheme Q6's A′(t), old AH 2007 scheme
- *  Q6's xf′(0), its italic f: ); never an upright word's last letter, its quote opening a formula (AH 2024
+ *  Q6's xf′(0), its italic f); never an upright word's last letter, its quote opening a formula (AH 2024
  *  scheme Q4's "of 'y = …'") */
 const primeOn = (ln: readonly Item[], kinds: readonly Kind[], i: number) => !isCon(ln[i]!) && "'′″‴’".includes(ch(ln[i]!)) && !isCon(ln[i - 1]!)
   && ((onLineLetter(ln[i - 1]!) && (ownLetter(ln, i - 1) || kinds[i - 1] !== null || (ln[i - 1] as MG).it)) || ch(ln[i - 1]!) === ")") && touch(ln[i - 1]!, ln[i]!);
@@ -296,7 +296,7 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
     text.push(ln[i]!); i++; depth++;
     while (i < start && sp(ln[i]!)) text.push(ln[i++]!);   // (its space with it: "(a) 2 sin(x − 30)")
   }
-  // (a bracket it did not open, at its end: the text's, "(or d = v̄t)" giving d=vt), ; never back past its seed,
+  // (a bracket it did not open, at its end: the text's, "(or d = v̄t)" giving d=vt); never back past its seed,
   // where the next formula starts again: Higher Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"
   while (depth < 0 && last > start && CLOSING.includes(ch(ln[last]!))) {
     last--; depth++;

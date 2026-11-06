@@ -4,7 +4,7 @@
 //   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)
 //   wholePaper(supp, questions, asked): a booklet its cover gives a whole paper, named by each of its questions
 //   readSupplements(supp, furniture, asked) -> Sheet[] (furniture: the supplement's own, per page; asked: mentioned's)
-//   missingSheets(asked, sheets) -> each question's sheets named that the paper lacks (the index records them: )
+//   missingSheets(asked, sheets) -> each question's sheets named that the paper lacks (the index records them)
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
 // and the parts it serves; a question's own words name more ("Refer to supplementary sheet 2"). The cover, blank pages
 // and the acknowledgements are no sheet's; a page without a heading is the sheet's before it, and so is one repeating
@@ -280,7 +280,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
 }
 
 /** the sheets a question names that its paper lacks: a number no sheet has, or an unnumbered one ("?") with no sheet
- *  for it (AH Graphic Communication 2021 Q4's sheet 4, once lost whole: ) */
+ *  for it (AH Graphic Communication 2021 Q4's sheet 4, once lost whole) */
 export function missingSheets(asked: ReadonlyMap<string, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const [key, ns] of asked) for (const n of ns) {

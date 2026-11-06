@@ -55,7 +55,7 @@ const doubleStruck = (ch: string) => DOUBLE_STRUCK[ch] ?? String.fromCodePoint(0
 
 // what sqa-font draws for a sign it lacks: the text's, not a formula's (Higher Graphic Communication 2026 Q3's key; an emoji
 // else; Segoe UI Symbol's heavy tick, AH Biology 2022 scheme Q9's), and the character a font's map names for the glyph
-// it prints, another script's lookalike (: in the site's data, drawn in a browser's fallback font): AH Biology's
+// it prints, another script's lookalike (in the site's data, drawn in a browser's fallback font): AH Biology's
 // food chains' ➝ and ➞, N5 Chemistry 2017 Q15's Cyrillic е for an electron's e, Higher Engineering Science's Ɵ (tan θ),
 // Є (strain, ε = Δl/l) and ƞ (efficiency η), a Hebrew maqaf, a modifier minus and a figure dash printing minuses ("OH⁻",
 // "P(−1.2"), a Hebrew paseq a cell's bar ("Cr(s)|"), an Armenian apostrophe a closing quote, ⎯ a dash before a line. Not a

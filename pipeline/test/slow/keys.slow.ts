@@ -1,10 +1,9 @@
-// (slow, opt-in: npm run test:slow; run it at every index landing) A second reading of every multiple-choice key (audit
-// ; , group C): a multiple-choice question has no scheme pieces, so after the index
-// nothing draws or compares its letter, and a convert-time check would read the same index. Here each scheme's words
-// come from pdftotext -layout instead: on the pages printing most question numbers, a number and a letter on a line
-// ("12  C", "12. (C)", or a coded "1.12 C"), each against the index file's key. A key read as one letter and another
-// than the index's fails; one not read, or read as several letters, is left (89 of 4,504 on 2026-11-03, all agreeing
-// where read). Needs pdftotext (poppler-utils).
+// (slow, opt-in: npm run test:slow; run it at every index landing) A second reading of every multiple-choice key: a
+// multiple-choice question has no scheme pieces, so after the index nothing draws or compares its letter, and a
+// convert-time check would read the same index. Here each scheme's words come from pdftotext -layout instead: on the
+// pages printing most question numbers, a number and a letter on a line ("12  C", "12. (C)", or a coded "1.12 C"), each
+// against the index file's key. A key read as one letter and another than the index's fails; one not read, or read as
+// several letters, is left (89 of 4,504 on 2026-11-03, all agreeing where read). Needs pdftotext (poppler-utils).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";

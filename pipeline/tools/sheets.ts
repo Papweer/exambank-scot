@@ -65,9 +65,9 @@ export function textLength(page: mupdf.Page): number {
 /** what of a sheet's page the site shows: box, above its footer, its barcode (and a supplementary sheet's copy stamp),
  *  ABOVE over it, but down to the foot of anything of the page's own that starts above the footer (a word, a drawing
  *  or a picture: a turned page's heading up its edge, AH GC 2026's sheet 1; its pictures 13.7 pt below, AH GC 2024's
- *  sheets 3 and 4; a data booklet's table, Chemistry's page 8: ), the footer's own words (its "page" and
+ *  sheets 3 and 4; a data booklet's table, Chemistry's page 8), the footer's own words (its "page" and
  *  number, its barcode, a copy's stamp) then taken out by their boxes (holes). A booklet (book: a file sheet, its pages
- *  cited by number) keeps its printed "page NN" (61 pages had lost them: ) */
+ *  cited by number) keeps its printed "page NN" (61 pages had lost them) */
 export interface Shown { box: Box; holes: Box[] }
 function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): Shown {
   const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && w.text === "page");

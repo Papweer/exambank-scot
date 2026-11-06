@@ -134,7 +134,7 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
   // (the gaps' mode chooses the step, as exact as the runs that print its gaps measure it, gap by gap: a PDF placing lines
   // on a coarse grid prints its gaps either side of the true step, and their mode fell on one side, N5 History 2019's
   // scheme reading 1.15 em where its texts step 1.157, each re-set line 0.08 pt short and its sections broken every fifth
-  // line, ; runs merely near the mode took another step, N5 Modern Studies 2025's paper's 13.33 pt for its
+  // line; runs merely near the mode took another step, N5 Modern Studies 2025's paper's 13.33 pt for its
   // 13.2)
   const near = mode(steps.filter((v) => 1.0 <= v && v <= 1.4), BIN) || 1.2;
   const bin = roundEven(near / BIN), exact = runs.filter((r) => r.gaps.some((g) => roundEven(g / BIN) === bin)).flatMap((r) => r.gaps.map(() => r.step));

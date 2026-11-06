@@ -82,8 +82,7 @@ def main():
             elif e.get("on_course") == "partial" and got and not any(marked):
                 problem(f"{at}: on_course partial, but no marked part off it" + (" (one marked part: yes or no)" if len(marked) == 1 else ""))
     # identical copies (identical.json): the same facts (type, marks, parts and their marks), and never two of one paper,
-    # whose alternative sections print a question twice (AH Computing Science 2025's Database and Web): , the
-    # 44 merges of questions that were not identical
+    # whose alternative sections print a question twice (AH Computing Science 2025's Database and Web)
     facts = {question_id(os.path.basename(f)[:-len(".json")], e["part"], e["q"]): (e["type"], e["marks"], [(p["label"], p["marks"]) for p in e["parts"]])
              for f in glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")) for e in json.load(open(f))}
     same = os.path.join(CLASSIFICATION_DIR, "identical.json")   # (a course with no question set twice has none)

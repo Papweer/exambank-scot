@@ -20,7 +20,7 @@ export const stretchedGlyph = (g: MG, sy: number) => BRACKETS.includes(g.c) && [
  *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the
  *  piece starts another (two brackets one under the other: N5 2022's four); a foot continues a top of its bracket at
  *  its x with no foot yet however far below, nothing of the bracket between (Higher Mathematics 2023 scheme Q8's ")",
- *  its top and foot printed 14.1 pt apart with no extender: ) */
+ *  its top and foot printed 14.1 pt apart with no extender) */
 export function stacks(pieces: readonly MG[]): MG[][] {
   const out: MG[][] = [];
   const unfooted = (s: readonly MG[], g: MG) => FEET.includes(g.c) && TOPS.includes(s.at(-1)!.c) && BRACKET[s.at(-1)!.c] === BRACKET[g.c]

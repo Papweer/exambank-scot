@@ -1,4 +1,4 @@
-// A paper's printed totals read once (audit plan-converter-fixes.md, group H): a part's total is no question's, and a
+// A paper's printed totals read once: a part's total is no question's, and a
 // scheme's marks are never a graph's scale.
 import { test } from "node:test";
 import assert from "node:assert/strict";
