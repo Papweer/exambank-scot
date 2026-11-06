@@ -13,15 +13,13 @@ should know about.
 | Stage 5: re-set text, spacing, one-off questions | [assembly.md](assembly.md) |
 | Stage 6: what the checks miss, false alarms, verdicts | [checks.md](checks.md) |
 | The run's tools and tests | [tools.md](tools.md) |
-| Courses: hand fixes, sheets, repeats, flags left by course | [courses.md](courses.md) |
+| Courses: hand fixes, sheets, repeats | [courses.md](courses.md) |
 | Topic, kind, routine and challenging labels | [classification.md](classification.md) |
 | Papers and reports not in the bank | [sources.md](sources.md) |
-| The website and the editor | [site.md](site.md) |
-
-Each file lists what is open, then what is **left on purpose**: decided, and not to be reported again.
+| The website | [site.md](site.md) |
 
 Most formula and spacing issues change how a question looks, not what it says. The exception is
-[what no check verifies](checks.md#open): a misread formula that draws where printed can pass.
+[what no check verifies](checks.md#what-the-checks-miss): a misread formula that draws where printed can pass.
 
-Add one line for a problem, with an example and its cause where known, and remove it when fixed. Detail goes in the
-Pitfalls or Known problems section of the doc for that area.
+Add one line for a problem, with an example and its cause where known. Remove it when it is fixed, or when it is decided
+to leave it. Detail goes in the Pitfalls or Known problems section of the doc for that area.

@@ -2,8 +2,6 @@
 
 The run's tools ([../converter/run_and_tools.md](../converter/run_and_tools.md#pitfalls)).
 
-## Open
-
 - `explain.ts` starts MathJax only for `formulas`: on a formula course, its `reset` and `why` can differ from a run. The work
   file's `reset` holds the run's own.
 - `export-site` copies every file in a question's development export folder, not only those the question draws (`sources(q)`), so
