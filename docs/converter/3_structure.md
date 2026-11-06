@@ -240,7 +240,10 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
   size, of the top word's), the leftmost word, when it is the question's number ("3", "3.", "3,"), or "Question" and the
   number after it, or the two joined (AH History's "Question 6" headings, "Question79" in 2016: one slot, its form
   "Question #" in the export, so a built paper's marking instructions show its own number). A scheme's number may sit
-  lower than its row's first line (N5 CS 2017's bold "1."). Each page's reprint of the number is a slot too.
+  lower than its row's first line (N5 CS 2017's bold "1."). Each page's reprint of the number is a slot too. Further
+  down a top-level row, a line opening with the question's number and then the row's own label, at its left, is a
+  heading of it: number and label slots (a marking block's "22 (c)" under the restatement that opens its row, old Higher
+  Mathematics 2010-12: shown "(c)", as the row's other blocks are; the site shows the number in the first piece only).
 - **Labels:** as on the paper. On a row's first line, the words right after the number that repeat the row's
   ancestors' letters, in order (old schemes' "6 c iii"), are those ancestors' labels too, drawn in the house form as a
   modern scheme's repeated "(b)" is (they were bare letters beside "(iii)": 269 in 131 old questions).

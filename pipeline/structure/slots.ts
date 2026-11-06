@@ -16,6 +16,7 @@ import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/ma
 import { isAlternative, questionColumn } from "../index/labels.ts";
 import { indexOverrides, marksAt } from "../index/overrides.ts";
 import { bodySize } from "../measures/document.ts";
+import type { IxWord } from "../index/doc.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -163,8 +164,24 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     seen.add(at);
     out.push({ kind: "num", part: null, page: r.page, box: num.reduce((b, x) => union(b, x.box), [...w.box] as Box), glyphs: ids, text: num.map((x) => x.text.trim()).join(" ") });
   }
+  const heads: Slot[] = [];                          // (a row's heading further down it, the question's number and then the
+  for (const p of spec.msPieces) {                   //  row's own label opening a line at its left: a marking block's "22 (c)"
+    if (p.key === "q" || p.key.includes(".")) continue;   //  under the restatement that opens its row, old Higher Mathematics
+    for (const r of p.regions) {                           //  2010-12: number and label slots, as the row's first heading)
+      const pg = ctx.ixPage(doc, r.page), column = questionColumn(pg), lines = new Map<number, IxWord[]>();
+      for (const w of pg.words) if (w.text.trim() && !w.furn && w.box[1] >= r.rect[1] - 1 && w.box[3] <= r.rect[3] + 1 && w.box[0] >= r.rect[0] - 1) (lines.get(w.row) ?? lines.set(w.row, []).get(w.row)!).push(w);
+      const mid = (w: IxWord) => (w.box[1] + w.box[3]) / 2, top = Math.min(...[...lines.values()].flat().map(mid));   // (never its first
+      for (const ws of lines.values()) {                                                                             //  line: a page's reprint, above)
+        const [n, l] = ws.sort((a, b) => a.box[0] - b.box[0]);
+        if (!n || !l || mid(n) - top < same || Number(NUM.exec(n.text.trim())?.[1]) !== q || l.text.trim() !== `(${p.key})` || (column && n.box[0] > column[1])) continue;
+        const ids = [...n.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
+        if (!seen.has(at)) { seen.add(at); out.push({ kind: "num", part: null, page: r.page, box: [...n.box] as Box, glyphs: ids, text: n.text.trim() }); }
+        heads.push({ kind: "label", part: p.key, page: r.page, box: [...l.box] as Box, glyphs: [...l.ids].filter((k) => k >= 0), text: l.text.trim() });
+      }
+    }
+  }
   const labelled = labels(ctx, doc, spec.msPieces), taken = new Set(labelled.map((l) => `${l.page}:${l.glyphs[0]}`));
-  out.push(...labelled, ...parents.filter((l) => l.glyphs.length && !taken.has(`${l.page}:${l.glyphs[0]}`) && (taken.add(`${l.page}:${l.glyphs[0]}`), true)));
+  out.push(...labelled, ...[...parents, ...heads].filter((l) => l.glyphs.length && !taken.has(`${l.page}:${l.glyphs[0]}`) && (taken.add(`${l.page}:${l.glyphs[0]}`), true)));
   if (spec.type === "mcq") return out;
   const tops = new Set(spec.parts.filter((pt) => !pt.label.includes(".")).map((pt) => pt.label));
   const restated = (m: MarkWord): string | null => {   // (a question's row restating its parts, each with its marks: old AH
