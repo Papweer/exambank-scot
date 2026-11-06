@@ -7,6 +7,7 @@
 // page), part labels from their parts (or relabelled: a built paper's), a lone max mark from the piece's `marks`.
 //   filled(frame, marks, labels, state, parts) -> the frame with its slots' `_fill` as the scheme shows them (the
 //     comparison's page and its slots check use it too)
+//   numberIn(form, n) -> a number slot's text in its printed form (a paper's too: ui.js fillSlots)
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:
 //     num, the number shown (default the paper's own, "3."; "" for none); keep(key), the pieces drawn (default all);
 //     labels, part label -> the label shown (parts relabelled); header, the header row (default true))
@@ -26,6 +27,13 @@ export function schemeRows(q, keep = null) {
   return [...out].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
 }
 
+// a number in its slot's printed form, where words or a code stand with it: "#" the number ("Question #": "Question
+// 14"), a run of them the number padded with zeros to its length (old Higher Mathematics 2007-09's paper.question
+// codes, "1.##": "1.06")
+export function numberIn(form, n) {
+  return form.replace(/#+/, h => String(n).padStart(h.length, "0"));
+}
+
 // a frame with its slots filled for drawing (state.num: the number still to show, bold, taken by the first number slot;
 // labels in the house form, "(ii)"); a marks slot shows the frame's mark, or where the frame has none (a part marked by
 // its parts one by one) its own part's (parts: label -> marks)
@@ -33,8 +41,8 @@ export function filled(frame, marks, labels, state, parts = null) {
   const walk = objs => objs.map(o => {
     if (o.t === "slot") {
       let run = null;
-      if (o.k === "num" && state.num) {        // (its printed form where words stand with it, as the paper's: "Question 14")
-        run = { s: o.form ? o.form.replace("#", state.num.replace(/\.$/, "")) : state.num, b: 1 };
+      if (o.k === "num" && state.num) {        // (its printed form where words or a code stand with it: "Question 14", "1.06")
+        run = { s: o.form ? numberIn(o.form, state.num.replace(/\.$/, "")) : state.num, b: 1 };
         state.num = "";
       }
       else if (o.k === "label" && o.part) run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(o.i && { i: 1 }) };   // (italic where its letter printed so)

@@ -236,8 +236,8 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
     const k = o.t === "group" && o.key ? o.key : key;
     if (o.t === "slot") {
       let run = null, x = o.x;
-      if (o.k === "num") {                     // (its printed form where words stand with it: "Question 3", form "Question #")
-        const shown = n => (n === "" ? "" : o.form ? o.form.replace("#", n) : `${n}.`);
+      if (o.k === "num") {                     // (its printed form where words or a code stand with it: "Question 3", form "Question #")
+        const shown = n => (n === "" ? "" : o.form ? CORE.scheme.numberIn(o.form, n) : `${n}.`);
         run = { s: shown(num), b: 1 };
         const was = q.source?.q;
         if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: shown(was) }], st) - CORE.layout.width([run], st);

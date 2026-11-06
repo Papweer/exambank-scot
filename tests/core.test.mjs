@@ -1,6 +1,7 @@
 // The site core's shared modules, in Node: the layout model (layout.js) against its golden placements
 // (tests/layout_golden.json), compaction (compact.js) and re-breaking (rebreak.js) on small made-up frames and texts,
-// and what a screen reader is told of a formula and a figure (speech.js), over every formula in site/data.
+// a scheme's number slot in its printed form (scheme.js), and what a screen reader is told of a formula and a figure
+// (speech.js), over every formula in site/data.
 //   node tests/core.test.mjs   (run first by npm test; about two seconds)
 import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
@@ -9,6 +10,7 @@ import { addMaths, mathsKey } from "../site/js/core/maths.js";
 import { rise, frameCuts } from "../site/js/core/frame.js";
 import { texSpeak, texSpeech, figureWords } from "../site/js/core/speech.js";
 import { compact } from "../site/js/core/compact.js";
+import { filled, numberIn } from "../site/js/core/scheme.js";
 import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
 
 setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/metrics.json", import.meta.url))));
@@ -154,6 +156,15 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   const f = { h: 120, objects: [text("a", 0, 0, 200, 20), text("note", 0, 30, 100, 10)], spaces: [{ y: 30, h: 80, note: 30 }] };
   compact(f, grown({ a: 30 }));
   check(near(f.spaces[0].y, 40) && near(f.spaces[0].note, 40) && near(f.objects[1].y, 40) && near(f.h, 130), "compact: an answer space and its note move down", JSON.stringify(f.spaces));
+}
+
+// scheme.js: a number slot in its printed form, the first frame's only: "Question #", a paper.question code padded
+// with zeros ("1.##"), a number longer than its code whole
+{
+  const fill = (form, num) => filled({ objects: [{ t: "slot", k: "num", form }, { t: "slot", k: "num", form }] }, null, null, { num }).objects.map(o => o._fill?.s ?? null);
+  const got = [fill("Question #", "14."), fill("1.##", "6."), fill("2.##", "11."), fill("1.##", "123."), fill(undefined, "4.")];
+  check(JSON.stringify(got) === JSON.stringify([["Question 14", null], ["1.06", null], ["2.11", null], ["1.123", null], ["4.", null]]) && numberIn("1.##", 5) === "1.05",
+        "scheme: a number in its slot's form, a code's padded with zeros, in the first slot only", JSON.stringify(got));
 }
 
 // rebreak.js: a paragraph as atoms and back, as it was

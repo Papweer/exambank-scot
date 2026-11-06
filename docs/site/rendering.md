@@ -361,7 +361,9 @@ columns, titles and lines are data, so a new subject needs no renderer code.
   marks by it). `opts.header` (default on) draws `ms_head`.
 - `filled(frame, marks, labels, state, style, parts)` fills the slots: the number in the first number slot only, in
   bold, as `opts.num` gives it (default the paper's own, "4."; "" for none: a scheme repeats it on a continuation page),
-  in the slot's printed `form` where it has one ("Question 14", as the paper's number);
+  in the slot's printed `form` where it has one (`numberIn`: "#" the number, "Question 14", as the paper's number; a
+  run of "#" the number padded with zeros to its length, old Higher Mathematics 2007-09's paper.question codes, "1.##"
+  "1.06"; a built paper's question 5 is "1.05", the paper's own "1." kept as printed);
   each label "(x)" from its part (or the built paper's relabelling, `opts.labels`); the max mark in bold from the frame's
   `marks`, or, in a frame with none (a merged one), each marks slot its own part's. The comparison fills the frames the
   same way (`schemeFills`, `pipeline/compare/frame.ts`).
