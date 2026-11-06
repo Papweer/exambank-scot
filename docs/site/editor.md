@@ -628,7 +628,9 @@ A part picked (its name on the page, its row in Parts), or something in it, show
 skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints for them when they
 are left out (`given`, typed the typing aids' way, "$…$" a formula where the course has formulas, and drawn under its
 field as it prints: `dtGivens`, ui.js's `givenFrame`; a formula typed in it is typeset by `edTypesetMissing` and kept
-with the copy, `bkFormulaKeys`). A lead-in's lists its sub-parts. A course
+with the copy, `bkFormulaKeys`). The skills it also tests and the relationships used each show those chosen as tags,
+with Add or Change opening a menu of the course's to tick (`dtSkillsPop`, `dtRelsPop`; the skills a menu since the
+maintainer's note of 2026-11-06: AH Chemistry's ten as chips ran long). A lead-in's lists its sub-parts. A course
 without skills topics or relationships (Computing Science) shows neither, and one without a label (its `unlabelled`) has no
 field for it. The fields are the classification's
 ([../courses/classification.md](../courses/classification.md)).

@@ -67,9 +67,18 @@ function dtMarksHtml(key) {
   const p = key === "q" ? ED.q : dtPart(ED.q, key);
   return `<span class="stepper">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${p.marks ? "" : "disabled"}`)}<output>${p.marks ? plural(p.marks, "mark") : "No marks"}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
 }
+// the skills it tests besides its topic: those chosen, and Add or Change for a menu of the course's, as Relationships
+// (the maintainer, 2026-11-06: AH Chemistry's ten as chips ran long)
 function dtSkillsHtml(key) {
+  const on = dtGet(ED.q, key, "skills").filter(dtIsSkill);
+  return `<div class="chips dt-skills">${on.map(t => `<span class="tag" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</span>`).join("")}${btn(on.length ? "Change" : "Add", on.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="skills" data-k="${key}"` })}</div>`;
+}
+function dtSkillsPop(key) {                                 // the course's skills, those it tests ticked
   const on = dtGet(ED.q, key, "skills");
-  return `<div class="chips dt-skills">${Object.keys(C.tax.topics).filter(dtIsSkill).map(t => `<button class="chip" data-dt-act="skill" data-k="${key}" data-v="${t}" aria-pressed="${on.includes(t)}" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</button>`).join("")}</div>`;
+  return `<div class="dt-pop dt-skillpop"><b class="ed-poph">Skills ${esc(dtWhose(key))} also tests</b>
+    <div class="dt-rellist">${Object.keys(C.tax.topics).filter(dtIsSkill).map(t =>
+      `<label class="check dt-rel"><input type="checkbox" data-dt="skill" data-k="${key}" value="${esc(t)}" ${on.includes(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span>${esc(topicName(t))}</span></label>`).join("")}</div>
+    <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
 const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""} title="Fewer than half of candidates get it right"`, "Challenging");
 function dtRelsTags(key) {
@@ -226,10 +235,10 @@ document.addEventListener("click", ev => {
   if (a === "more") { DT.more = DT.more === k ? null : k; return edPanels(); }
   if (a === "marks") return edChange(q => dtSetMarks(q, k, +d), { merge: `marks:${k}` });
   if (a === "demand") return edChange(q => dtSet(q, k, "routine", dtDemand(q, k) === v ? null : v === "routine"));
-  if (a === "skill") return edChange(q => { const s = dtGet(q, k, "skills"); dtSet(q, k, "skills", s.includes(v) ? s.filter(x => x !== v) : [...s, v]); });
   if (a === "dep") return edChange(q => { const p = dtPart(q, k), s = p.depends_on || []; p.depends_on = s.includes(v) ? s.filter(x => x !== v) : [...s, v].sort((x, y) => dtKeys(q).indexOf(x) - dtKeys(q).indexOf(y));
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
+  if (a === "skills") return dtPopAt(t, dtSkillsPop(k));
   edPopClose();
 });
 document.addEventListener("change", ev => {
@@ -238,6 +247,7 @@ document.addEventListener("change", ev => {
   if (f === "topic" || f === "kind") return edChange(q => dtSet(q, k, f, t.value || null));
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
+  if (f === "skill") return edChange(q => { const s = dtGet(q, k, "skills"); dtSet(q, k, "skills", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "given") {                                     // (a formula typed in it typeset, then drawn: edTypesetMissing)
     edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
     return edTypesetMissing();

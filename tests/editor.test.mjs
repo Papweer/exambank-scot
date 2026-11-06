@@ -1239,6 +1239,32 @@ async function rename() {
 
 // An underlined word as typing begins in it: its underline where the page draws it, the font's (piece.js; the typing
 // copy builds its own spans, edtext.js: the converter session's underline fix, a7eb6912c5)
+// Skills it also tests (eddetails.js): those chosen as tags, Add or Change opening a menu of the course's, a tick there
+// kept (the maintainer, 2026-11-06: AH Chemistry's ten as chips ran long)
+async function skills() {
+  const { ctx, page } = await fresh();
+  await page.goto(`${base}ah-chemistry/edit/modern_2023_p2_q5`);
+  await page.waitForSelector(".ed-sheet", { timeout: 30000 });
+  await openParts(page);
+  await page.click('.ed-orow[data-k="a"] .ed-olbl');
+  await pause(600);
+  const field = () => page.evaluate(() => { const f = document.querySelector(".ea-side .dt-skills");
+    return f && { chips: f.querySelectorAll(".chip").length, tags: [...f.querySelectorAll(".tag")].map(e => e.textContent), btn: f.querySelector('[data-dt-act="skills"]')?.textContent.trim() }; });
+  const mine = () => page.evaluate(() => ED.q.parts.find(p => p.label === "a").meta.skills || []);
+  let f = await field();
+  check(f && !f.chips && !f.tags.length && f.btn === "Add", "skills: none yet, no chips: Add", JSON.stringify(f));
+  await page.click('.ea-side [data-dt-act="skills"]');
+  const n = await page.locator(".dt-skillpop .dt-rel").count();
+  check(n === 10, "skills: Add opens a menu of the course's ten", String(n));
+  await page.locator(".dt-skillpop .dt-rel").nth(1).check();   // (the site's tick box: its label, the input under its box)
+  const ticked = await mine();
+  f = await field();
+  check(ticked.length === 1 && f.tags.length === 1 && f.btn === "Change" && await page.isVisible(".dt-skillpop"), "skills: a tick in the menu adds it, a tag in the panel, the menu still open", JSON.stringify([ticked, f]));
+  await page.click('.dt-skillpop [data-dt-act="close"]');
+  await page.keyboard.press("Control+z");
+  check(!(await mine()).length && !(await page.$(".dt-skillpop")) && (await field()).btn === "Add", "skills: Done closes it; Ctrl+Z takes the skill away");
+  await ctx.close();
+}
 async function underline() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2015_p2_q6");
@@ -1931,7 +1957,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
