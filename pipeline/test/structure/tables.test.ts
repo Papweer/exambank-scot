@@ -76,6 +76,24 @@ test("tables: a white cover painted over a table's uprights cuts them: drawn whe
   assert.ok(g!.cells.some((c) => c.r === 1 && c.c === 0 && c.cs === 3), JSON.stringify(g!.cells));
 });
 
+test("tables: a cover hides a rule only across its ink: a stroke past the cover's edge still prints (old Higher Biology 2008 Q20)", () => {
+  const xs = [50, 150, 250], ys = [100, 140, 180];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 250, y] as [number, number, number] })), ...xs.map((x) => ({ v: [x, 100, 180] as [number, number, number] }))];
+  const kept = grids(page(lines, [[40, 95, 149.93, 140]]), region, all, all, fill(xs, ys), false)[0]!;
+  assert.ok(kept.rules.v.some(([e, a]) => e === 1 && a === 0), JSON.stringify(kept.rules.v));
+  const cut = grids(page(lines, [[40, 95, 150.3, 140]]), region, all, all, fill(xs, ys), false)[0]!;
+  assert.ok(!cut.rules.v.some(([e, a]) => e === 1 && a === 0), JSON.stringify(cut.rules.v));
+});
+
+test("tables: what a cover leaves of an upright, too short to make a row, is kept to draw (old AH Chemistry 2014 MS Q10's stubs)", () => {
+  const xs = [50, 150, 250, 350], ys = [100, 400];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), ...xs.map((x) => ({ v: [x, 100, 400] as [number, number, number] }))];
+  const [g] = grids(page(lines, [[120, 116, 280, 250]]), region, all, all, [...fill(xs, ys), ...fill(xs, [260, 300])], false);
+  assert.deepEqual(g!.ys, [100, 250, 400]);
+  assert.deepEqual(g!.stubs?.map((t) => t.box), [[150, 100, 150, 116], [250, 100, 250, 116]]);
+  assert.equal(g!.rules.v.filter(([e]) => e === 1 || e === 2).length, 2);
+});
+
 test("tables: graph paper with few words is a graph's grid, no table", () => {
   const lines: Line[] = [];
   for (let k = 0; k <= 20; k++) lines.push({ h: [100, 300, 100 + 10 * k] }, { v: [100 + 10 * k, 100, 300] });

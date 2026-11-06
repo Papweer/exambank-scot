@@ -51,10 +51,11 @@ export interface Grid {
   drawings: number[];               // its rules on its edges, within its extent (a line crossing one, a scheme's leader, is a
                                     // figure's; an upright's piece past its last row, the scheme frame's)
   frame: boolean;                   // a scheme's own frame
+  stubs?: { drawing: number; box: Box }[];   // what a cover leaves of its rules and its edges do not draw: the frame's lines
 }
 
 interface Rule { axis: 0 | 1; at: number; from: number; to: number; pieces: number[]; virtual: boolean; joins?: number[] }
-interface Seg { at: number; from: number; to: number; piece: number }
+interface Seg { at: number; from: number; to: number; piece: number; cut?: boolean }
 
 const CLUSTER = 1.0;                // pt: edges this close (each to the last) are one, their median
 /** values clustered (each within tol of the last), each cluster's median */
@@ -339,6 +340,12 @@ function rulesOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys
   return rules;
 }
 
+/** whether a grid's rules draw a piece of rule: on its edge, DIVIDES of its length */
+function drawnBy(g: Omit<Grid, "frame">, s: Seg, axis: 0 | 1): boolean {
+  const places = axis === 1 ? g.xs : g.ys, along = axis === 1 ? g.ys : g.xs, runs = axis === 1 ? g.rules.v : g.rules.h;
+  return runs.some(([e, a, b]) => Math.abs(places[e]! - s.at) <= CLUSTER && Math.min(along[b]!, s.to) - Math.max(along[a]!, s.from) >= DIVIDES * (s.to - s.from));
+}
+
 /** a level rule at an underline's depth (decorations.ts' UNDER) under one line of words, its ends within half an em of
  *  theirs, not standing on uprights at both ends: the words' underline, never a table's side (Higher CS 2015 MS Q14's
  *  "Reference Language", underlined from its column's rule, was its cell's foot drawn across the column) */
@@ -447,25 +454,26 @@ function gridsWith(pg: PageModel, rect: Box, take: (d: number) => boolean, inReg
   }                                                                                                     //  edge cut there: a column left out, index/columns.ts)
   const seg = (j: number): Seg => { const [from, to] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; return { at: P.at[j]!, from, to, piece: j }; };
   const segsOf = (ids: readonly number[], axis: 0 | 1) => ids.flatMap((i) => (rules[i]!.axis === axis ? rules[i]!.pieces.map(seg) : [])).filter((s) => s.to > s.from || axis === 0);
-  // (a table's rules cut where a white cover painted after them hides them, spanning them across: drawn where they show, old
-  //  AH Chemistry 2014 MS Q10's uprights behind its reactions; only what is a table without the cut: a circuit's wires,
-  //  cut at its components' white boxes, stay a figure's, N5 Engineering Science 2017 Q8)
+  // (a table's rules cut where a white cover painted after them hides them, its ink spanned across: drawn where they show, old
+  //  AH Chemistry 2014 MS Q10's uprights behind its reactions, where 0.3 pt of a rule past the cover's edge still prints,
+  //  old Higher Biology 2008 Q20's; only what is a table without the cut: a circuit's wires, cut at its components' white
+  //  boxes, stay a figure's, N5 Engineering Science 2017 Q8)
+  const width = (j: number) => Math.max(P.axis[j] === 0 ? P.box[4 * j + 3]! - P.box[4 * j + 1]! : P.box[4 * j + 2]! - P.box[4 * j]!, ds.width[P.drawing[j]!] ?? 0);
   const po = pg.paintOuts;
   const shown = (s: Seg, a: 0 | 1): Seg[] => {
-    const j = s.piece, lo = P.box[4 * j + (a === 0 ? 1 : 0)]!, hi = P.box[4 * j + (a === 0 ? 3 : 2)]!;
+    const j = s.piece, b0 = P.box[4 * j + (a === 0 ? 1 : 0)]!, b1 = P.box[4 * j + (a === 0 ? 3 : 2)]!, half = width(j) / 2, lo = (b0 + b1) / 2 - half, hi = (b0 + b1) / 2 + half;   // (its ink, stroke and all)
     let parts: [number, number][] = [[s.from, s.to]];
     for (let i = 0; i < po.n; i++) {
       if (!po.cover[i] || po.seq[i]! < ds.seq[P.drawing[j]!]! || po.box[4 * i + (a === 0 ? 1 : 0)]! > lo + COVER_EDGE || po.box[4 * i + (a === 0 ? 3 : 2)]! < hi - COVER_EDGE) continue;
       const c0 = po.box[4 * i + (a === 0 ? 0 : 1)]!, c1 = po.box[4 * i + (a === 0 ? 2 : 3)]!;
       parts = parts.flatMap(([f, t]): [number, number][] => (c1 <= f || c0 >= t ? [[f, t]] : ([[f, c0], [c1, t]] as [number, number][]).filter(([x, y]) => y - x > TOUCH)));
     }
-    return parts.map(([f, t]) => ({ ...s, from: f, to: t }));
+    return parts.map(([f, t]) => (f === s.from && t === s.to ? s : { ...s, from: f, to: t, cut: true }));
   };
   let comps = components(rules, rules.map((_, i) => i));
   const hs = heads(pg, inRegion);
   if (hs.length) comps = comps.filter((c) => !c.some((i) => rules[i]!.pieces.some((j) => arrowed({ axis: rules[i]!.axis, at: P.at[j]!, from: P.from[j]!, to: P.to[j]! }, hs)))
     && !extensions(c.map((i) => rules[i]!).filter((r) => !r.virtual), hs));
-  const width = (j: number) => Math.max(P.axis[j] === 0 ? P.box[4 * j + 3]! - P.box[4 * j + 1]! : P.box[4 * j + 2]! - P.box[4 * j]!, ds.width[P.drawing[j]!] ?? 0);
   const drawing = (j: number) => P.drawing[j]!;
   let frame = new Set<number>();
   const out: Grid[] & { frame?: number[]; hung?: boolean } = [];
@@ -491,7 +499,9 @@ function gridsWith(pg: PageModel, rect: Box, take: (d: number) => boolean, inReg
     const cut = H1.length !== H.length || V1.length !== V.length || H1.some((h, k) => h.from !== H[k]!.from || h.to !== H[k]!.to) || V1.some((v, k) => v.from !== V[k]!.from || v.to !== V[k]!.to);
     if (cut && TRACING) trace("tables.covered", c.flatMap((i) => rules[i]!.pieces.slice(0, 1).map((j) => drawingSubject(pg, P.drawing[j]!))));
     const g = cut ? { ...(grid(H1, V1, words, width, drawing) ?? whole), drawings: whole.drawings } : whole;
-    out.push({ ...g, frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
+    const stubs = [...H1.filter((h) => h.cut && !drawnBy(g, h, 0)).map((h) => ({ drawing: drawing(h.piece), box: [h.from, h.at, h.to, h.at] as Box })),
+      ...V1.filter((v) => v.cut && !drawnBy(g, v, 1)).map((v) => ({ drawing: drawing(v.piece), box: [v.at, v.from, v.at, v.to] as Box }))];
+    out.push({ ...g, ...(stubs.length ? { stubs } : {}), frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
   }
   if (scheme) {                                       // (the frame's rules, those no grid takes too, and its junctions:
     const own = new Set([...frame, ...edgeRules].map((j) => P.drawing[j]!));   //  the scheme's, never a figure's)

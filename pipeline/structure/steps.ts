@@ -326,7 +326,16 @@ export function placeInCells(cl: Claiming): void {
   }
 }
 
-/** 11. a scheme's own rules no table draws as line shapes, cut to the region */
+/** 11. what a white cover leaves of a table's rules that its rows and columns do not draw (too short to make a row: old AH
+ *  Chemistry 2014 MS Q10's 16 pt above its reactions), as line shapes */
+export function coverStubs(cl: Claiming): void {
+  const { s, pg, piece, r, out } = cl;
+  for (const t of out.filter((o): o is TableObj => o.kind === "table")) for (const { drawing, box } of t.grid.stubs ?? []) {
+    out.push({ id: s.next++, kind: "shape", piece, page: r.page, box, drawing, ...asLine(pg.drawings, drawing) });
+  }
+}
+
+/** 12. a scheme's own rules no table draws as line shapes, cut to the region */
 export function schemeRules(cl: Claiming): void {
   const { s, pg, piece, r, out } = cl, ds = pg.drawings;
   const tabled = new Set(out.flatMap((o) => (o.kind === "table" ? o.items : [])));

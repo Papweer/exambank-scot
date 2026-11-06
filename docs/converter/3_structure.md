@@ -316,11 +316,12 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
   stays a drawing; a row's rule lies between lines. (A free end alone took 1,037 questions' tables, most of them maths
   schemes' rules ending inside a cell.)
 - On what is a table without it (never a circuit's wires, cut at its components' white boxes), a rule's piece a white
-  cover painted after it spans across (`paintOuts`, `cover`) is cut where the cover hides it,
+  cover painted after it spans across, its stroke and all (`paintOuts`, `cover`; 0.3 pt of a rule past the cover's edge
+  still prints: old Higher Biology 2008 Q20's header cell), is cut where the cover hides it,
   so its rule is drawn only where it shows, the uprights then stopping short as below (old AH Chemistry 2014 MS Q10's
-  column rules behind its reactions, painted out in print). A piece left over it shorter than `STUB` is a stub, as
-  ever (that scheme's 16 pt stubs over its cover are not drawn: kept, they made a row too short for the diagram's
-  labels).
+  column rules behind its reactions, painted out in print). What is left that the grid's edges do not draw, too short
+  to make a row (that scheme's 16 pt above its cover), is drawn as line shapes of the frame (`Grid.stubs`, `coverStubs`):
+  as a row it was too short for the diagram's labels, and split the diagrams from their cell.
 - Column edges are the uprights' x, clustered within 1 pt, each the cluster's median by length (`placesOf`: Word's
   rows drift by a rule's width, and the rows printed longest say where the column is); row edges are the horizontals' y and the uprights' ends,
   clustered, within the uprights' extent.
@@ -467,7 +468,9 @@ edge for the page's parity, its drawings and vertical rules, and the drawn lines
   baseline takes its own: `lifted`, judged by its full-size glyphs, those `SCRIPT_SIZE` (0.88) of its median size or
   more: a step's number raised over its bullet is no level of it, Higher Mathematics 2019 scheme Q7's "at •⁵." under
   a numerator's line, ; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
-  "mol l⁻¹"), `x0`, `x1`, top, bottom, direction.
+  "mol l⁻¹"; a chunk of formulas alone on a line with none of its other glyphs on its baseline, that baseline a part of
+  the formula's own, takes the formula's: Higher Mathematics 2019 scheme Q6's dy/dx, its line dx's, the marks beside it
+  all raised), `x0`, `x1`, top, bottom, direction.
 - **Alone:** a record is alone when its line has one chunk, or it is the line's first and the others lie beyond a
   vertical rule or are marks right of it (`MARKLIKE`: "1", "½", "(2)", "2•"). Only alone records join others.
 - **Its right edge** is known before building. In a table cell (by its centre), the cell's right less the line's
@@ -559,7 +562,7 @@ below) and `_ms`. Neighbouring glyphs with the same attributes are one run. A fo
 | Attribute | Rule |
 |---|---|
 | `b`, `i` | The font's flags |
-| `sup`, `sub` | The line's levels. A chunk all raised or all lowered, with nothing on its line's baseline, is set where it printed, no script (a figure's "(b)"); text within 0.5 pt of a formula's baseline stands on it |
+| `sup`, `sub` | The line's levels. A chunk all raised or all lowered, with nothing on its line's baseline, is set where it printed, no script (a figure's "(b)"); text within 0.5 pt of a formula's baseline stands on it; text at the size and baseline of its chunk's level 0 is level 0, whatever its page line took it for (Higher Mathematics 2019 scheme Q13's "… to find f(x) award 0/5.", read past its f(x) on the larger formula's line) |
 | `size` | Where the glyph's size differs from what the style gives (the body's, or a script's share of it) by more than 0.05 pt (0.3 for a script) |
 | `sx`, `sy` | A glyph printed scaled (its vertical scale more than `SY_TOL`, 0.02, from 1), InDesign's horizontal and vertical scale: its size is the size of the text round it, the other axis its scale; `sx` where its height is nearer that size, else `sy`; to 0.1% (N5 CS 2014 Q11's wide hyphens) |
 | small caps | House-face capitals printed at 0.65 to 0.92 of sqa-font's width (`SMALL_CAPS`) are set at their share of the size, the chunk's median to the nearest 0.05; capitals as tall as them take it too (N5 D&M 2019 Q1's "Ø30") |

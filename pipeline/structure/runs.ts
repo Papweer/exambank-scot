@@ -152,7 +152,12 @@ export interface FormulaItem extends Placeholder { run: Run }
 export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx, ph: readonly FormulaItem[] = []): Run[] {
   const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
   const up = lifted(pg, chunk, ph), onFormula = up?.formula ? up.base : null, shift = up && !up.formula ? up.shift : 0;
-  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? v.lv(k) - shift : v.lv(k));
+  // (a line's text at the size and baseline of the chunk's full-size level 0 is level 0, whatever its page line took it for: Higher
+  //  Mathematics 2019 scheme Q13's "… to find f(x) award 0/5.", read past its f(x) on the line of the larger formula, 0.6 pt
+  //  higher; never a script at a script's size, an ion's charge on a line of its own, N5 Chemistry 2019 Q11's Ca²⁺CO₃²⁻)
+  const textAt = (k: number) => `${r2(v.y(k))}:${r2(v.size(k))}`, zero = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k)) && v.lv(k) === 0), largest = Math.max(0, ...zero.map((k) => v.size(k)));
+  const level0 = new Set(zero.filter((k) => v.size(k) >= SCRIPT_SIZE * largest).map(textAt));
+  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? (v.lv(k) && level0.has(textAt(k)) ? 0 : v.lv(k) - shift) : v.lv(k));
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
   const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif"

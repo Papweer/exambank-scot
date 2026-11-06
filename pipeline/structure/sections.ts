@@ -107,7 +107,10 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
         return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
       const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3))), cell = cellOf(x0, top, x1, bottom);
-      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
+      // (formulas alone, nothing of their line on its baseline: that is their own part's, their baseline theirs, Higher
+      //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
+      const own = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
+      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: own ?? lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
         dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, cell), cell });
     });
   });

@@ -153,6 +153,24 @@ test("runs: a Word equation's word in a text is set as its letters, bold or ital
   assert.deepEqual(out.map((r) => [r.s, r.b, r.i, r.font]), [["kJ", undefined, 1, "serif"], ["and", 1, undefined, "serif"]]);
 });
 
+test("runs: text at the size and baseline of its chunk's text is level 0, though its page line took it for a script of a larger formula (Higher Mathematics 2019 scheme Q13's \"… find f(x) award 0/5.\")", () => {
+  const pg = page([...set("to find", 40, () => 0, 0, { y: 100.6, sz: 11 }), ...set("fx", 150, () => 0, 0, { y: 100, sz: 13 }), ...set("award 0/5.", 166, () => 0, 0, { y: 100.6, sz: 11 })]), ln = pg.lines();
+  const k = Array.from({ length: pg.glyphs.n }, (_, i) => i), award = k.filter((i) => pg.glyphs.x[i]! >= 166);
+  assert.ok(award.every((i) => ln.lv[i] === -1), "the page line reads it as a subscript");
+  const out = runs(pg, ln, k.filter((i) => pg.glyphs.size[i] === 11), ctx).filter((r) => r.s?.includes("award"));   // (the formula's glyphs its own)
+  assert.equal(out[0]?.sub, undefined, JSON.stringify(out));
+  const alone = runs(pg, ln, award, ctx);             // (no text of its own level beside it: lifted's to say)
+  assert.equal(alone[0]?.sub, undefined, JSON.stringify(alone));
+});
+
+test("runs: a script at a script's size stays one though a small glyph of the chunk's level 0 stands on its baseline (N5 Chemistry 2019 Q11's Ca²⁺CO₃²⁻)", () => {
+  const pg = page([...set("Ca", 40, () => 0, 0, { y: 100, sz: 12 }), ...set("2+", 54, () => 0, 0, { y: 95, sz: 8 }), ...set("CO", 80, () => 0, 0, { y: 100, sz: 12 }), ...set("2-", 200, () => 0, 0, { y: 95, sz: 8 })]), ln = pg.lines();
+  const k = Array.from({ length: pg.glyphs.n }, (_, i) => i);
+  assert.equal(ln.lv[k.find((i) => pg.glyphs.c[i] === "+")!], 1);
+  assert.equal(ln.lv[k.find((i) => pg.glyphs.c[i] === "-")!], 0);   // (far from any base: level 0 on a line of its own)
+  assert.equal(runs(pg, ln, k, ctx).find((r) => r.s?.includes("+"))?.sup, 1);
+});
+
 test("lifted: a chunk's level is its full-size glyphs', a step's number raised over its bullet aside (Higher Mathematics 2019 scheme Q7's \"at •⁵.\" under a numerator's line)", () => {
   const course = loadCourse("higher-mathematics"), pg = loadDoc(course, "modern_2019_ms", buildNames(course)).page(38), g = pg.glyphs;
   const at = Array.from({ length: g.n }, (_, k) => k).filter((k) => Math.abs(g.y[k]! - 401) < 5 && g.x[k]! > 393 && g.x[k]! < 420);

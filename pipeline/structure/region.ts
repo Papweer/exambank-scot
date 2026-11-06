@@ -35,7 +35,7 @@ import type { Run } from "./runs.ts";
 import type { Section } from "./sections.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
-import { claimAnswers, claimFigures, claimFormulas, claimTables, claimTexts, claimUnderlines, placeInCells, schemeRules, serifLabels, type Claiming, type RegionText } from "./steps.ts";
+import { claimAnswers, claimFigures, claimFormulas, claimTables, claimTexts, claimUnderlines, coverStubs, placeInCells, schemeRules, serifLabels, type Claiming, type RegionText } from "./steps.ts";
 import { textContext } from "./style.ts";
 import type { Grid } from "./tables.ts";
 
@@ -107,6 +107,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   claimFigures(cl, text.style.size, text.mcq ? text.options : null);
   serifLabels(cl, text.run.fonts);
   placeInCells(cl);
+  coverStubs(cl);
   if (s.side === "ms") schemeRules(cl);
   return cl.out;
 }
