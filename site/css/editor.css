@@ -379,12 +379,12 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props .ed-alignseg .icon { width: 16px; height: 16px; }
 .ea-props .ed-pacts { padding: 0; border: 0; }
 .ea-props .hint { margin: 0; font-size: .86em; }
-.ea-props > .ed-props > details.ed-fold { position: relative; margin-left: auto; }
+.ea-props details.ed-fold { position: relative; }   /* (Layout's panel under its button, not the bar's corner: the maintainer, 2026-11-06) */
 .ea-props details.ed-fold > summary { display: inline-flex; align-items: center; gap: 4px; height: var(--ctl-sm); margin: 0; padding: 0 10px; border-radius: var(--r-btn); list-style: none;
                                       background: var(--surface0); color: var(--text); font-size: 13px; }
 .ea-props details.ed-fold > summary::-webkit-details-marker { display: none; }
 .ea-props details.ed-fold > summary .caret { width: 12px; height: 12px; }   /* (the chevron the bars' other menus have) */
-.ea-props details.ed-fold > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
+.ea-props details.ed-fold > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
                                          background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ea-props details.ed-fold > .ed-props :is(.ed-grid2, .ed-grid3) { display: grid; }
 .ea-props details.ed-fold > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }

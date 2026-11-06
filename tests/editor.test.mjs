@@ -832,10 +832,12 @@ async function details() {
     check(props.picked === ai && props.marks && !props.inPanel && props.fold === false && !props.x && props.size,
           "details: a text picked: its part's details in the panel, its size in the bars' row, its place and spacing under Layout", JSON.stringify(props));
     await page.click(".ea-props details[data-ed-fold] > summary");
+    const under = await page.evaluate(() => { const d = $(".ea-props details[data-ed-fold]"), s = d.querySelector("summary").getBoundingClientRect(), p = d.querySelector(":scope > .ed-props").getBoundingClientRect();
+      return Math.abs(p.left - s.left) < 1 && p.top >= s.bottom && p.top - s.bottom < 12; });   // (under its button, not the bar's corner: the maintainer, 2026-11-06)
     await page.evaluate(() => edPanels());
     const kept = await page.evaluate(() => $(".ea-props details[data-ed-fold]").open && $('.ea-props [data-ed-prop="x"]').checkVisibility());
     await page.click(".ea-props details[data-ed-fold] > summary");
-    check(kept, "details: Layout opened stays open as the panel is drawn again");
+    check(under && kept, "details: Layout opens under its button, and stays open as the panel is drawn again");
     for (let k = 0; k < 3 && await page.evaluate(() => ED.sels.length || ED.part); k++) await page.keyboard.press("Escape");
     check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: nothing picked, the panel keeps the part last picked in");
   }
