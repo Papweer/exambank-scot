@@ -17,7 +17,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
 import { DrawKind, printsWith } from "../pdf/paths.ts";
 import type { FigureObj, Side } from "../structure/region.ts";
-import { paintsIn } from "./svg.ts";
+import { coversOver, paintsIn } from "./svg.ts";
 import { EDGE } from "../structure/regions.ts";
 
 const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.RING]);
@@ -40,7 +40,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
     const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, rect, EDGE);
     // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
-    const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f.cluster)));
+    const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f)));
     out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));
     const ours = (owner: number) => head || owner === piece;   // (the header band's items, whatever piece holds them: its
                                                                //  rules and titles are the first row's members)
@@ -78,6 +78,8 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
         if ([...taken].some((j) => kind[j] === kind[d] && Math.abs(line(j)[0]! - at!) <= JOIN && (Math.abs(line(j)[1]! - s1!) <= JOIN || Math.abs(line(j)[2]! - s0!) <= JOIN))) { taken.add(d); out.drawings.push(d); grew = true; }
       }
     }
+    for (const i of coversOver(pg, out.drawings)) if (!out.paints.includes(i) && inside(pg.paintOuts.box, i)) out.paints.push(i);   // (what hides a rule in print
+                                                    // hides it in the print's plane: table rules cut at a cover, tables.ts)
     for (let p = 0; p < pg.pictures.n; p++) if (!out.textPictures.includes(p) && ours(m.picture[p]!) && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
     if (r === 0 && !head) out.above = Array.from({ length: pg.drawings.n }, (_, d) => d).filter((d) => {   // (a rule printed just above
       if (kind[d] !== DrawKind.H) return false;                                                            //  the first region, whoever's:

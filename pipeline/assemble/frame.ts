@@ -10,20 +10,21 @@
 // their cell, a figure's labels in their figure. A paper's answer spaces: each run of answer lines or box, and the
 // blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
-import { isAlnum } from "../core/chars.ts";
+import { isAlnum, isSpace } from "../core/chars.ts";
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
-import { layout } from "../core/site.ts";
+import { hasSerifChar, layout } from "../core/site.ts";
 import { rise } from "../../site/js/core/frame.js";
 import { median } from "../core/stats.ts";
 import { paperIndex } from "../index/spec.ts";
 import { Furn } from "../measures/furn.ts";
+import { TIMES } from "../pdf/faces.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import { WORKING, WORKING_ALONE, type Section, type Style } from "../structure/sections.ts";
-import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TableIR, TextIR } from "./ir.ts";
+import type { CellIR, FrameIR, ObjIR, RegionIR, SlotIR, SpaceIR, SpaceStyle, TableIR, TextIR } from "./ir.ts";
 import { RUN_ON } from "./exported.ts";
 import type { AnswerRun } from "../structure/answers.ts";
 
@@ -64,12 +65,21 @@ export function printedLines(sec: Section): NonNullable<TextIR["src"]> {
   return { x: sec.x, y: sec.y, lines: sec.lines.map((l) => ({ x0: l.x0, x1: l.x1, top: l.top, bottom: l.bottom, base: l.base, right: l.right })) };
 }
 
+/** a scheme's number's printed look where the site's (bold, at the frame's size, in its text's face) is not it: its run's
+ *  face, size and weight, b 0 printed regular (old Higher Mathematics 2007-09's large regular "1.06", old Higher
+ *  Geography's serif "Question 2:"); a paper's number is the house's, its text re-set */
+function numLook(run: Run): NonNullable<SlotIR["look"]> {
+  return { ...(run.font ? { font: run.font } : {}), ...(run.size !== undefined ? { size: run.size } : {}), ...(run.b ? {} : { b: 0 as const }) };
+}
+
 function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run: Run; base: number; size: number } {
-  const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim());
+  const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim()), fonts = ctx.doc(s.doc).fonts;
   const base = gs.length ? Math.max(...gs.map((k) => g.y[k]!)) : sl.box[3], size = gs.length ? Math.max(...gs.map((k) => g.size[k]!)) : style.size;
   const letters = gs.filter((k) => isAlnum(g.c[k]!));   // (a label's brackets may stand upright round its italic letter)
+  // (a scheme's number printed in Times is set in sqa-serif, as its text is: old Higher Geography's "Question 2:")
+  const serif = sl.slot === "num" && s.side === "ms" && gs.length > 0 && gs.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...sl.text].every((c) => isSpace(c) || hasSerifChar(c));
   const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(letters.length && letters.every((k) => g.italic[k] || g.slant[k]) ? { i: 1 as const } : {}),
-    ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}) };
+    ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}), ...(serif ? { font: "serif" as const } : {}) };
   return { run, base, size };
 }
 
@@ -85,7 +95,8 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
     case "slot": {
       const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run], style), h = base - y + 0.25 * size;
       return { o, x: o.box[0], y, w: 0, h, ir: { t: "slot", id: o.id, printed, x: o.box[0], y, w: 0, h, k: o.slot, fill: run,
-        ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}), ...(o.form ? { form: o.form } : {}) } };
+        ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}), ...(o.form ? { form: o.form } : {}),
+        ...(o.slot === "num" && s.side === "ms" ? { look: numLook(run) } : {}) } };
     }
     case "table": {
       const xs = o.grid.xs, ys = o.grid.ys, w = xs[xs.length - 1]! - xs[0]!, h = ys[ys.length - 1]! - ys[0]!;

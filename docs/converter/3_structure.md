@@ -221,7 +221,8 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 
 - **The number:** the glyphs whose centres lie in the index's number box grown by `PAD` (0.5 pt), left to right.
 - **Labels:** the glyphs in each label's index box. A label printed for several levels ("(b)(i)" over row b.i) is
-  split into each level's label on its own glyphs (`labelParts`), a stop after them the last's ("(b)(i)."). A single
+  split into each level's label on its own glyphs (`labelParts`); a stop after a label is the text's, drawn as printed
+  ("10(a).", "21(b)(i)."). A single
   level's label printed on a deeper part's
   row is that level's: "(iii)" on (iii)(A)'s row is (iii)'s (N5 CS 2016 Q19).
 - **Marks** (none for multiple choice): `index/marks.ts` `paperMarks`, read piece by piece with the index's marks
@@ -309,6 +310,17 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
   not both on uprights, is the words' underline and no rule of the grid (Higher CS 2015 MS Q14's "Reference Language",
   underlined from its column's rule, was its cell's foot drawn across the column); a row rule under a line filling its
   cell ends on the column's rules.
+- A level rule from an upright to a free end inside a cell, `FREE` (3 pt) or more from any upright, a glyph beside that
+  end standing across its level (within an em), is no cell side (`hangs`): a fraction's bar against its cell's side, on
+  the axis of the "=" or "×" before it (old AH Physics 2011 MS Q8's sin θ, 2013 Q5's, 2022 Q14 (d)(ii)'s 0.90×10³/d),
+  stays a drawing; a row's rule lies between lines. (A free end alone took 1,037 questions' tables, most of them maths
+  schemes' rules ending inside a cell.)
+- On what is a table without it (never a circuit's wires, cut at its components' white boxes), a rule's piece a white
+  cover painted after it spans across (`paintOuts`, `cover`) is cut where the cover hides it,
+  so its rule is drawn only where it shows, the uprights then stopping short as below (old AH Chemistry 2014 MS Q10's
+  column rules behind its reactions, painted out in print). A piece left over it shorter than `STUB` is a stub, as
+  ever (that scheme's 16 pt stubs over its cover are not drawn: kept, they made a row too short for the diagram's
+  labels).
 - Column edges are the uprights' x, clustered within 1 pt, each the cluster's median by length (`placesOf`: Word's
   rows drift by a rule's width, and the rows printed longest say where the column is); row edges are the horizontals' y and the uprights' ends,
   clustered, within the uprights' extent.

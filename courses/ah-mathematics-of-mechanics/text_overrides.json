@@ -1,0 +1,38 @@
+{
+ "modern_2024_p1_q19": [
+  {
+   "piece": "ms.b",
+   "was": "\\mathbf{r}=\\left(\\kern-0.11em\\begin{aligned}&-5.︀2t-12\\sin70^{\\circ}\\\\[0.11em]&12\\cos70^{\\circ}-19.︀3t\\end{aligned}\\right)",
+   "runs": [
+    {
+     "tex": "\\kern-0.55em\\lower{0.24em}{\\scriptstyle Q}{\\scriptstyle\\mathbf{r}}\\lower{0.24em}{\\scriptstyle P}=\\left(\\kern-0.11em\\begin{aligned}&-5.︀2t-12\\sin70^{\\circ}\\\\[0.11em]&12\\cos70^{\\circ}-19.︀3t\\end{aligned}\\right)"
+    }
+   ],
+   "why": "mark 6's relative displacement, printed QrP small (r 7.3 pt on the line, Q and P 8 pt dropped 3.2 pt), read as a full-size bold r with Q and P formulas of their own beside it, the r over the P: one formula as printed, from Q's place (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.b",
+   "was": "Q",
+   "nth": 1,
+   "runs": [],
+   "why": "mark 6's relative displacement, printed QrP small (r 7.3 pt on the line, Q and P 8 pt dropped 3.2 pt), read as a full-size bold r with Q and P formulas of their own beside it, the r over the P: one formula as printed, from Q's place (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.b",
+   "was": "P",
+   "nth": 1,
+   "runs": [],
+   "why": "mark 6's relative displacement, printed QrP small (r 7.3 pt on the line, Q and P 8 pt dropped 3.2 pt), read as a full-size bold r with Q and P formulas of their own beside it, the r over the P: one formula as printed, from Q's place (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.b",
+   "was": "\\left|\\rule[-0.51em]{0em}{1.53em}Q^{\\mathbf{r}}P\\right|^{2}=\\left(-5.︀2t-12\\sin70\\right)^{2}",
+   "runs": [
+    {
+     "tex": "\\left|\\rule[-0.51em]{0em}{1.53em}\\lower{0.27em}{\\scriptstyle Q}{\\scriptstyle\\mathbf{r}}\\lower{0.27em}{\\scriptstyle P}\\right|^{2}=\\left(-5.︀2t-12\\sin70\\right)^{2}"
+    }
+   ],
+   "why": "mark 7's |QrP|², printed as mark 6's, read Q^r P: as printed (the maintainer's review of 2026-11-06)"
+  }
+ ]
+}

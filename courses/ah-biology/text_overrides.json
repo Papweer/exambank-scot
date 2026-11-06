@@ -126,5 +126,69 @@
    ],
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   }
+ ],
+ "old_ah_2012_p4_q2": [
+  {
+   "piece": "ms.a",
+   "was": "individually",
+   "runs": [
+    {
+     "s": "individually characteristic / highly repeatable / outside body /"
+    }
+   ],
+   "w": 311.8,
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "characteristic",
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "highly",
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "repeatable",
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "outside",
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "body",
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "/",
+   "nth": 1,
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "/",
+   "nth": 1,
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "/",
+   "nth": 1,
+   "runs": [],
+   "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  }
  ]
 }

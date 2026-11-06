@@ -66,9 +66,9 @@ function labelParts(pg: PageModel, ids: number[], part: string, key: string): [s
     const own = part.split("."), at = own.lastIndexOf(t.replace(/[\s()]/g, ""));   //  level's, N5 CS 2016 Q19's "(iii)" on (iii)(A)'s)
     return [[at >= 0 && at < own.length - 1 ? own.slice(0, at + 1).join(".") : part, ids]];
   }
-  if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "").replace(/\.$/, "")) return [[part, ids]];
-  return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, k === tokens.length - 1 ? ids.length : m.index + m[0].length)]);   // (a stop
-}                                                   //  after them the last's: old Higher Mathematics 2015's "21(b)(i).")
+  if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "")) return [[part, ids]];
+  return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, m.index + m[0].length)]);
+}
 
 /** a scheme's number printed joined to the label after it ("10(a).", "1A"): its glyphs and the label's, or null */
 function leading(pg: PageModel, ids: number[], q: number): [number[], number[]] | null {
@@ -84,7 +84,9 @@ const numSlot = (pg: PageModel, page: number, ids: number[], joined: boolean): S
 function labels(ctx: QuestionContext, doc: string, pieces: readonly PieceSpec[], q: number | null = null): Slot[] {
   const out: Slot[] = [], seen = new Set<string>();
   for (const p of pieces) for (const lab of p.labels) {
-    const pg = ctx.page(doc, lab.page), all = glyphsIn(pg, lab.box), lead = q === null ? null : leading(pg, all, q), ids = lead ? lead[1] : all;
+    const pg = ctx.page(doc, lab.page), boxed = glyphsIn(pg, lab.box), lead = q === null ? null : leading(pg, boxed, q);
+    const own = lead ? lead[1] : boxed, stop = own.length > 1 && pg.glyphs.c[own.at(-1)!] === "." && pg.glyphs.c[own.at(-2)!] === ")";
+    const ids = stop ? own.slice(0, -1) : own;      // (a stop after the label is the text's, drawn as printed: "10(a).", "21(b)(i).")
     if (lead && !seen.has(`${lab.page}:${lead[0][0]}`)) { seen.add(`${lab.page}:${lead[0][0]}`); out.push(numSlot(pg, lab.page, lead[0], true)); }
     if (!ids.length) continue;
     for (const [part, gs] of labelParts(pg, ids, lab.part, p.key)) {

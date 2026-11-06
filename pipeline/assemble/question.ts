@@ -183,7 +183,8 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
 /** words a printed paper lost or misprinted, put right by hand (the course's text_overrides.json: {question id: [{piece
  *  ("stem", "a.i", "ms.<key>" for a marking row), after (the words a run ends with, once in the piece) or was (a run's
  *  whole text or a formula run's whole LaTeX, or a paragraph's its runs spell, once in the piece: revised AH Biology 2014
- *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box), runs
+ *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box; nth, the
+ *  nth of several alike still there, in the frame's order, from 1: a line's three "/" printed apart), runs
  *  (text runs and line breaks put in after it, or in its place, a formula's keeping its printed box), w (the text's width,
  *  where runs join a printed line's words set as texts apart: old Higher Biology 2012 MS Q5's), why}]}; nothing
  *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
@@ -195,15 +196,21 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
   for (const fix of textFixes(ctx)) {
     const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
     const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
-    const spots: [TextIR, Run[], number, number][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)
-    if (frame && style) for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) {
-      p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was || r.tex === fix.was) spots.push([o, p.runs, put ? k + 1 : k, put ? 0 : 1]); });
-      if (!put && p.runs.length > 1 && p.runs.every((r) => r.s !== undefined) && p.runs.map((r) => r.s).join("") === fix.was) spots.push([o, p.runs, 0, p.runs.length]);
+    const spots: [TextIR, Run[], number, number, ObjIR | null][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)
+    if (frame && style) for (const [o, holder] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) {
+      p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was || r.tex === fix.was) spots.push([o, p.runs, put ? k + 1 : k, put ? 0 : 1, holder]); });
+      if (!put && p.runs.length > 1 && p.runs.every((r) => r.s !== undefined) && p.runs.map((r) => r.s).join("") === fix.was) spots.push([o, p.runs, 0, p.runs.length, holder]);
     }
-    if (spots.length !== 1) { stale.push(`text_overrides.json ${fix.piece} "${fix.was ?? fix.after}" found ${spots.length} times`); continue; }
-    const [t, runs, at, n] = spots[0]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
+    const pick = fix.nth === undefined ? (spots.length === 1 ? 0 : -1) : fix.nth - 1;   // (nth: one of several alike, the frame's order)
+    if (!spots[pick]) { stale.push(`text_overrides.json ${fix.piece} "${fix.was ?? fix.after}"${fix.nth ? ` #${fix.nth}` : ""} found ${spots.length} times`); continue; }
+    const [t, runs, at, n, holder] = spots[pick]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
     const formula = n === 1 && runs[at]!.tex !== undefined ? runs[at]! : null;   // (a formula's LaTeX put right keeps its printed box and settings)
     runs.splice(at, n, ...fix.runs.map((r) => (formula && r.tex !== undefined ? { ...formula, ...r } : { ...r })));
+    if (t.paras.every((p) => !p.runs.length)) {     // (a text left with no runs goes: a stretched line's words, joined into its first)
+      const list = holdingList(frame!, holder, t);
+      list.splice(list.indexOf(t), 1);
+      continue;
+    }
     if (fix.w !== undefined) t.w = fix.w;             // (its width too: a line's words printed as texts apart, joined into the first)
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
@@ -211,6 +218,13 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
     edited.add(t);
   }
   return { stale, edited };
+}
+
+/** the list an object stands in: its frame's, its table cell's or its group's */
+function holdingList(frame: FrameIR, holder: ObjIR | null, o: ObjIR): ObjIR[] {
+  if (!holder) return frame.objects;
+  if (holder.t === "table") return holder.cells.find((c) => c.children.includes(o))!.children;
+  return holder.t === "group" ? holder.children : frame.objects;
 }
 
 /** the question's sides assembled and re-set, before they are written: what the writer reads */
@@ -333,7 +347,7 @@ class QuestionWriter {
   /** a figure's file, made by replay (the white painted inside its box drawn by it; its bonds' ends moved with their re-set
    *  atoms, bends, its box grown to hold them): its name and how far its box grew each way [left, top, right, bottom] */
   private figure(fig: number, bends?: number[][], whole = false): { name: string; grew: number[] } {
-    const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);
+    const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f);
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
     const mine = whole ? [] : this.a.moves.filter((m) => m.side === s.side && m.page === f.page);   // (its ink a move moves: within
     const ops = opsIn(pg, raw, mine), shift = shifts(ops), own = new Map([...shift].filter(([op]) => sel.ops[op]));   //  its file, its
@@ -369,7 +383,7 @@ class QuestionWriter {
         }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
-      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.k === "label" && o.fill.i ? { i: 1 } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o) };
+      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.k === "label" && o.fill.i ? { i: 1 } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o), ...o.look };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke, ...(o.rowkeys ? { rowkeys: o.rowkeys } : {}) };
       case "group": if (o.role === "option") return { ...base, role: "option", key: o.key, w: r2(o.w), h: r2(o.h),
@@ -410,13 +424,14 @@ class QuestionWriter {
       objects: objs.map((o) => this.object(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
   }
 
-  /** each re-set side's report in the work file, its objects by their ids */
+  /** each re-set side's report in the work file, its objects by their ids (an overlap with an object a hand move moved
+   *  whole left out: measured before the move, which answers it, old AH Physics revised 2015 Q12's "signal generator") */
   resetReports(): void {
-    const { resets, work } = this.a, ids = this.ids;
+    const { resets, work, moved } = this.a, ids = this.ids;
     for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
       const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
       (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-        shrunk: name(r.shrunk), overflow: name(r.overflow), squeezed: name(r.squeezed), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
+        shrunk: name(r.shrunk), overflow: name(r.overflow), squeezed: name(r.squeezed), overlaps: r.overlaps.filter((f) => !moved.has(f.a) && !moved.has(f.b)).map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
         ...(r.grid ? { grid: r.grid } : {}) };
     }
   }

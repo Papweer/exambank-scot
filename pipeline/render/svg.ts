@@ -5,7 +5,9 @@
 //   selectionOf(raw, pg, items) -> Selection: the ops (whole, or partial: a text op's glyph rows, a path op's
 //   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings);
 //   a tile picture's cell whole
-//   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
+//   paintsIn(pg, fig) -> the white a figure paints over its ink, drawn by it: the paint-outs whose middle is inside its
+//   box, and the covers over some of its ink, painted after it (a label's white backing cutting its line, old AH
+//   Physics 2014 Q7's "105 mm" across its arrow, a figure of its own)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
 //   round(svg), roundPath(d, places): its numbers rounded; slim(svg): without default attributes or a clip path twice;
 //   prune(svg) -> the SVG without empty groups, unused clip paths and the definitions nothing drawn uses
@@ -72,13 +74,25 @@ export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: read
   return { ops, cmds, glyphs };
 }
 
-export function paintsIn(pg: PageModel, box: Box): number[] {
-  const po = pg.paintOuts, out: number[] = [];
+export function paintsIn(pg: PageModel, fig: { cluster: Box; drawings: readonly number[] }): number[] {
+  const po = pg.paintOuts, box = fig.cluster, over = new Set(coversOver(pg, fig.drawings)), out: number[] = [];
   for (let i = 0; i < po.n; i++) {
     const cx = (po.box[4 * i]! + po.box[4 * i + 2]!) / 2, cy = (po.box[4 * i + 1]! + po.box[4 * i + 3]!) / 2;
-    if (box[0] <= cx && cx <= box[2] && box[1] <= cy && cy <= box[3]) out.push(i);
+    if ((box[0] <= cx && cx <= box[2] && box[1] <= cy && cy <= box[3]) || over.has(i)) out.push(i);
   }
   return out;
+}
+
+/** the white covers painted over some of these drawings, after them */
+export function coversOver(pg: PageModel, drawings: readonly number[]): number[] {
+  const po = pg.paintOuts, ds = pg.drawings, out: number[] = [];
+  for (let i = 0; i < po.n; i++) if (po.cover[i] && drawings.some((d) => ds.seq[d]! < po.seq[i]! && boxesMeet(ds.box, d, po.box, i))) out.push(i);
+  return out;
+}
+
+/** two boxes overlap (each 4 numbers at its index in its array), not only touch */
+function boxesMeet(a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number): boolean {
+  return a[4 * i]! < b[4 * j + 2]! && b[4 * j]! < a[4 * i + 2]! && a[4 * i + 1]! < b[4 * j + 3]! && b[4 * j + 1]! < a[4 * i + 3]!;
 }
 
 /** a number to `places` decimals (a matrix entry keeps 4 significant digits at least: a glyph's scale) */

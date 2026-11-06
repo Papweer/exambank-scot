@@ -8,8 +8,9 @@ import { grids } from "../../structure/tables.ts";
 
 type Line = ({ h: [number, number, number] } | { v: [number, number, number] } | { head: [number, number][] }) & { w?: number };
 
-/** a page of black rules (h: [x0, x1, y], v: [x, y0, y1]; 0.48 pt wide, else w) and filled triangles (arrowheads) */
-function page(lines: Line[]): PageModel {
+/** a page of black rules (h: [x0, x1, y], v: [x, y0, y1]; 0.48 pt wide, else w) and filled triangles (arrowheads);
+ *  covers, white boxes painted over them all; glyphs, [character, box] at 10 pt */
+function page(lines: Line[], covers: Box[] = [], glyphs: [string, Box][] = []): PageModel {
   const kind: number[] = [], box: number[] = [], fill: number[] = [], start = [0], ik: number[] = [], xy: number[] = [], widths: number[] = [];
   for (const l of lines) {
     if ("head" in l) {
@@ -30,7 +31,10 @@ function page(lines: Line[]): PageModel {
     width: Float32Array.from(widths), dash: new Uint8Array(n), seq: Int32Array.from({ length: n }, (_, i) => i), op: new Int32Array(n), op2: new Int32Array(n).fill(-1),
     items: { start: Int32Array.from(start), kind: Uint8Array.from(ik), xy: Float64Array.from(xy), cmd: new Int32Array(ik.length) } };
   let rules: ReturnType<typeof buildRules> | undefined;
-  const pg = { index: 0, w: 600, h: 800, drawings, glyphs: { n: 0 }, rules: () => (rules ??= buildRules(pg as never)) };   // (no text)
+  const paintOuts = { n: covers.length, box: Float64Array.from(covers.flat()), seq: Int32Array.from(covers, (_, i) => n + i), op: new Int32Array(covers.length), cover: new Uint8Array(covers.length).fill(1) };
+  const g = { n: glyphs.length, c: glyphs.map(([c]) => c), box: Float64Array.from(glyphs.flatMap(([, b]) => b)), size: Float32Array.from(glyphs, () => 10),
+    dir: new Uint8Array(glyphs.length), y: Float64Array.from(glyphs, ([, b]) => b[3]) };
+  const pg = { index: 0, w: 600, h: 800, drawings, paintOuts, glyphs: g, rules: () => (rules ??= buildRules(pg as never)) };
   return pg as never;
 }
 const all = () => true, region: Box = [0, 0, 600, 800];
@@ -50,6 +54,26 @@ test("tables: a ruled grid, a cell spanning where its side is not drawn", () => 
   assert.deepEqual(g!.ys, ys);
   assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), [[0, 0, 1, 1], [0, 1, 1, 2], [1, 0, 1, 1], [1, 1, 1, 1], [1, 2, 1, 1]]);
   assert.deepEqual(g!.rules.v, [[0, 0, 2], [1, 0, 2], [2, 1, 2], [3, 0, 2]]);
+});
+
+test("tables: a level rule from an upright to a free end inside its cell is no cell side: a fraction's bar against the cell's side (old AH Physics 2011 MS Q8)", () => {
+  const xs = [50, 150, 350], ys = [100, 200];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), ...xs.map((x) => ({ v: [x, 100, 200] as [number, number, number] })), { h: [166, 349.4, 150] }];
+  const words: Box[] = [...fill(xs, ys), [170, 140, 200, 148], [200, 152, 230, 160]];
+  const [g] = grids(page(lines, [], [["=", [156, 146, 162, 154]]]), region, all, all, words, false);
+  assert.deepEqual(g!.ys, ys);
+  assert.deepEqual(g!.rules.h, [[0, 0, 2], [1, 0, 2]]);
+  const [row] = grids(page(lines), region, all, all, words, false);   // (no sign on its level beside its free end: a row's rule)
+  assert.deepEqual(row!.ys, [100, 150, 200]);
+});
+
+test("tables: a white cover painted over a table's uprights cuts them: drawn where they show, the cells under it one (old AH Chemistry 2014 MS Q10)", () => {
+  const xs = [50, 150, 250, 350], ys = [100, 300];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), ...xs.map((x) => ({ v: [x, 100, 300] as [number, number, number] }))];
+  const [g] = grids(page(lines, [[120, 150, 280, 250]]), region, all, all, fill(xs, ys), false);
+  assert.deepEqual(g!.ys, [100, 150, 250, 300]);
+  assert.deepEqual(g!.rules.v, [[0, 0, 3], [1, 0, 1], [1, 2, 3], [2, 0, 1], [2, 2, 3], [3, 0, 3]]);
+  assert.ok(g!.cells.some((c) => c.r === 1 && c.c === 0 && c.cs === 3), JSON.stringify(g!.cells));
 });
 
 test("tables: graph paper with few words is a graph's grid, no table", () => {

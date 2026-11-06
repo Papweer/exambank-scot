@@ -31,6 +31,8 @@ import type { PageModel } from "../pdf/page.ts";
 
 export const GRAPH = 14, BEYOND = 3.0, NARROW = 20.0, ONE_LINE = 20.0;
 export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5;
+export const FREE = 3.0;            // pt: a level rule's end this far from any upright is free, inside a cell (a fraction's bar)
+const COVER_EDGE = 0.1;             // pt: a cover spans a rule across when its sides are this close to the rule's, or past
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
 export const JUNCTION = 1.0;        // pt: a drawing no wider, and too short for a rule, touching two of the frame's rules, is where they meet (Word's joints, up to 1.9 pt at a nested table's rows: Higher Fashion and Textile Technology 2022 MS)
@@ -355,11 +357,35 @@ function underline(pg: PageModel, r: Rule, rules: readonly Rule[]): boolean {
   return !(upright(r.from) && upright(r.to));
 }
 
+/** a level rule from an upright to a free end inside a cell, FREE or more from any upright, a glyph beside that end
+ *  standing across its level: a fraction's bar against its cell's side, on the axis of the "=" before it (old AH Physics
+ *  2011 MS Q8's sin θ), never a cell's side; a row's rule lies between lines */
+function hangs(pg: PageModel, r: Rule, rules: readonly Rule[]): boolean {
+  if (r.axis !== 0 || r.virtual) return false;
+  const at = (x: number, d: number) => rules.some((u) => u.axis === 1 && !u.virtual && Math.abs(u.at - x) <= d && u.from <= r.at + TOUCH && u.to >= r.at - TOUCH);
+  const free = at(r.from, TOUCH) && !at(r.to, FREE) ? r.to : at(r.to, TOUCH) && !at(r.from, FREE) ? r.from : null;
+  if (free === null) return false;
+  const g = pg.glyphs, out = free === r.to ? 1 : -1;
+  for (let k = 0; k < g.n; k++) {
+    if (isSpace(g.c[k]!) || !(g.box[4 * k + 1]! < r.at && r.at < g.box[4 * k + 3]!)) continue;
+    const gap = out > 0 ? g.box[4 * k]! - free : free - g.box[4 * k + 2]!;
+    if (gap >= -TOUCH && gap <= g.size[k]!) return true;
+  }
+  return false;
+}
+
 /**
  * the tables of a region: its rules are the drawings `take` accepts (in the region, not furniture, not claimed but by
  * a table), `words` its text's boxes (a graph's grid tells itself by them); `scheme` for a scheme's side
  */
 export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, inRegion: (d: number) => boolean, words: readonly Box[], scheme: boolean): Grid[] & { frame?: number[] } {
+  const out = gridsWith(pg, rect, take, inRegion, words, scheme, true);   // (a bar left out never makes a table: a diagram's line
+  if (!out.hung) return out;                                              //  gone, what is left passing for one, old Human Biology 2008 Q4)
+  const before = gridsWith(pg, rect, take, inRegion, words, scheme, false);
+  return out.length > before.length ? before : out;
+}
+
+function gridsWith(pg: PageModel, rect: Box, take: (d: number) => boolean, inRegion: (d: number) => boolean, words: readonly Box[], scheme: boolean, bars: boolean): Grid[] & { frame?: number[]; hung?: boolean } {
   const rl = pg.rules(), ds = pg.drawings, P = rl.pieces, C = rl.chains;
   const ok = new Uint8Array(ds.n);
   for (let d = 0; d < ds.n; d++) {
@@ -389,6 +415,12 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     flush();
   }
   for (let i = rules.length - 1; i >= 0; i--) if (underline(pg, rules[i]!, rules)) rules.splice(i, 1);
+  let hung = false;
+  if (bars) for (let i = rules.length - 1; i >= 0; i--) if (hangs(pg, rules[i]!, rules)) {
+    if (TRACING) trace("tables.hangs", rules[i]!.pieces.map((j) => drawingSubject(pg, P.drawing[j]!)));
+    rules.splice(i, 1);
+    hung = true;
+  }
   // uprights running past the region's top or bottom: cut at its edge when a line or more past it; on a scheme's
   // side the edge joins them, and those ending within NEAR inside it, as a border (virtual: it draws nothing), so a
   // row's columns are one table though its borders are the next row's or the header's
@@ -415,6 +447,20 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   }                                                                                                     //  edge cut there: a column left out, index/columns.ts)
   const seg = (j: number): Seg => { const [from, to] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; return { at: P.at[j]!, from, to, piece: j }; };
   const segsOf = (ids: readonly number[], axis: 0 | 1) => ids.flatMap((i) => (rules[i]!.axis === axis ? rules[i]!.pieces.map(seg) : [])).filter((s) => s.to > s.from || axis === 0);
+  // (a table's rules cut where a white cover painted after them hides them, spanning them across: drawn where they show, old
+  //  AH Chemistry 2014 MS Q10's uprights behind its reactions; only what is a table without the cut: a circuit's wires,
+  //  cut at its components' white boxes, stay a figure's, N5 Engineering Science 2017 Q8)
+  const po = pg.paintOuts;
+  const shown = (s: Seg, a: 0 | 1): Seg[] => {
+    const j = s.piece, lo = P.box[4 * j + (a === 0 ? 1 : 0)]!, hi = P.box[4 * j + (a === 0 ? 3 : 2)]!;
+    let parts: [number, number][] = [[s.from, s.to]];
+    for (let i = 0; i < po.n; i++) {
+      if (!po.cover[i] || po.seq[i]! < ds.seq[P.drawing[j]!]! || po.box[4 * i + (a === 0 ? 1 : 0)]! > lo + COVER_EDGE || po.box[4 * i + (a === 0 ? 3 : 2)]! < hi - COVER_EDGE) continue;
+      const c0 = po.box[4 * i + (a === 0 ? 0 : 1)]!, c1 = po.box[4 * i + (a === 0 ? 2 : 3)]!;
+      parts = parts.flatMap(([f, t]): [number, number][] => (c1 <= f || c0 >= t ? [[f, t]] : ([[f, c0], [c1, t]] as [number, number][]).filter(([x, y]) => y - x > TOUCH)));
+    }
+    return parts.map(([f, t]) => ({ ...s, from: f, to: t }));
+  };
   let comps = components(rules, rules.map((_, i) => i));
   const hs = heads(pg, inRegion);
   if (hs.length) comps = comps.filter((c) => !c.some((i) => rules[i]!.pieces.some((j) => arrowed({ axis: rules[i]!.axis, at: P.at[j]!, from: P.from[j]!, to: P.to[j]! }, hs)))
@@ -422,7 +468,8 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   const width = (j: number) => Math.max(P.axis[j] === 0 ? P.box[4 * j + 3]! - P.box[4 * j + 1]! : P.box[4 * j + 2]! - P.box[4 * j]!, ds.width[P.drawing[j]!] ?? 0);
   const drawing = (j: number) => P.drawing[j]!;
   let frame = new Set<number>();
-  const out: Grid[] & { frame?: number[] } = [];
+  const out: Grid[] & { frame?: number[]; hung?: boolean } = [];
+  out.hung = hung;
   if (scheme) {
     const all = rules.map((_, i) => i);
     const unreached: number[] = [];
@@ -438,8 +485,13 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     });
   }
   for (const c of comps) {
-    const g = grid(segsOf(c, 0), segsOf(c, 1), words, width, drawing);
-    if (g) out.push({ ...g, frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
+    const whole = grid(segsOf(c, 0), segsOf(c, 1), words, width, drawing);
+    if (!whole) continue;
+    const H = segsOf(c, 0), V = segsOf(c, 1), H1 = H.flatMap((h) => shown(h, 0)), V1 = V.flatMap((v) => shown(v, 1));
+    const cut = H1.length !== H.length || V1.length !== V.length || H1.some((h, k) => h.from !== H[k]!.from || h.to !== H[k]!.to) || V1.some((v, k) => v.from !== V[k]!.from || v.to !== V[k]!.to);
+    if (cut && TRACING) trace("tables.covered", c.flatMap((i) => rules[i]!.pieces.slice(0, 1).map((j) => drawingSubject(pg, P.drawing[j]!))));
+    const g = cut ? { ...(grid(H1, V1, words, width, drawing) ?? whole), drawings: whole.drawings } : whole;
+    out.push({ ...g, frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
   }
   if (scheme) {                                       // (the frame's rules, those no grid takes too, and its junctions:
     const own = new Set([...frame, ...edgeRules].map((j) => P.drawing[j]!));   //  the scheme's, never a figure's)

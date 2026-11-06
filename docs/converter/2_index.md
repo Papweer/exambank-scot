@@ -221,7 +221,8 @@ Mechanics 2016 Q13's e^(x/12): each numerator had been the question before's, a 
 the foot of its last). It repeats from the new top until nothing rises.
 
 A part's start climbs over its label's line only as far as that line's text runs (`textEnd` in `index/parts.ts`): the
-words within a line's height of the label, on to the first gutter wider than `WORD_APART`. What stands past the
+words within a line's height of the label, and character-sized drawn shapes (`OUTLINE`, 1.5 of the label's height: a
+formula printed as outlines, AH Mathematics 2019 P1 Q1 (c), Q4 (a)), on to the first gutter wider than `TEXT_GUTTER` (30 pt). What stands past the
 gutter is no part of the line: a figure beside the text, reaching up, had given (a) and (b) one start and (a) no
 region (old Higher Mathematics 2009 Q5, Q7), and (c) (b)'s last line and mark (2008 Q2).
 

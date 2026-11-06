@@ -8,7 +8,7 @@ import { readJsonOr } from "../core/json.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Run } from "../structure/runs.ts";
 
-export interface TextFix { piece: string; after?: string; was?: string; runs: Run[]; w?: number }
+export interface TextFix { piece: string; after?: string; was?: string; nth?: number; runs: Run[]; w?: number }
 
 export function textFixes(ctx: QuestionContext): TextFix[] {
   return readJsonOr<Record<string, TextFix[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];

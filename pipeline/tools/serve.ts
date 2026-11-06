@@ -168,14 +168,23 @@ function stackOriginal(c: string, id: string, side: "paper" | "ms", mark: { page
   if (side === "ms" && q.ms_head) frames.unshift({ key: "head", f: q.ms_head });
   const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? (readJson(wf) as Work).objects : {});
   const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0;
-  const laid = frames.map(({ key, f }) => {           // (each region's clip, page coordinates: the frame's, grown to its print;
-    const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f, work);   //  its place in the block, frame
-    const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
+  const clipped = frames.map(({ f }) => {            // (each region's clip, page coordinates: the frame's, grown to its print)
+    const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f, work);
+    return f.source.map((s, k) => {
       const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], foot = s.at[1] + bottom - s.dy;   // (down to its region's foot: a frame set taller
       const b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.rect ? Math.min(foot, s.rect[3]) : foot];                //  than its print would show the next part's top)
       const grown = e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
-      return s.rect ? [Math.max(grown[0]!, s.rect[0] - EDGE), grown[1]!, Math.min(grown[2]!, s.rect[2] + EDGE), grown[3]!] : grown;   // (across, within its region:
-    });                                                                                   //  a right column's question from its column, not the page's edge)
+      const clip = s.rect ? [Math.max(grown[0]!, s.rect[0] - EDGE), grown[1]!, Math.min(grown[2]!, s.rect[2] + EDGE), grown[3]!] : grown;   // (across, within its region:
+      return { clip, own: e ? e[3] + EDGE : -Infinity, page: s.page, doc: s.doc };                                                        //  a right column's question from its column, not the page's edge)
+    });
+  });
+  const stack = clipped.flat();                       // (a region's crop stops where the next one's, grown up to its print, starts on
+  for (let k = 0; k + 1 < stack.length; k++) {        //  its page, never above its own print: the band once, in the region whose
+    const a = stack[k]!, b = stack[k + 1]!;           //  formula's top it is, AH Mathematics 2019 P1 Q4's numerators)
+    if (a.doc === b.doc && a.page === b.page && b.clip[1]! < a.clip[3]! && b.clip[1]! > a.clip[1]!) a.clip[3] = Math.max(b.clip[1]!, a.own);
+  }
+  const laid = frames.map(({ key, f }, n) => {        // (its place in the block, frame coordinates, after the one before)
+    const clips = clipped[n]!.map((c) => c.clip);
     const extra = more(key);
     const L = Math.min(...clips.map((b, k) => b[0]! - f.source[k]!.at[0]), extra?.[0] ?? Infinity), R = Math.max(...clips.map((b, k) => b[2]! - f.source[k]!.at[0]), extra?.[2] ?? -Infinity);
     const lift = clips[0]![1]! - f.source[0]!.at[1], tops: number[] = [];

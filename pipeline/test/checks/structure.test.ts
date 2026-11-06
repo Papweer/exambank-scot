@@ -38,8 +38,8 @@ test("slots: a scheme's number is on its row's first line at its left, under a f
   }
 });
 
-test("slots: a scheme's number printed joined to its label is the number's slot, shown as printed (Higher 2015 Q10's \"10(a).\", old Biology's \"2A\")", () => {
-  for (const [c, id, n, label] of [["higher-mathematics", "modern_2015_p1_q10", "10", "(a)."], ["higher-biology", "old_higher_2011_p3_q2", "2", "A"]] as const) {
+test("slots: a scheme's number printed joined to its label is the number's slot, shown as printed, its stop the text's (Higher 2015 Q10's \"10(a).\", old Biology's \"2A\")", () => {
+  for (const [c, id, n, label] of [["higher-mathematics", "modern_2015_p1_q10", "10", "(a)"], ["higher-biology", "old_higher_2011_p3_q2", "2", "A"]] as const) {
     const s = msSlots(c, id), nums = s.filter((x) => x.kind === "num");   // (each alternative's: "2A", "2B")
     assert.ok(nums.length && nums.every((x) => x.text === n && x.form === "#"), `${id}: ${JSON.stringify(nums)}`);
     assert.ok(s.some((x) => x.kind === "label" && x.text === label), id);

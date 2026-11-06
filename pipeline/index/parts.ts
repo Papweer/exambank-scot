@@ -12,6 +12,7 @@ import { grids } from "../structure/tables.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
 import { byMarks, pastMark } from "./aftermarks.ts";
+import { DrawKind } from "../pdf/paths.ts";
 import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, type Found, type TreePart } from "./labels.ts";
@@ -58,16 +59,23 @@ function injected(ix: IxDoc, labels: ReturnType<typeof labelsIn>, page: number, 
  *  reaching up no reason to start the part higher: it gave a figure's (a) and (b) one start and (a) no region (old Higher
  *  Mathematics 2009 Q5, Q7), and (c) (b)'s last line and mark (2008 Q2) */
 function textEnd(pg: IxPage, label: Box, right: number): number {
-  const h = label[3] - label[1], ws = wordsIn(pg, [label[2] + 0.5, label[1] - h, right, label[3] + h]).sort((a, b) => a.box[0] - b.box[0]);
-  let end = ws[0]?.box[2] ?? label[2];
-  for (const w of ws) {
-    if (w.box[0] - end > TEXT_GUTTER) break;
-    end = Math.max(end, w.box[2]);
+  const h = label[3] - label[1], y0 = label[1] - h, y1 = label[3] + h, x0 = label[2] + 0.5, ds = pg.model.drawings;
+  const spans: [number, number][] = wordsIn(pg, [x0, y0, right, y1]).map((w) => [w.box[0], w.box[2]]);
+  for (let d = 0; d < ds.n; d++) {                  // (a formula printed as outlines is its line's text, its characters drawn
+    const b = ds.box.subarray(4 * d, 4 * d + 4);    //  shapes: AH Mathematics 2019 P1 Q1 (c), Q4 (a), the gutter past "Express" no gutter)
+    if (ds.kind[d] === DrawKind.SHAPE && b[2]! - b[0]! <= OUTLINE * h && b[3]! - b[1]! <= OUTLINE * h && b[0]! >= x0 && b[2]! <= right && b[1]! < y1 && b[3]! > y0) spans.push([b[0]!, b[2]!]);
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  let end = spans[0]?.[1] ?? label[2];
+  for (const [a, b] of spans) {
+    if (a - end > TEXT_GUTTER) break;
+    end = Math.max(end, b);
   }
   return end;
 }
 
 const TEXT_GUTTER = 30;             // pt
+const OUTLINE = 1.5;                // of the label's height: a drawn shape no larger either way is a character
 
 /** regions from (seg, y) to (seg, y), or to the last region's end */
 function between(segs: Region[], start: [number, number], end: [number, number] | null): Region[] {

@@ -1,0 +1,17 @@
+{
+ "revised_ah_2015_p1_q12": [
+  {
+   "side": "paper",
+   "page": 20,
+   "box": [
+    152,
+    493,
+    206,
+    524
+   ],
+   "dx": -23.8,
+   "dy": 0,
+   "why": "Figure 12C's \"signal generator\", printed beside the circuit, stayed at its printed place while the re-set paper's grid moved the circuit 23.8 pt left, so it ran into the generator's symbol: moved with it (the maintainer's review of 2026-11-06)"
+  }
+ ]
+}

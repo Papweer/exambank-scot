@@ -20,7 +20,8 @@ export interface TextIR extends Base {
 }
 export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks" | "key"; part?: string | null; steps?: number[]; fill: Run;
   key?: string;                     // (a table row's option letter: its key slot's own; an option group's slot takes the group's)
-  form?: string }                   // (a number's printed form its text cannot say: one joined to its label, "#")
+  form?: string;                    // (a number's printed form its text cannot say: one joined to its label, "#")
+  look?: { font?: string; size?: number; b?: 0 } }   // (a scheme's number's printed look, where the site's is not it)
 export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
 export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number;
   rowkeys?: string[];               // (the option each row is: a "which row is correct?" table)

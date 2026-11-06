@@ -569,7 +569,9 @@ of MuPDF's devices (`pdf/replay.ts`, [1_reading.md](1_reading.md)).
 
 **A selection** (`selectionOf(raw, pg, items)`) marks the operations that draw the items: whole, or partial (a text
 operation's glyph rows, a path's commands, a rectangle with its moves), and the paint-outs over them (white painted
-over ink, which the page model keeps apart from drawings: `paintsIn`, those whose middle is in the figure's box). A
+over ink, which the page model keeps apart from drawings: `paintsIn`, those whose middle is in the figure's box, and the
+covers over some of its ink painted after it, a label's white backing cutting a line its own figure holds, old AH
+Physics 2014 Q7's "105 mm" across its arrow). A
 tile picture (a tiling pattern's fill) takes its cell whole, every operation to its END_TILE: the cell's operations are
 never page items, and without them the pattern is written empty (AH CS 2026 Q4's snakes lost their spots).
 
