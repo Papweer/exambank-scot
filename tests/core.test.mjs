@@ -165,6 +165,9 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   const got = [fill("Question #", "14."), fill("1.##", "6."), fill("2.##", "11."), fill("1.##", "123."), fill(undefined, "4.")];
   check(JSON.stringify(got) === JSON.stringify([["Question 14", null], ["1.06", null], ["2.11", null], ["1.123", null], ["4.", null]]) && numberIn("1.##", 5) === "1.05",
         "scheme: a number in its slot's form, a code's padded with zeros, in the first slot only", JSON.stringify(got));
+  const look = o => filled({ objects: [{ t: "slot", k: "num", ...o }] }, null, null, { num: "2." }).objects[0]._fill;
+  check(JSON.stringify(look({})) === '{"s":"2.","b":1}' && JSON.stringify(look({ form: "Question #:", font: "serif", size: 12, b: 0 })) === '{"s":"Question 2:","b":0,"font":"serif","size":12}',
+        "scheme: a number bold at its text's size, or in its printed weight, face and size", JSON.stringify([look({}), look({ font: "serif", size: 12, b: 0 })]));
 }
 
 // rebreak.js: a paragraph as atoms and back, as it was
