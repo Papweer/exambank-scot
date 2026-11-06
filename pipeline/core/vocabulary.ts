@@ -8,7 +8,7 @@
 //   choiceNamed(v, compact) -> a choice direction's kind and the question numbers it names, where the row starts with one
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line (a
 //     long title's middle words too)
-//   v.re: the file's regular expressions compiled (Python's: \d any digit)
+//   v.re: the file's regular expressions compiled (\d any digit)
 
 import path from "node:path";
 import { isSpace } from "./chars.ts";
@@ -77,8 +77,8 @@ function phrase(entry: Fixed, numbers = false): RegExp {
   return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
 }
 
-/** a Python pattern in JavaScript's: \d is any decimal digit there */
-const pyPattern = (src: string) => new RegExp(src.replace(/\\d/g, "\\p{Nd}"), "u");
+/** a pattern of the file's in JavaScript's: \d is any decimal digit there */
+const digitPattern = (src: string) => new RegExp(src.replace(/\\d/g, "\\p{Nd}"), "u");
 
 function merge<T>(base: T, add: unknown): T {
   if (Array.isArray(base) && Array.isArray(add)) return [...base, ...add] as T;
@@ -104,7 +104,7 @@ export function vocabulary(course?: Course): Vocabulary {
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
     re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "contents", "workingNote"] as const)
-      .map((k) => [k, pyPattern(file[k])])) as Record<Patterns, RegExp>,
+      .map((k) => [k, digitPattern(file[k])])) as Record<Patterns, RegExp>,
   };
   built.set(key, v);
   return v;

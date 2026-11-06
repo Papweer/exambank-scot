@@ -1,4 +1,4 @@
-// A question as the site gets it (docs/converter/5_assembly.md, "The site export"; as Python's export made it): the
+// A question as the site gets it (docs/converter/5_assembly.md, "The site export"): the
 // development export's question with its classification (each marked part's labels and the command words it asks with,
 // the question's labels from its parts'), its parts' givens as runs and, in a course answered in a separate booklet,
 // each part's space there; its index entry; its words for search.
@@ -29,7 +29,7 @@ export interface Labels {
   unit?: string; kind?: string; topics?: string[]; relationships?: string[]; routine?: boolean; challenging?: boolean; material?: ClassPart["material"];
 }
 
-/** the first key with the most (Python's max over a dict: the first of equals) */
+/** the first key with the most (the first of equals) */
 const most = (m: Map<string, number>): string => {
   let best = "", n = -Infinity;
   for (const [k, v] of m) if (v > n) { best = k; n = v; }

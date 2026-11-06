@@ -1,4 +1,4 @@
-// The site's dataset for a course (docs/converter/5_assembly.md, "The site export"; replacing Python's export; format
+// The site's dataset for a course (docs/converter/5_assembly.md, "The site export"; format
 // 1: docs/format.md), from the development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the
 // index files, the classification (classification/<paper>.json, identical.json) and course.json:
 //   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level

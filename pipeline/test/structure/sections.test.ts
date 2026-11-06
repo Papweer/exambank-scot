@@ -4,7 +4,7 @@ import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { claimSide, type TextObj } from "../../structure/region.ts";
 
-// real texts of N5 Design and Manufacture whose sections equal Python's (stage 2's comparison of objects)
+// real texts of N5 Design and Manufacture with known sections
 const course = loadCourse("n5-design-and-manufacture"), env = workerEnv();
 const texts = (id: string, side: "paper" | "ms", page: number) =>
   claimSide(new QuestionContext(course, id, env), side).objects.filter((o): o is TextObj => o.kind === "text" && o.page === page);

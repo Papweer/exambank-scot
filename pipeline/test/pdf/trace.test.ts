@@ -14,13 +14,13 @@ test("a letter the file's ToUnicode names in the other case takes its font's: Hi
 
 const N5_2023_P = () => fs.readFileSync(loadCourse("n5-physics").pdf("modern_2023_paper"));
 
-test("N5 Physics 2023 P page 4 traces as Python saw it", () => {
+test("N5 Physics 2023 P page 4 traces", () => {
   const raw = traceDoc(N5_2023_P(), { pages: [3] });
   const p = raw.pages[0]!;
   const kinds: Record<number, number> = {};
   for (let i = 0; i < p.ops.n; i++) kinds[p.ops.kind[i]!] = (kinds[p.ops.kind[i]!] ?? 0) + 1;
   assert.deepEqual(kinds, { [Op.FILL_PATH]: 9, [Op.STROKE_PATH]: 27, [Op.CLIP_PATH]: 16, [Op.FILL_TEXT]: 53, [Op.POP_CLIP]: 16 });
-  assert.equal(p.glyphs.n, 416);                       // (Python's page cache: 416 glyphs, in 53 text ops by paint number)
+  assert.equal(p.glyphs.n, 416);                       // (416 glyphs, in 53 text ops by paint number)
   assert.equal(p.paths.cmd.length, 207);
   assert.equal(p.windows.length / 4, 17);
   assert.equal(raw.fonts.n, 15);

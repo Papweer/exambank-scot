@@ -298,7 +298,7 @@ export function buildLines(pg: PageModel): Lines {
   segs = raisedPoints(segs);
   segs = looseBrackets(segs);
   segs = looseOperators(segs);
-  // (2) the script relation: candidates by baseline, in segment order as Python's loop took them
+  // (2) the script relation: candidates by baseline, in segment order
   const printedOf = (sg: number[]) => { const p = sg.filter((k) => !space(k)); return p.length ? p : sg; };   // (its reach: its printed
                                                       //  glyphs', not spaces set after a script running into the next column)
   const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(printedOf(sg)[0]!), a1: Math.max(...printedOf(sg).map(a1)), d: dirOf(sg[0]!),
@@ -507,7 +507,7 @@ export function buildLines(pg: PageModel): Lines {
       for (let j = 0; j < list.length; j++) {
         const other = list[j]!;
         if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || (other.length < 2 && !holds(other)) || !sg.every((b) => against(b, other))) continue;
-        // (each bracket's y from the baseline with the ones before it in: Python extends from a generator)
+        // (each bracket's y from the baseline with the ones before it in)
         if (TRACING) trace("lines.loose-bracket", sg.map((b) => glyphSubject(pg, b)));
         for (const b of sg) { if (levelDir(b)) y[b] = roundEven(base(other), 2); other.push(b); }
         sortAlong(other);

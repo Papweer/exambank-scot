@@ -160,7 +160,7 @@ function buildChains(p: RulePieces): RuleChains {
 }
 
 /** the H drawings by the sum of their box's edges, a level each run within LEVEL_TOL of its
- *  first's centre; drawn is the union of their spans, taken along (Python's sorted spans) */
+ *  first's centre; drawn is the union of their spans, taken along */
 function buildLevels(ds: Drawings): RuleLevels {
   const hs: number[] = [], sum = new Float64Array(ds.n), x0s = new Float64Array(ds.n), x1s = new Float64Array(ds.n);
   for (let d = 0; d < ds.n; d++) {

@@ -16,7 +16,7 @@ test("a document's measures come back from the cache as measured (N5 Physics 202
     assert.deepEqual(m.furniture.map((f) => [...f.glyph]), fresh.furniture.map((f) => [...f.glyph]));
     assert.deepEqual(m.totals, fresh.totals.map((t) => ({ ...t, box: [...t.box] })));
   }
-  assert.equal(fresh.text.space, 0.3016);                 // (Python's: TrebuchetMS's word space)
+  assert.equal(fresh.text.space, 0.3016);                 // (TrebuchetMS's word space)
   assert.equal(fresh.paper, false);
 });
 

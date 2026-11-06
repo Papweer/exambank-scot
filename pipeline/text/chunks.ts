@@ -41,7 +41,7 @@ export const UNIFORM_MAX = 1.0;     // em: no justified line stretches its space
 export const OPTION_JUMP = 0.2;     // em past the line's median space: an option's letter's jump (an article "A" in a
                                     // justified line is spaced as its words are)
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
-export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (Python's \d: any digit)
+export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (\p{Nd}: any digit)
 export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
 export const CLEAR = 0.05;          // pt: a rule's stroke this far into a glyph's box still stands clear of it (a cell's text set
                                     // flush: AH History 2016's scheme, its rule's edge on the next cell's first letter)

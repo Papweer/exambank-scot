@@ -42,7 +42,7 @@ export const SPACES = /[  -​ ]/g;
 export const EDGE = 0.015;          // of the page's width: ink in this strip at a page's inner edge runs on across the fold
 export const CROSSING = 5;          // drawings across a page's inner edge, and across the next page's, that make a spread
 export const OVER = 5.0;            // pt: how far an item runs both sides of the edge to cross it
-const STRIP_ROW = 2.0;              // pt: the strip's rows (36 dpi, as Python's pixmap)
+const STRIP_ROW = 2.0;              // pt: the strip's rows (36 dpi)
 
 /** a page's lines: text (spaces normalised, trimmed) and box, in line order */
 function lines(pg: PageModel): { text: string; box: Box }[] {

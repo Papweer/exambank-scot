@@ -32,4 +32,5 @@ regex:^courses/[^/]+/question_catalogue\.csv$
 CLAUDE.md
 audit/
 docs/bugs-and-issues.md
+docs/ideas.md
 regex:^courses/[^/]+/review\.json$

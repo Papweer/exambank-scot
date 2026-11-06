@@ -1,5 +1,5 @@
 // The layout model: where a text section's lines and runs go. Its golden placements (tests/layout_golden.json, 531
-// texts as its Python twin placed them before the cut-over removed it) hold it to them (tests/core.test.mjs).
+// texts) hold it to them (tests/core.test.mjs).
 //   size(run, style)            a run's size: its own, a script's share of the body size, or the body size
 //   tracking(run, style)        its tracking, em: the run's own `track` or its paragraph's (thousandths of an em, as
 //                               InDesign's), set after every character as CSS's letter spacing

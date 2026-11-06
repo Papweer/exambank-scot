@@ -6,7 +6,7 @@
 //   drawnCharacters(region, shapes, ss) -> {drawn, lone}, lone the bars with no partner: a character only inside a bracket
 //     pair (a conditional's, the Builder's fence), else strokes; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
 //   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start
-// Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
+// Each window is relative to the size of the glyphs beside the shape (their median).
 
 import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import { BASELINE, type Box, union } from "../core/geom.ts";

@@ -35,7 +35,7 @@ const VOTER_CACHE = path.join(ROOT, "cache", "pipeline", "raw");
 export interface GlyphKeys {
   about?: string;
   keys: Record<string, { c: string; note?: string }>;       // named by hand: over the text layer too
-  frozen: Record<string, { c: string; note?: string }>;     // names Python found through what the run no longer reads
+  frozen: Record<string, { c: string; note?: string }>;     // names found once through what the run no longer reads
                                                             // (glyph names, installed fonts): unnamed glyphs only
   positions: Record<string, { c: string; note?: string }>;  // "<course>/<source>:<page>:<x>:<y>"
 }

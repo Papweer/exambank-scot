@@ -366,7 +366,7 @@ export function regionPng(c: string, source: string, page: number, box: number[]
   } finally { release(dev, pix, pg, doc); }
 }
 
-/** a JSON value with its keys sorted, written as Python's json.dump(indent=1, sort_keys=True) writes it */
+/** a JSON value with its keys sorted */
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Json)[k])])) : v);
 const stamp = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 

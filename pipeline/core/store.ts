@@ -1,7 +1,6 @@
 // A cache on disk: SQLite records of bytes, each with the stamp of what made it (stamp.ts), one record a key (a
 // document). A record whose stamp differs is missed, never wiped, and replaced when made again: so two checkouts or
-// sessions with different code don't empty each other's caches (Python's store emptied a whole table on a stamp
-// change).
+// sessions with different code don't empty each other's caches.
 //   new Store(file, table): get(key, stamp), put(key, stamp, value); an error names the file (a damaged cache: delete
 //     it, the next run makes it again)
 //   openWal(file) -> DatabaseSync: a database in WAL mode with a 10 s busy wait (the reports database's too)

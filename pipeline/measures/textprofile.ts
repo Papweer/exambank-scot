@@ -8,7 +8,7 @@
 //   steps    the other line steps some of its texts are set at (runs of lines, OWN_RUNS of them at least)
 //   sup, sub a script's size and its baseline's offset, as shares of its base's size
 //   right    per page parity, the text column's right edge (papers and schemes: a scheme's text outside its tables
-//            gets a known right edge for its soft breaks; Python measured papers only)
+//            gets a known right edge for its soft breaks)
 //   kern     the document's own kerning, {font: {pair: em}} (pairs whose gaps agree), for the layout check of text not
 //            set in sqa-font
 //   kerning  how its Trebuchet text prints the pairs sqa-font kerns by STRONG or more: {plain, kerned}, the

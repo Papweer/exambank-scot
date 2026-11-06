@@ -8,7 +8,7 @@ import { buildFrame } from "../../assemble/frame.ts";
 
 const course = loadCourse("n5-design-and-manufacture"), env = workerEnv();
 
-test("frames: a paper piece's origin at the number edge and its first object, as Python's", () => {
+test("frames: a paper piece's origin at the number edge and its first object", () => {
   const ctx = new QuestionContext(course, "modern_2024_p1_q2", env), s = claimSide(ctx, "paper");
   const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "stem"), styleOf(ctx.measures(s.doc)));
   // (py-final: source [{at: [66.5, 62.77], dy: 0, page: 11}, …], w 451.68; its second region, an empty continuation

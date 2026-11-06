@@ -1,4 +1,4 @@
-// Synthetic pages for the formula reader's tests: glyphs as Python's tests made them (a box 0.75 em over the baseline
+// Synthetic pages for the formula reader's tests: glyphs of one make (a box 0.75 em over the baseline
 // and 0.25 under, sqa-font's widths when not given; their ink 0.7 em up from the baseline, descenders 0.21 em under
 // it) in six fonts, and drawings (rules, strokes, filled shapes).
 import type { Box } from "../../core/geom.ts";

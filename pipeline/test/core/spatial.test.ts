@@ -49,7 +49,7 @@ test("orderBy orders as a comparator sort: ties in place, keys a rounding apart 
   assert.deepEqual([...orderBy([], sparse, 0.01)], []);
 });
 
-test("statistics as Python's: median, numpy's quantile, the binned mode", () => {
+test("statistics: median, numpy's quantile, the binned mode", () => {
   assert.equal(median([3, 1, 2, 4]), 2.5);
   assert.equal(median([3, 1, 2]), 2);
   assert.throws(() => median([]));

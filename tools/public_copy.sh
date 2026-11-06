@@ -28,7 +28,7 @@ left = sorted(p for p in paths if any(p == x or (x.endswith("/") and p.startswit
 print(f"{len(paths)} paths in the copy's history; {len(left)} that the list names{': ' + ', '.join(left[:10]) if left else ''}")
 sys.exit(1 if left else 0)
 EOF
-hits=$(git grep -I -l -E 'sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)' HEAD -- . || true)
+hits=$(git grep -I -l -E 'sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)' HEAD -- . ':!tools/public_copy.sh' || true)
 echo "credentials, LAN addresses, home folders, run machines in HEAD's files: ${hits:-none}"
 echo "authors: $(git log --format='%an <%ae>' | sort -u | tr '\n' ';')"
 echo "history: $(git rev-list --count HEAD) commits, $(du -sh .git | cut -f1); main at $(git rev-parse --short HEAD)"

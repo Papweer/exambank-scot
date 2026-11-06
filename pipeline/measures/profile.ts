@@ -79,7 +79,7 @@ function clusters(xs: readonly number[], tol = 2.0): [number, number][] {
 export function profile(doc: DocModel): Profile {
   const paper = doc.course.parse(doc.source).kind === "paper";
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
-  const faces: { font: string; size: number; n: number }[] = [];   // (in the order first seen, as Python's Counter)
+  const faces: { font: string; size: number; n: number }[] = [];   // (in the order first seen)
   const bySize = names.map(() => new Map<number, { font: string; size: number; n: number }>());
   const marks: [number[], number[]] = [[], []], totals: [number[], number[]] = [[], []], edges: [number[], number[]] = [[], []];
   for (let p = 0; p < doc.pages; p++) {
