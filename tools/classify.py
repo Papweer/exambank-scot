@@ -26,12 +26,11 @@ from relationships.json). Paid: within the maintainer's budget, through the Batc
   python tools/classify.py offcheck [--batch B]   a review's partial and no calls whose rarer words the whole
                                   specification prints (its support notes too): the calls to read
   python tools/classify.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
-  python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the maintainer's
-                                  labels (review.json) and the course reports they disagree with, the free checks
+  python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the labels judged
+                                  wrong on the review page, the course reports they disagree with, the free checks
                                   (relationships in the marking instructions, given values in the answers they come
                                   from)
-  python tools/classify.py compare [BATCH BATCH]   two runs' answers side by side (the last two by default)
-  python tools/classify.py merge   the newest answers and the maintainer's verdicts into classification/<paper>.json
+  python tools/classify.py merge   the newest answers into classification/<paper>.json
   python tools/classify.py run --only material [ids…] [--dry]   one field alone, of a course already asked (a course
                                   whose batch ran before the field existed): the questions with a material, the
                                   answers kept apart from the paid labels (runs.json "only"), which it cannot touch
@@ -43,8 +42,7 @@ Each question goes as its text with its marking instructions (an image of it as 
 162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/classification/runs.json {"parts":
 {"<id>:<label>": part fields, "<id>": question fields}, "runs": [{batch, when, model, effort, prompt, questions, usage,
 answers}]} (in git: paid for): "parts" holds the latest answers, a run's record all of its own (`prompt`: a hash of the
-instructions it was given). The maintainer's labels for parts: courses/<course>/review.json "routine", "challenging"
-(given while classifying Higher Physics; merge puts them over the answers); a question's labels judged wrong on the
+instructions it was given). A question's labels judged wrong on the
 review page ("question": "<id>:labels", tools/devsite/review.html) are listed by report, to fix in the classification
 file (the fields listed in the question's or part's "fixed"). A multiple-choice question, or a written one not split
 into parts, is one part labelled "q". The questions are the pipeline's development export (courses/<course>/pipeline/export/q/:
@@ -62,7 +60,7 @@ say "some" or "a few") and the prose reports read by hand (reports/prose.json). 
 part by itself and agree with each other (--apply sets those, adding "challenging" to the part's "fixed"), doubtful
 when the comment's heading covered more than the part, its years split evenly, or the two kinds of report disagree
 (decided by hand: --set KEY=yes|no, or --keep KEY, which records the label as it stands in "fixed"). Labels already
-in "fixed", the maintainer's in review.json and the open-ended questions' (challenging always) are left as they are.
+in "fixed" and the open-ended questions' (challenging always) are left as they are.
 """
 import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -881,13 +879,11 @@ LABELS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", 
 
 
 def merge():
-    """the newest answers, and the maintainer's labels in review.json over them, into classification/<paper>.json: a
+    """the newest answers into classification/<paper>.json: a
     question's type and marks and its parts' labels and marks stay as the file has them, and so does every field a
     question or a part lists in its "fixed" (a maintainer's edit); a repeat of a question kept elsewhere takes none"""
     st = store()
     answers, only = st["parts"], st.get("only", {})
-    review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
-    verdicts = {f: {k: v["status"] == f for k, v in review.get(f, {}).items()} for f in ("routine", "challenging")}
     kept = {e["id"] for e in catalogue()}
     labelled, missing = 0, []
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
@@ -917,9 +913,6 @@ def merge():
                 if p.get("topic", "").startswith("SKILLS.") and p["topic"] not in p.get("skills", []):
                     p["skills"] = [p["topic"]] + p.get("skills", [])   # (a part with no content of its own: its skill as
                                                                         #  its topic and among its skills, fields.md)
-                for f, v in verdicts.items():
-                    if key in v:
-                        p[f] = v[key]
             if qid in answers and all(f"{qid}:{p['label']}" in answers for p in e["parts"]):
                 labelled += 1
             else:
@@ -954,7 +947,7 @@ def challenging(args):
     if "challenging" in UNLABELLED:
         sys.exit(f"{COURSE} leaves challenging out (course.json \"unlabelled\")")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
-    said, mine = reports_say(), load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("challenging", {})
+    said = reports_say()
     stats = item_stats()
     decide = {k: v == "yes" for k, v in (x.rsplit("=", 1) for x in args.set or [])}
     keep = set(args.keep or [])
@@ -979,9 +972,9 @@ def challenging(args):
                     continue                                 #  every course's guidance; most gain a mark)
                 if p["challenging"] == hard:
                     agree += 1
-                elif key in mine or "challenging" in p.get("fixed", []) and not (args.stats and key in stats):
+                elif "challenging" in p.get("fixed", []) and not (args.stats and key in stats):
                     by_hand.append(key)                      # (--stats: a label set by hand from the reports' words
-                                                             #  gives way to the measured statistics, never yours)
+                                                             #  gives way to the measured statistics)
                 elif doubt:
                     doubtful.append((key, p["challenging"], doubt))
                 else:
@@ -1135,13 +1128,6 @@ def report(args):
         for qid, note in wrong:
             print(f"  {qid}: {note}")
     if "routine" not in UNLABELLED:
-        verdicts = review.get("routine", {})
-        mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
-        print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
-        for k, v, a in mine:
-            if a["routine"] != v:
-                print(f"  {k}: yours {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
-                      f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
         said = [(k, v, st[k]) for k, v in STATED.items() if k in st]
         agree = sum(1 for _, v, a in said if a["routine"] == v)
         print(f"\nthe course reports' statements: {agree}/{len(said)} agree")
@@ -1183,66 +1169,6 @@ def report(args):
     checks({k: v for k, v in st.items() if "topic" in v}, {e["id"]: e for e in index}, "free checks")
 
 
-
-def shares(answers, index):
-    """{paper: (non-routine marks, marks)} over the papers a run answered whole"""
-    out = {}
-    for paper in sorted({e["source"]["paper"] for e in index}):
-        us = [(f"{e['id']}:{l}", m) for e in index if e["source"]["paper"] == paper for l, m in units(e)]
-        if all(k in answers for k, _ in us):
-            out[paper] = (sum(m for k, m in us if not answers[k]["routine"]), sum(m for _, m in us))
-    return out
-
-
-def run_name(r):
-    """a run as the comparison and the review page name it: when, effort, and its images if it sent them"""
-    return f"{r['when']}, {r['effort']}{', with images' if r.get('variant') == 'images' else ''}"
-
-
-def compare(args):
-    """two runs' answers side by side: how often they agree, each one's paper shares, the course reports' statements
-    and cost, then every part they label differently with both reasons"""
-    if "routine" in UNLABELLED:
-        sys.exit(f"{COURSE} leaves routine out (course.json \"unlabelled\"): nothing to compare")
-    index = catalogue()
-    runs = {r["batch"]: r for r in store()["runs"] if r.get("answers") and not r.get("only")}
-    a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
-    both = sorted(k for k in set(a["answers"]) & set(b["answers"]) if ":" in k)        # (parts; a question's own: no colon)
-    same = [k for k in both if a["answers"][k]["routine"] == b["answers"][k]["routine"]]
-    mcq = {e["id"] for e in index if e["type"] == "mcq"}
-    print(f"{run_name(a)} and {run_name(b)}: {len(same)}/{len(both)} parts labelled alike "
-          f"(multiple choice {sum(1 for k in same if k.split(':')[0] in mcq)}/{sum(1 for k in both if k.split(':')[0] in mcq)})")
-    hard = [k for k in both if "challenging" in a["answers"][k] and "challenging" in b["answers"][k]]
-    print(f"  challenging labelled alike on {sum(1 for k in hard if a['answers'][k]['challenging'] == b['answers'][k]['challenging'])}"
-          f"/{len(hard)} parts")
-    mine = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
-    found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
-    for r in (a, b):
-        ans = r["answers"]
-        said = [k for k in STATED if k in ans]
-        yours = [k for k in mine if k in ans]
-        rep_ = [k for k in ans if k in found and "challenging" in ans[k]]
-        sh = ", ".join(f"{p} {n}/{t} ({n / t:.0%})" for p, (n, t) in shares(ans, index).items())
-        print(f"  {run_name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
-              f"/{len(yours)}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}/{len(said)}; "
-              f"challenging as the reports {sum(1 for k in rep_ if reported_hard(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
-              f"unsure {sum(1 for k, v in ans.items() if ':' in k and not v['sure'])}; ~${cost(r.get('usage', {}), r.get('model', MODEL)):.2f} "
-              f"(output {r.get('usage', {}).get('output_tokens', 0)} tokens)")
-    print()
-    mark = lambda v: ("routine" if v["routine"] else "NON-ROUTINE") + ("" if v["sure"] else " (unsure)")
-    hmark = lambda v: ("challenging" if v["challenging"] else "not") + ("" if v["challenging_sure"] else " (unsure)")
-    for k in both:
-        x, y = a["answers"][k], b["answers"][k]
-        if x["routine"] != y["routine"]:
-            stated = f"  [report: {'routine' if STATED[k] else 'non-routine'}]" if k in STATED else ""
-            print(f"{k} routine{stated}\n  {run_name(a)}: {mark(x)}: {x['why']}\n  {run_name(b)}: {mark(y)}: {y['why']}")
-    for k in hard:
-        x, y = a["answers"][k], b["answers"][k]
-        if x["challenging"] != y["challenging"]:
-            result = f"  [reports: {', '.join(r['band'] + ' ' + str(r['year']) for r in found[k])}]" if k in found else ""
-            print(f"{k} challenging{result}\n  {run_name(a)}: {hmark(x)}: {x['challenging_why']}\n  {run_name(b)}: {hmark(y)}: {y['challenging_why']}")
-
-
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1263,8 +1189,6 @@ def main():
     c.add_argument("--wait", type=int, default=3600)
     p = sub.add_parser("report")
     p.add_argument("--papers", nargs="*")
-    m = sub.add_parser("compare")
-    m.add_argument("batches", nargs="*")
     sub.add_parser("merge")
     h = sub.add_parser("challenging")
     h.add_argument("--apply", action="store_true")
@@ -1284,8 +1208,6 @@ def main():
         run(args)
     elif args.cmd == "collect":
         collect(args.batch, args.wait)
-    elif args.cmd == "compare":
-        compare(args)
     elif args.cmd == "merge":
         merge()
     elif args.cmd == "challenging":

@@ -45,7 +45,6 @@ def test_merge_keeps_the_fixed_fields_and_drops_what_the_course_leaves_out(tmp_p
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "fixed": ["marks"], "parts": [
         {"label": "a", "marks": 1, "topic": "OLD", "fixed": ["topic"]},
         {"label": "b", "marks": 2, "routine": True, "sure": True, "why": "", "fixed": ["routine"]}]}])
-    (tmp_path / "review.json").write_text(json.dumps({"challenging": {"modern_2024_p1_q1:a": {"status": "challenging"}}}))
     answers = {"modern_2024_p1_q1": {"on_course": True, "marks": 9},
                "modern_2024_p1_q1:a": {"topic": "NEW", "kind": "calc", "challenging": False},
                "modern_2024_p1_q1:b": {"topic": "T2", "kind": "explain", "challenging": True}}
@@ -59,7 +58,7 @@ def test_merge_keeps_the_fixed_fields_and_drops_what_the_course_leaves_out(tmp_p
     e = json.loads((d / "modern_2024_paper.json").read_text())[0]
     assert (e["marks"], e["on_course"]) == (3, True)  # (marks fixed by hand: kept)
     a, b = e["parts"]
-    assert (a["topic"], a["kind"], a["challenging"]) == ("OLD", "calc", True)   # (topic fixed; challenging the review's)
+    assert (a["topic"], a["kind"], a["challenging"]) == ("OLD", "calc", False)   # (topic fixed)
     assert (b["topic"], b["challenging"], "routine" in b, "fixed" in b) == ("T2", True, False, False)   # (routine left out,
                                                                                                     #  its fixed with it)
 

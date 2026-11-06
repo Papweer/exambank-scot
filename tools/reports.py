@@ -24,10 +24,10 @@ named more than the part), never the reports' words. The prose reports (2015-201
 well and found demanding) are read by hand: courses/<course>/reports/prose.json, {"<id>:<label>": challenging or not},
 beside these in `classify.py challenging`.
 """
-import json, os, re, sys
+import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, COURSE_DIR, CONFIG, source_label, question_id, save_json, catalogue, series
+from common import COURSE_DIR, CONFIG, source_label, question_id, save_json, catalogue, series
 
 REPORTS = os.path.join(COURSE_DIR, "reports")
 OUT = os.path.join(COURSE_DIR, "course_reports.json")

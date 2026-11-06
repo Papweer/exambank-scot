@@ -30,7 +30,6 @@ without it they stop with a usage line.
 | `.venv/bin/python tools/classify.py run [ids…] [--papers P…] [--all] [--dry] [--effort E] [--force] [--wait S]` | One Batch API request per question not yet answered nor labelled in its classification file (by hand or a merge; `--force`: answered ones too), never one in a batch submitted and not collected (named, with its `collect`), the batch's id printed as soon as it is made, its create never sent twice (a lost reply: the batches made since named, nothing resent), after one ordinary request that writes the instructions to the cache; waits up to `--wait` seconds (3600) for the batch, keeping the cache warm. `--dry` prints the instructions, the first question and the run's size, and calls nothing. `--papers` takes source names (`modern_2024_paper`); `--effort` low, medium, high (the default), xhigh or max | yes, but `--dry` |
 | `… classify.py collect BATCH [--wait S]` | The answers of a batch submitted before (when `run` stopped waiting) | cache reads only |
 | `… classify.py report [--papers P…]` | Each paper's shares, the checks, the disagreements with the reports and statistics, labels judged wrong on the review page | no |
-| `… classify.py compare [BATCH BATCH]` | Two runs' answers side by side (the last two by default) | no |
 | `… classify.py merge` | The newest answers into `classification/<paper>_paper.json` | no |
 | `… classify.py challenging [--apply] [--stats] [--set KEY=yes\|no …] [--keep KEY …]` | The merged challenging labels against the statistics and the reports | no |
 | `.venv/bin/python tools/check.py` | The classification files' consistency; exits 1 on any problem | no |
@@ -54,7 +53,7 @@ without it they stop with a usage line.
 
 A course may leave routine and challenging out (`unlabelled` in its `course.json`, History's both): the model is not
 asked for them, `merge` drops them from the classification files (and from `fixed`), `report` says nothing of them,
-`compare` and `challenging` refuse, and the site, told by the course's profile, does not offer them.
+`challenging` refuses, and the site, told by the course's profile, does not offer them.
 | `on_course`, `course_note` | question | the model | `fields.md` and the course's Topics | Browse ("Current course") |
 | `dated`, `dated_note` | question | the model, in a course whose content dates | `fields.md` | a short note on the question |
 | `material`: each material's `uses`, `helps` or `context` | question or part | the model, given the material and the scheme's answer | `fields.md` | the material open beside it, or a closed tab |
@@ -324,8 +323,6 @@ hour writes the instructions again with every request, which can be most of a ru
   their share should follow the reports' higher-tariff A-type marks instead is open (a relabelling by hand, not a run).
 - The relationships check finds almost none where the formulae list or data booklet is never written whole in the
   schemes (AH Mathematics, Higher Chemistry): their tagging is checked in the review only.
-- `merge`, `report`, `compare` and `challenging` read part labels under `"routine"` and `"challenging"` in
-  `review.json`, which nothing writes: the review page's verdicts are `"<id>:paper|ms|labels"` only.
 
 ## Decisions
 

@@ -98,13 +98,6 @@ def is_mcq(paper, part, q):
     return part == 1 and s["mcq"] > 0 and (not s.get("written_after_mcq") or q <= s["mcq"])   # (two written papers: none)
 
 
-def calculator(paper, part):
-    """a calculator allowed in the question's paper (course.json "calculator": one for every part, or a list by part;
-    absent: allowed)"""
-    c = series(paper).get("calculator", True)
-    return c[part - 1] if isinstance(c, list) else c
-
-
 def source_label(paper, part, q):
     """where a question is from, as people say it: 'Higher 2024 Paper 2 Q3' (a part named in the series' "part_names":
     'AH (old) 2012 Section C Biotechnology Q1')"""
