@@ -68,7 +68,7 @@ Python tools'.
 
 ## Rules throughout
 
-- A fix is a general rule about the documents, never code for one question (`CLAUDE.md`). Before fitting a value to a
+- A fix is a general rule about the documents, never code for one question. Before fitting a value to a
   measure that varies, find its cause in the raw data (the glyphs, faces, spaces, ink).
 - What no rule can do goes in a hand file (`index_overrides.json`, `credit_overrides.json`, `corrections.json`,
   `text_overrides.json`) or stays flagged for review, and is listed in [../known_issues.md](../known_issues.md).

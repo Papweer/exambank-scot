@@ -23,7 +23,3 @@ tests/out/
 # the built website (site/build.py) and Wrangler's local state (npx wrangler dev)
 site/build/
 site/.wrangler/
-
-
-# The AI sessions' working rules: kept on the maintainer's machine, out of the repository
-CLAUDE.md

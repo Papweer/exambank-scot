@@ -51,7 +51,7 @@ the scheme's header row.
   around the printed content; the content is never re-flowed into a new design.
 - **General rules.** Every rule is about the documents (their faces, layouts, editors), never about one question. A
   measure that varies is explained from the raw data before any value is fitted to it, and a per-document value is
-  used only for a real per-document setting with a named cause (`CLAUDE.md`).
+  used only for a real per-document setting with a named cause.
 - **Checked.** Every question goes through the checks and the comparison. What they cannot clear goes to the review
   page; a side printed in the house face that passes everything is cleared without a look.
 - **No model.** The conversion has no model answers. A formula the rules cannot read is flagged for review.
