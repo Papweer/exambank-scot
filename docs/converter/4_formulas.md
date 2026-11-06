@@ -1011,8 +1011,7 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 ## Decisions
 
 - **No model and no hand answers.** The rules read every formula; one they cannot read is flagged for review and
-  converted later by a person. `courses/<course>/maths_model.json` (paid readings from an earlier converter) is kept
-  untouched and never read by the run; it may serve to validate a rule, checked against the page first.
+  converted later by a person.
 - **Formulas are LaTeX drawn by MathJax**, never the printed glyphs. The bar is the printed content exactly and a close look.
 - **Chemistry equations typed as text stay text runs** (their arrows in sqa-font), not mhchem; a formula only where the
   paper set one as a formula.

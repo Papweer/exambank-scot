@@ -37,7 +37,7 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 |---|---|---|---|
 | `trace` | sources (`modern_2024_paper`) | `--workers N`, `--force`, `--verbose` | Traces PDFs into the raw cache |
 | `index` | papers (`modern_2024`) | `--check`, `--accept-parts`, `--workers N`, `--verbose` | Writes each paper's index file |
-| `convert` | question ids | `--sample`, `--testset`, `--failed [stage]`, `--stages a,b`, `--limit S`, `--workers N`, `--verbose` | Runs the per-question stages |
+| `convert` | question ids | `--sample`, `--failed [stage]`, `--stages a,b`, `--limit S`, `--workers N`, `--verbose` | Runs the per-question stages |
 | `census` | question ids | as `convert` | `convert` with every rule's decisions counted |
 | `compare` | question ids | `--sample`, `--force`, `--workers N`, `--verbose` | Draws and compares what is stale |
 | `serve` | none | `--port N` (8770) | The development server and the review page |
@@ -53,14 +53,13 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 | `--check` | `index`: write nothing; exit 1 on any change |
 | `--accept-parts` | `index`: write a paper whose part trees or marked labels changed |
 | `--sample` | `convert`: every tenth question and the costliest tenth by the last run's own times. `compare`: the questions the last `convert --sample` converted (the reports that run wrote; its times chose them and it changed them), else convert's choice |
-| `--testset` | `convert`: the questions of `courses/<c>/testset.json` |
 | `--failed [stage]` | `convert`: the questions with a failing report (of that stage, when the first name is a stage), those never run and those a stopped convert never reached (pending) |
 | `--mixed` | `export-site`: export a course whose questions more than one converter made (a few questions converted after a code change) |
 | `--stages a,b` | `convert`: run only these stages (`spec`, `claims`, `export`, `coverage`, `layout`, `spacing`, `structure`, `reset`, `maths`) |
 | `--limit S` | `convert`: seconds a question may take (60) |
 | `--port N` | `serve`: the port (8770) |
 
-Questions are named or chosen (`--failed`, `--sample`, `--testset`), not both. **Exit codes:** 0 when every task
+Questions are named or chosen (`--failed`, `--sample`), not both. **Exit codes:** 0 when every task
 succeeded, a check's findings included; 1 when a task failed (timed out, its worker died) or a stage threw (for
 `index`, also a refused paper, or `--check` with a change); 2 for a usage error, a named question not found, or when
 an installed font the run compares against is missing or another version. `--failed` still takes every question
@@ -419,7 +418,7 @@ any other, then the touched questions or a sample converted and compared, and `d
 
 ### The census
 
-`node pipeline/run/cli.ts census --course C [ids… | --sample | --testset] [--stages a,b]` ([convert and
+`node pipeline/run/cli.ts census --course C [ids… | --sample] [--stages a,b]` ([convert and
 census](#convert-and-census)). Its output is `pipeline/census.json` and a line per course. A rule listed there is
 either general and rare (keep it) or one question's fix in disguise (replace it by a general rule).
 

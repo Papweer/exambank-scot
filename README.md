@@ -38,9 +38,8 @@ courses/<course>/     everything one course owns (docs/courses/adding_a_course.m
   taxonomy.md           its classification vocabulary; relationships.json, each relationship as its sheet prints it
   reports/              the course reports (prose.json, intended.json: what was read from them by hand)
   course_reports.json, item_stats.json      the reports and the schemes' item statistics, part by part
-  *_overrides.json, corrections.json, text_overrides.json, outlines.json, testset.json   hand fixes and readings, the test set
+  *_overrides.json, corrections.json, text_overrides.json, outlines.json   hand fixes and readings
   review.json           the review page's verdicts (written by the review server while someone reviews)
-  maths_model.json      paid formula readings from an earlier converter, read by nothing
   pipeline/             made by the converter, not in git: reports.sqlite, export/ (the development export), cache/, snapshots/
 shared/               what serves every course: vocabulary.json (the face table, phrases, the fonts the run checks),
                       glyph_keys.json, chars.json, classification/ (the fields, the families' kinds of task),
@@ -67,7 +66,7 @@ in order, with each step's checks: [docs/courses/adding_a_course.md](docs/course
 ```
 node pipeline/run/cli.ts trace --course C                # the PDFs into the raw cache (optional: any stage traces on first use)
 node pipeline/run/cli.ts index --course C [--check]      # each paper's index file; a part tree change needs --accept-parts
-node pipeline/run/cli.ts convert --course C [ids…]       # every question converted and checked (--failed, --sample, --testset)
+node pipeline/run/cli.ts convert --course C [ids…]       # every question converted and checked (--failed, --sample)
 node pipeline/run/cli.ts compare --course C [ids…]       # each question drawn by the site's core and compared with its print
 node pipeline/run/cli.ts serve                           # the review page: http://127.0.0.1:8770/
 node pipeline/run/cli.ts export-site --course C          # the site's dataset, site/data/<course>/

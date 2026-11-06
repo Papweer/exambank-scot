@@ -54,9 +54,7 @@ Python tools'.
 | `answer_space.json` | A booklet course's answer space per part | `tools/answer_space.py` | yes |
 | `index_overrides.json`, `credit_overrides.json` | What the index cannot read ([step 3](#3-the-index)) | hand | yes |
 | `corrections.json`, `text_overrides.json`, `outlines.json` | One-off fixes and accepted outline readings ([step 4](#4-conversion)) | hand, the review page | yes |
-| `testset.json` | A test set of hard cases (`cli.ts convert --testset`; Higher Physics has one) | hand | yes |
 | `review.json` | The maintainer's verdicts from the review page | the review server | yes, on its own |
-| `maths_model.json` | Paid formula readings from an older converter, set aside: read by nothing | none | yes |
 | `pipeline/` | The pipeline's raw cache, development export, `reports.sqlite`, snapshots | the pipeline | no |
 
 ## The order of work
@@ -565,5 +563,4 @@ Where a subject unlike those in the bank would break it first:
   Hand files hold one-offs with a visible problem, never patterns.
 - **The classification is the only paid run**, once per question, every request through the Batch API however long
   it takes; a few changed parts are labelled by hand, a batch's worth waits for the maintainer.
-- **No model reads formulas.** `maths_model.json` stays set aside, read by nothing, and may only serve as a check,
-  each answer checked against its print first.
+- **No model reads formulas.**

@@ -55,7 +55,6 @@ the scheme's header row.
 - **Checked.** Every question goes through the checks and the comparison. What they cannot clear goes to the review
   page; a side printed in the house face that passes everything is cleared without a look.
 - **No model.** The conversion has no model answers. A formula the rules cannot read is flagged for review.
-  `courses/<course>/maths_model.json` (paid formula readings kept from an earlier converter) is never read by the run.
 - **Limits.** Some things stay with a person: what the checks flag (spacing the site does not follow, formulas drawn
   a little unlike their print, re-set text a little off its marks), misprints in the papers, and the open classes in
   [../known_issues.md](../known_issues.md).
@@ -73,7 +72,6 @@ the scheme's header row.
 | `courses/<c>/text_overrides.json` | Words a printed paper lost or misprinted, put right by hand | assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |
 | `courses/<c>/taxonomy.md`, `relationships.json`, `answer_space.json` | The course's vocabulary, its relationships as printed, a booklet course's answer spaces | the site export |
-| `courses/<c>/testset.json` | A list of questions for `--testset` (Higher Physics has one) | the run |
 | `shared/vocabulary.json` | The face table, labels, titles, phrases, footers, and the installed fonts the run checks at start (`references`) | everything |
 | `shared/glyph_keys.json`, `shared/chars.json` | Glyphs named by hand, by outline key; the character classes | reading |
 | `shared/font_sources/` | Reference PDFs whose glyphs vote on unnamed glyphs' characters | reading |
@@ -246,7 +244,7 @@ commit it on its own, never with code.
 ## Decisions
 
 - **No model in the conversion** (the maintainer, 2026-10-23): what the rules cannot read is flagged for review, not
-  sent to a model; `maths_model.json` stays set aside.
+  sent to a model.
 - **No code for one question.** A one-off of one paper with no good general handling goes in the course's
   `corrections.json`, pinned to its glyphs, and only where leaving it makes something visibly wrong; never a pattern
   of the papers or a weakness of the converter ([6_checks.md](6_checks.md#how-a-flag-is-cleared)).

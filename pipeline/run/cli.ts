@@ -6,12 +6,12 @@
 //     whose part trees or marked labels differ from the committed index's or the classification's is listed and not
 //     written without --accept-parts (the labels key the paid classification); --check writes nothing and fails on any
 //     change
-//   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]]
+//   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --failed [stage]]
 //                                    [--stages a,b] [--limit S] [--workers N] [--verbose]
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
 //     questions with a failing report (of that stage), those never run and those a stopped convert never reached;
 //     --sample: every tenth question and the costliest tenth by the last run's times
-//   node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
+//   node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample] [--stages a,b]
 //     convert with every rule's decisions counted (core/trace.ts): each course's pipeline/census.json, and the rules
 //     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
@@ -45,8 +45,8 @@ import type { Work } from "../assemble/exported.ts";
 
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
        node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
-       node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
-       node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
+       node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
+       node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample] [--stages a,b]
        node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
        node pipeline/run/cli.ts serve [--port 8770]
        node pipeline/run/cli.ts export-site [--course C]… | --all-courses [--mixed]`;
@@ -60,7 +60,6 @@ const OPTIONS = {
   check: { type: "boolean" },
   "accept-parts": { type: "boolean" },
   sample: { type: "boolean" },
-  testset: { type: "boolean" },
   failed: { type: "boolean" },
   stages: { type: "string" },
   limit: { type: "string" },
@@ -185,7 +184,7 @@ function sample(ids: readonly string[], costs: ReadonlyMap<string, number>): str
   return ids.filter((id) => pick.has(id));
 }
 
-/** the questions a convert takes (named, --failed, --testset, --sample or every one), as tasks, and each course's
+/** the questions a convert takes (named, --failed, --sample or every one), as tasks, and each course's
  *  reports open */
 async function questionTasks(values: Values, names: readonly string[], stages: string[], failedStage: string | undefined): Promise<{ tasks: Task[]; dbs: Map<string, Reports> }> {
   const { Reports } = await import("./reports.ts");
@@ -204,7 +203,6 @@ async function questionTasks(values: Values, names: readonly string[], stages: s
     let ids = all;
     if (wanted.size) ids = all.filter((id) => wanted.has(id));
     else if (values.failed) { const ran = db.ran(), failed = new Set(db.failed(failedStage)), pending = db.pending(); ids = all.filter((id) => failed.has(id) || !ran.has(id) || pending.has(id)); }
-    else if (values.testset) ids = course.testset();
     else if (values.sample) ids = sample(all, costs);
     if (!ids.length) { db.close(); continue; }
     dbs.set(c, db);
@@ -256,7 +254,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
   const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
   for (const s of stages) if (!(s in STAGES)) throw new UsageError(`no stage ${s} (the stages: ${Object.keys(STAGES).join(", ")})`);
-  if (names.length && (values.failed || values.sample || values.testset)) throw new UsageError("name questions or choose them (--failed, --sample, --testset), not both");
+  if (names.length && (values.failed || values.sample)) throw new UsageError("name questions or choose them (--failed, --sample), not both");
   const limit = values.limit === undefined ? undefined : Number(values.limit);
   if (limit !== undefined && !(limit > 0)) throw new UsageError(`--limit takes seconds, not ${values.limit}`);
   const { tasks, dbs } = await questionTasks(values, names, stages, failedStage);

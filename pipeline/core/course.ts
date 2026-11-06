@@ -144,8 +144,7 @@ export class Course {
       .map((s) => s.slice(0, -"_paper".length)).filter(taken).sort();
   }
 
-  /** the newest paper in the current layout (what an old paper's re-set takes its spacing and grid from; Python's
-   *  newest_paper), null where there is none */
+  /** the newest paper in the current layout (what an old paper's re-set takes its spacing and grid from), null where there is none */
   newest(): PaperKey | null {
     const year = (p: PaperKey) => Number(/_(\d{4})$/.exec(p)?.[1] ?? 0);
     return this.papers().filter((p) => this.series(p).layout === "current").reduce<PaperKey | null>((a, p) => (!a || year(p) > year(a) ? p : a), null);
@@ -233,11 +232,6 @@ export class Course {
       this.indexed.set(paper, (qs = fs.existsSync(file) ? readJson<{ questions: { part: number; q: number }[] }>(file).questions : []));
     }
     return qs;
-  }
-
-  testset(): QuestionId[] {
-    const data = readJsonOr<{ questions?: { id: string }[] }>(path.join(this.dir, "testset.json"), {});
-    return (data.questions ?? []).map((e) => e.id);
   }
 }
 

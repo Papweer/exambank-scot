@@ -362,7 +362,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   LaTeX (`mathsKey`). [format.md](format.md#maths-and-maths_styles)
 - **`maths-fine`, `maths-malformed`**: the maths check's codes for a formula failing only by the look's tight marks /
   one a reader would see broken. [converter/6_checks.md](converter/6_checks.md#maths)
-- **`maths_model.json`**: paid formula readings kept from an earlier converter, read by nothing.
   [converter/overview.md](converter/overview.md#goals-and-limits)
 - **MathType**: the equation editor most of the papers' formulas were set in.
   [converter/4_formulas.md](converter/4_formulas.md#a-documents-equation-style)
@@ -621,7 +620,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [site/rendering.md](site/rendering.md#mathjax-tuned-to-mathtype-mjtunejs)
 - **Test run, full run**: the paid classification batch over two or three papers first, then the rest.
   [courses/adding_a_course.md](courses/adding_a_course.md#5-the-classification)
-- **Test set** (`testset.json`): a course's list of hard questions for `convert --testset`.
   [converter/run_and_tools.md](converter/run_and_tools.md#the-command-line)
 - **Text override**: a `text_overrides.json` entry putting back words a printed paper lost, after a named run of a
   piece, or putting right a misprinted run in its place. [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)
