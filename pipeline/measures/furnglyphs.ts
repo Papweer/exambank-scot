@@ -124,6 +124,9 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     //  points from an / individual source.")
     const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
     const goesOn = () => kept !== null && continues(b, kept, sz);
+    const ownHeading = () => questionRow(pg, ws, v) && !compacted.includes(v.continued);   // (a question's own heading, not its
+                                            // "Question 4 – continued": a document of several papers prints each one's "Question 2"
+                                            // at one place, old AH History 2014 MS)
     const next = page.segs[i + 1];          // (a phrase over this row and the next: both taken)
     const two = !joined.has(i) && next && !matchFixed(v, c) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
     // (a row of the top band under them is the page's own, however many pages print it up there, the margin column's and
@@ -167,10 +170,10 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                // schemes' Section C, "1A"; N5 Geography's "Question 8" heading; N5
                                                // Economics 2023's "UK Inflation"; nor a line setting up questions, nor
                                                // one a frame opening under the instructions holds)
-    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText()) {
+    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText() && !ownHeading()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
-        && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText()) {
+        && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText() && !ownHeading()) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)

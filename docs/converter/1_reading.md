@@ -950,7 +950,10 @@ exact halves are common on a 0.01 grid).
     Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)"). Nor, in a table or not, a row
     going on with a sentence kept (`continues()`: at its column, left edges or centres within 1 pt, its top less than
     2 em under the sentence's foot, the sentence not ended by . ! ? : ;): AH History's schemes' "… interpreting points
-    from an / individual source.", ;
+    from an / individual source.", . Nor a question's heading (`questionRow()`: its first word "1", "1.",
+    "1A", or "Question" and a number; not one saying it continues, old Higher Geography 2011's "Question 4 – continued"),
+    printed at one place on many pages where one document holds several papers (old
+    AH History 2014 MS's "Question 2" and "Question 3", once in each of its eleven options);
 10. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
     words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
     capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a
