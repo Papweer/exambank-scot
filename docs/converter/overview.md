@@ -189,7 +189,8 @@ A whole course is run once the touched questions are right; every course once a 
 7. **Before a data commit**, read what every question now says against the committed data, in a fresh site export:
    `node pipeline/tools/regress.ts content site/data NEW --all-courses --show`, every lost word and changed formula, and
    every file that changed with no word or formula change. A change to what the page draws gets
-   `pipeline/tools/formulasheet.ts` too ([run_and_tools.md](run_and_tools.md#regress)).
+   `pipeline/tools/formulasheet.ts` too ([run_and_tools.md](run_and_tools.md#regress)). The whole list:
+   [6_checks.md](6_checks.md#checking-a-landing).
 
 A difference that makes something worse is fixed, never accepted as a class. A change that alters what the site shows
 in many questions (text, layout, sizes, formulas) is a review point: the maintainer sees a contact sheet of its cases.

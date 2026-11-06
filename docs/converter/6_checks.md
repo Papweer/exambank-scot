@@ -20,6 +20,7 @@ Contents:
 - [The review page](#the-review-page)
 - [Verdicts and digests](#verdicts-and-digests)
 - [How a flag is cleared](#how-a-flag-is-cleared)
+- [Checking a landing](#checking-a-landing)
 - [Tests](#tests)
 - [Pitfalls](#pitfalls)
 - [Decisions](#decisions)
@@ -732,6 +733,57 @@ Some flags stay by design and are judged, not fixed: spacing the site does not f
 decimal point printed as a raised full stop and drawn as the middle dot it stands for, characters sqa-font draws in a
 design of its own (`made` in `shared/fonts/sqa-font-sources.json`: its en and em dashes, ®) where they differ from the
 print, re-set sides, and formulas a little unlike their print where MathJax cannot come closer.
+
+## Checking a landing
+
+What to read before a change to `site/data` is committed. Tests, the builder sweep and the line scan all pass with
+misreadings in place, and headline counts prove nothing.
+
+**Every landing:**
+
+- Diff whole courses, not only the flagged questions: `regress content site/data NEW --all-courses --show` on a fresh
+  site export, against the committed data rather than a round's baseline. Read every lost word and changed formula.
+- Print diff lines at full width. A character check finds lost content only, not order or nesting.
+- Keep a round's diff so only unread blocks are read again; set lines aside by the exact line, never by question. A
+  block flagged wrong stays listed until seen right, and every one flagged is searched for in the final diff.
+- Look at every newly open side and new mark against the print, and say in the commit what each is.
+- Explain every file changed with no word or formula change: ids, style measures and list order are harmless, moved
+  objects are not. Count text objects of a few characters, before against after.
+- When a rule removes text, print what each removed region says.
+- A change to what the page draws gets `formulasheet`, read at 1500 px, after `compare`.
+- Give a rule one job in its own commit. Say apart what the reader fixed and what the check stopped flagging.
+
+**Formulas:**
+
+- Diff `tex` between data commits. On a large landing pair each new formula with its old one, read by kind, and compare
+  the pairs' run settings.
+- Compare drawn width with `_ph.w` by the exact maths key, and `h` and `d` with `_ph` across all the data: `h` too big
+  and `d` too small by the same amount is off the print's baseline. `_ph.h` near 0 or `_ph.d` negative is the wrong
+  line. A ratio only makes candidates.
+- Overlay suspects at 3x on the print, with a wide margin, cropped at each hit's own place. Read the neighbours too.
+- A setting that widens formulas can overflow a re-set table and scale its whole group: compare every changed formula's
+  `size` and box with `_ph` over whole courses, and read the work files' `reset.scaled`, before overlaying the worst.
+- A new run setting must reach the editor's lists.
+
+**Words:** diff every changed file, not only those whose formulas changed, and the object `y`s of a joined line. A word
+list over `\text` runs finds words run together. The line scan only proves words exist somewhere: read its flags first.
+`source.page` is 0-based.
+
+**A new course:**
+
+- Read a question that cites a chart or line against its print, and list what stands after a piece's last mark.
+- Scan pieces for the paper's own words (`Attempt`, `SECTION`, `END OF`), ignoring case, to the end of the list.
+- Build a whole exam and read its cover beside the print. Read a closed tab's question without the tab.
+- Check every multiple-choice key against `answer` and click each kind of option live.
+- A gap between regions can be a merged repeat or a removed question: read `identical.json` first. An `exam` that
+  disagrees with the newest paper: read `exam_format` first.
+- Builder pages draw lazily: scroll each into view before a screenshot. A dashed space under an answer line can be the
+  print's own rule.
+
+**A font change:** width every text line on the old and new `metrics.json` and read the largest moves, then compare the
+print's character steps with each font's advance plus kern, which names the pair behind a difference. Read the print's
+span before calling a letter's face wrong. MuPDF ignores an SVG's clip paths: judge a figure in a browser. Sweep in
+batches of 8.
 
 ## Tests
 
