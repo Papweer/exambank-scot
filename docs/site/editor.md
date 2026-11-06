@@ -117,7 +117,10 @@ the site's bar (none on a touch screen)
   away or Esc ends typing" at its right (the maintainer, 2026-11-05: not the toolbar). Marking (the marking under each
   part shown or hidden, kept as `ed-hidems`) is a floating button at the page's lower right corner, held above the
   window's foot as the page scrolls (`.ed-floatms`; the maintainer, 2026-11-05); while a part is placed it shows the
-  marking hidden, as it is then, and waits (the maintainer). On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
+  marking hidden, as it is then, and waits (the maintainer). Right of it, Trim Answer Space (its hover text; jagged lines,
+  the icon alone, struck through when off as Marking's eye: the maintainer, 2026-11-06; `ED.trimSp`, kept as
+  `ed-trimsp`, on by default; none in a multiple-choice question) shows long answer spaces trimmed
+  ([Answer spaces](#answer-spaces)). On a touch screen the editor is drawn at a computer's sizes (controls 30 px, the
   tools as icons, the Parts rows a computer's: the lab's round 12, A, the maintainer, 2026-11-04, in place of 40 px
   controls and names under the icons), keeping only what a finger needs: the handles on the page and the fields' 16 px
   text (an iPad zooms into smaller). A third row holds the
@@ -291,7 +294,16 @@ parts), and those inside a piece with more of it after them (the piece's `spaces
 for working": [../format.md](../format.md#a-piece)) are each drawn as the paper prints them, blank, ruled or boxed, and
 are things on the page as any other (`edspace.js`; the lab's round 13, B, with the maintainer's notes of 2026-11-05).
 A part's own is drawn under the piece's frame, the sheet made as much taller (`spSheet`); one inside, by the piece
-(`renderPiece`). Over each, unscaled, is its target (`.ed-sp`):
+(`renderPiece`). Trim Answer Space (the floating button right of Marking, on by default: the maintainer, 2026-11-06)
+shows a part's own space taller than 98 pt trimmed to about 68 (`spPaint`, `spKeeps`): its top and its foot, ruling
+and all, as much of the ruling on each side of the fold past its own printed margin (a box's sides as long over the
+fold as under it, though it is printed 11.67 pt under the top and 24.85 over the foot: the maintainer; a ruling's first
+and last lines), and a fold of 16 pt between, the ruling running into it, torn by jagged lines with the paper between
+them, "Answer space · 6 lines" on it; its size, the paper and the page keep it whole. A click on the fold shows that space whole (`ED.spOpen`, its piece's key), its name and size kept at
+its middle, where a click trims it again (the maintainer); the button off and on trims every one. Its grip dragged
+changes its size, shown on the grip and the fold, while it stays as drawn, trimmed or whole: nothing jumps as it goes
+or when it is let go (the maintainer). Spaces inside a piece stay whole (trimmed, what is under them would move: 56
+of the bank's are over 120 pt, against 17,358 parts' own). Over each, unscaled, is its target (`.ed-sp`):
 
 - **Where it is**, light diagonal stripes inside a faint dashed outline, always, picked or not (the lab's round 19, D:
   the maintainer, 2026-11-05); pointed at, the darker outline the other

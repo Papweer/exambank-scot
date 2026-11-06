@@ -77,6 +77,15 @@
 /* ---------- answer spaces (edspace.js): a part's own under its piece, ruled in the sheet's pt; over each space its target,
    as any thing: outlined when pointed at; picked, its outline, its name and its grip (dragged only then) ---------- */
 .ed-spink { position: absolute; left: 0; width: 100%; pointer-events: none; }
+/* a long one trimmed (Trim Answer Space): its top and foot, cut from its ruling, a fold between them, torn across; at
+   its middle its name and size, a click on them showing it whole, or on one shown whole trimming it again (.ed-spunfold:
+   the maintainer, 2026-11-06); the rest of the fold picks it as the rest of it does */
+.ed-spcut { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.ed-spunfold { position: absolute; left: 50%; z-index: 1; display: flex; align-items: center; padding: 0; transform: translateX(-50%);
+  border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.ed-spunfold > span { padding: 1px 8px; border-radius: 4px; background: #fff; color: #6c6f85; font: 500 11px/15px var(--font); white-space: nowrap; }
+.ed-spunfold:hover > span { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.ed-spfold { position: absolute; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16'%3E%3Cpath d='M0 6L4 3L8 6V13L4 10L0 13Z' fill='%23fff'/%3E%3Cpath d='M0 6l4-3 4 3M0 13l4-3 4 3' fill='none' stroke='%239ca0b0' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 0 / 8px 16px; }   /* (paper between its jagged edges: the ruling under it torn away) */
 .ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first; */
 .ed-spaces:has(> .ed-sp.on) { z-index: 3; }                 /*  one picked, nothing else is: over it, its name never under a "Type here") */
 /* its outline and the place a click takes it start --sp-gap under its top, so neither touches the text over it, and
@@ -338,11 +347,13 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-wallsbtn { gap: 4px; }
 .ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
 /* Marking: a floating button at the page's lower right corner, in view as the page scrolls (the maintainer, 2026-11-05:
-   out of the toolbar); a line of no height after the page, held above the window's foot, the button over it */
-.ed-floatms { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: flex-end; height: 0; padding-right: 14px; pointer-events: none; }
+   out of the toolbar), Trim Answer Space right of it (2026-11-06); a line of no height after the page, held above the window's
+   foot, the buttons over it */
+.ed-floatms { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: flex-end; gap: 8px; height: 0; padding-right: 14px; pointer-events: none; }
 .ed-floatms .ed-msbtn { pointer-events: auto; transform: translateY(calc(-100% - 12px)); background: var(--base); color: var(--text);
   box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ed-floatms .ed-msbtn[aria-pressed="false"] { color: var(--subtext0); }
+.ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone, the maintainer) */
 .ea-drawers { display: none; align-self: center; gap: 6px; }
 /* Parts ▾: the parts' list, under its button at the bar's right */
 .ea-partsm { position: relative; }

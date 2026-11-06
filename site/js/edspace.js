@@ -16,6 +16,23 @@
 // spaces: the first line 24.87 pt under the top, every 27.37 pt, as far from the last line to the foot; a box 11.67 pt
 // under the top and 24.85 over the foot; from the part's text edge to 19.3 pt short of its piece's width) ----------
 const SP = { first: 24.87, pitch: 27.37, top: 11.67, pad: 24.85, edge: 19.3, max: 690 };
+// A long one shown trimmed (Trim Answer Space, right of Marking, on by default: the maintainer, 2026-11-06): its top and
+// foot, a torn fold of SP_FOLD between, SP_TRIMMED pt in all (the maintainer: smaller than 98), the sheet as much
+// shorter; the paper and its size keep it whole. Only a part's own: the sheet's foot, nothing under it in its piece (one
+// inside would move what is under it: 56 of the bank's are over 120 pt, against 17,358 parts' own). Its name and size on
+// the fold; a click there shows it whole (`ED.spOpen`, its piece's key, till Trim Answer Space is pressed again: the
+// maintainer)
+const SP_TRIMMED = 68, SP_FOLD = 16;
+const spLong = h => ED.trimSp && h > SP_TRIMMED + 30;      // (one Trim Answer Space trims, unless shown whole)
+// its top and foot kept, [over the fold, under it]: as much of its ruling shown on each side past its own printed margin
+// (a box's 11.67 pt over it and 24.85 under it, the maintainer: its sides as long over the tear as under it; a ruling's
+// first line and its last's distance from the foot; a blank one's halves), at least 3 pt of it
+function spKeeps(h, st) {
+  const last = st?.k === "lines" ? st.first + Math.floor((h - 1 - st.first) / st.pitch) * st.pitch : 0;
+  const [m0, m1] = st?.k === "box" ? [st.top, st.pad] : st?.k === "lines" ? [st.first, h - last] : [0, 0];
+  const e = Math.max(3, (SP_TRIMMED - SP_FOLD - m0 - m1) / 2);
+  return [m0 + e, m1 + e];
+}
 const SP_RULING = ["k", "first", "pitch", "top", "pad", "x0", "x1"];  // (a ruling's fields, as space_style has them)
 let spDrag = null;                                          // a picked space's grip or body being dragged
 const spInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
@@ -162,16 +179,30 @@ function spSheet(el, q, key, left, s) {
   if (holder) spPaint(el, holder.space || 0, holder.space_style || null);
   return el;
 }
-function spPaint(el, h, st) {                               // (a part's own, at h: as drawn, and as a drag goes)
+function spPaint(el, h, st) {                               // (a part's own, at h: as drawn, and as a drag goes, trimmed or whole)
   const L = el._sp, box = el.querySelector(":scope > .ed-sheet-inner");
-  box.style.height = `${L.base + h}px`;
-  el.style.height = `${(L.base + h) * L.s}px`;
+  const keep = spLong(h) && !ED.spOpen.includes(L.key) ? spKeeps(h, st) : null, vh = keep ? keep[0] + SP_FOLD + keep[1] : h;
+  box.style.height = `${L.base + vh}px`;
+  el.style.height = `${(L.base + vh) * L.s}px`;
   let ink = box.querySelector(":scope > .ed-spink");
   if (!ink) { ink = document.createElement("div"); ink.className = "ed-spink"; box.appendChild(ink); }
-  Object.assign(ink.style, { top: `${L.top}px`, height: `${h}px` });
-  ink.innerHTML = spBooklet() ? "" : bdSpaceInk(st, h, ED_PAD - L.left);
+  Object.assign(ink.style, { top: `${L.top}px`, height: `${vh}px` });
+  const all = spBooklet() ? "" : bdSpaceInk(st, h, ED_PAD - L.left), c = keep ? keep[0] + SP_FOLD / 2 : 0;   // (c: cut at the fold's middle,
+  ink.innerHTML = !keep ? all : `<div class="ed-spcut" style="top:0;height:${c}px">${all}</div>`              //  its ruling running into the tear)
+    + `<div class="ed-spcut" style="top:${c}px;height:${vh - c}px"><div class="ed-spcut" style="top:${vh - c - h}px;height:${h}px">${all}</div></div>`
+    + `<div class="ed-spfold" style="left:${L.x}px;width:${L.w}px;top:${keep[0]}px;height:${SP_FOLD}px"></div>`;   // (its top, its foot, the tear over them)
   const e = el.querySelector(':scope > .ed-spaces > .ed-sp[data-i="own"]');
-  if (e) { e.style.height = `${h * L.s}px`; e.classList.toggle("ed-spzero", !h); e.querySelector(".ed-spgrip b").textContent = spSize(h, st); }
+  if (!e) return;
+  e.style.height = `${vh * L.s}px`;
+  e.classList.toggle("ed-spzero", !h);
+  e.querySelector(".ed-spgrip b").textContent = spSize(h, st);
+  let f = e.querySelector(":scope > .ed-spunfold");         // (its name and size: on the fold, a click showing it whole; at the
+  if (!keep && !spLong(h)) return f?.remove();             //  middle of one shown whole, a click trimming it again)
+  if (!f) { f = document.createElement("button"); f.className = "ed-spunfold"; e.appendChild(f); }
+  Object.assign(f.dataset, { ed: keep ? "spunfold" : "spfold" });
+  f.title = keep ? "Show this answer space whole" : "Trim this answer space";
+  Object.assign(f.style, { top: `${(keep ? keep[0] : (vh - SP_FOLD) / 2) * L.s}px`, height: `${SP_FOLD * L.s}px` });
+  f.innerHTML = `<span>Answer space · ${esc(spSize(h, st))}</span>`;
 }
 function spMark() {                                         // (edOverlay: the space picked lit, whichever sheets were kept)
   ED.spaces = ED.spaces.filter(r => spGet(r));
@@ -279,7 +310,7 @@ addEventListener("pointermove", ev => {
     const h = spSnap(d.h0 + (ev.clientY - d.y) / d.s, d.st);
     if (h === d.h) return;
     d.h = h;
-    if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);
+    if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);        // (drawn as it will stay: trimmed, its size alone grows or shrinks, the maintainer)
     else { spSetH(d.ref, ED.q, h); edRefresh(); }           // (one inside: drawn again as it goes, one step at its end)
     return;
   }

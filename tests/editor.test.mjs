@@ -774,8 +774,8 @@ async function tableRows() {
 async function options() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p1_q1");
-  const mc = await page.evaluate(() => ({ space: !!document.querySelector('[data-ed="add"][data-v="space"]'), label: document.querySelector(".ed-block:has(.ed-answer)")?.firstElementChild?.textContent.trim() }));
-  check(!mc.space && mc.label === "Marking", "options: a multiple-choice question has no Answer space to add, its marking named Marking alone (the maintainer, 2026-11-05)", JSON.stringify(mc));
+  const mc = await page.evaluate(() => ({ space: !!document.querySelector('[data-ed="add"][data-v="space"]'), trim: !!document.querySelector('[data-ed="trimsp"]'), label: document.querySelector(".ed-block:has(.ed-answer)")?.firstElementChild?.textContent.trim() }));
+  check(!mc.space && !mc.trim && mc.label === "Marking", "options: a multiple-choice question has no Answer space to add or Trim space, its marking named Marking alone (the maintainer, 2026-11-05)", JSON.stringify(mc));
   await page.click('.ed-answer [data-v="C"]');
   check(await page.evaluate(() => ED.q.answer) === "C", "options: the marking's C makes it the answer");
   await page.keyboard.press("Control+z");
@@ -1685,13 +1685,46 @@ async function spaces() {
   const target = async (i = "own") => { const e = page.locator(`.ed-block[data-key="b"] .ed-sp[data-i="${i}"]`); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
   let b = await target(), s0 = await st();
   check(!!b && b.height > 100 && s0.own === 394.95 && !s0.pick, "spaces: (b)'s own space drawn under it, nothing picked", JSON.stringify(s0));
-  await page.mouse.move(b.x + b.width / 2, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 120, { steps: 5 }); await page.mouse.up();
+  // a long one trimmed by default (Trim Answer Space, right of Marking: the maintainer, 2026-11-06), its top and foot a
+  // fold apart, the fold saying what it is at its middle; a click on that shows it whole, its size kept, the words still at
+  // its middle, where a click trims it again; the button off and on trims every one
+  const shown = () => page.evaluate(() => { const e = document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]'), btn = document.querySelector('[data-ed="trimsp"]'), f = e.querySelector(".ed-spunfold");
+    return { h: parseFloat(e.style.height) / ED.scale, fold: !!e.closest(".ed-sheet").querySelector(".ed-spfold"), label: f?.textContent ?? null, act: f?.dataset.ed ?? null,
+             mid: f ? Math.abs(parseFloat(f.style.top) + parseFloat(f.style.height) / 2 - parseFloat(e.style.height) / 2) < 1 : null,
+             pressed: btn.getAttribute("aria-pressed"), title: btn.title, after: btn.previousElementSibling?.dataset.ed, struck: btn.querySelector(".icon").innerHTML.includes("m4.5 3.5") }; });
+  let t = await shown();
+  check(Math.abs(t.h - 68) < 0.5 && t.fold && /^Answer space · \d+(\.5)? lines$/.test(t.label || "") && t.mid && t.act === "spunfold" && t.pressed === "true" && !t.struck && t.title === "Trim Answer Space" && t.after === "marking",
+        "spaces: a long one trimmed by default, its top and foot, a fold between saying what it is", JSON.stringify(t));
+  const kp = await page.evaluate(() => ({ box: spKeeps(400, { k: "box", top: 11.67, pad: 24.85 }), lines: spKeeps(400, { k: "lines", first: 24.87, pitch: 27.37 }) }));
+  check(Math.abs((kp.box[0] - 11.67) - (kp.box[1] - 24.85)) < 0.01 && Math.abs(kp.box[0] + kp.box[1] + 16 - 68) < 0.01 && kp.lines[0] > 24.87 + 1,
+        "spaces: trimmed, a box's sides as long over the fold as under it (its printed margins unequal), a ruling's first line kept", JSON.stringify(kp));
+  await page.click('.ed-block[data-key="b"] .ed-spunfold');
+  t = await shown();
+  const s1 = await st();
+  check(Math.abs(t.h - 394.95) < 0.5 && !t.fold && t.label && t.mid && t.act === "spfold" && t.pressed === "true" && s1.own === 394.95 && !s1.pick,
+        "spaces: a click on its fold shows it whole, its size as it was, its name kept at its middle, nothing picked", JSON.stringify(t));
+  await page.click('.ed-block[data-key="b"] .ed-spunfold');
+  t = await shown();
+  check(Math.abs(t.h - 68) < 0.5 && t.fold && t.act === "spunfold", "spaces: a click on its name there trims it again", JSON.stringify(t));
+  await page.click('.ed-block[data-key="b"] .ed-spunfold');
+  await page.click('[data-ed="trimsp"]');
+  t = await shown();
+  check(Math.abs(t.h - 394.95) < 0.5 && t.pressed === "false" && t.struck && t.label === null, "spaces: Trim Answer Space off shows every space whole, no name on it, its icon struck through", JSON.stringify(t));
+  await page.click('[data-ed="trimsp"]');
+  t = await shown();
+  check(Math.abs(t.h - 68) < 0.5 && t.fold, "spaces: on again, the one shown whole is trimmed again", JSON.stringify(t));
+  b = await target();
+  await page.mouse.move(b.x + 30, b.y + 16); await page.mouse.down(); await page.mouse.move(b.x + 30, b.y + 120, { steps: 5 }); await page.mouse.up();
   let s = await st();
   check(s.pick?.key === "b" && s.pick.i === "own" && s.own === 394.95 && /^Answer space in \(b\)/.test(s.props) && await page.isVisible(".ed-sp.on .ed-tag"), "spaces: a press picks it, its name and settings shown, and moves nothing", JSON.stringify(s));
   const g = await page.locator(".ed-sp.on .ed-spgrip").boundingBox(), sc = await page.evaluate(() => ED.scale);
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 42 * sc, { steps: 6 }); await page.mouse.up();
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 42 * sc, { steps: 6 });
+  const going = await shown();
+  await page.mouse.up();
   s = await st();
-  check(Math.abs(s.own - (394.95 + 42)) <= 5.3 && Math.abs(s.own / 10.5 - Math.round(s.own / 10.5)) < 0.01, "spaces: its grip makes it taller, by half lines", String(s.own));
+  t = await shown();
+  check(Math.abs(s.own - (394.95 + 42)) <= 5.3 && Math.abs(s.own / 10.5 - Math.round(s.own / 10.5)) < 0.01 && Math.abs(going.h - 68) < 0.5 && Math.abs(t.h - 68) < 0.5,
+        "spaces: its grip makes it taller, by half lines, trimmed as it goes and after: nothing jumps", JSON.stringify([s.own, going.h, t.h]));
   await page.click('.ea-props [data-ed="spkind"][data-v="lines"]');
   s = await st();
   const n = (s.own - 2 * 24.87) / 27.37;

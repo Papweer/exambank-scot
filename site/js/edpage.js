@@ -153,7 +153,7 @@ function edPageHtml() {
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
         <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div>
-        ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button></div>`}</div>
+        ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim Answer Space" title="Trim Answer Space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
       <aside class="ea-side panel" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;

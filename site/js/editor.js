@@ -46,6 +46,9 @@ const ED = {
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
   spaces: [],                                               // answer spaces picked, beside sels: [{key (its piece), i ("own", or its place among the piece's)}], edspace.js
   hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
+  trimSp: store.get("ed-trimsp", true),                    // long answer spaces shown trimmed (Trim Answer Space, right of Marking; on by default:
+                                                            //  the maintainer, 2026-11-06), kept in this browser (edspace.js, spPaint)
+  spOpen: [],                                               // the pieces whose own space a click on its fold showed whole, till Trim Answer Space is pressed
   partsOpen: false,                                         // Parts ▾ open (edpage.js, edPartsMenu)
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
 };
@@ -106,7 +109,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       course: C.id, from: e.local ? e.from : id, isNew: e.local && !e.from,                      // (known by its course and id: bkQuestionKey)
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [] });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [] });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -480,7 +483,7 @@ function edCanvas(box) {
     blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
   }
   for (const b of blocks) b.sig = JSON.stringify(b.sig);
-  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null, q.space ?? null, q.space_style ?? null,
+  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, ED.trimSp, ED.spOpen, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null, q.space ?? null, q.space_style ?? null,
                               q.ms_head ?? null, (q.parts || []).map(({ meta, ...p }) => p), printedSteps(q)]);
   const was = ED.drawn;
   ED.surfaces = [];
@@ -1601,6 +1604,10 @@ function edRefreshChrome() {
     el.title = ED.placing ? "The marking is hidden while you place a part" : "Show or hide the marking under each part";
     el.querySelector(".icon").outerHTML = icon(shown ? "eye" : "eyeoff");
   }
+  for (const el of $$('[data-ed="trimsp"]')) {               // (off: struck through and dimmed, as Marking off: the maintainer)
+    el.setAttribute("aria-pressed", String(ED.trimSp));
+    el.querySelector(".icon").outerHTML = icon(ED.trimSp ? "spacefold" : "spacefoldoff");
+  }
   for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
   for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
   edPageChrome();
@@ -1734,6 +1741,9 @@ function edAction(t) {
     case "more": return edPop(t, edMoreHtml(), "dt-popw");
     case "parts": return edPartsMenu(!ED.partsOpen);
     case "marking": ED.hideMs = !ED.hideMs; store.set("ed-hidems", ED.hideMs); return edRefresh();
+    case "trimsp": ED.trimSp = !ED.trimSp; ED.spOpen = []; store.set("ed-trimsp", ED.trimSp); return edRefresh();   // (each shown whole trimmed again)
+    case "spunfold": ED.spOpen = [...ED.spOpen, t.closest(".ed-sheet")._sp.key]; return edRefresh();   // (a trimmed one's fold: shown whole, edspace.js)
+    case "spfold": { const k = t.closest(".ed-sheet")._sp.key; ED.spOpen = ED.spOpen.filter(x => x !== k); return edRefresh(); }   // (its name on one shown whole: trimmed again)
     case "vshow": return edShowVersion(d.v);
     case "vback": return edGoBackTo(d.v);
     case "orig": return edShowOrig(!ED.showOrig);
