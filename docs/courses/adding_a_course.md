@@ -71,7 +71,7 @@ Python tools'.
 - A fix is a general rule about the documents, never code for one question. Before fitting a value to a
   measure that varies, find its cause in the raw data (the glyphs, faces, spaces, ink).
 - What no rule can do goes in a hand file (`index_overrides.json`, `credit_overrides.json`, `corrections.json`,
-  `text_overrides.json`) or stays flagged for review, and is listed in [../known_issues.md](../known_issues.md).
+  `text_overrides.json`) or stays flagged for review, and is listed in [../known-issues/](../known-issues/README.md).
 - Formulas the rules cannot read stay flagged for review: no model reads formulas, and none is read by hand.
 - The only paid run is the classification, once per question, through the Batch API on Sonnet 5.5 (step 5). A batch
   run waits for the maintainer's go-ahead.
@@ -129,7 +129,7 @@ Pitfalls:
   no part a space.
 - A year with half its scheme is no year: AH Statistics 2026 has Paper 2's scheme and no Paper 1's. Its paper stays filed,
   outside `Course.papers()`, and the gap is listed.
-- A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
+- A missing year is listed in [../known-issues/sources.md](../known-issues/sources.md), not waited for.
 
 ## 2. course.json
 
@@ -371,7 +371,7 @@ Three things that cost time on the mathematics courses:
   failure there may be stale: a run's own rows carry its number (`report.run`).
 
 Check: coverage and structure pass on every question; maths, layout and re-setting on all but a few, each named in
-[../known_issues.md](../known_issues.md) with its cause; every other course no worse than at the baseline; the
+[../known-issues/](../known-issues/README.md) with its cause; every other course no worse than at the baseline; the
 comparison run and its flags read on the review page.
 
 Pitfalls:
@@ -523,7 +523,7 @@ Pitfalls:
 ## Finishing
 
 - Docs: the course's line in [subjects.md](subjects.md#the-courses-in-the-bank), every question left failing with its
-  cause and every missing paper or report in [../known_issues.md](../known_issues.md), and this guide when the course
+  cause and every missing paper or report in [../known-issues/](../known-issues/README.md), and this guide when the course
   taught something new.
 - The review: each course goes over the review page before it is published. A side the comparison cleared whole
   needs no look; the review does not hold up the next course.

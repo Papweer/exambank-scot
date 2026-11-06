@@ -52,8 +52,7 @@ Contents:
    [site/overview.md](site/overview.md#qualifications-scotlands-wording-and-credits).
 3. Taking a question or picture down when its owner asks:
    [site/overview.md](site/overview.md#taking-something-down).
-4. What is still wrong: [known_issues.md](known_issues.md), and every open item of the review and the plans in
-   [../](../).
+4. What is still wrong: [known-issues/](known-issues/README.md).
 
 ## The files
 
@@ -61,7 +60,7 @@ Contents:
 |---|---|
 | [README.md](README.md) | This map, and the working rules |
 | [glossary.md](glossary.md) | Every project term, each with a link to where it is explained |
-| [known_issues.md](known_issues.md) | What is known to be wrong or missing and left for later |
+| [known-issues/](known-issues/README.md) | What is known to be wrong or missing, a file for each place: the converter's stages, tools, courses, labels, sources, the site |
 | [format.md](format.md) | The question format: files and ids, a question, pieces, objects, characters, marking schemes; the development export; the site's dataset; what the browser keeps (the bank format) |
 | [site/overview.md](site/overview.md) | The website: running and building it, addresses and routing, how the code is put together, a course's profile, how data loads, browser storage, hosting, going live, the wording and credits, taking something down, tests, what is not built |
 | [site/pages.md](site/pages.md) | Each page as built: the bar, course picker, settings and themes, the start page, Browse, a question's page, Practice and its results, the paper builder, booklets and marking instructions, covers, My library |
@@ -143,4 +142,4 @@ The standing rules a change to the project keeps. Each file's Decisions section 
   would look up goes in the file of its area.
 - Code comments cite a doc by its path and heading (`docs/converter/3_structure.md`, "Tables"), never a section number.
 - Each problem has one home: a doc's Known problems or Pitfalls section for its detail, and a line in
-  [known_issues.md](known_issues.md) pointing to it.
+  [known-issues/](known-issues/README.md) for where it exists.

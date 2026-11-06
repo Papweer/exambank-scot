@@ -540,7 +540,7 @@ What the site does not do yet, as the code stands:
   `PDF_RASTER` px a point. Anything the writer cannot draw is named (`pdfOf`'s `missing`), and the site test fails on
   it. Checked against Chromium's print of eight whole exams (N5 Physics 2023, Higher Chemistry 2024, AH Mathematics
   2025, N5 GC 2017 and 2024, AH GC 2025, Higher Computing Science 2026, Higher D&M 2025): every page within 20 px at
-  100 dpi but for hairlines Chromium draws and the screen does not ([../known_issues.md](../known_issues.md)). A PDF
+  100 dpi but for hairlines Chromium draws and the screen does not ([../known-issues/site.md](../known-issues/site.md)). A PDF
   made in Firefox follows Firefox's layout, as its print does: its furniture's baselines sit up to 1.5 pt from
   Chromium's (82 of N5 Physics 2023's 92 pages within 20 px).
 - **Qualifications Scotland's wording, not a notice of the site's own**, wherever its questions appear. Third parties'

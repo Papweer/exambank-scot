@@ -1121,5 +1121,4 @@ Site-wide:
 
 ## Known problems
 
-The open ones are in [the audit list](../../#website): the paper builder redesign's (PB) and the site's
-own; the editor's are in [editor.md](editor.md).
+The site's are in [../known-issues/site.md](../known-issues/site.md); the editor's detail is in [editor.md](editor.md).

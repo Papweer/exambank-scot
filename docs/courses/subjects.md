@@ -158,7 +158,7 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5 Media | 2014, 2016-2026 but 2020 | current, first | Section 2's three texts as pictures in the question; neither routine nor challenging; `exam_format: 2027` | 2015 (not found); 2026's Q6 removed |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). What they needed was surveyed in [../../](../../).
+[../known-issues/courses.md](../known-issues/courses.md). What they needed was surveyed in [../../](../../).
 
 ## What other subjects need
 

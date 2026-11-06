@@ -57,7 +57,7 @@ the scheme's header row.
 - **No model.** The conversion has no model answers. A formula the rules cannot read is flagged for review.
 - **Limits.** Some things stay with a person: what the checks flag (spacing the site does not follow, formulas drawn
   a little unlike their print, re-set text a little off its marks), misprints in the papers, and the open classes in
-  [../known_issues.md](../known_issues.md).
+  [../known-issues/](../known-issues/README.md).
 
 ## Inputs
 
