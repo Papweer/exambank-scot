@@ -116,8 +116,8 @@ The standing rules a change to the project keeps. Each file's Decisions section 
 - **No compatibility code before launch.** The site is not public: formats, addresses and storage change everywhere at
   once, with no migrations and no reading of old data.
 - **The classification is the only paid run.** Each question is classified once, every request through the Batch API,
-  and a batch run waits for the maintainer's go-ahead. A few changed parts are labelled by hand; wrong labels are fixed
-  by hand, never by running again. The conversion uses no model: a formula the rules cannot read is flagged.
+  and a batch run needs approval first. A few changed parts are labelled by hand; wrong labels are fixed by hand, never
+  by running again. The conversion uses no model: a formula the rules cannot read is flagged.
 - **Part trees are guarded.** Part labels key the paid labels, so `cli.ts index` writes no changed part tree without
   `--accept-parts` ([converter/2_index.md](converter/2_index.md#the-command)).
 - **Every per-item setting the converter stores must be changeable in the editor**, except text fine-tuning

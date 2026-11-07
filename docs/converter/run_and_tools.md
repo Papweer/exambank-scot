@@ -1,23 +1,18 @@
 # Running the converter, and its tools
 
-How the converter is run and inspected: the command line (`pipeline/run/cli.ts`) with every option, the worker pool
-and its limits, the question context, the caches and their stamps, the reports database, and the tools that explain,
-compare and review what a run made. What the stages do is in their own files ([overview.md](overview.md) lists them);
-the checks and the review page in [6_checks.md](6_checks.md).
+The command line (`pipeline/run/cli.ts`), the worker pool and its limits, the question context, caches and stamps, the
+reports database, and the tools that explain and compare what a run made. The stages are in their own files
+([overview.md](overview.md)); the checks and review page in [6_checks.md](6_checks.md).
 
 Contents:
 
 - [The command line](#the-command-line)
-  - [trace](#trace), [index](#index), [convert and census](#convert-and-census), [compare](#compare),
-    [serve](#serve), [export-site](#export-site)
 - [npm scripts](#npm-scripts)
 - [Workers, scheduling and limits](#workers-scheduling-and-limits)
 - [The question context](#the-question-context)
 - [Caches and stamps](#caches-and-stamps)
 - [The reports database](#the-reports-database)
 - [The tools](#the-tools)
-  - [explain](#explain), [regress](#regress), [the census](#the-census), [verdicts](#verdicts),
-    [the development server](#the-development-server), [contact sheets](#contact-sheets), [the others](#the-others)
 - [Diagnosing a failure](#diagnosing-a-failure)
 - [Tests](#tests)
 - [Pitfalls](#pitfalls)
@@ -29,283 +24,204 @@ Contents:
 node pipeline/run/cli.ts <command> [--course C]… | --all-courses [names…] [options]
 ```
 
-`npm run pipeline -- <command> …` is the same. `--course` may be given more than once; `--all-courses` takes every
-folder of `courses/` with a `course.json`. Heavy commands (`convert`, `compare`) are run one course per call: a
-worker keeps every course's documents it has seen, and WebAssembly memory never shrinks.
+`npm run pipeline -- <command> …` is the same. Heavy commands (`convert`, `compare`) run one course per call: a worker
+keeps every course's documents, and WebAssembly memory never shrinks.
 
 | Command | Names | Options | What it does |
 |---|---|---|---|
-| `trace` | sources (`modern_2024_paper`) | `--workers N`, `--force`, `--verbose` | Traces PDFs into the raw cache |
-| `index` | papers (`modern_2024`) | `--check`, `--accept-parts`, `--workers N`, `--verbose` | Writes each paper's index file |
+| `trace` | sources | `--workers N`, `--force`, `--verbose` | Traces PDFs into the raw cache |
+| `index` | papers | `--check`, `--accept-parts`, `--workers N`, `--verbose` | Writes each paper's index file |
 | `convert` | question ids | `--sample`, `--failed [stage]`, `--stages a,b`, `--limit S`, `--workers N`, `--verbose` | Runs the per-question stages |
 | `census` | question ids | as `convert` | `convert` with every rule's decisions counted |
 | `compare` | question ids | `--sample`, `--force`, `--workers N`, `--verbose` | Draws and compares what is stale |
-| `serve` | none | `--port N` (8770) | The development server and the review page |
-| `export-site` | none (courses only) | `--mixed` | Writes the site's dataset |
+| `serve` | none | `--port N` (8770) | The development server |
+| `export-site` | none | `--mixed` | Writes the site's dataset |
 
 | Option | Meaning |
 |---|---|
-| `--course C` | The course (repeatable) |
-| `--all-courses` | Every course |
-| `--workers N` | The pool's size, in place of the size worked out from cores and free memory |
-| `--verbose` | Each task's result as it arrives, passes too |
-| `--force` | `trace`: trace again what is cached. `compare`: compare every exported question, stale or not |
+| `--workers N` | The pool's size, instead of cores and free memory |
+| `--verbose` | Each task's result as it arrives |
+| `--force` | `trace`: trace again. `compare`: every exported question, stale or not |
 | `--check` | `index`: write nothing; exit 1 on any change |
 | `--accept-parts` | `index`: write a paper whose part trees or marked labels changed |
-| `--sample` | `convert`: every tenth question and the costliest tenth by the last run's own times. `compare`: the questions the last `convert --sample` converted (the reports that run wrote; its times chose them and it changed them), else convert's choice |
-| `--failed [stage]` | `convert`: the questions with a failing report (of that stage, when the first name is a stage), those never run and those a stopped convert never reached (pending) |
-| `--mixed` | `export-site`: export a course whose questions more than one converter made (a few questions converted after a code change) |
-| `--stages a,b` | `convert`: run only these stages (`spec`, `claims`, `export`, `coverage`, `layout`, `spacing`, `structure`, `reset`, `maths`) |
+| `--sample` | `convert`: every tenth question and the costliest tenth. `compare`: the last `convert --sample`'s |
+| `--failed [stage]` | `convert`: questions with a failing report, never run, or pending |
+| `--mixed` | `export-site`: export a course made by more than one converter |
+| `--stages a,b` | `convert`: only these stages |
 | `--limit S` | `convert`: seconds a question may take (60) |
-| `--port N` | `serve`: the port (8770) |
 
-Questions are named or chosen (`--failed`, `--sample`), not both. **Exit codes:** 0 when every task
-succeeded, a check's findings included; 1 when a task failed (timed out, its worker died) or a stage threw (for
-`index`, also a refused paper, or `--check` with a change); 2 for a usage error, a named question not found, or when
-an installed font the run compares against is missing or another version. `--failed` still takes every question
-with a failing report, findings included.
+Questions are named or chosen, not both. **Exit codes:** 0 when every task succeeded, findings included; 1 when a task
+failed or a stage threw (for `index`, also a refused paper or `--check` with a change); 2 for a usage error, a named
+question not found, or a reference font missing.
 
 ### trace
 
-Traces every source of the course (or the named ones) into the raw cache, in parallel. It is optional: loading a
-document traces it when its cache entry is missing or stale. A new paper, a mupdf upgrade or a change to `pdf/trace.ts`
-and its imports makes the trace stale ([Caches and stamps](#caches-and-stamps)).
+Optional: loading a document traces it when its cache entry is missing or stale.
 
 ### index
 
-Builds each paper's index file in the workers and writes it from the main thread, only when its bytes change. For each
-paper it prints the problems the index rules met. Where `classification/<paper>_paper.json` exists, the index's facts
-(each question's type, marks and parts) are compared with it and differences listed ("facts differing"); where it
-does not, the facts are written there (not with `--check`, not when the paper has problems). A paper whose part trees
-or marked labels differ from the committed index or the classification is listed with each change and not written
-without `--accept-parts`: the labels key the paid classification. The rules are in [2_index.md](2_index.md).
+See [2_index.md](2_index.md#the-command).
 
 ### convert and census
 
-`convert` runs the per-question stages (`run/stages.ts`) for the chosen questions, by default all of the course's (the
-index's questions, those merged into another in `classification/identical.json` left out):
+`convert` runs the stages for the chosen questions, by default all except those merged in
+`classification/identical.json`:
 
 | Stage | What it does |
 |---|---|
-| `spec` | Reads the question's index entry; fails a region on a page its document lacks |
-| `claims` | Claims each side's items (counts only: members, furniture, outside, slots, conflicts, lost) |
-| `export` | Assembles the question and its work file; computes the export digest; fails a correction that matches nothing |
+| `spec` | Reads the index entry |
+| `claims` | Claims each side's items |
+| `export` | Assembles the question and work file; computes its digest |
 | `coverage`, `layout`, `spacing`, `structure`, `reset`, `maths` | The checks ([6_checks.md](6_checks.md#the-checks)) |
 
-Before the questions, a course with formulas measures each document's equation style once (a `style` task per
-document, into `cache/maths-styles/`), so that the questions find it there.
+First, a course with formulas measures each document's equation style once (a `style` task).
 
-The main thread writes each question's files into `pipeline/export/` (only when their bytes change; `run/files.ts`),
-removes figure files the question no longer has once the run wrote its question file (a run without the export
-stage, or whose export threw, keeps them), and writes its reports, own times and review list entry into
-`reports.sqlite`. A task that timed out or whose worker died fails every stage it owed, and its last review entry
-says so on both sides. A
-question's review entry is made from this run's reports and the stored ones of the stages it did not run.
+The main thread writes each question's files (only when bytes change), removes stale figure files, and writes its
+reports, times and review entry to `reports.sqlite`. A task that timed out or lost its worker fails every stage it owed.
 
-`census` is `convert` with every traced rule's events counted, each question's on its own items only: a census
-question gets its own document caches, so it builds its pages itself, and an event counts only where one of its
-subjects is an item the question's regions hold or no item at all (a page's rows, built for every glyph on it, are
-otherwise credited to whichever question built the page first). It writes `pipeline/census.json` per course (each
-rule: the questions it decided something in, its events and subjects, sorted by questions) and prints the rules
-deciding something in `FEW` (3) questions or fewer: candidates for a general mechanism, or a hand fix in disguise.
+`census` is `convert` with every traced rule's events counted on the question's own items. It writes
+`pipeline/census.json` and prints rules deciding something in `FEW` questions or fewer: general and rare (keep) or a
+hand fix in disguise (replace).
 
 ### compare
 
-Draws each stale exported question with the site's rendering core in Chromium and compares it with its print
-([6_checks.md](6_checks.md#the-comparison)). A question is stale when its compare key (its export digest and its
-work file's hash) or the checker stamp differs from its stored comparison's; `--force` takes every exported question
-and draws each again. Named ids must be exported questions (else a usage error); `--sample` is the last `convert --sample`'s
-questions (its reports' run), else convert's choice (every tenth and the costliest tenth): the convert rewrites the times
-it chose by, so choosing again would take others and leave some it converted uncompared. A capture of the same compare key drawn by the same drawer stamp is compared again without
-drawing; a capture's PNGs are written before its meta. A question the core cannot draw, or whose comparison fails, is
-told on its review entry ("not drawn: …", "not compared: …") and the run goes on. It prints one summary line:
-questions drawn, captures reused, compared, workers, peak memory, and the failures by check. The comparison's
-findings are not task failures: the exit code is 1 only when a task failed.
+Draws each stale question in Chromium and compares it with its print ([6_checks.md](6_checks.md#the-comparison)). A
+question is stale when its compare key or the checker stamp differs. A capture of the same key by the same drawer stamp
+is reused. A question the core cannot draw is told on its review entry and the run goes on. Findings are not task
+failures.
 
 ### serve
 
-`node pipeline/run/cli.ts serve [--port 8770]` starts the development server (`pipeline/tools/serve.ts`) on
-`127.0.0.1` only: the review page, the files it reads and the verdicts it writes ([The development
-server](#the-development-server)). It checks the installed reference fonts first, as the Outlines tab reads outline
-characters against them.
+Starts the development server on `127.0.0.1`, after checking the reference fonts.
 
 ### export-site
 
-`node pipeline/run/cli.ts export-site --course C | --all-courses` writes `site/data/<course>/` and
-`site/data/courses.json` from the development export, the index and the classification, a course at a time, and
-prints a summary line per course. It takes no question names. What it writes is in [5_assembly.md](5_assembly.md).
+Writes `site/data/<course>/` and `site/data/courses.json` ([5_assembly.md](5_assembly.md#the-site-export)).
 
 ## npm scripts
 
 | Script | Runs |
 |---|---|
-| `npm run pipeline -- …` | `node pipeline/run/cli.ts …` |
-| `npm run check` | `tsc -p tsconfig.json`: the pipeline type-checked (`pipeline/**/*.ts`) |
-| `npm run test:pipeline` | `node pipeline/test/shards.ts`: the unit tests in six processes side by side, about 15 s |
-| `npm run test:slow` | `node --test "pipeline/test/**/*.slow.ts"`: the determinism test and the review page in a browser |
-| `npm test` | The rendering core's layout cases, the site test and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
-| `npm run test:editor` | The question editor's test ([../site/editor.md](../site/editor.md)) |
+| `npm run check` | `tsc`: the pipeline type-checked |
+| `npm run test:pipeline` | The unit tests in six processes, about 15 s |
+| `npm run test:slow` | The determinism, seeded-fault, key and review page tests |
+| `npm test` | The core's layout cases, the site test and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
+| `npm run test:editor` | The editor's test |
 
 ## Workers, scheduling and limits
 
-**The pool** (`run/pool.ts`). Worker threads, each running `run/worker.ts`'s message loop:
+**The pool** (`run/pool.ts`). Worker threads running `run/worker.ts`:
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `PER_WORKER_MB` | 500 MB | A worker's share of free memory when sizing the pool |
-| pool size | max(1, min(cores − 2, free MB / 500)) | The most workers it runs, printed with its reason at the start (as many as there are tasks, if fewer); `--workers` overrides it. Workers start as tasks need them: one question starts one |
-| `RECYCLE` | 200 tasks | A worker is replaced after this many tasks |
-| retire | 1.5 × `PER_WORKER_MB` | A worker whose V8 heap plus MuPDF's WebAssembly memory passes this after a task is replaced |
-| `DOC_BYTES` (`run/context.ts`) | 400 MB | A worker's documents kept (least recently used out), counted as three times their raw traces' arrays |
-| `HOLDS` | 30 | The documents of a worker's last tasks, for affinity |
+| `PER_WORKER_MB` | 500 MB | A worker's share of free memory |
+| pool size | max(1, min(cores − 2, free MB / 500)) | `--workers` overrides it |
+| `RECYCLE` | 200 tasks | A worker is replaced after this many |
+| retire | 1.5 × `PER_WORKER_MB` | A worker past this heap plus WebAssembly is replaced |
+| `DOC_BYTES` | 400 MB | A worker's documents kept, least recently used out |
+| `HOLDS` | 30 | Documents of a worker's last tasks, for affinity |
 
-A worker reads MuPDF's memory through the module object mupdf.js takes from `globalThis.$libmupdf_wasm_Module`, which
-`worker.ts` sets before anything imports mupdf (handlers import their modules lazily). Each result carries the
-worker's memory; the end summary prints the peak ("peak worker"). A worker that dies fails its task with `thrown`
-("the worker died: …") and is replaced. Results come back by message; only the main thread writes files and the
-database.
+A worker that dies fails its task with `thrown` and is replaced. Only the main thread writes files and the database.
 
-`compare` sizes its pool otherwise (`run/cli.ts`): it reserves `PAGE_MB` (550 MB) for each Chromium page and takes
-`COMPARE_MB` (600 MB) a worker of what is left, at most `COMPARE_MAX` (6) workers and cores − 2.
+`compare` reserves `PAGE_MB` for each Chromium page and takes `COMPARE_MB` a worker of what is left, at most
+`COMPARE_MAX`.
 
-**Expected times.** On a 24-core machine with `--workers 6`, a whole course converts in under a minute (Higher
-Physics' 724 questions in about 30 s, AH Mathematics' 346 in 35-55 s) and compares in one to two minutes. A question
-converts in a fraction of a second, so one near its 60 s limit is a fault to find (a loop over pairs, a rule
-re-running per region), not a slow question.
+**Expected times.** On a 24-core machine with `--workers 6`, a course converts in under a minute and compares in one to
+two. A question near its 60 s limit is a fault to find, not a slow question.
 
-**The scheduler** (`run/scheduler.ts`). Tasks are sorted by expected cost, highest first, ties by key. A freed worker
-takes, among the next `LOOKAHEAD` (16), the first whose documents it holds most of, else the next by cost: a paper's
-questions mostly stay together and no long task holds up the end. Expected costs:
+**The scheduler** (`run/scheduler.ts`). Tasks by expected cost, highest first. A freed worker takes, among the next
+`LOOKAHEAD`, the first whose documents it holds most of.
 
 | Task | Cost |
 |---|---|
-| question | its own time in the last run (the `time` table, document loading excluded) + 30 ms per document |
+| question | its own last time + 30 ms per document |
 | question never run | 50 ms × its regions |
-| trace, index | the PDF's size in bytes / 10,000 |
+| trace, index | the PDF's bytes / 10,000 |
 | style | 1 |
 | compare | 1,000 |
 
-**The watchdog** (`run/watchdog.ts`). Each task kind has a time limit; a task over it has its worker terminated (which
-stops even a tight loop), is recorded as `timeout` ("over 60 s in <node>", the node it was in, from the progress
-messages workers post at each context node), and the worker is replaced.
+**The watchdog** (`run/watchdog.ts`). A task over its limit has its worker terminated and is recorded as `timeout`:
 
 | Kind | Limit |
 |---|---|
-| question | 60 s (`--limit S`) |
-| compare | 60 s |
-| trace | 300 s |
+| question, compare | 60 s |
+| trace, style | 300 s |
 | index | 120 s |
-| style | 300 s |
 
-A timed-out or failed question has every stage it owed recorded as failed with that error.
-
-**Progress** (`run/progress.ts`). One line on stderr (`convert 812/1406 · 12 workers · 3 failed · 41 s`), redrawn at
-most once a second on a terminal and every 10 s otherwise, and written to each course's `pipeline/progress.txt` by
-`convert`. Each failure is printed as it arrives (`FAILED <course> <id> <stage> [<code>] <message> (at <node>)`). At
-the end: the counts per stage, the failures by code, the ten slowest questions by own time, the ten documents slowest
-to load, the peak worker and the process's peak memory; `progress.txt` keeps this summary.
+**Progress** (`run/progress.ts`). One line on stderr, also in `pipeline/progress.txt`. Failures print as they arrive.
+The end shows counts per stage, failures by code, the slowest questions and documents, and peak memory.
 
 ## The question context
 
-`run/context.ts`'s `QuestionContext` is one question's work, as lazy, memoised, timed nodes:
+`QuestionContext` (`run/context.ts`) is one question's work, as lazy, memoised, timed nodes:
 
-- `ctx.node(name, make)` makes a value once however many stages ask, and records its own time (its children's and its
-  documents' loading taken out) in `ctx.times`, which become the `time` table's rows. A node that throws is not made
-  again: every later stage asking for it gets the same error, its node in `ctx.failedAt`.
-- `ctx.time(name, work)` times work as a node is timed, every call, adding up: each stage (`stage:<name>`), the
-  review entry (`review`), and the question writer's figure files (`figures`), re-setting
-  (`reset`) and the comparison's selections (`planes`). A question's own times thus split into what each part took,
-  and `--sample`'s costliest tenth and the scheduler count all of it.
-- `ctx.doc(source)`, `ctx.page(source, i)`, `ctx.ruled(source, i)` (with rule lines), `ctx.measures(source)`,
-  `ctx.ix(source)` (the index's view), `ctx.pdf(source)` (the PDF open for replay) come from the worker's documents
-  (`workerEnv`), and their time is charged to the document (`ctx.docTimes`, the `doc_time` table).
-- `ctx.spec()` is the question's entry in the committed index; `ctx.other(id)` is another question sharing the same
-  documents (the old papers' grid is measured on the newest paper's questions).
-- `ctx.failedAt` names the node an error came from; `ctx.files` holds what the stages write; `ctx.digest` is the
-  export digest once exported.
-- `PIPELINE_FREEZE=1` deep-freezes every node's value, to catch a stage changing another's.
-- `PIPELINE_OUT=<dir>` puts a run's export, reports, snapshots and the comparison's captures (drawn from the export) in
-  `<dir>/<course>` instead of the course's `pipeline/` (the determinism and seeded-fault tests' own copies); its caches
-  stay the course's.
-
-`explain` builds the same context in-process, with the same caches, so it agrees with a run, but where formulas are
-drawn: it does not start MathJax ([explain](#explain)).
+- `ctx.node(name, make)` makes a value once and records its own time. A node that throws gives every later asker the
+  same error (`ctx.failedAt`).
+- `ctx.time(name, work)` times work per call, adding up: `stage:<name>`, `review`, `figures`, `reset`, `planes`.
+- `ctx.doc(source)`, `page`, `ruled`, `measures`, `ix`, `pdf` come from the worker's documents, time charged to the
+  document.
+- `ctx.spec()`, `ctx.other(id)`, `ctx.files`, `ctx.digest`.
+- `PIPELINE_FREEZE=1` deep-freezes every node's value.
+- `PIPELINE_OUT=<dir>` puts a run's export, reports, snapshots and captures in `<dir>/<course>`; caches stay the
+  course's.
 
 ## Caches and stamps
 
-Every cache is keyed by a **stamp** of what made it (`core/stamp.ts`): `fileStamp(path)` (sha256 of the file,
-remembered by path, modification time and size), `moduleStamp(entry)` (sha256 over the code of a module and every
-module it imports by a relative path, `import()` included: a change to the code of any of them changes it; an `import
-type` is not followed, as Node strips it unread, and a module's comments, blank lines and spacing do not count, as
-`codeOf` takes them out, keeping strings, template literals and regular expressions whole) and `stamp(...parts)`. A record whose stamp differs is made again and replaces the old one.
-`core/store.ts`'s `Store` keeps a SQLite table of records, each with its own stamp, so two checkouts or sessions with
-different code replace single records rather than emptying each other's caches.
+Every cache is keyed by a **stamp** of what made it (`core/stamp.ts`): `fileStamp(path)`, `moduleStamp(entry)` (a
+module's code and everything it imports by relative path, without `import type`, comments, blank lines or spacing:
+`codeOf`) and `stamp(...parts)`. `core/store.ts`'s `Store` keeps a SQLite table with a stamp per record, so two
+checkouts replace single records rather than emptying each other's caches.
 
-| Cache (under `courses/<c>/pipeline/cache/`) | What | Stamp | Code |
-|---|---|---|---|
-| `raw/<source>-<key>.bin` | A PDF's raw trace (packed, zstd); a new key deletes the source's other files | the PDF's bytes, mupdf's version, `TRACE_VERSION`, `pdf/trace.ts` and its imports | `pdf/raw.ts` |
-| `measures.sqlite` (table `measures`) | Each document's measures: profile, text profile, furniture, totals, footer | the document stamp, `measures/document.ts` and its imports, `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `measures/document.ts` |
-| `ink.sqlite` (table `ink`) | Each document's lost ink, per page | the document stamp, `checks/ink.ts` and its imports, `measures/document.ts` and its imports (what is hidden is the furniture's), `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `checks/ink.ts` |
-| `votes.bin` | The course's merged votes on unnamed glyphs | `pdf/names.ts` and its imports, `shared/vocabulary.json` (the face table), the voters' raw keys | `pdf/names.ts` |
-| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts` and its imports, `shared/mathjax/{glyphs,advances,style}.json`, the document stamp, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json`, MathJax's and its Termes font's `package.json` | `maths/styles.ts` |
-| `outlines/<source>.json` | Outline characters and pictures read | the document stamp, `pdf/outlinereads.ts` and its imports, `shared/vocabulary.json` (which pins the installed fonts' hashes), the four sqa-font and sqa-serif cuts read against | `pdf/outlinereads.ts` |
-| `grid.json` | The newest paper's label grid, for re-setting old papers | `reset/grid.ts` and its imports, the newest paper's document stamp and index file, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json` | `reset/grid.ts` |
-| `captures/<id>.json`, `<id>-<k>.png` | The comparison's capture: the meta (written after its PNGs) and a PNG per column | the drawer stamp and the compare key, kept in the meta | `run/cli.ts` `compare` |
-| `site-res.json` | The site export's sheet page images, by PDF | the document stamp (a map's PDF, which has no text: its bytes), the rendering (`tools/sheets.ts` and its imports, `RENDER`: resolutions, JPEG share and quality, the cuts) and what the JSON is made from (a sheet's `course.json` entry, a paper's supplements in its index file) | `tools/export-site.ts` |
+| Cache (under `courses/<c>/pipeline/cache/`) | What | Stamp |
+|---|---|---|
+| `raw/<source>-<key>.bin` | A PDF's raw trace | the PDF, mupdf's version, `TRACE_VERSION`, `pdf/trace.ts` |
+| `measures.sqlite` | Each document's measures | document stamp, `measures/document.ts`, vocabulary, metrics, `course.json` |
+| `ink.sqlite` | Each document's lost ink | document stamp, `checks/ink.ts`, `measures/document.ts`, vocabulary, metrics, `course.json` |
+| `votes.bin` | Merged votes | `pdf/names.ts`, vocabulary, voters' raw keys |
+| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts`, `shared/mathjax/*`, document stamp, `course.json`, vocabulary, metrics, MathJax's version |
+| `outlines/<source>.json` | Outline characters read | document stamp, `pdf/outlinereads.ts`, vocabulary, the sqa fonts read against |
+| `grid.json` | The newest paper's label grid | `reset/grid.ts`, its document stamp and index, `course.json`, vocabulary, metrics |
+| `captures/<id>.json`, `<id>-<k>.png` | The comparison's capture | drawer stamp and compare key, in the meta |
+| `site-res.json` | The export's sheet images | document stamp, `tools/sheets.ts`, `RENDER`, the sheet's data |
 
-The voters' traces (`shared/font_sources/`) are cached at the repository's root, in `cache/pipeline/raw/`. Two
-things have no disk cache: MathJax's typesets are memoised in the worker by style, settings and LaTeX; figure files
-are made by replay on every export.
+Voters' traces are in `cache/pipeline/raw/` at the repository's root. MathJax's typesets are memoised per worker; figure
+files replay on every export.
 
-**What a stamp covers.** A module stamp follows code, not the data files that code reads at run time, so each cache
-names the data files it is made from as well: `core/stamp.ts` `DATA` holds the shared ones (`shared/vocabulary.json`,
-`site/fonts/metrics.json`, `shared/chars.json`), and the name table's digest stands for the votes,
-`shared/glyph_keys.json`, the accepted outline readings and the face table. A cache made from a new data file must stamp
-it. Deleting any cache is always safe: the next run makes it again. A damaged SQLite cache fails its questions with an
-error naming the file, which is then deleted by hand. A new cache's switch to WAL fails at once on a lock, whatever the
-busy wait, so `openWal` tries it again for as long as the wait would have been (several workers open a new course's
-caches together).
+**What a stamp covers.** A module stamp follows code, not data, so each cache names its data files too: `DATA` holds the
+shared ones, and the name table's digest stands for votes, glyph keys, accepted readings and the face table. Deleting a
+cache is always safe. A damaged SQLite cache fails its questions with an error naming the file, to delete by hand.
 
-**The document stamp.** A module stamp follows value imports only, and most stages receive the page model as a type
-(`import type { DocModel }`), so a cache's own code never holds the reader. Every cache made from a document model
-therefore stamps the document (`pdf/raw.ts` `docStamp(pdf, names)`): the raw key, the name table's digest, `pdf/page.ts`
-and its imports (the reader, rows, rule lines, the outline readings) and `shared/chars.json`. A reader edit remakes every
-document's measures, ink, styles, outline readings, the grid and the sheet images, as a cold convert.
+**The document stamp.** Most stages take the page model as a type, so a cache's code never holds the reader. Every cache
+made from a document stamps the document (`docStamp`): the raw key, the names' digest, `pdf/page.ts` and imports,
+`shared/chars.json`. A reader edit remakes them all.
 
-**The comparison's stamps** (`compare/browser.ts`, `compare/report.ts`), 16 hex digits each:
+**The comparison's stamps:**
 
 | Stamp | Covers | A change means |
 |---|---|---|
-| drawer | `compare/browser.ts` and its imports, `tools/devsite/pieces.html`, the site core's `fontmetrics.js`, `piece.js`, `maths.js`, `scheme.js` and their imports, the site's fonts and metrics (`site/fonts/*.woff2`, `*.json`), Chromium's version | every question is drawn again |
-| checker | `compare/report.ts` and its imports (the frame checks, the ink primitives, the planes by replay, the site core they use: 41 files, none of the page model, the formula reader, structure or assembly, so changing those compares only the questions they change; a test holds it so), `pieces.html`, the site's fonts, `shared/fonts/sqa-font-sources.json`, `shared/vocabulary.json` (the face table), `shared/chars.json`, mupdf's version, Chromium's version | every question is compared again (its capture reused when the drawer is the same) |
+| drawer | `compare/browser.ts`, `pieces.html`, the core's `fontmetrics.js`, `piece.js`, `maths.js`, `scheme.js`, the site's fonts and metrics, Chromium's version | every question drawn again |
+| checker | `compare/report.ts` and imports, `pieces.html`, fonts, `sqa-font-sources.json`, vocabulary, `chars.json`, mupdf's and Chromium's versions; none of the page model, reader, structure or assembly (a test holds it so) | every question compared again |
 
-**Digests.** The **export digest** is the sha256 of the question's JSON and of each of its figure files (16 hex
-digits), stored on the `export` report. The **compare key** is `<export digest>:<work file's sha256, 12 hex>`, stored
-on the comparison. The **side digest** of the review list is a digest of what one side shows
-([6_checks.md](6_checks.md#verdicts-and-digests)).
+**Digests.** The **export digest** covers the question's JSON and figure files. The **compare key** is `<export
+digest>:<work file's hash>`. The **side digest** is [6_checks.md](6_checks.md#verdicts-and-digests)'s.
 
 ## The reports database
 
-`courses/<c>/pipeline/reports.sqlite` (`run/reports.ts`), in WAL mode, written by the main thread; workers read it
-(the review entry needs earlier runs' reports) and so do the tools and the server.
+`courses/<c>/pipeline/reports.sqlite` (`run/reports.ts`), WAL, written by the main thread.
 
 | Table | Key | Columns |
 |---|---|---|
-| `run` | `id` | `started`, `ended`, `args`, `code` (the exit code), `done`, `total`, `stamp` (the converter's as it started: `converterStamp`, `run/worker.ts` and its imports and `core/stamp.ts` `DATA`) |
-| `pending` | `qid` | `run`: a question a convert was given, until its reports are written; one a stopped convert never reached stays |
-| `report` | `qid`, `stage` | `ok`, `failures` (JSON: `[{code, message, side?, piece?, ids?, text?, box?, at?, entry?}]`), `counts` (JSON: what the stage measured), `digest` (the export digest), `run` |
-| `time` | `qid`, `node` | `ms` (own time: a node's, a stage's `stage:<name>`, the writer's parts; [the question context](#the-question-context)), `run`; a question's rows are replaced by its latest run |
-| `doc_time` | `source`, `node` (`load`) | `ms`: the slowest load of the document in its last run |
-| `compare` | `qid` | `body` (the comparison's report, JSON), `digest` (the compare key), `checker`, `run` |
-| `todo` | `qid` | `body` (the review list entry, JSON), `run` |
+| `run` | `id` | `started`, `ended`, `args`, `code`, `done`, `total`, `stamp` (`converterStamp`) |
+| `pending` | `qid` | `run`: given to a convert, reports not yet written |
+| `report` | `qid`, `stage` | `ok`, `failures` (`[{code, message, side?, piece?, ids?, text?, box?, at?, entry?}]`), `counts`, `digest`, `run` |
+| `time` | `qid`, `node` | `ms`, `run` |
+| `doc_time` | `source`, `node` | `ms` |
+| `compare` | `qid` | `body`, `digest`, `checker`, `run` |
+| `todo` | `qid` | `body`, `run` |
 
-A convert first deletes the temporary files a killed run left in the course's export (`*.tmp`: one in a figure folder
-would be published) and the rows and export files of questions no longer in the course (gone from the index, left out, or
-merged), which nothing would convert again, naming them. A paper with a classification but no index file stops the
-convert: its exports are never retired for a missing file. A convert killed, or a machine gone down, leaves `ended` empty and its
-unreached questions pending: `export-site` refuses the course and `convert --failed` resumes it. A report keeps failures only, each with a cause code (the codes are listed per check in
-[6_checks.md](6_checks.md#the-checks)); the codes of `core/errors.ts` (`timeout`, `thrown`, `bad-input`,
-`replay-drift`, `fonts`) can stand in any stage. Useful queries (`sqlite3 -readonly …`):
+A convert first deletes temporary files a killed run left and the rows and files of questions no longer in the course. A
+paper with a classification but no index file stops it. A killed convert leaves its questions pending: `export-site`
+refuses the course and `convert --failed` resumes it.
 
 ```
 -- failures by stage and code
@@ -318,66 +234,45 @@ SELECT ch.key, count(*) FROM compare c, json_each(c.body, '$.frames') fr, json_e
 SELECT t.qid, s.key, json_extract(s.value, '$.malformed') FROM todo t, json_each(t.body, '$.todo') s WHERE json_array_length(s.value, '$.malformed') > 0;
 ```
 
-To keep a copy (before a change), use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain copy can miss what
-is still in the WAL file.
+To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain copy can miss the WAL.
 
 ## The tools
 
 | Tool | Command | What it does |
 |---|---|---|
-| explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read of a question or page and which rules decided it |
-| regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots of page models and measures, or of a run's results, the differences by value, and what each question says differently |
+| explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read and which rules decided |
+| regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots and differences |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
-| verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses [--shown 5]` | Each verdict's state against what its side shows now |
-| development server | `node pipeline/run/cli.ts serve` | The review page and its APIs |
-| comparesheet | `node pipeline/tools/comparesheet.ts --course C …` | Contact sheet of the comparison's words, collisions, lines or pictures |
-| formulasheet | `node pipeline/tools/formulasheet.ts changes.json --out sheet.html` | Changed formulas: the print, the page as drawn, both over each other, the LaTeX |
-| resetsheet | `node pipeline/tools/resetsheet.ts --course C …` | Contact sheet of re-setting's changes and overlaps |
-| shared | `node pipeline/tools/shared.ts --course C \| --all-courses [ids…]` | Every pair of pieces whose printed content crosses their border (merged parts) |
-| names | `node pipeline/tools/names.ts --course C [--frozen] [--sheet out.svg] [--write]` | Characters proposed for glyphs nothing names, by shape ([1_reading.md](1_reading.md)) |
-| acceptreadings | `node pipeline/tools/acceptreadings.ts COURSE…` | Clusters read surely (formulas printed as pictures, characters drawn as outlines, in a line of text), accepted as read, unreviewed ([1_reading.md](1_reading.md)) |
-| fontcheck | `node pipeline/tools/fontcheck.ts [--build]` | The site's files clean of the papers' fonts ([../fonts.md](../fonts.md)); part of `npm test` |
-| fit-mathjax | `node tools/fit-mathjax.ts [--course C]… [--write]` | The advance fit into `shared/mathjax/advances.json` ([4_formulas.md](4_formulas.md)) |
-| fit-fences | `node tools/fit-fences.ts [--course C]… [--write]` | The tall brackets' spaces fit ([4_formulas.md](4_formulas.md)) |
-
-Modules of `export-site` live beside them: `sitequestion.ts` (a question as the site gets it), `sheets.ts` (sheet page
-images), `glyphsheet.ts` (a course's formula glyph sheet); `corepage.ts` gives `resetsheet` a Chromium page with the
-site's core loaded.
+| verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses` | Each verdict's state |
+| development server | `node pipeline/run/cli.ts serve` | The review page and APIs |
+| comparesheet, formulasheet, resetsheet | [Contact sheets](#contact-sheets) | |
+| shared | `node pipeline/tools/shared.ts --course C [ids…]` | Pairs of pieces crossing their border |
+| names | `node pipeline/tools/names.ts --course C` | Characters proposed by shape ([1_reading.md](1_reading.md#the-naming-tool)) |
+| acceptreadings | `node pipeline/tools/acceptreadings.ts COURSE…` | Clusters read surely, accepted unreviewed |
+| fontcheck | `node pipeline/tools/fontcheck.ts [--build]` | The site's files clean of the papers' fonts; part of `npm test` |
+| furnlog | `node pipeline/tools/furnlog.ts COURSE… > furn.tsv` | Every furniture decision; two logs diffed by their first five columns show what a change takes or releases |
+| fit-mathjax, fit-fences | `node tools/fit-mathjax.ts`, `fit-fences.ts` | [4_formulas.md](4_formulas.md#fitting-the-tuning) |
 
 ### explain
 
 ```
-node pipeline/tools/explain.ts --course C ID [--piece K]            the question's pieces, regions and each piece's lines
+node pipeline/tools/explain.ts --course C ID [--piece K]            pieces, regions and each piece's lines
 node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1] [--piece K]
-                                                                     each glyph: id, character, family, size, sy, box,
-                                                                     line baseline, line and level, furniture
-node pipeline/tools/explain.ts --course C ID rows [--piece K]       each region's lines with their chunks
-node pipeline/tools/explain.ts --course C ID claims [--piece K]     every item of the regions by owner and reason,
-                                                                     unclaimed ones listed
-node pipeline/tools/explain.ts --course C ID reset                  each re-set text's decision (the reset.* rules)
-node pipeline/tools/explain.ts --course C ID formulas [--piece K]   each formula: its place, size, LaTeX and own settings,
-                                                                     MathJax's setting against the reading (set as read or
-                                                                     otherwise, widths, the glyph furthest off), the maths
-                                                                     check's verdicts on it
-node pipeline/tools/explain.ts --course C ID why SELECTOR           the rule decisions that touched the selection,
-                                                                     with what they measured
-node pipeline/tools/explain.ts --course C SOURCE page N [--svg F]   a page's lines; the SVG shows glyphs, drawings,
-                                                                     pictures, furniture and the footer line
+node pipeline/tools/explain.ts --course C ID rows [--piece K]       each region's lines with chunks
+node pipeline/tools/explain.ts --course C ID claims [--piece K]     every item by owner and reason
+node pipeline/tools/explain.ts --course C ID reset                  each re-set text's decision
+node pipeline/tools/explain.ts --course C ID formulas [--piece K]   each formula: place, size, LaTeX, settings, the check's verdicts
+node pipeline/tools/explain.ts --course C ID why SELECTOR           rule decisions that touched the selection
+node pipeline/tools/explain.ts --course C SOURCE page N [--svg F]   a page's lines, drawn by kind
 node pipeline/tools/explain.ts --course C index PAPER               a paper's index as the rules make it now
 ```
 
-A selector is `g:<page>:<id>` (a glyph), `d:<page>:<id>` (a drawing), `p:<page>:<id>` (a picture) or
-`p<page>:x0,y0,x1,y1` (everything in an area). Pages count from 0; glyph ids are indexes into the page model's glyph
-arrays, as `glyphs` prints them. `claims`, `reset` and `why` build the run's own question context in-process; `why`
-runs every stage with tracing on and keeps the events touching the selection, so it shows only rules that call
-`trace`. Text levels in lines are marked `^` (up a level) and `_` (down).
+A selector is `g:<page>:<id>`, `d:<page>:<id>`, `p:<page>:<id>` or `p<page>:x0,y0,x1,y1`. Pages count from 0. `why` runs
+every stage with tracing on, so it shows only rules that call `trace`.
 
-**`explain` does not start MathJax** (but for `formulas`, which starts it as a worker does). On a course with formulas its formula runs stay as read (no own settings), the
-layout measures each formula at its printed box instead of its drawn width, and the `maths` stage fails inside it
-("MathJax not started"). So where formulas are involved its `reset` and `why` can differ from a run's: on old AH
-Mathematics 2013 P1 Q10 the run tracked one text and scaled one table, while `explain … reset` reports no change. Read
-the run's own decisions in the work file's `reset` there; the formula reader's rules (`constructs.*`,
-`formulas.formula`) need no MathJax and trace as in a run.
+**`explain` does not start MathJax** (except `formulas`). Formula runs stay as read, the layout measures each at its
+printed box, and `maths` fails. So where formulas are involved `reset` and `why` can differ from a run: read the work
+file's `reset` there.
 
 ### regress
 
@@ -389,79 +284,55 @@ node pipeline/tools/regress.ts content BASE [OTHER] (--course C | --all-courses)
 node pipeline/tools/regress.ts list (--course C | --all-courses)
 ```
 
-A snapshot is `pipeline/snapshots/<name>.sqlite`: items by kind and key, canonical JSON compressed with zstd. `save`
-takes `--pages` (each page's glyphs, drawings and pictures, a row each: `page`, `<source>:<page>`) and/or `--measures`
-(each document's measures), or `--questions`: a run's results as they are on disk, per question id its `question`
-(the export JSON, its work file and its figure files' digests), `reports` (each stage's ok, failures and counts),
-`compare` (the comparison's report, without the checker's stamp, which any change to the comparison's code moves),
-`todo` (its review list entry) and `times` (its own time per node). `diff` compares numbers within `--tol` and
-everything else exactly, and lists each item new, gone or differing with its first `--shown` differing paths (40 items
-a course); a question whose node took twice as long and 5 s more is counted apart as slower (a cache made again shows
-so), never a difference. Without `OTHER` it compares with the current results of
-what the snapshot holds: the page models and measures made now, or the export and reports database on disk. It exits 1
-when anything differs; `--json` writes every difference. `summary` counts each run's comparison failures by check, its
-questions failing each stage, and its sides, malformed sides and cleared sides, a line per course with the changes
-marked (`words 5 -> 3`).
+A snapshot is `pipeline/snapshots/<name>.sqlite`. `save` takes `--pages` and `--measures`, or `--questions`: each
+question's `question`, `reports`, `compare`, `todo` and `times`. `diff` compares numbers within `--tol`, everything else
+exactly; a node far slower is counted apart. Without `OTHER` it compares with now. It exits 1 on any difference.
+`summary` counts failures, stages and sides per course.
 
-`content` lists what each question says differently (`tools/content.ts`): its formulas gone and come, its words gone and
-come, and its number of text objects, which is what shows a line fallen into pieces with its words and LaTeX unchanged.
-A question saying the same with other files (ids, widths, style measures) is counted apart. `BASE` and `OTHER` are each a
-snapshot of questions, or a path to a folder of courses' data: `site/data`, a commit's (`git archive REV site/data | tar
--x -C DIR`, and `DIR/site/data`) or a site export's; `OTHER` is by default the export on disk. Compare like with like: the
-site's files are not the development export's, and hold less of the paper's passages, so a snapshot goes with the export on
-disk, and `site/data` with a fresh site export. `--show` prints every change at full width and `--json` writes the report,
-which `formulasheet` reads. Read it against the committed data before a data commit: a round's own baseline hides what that
-baseline already held ([overview.md](overview.md#checking-a-change)).
-
-It is the check of every change: `--pages --measures` before a change to reading or measuring, `--questions` before
-any other, then the touched questions or a sample converted and compared, and `diff` ([overview.md](overview.md#checking-a-change)).
+`content` lists what each question says differently: formulas and words gone and come, and its number of text objects.
+`BASE` and `OTHER` are a snapshot or a folder of courses' data (`site/data`, a commit's via `git archive`). Compare like
+with like: a snapshot with the export on disk, `site/data` with a fresh site export. `--show` prints at full width;
+`--json` writes what `formulasheet` reads. Read it against the committed data before a data commit
+([overview.md](overview.md#checking-a-change)).
 
 ### The census
 
-`node pipeline/run/cli.ts census --course C [ids… | --sample] [--stages a,b]` ([convert and
-census](#convert-and-census)). Its output is `pipeline/census.json` and a line per course. A rule listed there is
-either general and rare (keep it) or one question's fix in disguise (replace it by a general rule).
+`node pipeline/run/cli.ts census --course C [ids… | --sample] [--stages a,b]`. See [convert and
+census](#convert-and-census).
 
 ### verdicts
 
-`node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]` counts a course's paper
-and scheme verdicts by state: **holds** (its digest is the side's current one and no kind of reason is new to it),
-**changed**, **not converted** (no review entry) or **unknown** (no digest), and lists the first changed ones. Labels
-verdicts judge the classification and are not counted. `--gate` lists, course by course, the Wrong verdicts and the
-malformed sides no holding OK verdict clears; `--strict` exits 1 when there is any (on 2026-11-03, 103 sides). It reads
-the laptop's `review.json` and copied-back reports, so it runs there.
+`node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]` counts paper and scheme
+verdicts: **holds**, **changed**, **not converted**, **unknown**. `--gate` lists Wrong verdicts and malformed sides no
+holding OK clears; `--strict` exits 1 on any. It reads `review.json` and reports, so it runs where those are.
 
 ### The development server
 
-`pipeline/tools/serve.ts`, started by `cli.ts serve`. It listens on `127.0.0.1` only and is never part of the public
-site. It serves, read only and realpath-guarded, `site/`, `tools/devsite/` and `courses/`; a course's development
-export at `/export/<course>/q/…` (a question with each slot's printed text joined from its work file as `_fill`,
-since the page draws slots as printed); and these APIs:
+`pipeline/tools/serve.ts`, on `127.0.0.1` only, never part of the public site. It serves, read only and
+realpath-guarded, `site/`, `tools/devsite/` and `courses/`; the export at `/export/<course>/q/…` (slots joined with
+`_fill`); and:
 
 | Request | Answer |
 |---|---|
-| `GET /` | Sends the browser to the review page |
-| `GET /api/courses` | Every course with a review list and where its paper and scheme sides stand: `[{id, name, sides, ok, wrong, cleared, open, changed, malformed}]` (each side in one state; `malformed` of those still to look at) |
-| `GET /api/questions/<course>` | `{items, verdicts}`: the review list (the `todo` rows), each side with its verdict's state (`holds` or `changed`; a changed one's reasons led by "changed since your verdict"), and `review.json`'s verdicts |
-| `GET /api/original/<course>/<id>/<paper\|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]` | The side's original as PNG at 2 px/pt: each frame's regions rendered by MuPDF, grown to everything they printed, stacked as the page stacks the converted frames; a place outlined in red, its top in the `X-Mark-Y` header |
-| `GET /api/original/<course>/<id>/<paper\|ms>?diff` | The original and the converted side over each other, frame by frame, at the comparison's capture scale (3 px/pt, the `X-Scale` header): each frame's original grown to the rows its capture drew (its column's width across, the marks drawn past its width with them), each pixel by how dark each is: dark in both, red in the original only, blue in the converted only. The capture is the comparison's (`pipeline/cache/captures/<id>`), used only where its compare key is the export's and work file's now on disk; else 404 |
-| `POST /api/review/<course>` | A verdict: JSON `{key: "<id>:<paper\|ms\|labels>", status: "ok" \| "wrong" \| "", note}` into `courses/<course>/review.json` |
-| `GET /api/outlines/<course>` | The course's characters printed as outlines or pictures, as read, with what was accepted or rejected (an acceptance no longer on the shapes read at its place: none). `202 {done, total}` until the reading is done: ask again |
-| `GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1` | That part of the page as PNG, 6 px/pt |
-| `POST /api/outlines/<course>` | JSON `{source, key, chars \| null, reject?}`: a reading accepted into `courses/<course>/outlines.json`, or rejected with its reason into `review.json` under `outlines` |
+| `GET /` | The review page |
+| `GET /api/courses` | Every course with a review list and its tallies |
+| `GET /api/questions/<course>` | `{items, verdicts}` |
+| `GET /api/original/<course>/<id>/<paper\|ms>[?mark=…]` | The original as PNG at 2 px/pt; a place outlined, its top in `X-Mark-Y` |
+| `GET /api/original/<course>/<id>/<paper\|ms>?diff` | Original and converted overlaid at 3 px/pt (`X-Scale`), from a capture matching the export; else 404 |
+| `POST /api/review/<course>` | A verdict |
+| `GET /api/outlines/<course>` | Outline characters as read. `202 {done, total}` until ready |
+| `GET /api/outline-image/<course>/<source>/<page>?box=…` | Part of a page at 6 px/pt |
+| `POST /api/outlines/<course>` | `{source, key, chars \| null, reject?}` |
 
-A POST must carry `content-type: application/json` (another site's page cannot post JSON unasked) and the course must
-exist. `review.json` is written whole (a temporary file renamed), keys sorted: the server is its only writer.
+A POST must carry `content-type: application/json`. `review.json` is written whole, keys sorted; the server is its only
+writer.
 
-A course's outlines are read on a thread of its own (`pipeline/tools/outlineread.ts`), since the server answers one
-request at a time: a first read traces the course's PDFs, minutes; one after a font, the vocabulary or an acceptance
-changed reads them again, half a minute; else the disk caches, a second. Each page that opens the tab asks for a new
-reading, as what it depends on changes under a running server, and the thread ends with it, taking the course's
-documents with it. A request while one is under way joins it.
+Outlines are read on their own thread (`outlineread.ts`), since the server answers one request at a time. Each opening
+of the tab asks for a new reading; a request while one runs joins it.
 
 ### Contact sheets
 
-These draw for a person to look at; all need the course converted (and, but for `resetsheet`, compared).
+For a person to look at; all need the course converted (and, except `resetsheet`, compared).
 
 ```
 node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W | --collisions | --lines [--frame K] | --pictures] [--most 80] --out sheet.png
@@ -469,101 +340,52 @@ node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebr
 node pipeline/tools/formulasheet.ts changes.json --out sheet.html [--course C] [--from N] [--to N] [--words REGEX]
 ```
 
-`comparesheet` reads the course's last captures and makes the printed planes again in-process. Each row shows the
-print, the drawing placed where it fitted, and both together (printed red, drawn green, what neither explains blue):
-by default each word the comparison failed (`--all` every word, `--word W` every place of one word); with
-`--collisions` each text over a line; with `--lines` each frame's lines that fail (`--frame K` one frame); with
-`--pictures` each picture that fails. The rows are listed on stdout. `resetsheet` draws each re-set text that changed
-(tracked, scaled, re-broken, shrunk, still over) or overlaps something, in red over its printed crop, from the
-course's export; an overlap's place is outlined in blue. `formulasheet` shows each formula `regress content --json` found
-come, a row each: the print, the page as drawn (from the capture),
-the two aligned over each other (print red, drawn blue, black where they agree) and its LaTeX. It is what shows a change to
-what the page draws: a reaction arrow in pieces, or a formula set too wide, with its LaTeX clean. `--words` shows instead
-the text objects holding a word come that matches, for marks left as text.
-
-### The others
-
-- **shared** lists every pair of pieces whose printed content crosses their border, from the index and the page
-  models alone: the merged parts ([3_structure.md](3_structure.md)).
-- **names**, **acceptreadings**: glyph naming and outline readings ([1_reading.md](1_reading.md)).
-- **fontcheck**: [../fonts.md](../fonts.md).
-- **furnlog** (`node pipeline/tools/furnlog.ts COURSE… > furn.tsv`): every furniture decision of the courses' documents,
-  measured fresh: each line of a page holding a word furniture took, its words each marked with its reason ("Turn/FIXED
-  over/FIXED"). Two logs, diffed by their first five columns (course, document, page, y, x), show what a furniture
-  change takes or releases (about 2 s a course).
-- **fit-mathjax**, **fit-fences** live in `tools/` (the repository's), not `pipeline/tools/`; they write their
-  tables (`shared/mathjax/advances.json`, and `style.json` for the fences) only with `--write`
-  ([4_formulas.md](4_formulas.md)).
+`comparesheet`: print, drawing, and both together (printed red, drawn green, unexplained blue), by default each failed
+word. `resetsheet`: each changed text in red over its print, overlaps in blue. `formulasheet`: each formula `regress
+content --json` found come: print, page, both aligned, LaTeX. `--words` shows text objects holding a matching new word.
 
 ## Diagnosing a failure
 
-A failure prints as `FAILED <course> <id> <stage> [<code>] <message> (at <node>)` (a whole task's, a timeout or a
-lost worker, without the stage) and stays in the stage's report, every stage the task owed failing with it. The
-checks' own codes are in [6_checks.md](6_checks.md#the-checks); these are the run's:
+A failure prints as `FAILED <course> <id> <stage> [<code>] <message> (at <node>)`. The checks' codes are in
+[6_checks.md](6_checks.md#the-checks); these are the run's:
 
 | Code | What it means | Next step |
 |---|---|---|
-| `timeout` | The task ran past its kind's limit ("over 60 s in <node>": the context node it was in, from the progress messages) | Convert the question alone with `--workers 1 --limit 600`; its own time per node is then in the `time` table (`SELECT node, ms FROM time WHERE qid = 'ID' ORDER BY ms DESC`). See [Expected times](#workers-scheduling-and-limits): seconds are already a fault |
-| `thrown` | An error in a stage (`at`: the node it came from), or "the worker died: …" when the worker itself was lost (a crash, or its memory exhausted) | Only the message and the node are kept, no stack. `explain.ts --course C ID claims` builds the sides' structure in one process and stops with the stack where structure throws; for a later node, build the run's context in a short script (`new QuestionContext(course, id, workerEnv())`, as `explain.ts` does) and call it |
-| `bad-input` | The course's data and the code disagree: a region on a page its document lacks (a PDF replaced), a question or paper missing from the index, an `index_overrides.json` entry without its `why` or of an unknown kind, a malformed id | Index the paper again (`cli.ts index --course C PAPER`), or fix the hand file the message names |
-| `replay-drift` | Replaying a page met other operations than its raw trace recorded: the trace is stale | Trace the source again: `cli.ts trace --course C SOURCE --force` |
-| `fonts` | An installed reference font is missing or another version; the command stops with exit code 2 before any task | Install the files the message names, the versions whose hashes `shared/vocabulary.json` `references.files` gives |
-
-A question whose stages all pass can still be flagged: its checks' findings and the comparison's are the review
-list's ([6_checks.md](6_checks.md#the-review-list)).
+| `timeout` | Past its limit, in the node named | Convert it alone with `--workers 1 --limit 600`; read the `time` table |
+| `thrown` | An error in a stage, or "the worker died" | Only the message and node are kept. `explain.ts --course C ID claims` shows the stack for structure; for later nodes, build `new QuestionContext(course, id, workerEnv())` in a short script |
+| `bad-input` | Data and code disagree: a region off its document, a question missing from the index, a bad override | Index again, or fix the file named |
+| `replay-drift` | Replay met other operations than the trace | `cli.ts trace --course C SOURCE --force` |
+| `fonts` | A reference font missing or another version; exit 2 | Install the files `references.files` names |
 
 ## Tests
 
 | Command | What it covers |
 |---|---|
-| `npm run check` | Types, `strict` with `noUncheckedIndexedAccess` |
-| `npm run test:pipeline` | The unit tests, `pipeline/test/<area>/*.test.ts`, one folder per area of the pipeline (`core`, `pdf`, `text`, `measures`, `index`, `structure`, `maths`, `assemble`, `reset`, `render`, `look`, `checks`, `compare`, `run`, `tools`); they run in seconds on synthetic input, small extracts of page models or a PDF in the repository. `pipeline/test/shards.ts` splits the files into six shards (`--test-shard`), each run in one process (`--test-isolation=none`), side by side: a process a file spent most of the suite's CPU loading the same modules and documents again (251 s of CPU against 105 s, 25 s wall against 15). So the tests share a process with others: a test leaves no state behind that another could trip on (no closing of shared connections, no global settings changed). `node --test FILE` runs one file alone |
-| `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. Each run writes into a temporary folder (`PIPELINE_OUT`), the course's caches shared. `pipeline/test/slow/seeds.slow.ts`, the seeded-fault suite: 178 faults, each one edit to one question's export or a figure file on a side the review list holds clean (a digit, a letter, a word mid-text or last in the house face kept in place, re-set from another face, sqa-scheme and sqa-serif; a digit in a script; a formula's digit, sign, power or letter swapped in its typeset drawing; a part's or the question's marks; a scheme frame's foot cut; a bold word drawn regular; a figure's dark outline lost beside a grey fill), in Higher Chemistry, AH Physics, N5 Mathematics and Higher Computing Science, with 24 clean controls; every one compared again (`--force`) on a private copy (`PIPELINE_OUT`), each seed's side read: flagged as `seeds.json` records, the controls clean (about 20 s on the run machine; `SEEDS_KEEP=1` keeps the copies). The fixture holds today's rates: a rule that lands turns its seeds' `flagged` to true (`SEEDS_RECORD=1` writes them), and when the exports move under a seed, `pick_seeds.py` picks again. `pipeline/test/slow/keys.slow.ts`, run at every index landing: every multiple-choice key read a second way, from the scheme's `pdftotext -layout` words, against the index file's (a question with no scheme pieces is otherwise checked by nothing after the index); a key the text prints as one other letter fails (4,775 agree, 75 not read as one letter, 2 s; needs poppler-utils). `pipeline/test/tools/reviewpage.slow.ts`: the review page in Chromium, its verdicts in a temporary file: it opens, moves, judges and keeps a note |
-| `npm test` | After a site export: the core's layout cases, the site walked, and `fontcheck.ts` |
+| `npm run check` | Types |
+| `npm run test:pipeline` | `pipeline/test/<area>/*.test.ts`, on synthetic input and small extracts. Six shards, each one process (`--test-isolation=none`), so a test leaves no state behind. `node --test FILE` runs one |
+| `npm run test:slow` | `determinism.slow.ts`: a sample with one worker and with four, byte for byte. `seeds.slow.ts`: seeded faults on clean sides, each flagged as `seeds.json` records, controls clean (`SEEDS_RECORD=1`, `SEEDS_KEEP=1`; `pick_seeds.py` re-picks). `keys.slow.ts`: every key read a second way by `pdftotext`, at every index landing. `reviewpage.slow.ts`: the review page in Chromium |
+| `npm test` | After a site export: the core, the site walked, `fontcheck.ts` |
 
-The run-level tests: `run/context.test.ts` (nodes made once, an error once, own times, the failing node named),
-`run/files.test.ts` (stale figures removed only after the question file is written), `run/review.test.ts` (a stage
-that threw is on both sides, as a reason and malformed; a clean side's reasons; a question as converted and as read
-back from its file give one entry, its marks in one order), `run/scheduler.test.ts` (costliest first, a worker taking
-the task whose documents it holds), `run/pool.test.ts`
-(every task run, a spinning task timed out, a failure and a dying worker recorded, with its own worker
-`run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs, pending questions and run stamps),
-`tools/serve.test.ts` (a verdict recorded with its side's digest, only as JSON, the file written whole),
-`tools/regress.test.ts` (differences within the tolerance; new, gone, differing and slower items; a run's results read
-from its export and reports, a figure file changed found),
-`core/store.test.ts` and `core/stamp.test.ts` (per-record stamps; a module's stamp follows its imports and ignores its
-comments and spacing, never its code).
-
-Run `npm run check` and `npm run test:pipeline` on every change; the slow test and whole courses only when a change
-can reach everything.
+Run `npm run check` and `npm run test:pipeline` on every change; the slow tests and whole courses only when a change can
+reach everything.
 
 ## Pitfalls
 
-- **A partial `--stages` run replaces the question's times** with the nodes that ran, so its cost in the next run's
-  order is too low. Harmless, but the slow lists after it mislead.
-- **`compare` after `convert` compares only what changed.** A change to a check in `compare/` changes the checker
-  stamp and so compares everything; a change to the site core or `pieces.html` draws everything again. To draw and
-  compare one question again regardless, name it with `--force`.
-- **`compare` and its browsers.** A page's script errors are printed after the drawing ("compare: page errors: …",
-  the first five): a fault in the site's core shows there first. Nothing restarts a Chromium that dies: the call
-  fails, the questions already compared keep their reports, and the next `compare` takes up only what is still stale.
-- **A long-running `serve` keeps what it loaded.** Node loads the code once, and the server keeps each course's
-  outline readings for the process: restart it after changing the pipeline's code.
-- **One heavy command per course and machine at a time.** Two `convert`s writing one course's `reports.sqlite` (two
-  checkouts sharing it by a hard link, say) can corrupt it; copy a tree for a before/after run with real files.
-- **`courses/<c>/review.json` is live** while someone reviews: never stash, reset or check it out.
-- **`--all-courses` in one call keeps every course's documents** in each worker: fine for `index --check`, not for
-  `convert` or `compare`.
+- **A partial `--stages` run replaces the question's times**, so its next cost is too low.
+- **`compare` compares only what changed.** A change to a check moves the checker stamp; to the core or `pieces.html`,
+  the drawer stamp.
+- **`compare` and its browsers.** Page script errors print after the drawing. Nothing restarts a dead Chromium: the call
+  fails and the next `compare` takes up what is stale.
+- **A long-running `serve` keeps what it loaded**: restart it after changing the pipeline's code.
+- **One heavy command per course and machine at a time.** Two `convert`s on one `reports.sqlite` can corrupt it.
+- **`courses/<c>/review.json` is live**: never stash, reset or check it out.
+- **`--all-courses` in one call keeps every course's documents**: fine for `index --check`, not `convert` or `compare`.
 
 ## Decisions
 
-- **Stamps per record, never a wiped table:** two sessions on different code must not empty each other's caches.
-- **A cache only where it pays,** keyed by content: figure files replay in milliseconds, so they are not cached;
-  document measures, votes and equation styles are.
-- **Documents bounded by bytes, not by count:** one heavy paper outweighs twenty ordinary ones.
-- **Workers recycled** after 200 tasks or past 1.5 times their share of memory, because WebAssembly memory never
-  shrinks.
-- **One writer** for files and the reports database (the main thread), so results do not depend on the number of
-  workers; the determinism test holds it.
-- **`explain` uses the run's own context and caches,** so what it says is what a run does (formulas aside, as it runs
-  without MathJax).
+- **Stamps per record, never a wiped table.**
+- **A cache only where it pays**, keyed by content.
+- **Documents bounded by bytes, not count.**
+- **Workers recycled**, because WebAssembly memory never shrinks.
+- **One writer** for files and the database, so results do not depend on workers; the determinism test holds it.
+- **`explain` uses the run's own context and caches.**

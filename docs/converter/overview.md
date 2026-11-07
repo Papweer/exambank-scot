@@ -193,7 +193,7 @@ A whole course is run once the touched questions are right; every course once a 
    [6_checks.md](6_checks.md#checking-a-landing).
 
 A difference that makes something worse is fixed, never accepted as a class. A change that alters what the site shows
-in many questions (text, layout, sizes, formulas) is a review point: the maintainer sees a contact sheet of its cases.
+in many questions (text, layout, sizes, formulas) gets a contact sheet of its cases, looked at before it lands.
 
 A rule that fires in only a few questions is a hand fix in disguise: `node pipeline/run/cli.ts census --course C`
 lists the rules deciding something in three questions or fewer.
@@ -244,20 +244,17 @@ commit it on its own, never with code.
 
 ## Decisions
 
-- **No model in the conversion** (the maintainer, 2026-10-23): what the rules cannot read is flagged for review, not
-  sent to a model.
+- **No model in the conversion**: what the rules cannot read is flagged for review.
 - **No code for one question.** A one-off of one paper with no good general handling goes in the course's
   `corrections.json`, pinned to its glyphs, and only where leaving it makes something visibly wrong; never a pattern
   of the papers or a weakness of the converter ([6_checks.md](6_checks.md#how-a-flag-is-cleared)).
 - **Part trees are guarded.** The part labels key the paid classification, so `index` writes no changed part tree
-  without `--accept-parts`. A few changed parts are labelled by hand in the classification files; a number that would
-  need a batch run waits for the maintainer.
+  without `--accept-parts`.
 - **Re-setting keeps the print's places.** A document printed in another face is set at its printed size, never
   above 11 pt (`HOUSE_SIZE`); formulas keep their printed size and texts their printed first baselines. A text over
   its room takes a negative tracking of up to 5% (`TRACK_MAX`), then one scale for its figure or table, a re-break,
   or a shrink no smaller than 0.85 (`GROUP_MIN`), else it is flagged ([5_assembly.md](5_assembly.md)).
 - **AH Mathematics stays in every measurement and comparison**: its formulas are the hardest test of the
   converter.
-- **One course per call** for convert and compare: a worker keeps every course's documents it has seen, and nine
-  courses in one call exhausted a 15 GB machine.
+- **One course per call** for convert and compare: a worker keeps every course's documents it has seen.
 - **No compatibility code.** The site is not public: a format change is made everywhere at once, with no migration.
