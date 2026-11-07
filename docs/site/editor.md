@@ -423,6 +423,8 @@ marks set its row's max mark (`dtSetMarks`).
 - **Undo** keeps snapshots of what a save keeps (`bkSnapOf`). Each change is one step (`edChange`); a gesture one at its
   end (`edBegin`, `edCommit`). A change that throws leaves the copy as it was. Same-key changes within 1.2 s join;
   typing within 1.5 s (`txEdit`). 200 steps. An undo or redo off the screen scrolls to what it changed (`edShowChange`).
+  While typing, Ctrl+Z and Ctrl+Y work with the focus off the text. A text an undo left empty goes when typing ends, and
+  its words can still be redone (`keepRedo`).
 - **Drafts.** Written 500 ms after each change (`edDraftSoon`) and on leaving (`edDraftFlush`, `pagehide`), keyed by
   course and id (`bkQuestionKey`), pictures as data URLs (`bkPortable`). Opening again restores it, with Discard.
 - **The saved state**: "No changes yet", "Unsaved", "Saving…", "Saved". Leaving unsaved asks (`beforeunload`). A Save

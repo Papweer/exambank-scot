@@ -122,7 +122,7 @@ function edOpen(id) {                                       // a question to edi
 const edDirty = () => edSnap() !== ED.saved;
 
 // ---------- changes, undo, saving ----------
-function edChange(fn, { merge = null } = {}) {              // merge: a key; a change with the last one's key joins its step
+function edChange(fn, { merge = null, keepRedo = false } = {}) {   // merge: a key; a change with the last one's key joins its step
   const before = edSnap(), was = { ...ED.q };
   try { fn(ED.q); edFitRows(); }
   catch (err) {                                            // (a change made whole or not at all: on a throw the copy as it was)
@@ -134,7 +134,7 @@ function edChange(fn, { merge = null } = {}) {              // merge: a key; a c
   }
   if (edSnap() === before) return;
   const now = Date.now();
-  if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); ED.redo = []; }
+  if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); if (!keepRedo) ED.redo = []; }
   ED.lastMerge = merge; ED.lastAt = now;
   if (ED.undo.length > 200) ED.undo.shift();
   edRefresh();
@@ -268,7 +268,13 @@ function edSecLight(p, ev) {                                // (as it goes: the 
   const other = p.items.some(it => edCellOf(it.b.fk, it.b.id)?.c !== u.c);
   p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-sec${other ? " ed-secnew" : ""}" style="left:${fb.left - base.left + b[0] * s}px;top:${fb.top - base.top + b[1] * s}px;width:${(b[2] - b[0]) * s}px;height:${(b[3] - b[1]) * s}px"><span>${esc(edSecName(ED.q, u.t, u.c))}</span></div>`);
 }
-function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
+function edRestore(snap) {
+  Object.assign(ED.q, JSON.parse(snap));
+  if (ED.q.answer === null) delete ED.q.answer;
+  edCheckSel();
+  if (ET) { const o = txObj(); if (o) { ET.a = txClamp(o, ET.a); ET.f = txClamp(o, ET.f); } else ET = null; }   // (the text typed in shorter, or gone)
+  edRefresh();
+}
 function edUndo() { if (!ED.undo.length) return; const was = edSnap(); ED.redo.push(was); ED.lastMerge = null; const to = ED.undo.pop(); edRestore(to); edShowChange(was, to); }
 // a toast's Undo: the step it names, only while that step is still the last
 function edUndoThis() {
@@ -1293,7 +1299,12 @@ function edKey(ev) {                                        // (in the capture p
     if (!field && mod && (k === "z" || k === "y")) { ev.preventDefault(); return k === "y" || ev.shiftKey ? edRedo() : edUndo(); }
     return;
   }
-  if (ET) { if (esc) txEnd(); return; }                     // (typing: the text's own keys)
+  if (ET) {                                                 // (typing: the text's own keys; the focus off it, undo and redo still go)
+    if (esc) txEnd();
+    const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+    if (mod && (k === "z" || k === "y") && !ev.target.closest?.(".ed-ce, input, select, textarea")) { ev.preventDefault(); return k === "y" || ev.shiftKey ? txRedo() : txUndo(); }
+    return;
+  }
   const typing = ev.target.closest?.("input, select, textarea");
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();

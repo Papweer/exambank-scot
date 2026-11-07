@@ -299,16 +299,16 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   $(".ed-selbar")?.remove();
   ET = null;
   ED.lastMerge = null;
-  if (o && !txHasText(o) && !txKeepEmpty(ref)) {            // (a text left empty goes: not an option's, nor a piece's only one)
-    edChange(q => { const list = edListOf(edObjects(ref.fk, q), ref.id); if (list) list.splice(list.findIndex(x => x.id === ref.id), 1); });
+  if (o && !txHasText(o) && !txKeepEmpty(ref)) {            // (a text left empty goes: not an option's, nor a piece's only one; what an undo
+    edChange(q => { const list = edListOf(edObjects(ref.fk, q), ref.id); if (list) list.splice(list.findIndex(x => x.id === ref.id), 1); }, { keepRedo: true });   //  emptied it of can still be redone)
     ED.sels = [];
     if (!quiet && !cell) toast("Empty text removed");   // (a cell left empty: as it was)
   }
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
-  if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q)); ED.sels = []; }   // (the question's text left empty: folded away)
+  if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q), { keepRedo: true }); ED.sels = []; }   // (the question's text left empty: folded away)
   const [kind, key] = edSplit(ref.fk);
-  if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key)); ED.sels = []; }   // (a lead-in's too)
+  if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key), { keepRedo: true }); ED.sels = []; }   // (a lead-in's too)
   edRefresh();
 }
 const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));

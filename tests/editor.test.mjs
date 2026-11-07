@@ -419,6 +419,60 @@ async function typing() {
 
 // a picture or group turned from its handle (any angle, held at 15°; Shift by 15°; Alt no hold), drawn and printed about
 // its centre, the frame holding it; what is picked dragged over another part goes into it, undone as one step
+async function undoTyping() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p2_q4");
+  const state = () => page.evaluate(() => ({ undo: ED.undo.length, redo: ED.redo.length, typing: !!ET, focus: document.activeElement === ET?.ce, words: ET ? txObj().paras[0].runs.map(r => r.s || "").join("") : null }));
+  const id = await page.evaluate(() => edBoxes(edSurfaceOf({ fk: "q:a" })).find(x => x.fk === "q:a" && x.o.t === "text" && x.w > 40).id);
+  const x0 = () => page.evaluate(id => edFind(edObjects("q:a"), id).x, id);
+  let p = await seen(page, id);
+  const start = await x0();
+  await page.mouse.click(p.x, p.y); await pause(450);
+  await page.keyboard.press("ArrowRight"); await pause(1300);
+  p = await seen(page, id);
+  await page.mouse.click(p.x, p.y); await page.waitForFunction(() => ET);
+  const plain = (await state()).words;
+  await page.keyboard.type("ab");
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("Control+z");
+  let s = await state();
+  check(s.typing && s.focus && s.words === plain, "undo: typing, the focus off the text, Ctrl+Z takes the words back and the focus returns", JSON.stringify(s));
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("Control+z");
+  check(await x0() === start, "undo: and again, what came before the typing");
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("Control+y"); await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press("Control+Shift+z");
+  s = await state();
+  check(s.words !== plain && s.words.includes("ab"), "redo: the same, the focus off the text", JSON.stringify(s));
+  await page.keyboard.press("Escape");
+  // a new text's words undone, typing ended: it goes, and redo brings the words back
+  const place = await page.evaluate(() => { edArm("text"); const r = edSurfaceOf({ fk: "q:a" }).frames.find(f => f.fk === "q:a").el.getBoundingClientRect(); return { x: r.left + 60, y: r.top + r.height - 5 }; });
+  await page.mouse.click(place.x, place.y); await page.waitForFunction(() => ET);
+  const fresh1 = await page.evaluate(() => ET.ref.id), has = () => page.evaluate(id => { const o = edFind(edObjects("q:a"), id); return o ? o.paras[0].runs.map(r => r.s || "").join("") : null; }, fresh1);
+  await page.keyboard.press("Control+a"); await page.keyboard.press("Backspace"); await pause(1600);
+  await page.keyboard.type("words"); await pause(1600);
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Escape"); await pause(100);
+  check(await has() === null, "undo: a text an undo left empty goes when typing ends", String(await has()));
+  await page.keyboard.press("Control+Shift+z"); await pause(100);
+  check(await has() === "words", "redo: its words come back all the same", String(await has()));
+  await page.keyboard.press("Control+z"); await pause(100);
+  check(await has() === null, "undo: and go again", String(await has()));
+  await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z"); await pause(100);
+  check(await has() === null && await page.evaluate(() => !ET), "undo: back past the text's adding, nothing typed in");
+  // the bar's Undo while typing: the text shorter, then gone, the typing over
+  await page.keyboard.press("Control+Shift+z"); await page.keyboard.press("Control+Shift+z"); await pause(100);
+  const q = await seen(page, fresh1);
+  await page.mouse.click(q.x, q.y); await pause(450); await page.mouse.click(q.x, q.y); await page.waitForFunction(() => ET);
+  await page.keyboard.press("Control+End"); await page.keyboard.type(" longer"); await pause(100);
+  await page.click('[data-tx="undo"]');
+  s = await state();
+  check(s.typing && s.words === await has(), "undo: the bar's Undo while typing, the caret kept in the shorter text", JSON.stringify(s));
+  for (let i = 0; i < 6 && await page.evaluate(() => !!ET); i++) await page.click('[data-tx="undo"]');
+  check(await page.evaluate(() => !ET && !$(".ed-ce")), "undo: the bar's Undo past the text's adding, nothing left typed in");
+  check(await has() === null, "undo: the bar's Undo past the text's adding ends the typing", String(await has()));
+  await ctx.close();
+}
 const whereOn = where;                                     // (turning has a where of its own)
 async function turning() {
   const { ctx, page } = await fresh();
@@ -2076,7 +2130,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["turning", turning], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["undotyping", undoTyping], ["turning", turning], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
