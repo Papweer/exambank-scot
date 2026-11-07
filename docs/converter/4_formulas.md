@@ -616,7 +616,7 @@ printed as a line.
 
 - **Fractions.** `\dfrac` where both parts' largest glyphs are at least `SMALL_PARTS` (0.85) of the formula's size
   (digits counted at their size over `number`; a fraction inside counted a script level up), `\tfrac` such a fraction
-  set as a script (a power, ); else `\tfrac` where it is
+  set as a script (a power); else `\tfrac` where it is
   set as a script with letters or digits at least `TFRAC` of the size (TFRAC is (s + s²)/2 of `style.json` `script` s,
   0.55); else `\frac`. Word sets a text fraction's parts larger than its scripts (0.73 against 0.63), so the cut is not
   the script share.

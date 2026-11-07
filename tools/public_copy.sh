@@ -10,7 +10,7 @@ out=${1:?usage: tools/public_copy.sh <new folder>}
 [ -e "$out" ] && { echo "$out exists: name a new folder" >&2; exit 1; }
 case $(realpath -m "$out") in "$src"|"$src"/*) echo "the copy must be outside $src" >&2; exit 1;; esac
 
-git clone --quiet --no-local --single-branch --branch main "$src" "$out"
+git clone --quiet --no-local --single-branch --no-tags --branch main "$src" "$out"
 cd "$out"
 git filter-repo --force --invert-paths --paths-from-file "$src/tools/public_exclude.txt"
 git reflog expire --expire=now --all && git gc --quiet --prune=now --aggressive
@@ -30,5 +30,7 @@ sys.exit(1 if left else 0)
 EOF
 hits=$(git grep -I -l -E 'sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)' HEAD -- . ':!tools/public_copy.sh' || true)
 echo "credentials, LAN addresses, home folders, run machines in HEAD's files: ${hits:-none}"
+notes=$(git grep -I -l -E '\bPRJ-[0-9]|\baudit [A-Z]{2,4}-[0-9]|\baudit/|bugs-and-issues' HEAD -- . ':!tools/public_copy.sh' ':!tools/public_exclude.txt' || true)
+echo "audit ids and working notes named in HEAD's files: ${notes:-none}"
 echo "authors: $(git log --format='%an <%ae>' | sort -u | tr '\n' ';')"
 echo "history: $(git rev-list --count HEAD) commits, $(du -sh .git | cut -f1); main at $(git rev-parse --short HEAD)"

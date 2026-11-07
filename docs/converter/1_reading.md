@@ -320,7 +320,7 @@ One glyph has one outline in every subset of a font, so a glyph unnamed in one d
 whose text layer names its outline key. `voteSummary(raw)` counts, for every glyph with ink that the PDF names, a vote
 `{key: {char: n}}`, and lists the unnamed glyphs; a font's .notdef (glyph id 0, a box no character) casts none, nor is
 it proposed from or for by the naming tool (N5 Applications 2023's scheme voted its box "≃", the tool named another
-box from it: ). `courseVotes(course)` merges the summaries of the course's papers and
+box from it). `courseVotes(course)` merges the summaries of the course's papers and
 schemes (not its supplementary sheets) and of every `shared/font_sources/*.pdf` (papers of other subjects, voters
 only), and caches them in `courses/<c>/pipeline/cache/votes.bin` under a stamp of `names.ts` and every voter's trace
 key (counting reads every trace: about 14 s a course, 0.1 s from the cache).
@@ -357,8 +357,7 @@ from. It is part of the measures' stamp, so a change to any of them re-measures.
 
 `keys` are named by hand and win over the text layer too (MathType codes its extra symbols as Symbol's, so the text
 layer calls ℝ "ϒ"; Trebuchet 2010's middle dot, which AH Physics 2018 and 2020 leave unnamed). `positions` are for a
-place where one key needs two names: one is left, N5 Physics 2023 MS's 𝑡 printed over a 𝑣 ( took out
-the 43 that named what their keys or votes name, pinned a pattern place by place, or contradicted the print). The
+place where one key needs two names: one is left, N5 Physics 2023 MS's 𝑡 printed over a 𝑣. The
 index lists a position that names no glyph on its document as stale. Every entry's note says where the glyph prints and why. The run names glyphs from this file and the
 votes alone. A name keeps the glyph's face where the face is the glyph's own and not its font's: Word's equation font
 (Cambria Math, and the "Cambria" CID subsets of old AH Physics 2011-2014) holds its upright and its italic letters
@@ -801,7 +800,7 @@ The cuts, in order (each traced as `chunks.<name>`):
 | `operator` | no cut: a binary operator (`BINARY`) binds a gap up to 1 em after it ("… + energy") |
 | `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump `TAB` (0.15-4 em) past the body's word space |
 | `option`, `option-start` | an option letter followed by a jump past the line's median space + `OPTION_JUMP` (0.2 em); in a multiple-choice piece, one with no space glyph where the line's words have theirs, one landing where an option's next line starts, or one opening its line and landing where another option's value starts after its letter (a tab stop the options share: an equation's gaps all as wide as its tab read as one justified line, AH Chemistry 2017 Q28, Higher Biology 2019 Q2; never an article opening a justified line of the stem, old AH Chemistry 2011 Q40's "A possible …") |
-| `rule` | a vertical rule whose middle stands between the two glyphs (0.3 pt either way), crossing the line's lower half em, where there is room for it: a gap of `CROSS_GAP` (0.1 em) or more, a word space, or its stroke (its box widened by its line width, `uprightBox`: a line drawn as a path has a box with no width) standing clear between the glyphs within `CLEAR` (0.05 pt). Cells set flush to their rule are two, 0.05-0.07 em apart (AH History 2016's scheme, a space between; Higher Administration 2015's header, its lines holding no spaces); a rule through a word's letters set tight is no cut, traced as `chunks.ruleTight` (a rule cut 64 words in 30 questions, old AH Biology 2012's "exe|rcise", ; and beside formulas and between digits, N5 Mathematics' "\|d\|,", N5 Economics 2025 Q2's "7.2") |
+| `rule` | a vertical rule whose middle stands between the two glyphs (0.3 pt either way), crossing the line's lower half em, where there is room for it: a gap of `CROSS_GAP` (0.1 em) or more, a word space, or its stroke (its box widened by its line width, `uprightBox`: a line drawn as a path has a box with no width) standing clear between the glyphs within `CLEAR` (0.05 pt). Cells set flush to their rule are two, 0.05-0.07 em apart (AH History 2016's scheme, a space between; Higher Administration 2015's header, its lines holding no spaces); a rule through a word's letters set tight is no cut, traced as `chunks.ruleTight` (a rule cut 64 words in 30 questions, old AH Biology 2012's "exe|rcise"; and beside formulas and between digits, N5 Mathematics' "\|d\|,", N5 Economics 2025 Q2's "7.2") |
 | `raised` | a glyph `RAISED` (0.3 em) off the last one's baseline at the same script level (a key's digit in its corner) |
 | `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal, a structural formula's bond) |
 | `bonded` | a gap wider than the body's word space by `SPACED` (0.04 em: atoms printed apart to stand over their bonds, 0.31 em and wider where the old papers' space is 0.261; a label's words a word space apart, "200 µF", "foil A", "Period of" at 0.13-0.26 em, stay one) between two words a stroke each ends at (`endsAt`: its end within `END_REACH`, 0.45 em, of the word's glyph boxes (99% of Higher Chemistry's re-set atoms' bonds stop within it, 94% within 0.25 em), and the stroke running away from it, 2 × `END_REACH` along it at least `END_REACH` further off: an arrow under "(step 1)" or a circle round a letter runs along them; a word: its glyphs back to a space or a gap of `CROSS_GAP`), each end the nearer word's (one leader's end under the gap of "moveable piston" is not two), none of a pattern's (`unpatternedEnds`: `PATTERN`, 3, strokes or more, path items of one drawing or several, ending in a chain, each within an em of the next, running the same way, judged across both words: a hatch or a row of ticks under "Spider plant" or "25 °C", a grid drawn as three paths over "Carbohydrate"; a double bond's two lines are no pattern, a bar's corners one stroke), and the two not one drawing's running the same way (a graticule's two lines under "1 div"); never in a line of words (its letters mostly small: a paragraph's line over a water bath's hatch, "Period of" between its arrows; a structure's atoms are capitals, and a row of formulas, "HOOC−CH₂−COOH  HOCH₂−CH₂−CH₂OH", is no prose however long). A rectangle's corners are ends only for a bar (`BAR`, 1.5 pt thick at most: a bond drawn filled), never a box's. A structure's atoms printed on one line ("CH₃ H", "OH H", "CH₂ COOH" over or between their bonds, a word space apart) were one text, and re-set narrower its second atom slid 3-8 pt off its bond (revised Higher Chemistry 2015 Q8 and Q14, old 2008 Q16); each is a label of its own, placed where its bonds end ([5_assembly.md](5_assembly.md#labels-at-their-strokes)). A bond stops 0.4-1.25 pt beside its atom at 10 pt, 3 pt over it in old 2008 Q16 |
@@ -929,7 +928,7 @@ exact halves are common on a 0.01 grid).
    a heading's "Question 8", its number glued to a dash or not: N5 Geography's under its section's rubric; nor a row
    on a question number's line, left of it and overlapping it by half the lower's height: N5 Economics 2023's "UK
    Inflation", 2.7 pt off "1."'s row; nor a row setting up questions as the index's `setUp` reads it,
-   `setUpNumbers()`: N5 Modern Studies' "In your answers to Questions 8, 9 and 10 you should …", ; nor,
+   `setUpNumbers()`: N5 Modern Studies' "In your answers to Questions 8, 9 and 10 you should …"; nor,
    on a paper, a row a frame opening under the instructions holds, a level rule or a stroked frame's top edge across
    it between the instructions' foot and its top: N5 Business Management's case studies, each boxed and titled in
    bold under "Attempt BOTH questions", "GRO Coffee Ltd");
@@ -950,7 +949,7 @@ exact halves are common on a 0.01 grid).
     Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)"). Nor, in a table or not, a row
     going on with a sentence kept (`continues()`: at its column, left edges or centres within 1 pt, its top less than
     2 em under the sentence's foot, the sentence not ended by . ! ? : ;): AH History's schemes' "… interpreting points
-    from an / individual source.", . Nor a question's heading (`questionRow()`: its first word "1", "1.",
+    from an / individual source.". Nor a question's heading (`questionRow()`: its first word "1", "1.",
     "1A", or "Question" and a number; not one saying it continues, old Higher Geography 2011's "Question 4 – continued"),
     printed at one place on many pages where one document holds several papers (old
     AH History 2014 MS's "Question 2" and "Question 3", once in each of its eleven options);

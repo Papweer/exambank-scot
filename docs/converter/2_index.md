@@ -407,7 +407,7 @@ of the following media texts:", N5 Media's, in its capitals: a question's own "S
 And a line of words furniture left, past the question before's last mark, naming the next question of the same part
 by its number alone (singular, no list or part after it), is that question's lead: "In question 2, ONE mark is
 available for coherence and ONE mark is available for relevance." (old and revised Higher Biology and Human Biology),
-since it says how that question is marked (audit decision 4); never the question's own number row ("Question 8 —
+since it says how that question is marked; never the question's own number row ("Question 8 —
 Tourism") nor a list's entry naming its page. The paper's other directions are fixed phrases, furniture (decision 4:
 "Attempt EITHER question 3(a) OR 3(b)", "[Now go on to Section 2 …", the fold-out pointers).
 Then a check: a line a question still holds past its last mark that names another question by number is an index
@@ -566,7 +566,7 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
      it: a line at the label's column or left of it (within `LETTER_X`), of `LEAD_WORDS` (4) words or more, starting
      with a capital, set in the label's face, whose paragraph ends a sentence within `PARA_LINES` (4) lines; cut 2 pt
      over its ink; never when the cut would leave the part above without its own mark. The part's rows on a later page
-     count as its own (one line at a page's foot, the next part's set-up over the page: ).
+     count as its own (one line at a page's foot, the next part's set-up over the page).
    - **Headed sub-parts** (`headed()`): a short heading printed over a sub-part's label with its mark ("Figure 1  1"
      over "(i)") moves to that sub-part.
    - **After a space** (`afterSpaces()`, courses with `answer_space: "ruled"`): what prints after a part's last ruled or
@@ -584,8 +584,7 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
      ("the following", "below", a closing colon). Bullets alone are no material: "Define the following terms", its
      terms under its mark. Maths courses are left out: a formula's bars and its working under a mark read as a block. A
      section's lead stops at a question printing its own over its number (N5 Economics 2018 Q2). A block whose title
-     numbers the question it follows ("Map Q1A" past Q1's last mark) stays with that question (Higher Geography 2016,
-     ).
+     numbers the question it follows ("Map Q1A" past Q1's last mark) stays with that question (Higher Geography 2016).
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
    the row rule within `SNAP` (18 pt) above its label, or touching its top (rowRuleAbove's 1 pt below: a rule over a
    page-top label by 0.5 pt), that crosses the label's column (+0.5), else over its line's ink.
@@ -734,7 +733,7 @@ comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
   printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
   Biology prints them in Section C only, a total under a part's last question alone being the part's: old Higher
   Business Management's "(50)"); a question's alternatives print one each, each its marks. A part's printed total is
-  read once (`marks.ts`, audit group H): a total right under another, nothing between, is its section's
+  read once (`marks.ts`): a total right under another, nothing between, is its section's
   (`underTotal`: "(4)" over "(20)", old AH Biology's units), and the one total a part's last question prints is its
   part's when it is the part's marks, or more than the question's own where a question has gone from the part for
   copyright (`partTotal`: old Higher History's "(30)" and old AH History's "(40)" closing each part, whose questions

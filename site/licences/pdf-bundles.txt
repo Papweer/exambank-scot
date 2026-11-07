@@ -1,7 +1,6 @@
 The paper builder's PDFs are made with pdf-lib.min.js and fontkit.umd.min.js, each one file of its own code and of the
 packages it was built from (licences/pdf-lib.txt and licences/fontkit.txt are their own). pdf-lib's are those its source
-map names; fontkit ships none, so its are the packages of its build whose code its file holds (checked 2026-11-03, audit
-). Each is listed with its licence and the copyright its licence file states (or its author, where it has none);
+map names; fontkit ships none, so its are the packages of its build whose code its file holds (checked 2026-11-03). Each is listed with its licence and the copyright its licence file states (or its author, where it has none);
 the licences' texts follow.
 
 In pdf-lib.min.js:

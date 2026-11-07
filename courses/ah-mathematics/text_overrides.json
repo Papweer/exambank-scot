@@ -1,7 +1,7 @@
 {
   "old_ah_2009_p1_q13": [
     {"piece": "ms.q", "was": "∞", "runs": [{"tex": "\\infty", "size": 12}],
-     "why": "\"⇒ … as x → ∞\": the ∞ read apart from its formula, a lone sign in the house face beside the formula's serif; set as a formula (the maintainer's list, ; the formula before it, printed twice in the row, cannot be told apart)"}
+     "why": "\"⇒ … as x → ∞\": the ∞ read apart from its formula, a lone sign in the house face beside the formula's serif; set as a formula (the maintainer's list; the formula before it, printed twice in the row, cannot be told apart)"}
   ],
   "old_ah_2014_p1_q13": [
     {"piece": "ms.q", "was": "andsosin ", "runs": [{"s": "and so sin "}],
@@ -9,6 +9,6 @@
   ],
   "modern_2019_p1_q13": [
     {"piece": "stem", "was": "(", "runs": [{"s": "(", "size": 16.6, "font": "serif"}],
-     "why": "Symbol's tall thin bracket, the one printed glyph between formula pieces read from outlines ( kind: its partner is a drawn shape): the house face's at 16.6 pt is heavy"}
+     "why": "Symbol's tall thin bracket, the one printed glyph between formula pieces read from outlines (its partner is a drawn shape): the house face's at 16.6 pt is heavy"}
   ]
 }

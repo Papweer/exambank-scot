@@ -357,7 +357,7 @@ fitted to the room it printed in (`reset/`).
   11 printed rounded: Word's PDFs print a size rounded to a 600 dpi grid but lay it out at its own, 11 pt printed at
   11.04 with 11 pt's advances and line steps. It is drawn at 11 (at 11.04 its lines ran over print) and keeps its steps
   in points, `lf` over the scale and `ps` as measured (scaled with it, a re-set text's lines stepped 0.05 pt short each,
-  and a long text's last lines fell a point off the rest of their row: ). A document whose body is the old papers' serif
+  and a long text's last lines fell a point off the rest of their row). A document whose body is the old papers' serif
   (`text-serif`) takes its leading, paragraph step and scripts from the course's newest paper in the current layout
   (`Course.newest()`).
 - What keeps its printed size: code (sqa-code), Times runs (sqa-serif, as printed) and every formula (at MathType's
@@ -435,8 +435,7 @@ print).
 **A line fitted by its spaces** (`ja`, [3_structure.md](3_structure.md)) keeps them, on every question, re-set or not (`holdSpaces`): where its
 letters printed narrower than the site sets them, a graph's label in Times or Calibri, or where tracking measured from a line with no
 words is more than its width bears (an equation typed in text, its gaps by hand), its spaces would have to take all the difference and
-close. They close by `SHRINK` (a third of a word space, TeX's: each space its own run's face's, untracked, sqa-scheme's 0.30 em, audit
-) at most; tracking takes the rest, undoing what it measured and `TRACK_MAX` more at most.
+close. They close by `SHRINK` (a third of a word space, TeX's: each space its own run's face's, untracked, sqa-scheme's 0.30 em) at most; tracking takes the rest, undoing what it measured and `TRACK_MAX` more at most.
 
 ### Baselines, riders and compaction
 
@@ -455,8 +454,7 @@ close. They close by `SHRINK` (a third of a word space, TeX's: each space its ow
   was set with it, and keeps that gap to the line's re-set end as the site draws it (a justified line's stretched end,
   not its natural width: 24 collisions, "radius SR.how"), moving along as the line is set narrower or wider; a
   chain link by link, left to right (old AH Chemistry 2011 Q12's equation "C₆H₅CHO + CH₃CHO", its arrow and its
-  product three texts: the arrow had stood 21.5 pt off the equation re-set in the house face, 2.6 pt in print, audit
-  ). Not after a line the comparison holds to its printed place (`heldAlong`, text/design.ts: the frame within
+  product three texts: the arrow had stood 21.5 pt off the equation re-set in the house face, 2.6 pt in print). Not after a line the comparison holds to its printed place (`heldAlong`, text/design.ts: the frame within
   `KEEPS` of its printed size, the text untracked, no Trebuchet MS letter, `SAME_SHARE` of its letters in their printed
   design): such a line ends where it printed, and what follows keeps its place too. Further off, a rider stood at a tab or in a column and keeps its place; a text
   set on other lines than printed leaves what follows it.
@@ -673,10 +671,10 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 A sheet's page is cut 6 pt (`ABOVE`) over its footer, its barcode (it names a real SQA paper, so it is never shown or
 printed here) and a supplementary sheet's copy stamp, but down to the foot of anything of the page's own that starts
 above the footer, a word, a drawing or a picture (a turned page's heading up its edge, AH Graphic Communication 2026's
-sheet 1; its 2024 sheets' pictures 13.7 pt below; a data booklet's table, Chemistry's page 8: ); the
+sheet 1; its 2024 sheets' pictures 13.7 pt below; a data booklet's table, Chemistry's page 8); the
 footer's words (its "page" and the number after it on its row, its barcode, a copy's stamp) then go by their own
 boxes (`HOLE`, 0.5 pt round them), clipped out of the SVG and its text layer. A booklet (a `file` sheet, its pages
-cited by number in the questions) keeps its printed "page NN" (61 pages had lost them: ). It is (the maintainer's choice, 2026-10-28) MuPDF's SVG of the page's own vectors, as a figure's, every
+cited by number in the questions) keeps its printed "page NN" (61 pages had lost them). It is (the maintainer's choice, 2026-10-28) MuPDF's SVG of the page's own vectors, as a figure's, every
 page so, photographs and all (the maintainer: no page an image): its glyphs as plain paths, each defined once and
 `<use>`d where it prints, MuPDF's glyph ids renamed (`font_1_83` to `g1_83`), its `data-text` and Inkscape namespace
 dropped, glyph outlines rounded to a thousandth of an em and the rest to a hundredth of a point. Its pictures are

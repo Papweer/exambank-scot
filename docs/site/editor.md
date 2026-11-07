@@ -644,7 +644,7 @@ marking row's max mark (`dtSetMarks`).
 question of no parts' own) opens − n + over them; a drag still moves them. Each step is the part's marks, its marking
 row's max mark following, and the whole is one undo step (`edBegin`, `edCommit`); Enter or a click elsewhere keeps
 them, Esc puts them back, the arrow keys step (the popover takes its own keys, `ed-ownkeys`). The maintainer,
-2026-11-03, .
+2026-11-03.
 
 **What is missing** (`dtWarnings`): a multiple-choice question with no right answer; a marked part with no marks; a
 marked part whose marking row (or the row it is merged into) holds nothing to read (no text, picture or figure, in its

@@ -149,7 +149,7 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   neither shown nor asked, their sections gone from the instructions, and `collect` keeps each part's as its answers
   stand, so its output is about two fifths smaller. Its answer is still the full form, every other label stated. The
   review of the 268 changed 44 challenging and 10 routine labels, every one marked unsure by the model itself: the
-  earlier labels were kept (`kept_before` in the run's record; ).
+  earlier labels were kept (`kept_before` in the run's record).
 - **A review answered by its corrections** (`run --review --corrections --force ids…`, lean as well): `on_course`
   and `course_note` as they should stand, `review_note`, and in `changed` only the parts it changes, each in the lean
   part's form with `KEEP`, "(unchanged)", for a label it keeps (`["(unchanged)"]` for a list; `corrections_schema()`
@@ -164,7 +164,7 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   with the decision. Then `merge`, as after any run.
 - **Which questions a review asks** (`select`): an older series' papers (any folder but the current papers'), those
   not on the course, both copies of a repeat whose labels disagree (words alike over `REPEAT`, 0.9, same type and
-  marks: ), and a fixed `SAMPLE` (5%) of the rest, the same each time (by each id's hash), to see what the
+  marks), and a fixed `SAMPLE` (5%) of the rest, the same each time (by each id's hash), to see what the
   rest would yield; never a question labelled by hand, nor one a review has already asked (each question once).
 - **Checking its off-the-course calls** (`offcheck`): each question it answered partial or no, the rarer words of its
   note (one to three times in the whole specification, `course_spec.pdf`) that the specification prints, and where:
@@ -270,7 +270,7 @@ All free. `classify.py report`:
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
   `on_course` yes, partial or no, and as its parts' topics say: "no" with every labelled part an `OFF` topic, "partial"
   with a marked part off the course and one on it (so a question of one marked part is yes or no), "yes" with no marked
-  part off it, anything but "yes" only where the course's taxonomy has an `OFF` topic (: on 2026-11-04 it listed 268 in
+  part off it, anything but "yes" only where the course's taxonomy has an `OFF` topic (on 2026-11-04 it listed 268 in
   20 courses, which a review run settled, 266 of them, the rest by hand);
 - every question the site keeps labelled;
 - every identical copy (`identical.json`) has its kept copy's facts (type, marks, its parts and their marks), and is

@@ -54,7 +54,6 @@ site/                 the website: js/ (the app; core/ the rendering core the co
                       publish.py and wrangler.jsonc (Cloudflare Workers), hide.py and hidden.json
 tests/                the website's and the editor's browser tests, the core's layout cases (layout_golden.json)
 docs/                 how it all works (docs/README.md)
-                work still to do, and the reviews and plans
 cache/                made again, not in git: the pipeline's shared caches, the font builder's harvests and sources
 ```
 
@@ -106,8 +105,7 @@ Chromium. How to check a converter change, before and after: [docs/converter/ove
 
 [docs/README.md](docs/README.md) is the map: where to start for fixing the site, fixing a conversion, adding a subject
 or releasing the site, and what each file covers. [docs/glossary.md](docs/glossary.md) defines the project's terms, and
-[docs/known-issues/](docs/known-issues/README.md) lists what is known to be wrong. `docs/bugs-and-issues.md` is the
-maintainer's own list of site bugs.
+[docs/known-issues/](docs/known-issues/README.md) lists what is known to be wrong.
 
 ## The public copy
 

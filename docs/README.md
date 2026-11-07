@@ -79,9 +79,6 @@ Contents:
 | [courses/classification.md](courses/classification.md) | The labels: the fields, the definitions, the course reports and item statistics, the model pass, the classification files, the checks, fixes by hand, cost |
 | [fonts.md](fonts.md) | sqa-font, sqa-code and sqa-serif: why traced, the sources, tracing, building, signs at two widths, checking |
 
-Also in `docs/`, and not about the code: `bugs-and-issues.md` (the maintainer's own list of site bugs, which the docs'
-Known problems sections answer).
-
 ## From a symptom to the file
 
 Where a wrong question on the site is decided, by what looks wrong:

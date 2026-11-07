@@ -345,8 +345,7 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
 **A scheme's frame** (`frameOf`, scheme side only): its borders are the horizontals across `BORDER` (90%) of the
 uprights' span, and the joints where three or more uprights end across 90% of it; its uprights are those at an x
 reaching two borders or more, each piece of the column reaching one itself: a modulus bar, a graph's grid line, a bond or
-a nature table's upright in line with a column's rule reaches none, and stays its formula's or figure's (;
-traced as `tables.unreached`). A group holding both the frame and rules drawn inside one of its cells is split in two,
+a nature table's upright in line with a column's rule reaches none, and stays its formula's or figure's (traced as `tables.unreached`). A group holding both the frame and rules drawn inside one of its cells is split in two,
 where the frame alone still makes a grid. A grid made only of the frame's rules is marked `frame`. `grids(…).frame`
 lists the frame's rules, the uprights reaching the region's edges, and the junctions (drawings at most `JUNCTION`,
 1 pt, wide and too short for a rule, touching two of the region's rules): the scheme's to draw, never a figure's.
@@ -467,7 +466,7 @@ edge for the page's parity, its drawings and vertical rules, and the drawn lines
   Each chunk's runs ([Runs](#runs)) make a **record**: its glyphs, runs, baseline (a chunk with nothing on its line's
   baseline takes its own: `lifted`, judged by its full-size glyphs, those `SCRIPT_SIZE` (0.88) of its median size or
   more: a step's number raised over its bullet is no level of it, Higher Mathematics 2019 scheme Q7's "at •⁵." under
-  a numerator's line, ; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
+  a numerator's line; a sign printed larger is no measure, N5 Chemistry 2014 Q13's 14.65 pt "-" in
   "mol l⁻¹"; a chunk of formulas alone on a line with none of its other glyphs on its baseline, that baseline a part of
   the formula's own, takes the formula's: Higher Mathematics 2019 scheme Q6's dy/dx, its line dx's, the marks beside it
   all raised), `x0`, `x1`, top, bottom, direction.
@@ -503,7 +502,7 @@ first, and continues the first whose model carries on to it:
   own `lf`, its first line placed by it (half its leading over the line: placed by the document's, Higher Computing
   Science 2019's prose stood 0.7 pt high), and in a body printed rounded keeps it in points as the document's step
   (`target`, [5_assembly.md](5_assembly.md)). N5 RMPS 2018's scheme sets texts at 12.26 pt in a document stepping
-  12.78, which the document's step measured exactly broke at every line; ;
+  12.78, which the document's step measured exactly broke at every line;
 - it starts at the section's left within `STEP_TOL` (a continuation line of a hanging paragraph, at its hang);
 - nothing is printed between the two lines over their extent (another record, or a drawing whose middle lies
   between);
@@ -581,7 +580,7 @@ A word space after code is the text's. A space after a script takes its base's s
   to the gap (`spacesFor`), its word space the width of the face the run is drawn in (`wordOf`: sqa-scheme's 0.30
   em, sqa-serif's 0.25, sqa-font's 0.28; summed at sqa-font Regular's whatever the run before); every
   face draws the special spaces at their fractions (the font build keeps them so in sqa-scheme, whose sixth space had
-  taken a word space's width, , and a test holds every face to it). A gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's "Ø 20", its
+  taken a word space's width, and a test holds every face to it). A gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's "Ø 20", its
   space printed at 5 pt). A space beside a sign printed at another size is the text's after it (AH CS 2026 Q1's 12 pt
   arrows, their 11 pt spaces).
 - **Spaces left out.** Where no space glyph was printed but the gap is wider than `MISSING_SPACE` (half a word
@@ -590,7 +589,7 @@ A word space after code is the text's. A space after a script takes its base's s
   sets a little off sqa-scheme's advances), the sign is set apart, a Word equation's, and its gaps are put back as
   printed in fixed spaces, either side (N5 Mathematics 2016 scheme Q1's "35×0⋅08 = 2⋅8 → 35−3×2⋅8 = 26⋅6": 0.07 to
   0.17 em round its signs, its digit pairs 0.02 em tight; a tracked line's signs stand as its letters do, and a word's
-  hyphen gets none: ). A decimal point between digits never gets a space (`POINTS`); one set apart so (Word
+  hyphen gets none). A decimal point between digits never gets a space (`POINTS`); one set apart so (Word
   sets it as Symbol's ⋅, a sign) keeps its room as tracking on the digit before it and on itself, as printed (`_own`,
   which `track()` leaves), so the number stays whole in the text and the line as long as print. So does a glyph of a face
   the site has nothing like (`unknownFaces`) kept as text in a house paper of a course that draws such faces (`foreign`,

@@ -229,9 +229,12 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
   const BUILD = new URL("../site/build/", import.meta.url), found = [];
   if (fs.existsSync(new URL("app.js", BUILD))) for (const f of ["app.js", "edit.js", "app.css"]) {
     const t = fs.readFileSync(new URL(f, BUILD), "utf8");
-    for (const re of [/"_":"/, /MathType|Cambria/, /the maintainer/, /\baudit [A-Z]{2,4}-\d/, ...(f.endsWith(".css") ? [/\/\*/] : [])])
+    for (const re of [/"_":"/, /MathType|Cambria/, /the maintainer/, /\baudit\s+[A-Z]{2,4}-\d/, ...(f.endsWith(".css") ? [/\/\*/] : [])])
       if (re.test(t)) found.push(`${f}: ${re}`);
   }
+  // (the licences are other people's words, maintainers among them: only an audit id is ours)
+  if (fs.existsSync(new URL("licences/", BUILD))) for (const f of fs.readdirSync(new URL("licences/", BUILD)))
+    if (/\baudit\s+[A-Z]{2,4}-\d/.test(fs.readFileSync(new URL(`licences/${f}`, BUILD), "utf8"))) found.push(`licences/${f}: an audit id`);
   check(!found.length, "the published app holds no internal notes", found.join("; "));
 }
 

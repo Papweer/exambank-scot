@@ -490,7 +490,7 @@ the text objects holding a word come that matches, for marks left as text.
 - **furnlog** (`node pipeline/tools/furnlog.ts COURSE… > furn.tsv`): every furniture decision of the courses' documents,
   measured fresh: each line of a page holding a word furniture took, its words each marked with its reason ("Turn/FIXED
   over/FIXED"). Two logs, diffed by their first five columns (course, document, page, y, x), show what a furniture
-  change takes or releases (audit group F, about 2 s a course).
+  change takes or releases (about 2 s a course).
 - **fit-mathjax**, **fit-fences** live in `tools/` (the repository's), not `pipeline/tools/`; they write their
   tables (`shared/mathjax/advances.json`, and `style.json` for the fences) only with `--write`
   ([4_formulas.md](4_formulas.md)).

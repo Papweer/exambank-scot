@@ -406,8 +406,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   - the relationships it uses, typeset as Browse's filter shows them.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet, and a supplementary sheet's under its pages (its booklet's
-  acknowledgements, "Source B – …", but those a page of it the site shows already prints: `unprinted`, build.py; audit
-  ), here, in Browse's window and in Practice's panel.
+  acknowledgements, "Source B – …", but those a page of it the site shows already prints: `unprinted`, build.py), here, in Browse's window and in Practice's panel.
 - **A dated question** (`dated_note`) says what has changed over its sheet and its scheme's (`.q-dated`): here, in
   Browse's window and in Practice, wherever `sheetInto` draws it. A built paper does not print it.
 - **Printed** (the browser's print, Ctrl+P): the head's label, the tab's sheet at its printed size (narrowed to the page

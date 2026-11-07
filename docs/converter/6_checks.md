@@ -61,11 +61,11 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   `corrections.json` entry or a `text_overrides.json` entry that matches nothing (the paper or its reading changed) is
   a `correction` failure, "a correction matches nothing (stale)". A figure file a browser would draw wrong is a `figure`
   failure (`svgFaults()`, `render/svg.ts`): a reference to an id the file lacks, or a pattern whose tile paints nothing
-  (a hatching drawn as nothing; : its first finds, 36 files, were the page's other figures' tiles, which
+  (a hatching drawn as nothing; its first finds, 36 files, were the page's other figures' tiles, which
   the replay no longer writes into a figure). A material number of another question in the question's paper words
   ("Map Q1A" in question 2) is a `foreign` failure, the coverage stage's, as review reasons are (the export stage's own
   failures stop export-site: a reason a verdict clears must not), malformed: a region given to the wrong question (`foreignMaterial`,
-  `checks/coverage.ts`; , Higher Geography 2016's maps passed as ok). It keys on how the numbering prints,
+  `checks/coverage.ts`; Higher Geography 2016's maps passed as ok). It keys on how the numbering prints,
   never on the word before it: the papers print a material number as plain text ("Diagram Q13A", "Photograph Q8B",
   "Image for Q8"), so a Q whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃: AH Physics, AH
   Statistics 2025 P2 Q2), one in the code face a program's output (AH Statistics 2021-22 Q1's quartiles), and numbers
@@ -97,7 +97,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 
 `outside` is found on every question of the page, as the text belongs to none of them.
 
-**Lost ink** (`checks/ink.ts`, ; a ringed number's box counts as read, its second digit in its one
+**Lost ink** (`checks/ink.ts`; a ringed number's box counts as read, its second digit in its one
 character). Coverage counts what the page model holds, and the comparison
 replays the page model's items: both agree on what the reading lost. So each page is also drawn by replay at `SCALE`
 (2 px/pt): every op, the print; and the page model's items, those furniture finds hidden left out (as a cover hides
@@ -181,7 +181,7 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
 
 Figures whose labels lie far from them (`far`) or run to five words or more (`long`) are counted, not failed; the
-review list gives them reasons only on a side something else holds open (: 30 sides open for labels alone,
+review list gives them reasons only on a side something else holds open (30 sides open for labels alone,
 judged against the print on 2026-11-01, were all right).
 
 ### reset
@@ -225,8 +225,8 @@ Besides, a formula a reader would see broken also fails `maths-malformed`:
 | a script with no base | a prescript on anything but a letter, a script on nothing (`unsound`): the formula cut before its base, a vector's rows read as a script |
 | two or more brackets unpaired | a bar read as a bracket, a formula cut at both ends |
 | "…" printed inside it | a glyph it does not hold, and no hidden one nor an examiner's mark, whose ink's middle lies inside its ink, with something of the formula after it on its line, `strays`: a lost exponent, a sign on a row of its own, the limit of an integral; past a shorter part's end it stands beside the formula, a mark by a denominator |
-| "…" printed as a script, set on its line | a glyph printed at `SCRIPT_SIZE` (0.8) of its drawn size or less and `SCRIPT_OFF` (0.1 em) or more off its line, where MathJax sets it on the line (in no script's place): a subscript or power read as text (E step 1: AH Physics 2008 Q8's F(E) and F(G), old Higher Physics 2008 Q24's R(T), Mechanics 2024 Q19's Q^{r}P, old Higher Mathematics 2014 P2 Q5's power read as a fraction). Both limits stand in the empty gap of the pairs drawn on their lines in the ten courses with size flags (shares 0.58-0.75, then 0.85 up; offsets 0.089, then 0.126 up). A glyph in a script's place printed smaller still (a minus in a power) is no case: its LaTeX sets it as printed |
-| "…" printed but not set | a letter or digit the formula read (`f.glyphs`) that the printer's expected places (`f.expect`) hold no entry for: the printer dropped it, so both sides' places, made from the printer, lack it (: old AH Mathematics 2015 Q10's arrows lost "goes to"; signs are left out, 41 folded into constructs) |
+| "…" printed as a script, set on its line | a glyph printed at `SCRIPT_SIZE` (0.8) of its drawn size or less and `SCRIPT_OFF` (0.1 em) or more off its line, where MathJax sets it on the line (in no script's place): a subscript or power read as text (AH Physics 2008 Q8's F(E) and F(G), old Higher Physics 2008 Q24's R(T), Mechanics 2024 Q19's Q^{r}P, old Higher Mathematics 2014 P2 Q5's power read as a fraction). Both limits stand in the empty gap of the pairs drawn on their lines in the ten courses with size flags (shares 0.58-0.75, then 0.85 up; offsets 0.089, then 0.126 up). A glyph in a script's place printed smaller still (a minus in a power) is no case: its LaTeX sets it as printed |
+| "…" printed but not set | a letter or digit the formula read (`f.glyphs`) that the printer's expected places (`f.expect`) hold no entry for: the printer dropped it, so both sides' places, made from the printer, lack it (old AH Mathematics 2015 Q10's arrows lost "goes to"; signs are left out, 41 folded into constructs) |
 | read apart | another formula set against it (0.4 em along or less, half the smaller's height shared) with its baseline `OFF.levels` (0.3 em) or more off: `apart`, a construct homed on the wrong row; a brace down several lines stands beside them all and counts for neither, nor does a lone full-size letter (`LABEL` 0.85), a graph's axis by a label |
 | part N em off | a part `OFF.part` (0.75 em) or more from what holds it (a fraction's denominator from its fraction): each place's own shift, which the glyph test cannot see, a part measured against itself; not a root's radicand, which moves with its root |
 | N em from its neighbours | a glyph `OFF.along` (1 em) or more from the median of the `NEIGHBOURS` either side, drift along the formula aside; not an arrow, MathJax's measured from its other end |
@@ -330,8 +330,7 @@ sqa-serif, Courier in sqa-code, and the house face, Trebuchet MS, Symbol and the
 drawn as another character) is compared whole: its drawn ink placed on its printed within `SHIFT` (±0.18 em across,
 ±0.061 em down, of its size), ink within `TOL` (0.061 em: 0.67 pt at 11 pt, a pixel at least, `TOL_PX`) of the other
 side's explaining it. A word with a letter printed under `SCRIPT` (0.85) of its largest letter's size, a script's, is
-compared letter by letter (below): whole, at its largest letter's em, one digit's ink explained another's (;
-`SCRIPT` stands in the empty gap of the house letters' sizes, 0.78 to 0.90 of their text's tallest). Each side's ink counts only in its own box and
+compared letter by letter (below): whole, at its largest letter's em, one digit's ink explained another's (`SCRIPT` stands in the empty gap of the house letters' sizes, 0.78 to 0.90 of their text's tallest). Each side's ink counts only in its own box and
 where both crops look, and each side's line art (grown by 2 px) is no word's ink. It fails:
 
 - **unlike its print** where what neither side explains holds a blob of `AREA` (0.004) of the word's em², the em its
@@ -410,7 +409,7 @@ design than printed, or the frame at another size: where re-setting moves what f
 container, where the two were set together (printed within `SET_WITH`, 1 em of its size, of each other,
 nothing printed between, no drawing meeting the second: an equation's arrow its own text, not a structure's atoms
 with a bond between or under them): their gap as
-drawn against as printed, within `POS_ALONG` and the gap's own share of the frame's re-set scale (: old AH
+drawn against as printed, within `POS_ALONG` and the gap's own share of the frame's re-set scale (old AH
 Chemistry 2011 Q12's arrow had been drawn 21.5 pt off its equation, 2.6 pt in print, with nothing reported).
 
 ### Pictures
@@ -455,7 +454,7 @@ their cells' rules).
 A line drawn at another weight fails too: what of one side's lines is left after eroding `RULE_THICK` (0.6 pt) from
 either side (a rule of some 1.5 pt or more), within `LINE_TOL` of the other side's line, where eroding that line by
 `RULE_THIN` (0.3 pt) leaves nothing (some 0.7 pt or less), in a piece of `LINE_PIECE`: "a line printed thick is drawn
-thin", "a line drawn thick is printed thin" (a ruled table's thick borders all drawn thin: ).
+thin", "a line drawn thick is printed thin" (a ruled table's thick borders all drawn thin).
 
 ### Collisions
 
@@ -489,8 +488,7 @@ number slot showing nothing is skipped: the number shows once, in the first fram
 
 A paper's marks slots are drawn from the print's own fill, so the drawing cannot show a wrong mark. Instead each part's
 printed marks slots ("q" or none: the question's) are added up and set against the mark the site shows there (`ui.js`
-`fillSlots`' own: the part's marks, or the question's), "marks M, printed P" at the part's first slot (`paperMarks`;
-part marks seeded wrong were flagged 0 of 40).
+`fillSlots`' own: the part's marks, or the question's), "marks M, printed P" at the part's first slot (`paperMarks`; part marks seeded wrong were flagged 0 of 40).
 
 ### Overrun
 
@@ -500,7 +498,7 @@ or printed ink in the lines plane. And any line or object drawn more than `EDGE_
 the room the site leaves its marks there (`MARKS_ROOM`, 8 pt, a digit's: a marks slot sits at the frame's edge; a
 wider mark's own width, History's "12", as ui.js's `marksRoom` leaves it) fails: the
 capture draws a frame unclipped, but the site's sheet clips `SHEET_PAD` (22 pt) past that, so what runs further is
-lost ("… past the sheet's margin: the site cuts it", malformed; : N5 Chemistry 2020 Q10's words cut off
+lost ("… past the sheet's margin: the site cuts it", malformed; N5 Chemistry 2020 Q10's words cut off
 had been cleared).
 
 Text drawn over text is no check of its own: in place every word drawn off its print fails, and re-set text's overlaps
@@ -672,14 +670,14 @@ A verdict judges one side as it was shown. `POST /api/review/<course>` with `{ke
 ```
 
 An empty status removes it; a note is cut at 500 characters. The digest and the kinds are those the page drew and
-showed (the side's current ones where the page sends none; : the server's could have moved between the page's
+showed (the side's current ones where the page sends none; the server's could have moved between the page's
 load and the verdict); a labels verdict has none.
 
 **The side digest** (`run/review.ts` `sideDigest`, 16 hex digits) is a sha256 of what the side shows and tells: the
 question's marks, key and answer space, each part's marks and space, and the entries of the side's style its runs read
 (size and spacing, and the scripts' where a run is one: not the whole style, whose drift would reopen sides for nothing);
 then frame by frame (the paper's pieces; the scheme's frames and header) each frame's marks and answer spaces (kind,
-top, height to 1 pt), and each object, sorted (: 86% of the questions changed between two snapshots had
+top, height to 1 pt), and each object, sorted (86% of the questions changed between two snapshots had
 kept every side's digest, among them marks, keys and every subscript of a question re-sized):
 
 | Object | What counts |
@@ -702,7 +700,7 @@ hash, sorted. A verdict keeps the kinds it saw.
 **A verdict holds** while its digest equals the side's current one and the side has no kind of reason the verdict did
 not see (the server takes a verdict without a digest, or without kinds, to hold by them). When it does not, the server
 marks the side `changed` and puts "changed since your verdict", or "a new kind of reason since your verdict", first
-among its reasons (: an OK verdict outranked every reason found after it), and the page lists the question first with an amber ring, the verdict kept beside it. A new verdict on it judges what shows now. `node pipeline/tools/verdicts.ts
+among its reasons (an OK verdict outranked every reason found after it), and the page lists the question first with an amber ring, the verdict kept beside it. A new verdict on it judges what shows now. `node pipeline/tools/verdicts.ts
 --course C` counts verdicts that hold, changed, not converted, or without a digest; with `--gate` it lists what stops
 a course being published: its Wrong verdicts and its malformed sides no holding OK verdict clears (`--strict`: exit 1 on
 any, the publish step's, which runs where `review.json` and the reports are, never on the run machine).
