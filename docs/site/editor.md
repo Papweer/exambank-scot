@@ -282,7 +282,7 @@ settings are MathJax-wide (`edTypesetting`).
 MathLive gives back the LaTeX of what is unchanged (`FX.shown`). "½" and `\prescript` go in and out converted (`fxInto`,
 `fxOutOf`).
 
-**Its own settings** ([../format.md](../format.md#formula)). Picking a sign or digit, or the caret by one, shows its
+**Its own settings** ([../format.md](../format.md#text)). Picking a sign or digit, or the caret by one, shows its
 controls (`txFxOwn`):
 
 | Picked | Control | Setting | Step and range | Standard |
