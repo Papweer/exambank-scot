@@ -227,21 +227,22 @@ was takes back its stored lines (`ET.startParas`). See [rendering.md](rendering.
 | Shift+Enter | A forced break |
 | Backspace at a paragraph's start | Joins it to the one before |
 | ↑ and ↓ | The line above or below at the same place (`txVertical`) |
+| ← and →, with Shift to select | A formula counts as one character (`txOverFormula`), and is lit when selected (`txCeMarks`) |
 | Ctrl+B, I, U | Bold, italic, underline |
-| Ctrl+. and Ctrl+, | Raised and lowered |
+| Ctrl+. and Ctrl+, | Superscript and subscript |
 | Ctrl+M | A formula at the caret |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo |
 | Esc | Stop typing |
 | Tab | In a cell: the next |
 
-**The text tools** (`edTextTools`), in the third row: B, I, U, raised, lowered, Code (computing courses), Inline
+**The text tools** (`edTextTools`), in the third row: B, I, U, superscript, subscript, Code (computing courses), Inline
 formula, Symbols, Aa (size and colour), alignment (`txAlignHtml`). No Done: a click away or Esc ends typing. Highlighted
-words bring a compact bar (`txSelBar`). A style toggled with nothing highlighted applies to what is typed next.
+words bring a compact bar of B, I, U, superscript, subscript and Code (`txSelBar`). A style toggled with nothing highlighted applies to what is typed next.
 
 - **Code** sets words in sqa-code (`font: "code"`). On `font: "serif"` words it sets plain text. `font: "scheme"` is
   plain text to the editor (`txFaced`).
-- **Typing aids**, always on: "." between digits becomes "·" where the question prints points so; "^" raises and "_"
-  lowers until a space (twice gives the character); "-" in a raised run is "−"; "3x10^" becomes "3 × 10" with a power to
+- **Typing aids**, always on: "." between digits becomes "·" where the question prints points so; "^" starts a superscript and "_" a
+  subscript until a space (twice gives the character); "-" in a superscript run is "−"; "3x10^" becomes "3 × 10" with a power to
   come. Ctrl+Z undoes an aid.
 - **Symbols** (`TX_SYMBOLS`): signs and units; reaction arrows, as text; step numbers ① to ⑳.
 - **Size and colour**: size, scale (`sx`, `sy`), colour, `hang` (`txSetChar`, `txCharPop`). A value as the text's own is

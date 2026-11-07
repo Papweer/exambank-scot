@@ -94,12 +94,12 @@ function dtRelsPop(key) {                                   // the course's rela
     <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
 function dtDepsHtml(key) {                                  // the earlier parts it depends on, and what a paper prints for them
-  const p = dtPart(ED.q, key), earlier = dtEarlier(ED.q, key), on = p.depends_on || [];
+  const p = dtPart(ED.q, key), earlier = dtEarlier(ED.q, key), on = p.depends_on || [], named = esc(on.map(label).join(" and "));
   if (!earlier.length) return `<p class="hint">The first part depends on no other.</p>`;
   return `<div class="chips dt-deps">${earlier.map(l => `<button class="chip" data-dt-act="dep" data-k="${key}" data-v="${l}" aria-pressed="${on.includes(l)}">${esc(label(l))}</button>`).join("")}</div>
-    ${on.length ? `<label class="ed-fld dt-given"><span>When ${esc(on.map(label).join(" and "))} ${on.length > 1 ? "are" : "is"} left out of a paper, it prints</span>
-      <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(runsText(p.given))}</textarea>
-      ${p.given?.length ? `<span class="dt-givenp" data-k="${key}"></span>` : `<small class="hint">${givenHint()}; "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
+    ${on.length ? `<label class="ed-fld dt-given"><span>When ${on.length > 1 ? "parts" : "part"} ${named} ${on.length > 1 ? "are" : "is"} removed</span>
+      <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The result from ${named}">${esc(runsText(p.given))}</textarea>
+      ${p.given?.length ? `<span class="dt-givenp" data-k="${key}"></span>` : ""}</label>` : ""}`;
 }
 function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
                                                            // relationships where the course has them: none in Computing Science)

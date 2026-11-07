@@ -8,8 +8,8 @@
 // work; the editor still makes every change (it re-breaks the lines and draws the copy again). The text's tools are in
 // the toolbar's row; words highlighted bring a compact bar of them. Formulas open in a visual editor (MathLive), what
 // they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids, always on (no switch since 2026-11-03):
-// "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run (to a space);
-// "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
+// "." between digits is the papers' decimal point "·"; ^ and _ start a superscript or subscript run (to a space);
+// "-" in a superscript run is the papers' minus; "x10^" is "× 10" with a superscript power. Ctrl+Z undoes one.
 
 const { textWidth, size: txSize, paraStyle } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
@@ -128,7 +128,7 @@ function txAid(o, c) {                                      // the typing aids (
     if (ET.aidScript) { ET.style = null; ET.aidScript = false; ET.hint = ""; return false; }   // (typed twice: the character itself)
     const tail = atoms.slice(Math.max(0, at.i - 7), at.i).map(a => a.c ?? "").join("");
     const m = c === "^" && /\d ?[x*] ?10$/.exec(tail);
-    if (m) {                                                // "x10^": "× 10" and a raised power
+    if (m) {                                                // "x10^": "× 10" and a superscript power
       const n = m[0].length - 1;
       txEdit((o2, s2) => { const x = txAtoms(o2.paras[at.p]); const rep = Array.from(" × 10").map(ch => ({ c: ch, st }));
         x.atoms.splice(at.i - n, n, ...rep); txWrite(o2, at.p, x.atoms, txShift(x.soft, at.i - n, rep.length - n), at.i - n, s2); ET.a = ET.f = { p: at.p, i: at.i - n + rep.length }; });
@@ -136,7 +136,7 @@ function txAid(o, c) {                                      // the typing aids (
     const { sup, sub, ...rest } = st;
     ET.style = { ...rest, ...(c === "^" ? { sup: 1 } : { sub: 1 }) };
     ET.aidScript = true;
-    ET.hint = c === "^" ? "Raised (a space ends it; ^ again for the character)" : "Lowered (a space ends it; _ again for the character)";
+    ET.hint = c === "^" ? "Superscript (a space ends it; ^ again for the character)" : "Subscript (a space ends it; _ again for the character)";
     txDraw();
     return true;
   }
@@ -196,7 +196,7 @@ function txRestyle(put) {                                   // each character of
     }
   });
 }
-function txToggle(k, v = 1) {                               // bold, italic, underline, raised, lowered, code (font: "code"): on the selection, or what is typed next
+function txToggle(k, v = 1) {                               // bold, italic, underline, superscript, subscript, code (font: "code"): on the selection, or what is typed next
   const o = txObj(), on = st => k === "font" ? txFaced(st) : st[k];
   if (!o) return;
   const set = (st0, off) => {
@@ -361,6 +361,8 @@ function txKeydown(ev) {                                    // keys while typing
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   const fmt = { b: "b", i: "i", u: "u", ".": "sup", ",": "sub" };
   if ((ev.key === "ArrowUp" || ev.key === "ArrowDown") && !mod && !ev.altKey && !ET.composing) { ev.preventDefault(); return txVertical(ev.key === "ArrowUp" ? -1 : 1, ev.shiftKey); }
+  if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && !mod && !ev.altKey && !ET.composing && txOverFormula(ev.key === "ArrowLeft" ? -1 : 1, ev.shiftKey)) return ev.preventDefault();
+  if ((ev.key === "Home" || ev.key === "End") && !mod && !ev.altKey && !ET.composing && txToLineEnd(ev.key === "Home" ? -1 : 1, ev.shiftKey)) return ev.preventDefault();
   if (mod && fmt[k]) { ev.preventDefault(); return txToggle(fmt[k]); }
   if (mod && k === "m") { ev.preventDefault(); return txFormula(null); }
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
@@ -391,6 +393,28 @@ function txVertical(d, extend) {
   if (!extend) ET.a = pos;
   ET.goal = { x, at: pos };
   txDraw();
+}
+// ← and → over a formula, and Home and End: a formula is one character with a place either side, as a typed one is. The
+// browser's own move stops short of a formula that starts a line (Firefox), leaving no way to type before it, and its
+// End stays before or just after one (both browsers); ← and → keep it for every other move
+const txIsFormula = a => !!a && a.c == null && !a.br;
+function txMoveTo(i, extend) {
+  ET.f = { p: ET.f.p, i };
+  if (!extend) ET.a = ET.f;
+  ET.style = null;
+  txDraw();
+  return true;
+}
+function txOverFormula(d, extend) {
+  txSyncSel();
+  if (!extend && !txCollapsed()) return false;
+  const i = ET.f.i, { atoms } = txAtoms(txObj().paras[ET.f.p]);
+  return txIsFormula(atoms[d < 0 ? i - 1 : i]) && txMoveTo(i + d, extend);
+}
+function txToLineEnd(d, extend) {
+  txSyncSel();
+  const G = txGeom(), L = txLineOf(G, ET.f), wraps = !L.br && G.lines.some(l => l !== L && l.p === L.p && l.s === L.e);   // (a wrapped line's end is the next line's start: not on it)
+  return txMoveTo(d < 0 ? L.s : wraps ? L.e - 1 : L.e, extend);
 }
 function txUndo() { if (!ED.undo.length) return; const pos = { a: ET.a, f: ET.f }; edUndo(); if (ET) { ET.a = pos.a; ET.f = pos.f; txDraw(true); } }
 function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true); }
@@ -494,6 +518,14 @@ function txCeSelect() {
   if (!ET?.ce || ET.composing) return;
   const a = txCeDom(ET.a), f = txCeDom(ET.f), sel = getSelection();
   try { sel.setBaseAndExtent(a.node, a.off, f.node, f.off); } catch {}
+  txCeMarks();
+}
+function txCeMarks() {                                      // the formulas in the selection lit (the browser's own highlight draws nothing on one)
+  const [A, B] = txRange();
+  for (const el of ET.ce.querySelectorAll(".ed-cem")) {
+    const at = { p: +el.parentElement.dataset.p, i: +el.dataset.a };
+    el.classList.toggle("ed-cemon", txCmp(A, at) <= 0 && txCmp(at, B) < 0);
+  }
 }
 function txSyncSel() {                                      // the browser's selection (in the copy) to ours
   if (!ET?.ce) return;
@@ -508,15 +540,16 @@ document.addEventListener("selectionchange", () => {    // (the style chosen for
   const a = ET.a, f = ET.f;
   txSyncSel();
   if (a?.p !== ET.a?.p || a?.i !== ET.a?.i || f?.p !== ET.f?.p || f?.i !== ET.f?.i) ET.style = null;
+  txCeMarks();
   edRefreshChrome(); txSelBar();
 });
 function txCeBefore(ev) {
   if (!ET || ev.isComposing || ev.inputType === "insertCompositionText") return;
   ev.preventDefault();
-  const r = ev.getTargetRanges?.()[0];
-  if (r) { const a = txCePos(r.startContainer, r.startOffset), b = txCePos(r.endContainer, r.endOffset); if (a && b) { ET.a = a; ET.f = b; } }
+  const r = ev.getTargetRanges?.()[0];                      // (where it would change; a caret's own place from the selection: Firefox
+  if (r && !r.collapsed) { const a = txCePos(r.startContainer, r.startOffset), b = txCePos(r.endContainer, r.endOffset); if (a && b) { ET.a = a; ET.f = b; } }   //  puts a caret before a formula after it here)
   else txSyncSel();
-  const del = !!r && txCmp(ET.a, ET.f) !== 0;
+  const del = txCmp(ET.a, ET.f) !== 0;
   switch (ev.inputType) {
     case "insertText": case "insertReplacementText": return txInsertText(ev.data ?? ev.dataTransfer?.getData("text/plain") ?? "");
     case "insertFromPaste": case "insertFromDrop": return txInsertText(ev.dataTransfer?.getData("text/plain") ?? "");
@@ -618,7 +651,7 @@ document.addEventListener("click", ev => {
     case "ins": {
       edPopClose(); txRefocus();
       const v = d.v;
-      if (v === "⁻¹" || v === "²" || v === "³") {           // (a unit's power: raised digits, as the papers set them)
+      if (v === "⁻¹" || v === "²" || v === "³") {           // (a unit's power: superscript digits, as the papers set them)
         const o = txObj(), st = { ...txStyleAt(o, txMin(ET.a, ET.f)), sup: 1 };
         delete st.sub; delete st.size;
         return txInsertAtoms(Array.from(v === "⁻¹" ? "−1" : v === "²" ? "2" : "3").map(c => ({ c, st })), null);
@@ -627,6 +660,12 @@ document.addEventListener("click", ev => {
     }
   }
 });
+// bold to subscript, the same keys in the toolbar's row and the compact bar (attr: how each says what it does), and Code
+// in a computing course's
+const txStyleBtns = attr => [["b", "Bold", "Ctrl+B", "<b>B</b>"], ["i", "Italic", "Ctrl+I", "<i>I</i>"], ["u", "Underline", "Ctrl+U", "<u>U</u>"], ["sup", "Superscript", "Ctrl+.", "<span>x<sup>2</sup></span>"], ["sub", "Subscript", "Ctrl+,", "<span>x<sub>2</sub></span>"]]
+  .map(([k, name, keys, l]) => `<button class="iconbtn ed-tb" ${attr}="${k}" aria-pressed="false" aria-label="${name}" title="${name} (${keys})">${l}</button>`).join("");
+const txCoded = () => C.profile.family === "computing";
+const TX_CODE_TITLE = "Set as code, in the code font (as the papers print programs)";
 // words highlighted: a compact bar of the text tools by them (above with a mouse; below on a touch screen, where the
 // system's own menu is above); its keys act on the press, so the highlight stays
 function txSelBar() {
@@ -637,19 +676,18 @@ function txSelBar() {
   if (!on || (!r.width && !r.height)) { bar?.remove(); return; }
   if (!bar) {
     bar = html(`<div class="ed-selbar ed-float" role="toolbar" aria-label="The words highlighted">
-      ${[["b", "Bold", "<b>B</b>"], ["i", "Italic", "<i>I</i>"], ["u", "Underline", "<u>U</u>"], ["sup", "Raised", "x<sup>2</sup>"], ["sub", "Lowered", "x<sub>2</sub>"]]
-        .map(([k, t, l]) => `<button class="iconbtn ed-tb" data-txq="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}</div>`).firstChild;
+      ${txStyleBtns("data-txq")}${txCoded() ? `<button class="iconbtn ed-tb" data-txq="font" aria-pressed="false" aria-label="Code" title="${TX_CODE_TITLE}"><span class="ed-code">{ }</span></button>` : ""}</div>`).firstChild;
     $("#app").appendChild(bar);
   }
   const st = txToolsState()?.st || {};
-  for (const b of bar.querySelectorAll("[data-txq]")) b.setAttribute("aria-pressed", String(!!st[b.dataset.txq]));
+  for (const b of bar.querySelectorAll("[data-txq]")) b.setAttribute("aria-pressed", String(b.dataset.txq === "font" ? txFaced(st) : !!st[b.dataset.txq]));
   const bw = bar.offsetWidth, bh = bar.offsetHeight;
   let top = edCoarse() ? r.bottom + 30 : r.top - bh - 8;
   if (top < ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + 8) top = r.bottom + 12;   // (not under the editor's bar)
   bar.style.left = `${Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2))}px`;
   bar.style.top = `${Math.min(innerHeight - bh - 8, top)}px`;
 }
-document.addEventListener("pointerdown", ev => { const b = ev.target.closest?.("[data-txq]"); if (!b || !ET) return; ev.preventDefault(); txToggle(b.dataset.txq); }, true);
+document.addEventListener("pointerdown", ev => { const b = ev.target.closest?.("[data-txq]"); if (!b || !ET) return; ev.preventDefault(); txToggle(b.dataset.txq, b.dataset.txq === "font" ? "code" : 1); }, true);
 addEventListener("scroll", () => { if ($(".ed-selbar")) txSelBar(); }, { passive: true });
 function txToolsState() {                                   // what the text tools show: the style at the caret, the hints
   if (!ET) return null;

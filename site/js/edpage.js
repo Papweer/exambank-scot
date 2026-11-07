@@ -111,10 +111,8 @@ const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "al
 // formula and Symbols, set apart from Size and colour, Aa, by a line), the alignment one button whose menu holds the
 // four (txAlignHtml)
 const edInsBtn = (k, ico, name, title) => `<button class="btn ghost ed-tb ed-insbtn" data-tx="${k}" aria-label="${name}" title="${title}"><span class="ed-addico">${ico}${icon("plus", "ed-addplus")}</span><span class="lbl">${name}</span></button>`;
-const edTextTools = () => `${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
-  <button class="iconbtn ed-tb" data-tx="sup" aria-pressed="false" aria-label="Raised" title="Raised (Ctrl+.)"><span>x<sup>2</sup></span></button>
-  <button class="iconbtn ed-tb" data-tx="sub" aria-pressed="false" aria-label="Lowered" title="Lowered (Ctrl+,)"><span>x<sub>2</sub></span></button>
-  ${C.profile.family === "computing" ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="Set as code, in the code font (as the papers print programs)"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
+const edTextTools = () => `${txStyleBtns("data-tx")}
+  ${txCoded() ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="${TX_CODE_TITLE}"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
   ${edInsBtn("maths", icon("maths"), "Inline formula", "Inline formula (Ctrl+M)")}${edInsBtn("sym", `<span class="ed-omega">Ω</span>`, "Symbols", "Symbols")}${edSep()}
   <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Size and colour" title="Size and colour: of the words highlighted, and where a paragraph's lines after the first start">Aa</button>
   <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
@@ -194,7 +192,7 @@ function edPageChrome() {                                   // (the title; typin
       if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(k === "font" ? txFaced(t.st) : !!t.st[k]));
       if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
     }
-    $("[data-ed-tnote]").textContent = t.note;              // (a typing aid's word: "Raised (a space ends it…)")
+    $("[data-ed-tnote]").textContent = t.note;              // (a typing aid's word: "Superscript (a space ends it…)")
     const ab = $(".ed-alignbtn"), ic = ED_ALIGNS.find(([v]) => v === t.align)?.[1];   // (the alignment's button shows the one set)
     if (ab && ab.dataset.ic !== ic) { ab.dataset.ic = ic; ab.innerHTML = `${icon(ic)}${icon("down", "caret")}`; }
   }

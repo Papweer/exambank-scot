@@ -209,6 +209,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { position: relative; display: inline-block; height: 0; vertical-align: baseline; cursor: pointer; }   /* (a formula while typing: no height on its line, txCeRender) */
 .ed-cem > i { position: absolute; left: 0; width: 100%; }
+.ed-cemon > i { background: color-mix(in srgb, #3050ff 28%, transparent); }   /* (a formula in the selection, as words are) */
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
 .ea-text .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ea-text .ed-insbtn { color: var(--text); padding-left: 7px; padding-right: 9px; }   /* (Inline formula, Symbols: an icon with a plus, a name) */
@@ -342,7 +343,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-charbtn { font: 600 13px/1 var(--font) !important; }
 .ed-alignbtn { gap: 2px; padding-inline: 6px !important; }
 :is(.ed-alignbtn, .ea-partsbtn, .ed-wallsbtn) .caret { width: 12px; height: 12px; }
-.ed-alignpop { width: auto; }
+.ed-alignpop { width: auto; min-width: 0; }
 .ed-wallsbtn { gap: 4px; }
 .ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
 /* Marking: a floating button at the page's lower right corner, in view as the page scrolls (the maintainer, 2026-11-05:
@@ -485,7 +486,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-warn > .icon { flex: none; margin-top: 1px; color: var(--warn); }
 .dt-warn > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .dt-wl { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: .92em; text-align: left; text-decoration: underline; text-decoration-color: var(--overlay1); cursor: pointer; }
-.ed-fld > small.hint, .dt-given small.hint { font-size: .8em; }
+.ed-fld > small.hint { font-size: .8em; }
 .dt-fields { display: flex; flex-direction: column; gap: 10px; }
 .dt-fields .field { height: var(--ctl-sm); }
 .dt-deps .chip { height: 26px; font-size: .88em; background: var(--base); border-color: var(--surface1); }
@@ -495,6 +496,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-rels .tag, .dt-skills .tag { font-size: .86em; }
 .dt-rels > .btn, .dt-skills > .btn { background: var(--base); border-color: var(--surface1); }   /* (Add or Change: a field's white, never the panel's own grey) */
 .dt-rels > .btn:hover:not(:disabled), .dt-skills > .btn:hover:not(:disabled) { background: var(--surface0); }
+.ea-side .dt-given { grid-column: 1 / -1; }   /* (under the chips, the panel's whole width) */
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
 .dt-givenp { display: block; padding: 4px 8px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: #fff; color: #000; }   /* (on paper: dtGivens) */
 .dt-popw { width: min(340px, calc(100vw - 16px)); }

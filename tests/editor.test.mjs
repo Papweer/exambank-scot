@@ -372,11 +372,25 @@ async function typing() {
   await page.evaluate(() => { ET.a = { p: 0, i: 0 }; ET.f = { p: 0, i: 4 }; txDraw(); });
   await page.waitForSelector(".ed-selbar", { timeout: 3000 }).catch(() => {});
   check(await page.isVisible(".ed-selbar"), "typing: words highlighted bring the compact bar");
+  check(await page.evaluate(() => $$(".ed-selbar [data-txq]").map(b => b.getAttribute("aria-label")).join()) === "Bold,Italic,Underline,Superscript,Subscript", "typing: the compact bar names its tools");
   if (await page.$(".ed-selbar")) {
     await page.click('.ed-selbar [data-txq="b"]');
     const bold = await page.evaluate(t => { const r = edFind(edObjects(t.fk), t.id).paras[0].runs[0]; return { b: !!r.b, s: r.s, kept: !txCollapsed() }; }, t);
     check(bold.b && bold.s.length === 4 && bold.kept, "typing: its B makes them bold, still highlighted", JSON.stringify(bold));
   }
+  // a formula is one character: ← reaches the place before one that starts the text, typed there; Shift+→ selects and lights it
+  await page.evaluate(() => { const o = txObj(), r = o.paras[0].runs; r.unshift({ tex: "x" }, { s: "a" }); ET.a = ET.f = { p: 0, i: 2 }; txCeRender(); });
+  const placed = [];
+  for (let k = 0; k < 3; k++) { await page.keyboard.press("ArrowLeft"); placed.push(await page.evaluate(() => ET.f.i)); }
+  check(placed.join() === "1,0,0", "typing: ← goes over a formula to the text's very start", placed.join());
+  await page.keyboard.type("Z");
+  const typedBefore = await page.evaluate(t => edFind(edObjects(t.fk), t.id).paras[0].runs.slice(0, 2), t);
+  check(typedBefore[0].s === "Z" && typedBefore[1].tex === "x", "typing: what is typed there goes before the formula", JSON.stringify(typedBefore));
+  await page.keyboard.press("Shift+ArrowRight");
+  const lit = await page.evaluate(() => ({ a: ET.a.i, f: ET.f.i, lit: document.querySelectorAll(".ed-cemon").length }));
+  check(lit.a === 1 && lit.f === 2 && lit.lit === 1, "typing: Shift+→ selects a formula, lit", JSON.stringify(lit));
+  await page.keyboard.press("Delete");
+  check(await page.evaluate(t => !edFind(edObjects(t.fk), t.id).paras[0].runs.some(r => r.tex === "x"), t), "typing: Delete takes the selected formula away");
   // lines typed past the piece's foot: the piece grows to hold them, and undo takes it back
   const tall = () => page.evaluate(t => { const sf = edSurfaceOf(t), r = sf.el.getBoundingClientRect(), b = edBoxOf(sf, t); return { sheet: r.height, foot: b.y + b.h }; }, t);
   const was = await tall();
