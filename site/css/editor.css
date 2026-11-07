@@ -27,6 +27,8 @@
 .ed-msblock .ed-plabel::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--surface2); align-self: center; }
 .ed-sheet { position: relative; flex: none; border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); user-select: none; -webkit-user-select: none;
             -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ed-sheet.ed-dragfrom { z-index: 6; }                        /* (what is dragged over the other parts' sheets) */
+.ed-sheet.ed-dropto { box-shadow: 0 0 0 2px var(--accent), var(--shadow-paper); }   /* (the part it would go into) */
 .ed-sheet-inner { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; background: var(--paper); color: #000; filter: var(--paper-filter); }
 .ed-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ed-answer { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-panel); background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }

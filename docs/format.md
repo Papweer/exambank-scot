@@ -220,8 +220,8 @@ draws it wherever either part is shown, and the editor edits it under its first 
 
 ## Objects
 
-Every object has `id`, `t` (its type), `x` and `y` (its top-left in its parent's frame), and optionally `rot` (degrees
-clockwise about its top-left; only texts are turned in the data).
+Every object has `id`, `t` (its type), `x` and `y` (its top-left in its parent's frame), and optionally `rot` (a text's: degrees
+clockwise about its top-left, as printed. A picture or group: only where turned in the editor, below).
 
 ### text
 
@@ -292,6 +292,7 @@ a jump to the paragraph's `hang`.
 |---|---|
 | `src` | A drawing from the paper or a picture: a path in the course's data (`q/<id>/fig-<n>.svg`), or a data URL in a question of yours |
 | `w`, `h` | Its size (pt) |
+| `rot` | Degrees clockwise, about its centre, where turned in the editor |
 
 A figure's drawing is an SVG, its text drawn as outlines and its pictures at the site's density; a PNG where the SVG
 would be over 2 MB (`SVG_MAX`) or the drawing uses blend modes (`pipeline/render/svg.ts`).
@@ -318,6 +319,7 @@ Shapes are a scheme's rules no table draws and its header's shading. The editor 
 | `children` | Its objects, in its frame |
 | `role` | `figure` or `option` (absent: a group the user made) |
 | `key` | An option's letter |
+| `rot` | Degrees clockwise, about its centre, where turned in the editor; never an option's |
 
 ### table
 

@@ -115,8 +115,8 @@ or Enter types in a text, opens a formula or goes into a group (`edOpenObj`).
 |---|---|
 | Anything | X and Y, Move by, Reset, Duplicate, Delete |
 | A text | Width, Turned, Size, Lines (`lf`), Paragraphs (`ps`), Alignment |
-| A picture or drawing | Width, Height, Keep its proportions |
-| A group | Width, Height (scaling what it holds); an option also The right answer and Swap |
+| A picture or drawing | Width, Height, Turned, Keep its proportions |
+| A group | Width, Height (scaling what it holds), Turned; an option has no Turned, and has The right answer and Swap |
 | A table | Size, cells' width and height, Lines of, Walls ▾ (each side drawn or not, and its width), Merge, Split, Same widths (`tbGrids`, `tbSetGrids`) |
 | A slot | A note: the paper fills it in |
 | Several things | Line them up, Move by, Group, Duplicate, Delete |
@@ -148,11 +148,16 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
 - **Snapping** is on (`ed-snap`; Alt turns it off for a drag). Within `ED_SNAP`, to other things' edges, centres and
   baselines (`edSlotBase`), the piece's column (`edAfterLabel`) and, for one thing, its printed place. Each axis snaps
   alone; the printed place wins a near tie. Guides show what snapped.
-- **Handles** (`edHandles`): squares for a mouse, rounds on a coarse pointer. A text has its sides and a turning handle.
-  A table and a slot have none.
+- **Handles** (`edHandles`): squares for a mouse, rounds on a coarse pointer. A text has its sides and a turning handle,
+  a picture or group its corners and a turning handle (an option no turning handle). A turned thing has only the turning
+  handle, its size set from Layout. A table and a slot have none.
 - **Resizing**: a text's sides re-break its lines (`txReflow`). A picture's corners keep proportions. A group's or
   table's corners scale everything (`edScaleBody`).
-- **Turning**: 15° steps, held near 90°; Alt turns freely.
+- **Turning**: any angle, to 0.1°, held within `ED_TURN_HOLD` of each 15°. Shift goes by 15° and holds near 90°. Alt or
+  Snap off takes away the hold. A text turns about its corner; a picture or group about its centre.
+- **Into another part**: dragged over another part's sheet, which is lit, a thing goes into that part where it is let go
+  (`edDropUnder`, `edDropInto`): a piece's into a piece, a marking row's into the cell under the pointer in a marking row.
+  Slots and options stay in their part; what is inside a group or a piece's table is taken out first.
 - **The menu** (`edMenu`): what is under the pointer, a table's actions, Cut, Copy, Paste, Duplicate, Group, Ungroup, Go
   inside, Delete.
 - **Copy and paste** work between pieces, rows and questions (`ED.clip`). Pasted things get fresh ids.
@@ -488,6 +493,6 @@ It fails on any failed check, page error or console error. Both need a build; th
 
 ## Known problems and gaps
 
-- **Not built**: drawing shapes, dragging between pieces (cut and paste instead), editing a drawing's paths, Edit on
+- **Not built**: drawing shapes, editing a drawing's paths, Edit on
   Practice's views, and a way to save a bank question's fixes into the course's content.
 - **Untried**: tapping a table's lines on a real tablet.

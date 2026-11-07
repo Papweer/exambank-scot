@@ -24,11 +24,16 @@ export function* walk(objects, ox = 0, oy = 0) {
   }
 }
 
+// How far a turned picture or group reaches from its centre, up and down (it turns about its centre: piece.js)
+function turnedHalf(o) {
+  const a = o.rot * Math.PI / 180;
+  return (Math.abs(Math.sin(a)) * (o.w || 0) + Math.abs(Math.cos(a)) * (o.h || 0)) / 2;
+}
 // How far down an object reaches in its frame (oy: the offset of the frame holding it): a text its last line's
-// descent, a turned one its top only, a group its lowest child, a slot nothing
+// descent, a turned text its top only, a turned picture or group as drawn, a group its lowest child, a slot nothing
 function reach(o, oy, style) {
   const top = oy + (o.y || 0);
-  if (o.rot) return top;
+  if (o.rot) return o.t === "text" ? top : top + (o.h || 0) / 2 + turnedHalf(o);
   if (o.t === "text") {
     const st = sectionStyle(o, style), last = place(o, style).at(-1);
     return last ? top + last.baseline + -getMetrics().Regular.descent / getMetrics().Regular.upem * lineSize(last.runs.map(p => p.run), st) : 0;
@@ -40,10 +45,10 @@ function reach(o, oy, style) {
 }
 // How far an object draws above its top (its y): a text its formulas taller than its first line (textRise), a group
 // its children's, each from where it stands in the group (old N5 Mathematics 2019 P1 Q10's vectors, labels in its
-// figure at the frame's top); a turned one, a table (its rows and rules are printed: a cell's formula over its rule is
-// a drawing's height, not the frame's) and anything else nothing
+// figure at the frame's top); a turned picture or group as drawn; a turned text, a table (its rows and rules are printed:
+// a cell's formula over its rule is a drawing's height, not the frame's) and anything else nothing
 export function rise(o, style) {
-  if (o.rot) return 0;
+  if (o.rot) return o.t === "text" ? 0 : Math.max(0, turnedHalf(o) - (o.h || 0) / 2);
   if (o.t === "text") return textRise(o, style);
   if (o.t === "group") return Math.max(0, ...(o.children || []).map(c => rise(c, style) - (c.y || 0)));
   return 0;
@@ -57,10 +62,10 @@ export function frameHeight(frame, style) {
 // Where a frame can be cut between pages (a piece or a marking row taller than a page: the builder's booklet.js), top
 // down: each object's top that no object above it reaches past, as the converter joined a part printed over two pages
 // at such a line; an object's top the highest it draws (rise: a first line's formula over its line). A turned
-// object is taken to reach its width both ways (where it turns about is not known here); a slot reaches nothing.
+// text is taken to reach its width both ways (where it turns about is not known here); a slot reaches nothing.
 export function frameCuts(frame, style) {
   const spans = (frame.objects || []).filter(o => o.t !== "slot")
-    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [(o.y || 0) - rise(o, style), reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
+    .map(o => o.rot && o.t === "text" ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [(o.y || 0) - rise(o, style), reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
   const cuts = [];
   let low = -Infinity;
   for (const [top, bottom] of spans) {

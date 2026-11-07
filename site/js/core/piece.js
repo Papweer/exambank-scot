@@ -202,10 +202,16 @@ function renderShape(obj) {
 }
 
 // a group (a figure, an option): its children placed in it
+// a turned picture or group turns about its centre (a turned text about its corner: renderText)
+function turnAboutCentre(el, obj) {
+  if (obj.rot) Object.assign(el.style, { transform: `rotate(${obj.rot}deg)`, transformOrigin: "50% 50%" });
+}
+
 function renderGroup(obj, style, opts) {
   const el = document.createElement("div");
   el.className = `group ${obj.role || ""}`;
   Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px` });
+  turnAboutCentre(el, obj);
   const said = obj.role === "figure" && speech?.figure(obj);
   if (said) { el.setAttribute("role", "img"); el.setAttribute("aria-label", said); }   // (a figure named, with the words printed in it)
   for (const child of obj.children || []) el.appendChild(renderObject(child, style, opts));
@@ -220,6 +226,7 @@ function renderImg(obj, opts) {
   el.alt = obj.alt || "";                                // (an original's picture: the converted frame's words, ui.js printed)
   Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px`,
                             zIndex: "0" });
+  turnAboutCentre(el, obj);
   return el;
 }
 

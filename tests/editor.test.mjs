@@ -403,6 +403,49 @@ async function typing() {
   await ctx.close();
 }
 
+// a picture or group turned from its handle (any angle, held at 15°; Shift by 15°; Alt no hold), drawn and printed about
+// its centre, the frame holding it; what is picked dragged over another part goes into it, undone as one step
+async function turning() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p1_q4");
+  const p = await seen(page, "o3");
+  await page.mouse.click(p.x, p.y);
+  await page.waitForSelector(".ed-h.rot");
+  const turn = async (dx, dy, key) => {
+    const h = await page.evaluate(() => { const r = $(".ed-h.rot").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.mouse.move(h.x, h.y); await page.mouse.down();
+    if (key) await page.keyboard.down(key);
+    await page.mouse.move(h.x + dx, h.y + dy, { steps: 3 });
+    if (key) await page.keyboard.up(key);
+    const rot = await page.evaluate(() => edFind(edObjects("q:stem"), "o3").rot);
+    await page.mouse.up();
+    await page.keyboard.press("Control+z");
+    return rot;
+  };
+  const free = await turn(30, 4), shifted = await turn(30, 4, "Shift"), held = await turn(55, 0), bare = await turn(55, 0, "Alt");
+  check(free % 15 !== 0 && shifted % 15 === 0 && shifted !== 0, "turning: any angle by default, by 15° with Shift", JSON.stringify([free, shifted]));
+  check(held % 15 === 0 || bare % 15 !== 0, "turning: held near a 15° step, Alt lets it go", JSON.stringify([held, bare]));
+  const drawn = await page.evaluate(() => {
+    const o = edFind(edObjects("q:stem"), "o3"), plain = CORE.frame.frameHeight({ objects: [{ ...o, rot: 0, y: 0 }] }, ED.q.style), tall = CORE.frame.frameHeight({ objects: [{ ...o, rot: 90, y: 0 }] }, ED.q.style);
+    return { plain, tall, w: o.w, h: o.h };
+  });
+  check(Math.abs(drawn.tall - (drawn.h + drawn.w) / 2) < 0.01 && Math.abs(drawn.plain - drawn.h) < 0.01, "turning: a frame holds what a turned figure reaches", JSON.stringify(drawn));
+  await open(page, "modern_2025_p2_q4");
+  const moved = await page.evaluate(() => { const sf = edSurfaceOf({ fk: "q:a" }), b = edBoxes(sf).find(x => x.fk === "q:a" && x.o.t === "text" && x.w > 40); return { id: b.id }; });
+  const from = await seen(page, moved.id);
+  await page.mouse.click(from.x, from.y); await pause(350);
+  await page.mouse.move(from.x, from.y); await page.mouse.down();
+  const into = await page.evaluate(() => { const r = edSurfaceOf({ fk: "q:b" }).el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 30 }; });
+  await page.mouse.move(into.x, into.y, { steps: 4 });
+  const lit = await page.evaluate(() => edSurfaceOf({ fk: "q:b" }).el.classList.contains("ed-dropto"));
+  await page.mouse.up();
+  const where = () => page.evaluate(id => ["q:a", "q:b"].filter(fk => edFind(edObjects(fk), id)), moved.id);
+  check(lit && (await where()).join() === "q:b" && await page.evaluate(id => ED.sels[0]?.id === id && ED.sels[0].fk === "q:b" && ED.part === "b", moved.id), "dragging: over another part it goes into that part, still picked", (await where()).join());
+  await page.keyboard.press("Control+z");
+  check((await where()).join() === "q:a", "dragging: undone as one step");
+  await ctx.close();
+}
+
 async function formulas() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2025_p1_q25");
@@ -1981,7 +2024,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["turning", turning], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

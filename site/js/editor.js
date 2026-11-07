@@ -18,6 +18,7 @@ const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may mi
 const ED_DRAG = { mouse: 4, pen: 4, touch: 8 };             // px a press moves before it is a drag
 const ED_NUDGE = [0.5, 5];                                  // pt an arrow moves (Shift, or the larger step)
 const ED_SNAP = 8;                                          // px from a guide that snaps
+const ED_TURN_HOLD = 2.5;                                   // degrees from a 15° step that a turning thing holds at
 const ED_LONG = 500;                                        // ms: a long press
 const ED_DBL = 400;                                         // ms: a double click or tap
 
@@ -614,7 +615,9 @@ function edHandles(b) {                                     // the handles a pic
   const o = b.o, small = edCoarse() && b.w < 44 && b.h < 44;
   if (o.t === "slot" || o.t === "table") return [];
   if (o.t === "text") return o.rot ? ["rot"] : small ? ["e", "rot"] : ["w", "e", "rot"];
-  return small ? ["se"] : ["nw", "ne", "sw", "se"];
+  const turns = o.t === "img" || (o.t === "group" && o.role !== "option");
+  if (o.rot) return ["rot"];                                // (turned: sized from Layout, as a turned text is)
+  return [...small ? ["se"] : ["nw", "ne", "sw", "se"], ...turns ? ["rot"] : []];
 }
 function edOverlay() {
   for (const sf of ED.surfaces) {
@@ -997,11 +1000,14 @@ function edDragStart(p) {
 function edDragMove(p, ev, dx, dy) {
   const straight = ev.shiftKey || p.hold != null;           // (Shift, or a second finger held)
   if (straight) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
-  const snapping = ED.snap !== ev.altKey;
+  const to = edDropUnder(p, ev), snapping = !to && ED.snap !== ev.altKey;
+  edDropLight(p, to);
   p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
-  m.dx = Math.max(-p.room.left, Math.min(p.room.right, m.dx));
-  if (m.dy < -p.room.up) m.dy = -p.room.up;
+  if (!to) {                                                // (over another part it goes as far as the pointer: its sheet takes it)
+    m.dx = Math.max(-p.room.left, Math.min(p.room.right, m.dx));
+    if (m.dy < -p.room.up) m.dy = -p.room.up;
+  }
   const s = p.sf.s;
   p.dx = m.dx / s; p.dy = m.dy / s;
   for (const it of p.items) { it.el.style.left = `${it.o.x + p.dx}px`; it.el.style.top = `${it.o.y + p.dy}px`; }
@@ -1010,7 +1016,47 @@ function edDragMove(p, ev, dx, dy) {
   edGuides(p.sf, p.G, snapping ? m : { dx: m.dx, dy: m.dy });
   edSecLight(p, ev);                                        // (in a marking row: the section under the pointer)
 }
+// Dragged over another part's sheet, it goes into that part where it is let go: a piece's things into a piece, a marking
+// row's into a marking row (the cell under the pointer). A slot belongs to its part and an option to its letter, and
+// what is inside a group or a piece's table is taken out first, so those stay.
+function edDropUnder(p, ev) {
+  const from = p.items[0].b.fk, kind = edSplit(from)[0];
+  if (p.items.some(it => it.o.t === "slot" || it.o.role === "option" || !(edObjects(from).includes(it.o) || edCellOf(from, it.b.id)))) return null;
+  const over = el => { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
+  const sf = ED.surfaces.find(x => over(x.el)), fr = sf && (sf.frames.length > 1 ? sf.frames.find(f => over(f.el)) : sf.frames[0]);
+  if (!fr || fr.fk === from || edSplit(fr.fk)[0] !== kind) return null;
+  const b = fr.el.getBoundingClientRect();
+  return { sf, fr, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s };
+}
+function edDropLight(p, to) {                               // (its sheet over the others while it is dragged, the part it would go into lit)
+  p.sf.el.classList.toggle("ed-dragfrom", !!to);
+  if (p.to?.sf !== to?.sf) { p.to?.sf.el.classList.remove("ed-dropto"); to?.sf.el.classList.add("ed-dropto"); }
+  p.to = to;
+}
+function edDropInto(p, to) {
+  const from = p.items[0].b.fk, base = p.sf.el.getBoundingClientRect(), goal = to.fr.el.getBoundingClientRect(), s = p.sf.s;
+  const placed = p.items.map(it => ({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s - goal.left) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s - goal.top) / to.sf.s }));
+  edChange(q => {
+    const holder = edHolder(to.fr.fk, q), table = edSplit(to.fr.fk)[0] === "ms" && holder.objects.find(o => o.t === "table");
+    const ex = table && tbOffsets(table.cols), ey = table && tbOffsets(table.rows), inside = (v, o, e) => Math.max(o, Math.min(o + e.at(-1) - 0.01, v));   // (the nearest cell, under the table or beside it)
+    const cell = table && edCellAt(table, inside(to.x, table.x || 0, ex), inside(to.y, table.y || 0, ey));
+    const [ox, oy] = cell ? edCellBox(table, cell) : [0, 0], list = cell ? cell.children ||= [] : holder.objects;
+    for (const { id, x, y } of placed) {
+      const was = edListOf(edObjects(from, q), id), o = was.find(k => k.id === id);
+      was.splice(was.indexOf(o), 1);
+      o.x = round2(Math.max(0, Math.min((holder.w || Infinity) - ED_ON, x) - ox));
+      o.y = round2(Math.max(0, y - oy));
+      const i = list.findIndex(k => (k.y || 0) > o.y);
+      list.splice(i < 0 ? list.length : i, 0, o);           // (in the order read)
+    }
+    ED.sels = [];
+  });
+  edSelect(placed.map(({ id }) => ({ fk: to.fr.fk, id })));
+}
 function edDragEnd(p) {
+  const to = p.to;
+  edDropLight(p, null);
+  if (to) return edDropInto(p, to);
   const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0, sec = p.sec;
   if (!dx && !dy) return edRefresh();
   edChange(q => {
@@ -1056,7 +1102,10 @@ function edResizeStart(sf, at, h, base) {
   edBegin();
   const o = edFind(edObjects(ref.fk, ED.q), ref.id);
   edPress = { ...base, sf, resize: h, ref, start: structuredClone(o), b, at0: at, style: edStyle(ref.fk), drag: true };
-  if (h === "rot") { const px = b.ox + o.x * sf.s, py = b.oy + o.y * sf.s; edPress.pivot = { x: px, y: py }; edPress.a0 = Math.atan2(at.y - py, at.x - px) * 180 / Math.PI; }
+  if (h === "rot") {                                        // (about what it turns about: a text's corner, else its centre)
+    const [cx, cy] = o.t === "text" ? [0, 0] : [o.w / 2, o.h / 2], px = b.ox + (o.x + cx) * sf.s, py = b.oy + (o.y + cy) * sf.s;
+    edPress.pivot = { x: px, y: py }; edPress.a0 = Math.atan2(at.y - py, at.x - px) * 180 / Math.PI;
+  }
   document.body.classList.add("ed-dragging");
 }
 function edScaleInto(o, s0, f, style) {                     // a group's content scaled: positions, sizes, text sizes
@@ -1080,9 +1129,11 @@ function edResizeMove(p, ev) {
   if (h === "rot") {
     let a = (o0.rot || 0) + Math.atan2(at.y - p.pivot.y, at.x - p.pivot.x) * 180 / Math.PI - p.a0;
     a = ((a % 360) + 540) % 360 - 180;
-    if (!ev.altKey) { const r90 = Math.round(a / 90) * 90; a = Math.abs(a - r90) < 8 ? r90 : Math.round(a / 15) * 15; }
+    const step = Math.round(a / 15) * 15;                   // (free, held at each 15°; Shift: by 15°, held near 90°; Alt or Snap off: no hold)
+    if (ev.shiftKey) { const r90 = Math.round(a / 90) * 90; a = Math.abs(a - r90) < 8 ? r90 : step; }
+    else if (ED.snap !== ev.altKey && Math.abs(a - step) < ED_TURN_HOLD) a = step;
+    a = Math.round(a * 10) / 10;
     if (a) o.rot = a; else delete o.rot;
-    if (o.rot === 0 || o.rot === -0) delete o.rot;
     p.angle = a;
   } else if (o.t === "text") {                              // (its width: its lines broken again to it, from as they were)
     const w = Math.max(8, h === "e" ? o0.w + dx : o0.w - dx);
@@ -1104,7 +1155,7 @@ function edResizeMove(p, ev) {
   p.sf = edRebuild(p.sf);
   edOverlay();
   const box = p.sf.over.querySelector(".ed-selbox");
-  if (box) box.insertAdjacentHTML("beforeend", `<span class="ed-measure">${h === "rot" ? `${Math.round(p.angle || 0)}°` : o.t === "text" ? `${edNum(o.w)} pt wide` : `${edNum(o.w)} × ${edNum(o.h)} pt`}</span>`);
+  if (box) box.insertAdjacentHTML("beforeend", `<span class="ed-measure">${h === "rot" ? `${edNum(p.angle || 0)}°` : o.t === "text" ? `${edNum(o.w)} pt wide` : `${edNum(o.w)} × ${edNum(o.h)} pt`}</span>`);
 }
 
 // two fingers: pinch to zoom; a two-finger tap undoes, a three-finger tap redoes
@@ -1540,11 +1591,12 @@ function edPropsHtml() {
       <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
   } else if (o.t === "img") {
     layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
+      <div class="ed-grid2">${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
       ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep its proportions")}`;
   } else if (o.t === "group") {
     const kids = o.children || [];
     body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>`;   // (gone into by a double click, Enter or its menu)
-    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>`;
+    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>${o.role === "option" ? "" : `<div class="ed-grid2">${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>`}`;
     if (o.role === "option" && ED.q.type === "mcq") {
       body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
       const others = optGroups().map(g => g.key).filter(k => k && k !== o.key);   // (its contents and another's swapped, the letters as printed)
@@ -1784,7 +1836,7 @@ document.addEventListener("pointercancel", ev => {          // (the browser took
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }
   const p = edPress;
   edCancelPress();
-  if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove(); else if (p?.mv) edOverlay();
+  if (p?.resize) edCommit(); else if (p?.drag) { edDropLight(p, null); edRefresh(); } else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove(); else if (p?.mv) edOverlay();
 });
 document.addEventListener("contextmenu", ev => {           // (a right click: the menu, with what is under the pointer)
   const sheet = ev.target.closest?.("#ed-canvas .ed-sheet");
