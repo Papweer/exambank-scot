@@ -155,9 +155,13 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   table's corners scale everything (`edScaleBody`).
 - **Turning**: any angle, to 0.1°, held within `ED_TURN_HOLD` of each 15°. Shift goes by 15° and holds near 90°. Alt or
   Snap off takes away the hold. A text turns about its corner; a picture or group about its centre.
-- **Into another part**: dragged over another part's sheet, which is lit, a thing goes into that part where it is let go
-  (`edDropUnder`, `edDropInto`): a piece's into a piece, a marking row's into the cell under the pointer in a marking row.
-  Slots and options stay in their part; what is inside a group or a piece's table is taken out first.
+- **Into another part**: dragged over another part's sheet or its heading, a thing goes into that part where it is let
+  go (`edDropUnder`, `edDropInto`): a piece's into a piece, a marking row's into the cell under the pointer in a marking
+  row. Over the part's sheet of the other kind it goes to the foot of the one of its own kind. The sheet it goes into is
+  lit. Slots and options stay in their part; what is inside a group or a piece's table is taken out first.
+- **Scrolling in a gesture** (`edEdgeWatch`, `edEdgeScrolled`, `edScrolled`): moving, resizing, a rectangle, a table's
+  lines and bars and an answer space stay with the pointer as the page scrolls. Within `ED_EDGE` of the screen's foot, or
+  under the bar at its top, the page scrolls by itself, up to `ED_EDGE_SPEED`.
 - **The menu** (`edMenu`): what is under the pointer, a table's actions, Cut, Copy, Paste, Duplicate, Group, Ungroup, Go
   inside, Delete.
 - **Copy and paste** work between pieces, rows and questions (`ED.clip`). Pasted things get fresh ids.
@@ -418,7 +422,7 @@ marks set its row's max mark (`dtSetMarks`).
 
 - **Undo** keeps snapshots of what a save keeps (`bkSnapOf`). Each change is one step (`edChange`); a gesture one at its
   end (`edBegin`, `edCommit`). A change that throws leaves the copy as it was. Same-key changes within 1.2 s join;
-  typing within 1.5 s (`txEdit`). 200 steps.
+  typing within 1.5 s (`txEdit`). 200 steps. An undo or redo off the screen scrolls to what it changed (`edShowChange`).
 - **Drafts.** Written 500 ms after each change (`edDraftSoon`) and on leaving (`edDraftFlush`, `pagehide`), keyed by
   course and id (`bkQuestionKey`), pictures as data URLs (`bkPortable`). Opening again restores it, with Discard.
 - **The saved state**: "No changes yet", "Unsaved", "Saving…", "Saved". Leaving unsaved asks (`beforeunload`). A Save

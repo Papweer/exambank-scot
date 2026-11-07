@@ -291,13 +291,14 @@ async function adding() {
   check(await picked(page) === "o90" && bx.parent === null && await page.evaluate(() => !edBoxes(edSurfaceOf({ fk: "ms:c" })).some(b => b.fk === "ms:c" && b.o.t === "table")),
         "marking: a text in a marking row is picked by a click, at the row's level; its table is no thing to pick", await picked(page));
   const rowA = await rowOf();
-  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y + 300, { steps: 8 }); await page.mouse.up();
+  const past = await page.evaluate(y => edSurfaceOf({ fk: "ms:c" }).el.closest(".ed-block").getBoundingClientRect().bottom - 2 - y, bx.y);   // (to the foot of its own sheet: past it, the next part's)
+  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y + past, { steps: 8 }); await page.mouse.up();
   await pause(300);
   const rowB = await rowOf();
   bx = await boxOf("o90", 3 / 4);                          // (low in the window: the drag back up kept in it, where its let-go is heard)
-  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y - 300, { steps: 8 }); await page.mouse.up();
+  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y - past, { steps: 8 }); await page.mouse.up();
   await pause(300);
-  check(rowB > rowA + 20 && Math.abs(await rowOf() - rowA) < 1.5, "marking: a text dragged past the row's foot grows it, and back up the row shrinks again (to where the drag left it)", `${rowA} -> ${rowB} -> ${await rowOf()}`);
+  check(rowB > rowA + 5 && Math.abs(await rowOf() - rowA) < 1.5, "marking: a text dragged past the row's foot grows it, and back up the row shrinks again (to where the drag left it)", `${rowA} -> ${rowB} -> ${await rowOf()}`);
   await page.keyboard.press("Escape");
   // below everything: after the last row, nothing moves
   await page.click('[data-ed="add"][data-v="text"]');
@@ -418,6 +419,7 @@ async function typing() {
 
 // a picture or group turned from its handle (any angle, held at 15°; Shift by 15°; Alt no hold), drawn and printed about
 // its centre, the frame holding it; what is picked dragged over another part goes into it, undone as one step
+const whereOn = where;                                     // (turning has a where of its own)
 async function turning() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2025_p1_q4");
@@ -456,6 +458,43 @@ async function turning() {
   check(lit && (await where()).join() === "q:b" && await page.evaluate(id => ED.sels[0]?.id === id && ED.sels[0].fk === "q:b" && ED.part === "b", moved.id), "dragging: over another part it goes into that part, still picked", (await where()).join());
   await page.keyboard.press("Control+z");
   check((await where()).join() === "q:a", "dragging: undone as one step");
+  // from a marking cell: over the next part's question it goes to that part's marking, under what is there
+  const cell = await page.evaluate(() => edBoxes(edSurfaceOf({ fk: "ms:a" })).find(x => x.fk === "ms:a" && x.o.t === "text").id);
+  const inMs = () => page.evaluate(id => ["ms:a", "ms:b"].filter(fk => edFind(edObjects(fk), id)).join(), cell);
+  const c0 = await seen(page, cell);
+  await page.mouse.click(c0.x, c0.y); await pause(450);
+  await page.mouse.move(c0.x, c0.y); await page.mouse.down();
+  const overQ = await page.evaluate(() => { const r = edSurfaceOf({ fk: "q:b" }).el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + 20, innerHeight - 60) }; });
+  await page.mouse.move(overQ.x, overQ.y, { steps: 4 });
+  const litMs = await page.evaluate(() => edSurfaceOf({ fk: "ms:b" }).el.classList.contains("ed-dropto"));
+  await page.mouse.up();
+  const footed = await page.evaluate(id => { const c = edCellOf("ms:b", id), h = edHolder("ms:b"); return c && h.objects.find(o => o.t === "table") === c.t; }, cell);
+  check(litMs && await inMs() === "ms:b" && footed, "dragging: a marking cell's text over the next part's question goes to its marking", await inMs());
+  await page.keyboard.press("Control+z");
+  // the page scrolled under a drag: the thing stays with the pointer; near the foot the page scrolls by itself
+  const d0 = await seen(page, moved.id);
+  await page.mouse.click(d0.x, d0.y); await pause(450);
+  await page.mouse.move(d0.x, d0.y); await page.mouse.down();
+  await page.mouse.move(d0.x + 30, d0.y + 10, { steps: 3 });
+  const off = () => page.evaluate(id => { const el = edSurfaceOf({ fk: "q:a" }).frames[0].el.querySelector(`[data-id="${id}"]`).getBoundingClientRect(); return el.top; }, moved.id);
+  const t0 = await off();
+  await page.mouse.wheel(0, 120); await pause(200);
+  check(Math.abs(await off() - t0) < 2, "dragging: scrolled under it, it stays with the pointer", `${t0} ${await off()}`);
+  const y0 = await page.evaluate(() => scrollY);
+  await page.mouse.move(d0.x + 30, 995, { steps: 2 });
+  const t1 = await off(); await pause(400);
+  check(await page.evaluate(() => scrollY) > y0 && Math.abs(await off() - t1) < 40, "dragging: near the screen's foot the page scrolls, it with the pointer", `${await page.evaluate(() => scrollY)} ${y0}`);
+  await page.mouse.move(d0.x, d0.y); await page.keyboard.press("Escape"); await page.mouse.up();
+  await pause(100);
+  if (await page.evaluate(() => ED.undo.length)) await page.keyboard.press("Control+z");
+  // an undo off the screen: the page goes to what changed
+  const u0 = await seen(page, moved.id);
+  await page.mouse.click(u0.x, u0.y); await pause(450);
+  await page.keyboard.press("ArrowRight"); await pause(1300);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.keyboard.press("Control+z"); await pause(100);
+  const shown = await whereOn(page, moved.id);
+  check(shown.y > 100 && shown.y < 1000, "undo: off the screen, the page scrolls to what changed", JSON.stringify(shown));
   await ctx.close();
 }
 

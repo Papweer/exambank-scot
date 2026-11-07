@@ -21,6 +21,7 @@ const ED_SNAP = 8;                                          // px from a guide t
 const ED_TURN_HOLD = 2.5;                                   // degrees from a 15° step that a turning thing holds at
 const ED_LONG = 500;                                        // ms: a long press
 const ED_DBL = 400;                                         // ms: a double click or tap
+const ED_EDGE = 40, ED_EDGE_SPEED = 900;                    // px from the screen's edge a drag scrolls the page within; px/s at the edge
 
 const ED = {
   id: null, q: null, orig: null,                            // the question open (its id: the bank's, or yours), its working copy,
@@ -268,13 +269,34 @@ function edSecLight(p, ev) {                                // (as it goes: the 
   p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-sec${other ? " ed-secnew" : ""}" style="left:${fb.left - base.left + b[0] * s}px;top:${fb.top - base.top + b[1] * s}px;width:${(b[2] - b[0]) * s}px;height:${(b[3] - b[1]) * s}px"><span>${esc(edSecName(ED.q, u.t, u.c))}</span></div>`);
 }
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
-function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }
+function edUndo() { if (!ED.undo.length) return; const was = edSnap(); ED.redo.push(was); ED.lastMerge = null; const to = ED.undo.pop(); edRestore(to); edShowChange(was, to); }
 // a toast's Undo: the step it names, only while that step is still the last
 function edUndoThis() {
   const top = ED.undo.at(-1);
   return () => ED.undo.at(-1) === top ? edUndo() : toast("Something was changed after it: undo from the bar");
 }
-function edRedo() { if (!ED.redo.length) return; ED.undo.push(edSnap()); ED.lastMerge = null; edRestore(ED.redo.pop()); }
+function edRedo() { if (!ED.redo.length) return; const was = edSnap(); ED.undo.push(was); ED.lastMerge = null; const to = ED.redo.pop(); edRestore(to); edShowChange(was, to); }
+// An undo or redo off the screen: the page scrolled to what it changed, the topmost of it in the first sheet it changed
+// (what compacting moved under it is further down). A thing it took away: where that stood.
+function edShowChange(was, to) {
+  const a = JSON.parse(was), b = JSON.parse(to), flat = (list, m = new Map()) => { for (const o of list || []) { m.set(o.id, o); flat(edKids(o), m); } return m; };
+  const changed = (list, old) => (list || []).flatMap(o => {
+    if (JSON.stringify(old.get(o.id)) === JSON.stringify(o)) return [];
+    const under = changed(edKids(o), old);
+    return under.length ? under : [o.id];
+  });
+  for (const sf of ED.surfaces) for (const fr of sf.frames) {
+    const objs = q => edHolder(fr.fk, q)?.objects, before = objs(a), now = objs(b);
+    if (JSON.stringify(before) === JSON.stringify(now)) continue;
+    const r = sf.el.getBoundingClientRect(), f = fr.el.getBoundingClientRect(), gone = (before || []).filter(o => !flat(now).has(o.id));
+    const spans = [...changed(now, flat(before)).map(id => edBoxOf(sf, { fk: fr.fk, id })).filter(Boolean).map(x => [r.top + x.y, r.top + x.y + x.h]),
+                   ...gone.map(o => [f.top + (o.y || 0) * sf.s, f.top + (o.y || 0) * sf.s])];
+    const [top, foot] = spans.length ? spans.reduce((x, y) => y[0] < x[0] ? y : x) : [f.top, f.bottom];
+    const high = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
+    if (top < high || foot > innerHeight) window.scrollBy({ top: foot - top > innerHeight - high ? top - high - 16 : (top + foot - high - innerHeight) / 2, behavior: "instant" });
+    return;
+  }
+}
 
 // ---------- the question's frames and objects ----------
 const edSplit = fk => { const i = fk.indexOf(":"); return [fk.slice(0, i), fk.slice(i + 1)]; };
@@ -976,6 +998,7 @@ function edMarksSlot(sf, ref) {
 // moving what is picked
 function edDragStart(p) {
   p.drag = true;
+  edScrolled(p);
   const sf = p.sf;
   sf.touched = true;                                        // (its things moved on the screen: edCanvas)
   const bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean);
@@ -998,6 +1021,8 @@ function edDragStart(p) {
   document.body.classList.add("ed-dragging");
 }
 function edDragMove(p, ev, dx, dy) {
+  const sc = edScrolled(p);
+  dx += sc.x; dy += sc.y;
   const straight = ev.shiftKey || p.hold != null;           // (Shift, or a second finger held)
   if (straight) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
   const to = edDropUnder(p, ev), snapping = !to && ED.snap !== ev.altKey;
@@ -1016,17 +1041,28 @@ function edDragMove(p, ev, dx, dy) {
   edGuides(p.sf, p.G, snapping ? m : { dx: m.dx, dy: m.dy });
   edSecLight(p, ev);                                        // (in a marking row: the section under the pointer)
 }
-// Dragged over another part's sheet, it goes into that part where it is let go: a piece's things into a piece, a marking
-// row's into a marking row (the cell under the pointer). A slot belongs to its part and an option to its letter, and
-// what is inside a group or a piece's table is taken out first, so those stay.
+// Dragged over another part, it goes into that part where it is let go: a piece's things into a piece, a marking row's
+// into a marking row (the cell under the pointer). Over the part's other sheet it goes to the foot of the sheet of its
+// own kind, which is the one lit. A slot belongs to its part and an option to its letter, and what is inside a group or
+// a piece's table is taken out first, so those stay.
 function edDropUnder(p, ev) {
   const from = p.items[0].b.fk, kind = edSplit(from)[0];
   if (p.items.some(it => it.o.t === "slot" || it.o.role === "option" || !(edObjects(from).includes(it.o) || edCellOf(from, it.b.id)))) return null;
   const over = el => { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
-  const sf = ED.surfaces.find(x => over(x.el)), fr = sf && (sf.frames.length > 1 ? sf.frames.find(f => over(f.el)) : sf.frames[0]);
-  if (!fr || fr.fk === from || edSplit(fr.fk)[0] !== kind) return null;
+  let sf = ED.surfaces.find(x => over(x.el.closest(".ed-block") || x.el));   // (its heading too)
+  const gap = f => { const r = f.el.getBoundingClientRect(); return Math.max(r.top - ev.clientY, ev.clientY - r.bottom, 0); };
+  let fr = sf && sf.frames.reduce((a, f) => gap(f) < gap(a) ? f : a, sf.frames[0]);   // (between a sheet's frames: the nearest)
+  if (!fr) return null;
+  const [was, key] = edSplit(fr.fk), own = was === kind;
+  if (!own) {                                               // (the part's sheet of the other kind: its own kind's)
+    const fk = `${kind}:${kind === "ms" ? (key === "stem" ? "q" : key) : (key === "q" ? "stem" : key)}`;
+    sf = edSurfaceOf({ fk });
+    fr = sf?.frames.find(f => f.fk === fk);
+    if (!fr) return null;
+  }
+  if (fr.fk === from) return null;
   const b = fr.el.getBoundingClientRect();
-  return { sf, fr, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s };
+  return { sf, fr, foot: !own, x: (ev.clientX - b.left) / sf.s, y: own ? (ev.clientY - b.top) / sf.s : b.height / sf.s };
 }
 function edDropLight(p, to) {                               // (its sheet over the others while it is dragged, the part it would go into lit)
   p.sf.el.classList.toggle("ed-dragfrom", !!to);
@@ -1036,6 +1072,7 @@ function edDropLight(p, to) {                               // (its sheet over t
 function edDropInto(p, to) {
   const from = p.items[0].b.fk, base = p.sf.el.getBoundingClientRect(), goal = to.fr.el.getBoundingClientRect(), s = p.sf.s;
   const placed = p.items.map(it => ({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s - goal.left) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s - goal.top) / to.sf.s }));
+  if (to.foot) { const top = Math.min(...placed.map(t => t.y)); for (const t of placed) t.y += to.y - top; }   // (under what is there)
   edChange(q => {
     const holder = edHolder(to.fr.fk, q), table = edSplit(to.fr.fk)[0] === "ms" && holder.objects.find(o => o.t === "table");
     const ex = table && tbOffsets(table.cols), ey = table && tbOffsets(table.rows), inside = (v, o, e) => Math.max(o, Math.min(o + e.at(-1) - 0.01, v));   // (the nearest cell, under the table or beside it)
@@ -1072,6 +1109,37 @@ function edDragEnd(p) {
       kids.splice(i < 0 ? kids.length : i, 0, o);           // (in the order read)
     }
   });
+}
+
+// The page scrolled during a gesture: how far the sheet went (first called as the gesture starts), for what goes by the
+// pointer's distance from where it pressed
+function edScrolled(p) {
+  const r = p.sf.el.getBoundingClientRect();
+  p.sheet0 ||= { x: r.left, y: r.top };
+  return { x: p.sheet0.x - r.left, y: p.sheet0.y - r.top };
+}
+// A gesture under way goes on as the page scrolls under a still pointer, and the page scrolls with the pointer near the
+// screen's foot, or its top under the bar
+let edLastMove = null, edEdgeFrame = 0;
+const edGesture = () => spDrag?.moved || edPress?.drag || edPress?.band || (edPress?.tb && edPress.moved);
+function edEdgeWatch(ev) {
+  if (ev.pointerId !== (spDrag || edPress)?.id) return;
+  edLastMove = ev;
+  if (edEdgeFrame || !edGesture()) return;
+  let last = performance.now();
+  const step = now => {
+    if (!edGesture()) { edEdgeFrame = 0; return; }
+    const y = edLastMove.clientY, foot = innerHeight - ED_EDGE, top = ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + ED_EDGE;
+    const d = y > foot ? y - foot : y < top ? y - top : 0, by = Math.min(1, Math.abs(d) / ED_EDGE) * ED_EDGE_SPEED * (now - last) / 1000;
+    last = now;
+    if (d) window.scrollBy({ top: Math.sign(d) * Math.ceil(by), behavior: "instant" });
+    edEdgeFrame = requestAnimationFrame(step);
+  };
+  edEdgeFrame = requestAnimationFrame(step);
+}
+function edEdgeScrolled() {
+  if (!edLastMove || !edGesture()) return;
+  if (spDrag) spPointerMove(edLastMove); else edPointerMove(edLastMove);
 }
 
 // a rectangle drawn on the paper: what it holds wholly, at the level
@@ -1829,6 +1897,8 @@ document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target
 document.addEventListener("keydown", edKey, true);
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-canvas")) edPointerDown(ev); });
 document.addEventListener("pointermove", edPointerMove);
+document.addEventListener("pointermove", edEdgeWatch);
+addEventListener("scroll", edEdgeScrolled, { passive: true, capture: true });
 document.addEventListener("pointerup", edPointerUp);
 document.addEventListener("pointercancel", ev => {          // (the browser took the touch to scroll: nothing moves)
   edTouches.delete(ev.pointerId);

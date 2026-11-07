@@ -238,7 +238,7 @@ function spPress(ev, base) {                                // (edPointerDown: a
     return true;
   }
   const sp = spGet(ref), sf = e.closest(".ed-sheet")._sf;
-  spDrag = { ref, grip: !!ev.target.closest(".ed-spgrip"), sf, sheet: e.closest(".ed-sheet"), x: base.x, y: base.y, id: base.id, h0: sp.h, h: sp.h, st: sp.st, s: sf.s, moved: false };
+  spDrag = { ref, grip: !!ev.target.closest(".ed-spgrip"), sf, sheet: e.closest(".ed-sheet"), x: base.x, y: base.y, id: base.id, h0: sp.h, h: sp.h, st: sp.st, s: sf.s, moved: false, y0: scrollY };
   if (spDrag.grip && !sp.own) edBegin();
   document.body.classList.add(spDrag.grip ? "ed-spsizing" : "ed-spmoving");
   return true;
@@ -300,14 +300,14 @@ function spMoveBy(d) {                                      // ↑ and ↓: a pl
   if (j < 0 || j >= places.length || j === i) return;
   spMove(ref, places[j]);
 }
-addEventListener("pointermove", ev => {
+function spPointerMove(ev) {
   const d = spDrag;
   if (!d || ev.pointerId !== d.id) return;
   if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
   if (!d.moved && (ED.sels.length || ED.spaces.length > 1)) { ED.sels = []; ED.spaces = [d.ref]; }   // (one of several dragged: it alone)
   d.moved = true;
   if (d.grip) {
-    const h = spSnap(d.h0 + (ev.clientY - d.y) / d.s, d.st);
+    const h = spSnap(d.h0 + (ev.clientY - d.y + scrollY - d.y0) / d.s, d.st);
     if (h === d.h) return;
     d.h = h;
     if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);        // (drawn as it will stay: trimmed, its size alone grows or shrinks, the maintainer)
@@ -320,7 +320,8 @@ addEventListener("pointermove", ev => {
   const base = d.sf.el.getBoundingClientRect();
   d.sf.over.querySelector(".ed-addghost")?.remove();
   d.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left}px;top:${b.top - base.top + d.at.line * d.s}px;width:${b.width}px"></div>`);
-});
+}
+addEventListener("pointermove", spPointerMove);
 function spDragEnd(done) {
   const d = spDrag;
   if (!d) return;

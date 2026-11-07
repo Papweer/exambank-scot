@@ -282,12 +282,13 @@ function tbPointerMove(ev) {
   if (!p.moved && Math.hypot(dx, dy) < (ED_DRAG[p.type] ?? 4)) return;
   if (!p.moved) {
     p.moved = true;
+    edScrolled(p);
     if (p.tb === "line") { edBegin(); const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id); p.s0 = [...(p.axis === "v" ? t.cols : t.rows)]; p.pos0 = p.axis === "v" ? t.x : t.y; }
     if (p.tb === "bar") tbMoveStart(p);
   }
   if (p.mv) return tbMoveDraw(p, ev);
   if (p.tb === "line") {                                    // (a line dragged: its column's width, or its row's height)
-    const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id), d = (p.axis === "v" ? dx : dy) / p.sf.s;
+    const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id), sc = edScrolled(p), d = (p.axis === "v" ? dx + sc.x : dy + sc.y) / p.sf.s;
     tbResize(t, p.axis === "v" ? "c" : "r", p.e, d, p.s0, p.pos0);
     p.sf = edRebuild(p.sf);
     edOverlay();
