@@ -763,6 +763,17 @@ const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<"
   "\\equiv": "≡", "\\sim": "∼" };
 const FX_BIN = { "+": "+", "-": "−", "\\times": "×", "\\pm": "±", "\\mp": "∓", "\\div": "÷" };
 const FX_ARROW = new Set(["→", "⟶", "←", "⇒", "↔"]);       // (the relations that are arrows: theirs is a length too)
+// A new formula's size over its text's: as the question's other formulas in its document stand to theirs (the median),
+// else MathType's 12 pt maths in 11 pt text, as the papers print them (their formulas 1.09 times their text's size, the
+// schemes' 1.07-1.10 at the median, by the document)
+function txFxShare(doc) {
+  const q = ED.q, style = doc === "ms" ? q.ms_style : q.style, f = [];
+  const frames = doc === "ms" ? [...Object.values(q.ms || {}), q.ms_head] : Object.values(q.pieces || {});
+  for (const fr of frames) for (const o of objectsIn(fr?.objects)) if (o.t === "text") for (const p of o.paras || [])
+    for (const r of p.runs || []) if ("tex" in r) f.push((r.size ?? o.size ?? style.size) / (o.size ?? style.size));
+  f.sort((a, b) => a - b);
+  return f.length ? f[f.length >> 1] : 12 / 11;
+}
 function txFormula(target) {                                // target: null (a new one at the caret), {p, i} (the edited text's),
   const fresh = target?.fresh;                              //  {ref} (a formula object), {fresh} (a new formula object)
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
@@ -770,10 +781,10 @@ function txFormula(target) {                                // target: null (a n
   let tex = "", size = null, own = {}, at = null;
   const fresh0 = !target || fresh, inScheme = fresh0 && edSplit(fresh ? target.at.fk : ET?.ref?.fk ?? "q:")[0] === "ms";
   if (inScheme && ED.q?.maths_styles?.length > 1) own = { eq: 1 };   // (a new one in the scheme: the scheme's equation style)
-  if (fresh) size = edStyle(target.at.fk).size;
+  if (fresh) size = round2(edStyle(target.at.fk).size * txFxShare(edSplit(target.at.fk)[0]));
   else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; own = fxOwnOf(r); at = target; }
   else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; own = fxOwnOf(a); at = target; }
-  else size = o.size ?? edStyle(ET.ref.fk).size;
+  else size = round2((txStyleAt(o, ET.f).size ?? o.size ?? edStyle(ET.ref.fk).size) * txFxShare(edSplit(ET.ref.fk)[0]));
   const tab = TX_PAL[store.get("ed-fxtab")] ? store.get("ed-fxtab") : "Shapes";
   const keys = name => TX_PAL[name].map(x => { const [t, d] = Array.isArray(x) ? x : [x, x];
     return `<button class="ed-fxkey" data-fx="ins" data-v="${esc(t)}" title="${esc(d)}"><span class="ed-fxk" data-tex="${esc(t.replace(/□/g, "\\square"))}"></span></button>`; }).join("");
@@ -908,7 +919,7 @@ function txFxApply(tex, own, r) {
     return run;
   };
   if (FX.fresh) {                                           // (a new formula object: placed, then changed in place)
-    edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex })] }] }, r.h + r.d, FX.place);
+    edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex, size: FX.size })] }] }, r.h + r.d, FX.place);
     FX.fresh = false; FX.target = { ref: ED.sels[0] };
   } else if (t?.ref) {
     const o = edFind(edObjects(t.ref.fk), t.ref.id);
@@ -918,7 +929,7 @@ function txFxApply(tex, own, r) {
     const o = txObj();
     if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }, atoms[t.i].tex); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); txDraw(true); }
   } else {                                                  // (a new one at the caret: put in, then changed in place)
-    txInsertAtoms([set({ tex })], null);
+    txInsertAtoms([set({ tex, size: FX.size })], null);
     FX.target = { p: ET.a.p, i: ET.a.i - 1 };
   }
   if (FX.mf && !FX.pop.contains(document.activeElement)) FX.mf.focus();   // (the text drawn again took the focus)

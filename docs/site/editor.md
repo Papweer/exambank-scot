@@ -286,6 +286,11 @@ The editor:
 **Where it stands** (`txFxPlace`). With a mouse clear of the formula, never past the screen's foot, scrolling inside if
 taller. On touch it fills the room from the bar to the keyboard.
 
+**A new one's size** (`txFxShare`). Its text's size times the median share the question's other formulas in its
+document have over theirs, or 12/11 where it has none. That is MathType's 12 pt maths in 11 pt text, as the papers
+print it. The share is 1.09 in the papers and 1.07-1.10 at the median in the schemes. It is stored on the run, so it
+scales with its text.
+
 **Live.** Each change that compiles goes in at once (`txFxApply`); a session is one undo step (`txFxEnd`). Done, a click
 outside and leaving keep it; Cancel puts it back. Done with a gap or mistake says so and stays.
 

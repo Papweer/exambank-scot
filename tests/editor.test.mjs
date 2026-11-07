@@ -634,6 +634,23 @@ async function formulas() {
   await pause(500);
   const made = await page.evaluate(() => { const o = edSelObj(), last = Math.max(...edObjects("q:stem").filter(x => x !== o).map(x => x.y)); return { tex: o?.paras?.[0]?.runs?.[0]?.tex, after: o.y > last }; });
   check(/^\\frac(\{1\}\{2\}|12)mv\^2$/.test(made.tex || "") && made.after, "formulas: a new one typed as it looks (1/2 a fraction), where the click was", JSON.stringify(made));
+  const sized = await page.evaluate(() => ({ size: edSelObj().paras[0].runs[0].size, text: ED.q.style.size }));
+  check(Math.abs(sized.size / sized.text - 12 / 11) < 0.03, "formulas: a new one as big as the paper's formulas, over its text's size", JSON.stringify(sized));
+  {                                                         // (one put in at the caret, in a text typed in: so too)
+    await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+    const t = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.parent == null && b.fk.startsWith("q:") && b.o.t === "text" && edKind(b.o) === "Text" && !b.o.paras.some(p => p.runs.some(r => "tex" in r))) { const r = sf.el.getBoundingClientRect(); return { id: b.id, fk: b.fk, x: r.left + b.x + 4, y: r.top + b.y + 6 }; } return null; });
+    await page.mouse.dblclick(t.x, t.y); await pause(300);
+    await page.keyboard.press("Control+m");
+    await page.waitForSelector(".ed-fx math-field", { timeout: 15000 });
+    await page.focus(".ed-fx math-field");
+    await page.keyboard.type("x+y");
+    await pause(500);
+    await page.click('[data-fx="done"]'); await pause(500);
+    const inText = await page.evaluate(t => { const o = edFind(edObjects(t.fk), t.id); return { size: o.paras.flatMap(p => p.runs).find(r => "tex" in r)?.size, text: o.size ?? ED.q.style.size }; }, t);
+    check(Math.abs(inText.size / inText.text - 12 / 11) < 0.03, "formulas: one put in at the caret as big as the paper's formulas too", JSON.stringify(inText));
+    await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+z"); await pause(300);
+  }
   // kept with the question: saved and reloaded, the new formula drawn, nothing missing
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.keyboard.press("Control+s");
