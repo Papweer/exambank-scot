@@ -35,7 +35,7 @@ export const union = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[
 export const isEmpty = (b: Box): boolean => b[0] >= b[2] || b[1] >= b[3];
 export const meets = (a: Box, b: Box, pad = 0): boolean => a[0] <= b[2] + pad && b[0] - pad <= a[2] && a[1] <= b[3] + pad && b[1] - pad <= a[3];
 export const midY = (b: Box): number => (b[1] + b[3]) / 2;
-export const pointIn = (x: number, y: number, r: Box, pad = 0): boolean => r[0] - pad <= x && x <= r[2] + pad && r[1] - pad <= y && y <= r[3] + pad;
+const pointIn = (x: number, y: number, r: Box, pad = 0): boolean => r[0] - pad <= x && x <= r[2] + pad && r[1] - pad <= y && y <= r[3] + pad;
 export const centreIn = (b: Box, r: Box, pad = 0): boolean => pointIn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, r, pad);
 export const centreAt = (boxes: ArrayLike<number>, i: number, r: ArrayLike<number>, pad = 0): boolean =>
   pointIn((boxes[4 * i]! + boxes[4 * i + 2]!) / 2, (boxes[4 * i + 1]! + boxes[4 * i + 3]!) / 2, r as unknown as Box, pad);

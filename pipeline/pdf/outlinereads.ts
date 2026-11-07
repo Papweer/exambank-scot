@@ -41,22 +41,22 @@ import type { Drawings, Pictures } from "./paths.ts";
 import { docStamp } from "./raw.ts";
 import { openDoc, replay, type OpenDoc } from "./replay.ts";
 
-export interface ReadChar { c: string | null; rival: string | null; score: number; family: string | null; box: Box; drawings: number[]; size: number; base: number }   // (size,
+interface ReadChar { c: string | null; rival: string | null; score: number; family: string | null; box: Box; drawings: number[]; size: number; base: number }   // (size,
                                     // base: by its reference's shape, a script's its own; else its cluster's)
 export interface ReadCluster { page: number; box: Box; em: number; baseline: number; picture?: number; chars: ReadChar[] }   // (picture:
                                     // the page's picture its characters are read from, theirs then no drawings)
-export interface AcceptedChar { c: string; family: string; box: Box; drawings: number[]; size: number; base: number }   // (size, base: its
+interface AcceptedChar { c: string; family: string; box: Box; drawings: number[]; size: number; base: number }   // (size, base: its
                                     // reading's, or a typed one's by its references (accept): a script's its own)
 export interface AcceptedCluster { em: number; baseline: number; picture?: number; chars: AcceptedChar[]; when?: string; auto?: true }   // (auto:
                                     // accepted as read, not yet reviewed)
 export type Accepted = Record<string, Record<string, AcceptedCluster>>;   // source -> outlineKey -> what the user accepted
 
 const CODE = moduleStamp(import.meta.url);
-export const SMALL_SIGN = /^[+\-−=×÷±<>≤≥≠≈,.·:;'′″…→⇒∈∉]$/u;   // (a picture's signs and stops sized by their neighbours)
+const SMALL_SIGN = /^[+\-−=×÷±<>≤≥≠≈,.·:;'′″…→⇒∈∉]$/u;   // (a picture's signs and stops sized by their neighbours)
 export const SNAP = { size: 0.25, base: 0.15 } as const;   // a picture's character this near its cluster's size (share) and
                                                            // baseline (em) is at them
-export const PICTURE_READ = 0.5;    // a picture this share of whose shapes is read is listed (less: no text, or too little to help)
-export const PICTURE_PX = 2 * PX;   // px an em a picture is drawn at to be read (its bitmaps' own, about: AH Mathematics' 8 px a pt)
+const PICTURE_READ = 0.5;    // a picture this share of whose shapes is read is listed (less: no text, or too little to help)
+const PICTURE_PX = 2 * PX;   // px an em a picture is drawn at to be read (its bitmaps' own, about: AH Mathematics' 8 px a pt)
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r1box = (b: ArrayLike<number>): Box => [r1(b[0]!), r1(b[1]!), r1(b[2]!), r1(b[3]!)];
 export const outlineKey = (page: number, box: Box): string => `${page}:${box.map((v) => Math.round(v)).join(",")}`;
@@ -116,7 +116,7 @@ export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[]
 
 /** a picture's ink as it prints (its op alone, through its clips and masks: the colour a soft mask lets through), at
  *  scale px a pt: what is darker than mid grey */
-export function pictureBitmap(open: OpenDoc, pg: PageModel, pic: number, scale: number): Bitmap {
+function pictureBitmap(open: OpenDoc, pg: PageModel, pic: number, scale: number): Bitmap {
   const b = pg.pictures.box, x0 = b[4 * pic]!, y0 = b[4 * pic + 1]!;
   const w = Math.max(1, Math.ceil((b[4 * pic + 2]! - x0) * scale)), h = Math.max(1, Math.ceil((b[4 * pic + 3]! - y0) * scale));
   const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, 0, w, h], false);
@@ -132,7 +132,7 @@ export function pictureBitmap(open: OpenDoc, pg: PageModel, pic: number, scale: 
   } finally { release(dev, pix); }
 }
 
-export const acceptedFile = (course: Course): string => path.join(course.dir, "outlines.json");
+const acceptedFile = (course: Course): string => path.join(course.dir, "outlines.json");
 export function acceptedOutlines(course: Course): Accepted {
   return readJsonOr<Accepted>(acceptedFile(course), {});
 }
@@ -324,7 +324,7 @@ export function atPlace(cl: AcceptedCluster, drawings: Drawings, pictures: Pictu
   return cl.chars.every((ch) => ch.drawings.length > 0 && ch.drawings.every((d) => d < drawings.n) && within(ch.box, ch.drawings.map((d) => boxOf(drawings.box, d))
     .reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])])));
 }
-export const AT_PLACE = 1.5;   // pt
+const AT_PLACE = 1.5;   // pt
 
 export interface RuleRead { box: Box; pic: number }
 export function rulesRead(cl: AcceptedCluster, pictures: Pictures): RuleRead[] {

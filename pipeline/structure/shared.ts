@@ -23,7 +23,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 
 export const SHARE = 6;             // pt either side of the border content must reach to cross it
-export const MEET = 2;              // pt: regions this close meet
+const MEET = 2;              // pt: regions this close meet
 export const ON = 3;                // pt: a row rule this close to the border is on it (Higher CS 2015's double rules, 4 pt apart)
 const LABEL = /^(?:\(?(?:[a-z]|[ivx]{1,5}|[A-H])\)|\d{1,2}\.?|[ivx]{1,5}|[a-z])$/;   // (a label, a number, a mark: no cell's content)
 export const COLUMN_MIN = 8;        // pt: narrower gaps between upright rules are no column (a double rule)
@@ -32,7 +32,7 @@ const CROSSED = 1, FIGURE_TALL = 4;  // pt past a border; ems: a figure's uprigh
 interface Border { page: number; y: number; x0: number; x1: number; above: number; below: number }   // (above/below: its regions' far edges)
 
 /** an upright a figure draws: lines of text tall (size: the body's), and no table's: a table's end on its level rules */
-export function figureUpright(pg: PageModel, d: number, size: number): boolean {
+function figureUpright(pg: PageModel, d: number, size: number): boolean {
   const ds = pg.drawings, x = (ds.box[4 * d]! + ds.box[4 * d + 2]!) / 2, pc = pg.rules().pieces;
   if (ds.box[4 * d + 3]! - ds.box[4 * d + 1]! < FIGURE_TALL * size) return false;
   const ruled = (y: number) => { for (let p = 0; p < pc.n; p++) if (pc.axis[p] === 0 && Math.abs(pc.at[p]! - y) <= ON && pc.from[p]! - ON <= x && x <= pc.to[p]! + ON) return true; return false; };

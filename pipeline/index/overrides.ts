@@ -36,7 +36,7 @@ import { LETTERS, ROMANS } from "./labels.ts";
 
 const CAPITAL = new RegExp(`^${vocabulary().labels.capital}$`);
 
-export type Override =
+type Override =
   | { kind: "label"; side: "paper" | "scheme"; page: number; at: [number, number]; label: string | null; as?: "letter" | "roman"; why: string }
   | { kind: "marks"; part: string; marks: number | null; why: string }
   | { kind: "question"; side?: "paper" | "scheme"; page: number; at: [number, number]; why: string }
@@ -46,7 +46,7 @@ export type Override =
   | { kind: "top"; part: string; page: number; y: number; why: string }
   | { kind: "box"; page: number; at: [number, number]; why: string }
   | { kind: "mark"; page: number; at: [number, number]; why: string };
-export type IndexOverrides = Record<string, Record<string, Override[]>>;
+type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
 const memo = new Map<string, IndexOverrides>();

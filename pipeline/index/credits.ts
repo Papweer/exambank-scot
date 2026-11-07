@@ -38,7 +38,7 @@ import type { Question } from "./questions.ts";
 import { paintText, refs, SPACES, type Sheet } from "./supplements.ts";
 
 export interface Credit { text: string; parts?: string[]; what?: string }
-export type CreditOverrides = Record<string, Record<string, { to: string; why: string }>>;
+type CreditOverrides = Record<string, Record<string, { to: string; why: string }>>;
 
 const TO = /^(?:Paper (\d) )?Q(\d+)\s*(.*)$/s;      // an override's question: "Q13", "Q3 (b) (iii)", "Paper 2 Q1" (where each paper numbers afresh)
 export function creditOverrides(course: Course): CreditOverrides {

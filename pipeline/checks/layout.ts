@@ -28,16 +28,16 @@ import { headSections } from "../assemble/scheme.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Rec } from "../structure/sections.ts";
 
-export const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
-export const WORD_BREAK = 0.03;     // em: a gap this much wider than its line's tracking between two glyphs (no space)
+const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
+const WORD_BREAK = 0.03;     // em: a gap this much wider than its line's tracking between two glyphs (no space)
                                     // parts words (a line set letter-spaced is measured word by word, not letter by letter)
 export const DRIFT = 0.002;         // share of a line's width more for the word check (Word rounds its positions)
-export const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
-export const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
+const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
+const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
                                     // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
                                     // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
 
-export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; tracked: Map<number, number> }
+interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; tracked: Map<number, number> }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
 /** a glyph measured by the widths the site draws it on: sqa-font's for any glyph of a run in it (the house face's,
  *  Symbol's, and Trebuchet MS's too: the site draws it on Trebuchet 2010's widths, so it is measured so), sqa-code's

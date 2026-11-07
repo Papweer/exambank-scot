@@ -13,7 +13,7 @@ import { compact, vocabulary } from "../core/vocabulary.ts";
 import { BORDER, MIN_RULE, TOUCH } from "../pdf/rulelines.ts";
 
 export const COLUMN_MIN = 20.0;      // pt: an upright this long or longer can be a column rule
-export const TITLE_LINES = 6.0;     // pt: a title's second line starts this near under its first ("Max" over "Mark")
+const TITLE_LINES = 6.0;     // pt: a title's second line starts this near under its first ("Max" over "Mark")
 const MAX_MARK = new RegExp(vocabulary().index.maxMark);   // (the Max mark column's titles, compact)
 
 export interface SchemeGrid {

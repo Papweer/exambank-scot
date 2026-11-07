@@ -80,10 +80,10 @@ const round2 = (x: number) => Math.round(x * 1000) / 1000;
 
 const BIG_MACRO: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
-export interface PrintCtx { size: number }      // the formula's size (pt)
+interface PrintCtx { size: number }      // the formula's size (pt)
 /** a fraction as printed: display (\dfrac, TeX's num1 and denom1 place its parts) or text (\frac in the line, \tfrac:
  *  num2 and denom2) */
-export type FractionKind = "display" | "text" | "both";
+type FractionKind = "display" | "text" | "both";
 
 const italic = (g: MG) => g.it || (isMathAlphanumeric(g.c) && (mathAlnum(g.c)?.i ?? true));   // (a bold upright 𝐚 no italic)
 const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));

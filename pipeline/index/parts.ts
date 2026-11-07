@@ -27,12 +27,12 @@ export interface QuestionParts {
   msLab: Map<string, { page: number; rect: Box; text: string }>;
 }
 /** each question's labels placed by hand (index_overrides.json's "label" kind), the paper's and the scheme's */
-export interface LabelFixes { [paper: string]: { [q: string]: { inject: Inject[]; ms_inject: Inject[] } } }
+interface LabelFixes { [paper: string]: { [q: string]: { inject: Inject[]; ms_inject: Inject[] } } }
 
 export const SNAP = 18;             // pt: a scheme label's row starts at a rule this far above its top, its column's
                                     // (16 from MuPDF's word tops, which stand a little higher)
-export const LEAD_WORDS = 4;        // words a line of a part's lead-in has at least (a sentence, never a label)
-export const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
+const LEAD_WORDS = 4;        // words a line of a part's lead-in has at least (a sentence, never a label)
+const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
 type PartR = TreePart & { regions: Region[] };
 
 export function readOverrides(ix: IxDoc): LabelFixes {

@@ -13,7 +13,7 @@ import type { PageModel } from "../pdf/page.ts";
 export const EDGE = 1.5;            // pt outside a region an item's centre may lie and still be the nearest region's
 
 export interface PageMembers { glyph: Int16Array; drawing: Int16Array; picture: Int16Array }
-export interface PieceRegions { regions: readonly { page: number; rect: Box | readonly number[] }[] }
+interface PieceRegions { regions: readonly { page: number; rect: Box | readonly number[] }[] }
 
 /** each item's piece by its box's centre (4n boxes; cut to the page's w × h); none for one wholly off the page (old AH
  *  Mathematics 2013 scheme Q16's hairline under its foot, drawn nowhere) */

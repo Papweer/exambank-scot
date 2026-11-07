@@ -41,13 +41,13 @@ export interface RawDoc {
   fonts: RawFonts; kinds: RawKinds; pages: RawPage[];
   notes: string[];                                   // MuPDF's warnings, and the trace's own
 }
-export interface RawFonts {                          // one row per font object met
+interface RawFonts {                          // one row per font object met
   n: number;
   name: string[];                                    // as the PDF names it, subset tag and all
   flags: Uint8Array;                                 // FontFlag (MuPDF's flags)
   asc: Float32Array;                                 // ascender share asc/(asc−dsc) from structured text; NaN: none seen
 }
-export interface RawKinds {                          // one row per distinct (font object, glyph id)
+interface RawKinds {                          // one row per distinct (font object, glyph id)
   n: number;
   font: Int32Array; gid: Int32Array;
   adv: Float32Array;                                 // advance, em
@@ -60,7 +60,7 @@ export interface RawPage {
   ops: RawOps; glyphs: RawGlyphs; paths: RawPaths; pictures: RawPictures;
   windows: Float64Array;                             // 4 per clip window, device space; window 0 is NO_CLIP
 }
-export interface RawOps {                            // one row per device callback, in order
+interface RawOps {                            // one row per device callback, in order
   n: number;
   kind: Uint8Array;                                  // Op
   seq: Int32Array;                                   // the paint number of a paint op, −1 for others
@@ -76,7 +76,7 @@ export interface RawOps {                            // one row per device callb
                                                      // square, 3 triangle)]; groups [isolated,
                                                      // knockout, blend mode, alpha]; masks [luminosity]; tiles [xstep, ystep]
 }
-export interface RawGlyphs {                         // one row per showGlyph, in walk order
+interface RawGlyphs {                         // one row per showGlyph, in walk order
   n: number;
   op: Int32Array; kind: Int32Array;                  // kind: RawKinds row, −1 for glyph id −1 (a ligature's follower)
   font: Int32Array;                                  // RawFonts row (a follower has no kind, but has a font)
@@ -84,11 +84,11 @@ export interface RawGlyphs {                         // one row per showGlyph, i
   trm: Float32Array;                                 // 6n: the text matrix as MuPDF gives it (e, f: the pen position)
   flags: Uint8Array;                                 // GlyphFlag
 }
-export interface RawPaths {                          // path ops' commands as MuPDF walks them, in the path's own space
+interface RawPaths {                          // path ops' commands as MuPDF walks them, in the path's own space
   cmd: Uint8Array;                                   // Cmd
   pts: Float32Array;
 }
-export interface RawPictures {
+interface RawPictures {
   n: number;
   op: Int32Array; kind: Uint8Array;                  // Picture
   box: Float64Array;                                 // 4n: the unit square × ctm (images), the bound × ctm (shadings),

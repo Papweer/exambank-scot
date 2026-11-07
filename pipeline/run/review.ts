@@ -35,7 +35,7 @@ type Frame = ExportFrame | MergedFrame;
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
-export interface SideTodo { why: string[]; marks?: Mark[]; digest: string; kinds: string[]; malformed?: string[] }   // (malformed:
+interface SideTodo { why: string[]; marks?: Mark[]; digest: string; kinds: string[]; malformed?: string[] }   // (malformed:
                                     // what a reader sees broken, the review's first look: the user, 2026-10-25)
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
@@ -68,7 +68,7 @@ function seen(o: Obj): unknown {
  *  parts' marks and spaces, the question's marks, key and space, and the entries of its style its runs read (its size
  *  and spacing; the scripts' where a run is one), not the whole style, which would reopen sides on any drift
  *  (marks, the key, a subscript's size and a formula's settings changed under verdicts that held) */
-export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
+function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
   const style = (side === "paper" ? q.style : q.ms_style) as unknown as Record<string, unknown> | undefined, runs: Run[] = [];
   for (const f of Object.values(framesOf(q, side))) for (const [o] of walk(f.objects ?? [])) for (const p of o.paras ?? []) runs.push(...p.runs);
   const out: unknown[] = [["question", q.marks ?? null, q.answer ?? null, q.space ?? null, (q.parts ?? []).map((p) => [p.label, p.marks ?? null, p.space ?? null]),

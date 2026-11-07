@@ -40,14 +40,14 @@ import { r2, roundEven } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
 import { KEEPS, SET_WITH } from "../text/design.ts";
 
-export const HOUSE_SIZE = 11;
+const HOUSE_SIZE = 11;
 const SIZE_GRID = 0.12;             // pt: Word's PDFs print a size rounded to a 600 dpi grid, laid out at its own: 11 pt printed at
                                     // 11.04, its advances and steps 11 pt's. A body this near over HOUSE_SIZE is drawn at 11 (at
                                     // 11.04 its lines ran over print: N5 Mathematics' schemes' 3 pt over, 102 to 304) and its
                                     // steps kept in points (scaled with it, a re-set text's lines stepped 0.05 pt short each, a
                                     // long text's last lines a point off their row)
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
-export const BESIDE_ROW = 2;        // em: a text this close beside a table, its middle in a row, rides that row
+const BESIDE_ROW = 2;        // em: a text this close beside a table, its middle in a row, rides that row
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
 

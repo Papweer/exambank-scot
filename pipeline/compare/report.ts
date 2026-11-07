@@ -32,7 +32,7 @@ import { SOURCES_FILE } from "../text/design.ts";
 import { addMaths, clearMaths } from "../../site/js/core/maths.js";
 import { walk } from "../../site/js/core/frame.js";
 
-export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
+interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
 export function checker(chromium: string): string {
   return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fontStamps(), fileStamp(SOURCES_FILE),

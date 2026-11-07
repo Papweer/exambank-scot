@@ -20,7 +20,7 @@ import { JOIN, nearBox, onLine } from "../pdf/strokes.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
 export const UNDER: readonly [number, number] = [0.3, 0.35];   // pt and em under the baseline
-export const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
+const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
 
 /** the point (x, y) lies on drawing e's line, within JOIN, or in it where it is an arrowhead */
 function joins(pg: PageModel, x: number, y: number, e: number): boolean {

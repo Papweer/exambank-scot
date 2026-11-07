@@ -14,10 +14,10 @@ import { DrawKind, Item, type Drawings } from "./paths.ts";
 import type { PageModel } from "./page.ts";
 
 export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
-export const TOUCHING = 0.5;        // pt: an H drawing's level strokes this close end to end are one piece
-export const AT_TOL = 1.0;          // pt: a chain's pieces lie this close across to its first
+const TOUCHING = 0.5;        // pt: an H drawing's level strokes this close end to end are one piece
+const AT_TOL = 1.0;          // pt: a chain's pieces lie this close across to its first
 export const JOIN = 2.0;            // pt: a chain's pieces this close end to end (a crossing rule between) are one line
-export const LEVEL_TOL = 1.0;       // pt: H drawings this close in height to a level's first are at its height
+const LEVEL_TOL = 1.0;       // pt: H drawings this close in height to a level's first are at its height
 export const STEP = 1.5;            // pt: rules end to end with their heights this close are one rule drawn in steps
 export const RISE = 0.3;            // pt: ... when they stand at two heights this far apart (the papers' steps: 0.9-1 pt)
 // (what tables, the scheme's grid, underlines and formulas' bars all read a rule by)
@@ -27,7 +27,7 @@ export const BORDER = 0.9;          // of a table's width: a horizontal drawing 
 export const HEAD = 8.0;            // pt: an arrowhead is under this each way
 export const AT_HEAD = 1.5;         // pt: a rule's end this close to an arrowhead is held by it
 
-export interface RulePieces {
+interface RulePieces {
   n: number;
   axis: Uint8Array;                 // 0 horizontal (an H drawing's), 1 vertical
   at: Float64Array;                 // its box's centre across
@@ -35,7 +35,7 @@ export interface RulePieces {
   box: Float64Array;                // 4n: the drawing's box, or a segment's (its strokes along, the drawing's across)
   drawing: Int32Array;              // its drawing (whose stroke, width and dash the consumer reads)
 }
-export interface RuleChains {
+interface RuleChains {
   n: number;
   axis: Uint8Array; at: Float64Array;     // at: the middle of its pieces' centres
   from: Float64Array; to: Float64Array;
@@ -44,7 +44,7 @@ export interface RuleChains {
   gap: Float64Array;                // per entry of pieces: its start past the chain's end before it (0 for the first;
                                     // negative where it overlaps)
 }
-export interface RuleLevels {
+interface RuleLevels {
   n: number;
   at: Float64Array;                 // the first drawing's centre (_row_rules' y)
   from: Float64Array; to: Float64Array; drawn: Float64Array;

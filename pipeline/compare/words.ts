@@ -34,30 +34,30 @@ import { SAME_SHARE, sameDesign, spacedAsSet } from "../text/design.ts";
 import { r2 } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 
-export const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
-export const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
-export const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in another design (the formula look's)
+const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
+const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
+const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in another design (the formula look's)
 export const SHIFT = [0.18, 0.061] as const, TOL = 0.061;   // em of the word's (a letter's) size: a word's placement across and
                                     // down; ink this close explains ink (2 and 0.67 pt at the house body's 11 pt: in points, one
                                     // digit's ink explained another's in a script)
 export const SCRIPT = 0.85;         // a letter printed under this share of its word's largest letter's size is a script's (in
                                     // the empty gap: of 495,000 house letters of N5 Biology, Higher Chemistry and N5 Physics, as
                                     // shares of their text's tallest, scripts' 0.66-0.78, none from 0.78 to 0.90, then 0.90 up)
-export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
-export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
+const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
+const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
 export const POS_MS = 2;            // pt along its line: a letter drawn in sqa-scheme, its line spaced as set and not as printed
                                     // (design.ts' spacedAsSet: a justified line's words up to a few points off, word by word)
-export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
-export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
-export const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing (TOL at AH Physics 2019 Q11's 2 pt label is
+const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
+const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
+const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing (TOL at AH Physics 2019 Q11's 2 pt label is
                                     // under a pixel; at a 6.6 pt script, 1 px, where 0.67 pt let one digit's ink explain another's)
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
 const PAD = 3;                      // px round a box
 const LINE_PAD = 2;                 // px: line art, grown by this, is no word's ink
 type Box = [number, number, number, number];
 
-export interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
-export interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }   // (ink: darkness, px)
+interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
+interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }   // (ink: darkness, px)
 
 /** how dark a plane is where the mask is set: its grey's darkness summed (a stroke's weight, wherever its edge falls
  *  between pixels) */
@@ -69,7 +69,7 @@ function darkness(p: Plane, where: Mask): number {
 
 /** the drawn ink in box b (px, scaled by r to the printed size) placed on the printed in box a (px); own: a letter,
  *  placed by the ink in its own box (an overhang and a kerned neighbour's are judged, not used to place it) */
-export function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [number, number]; tol: number; r?: number; own?: boolean; besideA?: readonly Box[]; besideB?: readonly Box[] }): Inked {
+function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [number, number]; tol: number; r?: number; own?: boolean; besideA?: readonly Box[]; besideB?: readonly Box[] }): Inked {
   const r = o.r ?? 1, pw = a[2] - a[0], ph = a[3] - a[1], dw = (b[2] - b[0]) * r, dh = (b[3] - b[1]) * r;
   const W = Math.ceil(Math.max(pw, dw)) + 2 * PAD, H = Math.ceil(Math.max(ph, dh)) + 2 * PAD;
   const ax = Math.floor(a[0]) - PAD, ay = Math.floor(a[1]) - PAD;
@@ -116,7 +116,7 @@ export interface TextInput {
   A: number; D: number;              // the face's ascent and descent (em)
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;
 }
-export interface WordBad { id: string; text: string; box: number[]; area?: number; why: string }
+interface WordBad { id: string; text: string; box: number[]; area?: number; why: string }
 /** a re-set text's line as drawn against its print: its move (pt; down: its letters' median, by their baselines;
  *  along: its first word's letters', its start), whether its letters are drawn in the designs they printed in (same:
  *  SAME_SHARE of them; down then judged to POS_DOWN, else POS_DOWN_OTHER, another design's ink fitted to the print a

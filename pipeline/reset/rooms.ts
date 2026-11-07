@@ -15,7 +15,7 @@ import type { Box } from "../core/geom.ts";
 import { objectsOf, type FrameIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
 
 export const CLEAR = 1.5;           // pt: a line stays this far from what stands beside it
-export const STOP_TOL = 4.0;        // pt: an obstacle starting this far inside a line's printed end still stops it
+const STOP_TOL = 4.0;        // pt: an obstacle starting this far inside a line's printed end still stops it
 const BAND = 1.0;                   // pt: an obstacle must reach this far into a line's band to stand in it
 
 export interface Obstacle { owner: ObjIR; box: Box; seg?: readonly [number, number, number, number] }

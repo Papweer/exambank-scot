@@ -349,12 +349,12 @@ export function schemeRules(cl: Claiming): void {
 }
 
 export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's
-export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
+const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
-export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
-export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
-export const SAME_WAY = 0.9;        // cos: two strokes ending at a letter whose ways are this alike run one way (a bar's sides)
-export const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
+const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
+const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
+const SAME_WAY = 0.9;        // cos: two strokes ending at a letter whose ways are this alike run one way (a bar's sides)
+const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
                                     // (a figure's label only where the figure reaches that line)
 
 /** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's

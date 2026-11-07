@@ -24,13 +24,13 @@ import type { FrameIR } from "../assemble/ir.ts";
 import { framesPlanes, planeSelections, SCALE, type PlanesWanted } from "../render/layers.ts";
 
 export const INK = 170;             // grey level under which a pixel is ink (a formula's thin strokes, a fraction's bar)
-export const TOL_Y = 0.08;          // em: a column's ink is explained by the other side's within this up or down (Termes'
+const TOL_Y = 0.08;          // em: a column's ink is explained by the other side's within this up or down (Termes'
                                     // letters stand a little higher or lower than MathType's Times)
-export const TOL_X = 1;             // px: and this far across
+const TOL_X = 1;             // px: and this far across
 export const STRETCH = 0.5;         // px of ink: what the alignment pays to stretch or squeeze by a column
 export const FAR = 0.15;            // em: ink with none of the other side's this close, where the alignment puts it,
 export const BLOB = 0.025;          // em²: this much of it in one place, is a difference the eye sees
-export const CLOSE_BLOB = 0.02;     // em²: ink unexplained even within the tight tolerance, this much in one place, is
+const CLOSE_BLOB = 0.02;     // em²: ink unexplained even within the tight tolerance, this much in one place, is
                                     // a glyph missing, extra or off its place (the far test lets a glyph's neighbours
                                     // explain it: "a + c" passed for "a + b + c")
 export const SIZE = 1.3;            // a formula drawn this much taller or shorter than printed
@@ -82,7 +82,7 @@ export function drawnInk(t: Typeset, size: number, sy = 1, scale = SCALE): Ink {
 }
 
 /** a formula as printed: its page, glyphs and drawings, its box, baseline and size */
-export interface PrintedFormula { page: number; glyphs: readonly number[]; drawings: readonly number[]; box: Box; baseline: number; size: number }
+interface PrintedFormula { page: number; glyphs: readonly number[]; drawings: readonly number[]; box: Box; baseline: number; size: number }
 
 /** a formula's printed ink: its own glyphs and drawings replayed from its page, PAD em round its box */
 export const printedInk = (ctx: QuestionContext, doc: SourceName, f: PrintedFormula): Ink => printedInks(ctx, doc, [f])[0]!;
@@ -119,7 +119,7 @@ export function printedInks(ctx: QuestionContext, doc: SourceName, fs: readonly 
     return { w: W, h: H, data, base: (f.baseline - rect[1]) * SCALE };
   });
 }
-export const PICTURE_CUT = 0.5;     // pt round a glyph read from a picture: its print cut there
+const PICTURE_CUT = 0.5;     // pt round a glyph read from a picture: its print cut there
 
 // ── comparing two inks ──
 

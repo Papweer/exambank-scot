@@ -28,11 +28,11 @@ export const TALL = 20;             // pt: a drawing no larger than this either 
 export const REACH = 30;            // pt: how far above a line its ink may rise
 export const TOUCH = 1.0;           // pt: a loose box (a lone script, a drawn arrowhead) this close above a line is its
 export const SCRIPT = 0.8;          // of the page's text size: a glyph smaller is a script
-export const STACK = 0.5;           // em of a part: a stacked script fraction's numerator and denominator ink lie this
+const STACK = 0.5;           // em of a part: a stacked script fraction's numerator and denominator ink lie this
                                     // close over and under its bar (the formula reader's DEN_GAP; MathType's 0.29-0.39)
 const BAR_TOUCH = 0.25;             // pt: a fraction's part may run this far into its bar's line (the formula reader's)
 export const ROW_RULE = 100;        // pt: a row rule spans this or more, ROW_DRAWN of it drawn (G5)
-export const ROW_DRAWN = 0.8;
+const ROW_DRAWN = 0.8;
 
 export interface IxWord {
   text: string; box: Box; ids: Int32Array;   // glyph ids, in order
@@ -41,7 +41,7 @@ export interface IxWord {
   row: number;                      // its page line
   level: boolean;                   // set left to right
 }
-export interface RowRule { y0: number; y1: number; x0: number; x1: number }
+interface RowRule { y0: number; y1: number; x0: number; x1: number }
 export interface IxPage {
   index: number; w: number; h: number; model: PageModel;
   words: IxWord[];                  // in line order (top, then left), each line's along
@@ -403,7 +403,7 @@ function measureMaxColumns(doc: DocModel, words: (p: number) => IxWord[]): ([num
 
 // ── two-column pages (G11)
 
-export interface Divider { x: number; spans: [number, number][] | null }
+interface Divider { x: number; spans: [number, number][] | null }
 
 /** the rule between a two-column page's columns: the vertical strokes in the page's middle fifth at one x (within a
  *  point), joined where under 6 pt apart, a sixth of the page long in all and crossed by no word, the longest; else the

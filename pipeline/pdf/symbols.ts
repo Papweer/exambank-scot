@@ -80,14 +80,14 @@ export function fontChar(ch: string, encoding: Encoding): string | null {
   return hit ?? symbolChar(ch, encoding === "symbol");
 }
 
-export function dingbatChar(ch: string, encoding: Encoding): string | null {
+function dingbatChar(ch: string, encoding: Encoding): string | null {
   const table = encoding === "wingdings" ? WINGDINGS : encoding === "wingdings2" ? WINGDINGS2 : encoding === "wingdings3" ? WINGDINGS3 : null;
   return table?.get(low(ch.codePointAt(0)!)) ?? null;
 }
 
 /** private-use F020-F0FF is the Symbol encoding at face value (in any font: CID fonts carry them too); F8EB-F8FE the
  *  pieces of tall brackets; a Symbol font read as ASCII or Latin-1 is Symbol's (q is θ; ê is ⎢: it has no accents) */
-export function symbolChar(ch: string, inSymbolFont: boolean): string | null {
+function symbolChar(ch: string, inSymbolFont: boolean): string | null {
   const o = ch.codePointAt(0)!;
   const piece = PUA_PIECES.get(o);
   if (piece !== undefined) return piece;

@@ -15,7 +15,7 @@ import { assembleQuestion } from "../assemble/question.ts";
 import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
-export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
+const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
 const ORIGIN = 2;                   // pt: rows of one scheme page this far apart in their origins are misplaced against each other
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;

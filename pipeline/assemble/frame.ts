@@ -32,7 +32,7 @@ export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' measures)
 const ACROSS = 120;                 // pt: a region this far left of the number edge starts at its own left (no frame's labels
                                     // reach 100 pt left of it; a right-column question's shared set-up prints 260 pt left)
-export const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lines or box in it, shorter than two
+const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lines or box in it, shorter than two
                                     // answer lines, is the gap before the next part, not answer space (an answer written
                                     // into the part's own table, code or boxes: N5 CS's "complete" parts, 7-45 pt)
 
@@ -43,7 +43,7 @@ export const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with
  *  of the paper's numbers, it moved with their mix: by page parity, Higher Chemistry 2022's 63.67 on odd pages and
  *  60.28 on even (a question's marks 3.4 pt apart across its pages); over a part, a two-column page's numbers far from
  *  it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and an old paper's grid move with them (reset/grid.ts) */
-export function numberEdge(ctx: QuestionContext): number {
+function numberEdge(ctx: QuestionContext): number {
   return ctx.node("numberEdge", () => {
     const ones = paperIndex(ctx.course, ctx.spec().paper).questions.filter((q) => q.q < 10), n = ctx.spec().number.box;
     return r2(ones.length ? n[2] - median(ones.map((q) => q.box[2] - q.box[0])) : n[0]);

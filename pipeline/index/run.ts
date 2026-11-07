@@ -136,7 +136,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
-export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }
+interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }
 
 const tree = (parts: readonly { label: string; parent: string | null }[]) => parts.map((p) => `${p.label}<${p.parent ?? ""}`).join(" ");
 

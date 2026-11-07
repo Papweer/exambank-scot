@@ -45,7 +45,7 @@ export interface Series {
   [key: string]: unknown;
 }
 
-export interface CourseConfig {
+interface CourseConfig {
   id: string; name: string; level: string; subject: string; family: string;
   series: Series[];
   options?: string;                       // the multiple-choice letters, "ABCD" or "ABCDE": required where a series has
@@ -57,12 +57,12 @@ export interface CourseConfig {
   [key: string]: unknown;
 }
 
-export interface CoursePaths {
+interface CoursePaths {
   dir: string; papers: string; index: string; classification: string;
   pipeline: string; cache: string; export: string; reports: string; snapshots: string; captures: string;
 }
 
-export interface ParsedSource { folder: string; year: number; kind: SourceKind }
+interface ParsedSource { folder: string; year: number; kind: SourceKind }
 
 const SOURCE = /^(.+)_(\d{4})_(paper|ms|supp)$/;
 const PDF = /^(\d{4})_(paper|ms|supp)\.pdf$/;

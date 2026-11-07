@@ -23,7 +23,7 @@ import { offLine } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { documentStyle } from "./styles.ts";
 
-export interface FormulaRun { f: SideFormula; own: Own; sy: number; style: Style; typeset: Typeset }
+interface FormulaRun { f: SideFormula; own: Own; sy: number; style: Style; typeset: Typeset }
 export type MathsEntry = MathsBox & { svg: string };
 
 const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word"] as const;

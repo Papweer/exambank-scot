@@ -11,7 +11,7 @@ import crypto from "node:crypto";
 import * as mupdf from "mupdf";
 import { release } from "./mupdf.ts";
 
-export interface GlyphKinds {
+interface GlyphKinds {
   adv: Float32Array;          // advance, em
   ink: Float32Array;          // 4n: ink box, em, y up; NaN×4 for none (a space)
   key: BigUint64Array;

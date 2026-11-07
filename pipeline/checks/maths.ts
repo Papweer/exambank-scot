@@ -28,7 +28,7 @@ export const WIDTH = 0.05;          // of its printed width (a formula over 2 em
 export const ACROSS = 0.25;         // em
 export const HEIGHT = 0.1;          // em
 export const SIZE = 1.15;
-export const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one that does not compile, is set otherwise than
+const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one that does not compile, is set otherwise than
                                     // read, holds a glyph this far (em) off its printed level (a misreading: a power read as a
                                     // denominator, limits as a subscript), brackets round nothing, or a letter or digit read and
                                     // not set (the printer's loss: an arrow's label); spacing, sizes and ink a

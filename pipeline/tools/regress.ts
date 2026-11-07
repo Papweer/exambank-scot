@@ -29,8 +29,8 @@ import { measureDoc } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 
-export const SHOWN = 6;             // differing paths shown per item
-export const SLOWER = 5.0;          // s: an item twice as long as in the snapshot, and this much more, is slower
+const SHOWN = 6;             // differing paths shown per item
+const SLOWER = 5.0;          // s: an item twice as long as in the snapshot, and this much more, is slower
 
 /** a snapshot's file: items by kind and key, and a little about it */
 export class Snapshot {
@@ -68,7 +68,7 @@ export class Snapshot {
 const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x: unknown) => (ArrayBuffer.isView(x) ? Array.from(x as Float64Array) : x)) ?? "null");
 
 /** a page as a snapshot keeps it: its glyphs, drawings and pictures, a row each */
-export function pageValue(doc: DocModel, pg: PageModel): unknown {
+function pageValue(doc: DocModel, pg: PageModel): unknown {
   const g = pg.glyphs, d = pg.drawings, p = pg.pictures, four = (a: Float64Array, i: number) => [...a.subarray(4 * i, 4 * i + 4)];
   return { w: pg.w, h: pg.h,
     glyphs: Array.from({ length: g.n }, (_, k) => [g.c[k], g.x[k], g.y[k], g.size[k], doc.fonts[g.font[k]!]!.name, g.bold[k], g.italic[k], g.color[k],

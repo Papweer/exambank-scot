@@ -15,7 +15,7 @@ export type Family = "house" | "sans" | "text-serif" | "serif" | "word-maths" | 
   | "symbol" | "code" | "wingdings" | "wingdings2" | "wingdings3" | "zapf-dingbats" | "chem" | "barcode" | "other";
 export type Role = "text" | "maths" | "symbol" | "dingbat" | "furniture";
 
-export interface FamilyInfo {
+interface FamilyInfo {
   role: Role;             // its glyphs' role, unless it is a document's body or a course's code face (serif)
   encoding: Encoding;     // how its codes read (symbols.ts)
   face: "serif" | "sans" | "look" | null;   // how a formula's letters in it look: by its table face, measured, none

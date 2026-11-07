@@ -26,7 +26,7 @@ import { regionText } from "../text/rows.ts";
 import { Furn, type FurniturePage } from "./furn.ts";
 import type { Parity, Profile } from "./profile.ts";
 
-export const WIDEST_MAX = 1.0;      // em: no word space is wider
+const WIDEST_MAX = 1.0;      // em: no word space is wider
 const SAME_SIZE = 0.1;              // pt: lines this near in size are one run of a paragraph's lines
 const SAME_STEP = 0.3;              // pt: a gap this near its run's first is the same step, rounded (Word's PDFs place lines on a
                                     // 600 or 300 dpi grid, 0.12 or 0.24 pt: N5 History 2019's scheme prints a 12.78 pt step as

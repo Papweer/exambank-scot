@@ -21,7 +21,7 @@ import { vocabulary } from "../core/vocabulary.ts";
 import { JPEG_QUALITY } from "../render/pictures.ts";   // (the figures' photographs' quality)
 import { prune, roundPath, slim } from "../render/svg.ts";
 
-export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images were 150)
+const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images were 150)
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
 const ABOVE = 6;                     // pt: the cut above the footer's top
 const OVER_BARCODE = 8;              // pt: above a barcode's: over the page's corner marks too, level with its top or nearly
@@ -68,7 +68,7 @@ export function textLength(page: mupdf.Page): number {
  *  sheets 3 and 4; a data booklet's table, Chemistry's page 8), the footer's own words (its "page" and
  *  number, its barcode, a copy's stamp) then taken out by their boxes (holes). A booklet (book: a file sheet, its pages
  *  cited by number) keeps its printed "page NN" (61 pages had lost them) */
-export interface Shown { box: Box; holes: Box[] }
+interface Shown { box: Box; holes: Box[] }
 function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): Shown {
   const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && w.text === "page");
   // (its number too: the word of digits after it on its row, within its height, "page 02" of N5 Mathematics' formulae list)
@@ -170,7 +170,7 @@ function pictures(svg: string, page: mupdf.Page): string {
   });
 }
 
-export interface TextRun { s: string; x: number; y: number; size: number; w: number; a?: number }
+interface TextRun { s: string; x: number; y: number; size: number; w: number; a?: number }
 interface Line { runs: TextRun[]; box: Box; base: number }
 
 /** a sheet page's text for the site's text layer, in the page's own (unturned) points, cut as its picture is: each line

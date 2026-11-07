@@ -29,8 +29,8 @@ export interface TableIR extends Base { t: "table"; cols: number[]; rows: number
 export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number;
   bends?: number[][] }              // (its bonds' ends moved with their re-set atoms: [x0, y0, x1, y1], page coordinates; reset/strokes.ts)
 export interface OptionIR extends Base { t: "group"; role: "option"; key: string; children: ObjIR[] }   // (a multiple-choice option: assemble/options.ts)
-export interface ImgIR extends Base { t: "img"; src: string }
-export interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1; cap?: "butt" | "round" }
+interface ImgIR extends Base { t: "img"; src: string }
+interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1; cap?: "butt" | "round" }
 export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | OptionIR | ImgIR | ShapeIR;
 export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
 export type SpaceStyle = { k: "lines"; first: number; pitch: number; x0: number; x1: number } | { k: "box"; top: number; pad: number; x0: number; x1: number };

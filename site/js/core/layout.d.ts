@@ -4,7 +4,7 @@ export interface Para { runs: Run[]; hang?: number; align?: string; track?: numb
 export interface Section { w: number; paras: Para[]; size?: number; lf?: number; ps?: number }
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; track?: number; kern?: number }
 export type Measure = (run: Run, style: Style) => number;
-export interface PlacedRun { run: Run; x: number; width: number; spacing: number }
+interface PlacedRun { run: Run; x: number; width: number; spacing: number }
 export interface Line { x: number; baseline: number; width: number; runs: PlacedRun[]; track?: number; kern?: number }
 export interface Word { text: string; x0: number; x1: number; baseline: number; size: number; chars: { c: string; x0: number; x1: number; f: string; size: number; baseline: number; sx: number; sy: number }[]; formula?: boolean }
 export function size(run: Run, style: Style): number;

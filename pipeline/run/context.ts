@@ -21,7 +21,7 @@ import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { openDoc, type OpenDoc } from "../pdf/replay.ts";
 
-export const DOC_BYTES = 400e6;      // a worker's documents, at most (about: 3 × their raw traces' arrays)
+const DOC_BYTES = 400e6;      // a worker's documents, at most (about: 3 × their raw traces' arrays)
 const FREEZE = process.env.PIPELINE_FREEZE === "1";
 
 export interface WorkerEnv {

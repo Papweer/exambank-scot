@@ -23,7 +23,7 @@ import type { PageModel } from "../pdf/page.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 import type { PageMembers } from "./regions.ts";
 
-export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
+const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
 const PAD = 0.5;                    // pt round an index box
 const NUM = /^(\p{Nd}{1,2})[.,:]?$/u;   // (old Higher Geography's "Question 6:")
 const QUESTION = /^Question$/i, JOINED = /^Question(\p{Nd}{1,2})[.:]?$/iu;   // (a scheme's "Question 6" heading as its number,

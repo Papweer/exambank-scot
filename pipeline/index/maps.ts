@@ -30,7 +30,7 @@ const USES = /\b(?:Ordnance\s+Survey|OS)\s+map\b|\bmap\s+extract\b|\bmap\s+evide
 const ITEM = /\bItem\s+([A-Z])\b/;
 
 /** the map PDFs beside a paper: [file, letter or ""] in letter order */
-export function mapFiles(course: Course, paper: string): [string, string][] {
+function mapFiles(course: Course, paper: string): [string, string][] {
   const m = /^(.+)_(\d{4})$/.exec(paper);
   if (!m) return [];
   const dir = path.join(course.path.papers, m[1]!);

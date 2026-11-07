@@ -28,9 +28,9 @@ import { inkFailures } from "./ink.ts";
 import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import { walk } from "../../site/js/core/frame.js";
 
-export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
+const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
-export const UPRIGHT = 1.5;         // pt: an upright at most this wide, running SHARE past a border either way (the merge's test), is cut by it
+const UPRIGHT = 1.5;         // pt: an upright at most this wide, running SHARE past a border either way (the merge's test), is cut by it
 const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);   // (the page's
                                     // own: not a figure's piece hidden under its later fills, Furn.HIDDEN, unseen in print too)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;

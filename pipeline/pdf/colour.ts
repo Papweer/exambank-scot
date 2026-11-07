@@ -7,7 +7,7 @@
 import * as mupdf from "mupdf";
 import { release } from "./mupdf.ts";
 
-export const NEAR_BLACK = 0x40;   // (InDesign's rich black, #231f20, is black)
+const NEAR_BLACK = 0x40;   // (InDesign's rich black, #231f20, is black)
 export const WHITE = 0xFFFFFF;
 
 const UNIT = new mupdf.Path();

@@ -20,12 +20,12 @@ import type { MapSheet } from "./maps.ts";
 import type { Principle } from "./principles.ts";
 import type { Sheet } from "./supplements.ts";
 
-export const FORMAT = 1;
+const FORMAT = 1;
 
 export interface Lab { page: number; box: Box; text: string }
-export interface IndexPart { label: string; parent: string | null; regions: Region[]; lab: Lab | null; marks: number | null }
-export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab> }
-export interface IndexQuestion {
+interface IndexPart { label: string; parent: string | null; regions: Region[]; lab: Lab | null; marks: number | null }
+interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab> }
+interface IndexQuestion {
   part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
   title?: string;                   // its heading's title ("Question 12 — Climate change")
   context?: { section?: string; part?: string };   // the section's and part's titles it is printed under (G15)
@@ -53,7 +53,7 @@ export interface IndexFile {
   credits: Record<string, Credit[]>;
 }
 
-export interface Readings {
+interface Readings {
   paper: string; ms: string | null; supp: string | null;
   numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
   questions: Question[]; choices?: Choice[]; key: [number, string][]; schemes: SchemeQuestion[];

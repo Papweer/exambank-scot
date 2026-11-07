@@ -25,7 +25,7 @@ const JOIN = 4.0;                   // pt: objects this close touch (a bond and 
 
 export interface OptionsReport { kind: "groups" | "rowkeys" | "labels" | "ticks" | null; keys: string[] }   // (labels: its letters a diagram's or a
                                     // key's, each alone among its words, no list to group: Higher Biology 2022 Q11's mitochondrion)
-export interface OptionsPlan extends OptionsReport {
+interface OptionsPlan extends OptionsReport {
   letters: Map<TextIR, string>;     // each option's printed letter: its key slot
   table?: TableIR; rowkeys?: string[]; cells?: [CellIR, TextIR, string][];   // (row keys: by letters beside the rows, or in its cells)
   members: Map<ObjIR, string>;      // (groups: what each option holds)

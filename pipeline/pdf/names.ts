@@ -27,7 +27,7 @@ import { acceptedOutlines, type Accepted } from "./outlinereads.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
 import { Op, glyphOrigin, type RawDoc, type RawPage } from "./trace.ts";
 
-export const AGREE = 0.8;                         // the share of a key's votes its top character needs
+const AGREE = 0.8;                         // the share of a key's votes its top character needs
 export const GLYPH_KEYS = path.join(ROOT, "shared", "glyph_keys.json");
 const VOTERS = path.join(ROOT, "shared", "font_sources");
 const VOTER_CACHE = path.join(ROOT, "cache", "pipeline", "raw");
@@ -40,7 +40,7 @@ export interface GlyphKeys {
   positions: Record<string, { c: string; note?: string }>;  // "<course>/<source>:<page>:<x>:<y>"
 }
 
-export interface VoteSummary {
+interface VoteSummary {
   votes: Map<bigint, Map<string, number>>;
   unnamed: { page: number; x: number; y: number; key: bigint | null; font: string }[];
 }
@@ -116,7 +116,7 @@ export function readGlyphKeys(file = GLYPH_KEYS): GlyphKeys {
 
 /** the sources whose glyphs vote: the course's papers and schemes (no supplementary sheet), and the
  *  shared voters */
-export function voterRaws(course: Course): { name: string; pdf: string; raw: () => RawDoc }[] {
+function voterRaws(course: Course): { name: string; pdf: string; raw: () => RawDoc }[] {
   const out = course.sources().filter((s) => !s.endsWith("_supp")).map((s) => ({ name: s, pdf: course.pdf(s), raw: () => rawDoc(course, s) }));
   if (fs.existsSync(VOTERS)) {
     for (const f of fs.readdirSync(VOTERS).filter((f) => f.endsWith(".pdf")).sort()) {
@@ -147,7 +147,7 @@ export function courseVotes(course: Course): Map<bigint, Map<string, number>> {
   return votes;
 }
 
-export function mergeVotes(summaries: Iterable<VoteSummary>): Map<bigint, Map<string, number>> {
+function mergeVotes(summaries: Iterable<VoteSummary>): Map<bigint, Map<string, number>> {
   const votes = new Map<bigint, Map<string, number>>();
   for (const s of summaries) {
     for (const [key, cs] of s.votes) {

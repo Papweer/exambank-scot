@@ -14,8 +14,8 @@ import { boxOf } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 
-export const ALONE = 1.5;           // em: a mark stands at least this far from the text before it on its row
-export const OLD_CODE_MIN = 200;    // letters: a course's older code face prints a document's code where it prints this
+const ALONE = 1.5;           // em: a mark stands at least this far from the text before it on its row
+const OLD_CODE_MIN = 200;    // letters: a course's older code face prints a document's code where it prints this
                                     // many at one size, more than the code faces do (Higher 2017's listings in Times, a
                                     // few names in Courier); only at that size (AH 2017's mock web form in Times 15 pt
                                     // is no code, nor N5 2017-19's mock pages in Times 9-12 pt beside their listings)
@@ -59,7 +59,7 @@ function placedByFont(doc: DocModel, font: string): boolean {
 }
 const ENOUGH = 2000, LINE_STEPS = 8, HELD = 2, STEADY = 0.7;   // (pairs a document; a line; thousandths of an em; of them)
 
-export function clusterEdge(xs: readonly number[]): number | null {
+function clusterEdge(xs: readonly number[]): number | null {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
   let best = [0, 0], j = 0;

@@ -41,12 +41,12 @@ import type { Grid } from "./tables.ts";
 
 export interface SlotObj extends Slot { id: number }
 export interface TableObj { id: number; kind: "table"; piece: number; page: number; box: Box; items: number[]; grid: Grid; children: number[][] }   // children: per cell, its objects' ids
-export interface SpaceObj { id: number; kind: "space"; piece: number; page: number; box: Box; items: number[]; run: AnswerRun }
-export interface NoteObj { id: number; kind: "note"; piece: number; page: number; box: Box; glyphs: number[] }
+interface SpaceObj { id: number; kind: "space"; piece: number; page: number; box: Box; items: number[]; run: AnswerRun }
+interface NoteObj { id: number; kind: "note"; piece: number; page: number; box: Box; glyphs: number[] }
 export interface TextObj { id: number; kind: "text"; piece: number; page: number; box: Box; glyphs: number[]; section: Section; formulas: number[] }   // formulas: the side's
 export interface FigureObj { id: number; kind: "figure"; piece: number; page: number; box: Box; cluster: Box; drawings: number[]; pictures: number[]; glyphs: number[]; labels: number[]; far: number[]; long: number[] }
 export interface FrameObj { id: number; kind: "frame"; piece: number; page: number; box: Box; items: number[] }   // a scheme's own rules
-export interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
+interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
 export type Obj = TableObj | SpaceObj | NoteObj | TextObj | FigureObj | FrameObj | ShapeObj;
 /** a formula read in one of the side's regions (maths/formulas.ts), its glyphs and drawings claimed for the text that
  *  will hold it */

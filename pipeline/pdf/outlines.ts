@@ -28,7 +28,7 @@ export const SHAPE = 24, PX = 64;                      // bitmap side; px an em 
 export const SHAPE_MIN = 0.85, SHAPE_LEAD = 0.05, SAME_SHAPE = 0.95, PLACE = 0.08, ASPECT = 1.25;
 export const SCRIPT = [0.5, 0.8] as const;            // a shape this share of a reference's height may be it set as a script
 export const JOIN = 0.2, DOT = 0.2;                               // em: parts of one character are this near each other upright
-export const DETAIL = 10;                              // path items a shape, on average: a font's outlines are detailed
+const DETAIL = 10;                              // path items a shape, on average: a font's outlines are detailed
 
 type Contour = [number, number][];
 export interface Shape { bits: Uint8Array; aspect: number; bottom: number; height: number }   // bottom, height: em, from the baseline up
@@ -62,7 +62,7 @@ function bezier(c: Contour, x0: number, y0: number, x1: number, y1: number, x2: 
 }
 
 /** a drawing's contours (page space, y down): its lines and curves, rectangles and quads */
-export function drawingContours(pg: PageModel, d: number): Contour[] {
+function drawingContours(pg: PageModel, d: number): Contour[] {
   const it = pg.drawings.items, out: Contour[] = [];
   let cur: Contour = [];
   const flush = () => { if (cur.length > 2) out.push(cur); cur = []; };
@@ -390,7 +390,7 @@ function matchShape(shape: Shape, free: boolean, refs: readonly Reference[]): Pi
   return { c: ok ? top : null, score, rival: ok ? rival?.[0] ?? null : top, ref: ok ? ref : null };   // (unread: the nearest its hint)
 }
 
-export const EXACT_LEAD = 0.05;
+const EXACT_LEAD = 0.05;
 /** shared ink over all ink, cell for cell, 0 where the aspect ratios differ by more than ASPECT (the naming tool's) */
 export const iou = (a: Shape, b: Shape): number => (Math.max(a.aspect, b.aspect) / Math.max(Math.min(a.aspect, b.aspect), 1e-6) > ASPECT ? 0 : exact(a, b));
 /** the share of both shapes' ink they share cell for cell (no allowance: what tells shapes alike within a cell apart) */
@@ -406,10 +406,10 @@ export const PICTURE = { h: 3, w: 16, least: [0.5, 0.3], blob: 1.5, bar: 0.15, l
                          // this tall and wide at most, its ink as wide or as tall as least at least, may be characters, none
                          // of its ink's blobs taller than blob (wider only as a bar, a rule or an arrow); a bar no thicker
                          // than bar and long times its thickness; one longer than rule (a minus is 0.56) a rule wherever
-export const SPECK = 6;                                // px: a blob of fewer is no ink (an edge's antialiasing)
+const SPECK = 6;                                // px: a blob of fewer is no ink (an edge's antialiasing)
 export const RULE = "─";                               // a rule read from a picture (a fraction's bar): no character, a bar
                                                        // for its formula (outlinereads.ts)
-export const ELLIPSIS = { alike: 0.3, apart: [0.5, 4], solid: 0.6 } as const;   // three round dots in a row, alike and on one
+const ELLIPSIS = { alike: 0.3, apart: [0.5, 4], solid: 0.6 } as const;   // three round dots in a row, alike and on one
                          // foot within alike of their size, apart by apart times it, evenly within alike, each solid (this
                          // share of its box inked, an o a ring): one character, an ellipsis (MathType's …, on its own a
                          // picture), by their own size (a picture of the three alone says no em)
@@ -557,7 +557,7 @@ function point(pg: PageModel, pic: number, ink: Box): { cl: Cluster; found: Foun
   const c = l.base - ink[3] > RAISED * l.size ? "·" : ".";
   return { cl: { page: pg.index, drawings: [], picture: pic, box: ink, em: l.size, baseline: l.base }, found: [{ drawings: [], box: ink, c, score: 1, rival: null, ref: null }] };
 }
-export const POINT_GAP = 0.5, RAISED = 0.15;
+const POINT_GAP = 0.5, RAISED = 0.15;
 
 /** a picture's blobs as characters, left to right: blobs one over another joined as readCluster joins contours (an i's
  *  dot, a colon), bars (thin, long for their height) only with each other (=, ≡); then each bar with ink over and under
@@ -601,7 +601,7 @@ function pictureGroups(blobs: readonly { px: number[]; box: Box }[], emPx: numbe
   return groups.map(({ thin: _, ...g }) => g);
 }
 
-export const FIT = { alike: 0.9, tall: 0.3, range: [0.6, 2.5], most: 200, gain: 0.2 } as const;   // a shape this alike a reference
+const FIT = { alike: 0.9, tall: 0.3, range: [0.6, 2.5], most: 200, gain: 0.2 } as const;   // a shape this alike a reference
                          // this tall (em) or more says its size and baseline; within range of the page's text size; the
                          // most of them tried; over the line's, by gain a shape at least
 /** a picture's size and baseline (pt): of those its shapes alike their references say, the one the most of them are

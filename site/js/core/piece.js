@@ -105,7 +105,7 @@ function formula(run, x, baseline, sz) {
   return el;
 }
 
-export function renderText(obj, style) {
+function renderText(obj, style) {
   const box = document.createElement("div");
   box.className = "text";
   Object.assign(box.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px` });
@@ -135,7 +135,7 @@ function renderSlot(obj, style) {
 // rules (segments [x0, y0, x1, y1] in a w x h frame) as one stroked path, at their own weight where they are: a box
 // this thin is snapped to whole pixels by the browser (a 0.5 pt rule drawn 1 px thick, heavier or lighter by where
 // it falls on the pixel grid). A "square" cap carries each end on by half the weight (where a table's rules meet).
-export function renderRules(segments, weight, w, h, cap = "butt") {
+function renderRules(segments, weight, w, h, cap = "butt") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "rules");
   svg.setAttribute("width", w);

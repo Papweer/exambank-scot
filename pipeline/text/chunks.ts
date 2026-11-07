@@ -32,20 +32,20 @@ import type { PageModel } from "../pdf/page.ts";
 import { BINARY } from "../pdf/symbols.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 
-export const UNIFORM = 0.06;        // em: word spaces this close to each other are one stretched (justified) space
-export const MISSING = 0.2;         // em: a justified line's gap with no space glyph in it may be this much wider than
+const UNIFORM = 0.06;        // em: word spaces this close to each other are one stretched (justified) space
+const MISSING = 0.2;         // em: a justified line's gap with no space glyph in it may be this much wider than
                                     // its spaces (a letter's overhang: "of|an" 0.883 against 0.773)
-export const PROSE_MAX = 2.5;       // em: a justified line of words stretches its spaces no wider (labels across a
+const PROSE_MAX = 2.5;       // em: a justified line of words stretches its spaces no wider (labels across a
                                     // diagram do)
-export const UNIFORM_MAX = 1.0;     // em: no justified line stretches its spaces wider than this
-export const OPTION_JUMP = 0.2;     // em past the line's median space: an option's letter's jump (an article "A" in a
+const UNIFORM_MAX = 1.0;     // em: no justified line stretches its spaces wider than this
+const OPTION_JUMP = 0.2;     // em past the line's median space: an option's letter's jump (an article "A" in a
                                     // justified line is spaced as its words are)
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
 export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (\p{Nd}: any digit)
-export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
+const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
 export const CLEAR = 0.05;          // pt: a rule's stroke this far into a glyph's box still stands clear of it (a cell's text set
                                     // flush: AH History 2016's scheme, its rule's edge on the next cell's first letter)
-export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge),
+const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge),
                                     // and between two words two strokes end at
 export const END_REACH = 0.45;      // em: a stroke ending this close to a word's box, and running away from it, ends at it (a
                                     // structure's bond: 94% of Higher Chemistry's re-set atoms' nearest within 0.25 em, 99%
@@ -54,16 +54,16 @@ export const END_REACH = 0.45;      // em: a stroke ending this close to a word'
 export const SPACED = 0.04;         // em past the body's word space: atoms printed apart to stand over their bonds (0.31 em and
                                     // wider, the body's space 0.261 in the old papers); a label's words a word space apart stay
                                     // one ("200 µF", "foil A", "Period of" at 0.13-0.26 em)
-export const PATTERN = 3;           // strokes (path items, a drawing's or several): this many ending at a word in a chain, each
+const PATTERN = 3;           // strokes (path items, a drawing's or several): this many ending at a word in a chain, each
                                     // within an em of the next, running the same way, are a pattern (a hatch, a grid or a row
                                     // of ticks over a label: old Higher Biology 2011 Q6's "Spider plant", 4 pt apart; 2007
                                     // Q24's "Carbohydrate" under a grid drawn as three paths of four lines), not its bonds
                                     // (a double bond's two lines are; a bar's corners are one stroke)
 export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
-export const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
-export const SCALE_MIN = 4;         // words on their strokes in a line: a scale's (an axis's numbers, a chart's days)
-export const SCALE_ALIGN = 0.15;    // em: a scale's word centred this close on its stroke, or between its column's two
-export const SCALE_REACH = 1.5;     // em: its strokes end this near it, straight over or under it
+const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
+const SCALE_MIN = 4;         // words on their strokes in a line: a scale's (an axis's numbers, a chart's days)
+const SCALE_ALIGN = 0.15;    // em: a scale's word centred this close on its stroke, or between its column's two
+const SCALE_REACH = 1.5;     // em: its strokes end this near it, straight over or under it
 
 export interface ChunkCtx {
   widest: number;                   // the document's widest word space (em)
@@ -170,7 +170,7 @@ const parallel = (e: ArrayLike<number>, f: ArrayLike<number>) => e[2]! * f[2]! +
 /** a formula in a line of text (docs/converter/4_formulas.md): an item of the line, its id −1 − its index among the
  *  line's placeholders, set as one wide character */
 export interface Placeholder { a0: number; a1: number; size: number; y: number; box: Box }
-export const PLACEHOLDER = "\uFFFC";
+const PLACEHOLDER = "\uFFFC";
 
 /** a line's items read alike, glyphs (ids ≥ 0) and formulas (placeholders, ids < 0) */
 export function itemView(pg: PageModel, ph: readonly Placeholder[] = []) {
@@ -201,7 +201,7 @@ export function spaceGaps(pg: PageModel, ids: ArrayLike<number>, fonts: readonly
   return out;
 }
 
-export function isProse(pg: PageModel, ids: ArrayLike<number>, ph: readonly Placeholder[] = []): boolean {
+function isProse(pg: PageModel, ids: ArrayLike<number>, ph: readonly Placeholder[] = []): boolean {
   const v = itemView(pg, ph);
   let printed = 0, letters = 0;
   for (let i = 0; i < ids.length; i++) {

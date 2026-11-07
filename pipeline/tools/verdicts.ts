@@ -16,7 +16,7 @@ export interface Verdict { status: string; note?: string; when?: string; digest?
 export type State = "holds" | "changed" | "not converted" | "unknown";
 
 /** each paper and scheme verdict of a course with its state */
-export function verdictStates(course: Course): { key: string; verdict: Verdict; state: State }[] {
+function verdictStates(course: Course): { key: string; verdict: Verdict; state: State }[] {
   const file = path.join(course.dir, "review.json");
   if (!fs.existsSync(file)) return [];
   const verdicts = (JSON.parse(fs.readFileSync(file, "utf8")) as { question?: Record<string, Verdict> }).question ?? {};

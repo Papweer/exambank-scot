@@ -52,7 +52,7 @@ import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Bookl
 import { GENERAL_N, typesUsed } from "../index/principles.ts";
 
 type Json = Record<string, any>;
-export const SITE_DATA = path.join(ROOT, "site", "data");
+const SITE_DATA = path.join(ROOT, "site", "data");
 const LEVELS = ["National 5", "Higher", "Advanced Higher"];      // (courses.json's order: the first is a first visit's)
 
 /** the files written under a folder; the others removed at the end */
@@ -276,7 +276,7 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
   return found;
 }
 
-export const MAP_PPI = 250;          // an Ordnance Survey map's picture: spot heights and six-figure work need more than a sheet's
+const MAP_PPI = 250;          // an Ordnance Survey map's picture: spot heights and six-figure work need more than a sheet's
                                      // 200 (docs/courses/subjects.md, need 7); a 1,710 pt map 5,940 px wide
 
 /** a map PDF's page as a JPEG at MAP_PPI, its picture in full (no footer to cut, no text: it is a picture) */
@@ -369,7 +369,7 @@ function conversions(course: Course, kept: readonly Entry[], mixed: boolean): Js
  *  "Marking principles:" or "Marking the" lead left off, a trailing "of" or "about" the question completes, a misprint's
  *  "two-sources" two sources, a capital first and none after: "Evaluate the usefulness", "How fully", "To what extent",
  *  "Source-handling", "How much do sources reveal about differing interpretations" */
-export function typeTitle(printed: string): string {
+function typeTitle(printed: string): string {
   const t = printed.split(/\s*(?:…|\.{3})|\s+or\s+(?=\p{Lu})/u)[0]!.replace(/^Marking(?:\s+principles:)?\s+(?:the\s+)?/i, "").replace(/^[A-H]\s+(?=\p{Lu})/u, "")
     .replace(/\s+(?:(?:of|does|about)\s+)?(?:a|two)\s+given\b.*$/i, "").replace(/\s+(?:of|about|as|in|to)$/i, "")   // (a phrase the
     .replace(/\b(two|three|four)-(\p{L}+s)\b/giu, "$1 $2").trim();   // question fills in after it; "two-sources", two sources)

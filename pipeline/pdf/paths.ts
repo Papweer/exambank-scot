@@ -18,9 +18,9 @@ import { settleBlack, WHITE } from "./colour.ts";
 import type { Glyphs } from "./page.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
 
-export const SPLIT = 10;          // pt: a path's subpaths this far apart are separate drawings
-export const SPLIT_MAX = 400;     // subpaths: a path of more (hatching, a grid) stays one drawing
-export const STRAIGHT = 0.6;      // pt: a line whose ends differ by less than this in x (or y) is vertical (horizontal)
+const SPLIT = 10;          // pt: a path's subpaths this far apart are separate drawings
+const SPLIT_MAX = 400;     // subpaths: a path of more (hatching, a grid) stays one drawing
+const STRAIGHT = 0.6;      // pt: a line whose ends differ by less than this in x (or y) is vertical (horizontal)
 export const RULE = 2.5;          // pt: a box thinner than this is a rule
 const UNBOUNDED = 1e7;            // pt: MuPDF's infinite bounds come out near ±2^31 (× the ctm)
 
@@ -31,7 +31,7 @@ export const DrawKind = { H: 0, V: 1, SHAPE: 2 } as const;
  *  the raw command that completed it, and a rectangle's orientation */
 interface ItemList { kind: number[]; xy: number[]; cmd: number[]; orient: number[] }
 
-export interface PathItems {      // CSR: drawing d's items are start[d] .. start[d + 1]
+interface PathItems {      // CSR: drawing d's items are start[d] .. start[d + 1]
   start: Int32Array; kind: Uint8Array; xy: Float64Array; cmd: Int32Array;
   turn?: Int8Array;                 // a rectangle's way round as drawn, ±1 (its corners are kept normalised): a frame's two
 }                                   // rectangles drawn opposite ways leave the inner one a hole (none: +1)
@@ -51,7 +51,7 @@ export interface Drawings {
 export const Cap = { SQUARE: 0, BUTT: 1, ROUND: 2 } as const;
 const CAP_OF_PDF: Record<number, number> = { 0: Cap.BUTT, 1: Cap.ROUND, 2: Cap.SQUARE, 3: Cap.BUTT };   // (MuPDF's: butt, round,
                                                                                                          //  square, triangle)
-export const CAP_MIN = 1;           // pt: a line this thick is exported with its own ends; a thinner one's square ends (the site's,
+const CAP_MIN = 1;           // pt: a line this thick is exported with its own ends; a thinner one's square ends (the site's,
                                     // joining a rule's corners) are within a quarter point of any
 /** a drawing drawn as a line of that width: its ends as the format writes them, where not the site's square ones (N5 CS
  *  2021's grey header bands, filled rectangles drawn as 12.8 pt lines, ran 6.4 pt past their cells' rules) */
@@ -317,7 +317,7 @@ const STEP = 1, STEPS_MAX = 64;     // pt: a curve's straight steps at most this
                                     // figure's legs, stays a gap); and how many steps at most
 
 /** a normalised rectangle's corners in its way round */
-export const rectCorners = (x0: number, y0: number, x1: number, y1: number, turn: number): number[] =>
+const rectCorners = (x0: number, y0: number, x1: number, y1: number, turn: number): number[] =>
   turn >= 0 ? [x0, y0, x1, y0, x1, y1, x0, y1] : [x0, y0, x0, y1, x1, y1, x1, y0];
 
 /** the segment meets the box (Liang-Barsky: clipped to it, a piece is left) */

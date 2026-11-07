@@ -3,7 +3,7 @@
 //     raised to a cubic) and closePath; strict: a command none of these is an error (MathJax draws no other)
 // A mupdf.Path is a sink as it is.
 
-export interface PathSink {
+interface PathSink {
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   curveTo(x1: number, y1: number, x2: number, y2: number, x: number, y: number): void;

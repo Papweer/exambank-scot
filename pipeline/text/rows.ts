@@ -20,7 +20,7 @@ import type { PageModel } from "../pdf/page.ts";
 export const WORD_GAP = 0.2;        // em: a gap wider than this between glyphs without a space separates words
 export const ON_LETTER = 0.5;       // pt: a space centred this far inside a letter of its row lies on it
 export const PRIMES = "′″‴";
-export const PRIME_RISE = 0.15;     // em: MathType sets a prime this far above its letter's baseline at most
+const PRIME_RISE = 0.15;     // em: MathType sets a prime this far above its letter's baseline at most
 const STRAY = 3;                    // glyphs: a row of no more that stand in another's gaps, off it by PRIME_RISE at most, are that row's
 const STRAYS = /^[\d+−\-–—×÷=|]$/;    // digits and signs only: a word a little off another row is its own (old AH Mathematics 2013 scheme Q11's "and"), a
                                     // tick, a bar or a script's letter too (Higher Engineering Science 2018 scheme Q8's M1 h)
@@ -228,7 +228,7 @@ export const NEAR = 0.6;            // em: a script starts (or, before its base,
 export const TIE = 0.1;             // em: two bases a script stands this alike from are as near
 export const APART = 3.0;           // em: a row splits into segments at gaps wider than this
 export const WORDS = 3;             // words: a segment of this many is text, never a script
-export const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
+const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
 const WORD_TEXT = 0.85;             // of its base's size: a word set this large is text (a word in a script stands at 0.77 at most: a fraction's part)
 const WORD = /^(?:\p{Nd}{1,2}\.)?[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it (but a list's number
@@ -255,10 +255,10 @@ const noBase = (s: { printed: number; a1: number; sz: number }, t: { text: strin
   s.printed > PRESCRIPT && s.a1 <= t.a0 && Math.abs(up) <= LEVEL * t.sz && s.sz >= RUN_SIZE * t.sz && /\p{L}/u.test(t.text);
 const RUN_SIZE = 0.7;               // of its size: a run so large (tiny labels before a word are a mock-up's, N5 Computing Science 2014 Q15's "27° 20°")
 export const RAISED: [number, number] = [0.15, 0.4];   // em: a decimal point printed as a raised full stop
-export const BRACKET_DRIFT = 0.25;  // em: a bracket MathType sets larger sits this far off its row's baseline
+const BRACKET_DRIFT = 0.25;  // em: a bracket MathType sets larger sits this far off its row's baseline
 export const BIG_OPS = "∫∑∏∮";
 export const BIG = 1.2;             // a big operator is set this much larger than its row or more
-export const DROP: [number, number] = [-0.1, 0.45];   // em of the operator: how far under its row's baseline it sits
+const DROP: [number, number] = [-0.1, 0.45];   // em of the operator: how far under its row's baseline it sits
 
 export interface Lines {
   n: number;

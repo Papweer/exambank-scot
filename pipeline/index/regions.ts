@@ -31,17 +31,17 @@ import type { Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
 export const GAP = 2.0;             // pt: a band thinner than this between an area's top and the first region is none
-export const LEAD_MIN = 10.0;       // pt: a band above a scheme's first row thinner than this, holding words, is that row's line
+const LEAD_MIN = 10.0;       // pt: a band above a scheme's first row thinner than this, holding words, is that row's line
 export const SNAP = 40.0;           // pt: a scheme boundary moves up to a table rule at most this far above it
 export const LONE = 14.0;           // pt: an item alone on its line this close above a parts' boundary may be the next part's
 export const TOUCH = 6.0;           // pt: ... when the next part's ink reaches within this of its foot
 export const TALL = 20.0;           // pt: an item taller than this is no glyph (a rule, a figure)
 export const FRAME = 6.0;           // pt: the rule opening the table may lie this far above the band before a first part
 export const CUT = 1.5;             // pt: a glyph reaching this far across a boundary both ways is a line it cuts
-export const HEAD_GAP = 3.0;        // pt: a scheme's header row ends this close above its first row, or anywhere above it
-export const HEAD_JOIN = 4.0;       // pt: a header's drawings this close one under another are one header
+const HEAD_GAP = 3.0;        // pt: a scheme's header row ends this close above its first row, or anywhere above it
+const HEAD_JOIN = 4.0;       // pt: a header's drawings this close one under another are one header
 export const ROW_RULE = 0.4;        // of the page's width: a row's rule spans this much
-export const JOINTS = 0.8;          // of its span: a row's rule draws this much (gaps at the columns' joints)
+const JOINTS = 0.8;          // of its span: a row's rule draws this much (gaps at the columns' joints)
 
 interface Lab { page: number; box: Box }
 interface Piece { key: string; regions: Region[]; labels: Lab[] }
@@ -51,7 +51,7 @@ const copy = (rs: readonly Region[]): Region[] => rs.map((r) => ({ page: r.page,
 const boxAt = (b: ArrayLike<number>, i: number): R => [b[4 * i]!, b[4 * i + 1]!, b[4 * i + 2]!, b[4 * i + 3]!];   // (item i's of 4n)
 
 /** the heights of a page's row rules: level rules spanning ROW_RULE of the page, JOINTS of it drawn */
-export function rowRuleYs(pg: PageModel): number[] {
+function rowRuleYs(pg: PageModel): number[] {
   const rules = pg.rules();
   return Array.from(rules.rowRules(ROW_RULE * pg.w, JOINTS), (i) => rules.levels.at[i]!);
 }

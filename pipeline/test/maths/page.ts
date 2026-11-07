@@ -34,7 +34,7 @@ export const bar = (x0: number, x1: number, y: number): D => ({ box: [x0, y - 0.
 /** a stroked line as a shape */
 export const stroke = (x0: number, y0: number, x1: number, y1: number): D => ({ box: [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)], kind: "shape", lines: [[x0, y0, x1, y1]], stroke: 0 });
 
-export function mathsPage(gs: G[], ds: D[] = []): PageModel {
+function mathsPage(gs: G[], ds: D[] = []): PageModel {
   const n = gs.length;
   const g: Glyphs = {
     n, c: gs.map((s) => s.c), font: Uint16Array.from(gs, (s) => s.f ?? TEXT), size: Float64Array.from(gs, (s) => s.sz ?? 11), sy: Float32Array.from(gs, (s) => s.sy ?? 1),

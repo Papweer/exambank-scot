@@ -25,12 +25,12 @@ export const Why = {
 export type Why = (typeof Why)[keyof typeof Why];
 export const NOBODY = -1, PAGE = -2, PENDING = -3;   // PENDING: claimed for an object a later step makes
 
-export interface PageClaims {
+interface PageClaims {
   page: number;
   owner: [Int32Array, Int32Array, Int32Array];   // by ItemKind: glyphs, drawings, pictures
   why: [Uint8Array, Uint8Array, Uint8Array];
 }
-export interface Conflict { kind: ItemKind; page: number; id: number; owner: number; refused: number; why: Why }
+interface Conflict { kind: ItemKind; page: number; id: number; owner: number; refused: number; why: Why }
 
 export class Claims {
   readonly pages = new Map<number, PageClaims>();

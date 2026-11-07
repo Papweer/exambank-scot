@@ -22,8 +22,8 @@ import { isHouse } from "../pdf/faces.ts";
 import type { Para } from "../structure/sections.ts";
 import { r2 } from "../core/geom.ts";
 
-export const PAIR_TOL = 0.03;       // em
-export const PAIR_PT = 0.3;         // pt (Higher GC 2024 Q3's 20 pt labels' "TO", 0.025 em tight: their lines half a point short)
+const PAIR_TOL = 0.03;       // em
+const PAIR_PT = 0.3;         // pt (Higher GC 2024 Q3's 20 pt labels' "TO", 0.025 em tight: their lines half a point short)
 
 export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts = { pairs: 0, off: 0 };

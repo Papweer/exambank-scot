@@ -19,11 +19,11 @@ import type { Message, Result, Task } from "./worker.ts";
 
 // (measured tracing every course: 157 MB the most a worker held, 2.4 GB the process with 13 workers, about
 // 185 MB each; the rest of 500 is for the documents a worker keeps and MathJax, measured again with them)
-export const PER_WORKER_MB = 500;
-export const RECYCLE = 200;
+const PER_WORKER_MB = 500;
+const RECYCLE = 200;
 const HOLDS = 30;                      // documents a worker is taken to hold: those of its last tasks
 
-export interface PoolOptions {
+interface PoolOptions {
   workers?: number;
   perWorkerMB?: number;
   recycle?: number;
@@ -31,7 +31,7 @@ export interface PoolOptions {
   script?: URL;                                // the worker's entry (tests bring their own)
 }
 
-export function poolSize(perWorkerMB = PER_WORKER_MB): { workers: number; reason: string } {
+function poolSize(perWorkerMB = PER_WORKER_MB): { workers: number; reason: string } {
   const cores = os.availableParallelism() - 2, free = os.freemem() / 1e6, byMemory = Math.floor(free / perWorkerMB);
   const workers = Math.max(1, Math.min(cores, byMemory));
   return { workers, reason: `${cores} cores, ${(free / 1000).toFixed(1)} GB free at ${perWorkerMB} MB a worker` };

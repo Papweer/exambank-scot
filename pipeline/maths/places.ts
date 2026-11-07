@@ -31,7 +31,7 @@ const BAR_PIECE = 0.5;              // pt: a bar's pieces stand at one x; two ba
 
 export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
 // pt (px: its printed x
-export interface Pair { c: string; place: string; px: number; dx: number; dy: number | null; size: number | null }
+interface Pair { c: string; place: string; px: number; dx: number; dy: number | null; size: number | null }
                                     // from the formula's first glyph); printed over drawn
 export interface Places { same: boolean; differs: { place: string; printed: string; drawn: string }[]; pairs: Pair[]; width: [number, number];
   shifts: { place: string; dy: number }[] }   // each place's own shift, pt (printed over drawn, its median: what the vertical style misses)

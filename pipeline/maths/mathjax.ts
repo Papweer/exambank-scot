@@ -26,7 +26,7 @@ export interface Typeset {
   svg: string;                          // drawn at size 1 em; sized() scales it
   node: unknown;                        // the SVG element (LiteDOM), for the formula look's paths
 }
-export interface Sized { svg: string; w: number; h: number; d: number }
+interface Sized { svg: string; w: number; h: number; d: number }
 
 const SHARED = path.join(ROOT, "shared", "mathjax");
 export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"), "utf8")) as Style;
@@ -181,7 +181,7 @@ export function typeset(tex: string, own: Own = {}, style: Style = STYLE): Types
 /** the heights (em, box) MathJax draws a bracket and a bar at, plain ("") and at TeX's fixed sizes (\big, \Big, \bigg,
  *  \Bigg), and a big operator at in text and display style, measured once from the tuned font: the printer sets the
  *  nearest to a print */
-export interface DrawnHeights { delims: Readonly<Record<"[" | "|", Readonly<Record<string, number>>>>; ops: Readonly<Record<string, readonly [number, number]>>; symint: number }
+interface DrawnHeights { delims: Readonly<Record<"[" | "|", Readonly<Record<string, number>>>>; ops: Readonly<Record<string, readonly [number, number]>>; symint: number }
 let drawnHeights: DrawnHeights | null = null;
 export function drawn(): DrawnHeights {
   if (drawnHeights) return drawnHeights;

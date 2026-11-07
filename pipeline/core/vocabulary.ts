@@ -20,7 +20,7 @@ export interface Fixed {
   text: string; where: "start" | "whole" | "anywhere"; until?: string;
   choice?: "lettered" | "named";                  // (a direction giving a choice: the question its first number names answered
 }                                                 //  by one of its lettered parts, or those its numbers name by one of A and B)
-export interface VocabularyFile {
+interface VocabularyFile {
   faces: { match: string; family: string }[];
   labels: { letter: string; roman: string; capital: string; subroman: string };
   titles: string[][];

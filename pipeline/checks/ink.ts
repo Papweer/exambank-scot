@@ -27,7 +27,7 @@ import type { StageFailure } from "../run/stages.ts";
 
 export const SCALE = 2;             // px/pt the pages are drawn at
 export const INK = 160;             // grey under this is ink in the print
-export const KNOWN = 230;           // grey under this in the model's drawing explains the print's ink a pixel round
+const KNOWN = 230;           // grey under this in the model's drawing explains the print's ink a pixel round
 export const MIN = 6;               // px: a blob smaller is anti-aliasing's
 export const JOIN = 2;              // px: lost ink this near is one blob
 
@@ -36,7 +36,7 @@ export interface Blob { box: [number, number, number, number]; area: number; cha
 const CODE = new URL("./ink.ts", import.meta.url).href, MEASURES = new URL("../measures/document.ts", import.meta.url).href;   // (what is hidden: the furniture's)
 const stores = new Map<string, Store>(), held = new WeakMap<object, Blob[][]>();   // (held: a worker's, per document)
 
-export function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
+function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
   const doc = ctx.doc(source), have = held.get(doc);
   if (have) return have;
   const out = ctx.docWork(source, () => {

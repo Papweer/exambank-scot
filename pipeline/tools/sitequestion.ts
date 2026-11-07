@@ -15,7 +15,7 @@ import { SYMBOL_TEX } from "../maths/latex.ts";
 type Json = Record<string, any>;
 
 /** a marked part in a classification file (shared/classification/fields.md) */
-export interface ClassPart {
+interface ClassPart {
   label: string; marks: number; topic?: string; skills?: string[]; kind?: string; relationships?: string[];
   depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean; material?: "uses" | "helps" | "context";
 }
@@ -185,7 +185,7 @@ export function indexEntry(e: Entry, q: Json, section: string): Json {
 }
 
 /** a piece's keys in reading order: the stem, then the parts', then any other (sorted) */
-export function pieceOrder(q: Json, of: Json): string[] {
+function pieceOrder(q: Json, of: Json): string[] {
   const order = ["stem", "q", ...(q.parts as Json[]).map((p) => p.label as string)], rank = (k: string) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
   return Object.keys(of).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
 }

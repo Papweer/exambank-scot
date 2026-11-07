@@ -37,7 +37,7 @@ export interface Question {
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
-export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
+const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
 const HOME = 2;                     // pt: a heading this near the paper's first stands at the margin
 export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; lettered: Set<string>; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");

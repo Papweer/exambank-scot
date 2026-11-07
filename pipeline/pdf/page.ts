@@ -79,7 +79,7 @@ export interface DocModel {
 
 const DEFAULT_ASC = 0.8;
 
-export function fontInfo(raw: RawDoc, row: number, substitute: Builtin | null = null): FontInfo {
+function fontInfo(raw: RawDoc, row: number, substitute: Builtin | null = null): FontInfo {
   const name = baseName(raw.fonts.name[row]!), family = familyOf(name), low = name.toLowerCase(), flags = raw.fonts.flags[row]!;
   const asc = raw.fonts.asc[row]!;
   return {

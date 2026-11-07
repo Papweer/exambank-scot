@@ -57,7 +57,7 @@ export function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; ab
 
 /** the mark a slot's printed text gives: its number, bracketed or not ("(3)"), or its steps summed ("2,2": 4); null for
  *  anything else */
-export function markNumber(s: string): number | null {
+function markNumber(s: string): number | null {
   const t = markText(s).replace(/^\(|\)$/g, "");
   return /^\d{1,2}(?:,\d{1,2})*$/.test(t) ? t.split(",").reduce((a, n) => a + Number(n), 0) : null;
 }

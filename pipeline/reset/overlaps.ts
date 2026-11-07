@@ -18,7 +18,7 @@ import { placed, type FrameIR, type ObjIR, type TextIR } from "../assemble/ir.ts
 import type { Style } from "../structure/sections.ts";
 import { segBox, type Ink } from "./rooms.ts";
 
-export const WORD_HIT = 1.0;        // pt: deeper than as printed by this much is an overlap (glyph boxes touch where ink does not)
+const WORD_HIT = 1.0;        // pt: deeper than as printed by this much is an overlap (glyph boxes touch where ink does not)
 const UP = 0.7, DOWN = 0.2;         // em: a word's box about its baseline
 
 export interface Finding { piece: string; a: ObjIR; b: ObjIR; what: [string, string]; at: Box; deeper: number }   // (piece: its frame's

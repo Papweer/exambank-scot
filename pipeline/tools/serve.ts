@@ -75,9 +75,9 @@ type Review = { items: Entry[]; verdicts: Record<string, Verdict> };
 
 type OutlineReads = [source: string, clusters: ReadCluster[]][];
 /** how a course's outlines are read, reporting each document read */
-export type OutlineReader = (c: string, progress: (done: number, total: number) => void) => Promise<OutlineReads>;
+type OutlineReader = (c: string, progress: (done: number, total: number) => void) => Promise<OutlineReads>;
 
-export interface ServeOptions {
+interface ServeOptions {
   review?: (course: string) => string;   // (where a course's verdicts go: tests point it elsewhere)
   readOutlines?: OutlineReader;          // (tests stand in for the reading)
 }
@@ -121,7 +121,7 @@ function digestNow(c: string, entry: Entry | undefined, id: string, side: string
   return q ? sideDigest(q, side) : null;
 }
 
-export function questionList(c: string, file: string): Review | null {
+function questionList(c: string, file: string): Review | null {
   const rows = todos(c);
   if (!rows) return null;
   const items = [...rows.values()];
@@ -245,7 +245,7 @@ function stacked(blocks: readonly Block[]): Buffer {
 }
 
 /** the original of a question's side at SCALE (stackOriginal's) -> PNG and the mark's top, or null */
-export function originalPng(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null): { png: Buffer; markY: number | null } | null {
+function originalPng(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null): { png: Buffer; markY: number | null } | null {
   const got = stackOriginal(c, id, side, mark, SCALE);
   return got && { png: stacked(got.blocks), markY: got.markY };
 }
@@ -351,7 +351,7 @@ function recordOutline(c: string, file: string, read: OutlinesRead | undefined, 
 }
 
 /** a part of a page as PNG */
-export function regionPng(c: string, source: string, page: number, box: number[]): Buffer {
+function regionPng(c: string, source: string, page: number, box: number[]): Buffer {
   const course = loadCourse(c), doc = mupdf.Document.openDocument(fs.readFileSync(course.pdf(source as SourceName)), "application/pdf");
   const clip = [box[0]! - OUTLINE_PAD, box[1]! - OUTLINE_PAD, box[2]! + OUTLINE_PAD, box[3]! + OUTLINE_PAD], k = OUTLINE_SCALE;
   const w = Math.ceil((clip[2]! - clip[0]!) * k), h = Math.ceil((clip[3]! - clip[1]!) * k);
@@ -370,7 +370,7 @@ export function regionPng(c: string, source: string, page: number, box: number[]
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Json)[k])])) : v);
 const stamp = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
-export function recordVerdict(c: string, file: string, body: unknown): void {
+function recordVerdict(c: string, file: string, body: unknown): void {
   const b = body as { key?: unknown; status?: unknown; note?: unknown; digest?: unknown; kinds?: unknown };
   const key = String(b.key ?? ""), status = String(b.status ?? "");
   if (!["ok", "wrong", ""].includes(status) || !/^[a-z0-9_-]+:(paper|ms|labels)$/.test(key)) throw new Error("bad verdict");

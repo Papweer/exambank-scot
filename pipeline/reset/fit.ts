@@ -32,7 +32,7 @@ export const SQUEEZED = 12;         // pt a justified line may run past its text
 export const SHRINK = 1 / 3;         // of a word space: as far as a justified line's spaces close (TeX's), its letters taking the rest
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
-export type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
+type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
 export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean; tracked?: number }   // (tracked: the
                                     // tracking the fit gave it, em, undone where its group's size alone fits it)
 
@@ -47,7 +47,7 @@ const isText = (r: Run) => r.s !== undefined;
  *  is justified (fitted: every line but the last stretched to the text's width), its word spaces' width (each its own
  *  run's face's at its size, untracked: sqa-scheme's are 0.30 em, sqa-serif's 0.25), and where the site draws its end (a
  *  justified line stretched to the text's width; end: lines() only) */
-export interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; stretched: boolean; spaces: number; end: number }
+interface ModelLine { x: number; w: number; chars: number; fitted: boolean; justified: boolean; stretched: boolean; spaces: number; end: number }
 
 /** a paragraph's lines as the site draws them: measured in its paragraph style, its tracking and its kerning (a paragraph
  *  printed unkerned is drawn so; the fit had measured it kerned); the one measure every step of the fit reads */
@@ -86,7 +86,7 @@ function letterSpace(t: TextIR, v: number): void {
   });
 }
 
-export function scaleText(t: TextIR, style: Style, f: number): void {
+function scaleText(t: TextIR, style: Style, f: number): void {
   const st = ownStyle(t, style);
   t.size = r2(st.size * f);
   t.lf = r4(st.lf / f);

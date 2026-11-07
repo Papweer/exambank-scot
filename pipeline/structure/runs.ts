@@ -33,7 +33,7 @@ import { KERN_TOL } from "../measures/textprofile.ts";
 import { UNDER } from "./decorations.ts";
 import { itemView, type Placeholder } from "../text/chunks.ts";
 
-export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
+const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
 // A Word equation's sign (and a decimal point it sets as one, Symbol's ⋅) stands apart, no space glyph either side: its two
 // gaps alike and WIDER or more past the line's letters' own spacing, which Word sets a little off sqa-scheme's advances
 // (N5 Mathematics 2016 scheme Q1's "35×0⋅08 = 2⋅8 → 35−3×2⋅8 = 26⋅6": 0.07 to 0.17 em round its signs, its digit pairs
@@ -49,16 +49,16 @@ const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 
 const HEAVY_WIDE: Readonly<Record<string, number>> = { "/": 0.288 };   // em: told by its ink's width (its / 0.296, Bold's 0.326,
                                     // where the 1998 design's are 0.279 and 0.28)
 const NONE = 0x7fffffff;            // (no item: glyph ids are ≥ 0, formulas' < 0)            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
-export const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
-export const LINE_GAPS = 3, STRETCH = 0.4, ALIKE = 0.02;   // a justified line's stretched word gap: the median of its other
+const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
+const LINE_GAPS = 3, STRETCH = 0.4, ALIKE = 0.02;   // a justified line's stretched word gap: the median of its other
                                     // gaps, this many alike within ALIKE em (a justification stretches each the same), past
                                     // a word space by WIDER to STRETCH em (wider are columns, ticks)
-export const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
-export const SY_TOL = 0.02;         // a glyph's vertical scale this far from 1 is printed scaled
+const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
+const SY_TOL = 0.02;         // a glyph's vertical scale this far from 1 is printed scaled
 export const STRAY = 0.5;           // a space set at less than this share of its letters' size is none
-export const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
-export const WIDE_AFTER = "→⇌+";
-export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
+const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
+const WIDE_AFTER = "→⇌+";
+const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
 /** the word space of the face a run is drawn in, em: a gap is summed in it (sqa-scheme's 0.30, sqa-serif's 0.25, not
  *  sqa-font Regular's 0.28 whatever the run) */
@@ -103,7 +103,7 @@ const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx
 const keyOf = (a: Attrs) => KEYS.map((k) => a[k] ?? "").join("|");
 
 /** the site's font for code a face prints: sqa-serif for code in a serif face (2014-2017's Times), sqa-code else */
-export const codeFont = (fam: Family) => (lookOf(fam) === "serif" ? "serif" : "code");
+const codeFont = (fam: Family) => (lookOf(fam) === "serif" ? "serif" : "code");
 const SERIF = TIMES;                // (Times: on a house paper, set in sqa-serif as printed, code or not: N5 CS 2018's flowcharts
                                     //  and mock web pages)
 
@@ -425,7 +425,7 @@ export function kerning(pg: PageModel, lines: readonly (readonly Run[])[], fonts
   return out;
 }
 export interface Kerning { plain: number; kerned: number; nPlain: number; nKerned: number }
-export const UNKERNED = 0.06;       // em: a paragraph's pairs printed plain come to this at least before it is unkerned (the run
+const UNKERNED = 0.06;       // em: a paragraph's pairs printed plain come to this at least before it is unkerned (the run
                                     // rule's: two of 0.03 or one of 0.06; Higher GC 2022 Q3's "ELEVATION" 0.15)
 export const DOC_PAIRS = 10, DOC_PLAIN = 0.3, DOC_KERNED = 0.6;   // (a re-set document's strong pairs: that many at least, else
                                     // unkerned; kerned that share or less, unkerned (Word's, 22% at most: AH CS 2024's scheme,

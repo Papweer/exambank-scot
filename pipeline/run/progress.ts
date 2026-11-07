@@ -13,7 +13,7 @@ import type { Result } from "./worker.ts";
 const SLOWEST = 10;
 
 /** the process's peak resident memory, MB (VmHWM), or 0 where /proc is missing */
-export function peakRssMB(): number {
+function peakRssMB(): number {
   try {
     const m = /VmHWM:\s+(\d+) kB/.exec(fs.readFileSync("/proc/self/status", "utf8"));
     return m ? Number(m[1]) / 1024 : 0;

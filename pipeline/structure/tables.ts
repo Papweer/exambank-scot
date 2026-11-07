@@ -30,17 +30,17 @@ import { UNDER } from "./decorations.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const GRAPH = 14, BEYOND = 3.0, NARROW = 20.0, ONE_LINE = 20.0;
-export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5;
+const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5;
 export const FREE = 3.0;            // pt: a level rule's end this far from any upright is free, inside a cell (a fraction's bar)
 const COVER_EDGE = 0.1;             // pt: a cover spans a rule across when its sides are this close to the rule's, or past
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
-export const JUNCTION = 1.0;        // pt: a drawing no wider, and too short for a rule, touching two of the frame's rules, is where they meet (Word's joints, up to 1.9 pt at a nested table's rows: Higher Fashion and Textile Technology 2022 MS)
+const JUNCTION = 1.0;        // pt: a drawing no wider, and too short for a rule, touching two of the frame's rules, is where they meet (Word's joints, up to 1.9 pt at a nested table's rows: Higher Fashion and Textile Technology 2022 MS)
 export const ACROSS = 0.5;          // of a glyph's height: two glyphs this close either side of an upright are one line across it
 export const WIDE = 0.25;           // pt: rules this close in width are one width (a run of them one rule; within it of the stroke,
                                     // written without a width of their own)
 
-export interface Cell { r: number; c: number; rs: number; cs: number }
+interface Cell { r: number; c: number; rs: number; cs: number }
 /** [edge, from, to] a run of drawn cell sides along one edge, [edge, from, to, width] where its width is not the stroke's */
 export type Run = [number, number, number] | [number, number, number, number];
 export interface Grid {

@@ -19,7 +19,7 @@ const NAMED = /\bImage\s+for\s+Q(?:uestion\s*)?(\p{Nd}{1,2})\b/iu;   // ("Image 
 
 /** a line of a page: its text and its words' places */
 export interface NoticeLine { text: string; words: { text: string; box: Box }[] }
-export interface Removals { left: Set<string>; parts: Set<number>; problems: string[]; notices: { page: number; box: Box }[] }
+interface Removals { left: Set<string>; parts: Set<number>; problems: string[]; notices: { page: number; box: Box }[] }
 type Asked = Pick<Question, "part" | "q" | "page" | "box" | "regions">;
 
 /** the question a picture's notice takes: the one the line over it names, else the one printing it */

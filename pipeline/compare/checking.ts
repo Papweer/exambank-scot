@@ -18,7 +18,7 @@ export const RULE_THICK = 0.6, RULE_THIN = 0.3;   // pt eroded from either side:
                                     // more) beside one RULE_THIN wipes out (some 0.7 pt or less) is drawn at the wrong weight
                                     // (a ruled table's thick borders all drawn thin)
 export type Box = [number, number, number, number];
-export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number; malformed?: true }   // (malformed:
+interface Bad { id: string; why: string; box: number[]; text?: string; area?: number; malformed?: true }   // (malformed:
                                     // content lost or misplaced, the review list's worst: not drawn, drawn empty, cut, run into a line)
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; formulas: Check; objects: { n: number; cleared: number } }

@@ -15,15 +15,15 @@ import type { PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import { isSpace } from "../core/chars.ts";
 
-export const LINE_W = 1.0;          // pt: an answer line is a rule no thicker
+const LINE_W = 1.0;          // pt: an answer line is a rule no thicker
 export const EDGE = 0.75;           // of the page's width: an answer line or box reaches this far right
-export const MIN_LINE = 100.0;      // pt long at least
+const MIN_LINE = 100.0;      // pt long at least
 export const STEP = 40.0;           // pt: one run's lines are no further apart
 export const ON = 9.0;              // pt: a glyph's foot this close above a line is written on it; one on a line's
 export const LABEL = 150.0;         // baseline left of it, this far, labels it ("Mantissa ____": a template)
-export const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
+const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
 export const TAB = 6.0;            // pt: a gap before a word this wide or more starts a column of text (a label's tab, not a space)
-export const AFTER = 12.0;          // pt: code starting this close after a line's end on its row fills it in: a program's
+const AFTER = 12.0;          // pt: code starting this close after a line's end on its row fills it in: a program's
                                     // printed blank ("____ ;", Higher CS 2022 Q16 (a)), never answer space; a unit after an
                                     // answer line, "____ kDa", is the body's face, its line answer space
 export const BESIDE = 60.0;         // pt: ruled lines ending this close left of a kept box and filling its height (from its

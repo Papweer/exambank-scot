@@ -31,7 +31,7 @@ import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, ty
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
-export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
+const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
 
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number
   steps?: readonly number[] }       // (the other line steps the document sets texts at: textprofile.ts)
@@ -55,7 +55,7 @@ export interface Section {
   lines: Rec[];                     // (its records, for the checks)
 }
 /** a formula as the text step places it: its run, where it printed, its page line (−1: a line of its own) */
-export interface LineFormula extends FormulaItem { line: number; id: number }
+interface LineFormula extends FormulaItem { line: number; id: number }
 export interface TextCtx {
   run: RunCtx;
   formulas?: readonly LineFormula[];   // the region's formulas (stage 3)

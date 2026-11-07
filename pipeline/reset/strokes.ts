@@ -24,7 +24,7 @@ import type { Style } from "../structure/sections.ts";
 import { END_REACH, endsAt, unpatternedEnds } from "../text/chunks.ts";
 import type { GlyphAt } from "./overlaps.ts";
 
-export interface UsedEnd { e: readonly number[]; dist: number; at: number }
+interface UsedEnd { e: readonly number[]; dist: number; at: number }
 
 export function atStrokes(t: TextIR, letters: readonly number[] | null, glyph: GlyphAt, ends: readonly (readonly number[])[], style: Style): { move: number; ends: UsedEnd[] } {
   const none = { move: 0, ends: [] };

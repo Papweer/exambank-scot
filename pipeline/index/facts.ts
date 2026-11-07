@@ -12,7 +12,7 @@ import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
-export interface PartFacts { label: string; marks: number | null }
+interface PartFacts { label: string; marks: number | null }
 export interface QuestionFacts {
   part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[];
   partTotals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions (H)
