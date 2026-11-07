@@ -823,7 +823,7 @@ function txFormula(target) {                                // target: null (a n
 function txFxPlace(at) {
   const pop = FX.pop, bar = ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + 8;
   if (edCoarse()) {
-    const vv = window.visualViewport, kb = window.mathVirtualKeyboard?.visible ? mathVirtualKeyboard.boundingRect.top : innerHeight;
+    const vv = window.visualViewport, kb = innerHeight - (window.mathVirtualKeyboard?.visible ? mathVirtualKeyboard.boundingRect.height : 0);   // (its height: it says it has come as it starts to slide up)
     const top = Math.max(bar, (vv?.offsetTop ?? 0) + 8), bottom = Math.min(kb, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
     Object.assign(pop.style, { left: "8px", top: `${top}px`, width: `${innerWidth - 16}px`, height: `${Math.max(160, bottom - top)}px`, maxHeight: "none" });
     return;

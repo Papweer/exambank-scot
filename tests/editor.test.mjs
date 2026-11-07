@@ -193,7 +193,17 @@ async function touch() {
   await open(page, "modern_2025_p1_q25");                    // (the formula editor over the page, from the bar to the keyboard)
   const fq = await seen(page, "o3");
   await page.touchscreen.tap(fq.x, fq.y); await pause(450); await page.touchscreen.tap(fq.x, fq.y);
-  await page.waitForSelector(".ed-fx math-field", { timeout: 30000 }); await pause(500);
+  await page.waitForSelector(".ed-fx math-field", { timeout: 30000 });
+  await page.waitForFunction(() => window.mathVirtualKeyboard?.visible, null, { timeout: 30000 });
+  await page.evaluate(() => new Promise(done => {           // (the keyboard up and the editor placed over it: neither moved for 400 ms)
+    let last = "", since = 0;
+    const tick = now => {
+      const at = JSON.stringify([mathVirtualKeyboard.boundingRect.top, $(".ed-fxpop").getBoundingClientRect().bottom, visualViewport.height]);
+      if (at !== last) { last = at; since = now; }
+      if (now - since > 400) done(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
   const dock = await page.evaluate(() => { const p = $(".ed-fxpop").getBoundingClientRect(), bar = $(".ea-bar").getBoundingClientRect().bottom;
     const kb = Math.min(window.mathVirtualKeyboard?.visible ? mathVirtualKeyboard.boundingRect.top : innerHeight, visualViewport.offsetTop + visualViewport.height);
     return { left: p.left, width: Math.round(p.width), screen: innerWidth, top: Math.round(p.top - bar), gap: Math.round(kb - p.bottom) }; });
