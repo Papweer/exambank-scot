@@ -658,7 +658,7 @@ documents in an LRU of about 400 MB (three times their raw arrays) with their me
 Word paints a MathType or equation object under a transform of its own and a clip, whatever faces its glyphs are in:
 Higher Mathematics 2024's scheme holds 694 Form XObjects, one drawn under `[1.071 0 0 -1.071 78.91 199.01]`. So the raw ops
 say which glyphs were set together, which positions cannot. About 46% of all formulas sit in one (none in an InDesign
-paper, whose objects show otherwise, and where this is not used: [the audit's review](../../)).
+paper, which paints an object's ops as one run in the line and is not read this way).
 
 `equationObjects(pg, raw)` (`pdf/objects.ts`, `page.objects()`) gives each glyph its object, −1 for none, or an empty array
 for a page with none. A page's own transform is the commonest of those that scale nothing (`UNIT`, 0.001: a page's content

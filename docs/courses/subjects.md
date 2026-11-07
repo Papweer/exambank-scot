@@ -158,7 +158,7 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5 Media | 2014, 2016-2026 but 2020 | current, first | Section 2's three texts as pictures in the question; neither routine nor challenging; `exam_format: 2027` | 2015 (not found); 2026's Q6 removed |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known-issues/courses.md](../known-issues/courses.md). What they needed was surveyed in [../../](../../).
+[../known-issues/courses.md](../known-issues/courses.md).
 
 ## What other subjects need
 
@@ -608,8 +608,8 @@ How the site carries the wording and the credits, and takes something down:
   2021 edition (January 2026's is a reprint) and Practice notes the earlier one beside papers up to 2020.
 - **Notation:** chemical structures and diagrams as drawings from the papers; chemical equations as printed, text in
   the question's face, edited as text.
-- **Labels:** routine only where a course sets unfamiliar problems, each course's labels decided in the
-  [plan](../../#course-by-course) ([classification.md](classification.md#decisions));
+- **Labels:** routine only where a course sets unfamiliar problems, each course's labels set in its `course.json`
+  ([classification.md](classification.md#decisions));
   mathematics a family of its own; Geography and History each a family of their own (their kinds and command words
   differ; the booklet's profile code is shared: the maintainer, 2026-10-28; N5 Modern Studies could share History's, its
   source questions being like History's); a question's kind is the model's (one more field in its answer, not a rule

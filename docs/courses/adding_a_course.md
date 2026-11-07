@@ -165,7 +165,7 @@ The course's fields:
 |---|---|---|
 | `id`, `name` | The folder's name; the course's full name ("Higher Physics") | everything; the model's instructions |
 | `level`, `subject` | "National 5", "Higher" or "Advanced Higher"; the subject as the course picker names it | `site/data/courses.json`, the picker (`courseWithData`) |
-| `family` | The subject family: `sciences`, `mathematics`, `computing`, `technologies`, `geography`, `history`, `business`, `social`, `food_textiles` or `expressive` (those to come: [../../](../../#course-by-course)) | the kinds file, the command words, the site's profile |
+| `family` | The subject family: `sciences`, `mathematics`, `computing`, `technologies`, `geography`, `history`, `business`, `social`, `food_textiles` or `expressive` | the kinds file, the command words, the site's profile |
 | `unlabelled` | The part labels the course leaves out: `["routine", "challenging"]` (History's: every question a set type, its difficulty each candidate's own) or `["routine"]` (Geography, Design and Manufacture, Graphic Communication; [classification.md](classification.md#decisions)) | `tools/classify.py`, the site's profile |
 | `series` | The course's versions, newest first (below) | everything |
 | `share_codes` | The folders in the order share links pack them | the site (`codePrefixes`) |

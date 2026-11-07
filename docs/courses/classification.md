@@ -355,9 +355,8 @@ hour writes the instructions again with every request, which can be most of a ru
   question is one of a few set types, as in History, or where non-routine would only name one recurring question type,
   which the kind filter already finds: Geography's types are fixed, and Design and Manufacture's and Graphic
   Communication's non-routine parts were mostly their high-tariff ergonomics and 3D CAD questions. Their challenging
-  labels stay. The courses to come are decided in
-  [../../](../../#course-by-course): where no statistics exist,
-  challenging needs reports naming most of a paper's questions, and goes where candidates answer by option.
+  labels stay. Where no statistics exist, challenging needs reports naming most of a paper's questions, and goes where
+  candidates answer by option.
 - **Engineering Science's and Electronics' routine goes by set tasks** (2026-10-30): their papers repeat a few set tasks
   (a frame by nodal analysis, a flowchart from a specification, a pneumatic circuit's operation), so a task is routine
   whether or not its question breaks it down, and non-routine is what marks out grade A beyond it. The test batches
