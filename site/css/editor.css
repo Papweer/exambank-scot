@@ -211,6 +211,8 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { position: relative; display: inline-block; height: 0; vertical-align: baseline; cursor: pointer; }   /* (a formula while typing: no height on its line, txCeRender) */
 .ed-cem > i { position: absolute; left: 0; width: 100%; }
+.ed-cemb { position: absolute; z-index: 1; width: calc(5px + min(4px, 25%)); cursor: text; }   /* (a formula's edge with no words beside it: a click puts the caret there, 5 past it and 4 into it) */
+.ed-cemb.l { left: -5px; } .ed-cemb.r { right: -5px; }
 .ed-cemon > i { background: color-mix(in srgb, #3050ff 28%, transparent); }   /* (a formula in the selection, as words are) */
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
 .ea-text .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }

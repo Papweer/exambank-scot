@@ -407,7 +407,12 @@ function txMoveTo(i, extend) {
 }
 function txOverFormula(d, extend) {
   txSyncSel();
-  if (!extend && !txCollapsed()) return false;
+  if (!extend && !txCollapsed()) {                          // (a selection: the caret to its end that way, Chromium's own stays at a guard: txCeGuard)
+    ET.a = ET.f = txRange()[d < 0 ? 0 : 1];
+    ET.style = null;
+    txDraw();
+    return true;
+  }
   const i = ET.f.i, { atoms } = txAtoms(txObj().paras[ET.f.p]);
   return txIsFormula(atoms[d < 0 ? i - 1 : i]) && txMoveTo(i + d, extend);
 }
@@ -450,7 +455,8 @@ function txCeMount() {
   };
   ce.addEventListener("copy", copy);
   ce.addEventListener("cut", ev => { if (copy(ev)) txBackspace(); });
-  ce.addEventListener("click", ev => { if (ev.target.closest(".ed-cem")) txFormulaAt(ev.clientX, ev.clientY); });   // (a formula in it: the formula)
+  ce.addEventListener("mousedown", txCeEdge);
+  ce.addEventListener("click", ev => { if (ev.target.closest(".ed-cem") && !ev.target.closest(".ed-cemb")) txFormulaAt(ev.clientX, ev.clientY); });   // (a formula in it: the formula)
   txCeRender();
   ce.focus({ preventScroll: true });
   txCeSelect();
@@ -465,19 +471,24 @@ function txCeRender() {                                     // the lines as the 
   Object.assign(ce.style, { left: `${o.x}px`, top: `${o.y}px`, width: `${o.w}px`, transform: o.rot ? `rotate(${o.rot}deg)` : "", transformOrigin: "0 0" });
   const m = getMetrics().Regular, a = m.ascent / m.upem, d = -m.descent / m.upem;
   ce.innerHTML = G.lines.map(L => {
+    const { soft } = txAtoms(o.paras[L.p]);
+    let wordsBefore = false;                                // (a run of words just drawn: a caret has a text to stand in before what comes next)
     const spans = L.runs.map(pr => {
-      const r = pr.run, s0 = L.starts.get(r), sz = txSize(r, st);
+      const r = pr.run, s0 = L.starts.get(r), sz = txSize(r, st), guard = wordsBefore ? "" : txCeGuard(s0);
+      wordsBefore = "s" in r;
       if ("tex" in r) {                                     // (a formula: its box no height on the line, its drawing hung from the baseline
         const mb = mathsBox(r, sz);                         //  as the page draws it: one taller than the line moved its words down as
                                                             //  typing began, the maintainer 2026-11-05)
-        return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="height:${mb ? mb.h + mb.d : sz}px;bottom:${-(mb?.d || 0)}px">${mb?.svg || ""}</i></span>`;
+        const place = `height:${mb ? mb.h + mb.d : sz}px;bottom:${-(mb?.d || 0)}px`, [before, after] = txFormulaFree(L.atoms, soft, s0);
+        const edge = (side, free) => free ? `<b class="ed-cemb ${side}" style="${place}"></b>` : "";   // (where a click puts the caret: txCeEdge)
+        return `${guard}<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="${place}">${mb?.svg || ""}</i>${edge("l", before)}${edge("r", after)}</span>`;
       }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st), sx = r.sx ?? 1, sy = r.sy ?? 1, scaled = sx !== 1 || sy !== 1;
       // (an underline where the page draws it, the font's: piece.js; not sqa-code's, which has none)
       const scale = scaled ? `display:inline-block;transform:scale(${sx},${sy});transform-origin:0 ${txBaselineIn(r, sz)}px;margin-right:${pr.width - pr.width / sx}px;` : "";   // (as the page draws it, about its baseline)
       return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? `text-decoration:underline;${r.font !== "code" ? "text-underline-position:from-font;text-decoration-thickness:from-font;" : ""}` : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
-    }).join("");
+    }).join("") + (L.runs.at(-1) && "tex" in L.runs.at(-1).run ? txCeGuard(L.starts.get(L.runs.at(-1).run) + 1) : "");
     const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
   }).join("");
@@ -486,8 +497,26 @@ function txCeRender() {                                     // the lines as the 
   ce.style.height = `${Math.max(...G.lines.map(L => L.baseline + txDesc(st)), st.size)}px`;
   txCeSelect();
 }
+// A zero-width character for the caret to stand in where a formula has no words beside it: Firefox draws no caret next
+// to a formula with no text there, as at the start of a text. It is no place of its own: only where it stands (txCePos)
+const txCeGuard = i => `<span class="ed-cez" data-a="${i}">\u200b</span>`;
+function txFormulaFree(atoms, soft, i) {                    // [no words before it on its line, none after]
+  const words = a => a?.c != null && !a.v;
+  return [soft.has(i) || !words(atoms[i - 1]), soft.has(i + 1) || !words(atoms[i + 1])];
+}
+function txCeEdge(ev) {                                     // a press on a formula's edge: the caret that side of it (Shift: the selection to there)
+  const b = ev.target.closest?.(".ed-cemb");
+  if (!b) return;
+  ev.preventDefault();
+  const m = b.parentElement, at = { p: +m.parentElement.dataset.p, i: +m.dataset.a + (b.classList.contains("r") ? 1 : 0) };
+  ET.f = at;
+  if (!ev.shiftKey) ET.a = at;
+  ET.style = null;
+  txDraw();
+}
 function txCePos(node, off) {                               // a place in the copy (the browser's) to ours
   let el = node.nodeType === 3 ? node.parentElement : node;
+  if (el?.classList?.contains("ed-cez")) { return { p: +el.parentElement.dataset.p, i: +el.dataset.a }; }
   const line = el?.closest?.(".ed-cel");
   if (!line) {
     if (el === ET.ce) { const ls = [...ET.ce.children]; const L = ls[Math.min(off, ls.length - 1)]; return L ? { p: +L.dataset.p, i: off >= ls.length ? +L.dataset.e : +L.dataset.s } : { p: 0, i: 0 }; }
@@ -506,7 +535,9 @@ function txCeDom(pos) {                                     // ours to a place i
   if (!line) return { node: ET.ce, off: 0 };
   const spans = [...line.querySelectorAll("[data-a]")];
   for (const sp of spans) {
-    const a = +sp.dataset.a, len = sp.classList.contains("ed-cem") ? 1 : txChars(sp.textContent).length;
+    const a = +sp.dataset.a;
+    if (sp.classList.contains("ed-cez")) { if (pos.i === a) return { node: sp.firstChild, off: sp.nextSibling ? 0 : 1 }; continue; }   // (the side the browser's keys go on from)
+    const len = sp.classList.contains("ed-cem") ? 1 : txChars(sp.textContent).length;
     if (pos.i < a || pos.i > a + len) continue;
     if (sp.classList.contains("ed-cem")) { const k = [...line.childNodes].indexOf(sp); return { node: line, off: k + (pos.i > a ? 1 : 0) }; }
     const t = sp.firstChild;
@@ -571,7 +602,7 @@ function txCeReconcile() {                                  // an input method's
   const o = txObj(), sel = getSelection(), caret = sel.rangeCount ? txCePos(sel.focusNode, sel.focusOffset) : null;
   for (const line of ET.ce.querySelectorAll(".ed-cel")) {
     const p = +line.dataset.p, s = +line.dataset.s, e = +line.dataset.e, { atoms } = txAtoms(o.paras[p]);
-    const now = [...line.childNodes].map(n => n.nodeType === 3 ? n.data : n.classList?.contains("ed-cem") ? "\ufffc" : n.nodeName === "BR" ? "" : n.textContent).join("");
+    const now = [...line.childNodes].map(n => n.nodeType === 3 ? n.data : n.classList?.contains("ed-cem") ? "\ufffc" : n.nodeName === "BR" ? "" : n.textContent).join("").replace(/\u200b/g, "");
     const was = atoms.slice(s, e).filter(a => !a.v).map(a => a.c ?? (a.br ? "" : "\ufffc")).join("");   // (a virtual space is not drawn)
     if (now === was) continue;
     const A = txChars(was), B = txChars(now);
@@ -1041,11 +1072,16 @@ function txOpenFormula(run) {                               // a formula: the ed
   ET.a = ET.f = { p: run.p, i: run.i };
   txFormula({ p: run.p, i: run.i });
 }
+function txOnFormulaEdge(box, run, x) {                     // a formula drawn on the page, with no words on that side: its first or last 4 pt
+  const o = edFind(edObjects(run.ref.fk, ED.q), run.ref.id), { atoms, soft } = txAtoms(o.paras[run.p]), [before, after] = txFormulaFree(atoms, soft, run.i);
+  const r = box.getBoundingClientRect(), z = Math.min(4 * edSurfaceOf(run.ref).s, r.width / 4);
+  return before && x <= r.left + z || after && x >= r.right - z;
+}
 function txFormulaAt(x, y) {                                // a click on a drawn formula, at a point (under the outline of what is picked too)
   if (ED.showOrig) return false;
   const target = document.elementsFromPoint(x, y).find(e => e.closest?.(".maths, .ed-cem") && e.closest(".ed-sheet"));
   const box = target?.closest(".maths, .ed-cem"), run = box && txRunOfBox(box);
-  if (!run) return false;
+  if (!run || txOnFormulaEdge(box, run, x)) return false;   // (its edge: the caret beside it, as where the click starts typing)
   txOpenFormula(run);
   return true;
 }

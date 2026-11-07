@@ -266,7 +266,11 @@ Nothing else moves. In a cell it moves what is under its foot in the cell, and i
 
 ## Formulas
 
-A formula is one chip in its line. A click, Ctrl+M, or Formula opens the editor (`txFormula`):
+A formula is one chip in its line. A click, Ctrl+M, or Formula opens the editor (`txFormula`). On a side with no words
+beside it on its line, its edge, 4 pt into it and 5 past it, puts the caret there instead (`txCeEdge`, `txOnFormulaEdge`),
+a zero-width character holding the caret (`txCeGuard`), as Firefox draws none beside a formula otherwise.
+
+The editor:
 
 - **MathLive**: typed as it looks, with keys in three tabs (`TX_PAL`, `ed-fxtab`) and its keyboard on touch.
 - **Prints as**: drawn by MathJax, tuned as the converter's, in its document's style (`edTypeset`), 100 ms after each

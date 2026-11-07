@@ -389,6 +389,19 @@ async function typing() {
   await page.keyboard.press("Shift+ArrowRight");
   const lit = await page.evaluate(() => ({ a: ET.a.i, f: ET.f.i, lit: document.querySelectorAll(".ed-cemon").length }));
   check(lit.a === 1 && lit.f === 2 && lit.lit === 1, "typing: Shift+→ selects a formula, lit", JSON.stringify(lit));
+  // a caret before a formula starting the text stands in a character of no width; its edge's click puts it there, its middle's opens it
+  await page.evaluate(() => { const o = txObj(); o.paras[0].runs.unshift({ tex: "y" }); ET.a = ET.f = { p: 0, i: 0 }; txCeRender(); });
+  const guard = await page.evaluate(() => { const sel = getSelection(), z = $(".ed-cez"); return { in: sel.focusNode.parentElement === z, w: z.getBoundingClientRect().width, at: txCePos(sel.focusNode, sel.focusOffset).i }; });
+  check(guard.in && guard.w < 0.01 && guard.at === 0, "typing: the caret before a formula stands in a character of no width", JSON.stringify(guard));
+  const edgeL = await page.evaluate(() => { ET.a = ET.f = { p: 0, i: 3 }; txDraw(); const r = $(".ed-cem").getBoundingClientRect(); return { x: r.left - 2, y: r.top - 3 }; });
+  await page.mouse.click(edgeL.x, edgeL.y);
+  check(await page.evaluate(() => ET?.f.i === 0 && !FX), "typing: a click on a starting formula's edge puts the caret before it", JSON.stringify(await page.evaluate(() => ET?.f)));
+  const middle = await page.evaluate(() => { const r = $(".ed-cem > i").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await page.mouse.click(middle.x, middle.y);
+  check(await page.evaluate(() => !!FX), "typing: a click on a formula's middle still opens it");
+  await page.evaluate(() => { edPopClose(); ET.a = ET.f = { p: 0, i: 0 }; txRefocus(); txDraw(); });
+  await page.keyboard.press("Delete");
+  await page.evaluate(() => { ET.a = ET.f = { p: 0, i: 1 }; const { atoms } = txAtoms(txObj().paras[0]); ET.a = { p: 0, i: atoms.findIndex(a => a.tex === "x") }; ET.f = { p: 0, i: ET.a.i + 1 }; txDraw(); });
   await page.keyboard.press("Delete");
   check(await page.evaluate(t => !edFind(edObjects(t.fk), t.id).paras[0].runs.some(r => r.tex === "x"), t), "typing: Delete takes the selected formula away");
   // lines typed past the piece's foot: the piece grows to hold them, and undo takes it back
