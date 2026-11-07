@@ -403,13 +403,13 @@ await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no")
   state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
 await until(() => document.querySelector(".bd-book .bd-page"));
 {                                                               // (a new paper is a test; Exam pages turns the exam's on)
-  const exam = () => page.evaluate(() => { const box = $("[data-bd-exam]"); return { on: box.checked, mixed: box.indeterminate, count: $(".bd-examfold").textContent.trim() }; });
+  const exam = () => page.evaluate(() => { const box = $("[data-bd-exam]"); return { on: box.checked, mixed: box.indeterminate, count: $(".bd-examfold .bd-link").textContent.trim() }; });
   const test = await page.evaluate(() => ({ first: $(".bd-page").dataset.kind, firstQ: !!$(".bd-page .bd-block[data-first]"), sheets: $$('.bd-page:is([data-kind="sheet"], [data-kind="cover"])').length }));
   const none = await exam();
   await page.click(".bd-exam > .bd-setrow > .check");
   await until(() => document.querySelector('.bd-page[data-kind="cover"]'));
   const all = await exam();
-  if (!(await page.$(".bd-exampieces"))) await page.click(".bd-examfold");
+  if (!(await page.isVisible(".bd-exampieces"))) await page.click(".bd-examfold");
   await page.click('.bd-exampieces .check:has([data-bd-set="cover"])');
   const some = await exam();
   await page.click(".bd-exam > .bd-setrow > .check");
@@ -530,7 +530,7 @@ const docNames = (await page.$$eval(".bd-printlist .check-label b", els => els.m
 check(docNames === "Question paper,Answer booklet,Marking scheme", "Print lists both booklets by name, and the marking scheme", docNames);
 const printed = await page.evaluate(() => {                     // (the print view: each document's pages, each sheet A4 at 96 px an inch)
   const view = bdPrintView(BD.docs), sheets = [...view.querySelectorAll(".pv-sheet")].map(s => s.getBoundingClientRect());
-  return { sheets: sheets.length, pages: BD.docs.reduce((n, d) => n + (d.ms ? d.ms.length : d.book.pages.length), 0),
+  return { sheets: sheets.length, pages: BD.docs.reduce((n, d) => n + bdDocCount(d), 0),
            a4: sheets.every(r => Math.abs(r.width - 793.7) < 0.5 && Math.abs(r.height - 1122.5) < 0.5) };
 });
 check(printed.sheets === printed.pages && printed.a4, "the print view: every page of them, each on an A4 sheet", JSON.stringify(printed));
@@ -1058,12 +1058,12 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to the exam has Undo", JSON.stringify(reset));
   const apart = await page.evaluate(() => {                  // (a sheet the SQA issues apart, as course.json's separate marks one)
     const s = C.sheets[0]; if (!s) return null;
-    s.separate = true; const was = BD.L.sheets[s.id]; delete BD.L.sheets[s.id];
+    s.separate = true; const was = BD.L.sheets[s.id]; BD.L.sheets[s.id] = true;
     const out = { off: !sheetOn(s.id), line: cvFacts().sheets("") };
-    delete s.separate; if (was != null) BD.L.sheets[s.id] = was;
+    delete s.separate; if (was != null) BD.L.sheets[s.id] = was; else delete BD.L.sheets[s.id];
     return out;
   });
-  check(!apart || (apart.off && /^Reference may be made to the /.test(apart.line) && !/ on page/.test(apart.line)), "a sheet issued apart is out of the paper by default, its cover naming it", JSON.stringify(apart));
+  check(!apart || (apart.off && /^Reference may be made to the /.test(apart.line) && !/ on page/.test(apart.line)), "a sheet issued apart is never in the paper, even one switched on in a saved paper, its cover naming it", JSON.stringify(apart));
   await page.evaluate(() => { CV.words.line = CV_WORDS.line; state.basket = []; });
 }
 await page.evaluate(async () => { await loadCourse("higher-physics"); });
@@ -1705,10 +1705,10 @@ await buildIn("n5-design-and-manufacture");
 await page.evaluate(() => { C.sheets = [{ id: "data", title: "Data Booklet", separate: true, pages: [{ src: "/x.png" }] }]; });
 booked = await covered(false);
 const namedBooklet = /Reference may be made to the Data Booklet/.test(booked[0].cover) && !booked[0].kinds.includes("sheet");
-await page.evaluate(() => { BD.L.sheets.data = true; });
-booked = await covered(false);
-check(namedBooklet && booked[0].kinds.includes("sheet"), "a technology's data booklet: named on the cover, its pages printed when put in", JSON.stringify(booked[0].kinds));
-await page.evaluate(() => { delete BD.L.sheets.data; state.basket = []; });
+const apartDoc = await page.evaluate(() => { BD.L.sheets.data = true; const inPaper = bdBooklets(false)[0].pages.some(p => p.kind === "sheet"), d = bdDocs().find(x => x.apart);
+  const pg = d && bdDocPages(d)[0], offered = !bdLayout().includes("data-bd-sheet"); delete BD.L.sheets.data; state.basket = [];
+  return { inPaper, offered, name: d?.name, n: d && bdDocCount(d), kind: pg?.dataset.kind }; });
+check(namedBooklet && !apartDoc.inPaper && apartDoc.offered && apartDoc.name === "Data Booklet" && apartDoc.n === 1 && apartDoc.kind === "sheet", "a technology's data booklet: named on the cover, never in the paper or Layout, a document of its own to print", JSON.stringify(apartDoc));
 // (AH Engineering Science's worksheets, on Higher Design and Manufacture's questions until it is exported: in the answer
 // booklet in place of the part's space, the paper's number over the printed one, named on the question paper's cover)
 await buildIn("higher-design-and-manufacture");

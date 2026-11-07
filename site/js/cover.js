@@ -89,7 +89,7 @@ function cvField({ key, label, kind, n, w }, edit) {
 }
 function cvFacts() {                                      // (what a cover's words are made from: the paper's marks, its pages, its layout)
   const L = BD.L, { groups, mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
-  const apart = C.sheets.filter(s => s.separate && !sheetOn(s.id));   // (a booklet of its own, not in the paper: named, as the SQA's covers do)
+  const apart = C.sheets.filter(s => s.separate);   // (a booklet of its own, never in the paper: named, as the SQA's covers do)
   const refs = [...sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`), ...apart.map(s => `the ${s.title}`)];
   const worksheets = bdWorksheets().map(w => w.name);
   return { mcq: bdMarksOf(mcq), written: bdMarksOf(written), two: bdTwo(), worksheets: worksheets.length ? `question${worksheets.length > 1 ? "s" : ""} ${bdAnd(worksheets)}` : "", space: L.space, extra: L.extra, grid: L.space && L.grid && paperItems().grid.length ? where.grid : "", how: where.how,

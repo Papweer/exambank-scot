@@ -63,8 +63,13 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-group .fgroup-title { margin: 0; }
 .bd-setrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-height: var(--ctl-sm); }   /* (the control under its name where both don't fit) */
 .bd-setrow .tabs.choice button { padding-inline: 6px; }   /* (narrow enough for its row beside a scrollbar) */
-.bd-examfold { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }   /* (Exam pages: its count folds them) */
+.bd-exam > .bd-setrow { flex-wrap: nowrap; justify-content: flex-start; gap: 10px; }
+.bd-examall { flex: none; }
+.bd-examall .check-label { display: none; }
+.bd-examfold { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: var(--ctl-sm); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }   /* (Exam pages: its name and count fold them) */
+.bd-examfold .bd-link { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .bd-examfold .icon { width: 14px; height: 14px; }
+.bd-exampieces[hidden] { display: none; }
 .bd-exampieces { display: flex; flex-direction: column; gap: 2px; padding-left: 28px; }
 .bd-examcount { padding-left: 28px; }
 .bd-setnote { margin-top: -2px; color: var(--subtext0); font-size: .88em; }

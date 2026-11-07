@@ -387,7 +387,8 @@ desktop (`bdBarTools`).
 ### The layout settings (`bdLayout`)
 
 A new paper is a test: the exam's pages and sheets are off. **Exam pages** is a tick box over those the paper has room
-for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`), folding open.
+for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as last chosen (`bdexam`); until one is chosen
+they are open where the panel then needs no scrolling (`bdExamFit`).
 
 | Setting | Values | Notes |
 |---|---|---|
@@ -400,7 +401,7 @@ for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`), folding open.
 | Exam pages: Multiple choice answer grid | On/off | Only with space and questions a grid can take |
 | Exam pages: Answer grid instructions | On/off | Only with the grid |
 | Exam pages: Extra answer pages | On/off, 1–6 | Only with space |
-| For the questions: each sheet | On/off | Off |
+| For the questions: each sheet printed in the paper | On/off | Off |
 | For the questions: Additional graph paper and diagrams | On/off | What questions bring to the back (`bdBackOf`); off, those pages and the line naming them go |
 | Questions: Numbering | Per section, Throughout | Not where the family fixes it |
 | Questions: Relabel parts | On/off | (`bdLabels`) |
@@ -424,7 +425,7 @@ page starts a question's marking on its own page (`BD.msbreaks`). Switching keep
 ### Export, keeping and sharing
 
 - **Print…** lists the paper's documents with page counts, ticked, and any page running past its foot (`bdPrintWindow`,
-  `bdDocs`). A paper's maps (`bdMaps`) each have a PDF button, one page at printed size (`pdfMap`), never printed with
+  `bdDocs`). A sheet issued as its own booklet (`separate`) is listed too, unticked. A paper's maps (`bdMaps`) each have a PDF button, one page at printed size (`pdfMap`), never printed with
   the A4 documents. Print draws into the print view (`bdPrintView`, `bdPrint`):
   - each page on its own A4 sheet (`.pv-sheet`, `@page`);
   - screen marks left out;
@@ -462,7 +463,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | Step | What it puts in |
 |---|---|
 | `cover` | The cover, when Covers is on |
-| `sheets` | The course's sheets that are on. One issued as its own booklet (`separate`) is off until switched on, and the cover names it |
+| `sheets` | The course's sheets that are on. One issued as its own booklet (`separate`) is never in the paper: the cover names it, and the Print window offers it |
 | `section:<k>` | A section's heading and questions (`ownNameOf`) |
 | `sections` | Every section the booklet holds: `of`, or all |
 | `spaces` | A separate answer booklet's spaces, under each number in the margin |

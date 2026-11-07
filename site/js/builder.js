@@ -412,8 +412,9 @@ const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.
   `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
-// The exam's pages that the paper has room for: each a tick box under Exam pages, which is ticked with all of them,
-// shows − with some, and ticks them all (or, all ticked, none); its count folds them (kept: bdexam)
+// The exam's pages that the paper has room for: each a tick box under Exam pages, whose box is ticked with all of them,
+// shows − with some, and ticks them all (or, all ticked, none); its name and count fold them. Folded or open as last
+// chosen (bdexam); until one is chosen, open where the panel then needs no scrolling (bdExamFit)
 function bdExamPieces() {
   const L = BD.L, grid = paperItems().grid.length && L.space;
   return [{ k: "cover", on: L.cover, l: "Covers", after: cvEditLink() },
@@ -423,18 +424,36 @@ function bdExamPieces() {
           ...L.space ? [{ k: "extra", on: L.extra > 0, l: "Extra answer pages" }] : []];   // (made only with answer space)
 }
 function bdExamHtml() {
-  const L = BD.L, ps = bdExamPieces(), n = ps.filter(p => p.on).length, open = store.get("bdexam") === "open";
+  const L = BD.L, ps = bdExamPieces(), n = ps.filter(p => p.on).length, open = bdExamOpen();
   const piece = p => p.k === "extra" ? `${checkbox(`data-bd-extra ${p.on ? "checked" : ""}`, p.l)}${p.on ? `<div class="bd-examcount">${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 1], ["More", L.extra < 6])}</div>` : ""}`
     : `<div class="bd-setrow">${checkbox(`data-bd-set="${p.k}" ${p.on ? "checked" : ""}`, p.l)}${p.after || ""}</div>`;
-  return `<div class="bd-group bd-exam"><div class="bd-setrow">${checkbox(`data-bd-exam ${n === ps.length ? "checked" : ""} data-mixed="${n && n < ps.length ? 1 : 0}"`, "<b>Exam pages</b>")}
-      <button class="bd-link bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Fold them" : "Each of them"}">${n} of ${ps.length}${icon(open ? "up" : "down")}</button></div>
-    ${open ? `<div class="bd-exampieces">${ps.map(piece).join("")}</div>` : ""}</div>`;
+  return `<div class="bd-group bd-exam"><div class="bd-setrow">${checkbox(`data-bd-exam aria-label="All the exam's pages" ${n === ps.length ? "checked" : ""} data-mixed="${n && n < ps.length ? 1 : 0}"`, "", "", "bd-examall")}
+      <button class="bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Fold them" : "Each of them"}"><b>Exam pages</b><span class="bd-link">${n} of ${ps.length}${icon(open ? "up" : "down")}</span></button></div>
+    <div class="bd-exampieces"${open ? "" : " hidden"}>${ps.map(piece).join("")}</div></div>`;
+}
+const bdExamOpen = () => { const kept = store.get("bdexam"); return kept ? kept === "open" : BD.examFit?.open ?? true; };
+// Whether it fits, once for a height of screen and for a paper empty or not (not at each change, which would fold the
+// list under the pointer): the panel drawn open, measured; hidden (a narrower screen's Layout, not open), not known yet
+function bdExamFit(main) {
+  const side = $(".bd-right", main), key = `${innerHeight}|${!paperItems().all.length}`;
+  if (store.get("bdexam") || BD.examFit?.key === key || !side?.offsetHeight) return;
+  bdExamShow(main, true);
+  BD.examFit = { key, open: side.scrollHeight <= side.clientHeight };
+  bdExamShow(main, BD.examFit.open);
+}
+function bdExamShow(main, open) {
+  const fold = $(".bd-examfold", main);
+  if (!fold) return;
+  $(".bd-exampieces", main).hidden = !open;
+  fold.setAttribute("aria-expanded", open);
+  fold.title = open ? "Fold them" : "Each of them";
+  $(".bd-link", fold).lastElementChild.replaceWith(html(icon(open ? "up" : "down")).firstChild);
 }
 function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
 // right), then Exam pages, what the questions use (each sheet and the graph paper: the maintainer, 2026-11-03), Questions
 function bdLayout() {
-  const L = BD.L, hand = BD.space.size, time = bdTime(), typed = CV.words.time?.trim();   // (typed: the cover's own words for it, which the marks no longer reach)
+  const L = BD.L, hand = BD.space.size, time = bdTime(), typed = CV.words.time?.trim(), inPaper = C.sheets.filter(s => !s.separate);   // (typed: the cover's own words for it, which the marks no longer reach)
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
   const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
@@ -445,7 +464,7 @@ function bdLayout() {
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${bdExamHtml()}
-    ${C.sheets.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+    ${inPaper.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${inPaper.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
       ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}`) : ""}
     ${group("Questions", `${bdFormat().numbering ? "" : row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
       ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
@@ -646,21 +665,23 @@ function bdDocs() {                                        // the paper's docume
   const papers = bdBooklets(false), abs = bdAnswerBooks() ? bdBooklets(true) : [];
   return [...papers.map((book, k) => ({ key: `p${k + 1}`, name: papers.length > 1 ? bdBookName(book.def) : "The paper", books: papers, book })),
           ...abs.map((book, k) => ({ key: `a${k + 1}`, name: abs.length > 1 ? bdBookName(book.def) : "The answer booklet", books: abs, book })),
-          { key: "ms", name: "Marking scheme", ms: bdSchemePages() }];
+          { key: "ms", name: "Marking scheme", ms: bdSchemePages() },
+          ...C.sheets.filter(s => s.separate).map(s => ({ key: `sheet-${s.id}`, name: s.title, apart: s }))];   // (issued apart: ticked if wanted, bdPrintWindow)
 }
 function bdDocPages(d) {                                   // (a booklet's covers and instructions refer to pages of its own set)
   if (d.ms) return d.ms;
+  if (d.apart) { const pages = d.apart.pages.map(({ src }) => ({ kind: "sheet", g: { x: 0, right: PAGE.w, bottom: PAGE.h }, src, sheet: d.apart.id, alt: d.apart.title })); return pages.map((pg, k) => bdPage(pg, k, false, { pages, def: {} })); }
   const was = BD.pagesNow;
   BD.pagesNow = d.books;
   const out = d.book.pages.map((pg, k) => bdPage(pg, k, k === d.book.pages.length - 1, d.book));
   BD.pagesNow = was;
   return out;
 }
-const bdDocCount = d => d.ms ? d.ms.length : d.book.pages.length;
-const bdDocOver = d => d.ms ? d.ms.map((a4, k) => "over" in a4.dataset ? k + 1 : 0).filter(Boolean) : d.book.pages.map((pg, k) => pg.over ? k + 1 : 0).filter(Boolean);
+const bdDocCount = d => d.ms ? d.ms.length : d.apart ? d.apart.pages.length : d.book.pages.length;
+const bdDocOver = d => d.apart ? [] : d.ms ? d.ms.map((a4, k) => "over" in a4.dataset ? k + 1 : 0).filter(Boolean) : d.book.pages.map((pg, k) => pg.over ? k + 1 : 0).filter(Boolean);
 function bdPrintWindow() {
   const docs = BD.docs ||= bdDocs();
-  BD.printing ||= new Set(docs.map(d => d.key));
+  BD.printing ||= new Set(docs.filter(d => !d.apart).map(d => d.key));
   const row = d => { const n = bdDocCount(d), over = bdDocOver(d);
     return checkbox(`data-bd-print="${d.key}" ${BD.printing.has(d.key) ? "checked" : ""}`, `<b>${d.name}</b>${over.length ? `<small class="bd-printover">${over.length > 1 ? "Pages" : "Page"} ${over.join(", ")} ${over.length > 1 ? "run" : "runs"} past the page</small>` : ""}`,
       `<span class="count">${plural(n, "page")}</span>`); };
@@ -1083,6 +1104,7 @@ function renderBuild(main) {
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
   const exam = $("[data-bd-exam]", main);
   if (exam) exam.indeterminate = exam.dataset.mixed === "1";   // (some of the exam's pages: −)
+  bdExamFit(main);
   $("#bd-rowpv")?.remove();
   bdObs.disconnect();
   const scroll = $(".bd-scroll", main);
@@ -1284,7 +1306,7 @@ document.addEventListener("contextmenu", ev => { if (bdDrag?.touch && ev.target.
 document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
 
 // ---------- actions ----------
-const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };
+const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); bdExamFit(el); } };
 const bdCloseLayer = () => { $("#layer").innerHTML = ""; };
 document.addEventListener("click", ev => {
   if (state.page !== "build") return;
@@ -1317,7 +1339,7 @@ document.addEventListener("click", ev => {
     case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space back to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = Math.max(1, Math.min(6, BD.L.extra + +d.d)); return redraw();   // (none: its tick box)
-    case "bd-examfold": store.set("bdexam", store.get("bdexam") === "open" ? "folded" : "open"); return redraw();
+    case "bd-examfold": store.set("bdexam", bdExamOpen() ? "folded" : "open"); return redraw();
     case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)
     case "bd-zoom": {
       const p = BD.z / PRINT;
