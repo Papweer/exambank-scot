@@ -71,7 +71,7 @@ node pipeline/run/cli.ts serve                           # the review page: http
 node pipeline/run/cli.ts export-site --course C          # the site's dataset, site/data/<course>/
 node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why SELECTOR]   # what was read, which rule decided
 
-COURSE=C .venv/bin/python tools/classify.py run --papers P   # the labels by a model: paid, a batch, waits for the maintainer
+COURSE=C .venv/bin/python tools/classify.py run --papers P   # the labels by a model: paid, a batch, needs approval first
 COURSE=C .venv/bin/python tools/classify.py merge             # the answers into the classification files
 COURSE=C .venv/bin/python tools/classify.py challenging       # the labels against the statistics and the course reports
 COURSE=C .venv/bin/python tools/check.py                      # the classification files' consistency
@@ -123,7 +123,7 @@ The full list, with reasons: [docs/README.md](docs/README.md#working-rules).
 - Converter fixes are general rules about the documents, never code for one question. Find a varying measure's cause
   in the raw data before fitting a value to it; a per-document value only for a real per-document setting, named.
 - The classification is the only paid model run: once per question, every request through the Batch API, and a batch
-  run waits for the maintainer. The conversion uses no model.
+  run needs approval first. The conversion uses no model.
 - `courses/<course>/review.json` is written by the review page while someone reviews: never stash, reset or check it
   out, and commit it on its own.
 - The site is not public yet: no migrations or compatibility code.

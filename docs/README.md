@@ -35,8 +35,7 @@ Contents:
 
 **Adding a subject.**
 
-1. [courses/subjects.md](courses/subjects.md): which courses the site takes, and what a new subject needs that the
-   site does not do yet.
+1. [courses/subjects.md](courses/subjects.md): which courses the site takes, and what the site handles.
 2. [courses/adding_a_course.md](courses/adding_a_course.md): the steps from the PDFs to the site, each with its checks
    and pitfalls.
 3. [courses/classification.md](courses/classification.md) for the labels (the only paid step), and
@@ -75,7 +74,7 @@ Contents:
 | [converter/5_assembly.md](converter/5_assembly.md) | Stage 5: frames, answer space, scheme frames, corrections and text overrides, options, re-setting, the question and work files, figure files, the site export |
 | [converter/6_checks.md](converter/6_checks.md) | Stage 6: the checks and their codes, the comparison, the review list, the review page, verdicts and digests, how a flag is cleared |
 | [courses/adding_a_course.md](courses/adding_a_course.md) | Adding a course step by step: what a course owns, `course.json`, the index, conversion, the classification, the export and the site |
-| [courses/subjects.md](courses/subjects.md) | The SQA subjects: what the site leaves out, the courses in the bank, what other subjects need, the order of work, where the papers are, permission |
+| [courses/subjects.md](courses/subjects.md) | The SQA subjects: what the site leaves out, the courses in the bank, what the site handles and what is still to build, exam changes, where the papers are, permission |
 | [courses/classification.md](courses/classification.md) | The labels: the fields, the definitions, the course reports and item statistics, the model pass, the classification files, the checks, fixes by hand, cost |
 | [fonts.md](fonts.md) | sqa-font, sqa-code and sqa-serif: why traced, the sources, tracing, building, signs at two widths, checking |
 
@@ -133,8 +132,9 @@ The standing rules a change to the project keeps. Each file's Decisions section 
 
 ## Keeping the docs
 
-- The docs describe the project as it is, in the present tense: no history, plans or validation records. Git keeps the
-  history. A standing decision that constrains a future change goes in its file's Decisions section, with its reason.
+- The docs describe the project as it is, in the present tense, and concisely: no history, plans, validation records,
+  past faults, dated attributions or counts that drift. Git keeps the history. A standing decision that constrains a
+  future change goes in its file's Decisions section, with its reason in a line.
 - A change to the code changes its doc in the same commit. A new command, option, file, field or constant that someone
   would look up goes in the file of its area.
 - Code comments cite a doc by its path and heading (`docs/converter/3_structure.md`, "Tables"), never a section number.
