@@ -1,11 +1,8 @@
 # The question format and the site's dataset
 
-Every question in the bank and every question a user makes or edits uses one shape, the same for every SQA course:
-format 1. A question holds its content, positioned objects drawn as the paper prints them, and its
-metadata. This file covers the rules the format serves, files and ids, the question and its pieces,
-every object type and field, marking schemes in the format, the development export, the site's dataset, and what the
-browser keeps (the bank format). How it is drawn is [site/rendering.md](site/rendering.md); how the converter makes it
-is [converter/5_assembly.md](converter/5_assembly.md).
+Every question in the bank and every question a user makes or edits has one shape: format 1. A question holds its
+content, positioned objects drawn as the paper prints them, and its metadata. Drawing:
+[site/rendering.md](site/rendering.md). Making it: [converter/5_assembly.md](converter/5_assembly.md).
 
 Contents:
 
@@ -23,31 +20,23 @@ Contents:
 
 ## The rules the format serves
 
-- **Near-identical, and an edit changes nothing else.** A converted question looks as the paper printed it: the same
-  lines, breaks and positions; small differences in how text or maths is set are fine where the content is the same.
-  The site draws every question from its objects, the same way for display and for editing, so starting to edit
-  changes nothing: change a 1 to a 2 and save, and nothing else moves.
-- **Positioned objects, not reflowing text.** Anything with its own place is an object with its own `x` and `y`.
-  Inside an object only simple, visible rules apply (line spacing, paragraph spacing, alignment); anything they do not
-  place where the paper has it is its own object. Nothing re-flows across objects.
-- **Lines are data.** A text stores every printed line end, soft (the line wrapped there) or forced. The browser never
-  wraps text, so unedited text matches the paper line for line; an edit breaks lines again from the edited one only
-  ([site/rendering.md](site/rendering.md#re-breaking-rebreakjs)).
-- **The paper's chrome is never content.** The question number, part labels, marks and option letters are slots,
-  filled when drawn, so a built paper renumbers and relabels them; the answer space is a part's measure, not a drawing.
-- **Maths is LaTeX, drawn by MathJax.** A formula is a formula run inside its text (or a text holding only it, for a
-  display equation), drawn by MathJax tuned to look like MathType. Text the papers set as text stays text, symbols
-  included ("8.5500 × 10⁻¹³ J"; chemistry's equations with their → and ⇌). Variables are maths everywhere. Formulas are
-  never drawn from the printed glyphs.
-- **The house fonts.** All text is in sqa-font, what a document prints in Trebuchet MS in sqa-scheme (sqa-font's
-  drawings on Trebuchet MS's printed widths), code in sqa-code, and what a house-font paper prints in Times (the older
-  Computing Science papers' code, a flowchart, a mock web page) in sqa-serif ([fonts.md](fonts.md)). Papers in other
-  fonts are re-set in sqa-font ([converter/5_assembly.md](converter/5_assembly.md)). Text in a face none of these draws
-  (a mock-up in Calibri, a display face) is drawn into its figure, not set as text.
+- **Near-identical, and an edit changes nothing else.** A converted question has the print's lines, breaks and
+  positions. The site draws it from its objects the same way for display and editing, so change a 1 to a 2 and nothing
+  else moves.
+- **Positioned objects, not reflowing text.** Anything with its own place is an object with `x` and `y`. Inside one only
+  line spacing, paragraph spacing and alignment apply. Nothing re-flows across objects.
+- **Lines are data.** A text stores every printed line end, soft or forced. The browser never wraps; an edit breaks
+  lines from the edited one only ([site/rendering.md](site/rendering.md#re-breaking-rebreakjs)).
+- **The paper's chrome is never content.** The number, labels, marks and option letters are slots, filled when drawn;
+  the answer space is a part's measure.
+- **Maths is LaTeX, drawn by MathJax** tuned to MathType, as a run inside its text. Text the papers set as text stays
+  text, symbols included (chemistry's equations). Formulas are never drawn from the printed glyphs.
+- **The house fonts.** Text in sqa-font, what prints in Trebuchet MS in sqa-scheme, code in sqa-code, and a house
+  paper's Times in sqa-serif ([fonts.md](fonts.md)). Other fonts are re-set. Text in a face none of these draws is drawn
+  into its figure.
 - **Marking schemes are drawn as printed**, each subject's look being data ([Marking schemes](#marking-schemes)).
-- **Groups.** A figure is a group of its drawing and the text on it; a multiple-choice option a group of its letter
-  slot and what it holds; a table's cells place their children. Moving a group moves its children; resizing it scales
-  everything in it.
+- **Groups.** A figure is its drawing and the text on it; an option its letter slot and what it holds. Resizing a group
+  scales everything in it.
 - **No backwards compatibility** until the site is public: the format changes and old data is not migrated.
 
 ## Files and ids
@@ -100,16 +89,16 @@ Contents:
 | `answer` | A multiple-choice question's right letter: its whole marking |
 | `marks` | The question's marks; a question with `alternatives`, one alternative's |
 | `ms_grid` | A question of your own: where its marking rows print the number and each level's label, `{num, ms}`, each `{c (the column), x, y}`, from the scheme it was ruled from, for rows that do not have them yet |
-| `additional` | Added by `site/build.py` from `courses/<course>/additional.json`, the course's hand list: what the paper offers again, a copy at the back of a built paper. Each `{part, from, object, kind}`: `part`, the part it belongs to (`"q"`: the whole question); `from`, the piece holding it where that is not `part`; `object`, which of that piece's figure groups, tables and pictures, in order, counted from 1 (left out where it has one), or a list of them, drawn at their places in the piece; `kind`, what the paper calls it: `diagram`, `grid`, `table`, `map`; `line`: `"below"` where the paper prints its "(An additional diagram…)" line under the diagram and any words under that, not over it (the bank's text does not hold these lines: the builder writes them) |
-| `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"; N5 History 2022-23's "[Now attempt either question 29(a) OR 29(b)]"): its alternatives' top-level labels, `["A", "B"]` or `["a", "b"]`, each of whose parts add up to `marks`; absent elsewhere |
+| `additional` | From `additional.json`, by `site/build.py`: what the paper offers again, at the back of a built paper. Each `{part, from, object, kind, line}`: `part` (`"q"`: the whole question); `from`, the piece holding it where not `part`; `object`, which of that piece's figures, tables and pictures, from 1, or a list; `kind`: `diagram`, `grid`, `table`, `map`; `line`: `"below"` where its line prints under the diagram |
+| `alternatives` | A question answered one way of several: top-level labels, `["A", "B"]` or `["a", "b"]`, each adding up to `marks` |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |
-| `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's; in a course answered in a booklet, also one whose printed parts are marked together (its classification's one part "q": Higher Geography's "(a) …, and (b) …") |
-| `credits` | Where its paper printed any: the acknowledgements of others' material in it, `[{text, parts?, what?}]`: `text` the credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of its reference: the material it names, the picture's place, the label before its credit ("Fig 4A", "Source A", "Case Study", "(Top image)", "Supplementary sheet"). The site shows a part's only where the part is drawn; a copy keeps them. |
+| `space`, `space_style` | A written question that is one part: its answer space and ruling, as a part's; in a booklet course, also one whose printed parts are marked together |
+| `credits` | Acknowledgements, `[{text, parts?, what?}]`: the credit, the parts it names, and the rest of its reference ("Source A", "(Top image)"). A part's show only where it is drawn; a copy keeps them |
 | `style`, `ms_style` | The measured typography of the paper and of its scheme (below) |
-| `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names (converted as its content is, printed apart from it, shown in the panel beside the question: the maintainer's decision), a source a part names carrying `part` |
+| `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names, a source a part names carrying `part` |
 | `ms`, `ms_head` | The scheme's frames, by key, and its header row ([Marking schemes](#marking-schemes)); `ms` is `{}` for multiple choice |
-| `principles` | Where its scheme marks by type of question (the social subjects): `{set, types}`, its course revision's set of marking principles in the course's `principles.json` and the keys of its types there (`["explain", "discuss"]`; the set's general principles go with every question of it) ([Marking schemes](#marking-schemes)) |
+| `principles` | Where its scheme marks by type: `{set, types}`, its set in `principles.json` and its types' keys ([Marking schemes](#marking-schemes)) |
 | `maths` | Every formula typeset (below) |
 | `maths_styles` | Where it has formulas: each document's equation style (below) |
 | `created`, `modified`, `derived_from` | Yours only ([the bank format](#what-the-browser-keeps-the-bank-format)) |
@@ -122,16 +111,15 @@ Contents:
 | `parent` | The part it is under; absent at the top level |
 | `marks` | Its marks; `null` on a lead-in, a part that only groups others |
 | `meta.material` | What it does with the material printed for it (a `source:` piece, or a supplementary sheet): `uses` (its answer needs it), `helps` (it can be answered alone, but the material makes it easier) or `context` (it only sets the scene). `uses` and `helps` open the material beside it; `context` a closed tab |
-| `space` | The answer space it had on its paper (pt). A course answered in a separate answer booklet (`"answers": "booklet"` in `course.json`: AH Mathematics, Higher and AH Design and Manufacture): its space in that booklet, the SQA's booklet's where published (`answer_space.json`), else its marks × the booklets' space a mark, at most 690 pt (a page) |
-| `space_style` | How the paper rules the space, where it does (Computing Science's papers, and many since; set in the editor too: Blank, Lines or Box): `{k: "lines", first, pitch, x0, x1}`, lines from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame; or `{k: "box", top, pad, x0, x1}`, a box from `top` to `pad` above its foot. Absent in a booklet course. |
+| `space` | The answer space on its paper (pt). A booklet course: its space in the booklet (`answer_space.json`), else marks × a mark's space, at most 690 pt |
+| `space_style` | How it is ruled: `{k: "lines", first, pitch, x0, x1}` or `{k: "box", top, pad, x0, x1}`. Absent in a booklet course |
 | `meta` | Its labels: `topic`, `skills`, `kind`, `formulas` (the relationships it uses), `routine`, `challenging`, `commands` (the command words its own text asks with, else its nearest ancestor's). Every part has it; a lead-in's are null and empty. |
 | `depends_on` | The earlier parts it uses |
 | `given` | What a paper prints for them when they are left out: runs, so powers show as printed (`[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`), a formula a formula run (`{"tex": "y=2e^{5x}"}`) drawn from the question's `maths` at the question's text size |
 
 ### meta
 
-The classification ([courses/classification.md](courses/classification.md)) as the site uses it, added by the site
-export from the course's classification files (`pipeline/tools/sitequestion.ts`):
+The classification as the site uses it, added by the export (`pipeline/tools/sitequestion.ts`):
 
 | Field | What it is |
 |---|---|
@@ -145,29 +133,26 @@ export from the course's classification files (`pipeline/tools/sitequestion.ts`)
 | `dated_note` | A question whose answers rest on law, advice or current affairs that have changed: one short sentence, shown on the question |
 | `summary` | Yours only: its name, as you gave it (the editor's title, My library's Rename), in place of what it is called as made ("Your copy of …", its first words); empty or absent: that |
 
-A question of yours keeps its `meta` derived from its parts as the editor sets them: routine when every marked part
-is, challenging when any is ([site/editor.md](site/editor.md#the-questions-details)).
+A question of yours keeps its `meta` derived from its parts ([site/editor.md](site/editor.md#the-questions-details)).
 
 ### style and ms_style
 
-The measured typography of the question's paper (`style`) and its scheme (`ms_style`, written questions only): `size`
-(the body size, pt), `lf` (a line's pitch is `lf` × the largest size on it), `ps` (the space more before a paragraph,
-pt), `sup: {size, up}` and `sub: {size, down}` (a script's share of the size, and its shift as a share of the size it
-was set at). A re-set document carries its re-set style. A copy
-keeps both, so it renders exactly as the bank's.
+The measured typography of the paper (`style`) and scheme (`ms_style`): `size`, `lf` (a line's pitch over its largest
+size), `ps` (space before a paragraph), `sup: {size, up}` and `sub: {size, down}`. A re-set document carries its re-set
+style.
 
 ### maths and maths_styles
 
 `maths` maps each formula, as drawn, to its typeset: `{"<key>": {w, h, d, svg}}`, `w` its width, `h` its height over
 the baseline and `d` its depth under it, in pt at that size. The key is the size to two places, the formula's own
 settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`,
-`v<vec>` (numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths), `y<sy>`, as in
-`12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
-`<use href="#g…">` from the course's glyph sheet; in the development export and in a question of yours the outlines
-are in the SVG itself
-([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)). A question of yours keeps the entry of
-every formula it draws, and of every one its saved versions draw, and none other ([site/editor.md](site/editor.md#undo-drafts-and-saving));
-its draft carries its own. A file's `maths` keys are taken only in this form.
+`v<vec>` (numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths),
+`y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
+`<use href="#g…">` from the course's glyph sheet; in the development export and in a question of yours the outlines are
+in the SVG itself ([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)). A question of yours
+keeps the entry of every formula it draws, and of every one its saved versions draw, and none other
+([site/editor.md](site/editor.md#undo-drafts-and-saving)); its draft carries its own. A file's `maths` keys are taken
+only in this form.
 
 `maths_styles` holds each document's equation style, the paper's first and the scheme's second, measured from all of
 that document's formulas (`pipeline/maths/styles.ts`, `styleEntry`). A formula run's `eq` names its own (absent the
@@ -204,10 +189,10 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | Field | What it is |
 |---|---|
 | `w` | The width of the column it was set in (a paper's text edge; a scheme's rightmost rule) |
-| `ticks` | A tick-box question's options, where the paper prints boxes and no letters (the question's `ticks: true`): each `{key, at, box}`, `key` a letter never shown (`answer` is one), `at` the printed box `[x, y, w, h]` where a tick is drawn, `box` what a click takes, the box with the words or picture it labels |
+| `ticks` | A tick-box question's options: each `{key, at, box}`, `key` a letter never shown, `at` the printed box, `box` what a click takes |
 | `h` | Its least height: it is drawn as tall as its lowest object where that is lower (`frameHeight`) |
-| `x0` | Where something is printed left of x = 0 (a figure's labels in the margin, a two-digit number, old AH Mathematics' working): the frame's left edge, 0 or less |
-| `source` | The page regions it came from: `doc`, `page`, `rect` (the region on the page) and `at` (where the frame's origin sits on the page); a part printed over page breaks has one a page (up to five in the old AH Mathematics schemes), `dy` being where each starts in the frame (the paper builder cuts it only there) |
+| `x0` | The frame's left edge where something prints left of x = 0, 0 or less |
+| `source` | The page regions it came from: `doc`, `page`, `rect`, `at` (the origin on the page), `dy` (where each starts in the frame; the builder cuts only there) |
 | `objects` | Its objects ([Objects](#objects)) |
 | `spaces` | Answer space inside the piece with more of it after (below); the editor sizes, rules, moves and adds them |
 | `marks` | A marking row's max mark ([Marking schemes](#marking-schemes)) |
@@ -223,18 +208,13 @@ header row with their x = 0 in line, so frames whose tables share that rule line
 piece; the blank answer space is not, nor the lines or the empty box a paper rules it with. A part's own space is its
 `space`.
 
-**`spaces`**: answer space inside a piece with more of the piece after it ("Space for working" before an answer's
-template, the sciences' "Space for working and answer" with more of the part under it, the lines under "Reason 1"
-before "Reason 2", lines before the next part's lead-in): `[{y, h, k, note?, …}]`, `k` `blank`, `lines` or `box` with
-the fields `space_style` has. `note`, where a note heads it ("Space for working", a text of its own), is the note's top:
-from there to `y` the note, drawn only with the space. Every page but the paper builder closes these spaces up
-(`closeSpaces`), as it leaves out a part's own space; the builder sizes each as a part's own (named `a@1`: the first in
-part a's piece) and drops its note when it is closed; the editor shows them as printed.
+**`spaces`**: answer space inside a piece with more after it: `[{y, h, k, note?, …}]`, `k` `blank`, `lines` or `box`
+with `space_style`'s fields. `note` is the top of a note heading it, drawn only with the space. Every page but the
+builder closes these up (`closeSpaces`); the builder sizes each (named `a@1`); the editor shows them as printed.
 
 ### Merged parts
 
-A part printed in another part's frame (their printed content crosses their border: a scheme cell spanning two parts'
-rows, a figure across two parts) has `{"same": "<the first part>"}` in place of a frame of its own, in `pieces` or
+A part printed in another's frame has `{"same": "<the first part>"}` in place of a frame of its own, in `pieces` or
 `ms`. That frame holds both parts' slots, each with its `part`; its marks slots show their own parts' marks. The site
 draws it wherever either part is shown, and the editor edits it under its first part.
 
@@ -261,7 +241,7 @@ A paragraph:
 | `align` | Absent: left. `c` centred, `r` right, `j` justified (the last line only when it would run over), `ja` every line justified, the last too. The converter writes `j` and `ja`; the editor also `c` and `r`. |
 | `hang` | A hanging indent (pt): lines after the first start there, and a `tab` run jumps to it |
 | `track` | Its tracking, InDesign's: thousandths of an em added after every character, negative to tighten |
-| `kern` | `0`: printed unkerned, set without sqa-font's kerning pairs (InDesign's kerning "0": drawings' titles and labels; every paragraph of a Word document, which sets Trebuchet MS unkerned) |
+| `kern` | `0`: printed unkerned, set without kerning pairs |
 
 `track` and `kern` are hidden data: no control shows them, and every edit keeps them as InDesign keeps them
 ([site/editor.md](site/editor.md#text)).
@@ -275,9 +255,9 @@ A paragraph:
 | `sup`, `sub` | Raised or lowered (1): set at the style's script share, shifted by its `up` or `down` |
 | `size` | Its own size (pt) |
 | `color` | Its colour, where not black |
-| `track` | Its own tracking, only where it differs from its paragraph's (code in prose: Higher CS 2021's −36); 0 where the paragraph's is not |
+| `track` | Its own tracking, where it differs from its paragraph's |
 | `sx`, `sy` | InDesign's horizontal and vertical scale, where printed scaled: its size is the text's, its width drawn `sx` times that and its height `sy` times |
-| `font` | `"scheme"`: set in sqa-scheme, what a document prints in Trebuchet MS (nearly every scheme, the 2014-2015 papers); `"code"`: in sqa-code, a program's listing; `"serif"`: in sqa-serif, what a house-font paper prints in Times (Computing Science's 2014-2017 code, flowcharts, mock web pages) |
+| `font` | `"scheme"` sqa-scheme, `"code"` sqa-code, `"serif"` sqa-serif |
 
 <a id="formula-run"></a>**A formula run** `{"tex": "…"}`: its LaTeX, with its own settings where they differ from the
 papers' on the whole (`shared/mathjax/style.json`), as printed:
@@ -298,7 +278,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `letters` | `"sans"`: its upright Latin and Greek letters in the house font's face, where printed in a sans face; absent, serif |
 | `word` | `1`: its digits and italic letters on Cambria Math's printed widths, where Word set it; absent, their own |
 | `sy` | Its vertical scale, where printed squashed or stretched: drawn to that height at its width |
-| `dy` | How far under its line's baseline it is drawn from where its LaTeX sets it (pt), where printed so: Word's fraction, its line through the numerator |
+| `dy` | How far under its line's baseline it is drawn from where its LaTeX sets it (pt) |
 | `_ph` | Its printed box, `{w, h, d}` (pt): where it is placed and drawn (as a box marked missing) before or without a typeset |
 
 The editor changes every setting but `_ph` ([site/editor.md](site/editor.md#formulas)).
@@ -355,9 +335,9 @@ Where a paper puts its chrome. The editor shows a slot as a chip that moves but 
 
 | `k` | What it shows | Fields |
 |---|---|---|
-| `num` | The question's number ("4.", bold); a number other than the printed one keeps the printed one's right edge | `form`, where the number prints otherwise than "4.": its printed form with `#` for the number ("Question #": the social subjects' "Question 3" headings; "Question #:", old Higher Geography's; "#", a number joined to its label, "10(a)."), a run of `#` the number padded with zeros to its length ("1.##": old Higher Mathematics 2007-09's paper-and-question "1.06"; a longer number whole); on a scheme, `font`, `size` and `b` (0) where it printed otherwise than bold at the frame's size in the text's face (old Higher Geography's serif "Question 2:", old Higher Mathematics' large regular "1.06"), as a run's |
+| `num` | The question's number ("4.", bold), keeping the printed one's right edge | `form`, its printed form with `#` for the number ("Question #", "#", "1.##" padded with zeros); on a scheme, `font`, `size` and `b` where it printed otherwise |
 | `label` | A part's label, "(a)" | `part`; `i` where its letter printed italic |
-| `marks` | A part's marks, bold (a question without parts: the question's; one whose printed parts are marked together, `part` "q": the question's, Higher Geography's "(a) describe …, and (b) comment …"), on a paper at the piece's right edge, in a scheme where the scheme prints it | `part`; `steps`, the marks it prints by steps or paragraphs ("2,2" as `[2, 2]`), shown so while its part's slots add up to the part's marks |
+| `marks` | A part's marks, bold (`part` "q" or none: the question's), on a paper at the right edge, in a scheme where printed | `part`; `steps`, marks printed by steps ("2,2" as `[2, 2]`), shown so while they add up |
 | `key` | The letter of the enclosing option or table row | `key` where it has one |
 
 The pages fill slots when they draw (`fillSlots`, `site/js/ui.js`; `filled`, `site/js/core/scheme.js`).
@@ -404,18 +384,18 @@ data ([site/rendering.md](site/rendering.md#marking-schemes-drawn-as-printed-sch
   what each type of question is marked for. They are not the question's frames but kept once for each course
   revision, in `principles.json` (below), the question linking to them by `principles`.
 - The old schemes' labels are set in the house form ("8.", "(c)", "(i)"). Their outer-margin question totals are left
-  out with their column (the user's decision; `scheme_columns`,
+  out with their column (`scheme_columns`,
   [converter/2_index.md](converter/2_index.md#a-schemes-columns)).
 
 ## The development export
 
-The converter writes each question to `courses/<course>/pipeline/export/q/` (not in git; every course's on the machine heavy runs go to):
+The converter writes each question to `courses/<course>/pipeline/export/q/` (not in git):
 
 | File | What it is |
 |---|---|
 | `<id>.json` | The question in this format without its classification (no `meta`; the index's marks), keys sorted |
 | `<id>/` | Its figure files (`fig-<n>.svg` or `.png`) |
-| `<id>.work.json` | The work file: what it was made from (each object's printed place, letters and faces, the planes each region replays, each side's body face, the re-set report, corrections that match nothing, columns moved, options found), which the checks, the comparison and the review page read and the site never sees. Its fields: [converter/5_assembly.md](converter/5_assembly.md#the-work-file); how they are read: [converter/6_checks.md](converter/6_checks.md) |
+| `<id>.work.json` | The work file, which the checks read and the site never sees ([converter/5_assembly.md](converter/5_assembly.md#the-work-file)) |
 
 ## The site's dataset
 
@@ -426,23 +406,21 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 
 | File | What it is |
 |---|---|
-| `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported and fully classified, by level (N5, Higher, AH) then subject; the first is what a first visit opens. A course with a question not classified stays out. |
-| `site/data/manifest.json` | `{course: {runs, stamps}}`: the convert runs a course's questions come from, and how many each converter made (`stamps`, the run's `converterStamp`; "none" a run before stamps). Provenance only: the site never reads it, and the build does not copy it. |
+| `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported and fully classified, by level then subject |
+| `site/data/manifest.json` | `{course: {runs, stamps}}`: provenance, not published |
 | `site/data/<course>/index.json` | One entry per question: what Browse, Practice and the builder filter by (below) |
 | `site/data/<course>/search.json` | `{id: its words}` for free-text search: its text runs and formulas' characters, and the words of the supplementary sheets it uses (variation selectors removed, so "90°" is found as typed) |
 | `site/data/<course>/taxonomy.json` | `units` (with `course.json`'s `unit_names` over them), `topics`, `kinds` (the family's kinds of task), `formulas` (the relationships by group, from `taxonomy.md`), `relationships` (each `{svg}`, typeset as the relationships sheet prints it from `relationships.json`, or `{text}`) |
-| `site/data/<course>/profile.json` | What the site shows of the course: `course.json`'s `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `exam_format` (the later year whose format `exam` follows: 2027 in the six sciences), `sample`, `answers`, `formulas` (`false`: the papers set no formulas, so a given's `$…$` is text: the computing and technologies courses) where it has them, and `sheets` (the sheets' ids) ([courses/adding_a_course.md](courses/adding_a_course.md)) |
-| `site/data/<course>/principles.json` | A course marking by type of question: its marking principles, `{sets: [{id, papers, ms_style, general, types}]}`, a set per course revision: `id` the series' (or the series its `course.json` `principles` names: N5 History 2014's are 2015-17's), `papers` its papers, oldest first, `general` its general principles and `types` each type's (`key` its name as a slug, `"evaluate-the-usefulness"`, the newest paper's in printed order first), each a piece ([A piece](#a-piece)) with its `title` (the general principles' heading as printed, a type's name: "Evaluate the usefulness") and `from` (its paper: the newest printing it); `ms_style` the scheme style its pieces were converted in, each piece's own where their papers' differ. No formula in them. |
+| `site/data/<course>/profile.json` | `course.json`'s `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `exam_format`, `sample`, `answers`, `formulas` (`false`: a given's `$…$` is text), and the sheets' ids |
+| `site/data/<course>/principles.json` | `{sets: [{id, papers, ms_style, general, types}]}`, a set per revision: `general` its general principles, `types` each type's (`key` a slug); each a piece with `title` and `from` (the newest paper printing it), `ms_style` the set's or each piece's. No formula in them |
 | `site/data/<course>/glyphs.svg` | Every glyph its formulas draw, once, by id (a course with formulas) |
 | `site/data/<course>/q/<id>.json` | The full question, with its classification and given its credits |
 | `site/data/<course>/q/<id>/` | Its figure files |
 | `site/data/<course>/res/<sheet>.json` and `res/<sheet>/` | A sheet (data sheet, relationships sheet): `{format, course, id, title, pages: [{w, h, text, objects: [an img]}], edition?, older?}`, each page without the paper's page number as an SVG of its own vectors, `text` its text layer's file (as a supplementary sheet's) |
 | `site/data/<course>/res/<paper>-supp.json` and `res/<paper>-supp/` | A paper's supplementary sheets (its index file's): `{format, course, paper, title, sheets: [{n, title, for: [{q, parts}], spread, credits?, pages: [{src, w, h, turn, head?}]}]}` (`credits`: those its booklet's acknowledgements give the sheet or a source on it, `[{text, what?}]` as a question's), each page without its footer as an SVG of its own vectors ([converter/5_assembly.md](converter/5_assembly.md)), `turn` 90 or 270 for a page printed turned, `head` its heading's box, `text` its text layer's file (`{format, w, h, runs: [{s, x, y, size, w, a?}]}`, the page's text in reading order) |
 
-Identical questions printed in two papers are merged into the one kept (`identical.json`): the others are left out and
-the kept one's entry lists their sources in `also_in`: each `{paper, section, q}` as a question's `source` without its
-label (the site names a source from its paper), in the catalogue's order (the newest series and year first); `[]` for
-a question with no copies.
+Identical questions are merged into the one kept (`identical.json`), whose entry lists the others in `also_in`, each
+`{paper, section, q}`.
 
 **An index entry**: `id`, `source`, `also_in`, `type`, `section` (its section of the exam: `mcq` or `written`, `calc` or
 `noncalc` in Mathematics, a named section where the course names them), `marks`, the question's `meta` fields (`unit`,
@@ -454,7 +432,8 @@ supplementary sheets it uses) where it has any.
 **What the build makes of it.** `site/build.py` turns each course's dataset into what the site fetches: a
 `course.json` (the index, search text, taxonomy, relationships, profile, sheets, supplementary sheets and every question
 file's version) and a file per question in full with its drawings. Its index entries keep fewer fields and gain `v`,
-the hash of the question's file, which a copy's `derived_from` compares. Details: [site/overview.md](site/overview.md#the-build).
+the hash of the question's file, which a copy's `derived_from` compares. Details:
+[site/overview.md](site/overview.md#the-build).
 
 ## What the browser keeps: the bank format
 
@@ -487,17 +466,16 @@ one's `ms_style`) copied from the course's newest written question, `pieces`, `m
 
 **A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
 (`bkFile`). **A backup** is a bank file of every course's questions of yours, with their saved versions,
-`"versions": {id: [{at, snap}]}`, and every course's saved papers, `"papers": [{course, title, snap}]`, restored as paper
-files are (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question
-(any object with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the
-file's, else the course shown), and a backup's versions come with it, each checked as the question is
-(`bkTake`, `bkVersionsOf`).
+`"versions": {id: [{at, snap}]}`, and every course's saved papers, `"papers": [{course, title, snap}]`, restored as
+paper files are (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question (any object
+with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the file's, else the
+course shown), and a backup's versions come with it, each checked as the question is (`bkTake`, `bkVersionsOf`).
 
 **A paper file** carries a paper, to share or keep: `{"format": 1, "kind": "paper", "course", "paper": {title, basket,
-keep, given, space, breaks, pbreaks, L, cover}, "questions": […], "assets": {}}` (`bdFileOf`, named `<title>.paper.json`).
-`paper` is the paper as kept (`bdSnap`); `questions` holds the questions of your own it uses, as a bank file does. My
-library's Import puts it in its course's saved papers (another course's into that course's record, read when it is
-next shown), never in place of the paper in hand (`bdImportPaper`).
+keep, given, space, breaks, pbreaks, L, cover}, "questions": […], "assets": {}}` (`bdFileOf`, named
+`<title>.paper.json`). `paper` is the paper as kept (`bdSnap`); `questions` holds the questions of your own it uses, as
+a bank file does. My library's Import puts it in its course's saved papers (another course's into that course's record,
+read when it is next shown), never in place of the paper in hand (`bdImportPaper`).
 
 **What a file brings is checked**, since a file can be anyone's and nothing in it may run on
 the site:
@@ -520,19 +498,15 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
 
 ## Decisions
 
-- **Positioned objects** (the user, 2026-10-11): converting questions to reflowing text was too inconsistent and needed
-  too much manual work; positioned objects make every edit local.
+- **Positioned objects**: reflowing text was too inconsistent and needed too much manual work.
 - **One format everywhere**: the bank's questions, yours and copies share it, so a copy renders exactly as the bank's.
-- **The converter's output goes to the site as extracted.** Hand changes to a question's content are kept to two
-  files per course: its corrections (a visible problem's one-off value, such as a word's tracking) and
-  `text_overrides.json` (words a PDF itself lost or misprinted) ([converter/5_assembly.md](converter/5_assembly.md)).
+- **The converter's output goes to the site as extracted.** Hand changes are kept to a course's hand files
+  ([converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)).
 - **Every per-item setting is editable** in the editor, except the text fine-tuning (`track`, `kern: 0`), which is
   hidden data kept through edits. A per-item setting the editor cannot show is left out of the format
   ([site/editor.md](site/editor.md#decisions)).
 - **Scale only where printed**: the converter sets `sx` and `sy` only where the paper printed text scaled, never to
   make text fit.
-- **Chemistry's equations are text** where the papers set them as text (subscripts as small text, → and ⇌ in sqa-font),
-  not LaTeX with mhchem; LaTeX only where a paper set an equation as a formula.
-- **Every course is drawn converted**, improved through the converter and the MathJax tuning; no page shows a printed
-  frame in place of its own.
+- **Chemistry's equations are text** where the papers set them so, not mhchem.
+- **Every course is drawn converted**: no page shows a printed frame in place of its own.
 - **No compatibility** before launch: no migrations, no old formats read.
