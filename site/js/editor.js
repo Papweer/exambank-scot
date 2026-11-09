@@ -180,8 +180,9 @@ function edPrinted(fk, id) {
   for (const [k, f] of edFramesOf(ED.orig)) if (edSplit(k)[0] === edSplit(fk)[0]) { const o = edFind(f.objects || [], id); if (o) return o; }
   return null;
 }
+const edRowKey = (fk, t) => `${fk}|${t.id}|${t.rows.length}`;   // (by its rows' count too: a section added and its Undo each keep theirs)
 function edRowSpace(fk, t, style) {                         // -> {floor, margin, feet}
-  const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
+  const key = edRowKey(fk, t), had = ED.rowSpace?.get(key);
   if (had?.floor.length === t.rows.length) return had;
   const printed = edPrinted(fk, t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length, rows = asPrinted ? printed.rows : t.rows;
   const floor = asPrinted ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
@@ -482,6 +483,10 @@ function edCanvas(box) {
     first = false;
     blocks.push({ id: `ms:${keys}`, sig: [name, head, rows, edMathsDrawn(rows, q.ms_style)],
                   make: () => { const b = edBlock(name, edSchemeSheet(q, keys, s, head), "ed-msblock"); b.dataset.ms = keys[0]; return b; } });
+    if (!ED.showOrig) for (const k of keys) {                 // (a section its course's schemes print and it has not: a line to add it, ptAddSection)
+      const h = ptSectionLines(q, k, Math.round(msW * s));
+      if (h) blocks.push({ id: `addsec:${k}`, sig: [h], make: () => html(h).firstChild });
+    }
   };
   const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
   const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) blocks.push({ id: `places:${after}|${before}`, sig: [h], make: () => html(h).firstChild }); };
@@ -1371,11 +1376,13 @@ function edDelete() {
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
   if (!objs.length) return;
   if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
-  const refs = ED.sels.slice(), spaces = ED.spaces.slice();
+  const refs = ED.sels.slice(), spaces = ED.spaces.slice(), rows = new Map();   // (rows: a marking row's, those its things were in)
+  for (const r of refs) if (edSplit(r.fk)[0] === "ms") { const k = edSplit(r.fk)[1]; rows.set(k, [...(rows.get(k) || []), ptRowOf(ED.q, k, r.id)]); }
   ED.sels = []; ED.spaces = [];
-  edChange(q => {                                           // (the answer spaces picked too, the same step)
+  edChange(q => {                                           // (the answer spaces picked too, the same step; a section left with nothing folded away)
     for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); }
     spTakeAll(spaces, q);
+    for (const [k, rs] of rows) ptFoldSections(q, k, rs);
   });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }

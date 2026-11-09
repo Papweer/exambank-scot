@@ -294,7 +294,7 @@ function txBegin(ref, at = null, how = "point") {
 }
 function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!ET) return;
-  const ref = ET.ref, o = txObj(), cell = ET.cell;
+  const ref = ET.ref, o = txObj(), cell = ET.cell, [kind, key] = edSplit(ref.fk), row = kind === "ms" ? ptRowOf(ED.q, key, ref.id) : null;   // (row: a section's it is in)
   txCeUnmount();
   $(".ed-selbar")?.remove();
   ET = null;
@@ -307,8 +307,8 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q), { keepRedo: true }); ED.sels = []; }   // (the question's text left empty: folded away)
-  const [kind, key] = edSplit(ref.fk);
   if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key), { keepRedo: true }); ED.sels = []; }   // (a lead-in's too)
+  if (row != null && ptEmptySections(ED.q, key, [row]).length) { edChange(q => ptFoldSections(q, key, [row]), { keepRedo: true }); ED.sels = []; }   // (a section of the marking's)
   edRefresh();
 }
 const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));

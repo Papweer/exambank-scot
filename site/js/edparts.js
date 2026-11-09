@@ -118,6 +118,120 @@ function ptNewRow(q, next) {
   });
   return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: sum(t.cols), cols: [...t.cols], rows: [h], cells }] };
 }
+// A marking row's sections: the Notes and Commonly observed responses its course's schemes print under the main row
+// (the profile's sections: the mathematics courses'), full-width rows of its table, each headed by its name and running
+// to the next one's heading or the table's foot. Higher Mathematics prints the heading in a shaded row of its own over
+// what it holds, the others in the cell over it. A row without one has a dashed line under it to add it (the
+// maintainer's bug list, 2026-11-09: a new part had no way to one): its heading as the course prints it, from this
+// question's scheme where it prints one, else the course's newest, then a text typed in at once, at the place its
+// content starts there. What a section holds is in its rows' cells, or on the frame over them (N5 Mathematics' responses).
+// Left with nothing in it but its heading by a deletion or a text typed in it, a section folds away, and the line comes
+// back; a section printed with only its heading stays.
+const ptWords = o => (o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")).join("") : (o.children || []).map(ptWords).join(" ")).trim();
+function ptSections(t) {                                     // [{kind, r0, r1, cell (its heading's), head (the heading's objects)}]
+  const kinds = C.profile.sections || [], n = t.cols.length, byY = (a, b) => (a.y || 0) - (b.y || 0);
+  const heads = t.cells.filter(c => c.r > 0 && (c.cs || 1) === n).flatMap(c => {
+    const first = [...(c.children || [])].sort(byY).find(o => ptWords(o)), kind = first && kinds.find(k => k.head.test(ptWords(first)));
+    return kind ? [{ kind, cell: c }] : [];
+  }).sort((a, b) => a.cell.r - b.cell.r);
+  return heads.map(({ kind, cell }, i) => {
+    const only = o => { const w = ptWords(o); return !w || !w.replace(kind.head, "").replace(/^[\s:]+/, ""); };   // (its name alone, or a shading)
+    return { kind, cell, r0: cell.r, r1: heads[i + 1]?.cell.r ?? t.rows.length, head: new Set((cell.children || []).filter(only)) };
+  });
+}
+const ptSectionContent = (t, s) => t.cells.filter(c => c.r >= s.r0 && c.r < s.r1).sort((a, b) => a.r - b.r || a.c - b.c)
+  .flatMap(c => [...(c.children || [])].sort((a, b) => (a.y || 0) - (b.y || 0)).filter(o => !s.head.has(o)).map(o => ({ o, r: c.r })));
+const ptRowTable = (q, k) => q.ms?.[k]?.objects?.find(o => o.t === "table");
+function ptRowAt(t, y) {                                     // the table's row over a height of its frame, or null
+  const ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), r = ey.findLastIndex(v => v <= y + 0.5);
+  return r >= 0 && r < t.rows.length ? r : null;
+}
+function ptRowOf(q, k, id) {                                 // the row a thing of the marking is in: its cell's, or the one it is over
+  const t = ptRowTable(q, k), c = t?.cells.find(x => edFind(x.children || [], id));
+  if (c) return c.r;
+  const o = t && q.ms[k].objects.find(x => x.id === id);
+  return o ? ptRowAt(t, o.y || 0) : null;
+}
+const ptEmptySections = (q, k, rows) => { const t = ptRowTable(q, k), f = q.ms?.[k];
+  if (!t) return [];
+  const over = f.objects.filter(o => o.t !== "table" && o.t !== "shape" && o.t !== "slot").map(o => [o, ptRowAt(t, o.y || 0)]);
+  const empty = o => o.t === "text" && !txHasText(o);
+  return ptSections(t).filter(s => s.head.size && rows.some(r => r >= s.r0 && r < s.r1) && ptSectionContent(t, s).every(({ o }) => empty(o))
+    && over.every(([o, r]) => r == null || r < s.r0 || r >= s.r1 || empty(o)));
+};
+function ptSectionLines(q, k, w) {                           // the dashed lines under a marking row, its sections to add
+  const t = ptRowTable(q, k), kinds = C.profile.sections || [];
+  if (!t || !kinds.length || q.type === "mcq") return "";
+  const has = ptSections(t).map(s => s.kind), lack = kinds.filter(x => !has.includes(x)), of = k === "q" ? "the question" : label(k);
+  return lack.length ? `<div class="ed-addsecs" style="width: ${w}px">${lack.map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}"
+    title="${x.name} under the marking of ${esc(of)}, headed as the course prints it; left empty, it is not printed">${icon("plus")}<span>${x.name}</span></button>`).join("")}</div>` : "";
+}
+async function ptSectionModel(kind) {                        // a scheme printing the section: this question's, else the course's newest
+  const find = q => { for (const k of Object.keys(q?.ms || {})) { const t = ptRowTable(q, k), s = t && ptSections(t).find(x => x.kind === kind && x.head.size); if (s) return { t, s }; } return null; };
+  let m = find(ED.q);
+  const list = C.entries.filter(e => !e.local && e.type === "written").sort(newestFirst).map(e => e.id);
+  for (let i = 0; !m && i < Math.min(list.length, 48); i += 8) {   // (eight at a time: nearly every recent row prints one)
+    await need(list.slice(i, i + 8));
+    for (const id of list.slice(i, i + 8)) if ((m = find(C.q[id]))) break;
+  }
+  return m;
+}
+function ptPutSection(q, k, { t: mt, s: ms }, next) {          // the section's rows put into the row's table, as the model prints them -> its text's id
+  const fk = `ms:${k}`, f = q.ms[k], t = ptRowTable(q, k), style = edStyle(fk, q), C1 = t.cols.length, w = sum(t.cols);
+  const space = edRowSpace(fk, t, style), was = t.rows.slice();
+  const fresh = o => { const c = structuredClone(o), walk = x => { if (x.id) x.id = next(); for (const y of x.children || []) walk(y); for (const cl of x.cells || []) for (const y of cl.children || []) walk(y); }; walk(c); return c; };
+  const foot = list => list.length ? Math.max(...list.map(o => (o.y || 0) + edTall(o, style))) : null;
+  const head = [...ms.cell.children].filter(o => ms.head.has(o)).map(fresh), first = ptSectionContent(mt, ms)[0], mg = tbGrids(mt);
+  const at = { x: first?.o.x ?? 4.2, y: first?.o.y ?? (foot(head) ?? 0) + 2 }, text = { id: next(), t: "text", x: at.x, y: at.y, w: round2(w - 2 * at.x), paras: [{ runs: [] }] };
+  const own = first && first.r > ms.r0;                       // (its heading a row of its own: Higher Mathematics')
+  const rows = own ? [{ h: mt.rows[ms.r0], children: head, line: mg.H[ms.r0][0] }, { h: 0, children: [text], line: mg.H[first.r][0] }]
+                   : [{ h: 0, children: [...head, text], line: mg.H[ms.r0][0] }];
+  const later = ptSections(t).find(s => (C.profile.sections || []).indexOf(s.kind) > (C.profile.sections || []).indexOf(ms.kind)), r = later ? later.r0 : t.rows.length;
+  for (let i = 0; i < rows.length; i++) tbInsert(t, "r", r + i);
+  const g = tbGrids(t), edges = [g.V[0][0], g.V[C1][0]];
+  rows.forEach((row, i) => {
+    t.rows[r + i] = row.h;
+    g.H[r + i] = Array(C1).fill(row.line);
+    for (let e = 0; e <= C1; e++) g.V[e][r + i] = e === 0 ? edges[0] : e === C1 ? edges[1] : false;
+    t.cells.push({ r: r + i, c: 0, cs: C1, children: row.children });
+  });
+  if (later) g.H[r + rows.length] = Array(C1).fill(mg.H[ms.r1][0]);
+  tbSetGrids(t, g);
+  const add = rows.map(row => { const ft = foot(row.children.filter(o => o !== text)); return row.h && ft != null ? { floor: row.h, feet: ft, margin: Math.min(ED_CELL_FOOT, row.h - ft) } : { floor: 0, feet: null, margin: ED_CELL_FOOT }; });
+  const put = key => { const a = space[key].slice(); a.splice(r, 0, ...add.map(x => x[key])); return a; };
+  ED.rowSpace.set(edRowKey(fk, t), { floor: put("floor"), feet: put("feet"), margin: put("margin") });
+  const zeros = was.slice(); zeros.splice(r, 0, ...rows.map(() => 0));
+  edFollowRows(f, t, zeros);                                 // (what the frame holds below them, its foot too, down by their heights)
+  return text.id;
+}
+async function ptAddSection(k, key) {
+  const kind = (C.profile.sections || []).find(x => x.key === key), id = ED.id;
+  if (!ED.q || !kind) return;
+  if (ET) txEnd({ quiet: true });
+  const m = await ptSectionModel(kind);
+  if (ED.id !== id || !ED.q || ED.showOrig) return;
+  if (!m) return toast(`No scheme of this course prints ${kind.name} to set it from`);
+  const t = ptRowTable(ED.q, k);
+  if (!t || ptSections(t).some(s => s.kind === kind)) return;
+  let text = null;
+  edChange(q => { let n = edMaxId(q); text = ptPutSection(q, k, m, () => `o${++n}`); });
+  edPanels(); edRefreshChrome();
+  txBegin({ fk: `ms:${k}`, id: text }, null);
+}
+function ptFoldSections(q, k, rows) {                        // its sections over those rows with nothing in them but their headings, taken out
+  const fk = `ms:${k}`, f = q.ms?.[k], t = ptRowTable(q, k), gone = ptEmptySections(q, k, rows);   //  -> whether any
+  if (!gone.length) return false;
+  const space = structuredClone(edRowSpace(fk, t, edStyle(fk, q)));   // (the rows' count's own: Undo finds the other's as it was)
+  for (const s of gone.reverse()) {                         // (the last first: the rows above keep their places)
+    const was = t.rows.slice();
+    for (let r = s.r0; r < s.r1; r++) t.rows[r] = 0;
+    edFollowRows(f, t, was);
+    for (let r = s.r1 - 1; r >= s.r0; r--) { tbDelete(t, "r", r); for (const a of [space.floor, space.feet, space.margin]) a.splice(r, 1); }
+  }
+  ED.rowSpace.set(edRowKey(fk, t), space);
+  return true;
+}
+
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
   let n = edMaxId(q);
   const next = ids || (() => `o${++n}`), w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
@@ -657,6 +771,7 @@ document.addEventListener("click", ev => {
     case "rowmenu": return edPop(t, ptRowMenu(d.k), "dt-popw");
     case "stem": return ptAddStem();
     case "leadtext": return ptAddLead(d.k);
+    case "section": return ptAddSection(d.k, d.sec);
   }
 }, true);
 document.addEventListener("pointerover", ev => {

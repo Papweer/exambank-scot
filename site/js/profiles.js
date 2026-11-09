@@ -337,6 +337,8 @@ const FAMILIES = {
     },
   },
   mathematics: {
+    // the sections its schemes print under a part's marking, each headed by its name: the editor adds them (edparts.js)
+    sections: [{ key: "notes", name: "Notes", head: /^notes?\b/i }, { key: "cor", name: "Commonly observed responses", head: /^commonly observed responses\b/i }],
     commands: [["find", "Find, calculate or evaluate"], ["express", "Express, simplify or expand"], ["solve", "Solve"],
                ["calculus", "Differentiate or integrate"], ["show", "Show that"], ["prove", "Prove or disprove"],
                ["state", "State or write down"], ["sketch", "Sketch or plot"], ["explain", "Explain or justify"],

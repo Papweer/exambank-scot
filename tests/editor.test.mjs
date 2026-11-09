@@ -2076,6 +2076,53 @@ async function markingRows() {
   await ctx.close();
 }
 
+// A marking row's sections (the maintainer's bug list, 2026-11-09): the mathematics courses' Notes and Commonly observed
+// responses, added by a dashed line under a row without one, headed as the course prints it; emptied, folded away
+async function sections() {
+  const { ctx, page } = await fresh();
+  const st = k => page.evaluate(k => { const f = ED.q.ms[k], t = f.objects.find(o => o.t === "table");
+    return { rows: t.rows.slice(), h: f.h, secs: ptSections(t).map(s => s.kind.key), lines: [...document.querySelectorAll(`[data-pt="section"][data-k="${k}"]`)].map(b => b.dataset.sec) }; }, k);
+  const same = (a, b) => a.length === b.length && a.every((h, i) => Math.abs(h - b[i]) < 0.01);
+  const done = async () => { await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await pause(300); };
+  await page.goto(`${base}higher-mathematics/edit/modern_2026_p1_q7`);
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  const s0 = await st("q");
+  await page.evaluate(() => edSelect(["o28", "o29", "o30", "o31", "o32", "o33", "o34", "o35"].map(id => ({ fk: "ms:q", id })))); await pause(150);
+  await page.keyboard.press("Delete"); await pause(300);
+  const s1 = await st("q");
+  check(same(s1.rows, [...s0.rows.slice(0, 1), ...s0.rows.slice(3)]) && s1.secs.join() === "cor" && s1.lines.join() === "notes" && Math.abs(s1.h - (s0.h - s0.rows[1] - s0.rows[2])) < 0.05,
+        "sections: Notes emptied fold away, heading and all, and a line to add them comes back", JSON.stringify([s0, s1]));
+  await page.click('[data-pt="section"][data-sec="notes"]'); await pause(1500);
+  await page.keyboard.type("Accept any equivalent form."); await done();
+  const s2 = await st("q");
+  check(s2.secs.join() === "notes,cor" && !s2.lines.length && s2.rows.length === s0.rows.length && same(s2.rows.slice(0, 1), s0.rows.slice(0, 1)) && Math.abs(s2.rows[1] - s0.rows[1]) < 0.5 && same(s2.rows.slice(3), s0.rows.slice(3)) && s2.rows[2] < 40,   // (its heading's row another paper's)
+        "sections: Notes added over the responses, headed as printed, its row round the text typed", JSON.stringify(s2));
+  for (let i = 0; i < 2; i++) { await page.keyboard.press("Control+z"); await pause(250); }
+  const s3 = await st("q");
+  for (let i = 0; i < 2; i++) { await page.keyboard.press("Control+Shift+z"); await pause(250); }
+  const s4 = await st("q");
+  check(same(s3.rows, s1.rows) && Math.abs(s3.h - s1.h) < 0.05 && same(s4.rows, s2.rows) && Math.abs(s4.h - s2.h) < 0.05, "sections: Undo takes the section out, Redo puts it back, every row as it was", JSON.stringify([s3, s4]));
+  await page.goto(`${base}n5-mathematics/edit/modern_2026_p1_q3`);
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  const n0 = await st("b");
+  await page.click('[data-pt="section"][data-k="b"][data-sec="notes"]'); await pause(1500);
+  await page.keyboard.type("Accept x = 3 without working."); await done();
+  const n1 = await st("b");
+  check(n0.secs.join() === "cor" && n1.secs.join() === "notes,cor" && same(n1.rows.slice(0, 1), n0.rows.slice(0, 1)) && Math.abs(n1.rows[2] - n0.rows[1]) < 0.01,
+        "sections: N5 Mathematics' Notes go over its printed responses, which stay", JSON.stringify([n0, n1]));
+  await page.goto(`${base}higher-mathematics/library`); await pause(1000);
+  await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(500);
+  await page.keyboard.type("Find the gradient."); await done();
+  const w0 = await st("q");
+  await page.click('[data-pt="section"][data-sec="cor"]'); await pause(1500); await done();
+  const w1 = await st("q");
+  check(w0.lines.join() === "notes,cor" && same(w1.rows, w0.rows) && !w1.secs.length, "sections: a new question's row has both lines; a section left empty is not kept", JSON.stringify([w0, w1]));
+  await page.goto(`${base}n5-physics/edit/modern_2019_p2_q11`); await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  check(!(await page.$('[data-pt="section"]')), "sections: a course whose schemes print none has no lines");
+  await ctx.close();
+}
+
 // Work not saved (the maintainer, 2026-11-05): the browser asked to keep this site's storage only by a Save, never on
 // making a question; till then the state says Unsaved, a red dot, and leaving the page with changes makes the browser ask
 async function unsaved() {
@@ -2171,7 +2218,7 @@ async function moving() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["undotyping", undoTyping], ["turning", turning], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
+for (const [name, f] of [["newparts", newParts], ["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["undotyping", undoTyping], ["turning", turning], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["sources", sources], ["copyneeds", copyNeeds], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText], ["spaces", spaces], ["view", view], ["markingrows", markingRows], ["sections", sections], ["unsaved", unsaved], ["moving", moving], ["sameids", sameIds], ["formulaline", formulaLine], ["rename", rename], ["underline", underline], ["skills", skills]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

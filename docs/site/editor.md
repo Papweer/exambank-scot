@@ -331,7 +331,18 @@ Settings are listed in `FX_SETTINGS`.
 **A marking row is a box, not a table.** Its table draws its lines but is no thing to pick: what its cells hold is at
 the row's level (`edBoxes`). Its height follows what it holds: its least height, or what its cells need plus a margin
 (`edFitRows`, `ED_CELL_FOOT`, `edRowSpace`), so an unchanged row keeps its printed height. Where what it holds ends
-higher than it did, it is what its cells need plus the margin, below its least; emptied, no taller than a new row. Printed rows are found by
+higher than it did, it is what its cells need plus the margin, below its least; emptied, no taller than a new row.
+
+**A marking row's sections.** The mathematics courses' schemes print Notes and Commonly observed responses under a
+part's main row: full-width rows of its table, each headed by its name and running to the next heading or the table's
+foot (the family's `sections`, `ptSections`). Higher Mathematics prints the heading as a shaded row of its own; the
+others print it over what the section holds, in one cell, or on the frame over that row. A row without one has a dashed
+line under it per section (`ptSectionLines`). A click copies the heading as the course prints it, from this question's
+scheme, else the course's newest (`ptSectionModel`). It puts the rows in, Notes before the responses, with the lines and
+height its model prints, and starts the typing in a text where the model's content starts (`ptPutSection`). A section
+that a deletion or a text left empty leaves holding only its heading folds away (`ptFoldSections`), and its line comes
+back. A section printed with only its heading stays. The rows' least heights are kept for each count of rows
+(`edRowKey`), so Undo and Redo find each row as it was. Printed rows are found by
 table id (`edPrinted`). A row resized takes what else its frame holds below it (`edFollowRows`). A thing dragged joins
 the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's piece is a table, as below.
 
