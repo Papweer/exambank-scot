@@ -2118,6 +2118,19 @@ async function sections() {
   await page.click('[data-pt="section"][data-sec="cor"]'); await pause(1500); await done();
   const w1 = await st("q");
   check(w0.lines.join() === "notes,cor" && same(w1.rows, w0.rows) && !w1.secs.length, "sections: a new question's row has both lines; a section left empty is not kept", JSON.stringify([w0, w1]));
+  await page.goto(`${base}higher-mathematics/edit/old_higher_2013_p2_q4`);   // (2013's "Regularly occurring responses")
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  const o0 = await st("q");
+  await page.evaluate(() => { const f = ED.q.ms.q, t = f.objects.find(o => o.t === "table"), s = ptSections(t).find(x => x.kind.key === "cor");
+    const over = f.objects.filter(o => o.t === "text" && ptRowAt(t, o.y || 0) >= s.r0).map(o => o.id);
+    edSelect([...ptSectionContent(t, s).map(x => x.o.id), ...over].map(id => ({ fk: "ms:q", id }))); }); await pause(150);
+  await page.keyboard.press("Delete"); await pause(300);
+  const o1 = await st("q");
+  await page.click('[data-pt="section"][data-sec="cor"]'); await pause(1500);
+  await page.keyboard.type("Accept 0.5 for 1/2."); await done();
+  const o2 = await page.evaluate(() => ptSections(ED.q.ms.q.objects.find(o => o.t === "table")).map(s => s.title));
+  check(o0.secs.includes("cor") && !o0.lines.includes("cor") && !o1.secs.includes("cor") && o1.lines.includes("cor") && /^Commonly observed responses/i.test(o2.at(-1)),
+        "sections: an older heading is the section's, and the section added again is headed as now printed", JSON.stringify([o0, o1, o2]));
   await page.goto(`${base}n5-physics/edit/modern_2019_p2_q11`); await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
   check(!(await page.$('[data-pt="section"]')), "sections: a course whose schemes print none has no lines");
   await ctx.close();

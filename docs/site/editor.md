@@ -335,10 +335,11 @@ higher than it did, it is what its cells need plus the margin, below its least; 
 
 **A marking row's sections.** The mathematics courses' schemes print Notes and Commonly observed responses under a
 part's main row: full-width rows of its table, each headed by its name and running to the next heading or the table's
-foot (the family's `sections`, `ptSections`). Higher Mathematics prints the heading as a shaded row of its own; the
+foot (the family's `sections`, `ptSections`). Older headings count as the same section (`head`: Higher's 2013
+"Regularly occurring responses", Advanced Higher's singular "Commonly observed response" and "Note"). Higher Mathematics prints the heading as a shaded row of its own; the
 others print it over what the section holds, in one cell, or on the frame over that row. A row without one has a dashed
-line under it per section (`ptSectionLines`). A click copies the heading as the course prints it, from this question's
-scheme, else the course's newest (`ptSectionModel`). It puts the rows in, Notes before the responses, with the lines and
+line under it per section (`ptSectionLines`). A click copies the heading as the course prints it now (`now`), from this question's
+scheme, else the course's newest (`ptSectionModel`): an older heading emptied away comes back in today's name. It puts the rows in, Notes before the responses, with the lines and
 height its model prints, and starts the typing in a text where the model's content starts (`ptPutSection`). A section
 that a deletion or a text left empty leaves holding only its heading folds away (`ptFoldSections`), and its line comes
 back. A section printed with only its heading stays. The rows' least heights are kept for each count of rows

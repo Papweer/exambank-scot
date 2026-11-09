@@ -337,8 +337,11 @@ const FAMILIES = {
     },
   },
   mathematics: {
-    // the sections its schemes print under a part's marking, each headed by its name: the editor adds them (edparts.js)
-    sections: [{ key: "notes", name: "Notes", head: /^notes?\b/i }, { key: "cor", name: "Commonly observed responses", head: /^commonly observed responses\b/i }],
+    // the sections its schemes print under a part's marking, each headed by its name: the editor adds them (edparts.js).
+    // head: every heading a scheme prints for it (Higher's 2013 "Regularly occurring responses", Advanced Higher's 2022-24
+    // "Commonly observed response", 2014-15 "Note"); now: the heading a section added is copied from
+    sections: [{ key: "notes", name: "Notes", head: /^notes?\b/i, now: /^notes\b/i },
+               { key: "cor", name: "Commonly observed responses", head: /^(commonly observed|regularly occurring) responses?\b/i, now: /^commonly observed responses\b/i }],
     commands: [["find", "Find, calculate or evaluate"], ["express", "Express, simplify or expand"], ["solve", "Solve"],
                ["calculus", "Differentiate or integrate"], ["show", "Show that"], ["prove", "Prove or disprove"],
                ["state", "State or write down"], ["sketch", "Sketch or plot"], ["explain", "Explain or justify"],

@@ -128,15 +128,15 @@ function ptNewRow(q, next) {
 // Left with nothing in it but its heading by a deletion or a text typed in it, a section folds away, and the line comes
 // back; a section printed with only its heading stays.
 const ptWords = o => (o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")).join("") : (o.children || []).map(ptWords).join(" ")).trim();
-function ptSections(t) {                                     // [{kind, r0, r1, cell (its heading's), head (the heading's objects)}]
+function ptSections(t) {                                     // [{kind, r0, r1, cell (its heading's), title (its words), head (the heading's objects)}]
   const kinds = C.profile.sections || [], n = t.cols.length, byY = (a, b) => (a.y || 0) - (b.y || 0);
   const heads = t.cells.filter(c => c.r > 0 && (c.cs || 1) === n).flatMap(c => {
     const first = [...(c.children || [])].sort(byY).find(o => ptWords(o)), kind = first && kinds.find(k => k.head.test(ptWords(first)));
-    return kind ? [{ kind, cell: c }] : [];
+    return kind ? [{ kind, cell: c, title: ptWords(first) }] : [];
   }).sort((a, b) => a.cell.r - b.cell.r);
-  return heads.map(({ kind, cell }, i) => {
+  return heads.map(({ kind, cell, title }, i) => {
     const only = o => { const w = ptWords(o); return !w || !w.replace(kind.head, "").replace(/^[\s:]+/, ""); };   // (its name alone, or a shading)
-    return { kind, cell, r0: cell.r, r1: heads[i + 1]?.cell.r ?? t.rows.length, head: new Set((cell.children || []).filter(only)) };
+    return { kind, cell, title, r0: cell.r, r1: heads[i + 1]?.cell.r ?? t.rows.length, head: new Set((cell.children || []).filter(only)) };
   });
 }
 const ptSectionContent = (t, s) => t.cells.filter(c => c.r >= s.r0 && c.r < s.r1).sort((a, b) => a.r - b.r || a.c - b.c)
@@ -166,8 +166,8 @@ function ptSectionLines(q, k, w) {                           // the dashed lines
   return lack.length ? `<div class="ed-addsecs" style="width: ${w}px">${lack.map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}"
     title="${x.name} under the marking of ${esc(of)}, headed as the course prints it; left empty, it is not printed">${icon("plus")}<span>${x.name}</span></button>`).join("")}</div>` : "";
 }
-async function ptSectionModel(kind) {                        // a scheme printing the section: this question's, else the course's newest
-  const find = q => { for (const k of Object.keys(q?.ms || {})) { const t = ptRowTable(q, k), s = t && ptSections(t).find(x => x.kind === kind && x.head.size); if (s) return { t, s }; } return null; };
+async function ptSectionModel(kind) {                        // a scheme printing the section as now headed: this question's, else the course's newest
+  const find = q => { for (const k of Object.keys(q?.ms || {})) { const t = ptRowTable(q, k), s = t && ptSections(t).find(x => x.kind === kind && x.head.size && kind.now.test(x.title)); if (s) return { t, s }; } return null; };
   let m = find(ED.q);
   const list = C.entries.filter(e => !e.local && e.type === "written").sort(newestFirst).map(e => e.id);
   for (let i = 0; !m && i < Math.min(list.length, 48); i += 8) {   // (eight at a time: nearly every recent row prints one)
