@@ -423,7 +423,14 @@ function edSchemeSheet(q, keys, s, first) {
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
   const frames = $$(".piece[data-piece]", el).filter(b => b.dataset.piece !== "head")   // (the header row is the scheme's,
     .map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));                    // not a part's: not edited)
-  return edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
+  const sheet = edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
+  const lines = ED.showOrig ? "" : keys.map(k => ptSectionLines(q, k, keys.length > 1)).join("");
+  if (lines) {                                              // (the sections its course's schemes print and a row has not: lines on the paper
+    sheet.style.height = "";                                //  under the rows to add them, ptAddSection; the paper drawn on stays as tall)
+    sheet._sf.over.style.height = `${(h + 2 * ED_PAD) * s}px`;
+    sheet.insertAdjacentHTML("beforeend", `<div class="ed-addsecs" style="margin-top: ${(h + ED_PAD) * s + 8}px; padding: 0 ${ED_PAD * s}px ${ED_PAD * s}px">${lines}</div>`);
+  }
+  return sheet;
 }
 function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
   return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map((l, i) =>
@@ -483,10 +490,6 @@ function edCanvas(box) {
     first = false;
     blocks.push({ id: `ms:${keys}`, sig: [name, head, rows, edMathsDrawn(rows, q.ms_style)],
                   make: () => { const b = edBlock(name, edSchemeSheet(q, keys, s, head), "ed-msblock"); b.dataset.ms = keys[0]; return b; } });
-    if (!ED.showOrig) for (const k of keys) {                 // (a section its course's schemes print and it has not: a line to add it, ptAddSection)
-      const h = ptSectionLines(q, k, Math.round(msW * s));
-      if (h) blocks.push({ id: `addsec:${k}`, sig: [h], make: () => html(h).firstChild });
-    }
   };
   const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
   const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) blocks.push({ id: `places:${after}|${before}`, sig: [h], make: () => html(h).firstChild }); };
@@ -821,7 +824,7 @@ function edGuides(sf, G, m) {                               // the guides a snap
   if (ox || oy) parts.push(`<div class="ed-ghost${ox && oy ? " both" : ""}" style="${edPx(P, 3)}"><span>${ox && oy ? "As printed" : "In line with where it was printed"}</span></div>`);
   const other = t => t.orig ? P : t.b;                      // (what a guide runs to: the printed place, or the thing snapped to)
   if (m.gx) {
-    const t = m.gx.t, o = other(t), y0 = t.col ? 0 : Math.min(U.y, o.y), y1 = t.col ? sf.el.offsetHeight : Math.max(U.y + U.h, o.y + o.h);
+    const t = m.gx.t, o = other(t), y0 = t.col ? 0 : Math.min(U.y, o.y), y1 = t.col ? sf.over.offsetHeight : Math.max(U.y + U.h, o.y + o.h);
     parts.push(`<div class="ed-guide v${t.col || t.orig ? " col" : ""}" style="left:${t.v}px;top:${y0 - 6}px;height:${y1 - y0 + 12}px"></div>`);
   }
   if (m.gy) {
@@ -852,7 +855,7 @@ function edPointerDown(ev) {
   if (ev.button > 0 || ED.showOrig) return;
   if (ED.arming) {                                          // the thing to add goes where the press is (a finger: on lifting, as a
     const sheet = ev.target.closest(".ed-sheet");          //  scroll may follow)
-    if (!sheet) return;
+    if (!sheet || ev.target.closest(".ed-addsecs")) return;
     edPress = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, type: ev.pointerType || "mouse", sf: sheet._sf, place: true };
     if (edPress.type !== "touch") ev.preventDefault();
     return;
@@ -1376,13 +1379,13 @@ function edDelete() {
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
   if (!objs.length) return;
   if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
-  const refs = ED.sels.slice(), spaces = ED.spaces.slice(), rows = new Map();   // (rows: a marking row's, those its things were in)
-  for (const r of refs) if (edSplit(r.fk)[0] === "ms") { const k = edSplit(r.fk)[1]; rows.set(k, [...(rows.get(k) || []), ptRowOf(ED.q, k, r.id)]); }
+  const refs = ED.sels.slice(), spaces = ED.spaces.slice(), ms = new Set(refs.filter(r => edSplit(r.fk)[0] === "ms").map(r => edSplit(r.fk)[1]));
+  const heads = [...ms].map(k => [k, ptHeadedSections(ED.q, k, refs.filter(r => r.fk === `ms:${k}`).map(r => r.id))]);   // (a marking's sections whose headings go)
   ED.sels = []; ED.spaces = [];
-  edChange(q => {                                           // (the answer spaces picked too, the same step; a section left with nothing folded away)
+  edChange(q => {                                           // (the answer spaces picked too, the same step; a section unheaded with nothing in it folded away)
     for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); }
     spTakeAll(spaces, q);
-    for (const [k, rs] of rows) ptFoldSections(q, k, rs);
+    for (const [k, secs] of heads) ptFoldSections(q, k, secs);
   });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }

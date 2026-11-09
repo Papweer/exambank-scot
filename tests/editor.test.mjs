@@ -2077,7 +2077,8 @@ async function markingRows() {
 }
 
 // A marking row's sections (the maintainer's bug list, 2026-11-09): the mathematics courses' Notes and Commonly observed
-// responses, added by a dashed line under a row without one, headed as the course prints it; emptied, folded away
+// responses, added by a dashed line on the paper under a row without one, headed as the course prints it; kept emptied,
+// folded away when its heading goes with nothing left (the maintainer, 2026-11-09)
 async function sections() {
   const { ctx, page } = await fresh();
   const st = k => page.evaluate(k => { const f = ED.q.ms[k], t = f.objects.find(o => o.t === "table");
@@ -2089,9 +2090,13 @@ async function sections() {
   const s0 = await st("q");
   await page.evaluate(() => edSelect(["o28", "o29", "o30", "o31", "o32", "o33", "o34", "o35"].map(id => ({ fk: "ms:q", id })))); await pause(150);
   await page.keyboard.press("Delete"); await pause(300);
+  const e1 = await st("q");
+  await page.evaluate(() => edSelect({ fk: "ms:q", id: "o25" })); await pause(150);   // (its shaded heading)
+  await page.keyboard.press("Delete"); await pause(300);
   const s1 = await st("q");
+  check(e1.secs.join() === "notes,cor" && !e1.lines.length && e1.rows.length === s0.rows.length, "sections: Notes emptied stay, under their heading", JSON.stringify(e1));
   check(same(s1.rows, [...s0.rows.slice(0, 1), ...s0.rows.slice(3)]) && s1.secs.join() === "cor" && s1.lines.join() === "notes" && Math.abs(s1.h - (s0.h - s0.rows[1] - s0.rows[2])) < 0.05,
-        "sections: Notes emptied fold away, heading and all, and a line to add them comes back", JSON.stringify([s0, s1]));
+        "sections: their heading deleted, nothing under it, Notes fold away and a line to add them comes back", JSON.stringify([s0, s1]));
   await page.click('[data-pt="section"][data-sec="notes"]'); await pause(1500);
   await page.keyboard.type("Accept any equivalent form."); await done();
   const s2 = await st("q");
@@ -2114,16 +2119,28 @@ async function sections() {
   await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
   await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(500);
   await page.keyboard.type("Find the gradient."); await done();
-  const w0 = await st("q");
+  const w0 = await st("q"), on = await page.evaluate(() => { const sh = document.querySelector('.ed-msblock .ed-sheet').getBoundingClientRect(), inner = document.querySelector('.ed-msblock .ed-sheet-inner').getBoundingClientRect();
+    const b = [...document.querySelectorAll('.ed-msblock .ed-sheet [data-pt="section"]')].map(e => ({ sec: e.dataset.sec, r: e.getBoundingClientRect() }));
+    return b.length === 2 && b.every(({ r }) => r.left >= sh.left && r.right <= sh.right && r.top >= inner.bottom - ED_PAD * ED.scale + 7.5 && r.bottom <= sh.bottom) && b[0].sec === "notes" && b[1].r.top >= b[0].r.bottom && Math.abs(b[1].r.left - b[0].r.left) < 1; });
+  check(on, "sections: the lines on the marking's paper under its rows, Notes over the responses as they go in");
+  if (process.env.SHOT) await page.locator(".ed-msblock").first().screenshot({ path: process.env.SHOT });
   await page.click('[data-pt="section"][data-sec="cor"]'); await pause(1500); await done();
   const w1 = await st("q");
-  check(w0.lines.join() === "notes,cor" && same(w1.rows, w0.rows) && !w1.secs.length, "sections: a new question's row has both lines; a section left empty is not kept", JSON.stringify([w0, w1]));
+  await page.click('[data-pt="section"][data-sec="notes"]'); await pause(1500); await done();   // (the responses still empty)
+  const w2 = await st("q");
+  check(w0.lines.join() === "notes,cor" && w1.secs.join() === "cor" && w1.lines.join() === "notes" && w2.secs.join() === "notes,cor" && !w2.lines.length,
+        "sections: a new question's row has both lines on its paper; one left empty stays, and the other goes in over it", JSON.stringify([w0, w1, w2]));
+  await page.evaluate(() => { const t = ED.q.ms.q.objects.find(o => o.t === "table"), s = ptSections(t).find(x => x.kind.key === "cor");
+    edSelect([...s.head].filter(o => ptWords(o)).map(o => ({ fk: "ms:q", id: o.id }))); }); await pause(150);
+  await page.keyboard.press("Delete"); await pause(300);
+  const w3 = await st("q");
+  check(w3.secs.join() === "notes" && w3.lines.join() === "cor", "sections: the responses' heading deleted, nothing under it, they fold away", JSON.stringify([w2, w3]));
   await page.goto(`${base}higher-mathematics/edit/old_higher_2013_p2_q4`);   // (2013's "Regularly occurring responses")
   await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
   const o0 = await st("q");
   await page.evaluate(() => { const f = ED.q.ms.q, t = f.objects.find(o => o.t === "table"), s = ptSections(t).find(x => x.kind.key === "cor");
     const over = f.objects.filter(o => o.t === "text" && ptRowAt(t, o.y || 0) >= s.r0).map(o => o.id);
-    edSelect([...ptSectionContent(t, s).map(x => x.o.id), ...over].map(id => ({ fk: "ms:q", id }))); }); await pause(150);
+    edSelect([...s.head, ...ptSectionContent(t, s).map(x => x.o)].map(o => o.id).concat(over).map(id => ({ fk: "ms:q", id }))); }); await pause(150);
   await page.keyboard.press("Delete"); await pause(300);
   const o1 = await st("q");
   await page.click('[data-pt="section"][data-sec="cor"]'); await pause(1500);

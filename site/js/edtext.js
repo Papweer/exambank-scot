@@ -281,7 +281,8 @@ function txBegin(ref, at = null, how = "point") {
   if (!o || o.t !== "text" || ED.showOrig) return;
   if (ET) txEnd({ keepSel: false, quiet: true });
   ED.sels = [ref]; ED.hover = null;
-  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "" };
+  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "",
+         heads: edSplit(ref.fk)[0] === "ms" ? ptHeadedSections(ED.q, edSplit(ref.fk)[1], [ref.id]) : [] };   // (a marking's section it heads)
   const last = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) };
   if (how === "all") { ET.a = { p: 0, i: 0 }; ET.f = last; }
   else if (at) { const F = txFrame(), l = txLocal(F, at.x, at.y), G = txGeom(); ET.a = ET.f = txPosAt(G, l.x, l.y); if (how === "word") txSelectWord(); }
@@ -294,7 +295,7 @@ function txBegin(ref, at = null, how = "point") {
 }
 function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!ET) return;
-  const ref = ET.ref, o = txObj(), cell = ET.cell, [kind, key] = edSplit(ref.fk), row = kind === "ms" ? ptRowOf(ED.q, key, ref.id) : null;   // (row: a section's it is in)
+  const ref = ET.ref, o = txObj(), cell = ET.cell, [kind, key] = edSplit(ref.fk), heads = ET.heads;
   txCeUnmount();
   $(".ed-selbar")?.remove();
   ET = null;
@@ -308,7 +309,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q), { keepRedo: true }); ED.sels = []; }   // (the question's text left empty: folded away)
   if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key), { keepRedo: true }); ED.sels = []; }   // (a lead-in's too)
-  if (row != null && ptEmptySections(ED.q, key, [row]).length) { edChange(q => ptFoldSections(q, key, [row]), { keepRedo: true }); ED.sels = []; }   // (a section of the marking's)
+  if (heads.length && !(o && txHasText(o)) && ptFoldSections(structuredClone(ED.q), key, heads)) { edChange(q => ptFoldSections(q, key, heads), { keepRedo: true }); ED.sels = []; }   // (a section's heading typed away, nothing under it)
   edRefresh();
 }
 const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));

@@ -338,11 +338,13 @@ part's main row: full-width rows of its table, each headed by its name and runni
 foot (the family's `sections`, `ptSections`). Older headings count as the same section (`head`: Higher's 2013
 "Regularly occurring responses", Advanced Higher's singular "Commonly observed response" and "Note"). Higher Mathematics prints the heading as a shaded row of its own; the
 others print it over what the section holds, in one cell, or on the frame over that row. A row without one has a dashed
-line under it per section (`ptSectionLines`). A click copies the heading as the course prints it now (`now`), from this question's
-scheme, else the course's newest (`ptSectionModel`): an older heading emptied away comes back in today's name. It puts the rows in, Notes before the responses, with the lines and
+line per section on the marking's paper under its rows, stacked in the order they go in (`ptSectionLines`, drawn by
+`edSchemeSheet`). A click copies the heading as the course prints it now (`now`), from this question's
+scheme, else the course's newest (`ptSectionModel`): an older heading folded away comes back in today's name. It puts the rows in, Notes before the responses, with the lines and
 height its model prints, and starts the typing in a text where the model's content starts (`ptPutSection`). A section
-that a deletion or a text left empty leaves holding only its heading folds away (`ptFoldSections`), and its line comes
-back. A section printed with only its heading stays. The rows' least heights are kept for each count of rows
+left empty stays under its heading, as one printed with only its heading does, so the other can go in beside it. Its
+heading deleted, or typed away, with nothing else left in it, it folds away (`ptHeadedSections`, `ptFoldSections`), and
+its line comes back. The rows' least heights are kept for each count of rows
 (`edRowKey`), so Undo and Redo find each row as it was. Printed rows are found by
 table id (`edPrinted`). A row resized takes what else its frame holds below it (`edFollowRows`). A thing dragged joins
 the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's piece is a table, as below.

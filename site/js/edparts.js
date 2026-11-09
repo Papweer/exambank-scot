@@ -146,25 +146,16 @@ function ptRowAt(t, y) {                                     // the table's row 
   const ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), r = ey.findLastIndex(v => v <= y + 0.5);
   return r >= 0 && r < t.rows.length ? r : null;
 }
-function ptRowOf(q, k, id) {                                 // the row a thing of the marking is in: its cell's, or the one it is over
-  const t = ptRowTable(q, k), c = t?.cells.find(x => edFind(x.children || [], id));
-  if (c) return c.r;
-  const o = t && q.ms[k].objects.find(x => x.id === id);
-  return o ? ptRowAt(t, o.y || 0) : null;
-}
-const ptEmptySections = (q, k, rows) => { const t = ptRowTable(q, k), f = q.ms?.[k];
-  if (!t) return [];
-  const over = f.objects.filter(o => o.t !== "table" && o.t !== "shape" && o.t !== "slot").map(o => [o, ptRowAt(t, o.y || 0)]);
-  const empty = o => o.t === "text" && !txHasText(o);
-  return ptSections(t).filter(s => s.head.size && rows.some(r => r >= s.r0 && r < s.r1) && ptSectionContent(t, s).every(({ o }) => empty(o))
-    && over.every(([o, r]) => r == null || r < s.r0 || r >= s.r1 || empty(o)));
+const ptHeadedSections = (q, k, ids) => { const t = ptRowTable(q, k);   // the sections whose heading's words are among those things
+  return t ? ptSections(t).filter(s => [...s.head].some(o => ids.includes(o.id) && ptWords(o)))   //  -> [{r0, r1, head: its objects' ids}]
+    .map(s => ({ r0: s.r0, r1: s.r1, head: new Set([...s.head].map(o => o.id)) })) : [];
 };
-function ptSectionLines(q, k, w) {                           // the dashed lines under a marking row, its sections to add
-  const t = ptRowTable(q, k), kinds = C.profile.sections || [];
+function ptSectionLines(q, k, named) {                       // the dashed lines on a marking's paper under its row, its sections to add, in the
+  const t = ptRowTable(q, k), kinds = C.profile.sections || [];   //  order they go in (named: the part's name on them, a sheet of several rows)
   if (!t || !kinds.length || q.type === "mcq") return "";
-  const has = ptSections(t).map(s => s.kind), lack = kinds.filter(x => !has.includes(x)), of = k === "q" ? "the question" : label(k);
-  return lack.length ? `<div class="ed-addsecs" style="width: ${w}px">${lack.map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}"
-    title="${x.name} under the marking of ${esc(of)}, headed as the course prints it; left empty, it is not printed">${icon("plus")}<span>${x.name}</span></button>`).join("")}</div>` : "";
+  const has = ptSections(t).map(s => s.kind), of = k === "q" ? "the question" : label(k);
+  return kinds.filter(x => !has.includes(x)).map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}"
+    title="${x.name} under the marking of ${esc(of)}, headed as the course prints it; left empty, it is not printed">${icon("plus")}<span>${x.name}</span>${named ? `<small>${esc(of)}</small>` : ""}</button>`).join("");
 }
 async function ptSectionModel(kind) {                        // a scheme printing the section as now headed: this question's, else the course's newest
   const find = q => { for (const k of Object.keys(q?.ms || {})) { const t = ptRowTable(q, k), s = t && ptSections(t).find(x => x.kind === kind && x.head.size && kind.now.test(x.title)); if (s) return { t, s }; } return null; };
@@ -218,8 +209,13 @@ async function ptAddSection(k, key) {
   edPanels(); edRefreshChrome();
   txBegin({ fk: `ms:${k}`, id: text }, null);
 }
-function ptFoldSections(q, k, rows) {                        // its sections over those rows with nothing in them but their headings, taken out
-  const fk = `ms:${k}`, f = q.ms?.[k], t = ptRowTable(q, k), gone = ptEmptySections(q, k, rows);   //  -> whether any
+function ptFoldSections(q, k, secs) {                        // those sections (ptHeadedSections), their headings taken out, folded away when
+  const fk = `ms:${k}`, f = q.ms?.[k], t = ptRowTable(q, k);   //  nothing is left in them but what the heading was drawn with -> whether any
+  if (!t) return false;                                     // (a section emptied but headed stays, as a printed one with only its heading)
+  const over = f.objects.filter(o => o.t !== "table" && o.t !== "shape" && o.t !== "slot").map(o => [o, ptRowAt(t, o.y || 0)]);   // (on the frame over a row)
+  const bare = s => { const empty = o => s.head.has(o.id) || (o.t === "text" && !txHasText(o));
+    return t.cells.every(c => c.r < s.r0 || c.r >= s.r1 || (c.children || []).every(empty)) && over.every(([o, r]) => r == null || r < s.r0 || r >= s.r1 || empty(o)); };
+  const gone = secs.filter(bare);
   if (!gone.length) return false;
   const space = structuredClone(edRowSpace(fk, t, edStyle(fk, q)));   // (the rows' count's own: Undo finds the other's as it was)
   for (const s of gone.reverse()) {                         // (the last first: the rows above keep their places)
