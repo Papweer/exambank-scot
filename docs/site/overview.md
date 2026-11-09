@@ -343,9 +343,8 @@ there, with the failures so far, since one timing out mostly means all will.
 | `site.mjs` | The helpers: `web(name, options, fn)`, a test in a fresh context that fails on any page or console error, failed request, request to another site, or data file without `?v=`; `visit`, `go`, `until`, `idle` |
 | `serve.mjs` | The build served from a hard-linked copy, so a build meanwhile cannot pull files from under the tests; it waits for `index.html`, the build's last file |
 | `core`, `build`, `logic` | The core's layout cases; what the build publishes (no notes, every licence, MCQ keys, `fontcheck.ts`, `hide.test.py`); the app's small functions and the fonts as drawn |
-| `start`, `browse`, `question`, `practice`, `library` | The first visit and course picker, Browse, a question's page and its sheets, Practice, My library and paper files |
-| `builder`, `pages`, `courses` | The builder's tools and views, its pages as printed, and each exam shape's papers and schemes |
-| `exams` | Each series' first and last exam of every course built whole: no space cut, no grid row or block past a page's foot |
+| `start`, `browse`, `question`, `practice`, `library` | The first visit, Browse, a question's page and its sheets, Practice, My library and paper files |
+| `builder`, `pages`, `courses` | The builder's tools and views, its pages as printed (a whole exam with nothing cut or past a foot among them), and each exam shape's papers and schemes |
 | `editor-*` | The question editor, by area ([editor.md](editor.md#tests)) |
 
 Expectations come from the data and the app's constants, never from where something happens to be: a test wanting any

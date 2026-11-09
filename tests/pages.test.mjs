@@ -1,4 +1,4 @@
-// The builder's pages as the papers print them: questions broken between parts, the answer grid and its table, marking
+// The builder's pages as the papers print them: a whole exam with nothing cut or past a foot, questions broken between parts, the answer grid and its table, marking
 // rows over pages, a printed page taller than the builder's, graph paper and additional diagrams, a booklet's last page
 // of credits, answer spaces and ruled lines, turn-over and end marks, the marks column, parts taken out, the marking
 // scheme's tools, and what prints of a masked drawing.
@@ -10,6 +10,40 @@ async function build(page, course, ids, { exam = false } = {}) {
   await page.evaluate(async ([ids, exam]) => { await need(ids); state.basket = ids; for (const m of [BD.keep, BD.space, BD.breaks, BD.pbreaks]) m.clear(); if (exam) Object.assign(BD.L, BD_EXAM); go("build"); }, [ids, exam]);
   await until(page, () => document.querySelector(".bd-book .bd-page") && !BD.later.length, null, "the paper drawn");
 }
+
+web("a whole exam built (Higher Physics' newest, with its sheets, answer grid and marking scheme): no answer space cut below its size, no grid row or block past a page's foot", { at: "higher-physics/browse" }, async page => {
+  const bad = await page.evaluate(async () => {
+    const by = {};
+    for (const e of C.entries) if (!e.local) (by[`${seriesOf(e).folder}_${year(e)}`] ||= []).push(e);
+    const exam = Object.keys(by).sort((a, b) => +b.slice(-4) - +a.slice(-4))[0];
+    const ids = by[exam].sort((a, b) => (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q).map(e => e.id);
+    Object.assign(state, { basket: ids });
+    for (const m of [BD.keep, BD.space, BD.breaks, BD.pbreaks]) m.clear();
+    Object.assign(BD.L, { space: true, booklets: true, sheets: Object.fromEntries(C.sheets.map(s => [s.id, !s.separate])) }, BD_EXAM);
+    await need(ids);
+    const out = [], short = id => id.replace(/^.*_(p\d_q\d+)$/, "$1");
+    for (const answers of [false, ...bdAnswerBooks() ? [true] : []]) for (const b of bdBooklets(answers)) b.pages.forEach((pg, k) => {
+      const at = `${exam}, ${answers ? "answer booklet " : ""}${b.n}, page ${k + 1}`;
+      if (pg.kind === "grid" && 132.5 + pg.ids.length * 24.1 > 790) out.push(`${at}: the grid's rows run past the page`);
+      if (pg.kind !== "questions") return;
+      for (const bl of pg.blocks) {
+        if (!bl.el && !bl.draw && bl.item && !pg.spaces && b.def.answers && bl.h < Math.min(bdSpaceOf(bl.item, bl.part), bdMaxSpace()) - 0.5) out.push(`${at}: ${short(bl.item)} (${bl.part})'s space cut`);
+        const end = bl.y + bl.h - (bl.gap || 0);
+        if (end > pg.g.bottom + 0.5 && bl.head !== "end") out.push(`${at}: ${bl.item ? `${short(bl.item)} (${bl.part})` : bl.head} runs ${Math.round(end - pg.g.bottom)} pt past the foot`);
+      }
+    });
+    bdSchemePages().forEach((a4, k) => {
+      const foot = +a4.dataset.bottom;
+      for (const w of a4.querySelectorAll(".bd-msblock")) {
+        const el = w.firstChild, end = parseFloat(w.style.top) + (parseFloat(el.style.height) || 0) * (el._z || 1);
+        if (end > foot + 0.5) out.push(`${exam}, marking scheme, page ${k + 1}: ${w.dataset.item ? short(w.dataset.item) : "a table"} runs ${Math.round(end - foot)} pt past the foot`);
+      }
+    });
+    return { exam, n: ids.length, pages: bdBooklets(false).reduce((n, b) => n + b.pages.length, 0), out };
+  });
+  assert.ok(bad.n > 10 && bad.pages > 10, `a whole exam: ${JSON.stringify(bad)}`);
+  assert.deepEqual(bad.out, []);
+});
 
 web("N5 Physics: a question taller than a page breaks between its parts, each space whole; multiple choice fills grid pages and its answer table; the grid and its instructions each can go", { at: "n5-physics/browse" }, async page => {
   await build(page, null, ["modern_2023_p2_q7"], { exam: true });
