@@ -236,7 +236,7 @@ onRoute(to => {                                             // (leaving the page
   edDraftFlush();
 });
 
-addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftFlush(); });   // (the tab closed: the draft written now)
+addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftFlush(true); });   // (the tab closed: the draft written now)
 
 // ---------- keeping it: saving, the draft, Cancel ----------
 const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
@@ -256,14 +256,15 @@ function edDraftSoon() {                                    // (after every chan
   clearTimeout(edDraftTimer);
   edDraftTimer = setTimeout(edDraftFlush, 500);
 }
-async function edDraftFlush() {
+async function edDraftFlush(leaving = false) {              // (leaving: kept at once, bkLeave, unless a picture is still to fetch)
   clearTimeout(edDraftTimer);
   if (!ED.id || !ED.q || ED.saving) return;                 // (saving: the draft goes once it is saved)
   const id = ED.id, course = ED.course, snap = edSnap(), seq = ++edDraftSeq;   // (both now: the course may change while it is written)
-  if (snap === ED.saved) return bkDropDraft(id, course);
-  const kept = JSON.stringify(await bkPortable({ ...JSON.parse(snap), maths: bkMathsOf(ED.q) }));   // (its pictures as data URLs and its
-                                                                                                        //  formulas' drawings: kept, they outlast this visit)
-  if (seq === edDraftSeq && bkDraft(id, course)?.snap !== kept) bkSetDraft(id, course, { at: new Date().toISOString(), snap: kept });
+  const writing = leaving && BK.writing.has(`drafts ${bkQuestionKey(id, course)}`);   // (a write begun just before: it never ends)
+  if (snap === ED.saved) return bkDropDraft(id, course, leaving);
+  const q = { ...JSON.parse(snap), maths: bkMathsOf(ED.q) }, now = leaving && bkPortableNow(q);
+  const kept = JSON.stringify(now || await bkPortable(q));  // (its pictures as data URLs and its formulas' drawings: kept, they outlast this visit)
+  if (seq === edDraftSeq && (writing || bkDraft(id, course)?.snap !== kept)) bkSetDraft(id, course, { at: new Date().toISOString(), snap: kept }, !!now);
 }
 function edDraftBack() {                                    // (edOpen: a draft from before, put back; Undo takes it out again)
   const d = bkDraft(ED.id, ED.course), was = d && bkShort(JSON.parse(d.snap));

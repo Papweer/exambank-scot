@@ -454,8 +454,9 @@ marks set its row's max mark (`dtSetMarks`).
   typing within 1.5 s (`txEdit`). 200 steps. An undo or redo off the screen scrolls to what it changed (`edShowChange`).
   While typing, Ctrl+Z and Ctrl+Y work with the focus off the text. A text an undo left empty goes when typing ends, and
   its words can still be redone (`keepRedo`).
-- **Drafts.** Written 500 ms after each change (`edDraftSoon`) and on leaving (`edDraftFlush`, `pagehide`), keyed by
-  course and id (`bkQuestionKey`), pictures as data URLs (`bkPortable`). Opening again restores it, with Discard.
+- **Drafts.** Written 500 ms after each change (`edDraftSoon`) and on leaving (`edDraftFlush`, `pagehide`, through
+  `bkLeave`), keyed by course and id (`bkQuestionKey`), pictures as data URLs (`bkPortable`). Opening again restores
+  it, with Discard.
 - **The saved state**: "No changes yet", "Unsaved", "Saving…", "Saved". Leaving unsaved asks (`beforeunload`). A Save
   asks to keep storage (`bkKeep`).
 - **The way back** leaves as any link does: unsaved work stays a draft.

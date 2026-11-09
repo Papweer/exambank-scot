@@ -442,7 +442,7 @@ page starts a question's marking on its own page (`BD.msbreaks`). Switching keep
   site drops out.
 - **Kept in this browser.** Each course's saved papers and paper in hand, in IndexedDB
   ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)): written at once when saved papers change, soon
-  after any change (`bdKeepSoon`), and when hidden. A save asks to keep storage (`bkKeep`).
+  after any change (`bdKeepSoon`), when hidden, and as the page is left (`bkLeave`). A save asks to keep storage (`bkKeep`).
 - **Share** (`bdShareWindow`):
   - a paper of bank questions goes as a link with a QR code (`bdLink`), holding the whole paper as base64url JSON.
     Opening puts an unsaved copy in the builder, checked as a file is (`bdOpenLink`, `bdCleanSnap`);

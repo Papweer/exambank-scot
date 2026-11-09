@@ -222,13 +222,16 @@ fetched from another site, and the tests fail if so.
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |
+| | `left` | Drafts and papers kept as a page was left, till IndexedDB has them (`bkLeave`) |
 | sessionStorage | `qb-reloaded` | When the tab last loaded itself anew after a deploy ([The build](#the-build)) |
 
 Filters are kept for the visit, in memory.
 
 `store` says nothing when storage is refused. A shared value is changed where it stands (`store.change`), and tabs hear
 each other (`store.watch`), so two never wipe each other's. Without IndexedDB your questions last the visit and the
-pages say so. A failed write says so once (`bkWrite`). Tabs also share a `BroadcastChannel`, and a save merges another
+pages say so. A failed write says so once (`bkWrite`). A write begun as the page is left (`pagehide`) never ends, in
+Firefox or Chromium, so what is kept then also goes to `localStorage` (`qb-left`, written at once) and into IndexedDB at
+the next start; a later write of the same record, from any tab, takes its place (`bkLeave`). Tabs also share a `BroadcastChannel`, and a save merges another
 tab's versions. The site asks to keep storage only from a Save or a restored backup (`navigator.storage.persist()`,
 `bkKeep`). Unsaved work says so by a red dot, and leaving asks first. Safari clears storage after 7 days away; My
 library says so and offers a backup.

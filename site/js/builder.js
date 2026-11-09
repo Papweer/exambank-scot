@@ -110,14 +110,15 @@ onCourse(() => {
 
 // ---------- kept in this browser: each course's saved papers and its paper in hand, one record a course in bank.js's
 // database ("papers", read when the site starts), written soon after a change to the paper in hand, at once when the
-// saved papers change, and when the page is hidden; the paper in hand kept with whether it has changes not saved ----------
+// saved papers change, when the page is hidden, and as it is left (bkLeave); the paper in hand kept with whether it has
+// changes not saved ----------
 let bdKeptSig = null, bdKeepTimer = 0;                    // (the paper in hand as last kept; a write to come)
-function bdKeepNow() {
+function bdKeepNow(leaving = false) {
   clearTimeout(bdKeepTimer); bdKeepTimer = 0;
   bdKeptSig = bdSig();
   const rec = { course: bdShelfOf, papers: bdPaperList(), hand: { snap: bdSnap(), current: BD.current, at: BD.loadedAt, changed: !!BD.current && bdDirty() } };
   BK.papers.set(rec.course, rec);
-  return bkWrite("papers", s => s.put(rec), { key: rec.course });
+  return leaving ? bkLeave("papers", rec.course, rec) : bkWrite("papers", s => s.put(rec), { key: rec.course });
 }
 // Another tab kept a course's papers (bank.js's channel): its saved papers here are the stored ones; the paper in hand
 // stays this tab's own
@@ -130,6 +131,7 @@ function bdPapersHeard(course, rec) {
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);
 document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
+addEventListener("pagehide", () => { if (bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig || BK.writing.has(`papers ${bdShelfOf}`))) bdKeepNow(true); });   // (before visibilitychange)
 unsavedChecks.push(() => state.page === "build" && state.basket.length && bdDirty());   // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
 const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
 

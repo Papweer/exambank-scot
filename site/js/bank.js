@@ -11,8 +11,8 @@
 // share, and to import (a question whose id is taken by a different one comes in as a new one).
 
 const BK_DB = "question-bank", BK_VERSIONS = 10;
-const BK = { db: null, recs: new Map(), drafts: new Map(), papers: new Map(), toData: new Map(), toUrl: new Map() };   // recs: id -> {q, versions};
-                                                           // papers: course -> {course, papers, hand} (builder.js)
+const BK = { db: null, recs: new Map(), drafts: new Map(), papers: new Map(), toData: new Map(), toUrl: new Map(), writing: new Map() };   // recs: id -> {q, versions};
+                                                           // papers: course -> {course, papers, hand} (builder.js); writing: "store key" -> writes not ended
 
 // ---------- the database ----------
 const bkReq = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
@@ -31,28 +31,56 @@ async function bkLoad() {                                  // (no IndexedDB, as 
     keys.forEach((k, i) => BK.drafts.set(k, values[i]));
     for (const rec of papers) BK.papers.set(rec.course, rec);
   } catch { BK.db = null; }
+  if (BK.db) for (const [store, key, value] of Object.values(bkLeft())) {   // (what was kept as a page was left: bkLeave)
+    const map = store === "papers" ? BK.papers : BK.drafts;
+    if (value == null) map.delete(key); else map.set(key, value);
+    bkWriteLeft(store, key, value, true);
+  }
 }
 // A change written (fn gets the store) -> whether it was kept. A failure is said once a visit, unless the
 // caller says it (quiet); what was kept is told to the site's other tabs (key: the record written; bkHeard)
 let bkWarned = false;
 function bkWrite(store, fn, { key = null, quiet = false } = {}) {
   if (!BK.db) return Promise.resolve(false);
+  const name = `${store} ${key}`, began = Date.now();
+  if (key != null) BK.writing.set(name, (BK.writing.get(name) || 0) + 1);
   return new Promise(ok => {
     let over = false;
+    const ended = () => { const n = BK.writing.get(name) - 1; if (n) BK.writing.set(name, n); else BK.writing.delete(name); };
     const failed = ev => {                                  // (an abort comes after its error: said once)
       ev?.preventDefault?.();
       if (over) return;
       over = true;
+      if (key != null) ended();
       if (!quiet && !bkWarned) { bkWarned = true; toast("This browser could not keep it: its storage may be full. Download a backup from My library."); }
       ok(false);
     };
     try {
       const tx = BK.db.transaction(store, "readwrite");
       fn(tx.objectStore(store));
-      tx.oncomplete = () => { ok(true); if (key != null) bkChannel?.postMessage({ store, key }); };
+      tx.oncomplete = () => { ok(true); if (key != null) { ended(); bkLeftDone(name, began); bkChannel?.postMessage({ store, key }); } };
       tx.onerror = tx.onabort = failed;
     } catch { failed(); }
   });
+}
+// Leaving the page: a write begun as it goes (pagehide) never ends, in Firefox as in Chromium, so what is kept then is
+// handed to localStorage as well, which writes at once, and put in the database at the next start (bkLoad). A later
+// write of the same record, from any tab, ends it. A value null: the record deleted
+const BK_LEFT = "qb-left";
+const bkLeft = () => { try { return JSON.parse(localStorage.getItem(BK_LEFT)) || {}; } catch { return {}; } };   // name -> [store, key, value, at]
+function bkLeave(store, key, value) {
+  const left = bkLeft();
+  left[`${store} ${key}`] = [store, key, value, Date.now()];
+  try { localStorage.setItem(BK_LEFT, JSON.stringify(left)); } catch {}   // (too big for it: only the database's write)
+  return bkWriteLeft(store, key, value);
+}
+const bkWriteLeft = (store, key, value, quiet = false) => bkWrite(store, s => value == null ? s.delete(key) : s.keyPath ? s.put(value) : s.put(value, key), { key, quiet });
+function bkLeftDone(name, began) {                          // (a write begun after it was left: it in the database)
+  try { if (localStorage.getItem(BK_LEFT) == null) return; } catch { return; }
+  const left = bkLeft();
+  if (!(left[name]?.[3] < began)) return;
+  delete left[name];
+  try { Object.keys(left).length ? localStorage.setItem(BK_LEFT, JSON.stringify(left)) : localStorage.removeItem(BK_LEFT); } catch {}
 }
 // The site's other tabs: a record one of them kept is read again here, so each tab's questions, saved papers and
 // backups are the stored ones
@@ -73,8 +101,8 @@ const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questio
 // it is written as the editor is left, while the next course may be loading
 const bkQuestionKey = (id, course) => `${course}/${id}`;
 function bkDraft(id, course) { return BK.drafts.get(bkQuestionKey(id, course)) || null; }
-function bkSetDraft(id, course, draft) { const key = bkQuestionKey(id, course); BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
-function bkDropDraft(id, course) { const key = bkQuestionKey(id, course); if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
+function bkSetDraft(id, course, draft, leaving = false) { const key = bkQuestionKey(id, course); BK.drafts.set(key, draft); return leaving ? bkLeave("drafts", key, draft) : bkWrite("drafts", s => s.put(draft, key), { key }); }
+function bkDropDraft(id, course, leaving = false) { const key = bkQuestionKey(id, course); if (!BK.drafts.delete(key) && !(leaving && BK.writing.has(`drafts ${key}`))) return Promise.resolve(true); return leaving ? bkLeave("drafts", key, null) : bkWrite("drafts", s => s.delete(key), { key }); }
 // The browser asked to keep this site's storage only from a Save button (the maintainer, 2026-11-05: the whole site), a
 // question's or a paper's, and on restoring a backup: the browser asks once, later calls answered at once
 const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
@@ -108,8 +136,14 @@ function bkShort(q) { for (const o of bkImages(q)) if (o.src.startsWith("data:")
 async function bkLink(q) {                                  // a bank question's drawings known by their data URLs: a copy of one shows
   for (const o of bkImages(q)) if (o.src.startsWith("blob:")) await bkDataOf(o.src).catch(() => {});   //  them by the bank's own URLs
 }
-async function bkPortable(q) {                              // (its formulas drawing their own glyphs, not the course's sheet's)
-  for (const o of bkImages(q)) if (o.src.startsWith("blob:")) o.src = await bkDataOf(o.src);
+async function bkPortable(q) {
+  for (const o of bkImages(q)) if (o.src.startsWith("blob:")) await bkDataOf(o.src);
+  return bkPortableNow(q);
+}
+function bkPortableNow(q) {                                 // (its formulas drawing their own glyphs, not the course's sheet's) -> q,
+  const imgs = bkImages(q).filter(o => o.src.startsWith("blob:"));   //  or null with a picture's data not fetched yet
+  if (imgs.some(o => !BK.toData.has(o.src))) return null;
+  for (const o of imgs) o.src = BK.toData.get(o.src);
   for (const m of Object.values(q.maths || {})) if (m.svg) m.svg = CORE.maths.inlineGlyphs(m.svg);
   return q;
 }
