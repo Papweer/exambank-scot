@@ -47,6 +47,7 @@ const ED = {
                                                             //  "q", the question): its details in the panel, lit on the page and in the sidebar
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
   spaces: [],                                               // answer spaces picked, beside sels: [{key (its piece), i ("own", or its place among the piece's)}], edspace.js
+  cellSel: null,                                            // a marking row's cell picked, alone: {k (its row), r, c}, edparts.js
   hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
   trimSp: store.get("ed-trimsp", true),                    // long answer spaces shown trimmed (Trim Answer Space, right of Marking; on by default:
                                                             //  the maintainer, 2026-11-06), kept in this browser (edspace.js, spPaint)
@@ -111,7 +112,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       course: C.id, from: e.local ? e.from : id, isNew: e.local && !e.from,                      // (known by its course and id: bkQuestionKey)
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [] });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [], cellSel: null });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -181,13 +182,24 @@ function edPrinted(fk, id) {
   return null;
 }
 const edRowKey = (fk, t) => `${fk}|${t.id}|${t.rows.length}`;   // (by its rows' count too: a section added and its Undo each keep theirs)
+const edRowIds = t => t.rows.map((_, r) => t.cells.filter(c => c.r === r).sort((a, b) => a.c - b.c).map(c => c.children?.[0]?.id).find(Boolean) || "");
+function edRowsFollow(space, ids) {                         // (each row's heights by the first thing in it: a row moved, or its Undo, takes its
+  if (!space.ids) space.ids = ids;                          //  own; one whose first thing is new or gone, the place left)
+  if (space.ids.join() === ids.join()) return space;
+  const used = new Set(), from = ids.map(id => { const j = id ? space.ids.findIndex((x, i) => x === id && !used.has(i)) : -1; if (j >= 0) used.add(j); return j; });
+  const left = space.ids.map((_, i) => i).filter(i => !used.has(i));
+  for (let r = 0; r < from.length; r++) if (from[r] < 0) from[r] = left.shift();
+  for (const k of ["floor", "feet", "margin"]) space[k] = from.map(j => space[k][j]);
+  space.ids = ids;
+  return space;
+}
 function edRowSpace(fk, t, style) {                         // -> {floor, margin, feet}
   const key = edRowKey(fk, t), had = ED.rowSpace?.get(key);
-  if (had?.floor.length === t.rows.length) return had;
+  if (had?.floor.length === t.rows.length) return edRowsFollow(had, edRowIds(t));
   const printed = edPrinted(fk, t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length, rows = asPrinted ? printed.rows : t.rows;
   const floor = asPrinted ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
   const feet = edFeet(asPrinted ? printed : t, m => edTall(m, style));   // (its room under what it holds: as printed, or as it opened, never its floor's)
-  const space = { floor, feet, margin: rows.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
+  const space = { floor, feet, margin: rows.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])), ids: edRowIds(t) };
   (ED.rowSpace ||= new Map()).set(key, space);
   return space;
 }
@@ -339,6 +351,7 @@ function edCheckSel() {                                     // (after an undo wh
   if (ED.inside && !edObj(ED.inside)) ED.inside = null;
   const t = ED.tbSel && edObj(ED.tbSel);
   if (ED.tbSel && (!t || ED.tbSel.r1 >= t.rows.length || ED.tbSel.c1 >= t.cols.length)) ED.tbSel = null;
+  if (ED.cellSel && !ptCellPicked()) ED.cellSel = null;
 }
 const edShown = () => ED.showOrig ? ED.view?.q || ED.orig : ED.q;   // (a version, or the bank's question)
 function edFrameName(fk) {
@@ -681,6 +694,7 @@ function edOverlay() {
     tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
   }
   spMark();                                                  // (the answer space picked: edspace.js)
+  ptCellMark();                                              // (a marking row's cell: edparts.js)
 }
 function edEmptyHints(sf) {                                 // an empty text: where its words go ("Type here", "Option C")
   if (ED.showOrig || !sf.frames.some(fr => [...CORE.frame.walk(edObjects(fr.fk))].some(([o]) => o.t === "text" && !txHasText(o)))) return;   // (none: its boxes not measured)
@@ -697,6 +711,7 @@ function edSelect(refs, { keepInside = false, keepSpaces = false } = {}) {
   if (!keepSpaces) ED.spaces = [];                          // (answer spaces picked let go of, but where Shift adds to them: edspace.js)
   if (ET && !(refs.length === 1 && edSame(refs[0], ET.ref))) txEnd({ quiet: true });   // (picking something else ends the typing)
   if (ED.tbSel && !(refs.length === 1 && edSame(refs[0], ED.tbSel))) ED.tbSel = null;  // (and lets go of a table's cells)
+  ED.cellSel = null;                                        // (and of a marking row's cell)
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
@@ -964,8 +979,10 @@ function edPointerUp(ev) {
   if (p.drag) return edDragEnd(p);
   if (!p.sf) { if (ED.sels.length || ED.inside) { ED.inside = null; edSelect([]); } return; }
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
-  const dbl = edLastTap && target && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target.id;
-  edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
+  const twice = edLastTap && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target?.id, dbl = twice && !!target;
+  edLastTap = twice ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
+  const cell = !p.shift && !p.alt && (twice || ED.cellSel) && ptCellAt(p.sf, p.at);   // (in a marking row's cell, nothing there: the cell;
+  if (cell) return twice || !ptSameCell(cell, ED.cellSel) ? ptPickCell(cell) : ptTypeInCell();   //  a click on it picked, typing in it)
   const mk = !p.shift && !p.alt && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them; a double click too)
   if (mk) {
     if (!p.onSel && p.type === "touch") { ED.inside = target.parent ? { fk: target.fk, id: target.parent } : null; edSelect({ fk: target.fk, id: target.id }, { keepInside: true }); }
@@ -1321,7 +1338,7 @@ function edKey(ev) {                                        // (in the capture p
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.arming) return edArm(null);
-    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.spaces.length) { ED.spaces = []; if (!ED.sels.length) return edRefresh(); } return edUp(); }
+    if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.cellSel) return edSelect([]); if (ED.spaces.length) { ED.spaces = []; if (!ED.sels.length) return edRefresh(); } return edUp(); }
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
@@ -1337,6 +1354,12 @@ function edKey(ev) {                                        // (in the capture p
   if (ED.spaces.length && onPage) {                         // (answer spaces picked: one alone ↑ and ↓ a place; Delete them, and what else is)
     if (spOne() && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); return spMoveBy(ev.key === "ArrowUp" ? -1 : 1); }
     if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
+  }
+  if (ED.cellSel && !ev.target.closest?.("button, a") && ptCellPicked()) {   // (a marking row's cell picked: its row ↑ and ↓, it ← and →; Delete it; Enter types)
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
+    if (mv) { ev.preventDefault(); return ptMoveCell(...mv); }
+    if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
+    if (ev.key === "Enter") { ev.preventDefault(); return ptTypeInCell(); }
   }
   if (!ED.sels.length) return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -1376,6 +1399,7 @@ function edSelectAll() {
 }
 function edDelete() {
   if (!ED.sels.length && ED.spaces.length) return spDelete();
+  if (!ED.sels.length && ptCellPicked()) return ptDeleteCell();
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
   if (!objs.length) return;
   if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
@@ -1710,7 +1734,7 @@ const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
-  if (kind === "props") return ED.showOrig ? "" : ED.spaces.length ? spPropsHtml() : ED.sels.length ? edPropsHtml() : "";
+  if (kind === "props") return ED.showOrig ? "" : ED.spaces.length ? spPropsHtml() : ptCellPicked() ? ptCellPropsHtml() : ED.sels.length ? edPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
   if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, course: ED.course, k: cur };
@@ -1742,7 +1766,7 @@ function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
@@ -1873,6 +1897,8 @@ function edAction(t) {
     case "spkind": return spKind(d.v);
     case "spstep": return spStep(Number(d.d));
     case "spdel": return spDelete();
+    case "cellmove": return ptMoveCell(Number(d.dr), Number(d.dc));
+    case "celltype": return ptTypeInCell();
     case "disarm": return edArm(null);
     case "delete": return edDelete();
     case "cut": return edCut();

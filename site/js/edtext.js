@@ -306,6 +306,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
     if (!quiet && !cell) toast("Empty text removed");   // (a cell left empty: as it was)
   }
   if (!keepSel) ED.sels = [];
+  else if (cell && edSplit(cell.ref.fk)[0] === "ms") { ED.sels = []; ED.cellSel = { k: edSplit(cell.ref.fk)[1], r: cell.at.r0, c: cell.at.c0 }; }   // (a marking row's cell: back to it picked)
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q), { keepRedo: true }); ED.sels = []; }   // (the question's text left empty: folded away)
   if (kind === "q" && ptFoldLead(structuredClone(ED.q), key)) { edChange(q => ptFoldLead(q, key), { keepRedo: true }); ED.sels = []; }   // (a lead-in's too)

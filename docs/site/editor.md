@@ -345,7 +345,16 @@ height its model prints, and starts the typing in a text where the model's conte
 left empty stays under its heading, as one printed with only its heading does, so the other can go in beside it. Its
 heading deleted, or typed away, with nothing else left in it, it folds away (`ptHeadedSections`, `ptFoldSections`), and
 its line comes back. The rows' least heights are kept for each count of rows
-(`edRowKey`), so Undo and Redo find each row as it was. Printed rows are found by
+(`edRowKey`), each row's by the first thing in it (`edRowsFollow`), so Undo and Redo find each row as it was, a row
+moved too.
+
+**A marking row's cells.** Its table is no thing of its own, but any of its cells is picked by a double click in it where
+nothing but empty texts is (`ptCellAt`, `ED.cellSel`), outlined and named as a dragged thing's cell is (`ptCellMark`).
+A click on it again, Enter or the panel's Type in it types in it (`ptTypeInCell`). ↑ and ↓ move its row past the next,
+under the main row, what is on the frame over the two rows going with them; ← and → swap what it holds with the cell
+beside it (`ptMoveCell`). Delete takes it out: the cell beside it widened over its place, or, alone in its row, the
+row (`ptDeleteCell`, `ptTakeRows`). The main row's cells are typed in only. A cell is never taken out but so: emptied,
+it stays, at most a new row's height. Printed rows are found by
 table id (`edPrinted`). A row resized takes what else its frame holds below it (`edFollowRows`). A thing dragged joins
 the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's piece is a table, as below.
 

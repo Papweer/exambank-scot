@@ -2078,7 +2078,8 @@ async function markingRows() {
 
 // A marking row's sections (the maintainer's bug list, 2026-11-09): the mathematics courses' Notes and Commonly observed
 // responses, added by a dashed line on the paper under a row without one, headed as the course prints it; kept emptied,
-// folded away when its heading goes with nothing left (the maintainer, 2026-11-09)
+// folded away when its heading goes with nothing left. Any of its cells picked by a double click, typed in, moved and
+// deleted (the maintainer, 2026-11-09)
 async function sections() {
   const { ctx, page } = await fresh();
   const st = k => page.evaluate(k => { const f = ED.q.ms[k], t = f.objects.find(o => o.t === "table");
@@ -2094,7 +2095,7 @@ async function sections() {
   await page.evaluate(() => edSelect({ fk: "ms:q", id: "o25" })); await pause(150);   // (its shaded heading)
   await page.keyboard.press("Delete"); await pause(300);
   const s1 = await st("q");
-  check(e1.secs.join() === "notes,cor" && !e1.lines.length && e1.rows.length === s0.rows.length, "sections: Notes emptied stay, under their heading", JSON.stringify(e1));
+  check(e1.secs.join() === "notes,cor" && !e1.lines.length && e1.rows.length === s0.rows.length && e1.rows[2] >= 20, "sections: Notes emptied stay, their cell a line tall at least, under their heading", JSON.stringify(e1));
   check(same(s1.rows, [...s0.rows.slice(0, 1), ...s0.rows.slice(3)]) && s1.secs.join() === "cor" && s1.lines.join() === "notes" && Math.abs(s1.h - (s0.h - s0.rows[1] - s0.rows[2])) < 0.05,
         "sections: their heading deleted, nothing under it, Notes fold away and a line to add them comes back", JSON.stringify([s0, s1]));
   await page.click('[data-pt="section"][data-sec="notes"]'); await pause(1500);
@@ -2107,6 +2108,25 @@ async function sections() {
   for (let i = 0; i < 2; i++) { await page.keyboard.press("Control+Shift+z"); await pause(250); }
   const s4 = await st("q");
   check(same(s3.rows, s1.rows) && Math.abs(s3.h - s1.h) < 0.05 && same(s4.rows, s2.rows) && Math.abs(s4.h - s2.h) < 0.05, "sections: Undo takes the section out, Redo puts it back, every row as it was", JSON.stringify([s3, s4]));
+  const gap = await page.evaluate(() => { const sf = ED.surfaces.find(x => x.frames.some(f => f.fk === "ms:q")), fr = sf.frames.find(f => f.fk === "ms:q"), t = ED.q.ms.q.objects.find(o => o.t === "table");
+    const s = ptSections(t).find(x => x.kind.key === "cor"), ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), y = () => fr.el.getBoundingClientRect().top + (ey[s.r1] - 4) * sf.s;
+    window.scrollBy({ top: y() - innerHeight / 2, behavior: "instant" });
+    return { x: fr.el.getBoundingClientRect().left + ((t.x || 0) + sum(t.cols) - 6) * sf.s, y: y() }; });
+  await page.mouse.dblclick(gap.x, gap.y); await pause(300);
+  const row = () => page.evaluate(() => { const t = ED.q.ms.q.objects.find(o => o.t === "table"), r = t.rows.length - 1;
+    return { sel: ED.cellSel, r, n: t.cols.length, cells: t.cells.filter(c => c.r === r).sort((a, b) => a.c - b.c).map(c => ({ c: c.c, cs: c.cs || 1, ids: (c.children || []).map(o => o.id) })) }; });
+  const c0 = await row();
+  if (process.env.SHOT) await page.locator(".ed-msblock").first().screenshot({ path: process.env.SHOT.replace(".png", "-picked.png") });
+  check(c0.sel?.r === c0.r && c0.sel.c === c0.cells.at(-1).c && c0.cells.length === 2, "cells: a double click on a cell's empty paper, things in it, picks the cell", JSON.stringify(c0));
+  await page.keyboard.press("ArrowLeft"); await pause(300);
+  const c1 = await row();
+  check(c1.cells[0].ids.join() === c0.cells[1].ids.join() && c1.cells[1].ids.join() === c0.cells[0].ids.join() && c1.sel?.c === c0.cells[0].c, "cells: ← swaps what it holds with the cell on its left, still picked", JSON.stringify(c1));
+  await page.keyboard.press("Delete"); await pause(300);
+  const c2 = await row();
+  check(c2.cells.length === 1 && c2.cells[0].cs === c2.n && c2.cells[0].ids.join() === c0.cells[0].ids.join(), "cells: one deleted, the cell beside it takes its place, what it holds kept", JSON.stringify(c2));
+  for (let i = 0; i < 2; i++) { await page.keyboard.press("Control+z"); await pause(250); }
+  const c3 = await row();
+  check(JSON.stringify(c3.cells) === JSON.stringify(c0.cells), "cells: Undo puts them back", JSON.stringify(c3));
   await page.goto(`${base}n5-mathematics/edit/modern_2026_p1_q3`);
   await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
   const n0 = await st("b");
@@ -2115,6 +2135,13 @@ async function sections() {
   const n1 = await st("b");
   check(n0.secs.join() === "cor" && n1.secs.join() === "notes,cor" && same(n1.rows.slice(0, 1), n0.rows.slice(0, 1)) && Math.abs(n1.rows[2] - n0.rows[1]) < 0.01,
         "sections: N5 Mathematics' Notes go over its printed responses, which stay", JSON.stringify([n0, n1]));
+  const sec = () => page.evaluate(() => { const f = ED.q.ms.b, t = f.objects.find(o => o.t === "table");
+    return { secs: ptSections(t).map(s => s.kind.key), r: t.cells.find(c => (c.children || []).some(o => o.id === "o129"))?.r, feet: f.objects.filter(o => o.t === "shape" && o.h < 1 && o.y > 500).map(o => o.y), h: f.h }; });
+  const m0 = await sec();
+  await page.evaluate(() => ptPickCell({ k: "b", r: 2, c: 0 })); await page.keyboard.press("ArrowUp"); await pause(300);
+  const m1 = await sec();
+  check(m0.secs.join() === "notes,cor" && m1.secs.join() === "cor,notes" && m0.r === 2 && m1.r === 1 && m1.feet.length === 4 && m1.feet.join() === m0.feet.join() && Math.abs(m1.h - m0.h) < 0.01,
+        "cells: a row picked by its cell goes over the one before, what it holds with it, the table's foot where it was", JSON.stringify([m0, m1]));
   await page.goto(`${base}higher-mathematics/library`); await pause(1000);
   await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
   await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(500);
@@ -2130,6 +2157,31 @@ async function sections() {
   const w2 = await st("q");
   check(w0.lines.join() === "notes,cor" && w1.secs.join() === "cor" && w1.lines.join() === "notes" && w2.secs.join() === "notes,cor" && !w2.lines.length,
         "sections: a new question's row has both lines on its paper; one left empty stays, and the other goes in over it", JSON.stringify([w0, w1, w2]));
+  const at = await page.evaluate(() => { const sf = ED.surfaces.find(x => x.frames.some(f => f.fk === "ms:q")), fr = sf.frames.find(f => f.fk === "ms:q"), t = ED.q.ms.q.objects.find(o => o.t === "table");
+    const s = ptSections(t)[0], ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), r = s.r1 - 1, y = () => fr.el.getBoundingClientRect().top + (ey[r] + ey[r + 1]) / 2 * sf.s;
+    window.scrollBy({ top: y() - innerHeight / 2, behavior: "instant" });
+    return { x: fr.el.getBoundingClientRect().left + ((t.x || 0) + 30) * sf.s, y: y() }; });
+  await page.mouse.dblclick(at.x, at.y); await pause(300);
+  const p0 = await page.evaluate(() => ({ sel: ED.cellSel, shown: !!document.querySelector(".ed-cellsel"), panel: !!document.querySelector('[data-ed="cellmove"]') }));
+  await page.keyboard.press("ArrowDown"); await pause(300);
+  const p1 = await st("q");
+  await page.keyboard.press("Control+z"); await pause(250);
+  const p2 = await st("q");
+  await page.keyboard.press("Control+Shift+z"); await pause(250);
+  const p3 = await st("q");
+  await page.keyboard.press("Control+z"); await pause(250);
+  check(p0.sel?.r === 2 && p0.sel.c === 0 && p0.shown && p0.panel, "cells: a double click in an empty cell picks it, outlined, its panel's moves", JSON.stringify(p0));
+  const swap = [w2.rows[0], w2.rows[1], w2.rows[3], w2.rows[2], w2.rows[4]];
+  check(same(p1.rows, swap) && same(p2.rows, w2.rows) && same(p3.rows, swap), "cells: ↓ puts its row under the next, Undo and Redo every row as it was", JSON.stringify([w2, p1, p2, p3]));
+  await page.evaluate(() => ptPickCell({ k: "q", r: 1, c: 0 })); await page.keyboard.press("Delete"); await pause(300);
+  const p4 = await st("q");
+  await page.keyboard.press("Control+z"); await pause(250);
+  const p5 = await st("q");
+  check(p4.secs.join() === "cor" && same(p4.rows, [w2.rows[0], ...w2.rows.slice(2)]) && same(p5.rows, w2.rows) && p5.secs.join() === "notes,cor", "cells: a cell alone in its row deleted takes the row, Undo puts it back", JSON.stringify([p4, p5]));
+  await page.evaluate(() => ptPickCell({ k: "q", r: 2, c: 0 })); await page.keyboard.press("Enter"); await pause(200);
+  await page.keyboard.type("Accept m = 2."); await done();
+  const p6 = await page.evaluate(() => ED.q.ms.q.objects.find(o => o.t === "table").cells.find(c => c.r === 2).children.map(ptWords).join(""));
+  check(p6 === "Accept m = 2.", "cells: Enter on a cell picked types in it", p6);
   await page.evaluate(() => { const t = ED.q.ms.q.objects.find(o => o.t === "table"), s = ptSections(t).find(x => x.kind.key === "cor");
     edSelect([...s.head].filter(o => ptWords(o)).map(o => ({ fk: "ms:q", id: o.id }))); }); await pause(150);
   await page.keyboard.press("Delete"); await pause(300);

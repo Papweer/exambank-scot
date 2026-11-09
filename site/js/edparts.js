@@ -210,22 +210,106 @@ async function ptAddSection(k, key) {
   txBegin({ fk: `ms:${k}`, id: text }, null);
 }
 function ptFoldSections(q, k, secs) {                        // those sections (ptHeadedSections), their headings taken out, folded away when
-  const fk = `ms:${k}`, f = q.ms?.[k], t = ptRowTable(q, k);   //  nothing is left in them but what the heading was drawn with -> whether any
+  const f = q.ms?.[k], t = ptRowTable(q, k);                //  nothing is left in them but what the heading was drawn with -> whether any
   if (!t) return false;                                     // (a section emptied but headed stays, as a printed one with only its heading)
   const over = f.objects.filter(o => o.t !== "table" && o.t !== "shape" && o.t !== "slot").map(o => [o, ptRowAt(t, o.y || 0)]);   // (on the frame over a row)
   const bare = s => { const empty = o => s.head.has(o.id) || (o.t === "text" && !txHasText(o));
     return t.cells.every(c => c.r < s.r0 || c.r >= s.r1 || (c.children || []).every(empty)) && over.every(([o, r]) => r == null || r < s.r0 || r >= s.r1 || empty(o)); };
-  const gone = secs.filter(bare);
+  return ptTakeRows(q, k, secs.filter(bare));
+}
+const ptWithin = (t, o, r0, r1) => { const ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), y = o.y || 0;   // (a thing on the frame over those rows, its foot too)
+  return y >= ey[r0] - 0.5 && y < ey[r1] - 0.5 && (o.t !== "shape" || y + (o.h || 0) <= ey[r1] + 0.5); };
+function ptTakeRows(q, k, gone) {                            // those rows ([{r0, r1}]) taken out, and what is on the frame over them -> whether any
   if (!gone.length) return false;
+  const fk = `ms:${k}`, f = q.ms[k], t = ptRowTable(q, k);
   const space = structuredClone(edRowSpace(fk, t, edStyle(fk, q)));   // (the rows' count's own: Undo finds the other's as it was)
-  for (const s of gone.reverse()) {                         // (the last first: the rows above keep their places)
+  for (const s of [...gone].sort((a, b) => b.r0 - a.r0)) {  // (the last first: the rows above keep their places)
+    f.objects = f.objects.filter(o => o === t || o.t === "slot" || !ptWithin(t, o, s.r0, s.r1));
     const was = t.rows.slice();
     for (let r = s.r0; r < s.r1; r++) t.rows[r] = 0;
     edFollowRows(f, t, was);
     for (let r = s.r1 - 1; r >= s.r0; r--) { tbDelete(t, "r", r); for (const a of [space.floor, space.feet, space.margin]) a.splice(r, 1); }
   }
+  delete space.ids;                                         // (its rows' firsts taken as they now are: edRowsFollow)
   ED.rowSpace.set(edRowKey(fk, t), space);
   return true;
+}
+// A marking row's cell picked: a double click in it where nothing but empty texts is (the maintainer, 2026-11-09). A
+// click on it again or Enter types in it; Delete takes it out (the cell beside it widened, or its row with it, alone
+// there), its row's main row's cells only typed in; ↑ and ↓ move its row past the next under the main row, ← and → swap
+// what it holds with the cell beside it
+function ptCellAt(sf, at) {                                  // -> {k, r, c} or null
+  if (edCands(sf, at).some(b => !(b.o.t === "text" && !txHasText(b.o)))) return null;   // (an empty text: as nothing)
+  const base = sf.el.getBoundingClientRect();
+  for (const fr of sf.frames) {
+    const [kind, k] = edSplit(fr.fk), t = kind === "ms" && ptRowTable(ED.q, k);
+    if (!t) continue;
+    const b = fr.el.getBoundingClientRect(), c = edCellAt(t, (at.x - b.left + base.left) / sf.s, (at.y - b.top + base.top) / sf.s);
+    if (c) return { k, r: c.r, c: c.c };
+  }
+  return null;
+}
+function ptCellPicked() {                                    // the cell picked, as its row now has it: {k, t, cell}, or null
+  const p = ED.cellSel, t = p && ptRowTable(ED.q, p.k), cell = t?.cells.find(x => x.r === p.r && x.c === p.c);
+  return cell ? { k: p.k, t, cell } : null;
+}
+function ptPickCell(sel) { edSelect([]); ED.cellSel = sel; edOverlay(); edPanels(); edRefreshChrome(); }
+const ptSameCell = (a, b) => !!a && !!b && a.k === b.k && a.r === b.r && a.c === b.c;
+function ptCellMark() {                                      // (edOverlay: its outline)
+  const p = !ED.showOrig && ptCellPicked(), fk = p && `ms:${p.k}`, sf = p && ED.surfaces.find(x => x.frames.some(f => f.fk === fk));
+  if (!sf) return;
+  const b = sf.frames.find(f => f.fk === fk).el.getBoundingClientRect(), base = sf.el.getBoundingClientRect(), [x0, y0, x1, y1] = edCellBox(p.t, p.cell);
+  const box = { x: b.left - base.left + x0 * sf.s, y: b.top - base.top + y0 * sf.s, w: (x1 - x0) * sf.s, h: (y1 - y0) * sf.s };
+  sf.over.insertAdjacentHTML("beforeend", `<div class="ed-selbox ed-cellsel" style="${edPx(box, 2)}"><span class="ed-tag">${esc(edSecName(ED.q, p.t, p.cell))}</span></div>`);
+}
+const ptBeside = (t, cell, d) => t.cells.find(x => x.r === cell.r && (x.rs || 1) === (cell.rs || 1) && (d < 0 ? x.c + (x.cs || 1) === cell.c : x.c === cell.c + (cell.cs || 1)));   // (left or right of it, as tall)
+const ptRowMoves = (t, r, d) => r > 0 && r + d > 0 && r + d < t.rows.length && tbMovable(t, "r", r) && tbMovable(t, "r", r + d);   // (under the main row, nothing merged across)
+function ptCellPropsHtml() {
+  const { t, cell } = ptCellPicked(), r = cell.r;
+  const mv = (ic, text, dr, dc, ok) => iconbtn(ic, text, `data-ed="cellmove" data-dr="${dr}" data-dc="${dc}" ${ok ? "" : "disabled"}`);
+  return `<div class="ed-props"><div class="ed-phead"><b>Cell</b><span class="dim">${esc(edSecName(ED.q, t, cell))}</span></div>
+    <div class="ed-pacts">${mv("up", "Its row up", -1, 0, ptRowMoves(t, r, -1))}${mv("down", "Its row down", 1, 0, ptRowMoves(t, r, 1))}${mv("left", "Swap with the cell on its left", 0, -1, r > 0 && ptBeside(t, cell, -1))}${mv("right", "Swap with the cell on its right", 0, 1, r > 0 && ptBeside(t, cell, 1))}
+    ${btn("Type in it", "edit", { sm: true, attrs: 'data-ed="celltype"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="delete" ${r > 0 ? "" : "disabled"}` })}</div></div>`;
+}
+function ptTypeInCell() {
+  const p = ptCellPicked();
+  if (!p) return;
+  const { cell } = p;
+  ED.cellSel = null;
+  tbTypeIn({ fk: `ms:${p.k}`, id: p.t.id }, { r0: cell.r, c0: cell.c, r1: tbEnd(cell, "r"), c1: tbEnd(cell, "c") }, null, null);
+}
+function ptDeleteCell() {
+  const p = ptCellPicked();
+  if (!p) return;
+  const { r, c } = p.cell, alone = (p.cell.cs || 1) === p.t.cols.length, nb = !alone && (ptBeside(p.t, p.cell, -1) || ptBeside(p.t, p.cell, 1));
+  if (!r) return toast("A part's main row stays: its cells are typed in, not taken out");
+  if (!alone && !nb) return toast("No cell beside it as tall to take its place");
+  ED.cellSel = null;
+  edChange(q => {
+    const t = ptRowTable(q, p.k), cell = t.cells.find(x => x.r === r && x.c === c);
+    if (alone) return ptTakeRows(q, p.k, [{ r0: r, r1: tbEnd(cell, "r") + 1 }]);
+    cell.children = [];                                     // (the one beside it as wide as both, what it holds where it was)
+    tbMerge(t, { r0: r, r1: tbEnd(cell, "r"), c0: Math.min(c, nb.c), c1: Math.max(tbEnd(cell, "c"), tbEnd(nb, "c")) });
+  });
+  toast("Cell deleted", edUndoThis());
+}
+function ptMoveCell(dr, dc) {                                // ↑ ↓: its row past the next; ← →: what it holds swapped with the cell beside it
+  const p = ptCellPicked();
+  if (!p) return;
+  const { t, cell } = p, r = cell.r, nb = dc && r > 0 && ptBeside(t, cell, dc);
+  if (dr ? !ptRowMoves(t, r, dr) : !nb) return;
+  ED.cellSel = { k: p.k, r: r + dr, c: dc ? nb.c : cell.c };
+  edChange(q => {
+    const f = q.ms[p.k], tt = ptRowTable(q, p.k), at = c => tt.cells.find(x => x.r === r && x.c === c);
+    if (dc) { const a = at(cell.c), b = at(nb.c); [a.children, b.children] = [b.children, a.children]; return; }
+    const [u, v] = dr < 0 ? [r - 1, r] : [r, r + 1], hu = tt.rows[u], hv = tt.rows[v];   // (u over v: v put over it)
+    for (const x of f.objects) {                            // (on the frame over their rows: with them)
+      if (x === tt || x.t === "slot") continue;
+      if (ptWithin(tt, x, u, u + 1)) x.y = round2((x.y || 0) + hv);
+      else if (ptWithin(tt, x, v, v + 1)) x.y = round2((x.y || 0) - hu);
+    }
+    tbMove(tt, "r", v, u);
+  });
 }
 
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)

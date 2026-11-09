@@ -45,6 +45,7 @@
 .ed-selbox { position: absolute; border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: auto; touch-action: none; cursor: move; }
 .ed-selbox.ed-slotsel { border-style: dashed; }
 .ed-selbox.ed-multi { border-style: dashed; }
+.ed-selbox.ed-cellsel { pointer-events: none; }              /* (a marking row's cell picked: ptCellMark) */
 .ed-selone { position: absolute; border: 1px solid var(--accent); border-radius: 2px; opacity: .7; }
 .ed-tag { position: absolute; left: -1.5px; bottom: calc(100% + 4px); padding: 0 6px; border-radius: 5px; background: var(--accent); color: var(--on-accent);
           font: 600 11px/17px var(--font); white-space: nowrap; pointer-events: none; }
