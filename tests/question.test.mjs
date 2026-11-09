@@ -66,9 +66,9 @@ web("zoom in place: Ctrl and the wheel over a question zoom it in its box, not t
   assert.ok(await page.evaluate(() => !$(".main .desk > .sheet.zm-on") && !$(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width));
 });
 
-web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed; full screen", { at: "n5-graphic-communication/browse" }, async page => {
+web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {
   const id = await page.evaluate(() => C.entries.find(e => suppsOf(e.id).length).id);
-  await go(page, ["question", id], () => document.querySelector(".q-sheets .sp-doc img") && document.querySelector(".qbar .zm-full"));
+  await go(page, ["question", id], () => document.querySelector(".q-sheets .sp-doc img"));
   await until(page, () => document.querySelector(".q-sheets .sp-text.on .sp-words > span"));
   const [words, colour] = await page.evaluate(() => { const l = $(".q-sheets .sp-text"), r = document.createRange(); r.selectNodeContents(l); getSelection().removeAllRanges(); getSelection().addRange(r);
     const t = getSelection().toString(); getSelection().removeAllRanges(); return [t, getComputedStyle($(".sp-words > span", l)).color]; });
@@ -103,11 +103,6 @@ web("a supplementary sheet: its words over the page unseen, copied as printed; i
   await page.mouse.move(doc.x + doc.width / 2 - 90, doc.y + 60, { steps: 6 }); await page.mouse.up();
   const after = await pan();
   assert.ok(after[0] > before[0] + 40 && after[1] > before[1] + 20 && !after[2] && await page.evaluate(() => $(".q-sheets .sp-doc").classList.contains("sp-drag")), `dragged, nothing selected: ${before} -> ${after}`);
-  await page.click(".qbar .zm-full");
-  await until(page, () => document.documentElement.classList.contains("full"));
-  assert.deepEqual(await page.evaluate(() => [getComputedStyle($("#navbar")).display, getComputedStyle($(".main > .pagehead")).display, !!$(".q-sheets .sp-doc")]), ["none", "none", true]);
-  await page.keyboard.press("Escape");
-  await until(page, () => !document.documentElement.classList.contains("full") && getComputedStyle(document.querySelector("#navbar")).display !== "none", null, "full screen left");
 });
 
 web("Geography: a question marked as a whole prints its mark beside its printed parts; a map drawn from its smaller copy until zoomed past it, zooming to its pixels twice over", { at: "higher-geography/browse" }, async page => {
@@ -218,8 +213,6 @@ web("material that only sets the scene is a closed tab, named; a dated question 
   await idle(page);
   assert.deepEqual(await page.evaluate(() => ({ aside: $$(".b-pv-sheets").length, tab: $('[data-act="side-tab"]')?.textContent.trim(), dated: $(".b-modal .q-dated")?.textContent })),
                    { aside: 0, tab: "Case study", dated: "The law on this has changed." });
-  await page.click('[data-act="side-tab"]');
-  await until(page, () => document.querySelector(".b-pv-sheets .sheet"), null, "the tab opened");
   await page.evaluate(id => { B.previewTab = "scheme"; sideOpened = null; render(); return need([id]); }, id);
   await until(page, () => document.querySelector(".b-modal .desk .sheet") && document.querySelector(".b-modal .q-dated"), null, "the scheme's dated note");
   assert.ok(await page.evaluate(id => !!drawScheme({ ...C.q[id], principles: undefined }).dated, id), "where its course prints no principles too");

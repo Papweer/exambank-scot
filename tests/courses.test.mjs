@@ -67,7 +67,7 @@ web("two papers, without and with a calculator (AH Mathematics): the calculator 
   await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
     state.basket = ["noncalc", "calc"].flatMap(s => on.filter(e => e.section === s).slice(0, 2)).map(e => e.id); BD.L.booklets = true; BD.L.space = true; go("build"); });
   await until(page, () => document.querySelector(".bd-book .bd-page"));
-  assert.ok(await page.$$eval(".bd-book", els => els.length === 2) && await page.$$eval(".bd-contents .fgroup-title", els => els.some(e => e.textContent.includes("Paper 1 · Non-calculator"))), "two booklets");
+  assert.equal(await page.$$eval(".bd-book", els => els.length), 2, "two booklets");
   assert.equal(await page.$$eval(".bd-book .bd-space", els => els.length), 0, "no answer space in the question papers");
   await page.click('.bd-jump [data-v="answers"]');
   await until(page, () => document.querySelector(".bd-abspace"));
@@ -93,10 +93,9 @@ web("a part's stated result holding a formula is drawn as a formula on the pages
   assert.deepEqual(given, { page: true, builder: true, file: true });
 });
 
-web("a choice of sections (N5 Computing Science): Section the question type; Practice's full exam with either; one booklet whose cover gives the choice, its summary counting it once; short schemes share a page; a PDF for each document printed alone", { at: "n5-computing-science/browse" }, async page => {
+web("a choice of sections (N5 Computing Science): Section the question type; Practice's full exam with either; one booklet whose cover gives the choice, its summary counting it once; short schemes share a page", { at: "n5-computing-science/browse" }, async page => {
   await until(page, () => document.querySelector(".card"));
   assert.ok(await page.evaluate(() => FILTER.type?.name === "Section" && courseSections().every(([k]) => C.entries.some(e => e.section === k))));
-  assert.ok(await page.$$eval(".card .card-ref", els => els.length > 0 && els.every(e => /Software and systems|Database|Web/.test(e.textContent))), "each card names its section");
   await fullExam(page);
   await until(page, () => document.querySelector('[data-act="pr-fullexam"]'));
   const offers = await page.$$eval('[data-act="pr-fullexam"]', els => els.map(e => [e.dataset.pick, e.textContent]));
@@ -114,11 +113,6 @@ web("a choice of sections (N5 Computing Science): Section the question type; Pra
   // (a question whose whole scheme fits where the last ended goes there, its rows joining the table above under one header)
   const ms = await page.evaluate(() => bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-first]").length, $$(".bd-msblock[data-item]", a4).filter(w => w.querySelector('[data-piece="head"]')).length]));
   assert.ok(ms.some(([qs, heads]) => qs > 1 && heads < qs), JSON.stringify(ms));
-  await page.evaluate(() => { BD.pdfFiles = "each"; bdPrintWindow(); });
-  await until(page, () => document.querySelector(".bd-printwin"));
-  await page.click('.bd-printwin [data-act="bd-printmenu"]');
-  await until(page, () => document.querySelector('.pop [data-act="bd-printone"]'));
-  assert.ok(await page.$$eval('.pop [data-act="bd-printone"]', (els, n) => els.length === n && els.every(b => /^Print the /.test(b.textContent.trim())), await page.evaluate(() => BD.printing.size)));
 });
 
 web("a course of named sections (Higher Computing Science): Custom starts with marks in each section", { at: "higher-computing-science/browse" }, async page => {

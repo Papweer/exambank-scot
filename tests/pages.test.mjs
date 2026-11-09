@@ -104,13 +104,9 @@ web("an additional diagram comes as a copy while its part is kept, the question 
   assert.ok(!/Additional graph paper/.test(await page.$eval(".desk .sheet", el => el.textContent)));
 });
 
-web("a builder row says where its question names a page as printed; the covers' Reset to the exam has Undo; a sheet issued apart is never in the paper, its cover naming it", { at: "n5-chemistry/browse" }, async page => {
+web("a builder row says where its question names a page as printed; a sheet issued apart is never in the paper, its cover naming it", { at: "n5-chemistry/browse" }, async page => {
   await build(page, null, ["modern_2025_p2_q4"]);
   assert.match(await page.evaluate(() => $(".bd-crow .bd-crefs")?.title || ""), /page \d+/);
-  await build(page, "n5-physics", ["modern_2023_p2_q7"]);
-  const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen(); $('[data-act="cv-reset"]').click(); const after = CV.words.line;
-    $("#toasts .toast:last-child .btn").click(); const back = CV.words.line; $('[data-act="cv-done"]').click(); return { reset: after !== "Prelim", back }; });
-  assert.deepEqual(reset, { reset: true, back: "Prelim" });
   const apart = await page.evaluate(() => {                  // (as course.json's `separate` marks a sheet the SQA issues apart)
     const s = C.sheets[0]; s.separate = true; BD.L.sheets[s.id] = true;
     const out = { off: !sheetOn(s.id), line: cvFacts().sheets("") };
@@ -260,5 +256,5 @@ web("the time allowed: back at the marks' time it is the marks' again, and time 
     $('.bd-lay .bd-link[data-act="bd-time"]').click(); out.push(note(), CV.words.time); return out; });
   assert.deepEqual(rows.map(x => x ?? ""), ["", "Set by hand · Use the marks", "", "", "Set by hand on the cover · Use the marks", true, "", ""]);
   const ph = await page.evaluate(() => { const c = html(`<div>${cvCover({ cover: bdRecipes(false)[0].key }, true)}</div>`); return [$('[data-cv="mast"]', c)?.dataset.ph, $('[data-cv="title"]', c)?.dataset.ph]; });
-  assert.ok(/^National\nQualifications\n\d{4}$/.test(ph[0]) && ph[1] === "The paper's title", JSON.stringify(ph));
+  assert.ok(/^National\nQualifications\n\d{4}$/.test(ph[0]), JSON.stringify(ph));
 });

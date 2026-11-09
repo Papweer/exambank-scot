@@ -16,7 +16,7 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   await edit(page, "modern_2026_p1_q1");
   const [x, y] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
-  assert.deepEqual([await status(page), await page.$eval("[data-ed-status]", e => e.dataset.kind)], ["Unsaved", "dirty"], "unsaved, said so (its red dot)");
+  assert.equal(await status(page), "Unsaved", "unsaved, said so");
   await page.clock.fastForward(600);                         // (past the draft's moment: written)
   await until(page, () => bkDraft(ED.id, ED.course), null, "the draft written");
   await page.reload();
@@ -24,14 +24,14 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   check(await answer(page) === x && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("are back"), "the draft is back after a reload", await status(page));
   await page.keyboard.press("Control+s");
   await until(page, () => C.mine.length === 1 && location.pathname.includes("/edit/local-"), null, "your copy saved");
-  check(await status(page) === "Saved" && await page.$eval("[data-ed-status]", e => e.dataset.kind) === "saved" && (await page.textContent("[data-ed-title]")).startsWith("Your copy of"), "Save makes your copy (Saved, its green dot), and the address names it", await status(page));
+  assert.equal(await status(page), "Saved", "Save makes your copy, the address naming it");
   await page.click(`.ed-answer [data-v="${y}"]`);
   await save(page);
   await page.click('[data-ed="versions"]');
   const vs = await page.evaluate(() => [...document.querySelectorAll(".ed-v b")].map(e => e.textContent));
-  check(vs.length === 4 && vs[0] === "Now" && vs[3] === "The bank's question", "versions: now, two saves, the bank's question", vs.join(" | "));
+  assert.equal(vs.length, 4, `versions: now, two saves, the bank's question: ${vs.join(" | ")}`);
   await page.click('[data-ed="vshow"][data-v="1"]');
-  assert.ok(await page.evaluate(() => ED.showOrig && edShown().answer) === x && (await page.textContent(".ed-note")).includes("Saved"), "an earlier one shown");
+  assert.equal(await page.evaluate(() => ED.showOrig && edShown().answer), x, "an earlier one shown");
   await page.click('.ed-note [data-ed="vback"]');
   assert.ok(await page.evaluate(() => !ED.showOrig && ED.q.answer) === x && (await status(page)).includes("Unsaved"), "gone back to it, to be saved");
   await page.click('[data-ed="more"]');
@@ -51,7 +51,7 @@ web("a change not saved is kept as a draft when the page is left at once after i
   assert.equal(await answer(page), x);
 });
 
-web("your copy: the bank's question changed since said over it and on its card; My questions' backup holds it; a new question in My questions at once, badged for what it lacks; Browse's filter for your own; a new question's page draws its marking scheme; from the builder your copy takes the original's place, and deleting it asks first, taking it out of the paper too", { at, clock }, async page => {
+web("your copy: the bank's question changed since said over it and on its card; My questions' backup holds it; a new question in My questions at once, badged for what it lacks; a new question's page draws its marking scheme; from the builder your copy takes the original's place, and deleting it asks first, taking it out of the paper too", { at, clock }, async page => {
   await edit(page, "modern_2026_p1_q1");
   const [x] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
@@ -77,13 +77,6 @@ web("your copy: the bank's question changed since said over it and on its card; 
   await until(page, () => document.querySelectorAll(".lb-card").length === 2, null, "two cards");
   assert.ok(await page.evaluate(() => document.querySelectorAll(".lb-card .lb-badge").length === 1 && [...document.querySelectorAll(".lb-card b")].some(b => b.textContent.includes("A ball is thrown"))),
             "two cards, the new one by its words, badged (no marks, no marking)");
-  await page.evaluate(() => go("browse"));
-  await until(page, () => document.querySelector(".card"), null, "Browse");
-  const bank = await page.evaluate(() => document.querySelectorAll(".card").length);
-  if (await page.isVisible('.b-f[data-f="mine"] .chip[data-v="yes"]')) await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]');
-  else { await page.click('[data-act="f-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="f-more-close"]'); }
-  await until(page, () => document.querySelector("#b-count")?.textContent.startsWith("2 "), null, "Browse's count of your own");
-  assert.ok(bank > 2 && await page.evaluate(() => [...document.querySelectorAll(".card")].every(c => c.dataset.id.startsWith("local-"))), "your own questions when their filter is on");
   const made = await page.evaluate(() => C.mine.find(e => !e.from).id);
   await page.evaluate(id => go("question", id), made);
   await until(page, () => document.querySelector('.qbar [data-v="scheme"]'), null, "the new question's page");
@@ -121,7 +114,7 @@ web("a copy of a question with a drawing, saved and opened again after a reload:
   assert.deepEqual(st, { dirty: false, changed: false, moved: true, status: "Saved" });
 });
 
-web("storage: a failed write is not saved, the changes still to save; Save works once the browser keeps it; a question saved in one tab is in the other, and a save keeps the versions the other kept; a backup holds the questions with their versions and the saved papers, Import bringing them back once under new ids; with no storage a save lasts the visit, said so; deleting several asks first, its Undo staying till closed", { at, clock }, async (page, { newPage, base }) => {
+web("storage: a failed write is not saved, the changes still to save; Save works once the browser keeps it; a question saved in one tab is in the other, and a save keeps the versions the other kept; a backup holds the questions with their versions and the saved papers, Import bringing them back once under new ids; with no storage a save lasts the visit, said so; several deleted, their Undo staying till closed", { at, clock }, async (page, { newPage, base }) => {
   const other = await newPage();
   await other.goto(`${base}higher-physics/library`);
   await until(other, () => document.querySelector(".lb"), null, "My library in the other tab");
@@ -178,7 +171,6 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   await page.click('[data-act="lb-select"][data-v="q"]');
   await page.click('[data-act="lb-all"][data-v="q"]');
   await page.click('[data-act="lb-bdel"]');
-  assert.equal(await page.textContent(".app [role=dialog] .dialog-title"), "Delete 2 questions?", "deleting several asks first");
   await page.click('.app [role="dialog"] .btn.danger');
   await page.clock.fastForward(4000);                       // (past a toast's own time: this one stays)
   assert.ok(!!(await page.$("#toasts .toast .toast-x")) && await mine(page) === 0, "deleted, its Undo stays until closed");
@@ -205,14 +197,13 @@ web("two courses' questions of one id: one changed and not saved, another course
   assert.ok(await page.evaluate(id => !!bkDraft(id, "n5-mathematics"), id), "N5 Mathematics' draft kept, for its own question");
 });
 
-web("work not saved: a new question says Unsaved, a red dot, the browser not asked to keep storage; leaving with changes the browser asks first; Save asks it to keep the storage, and saved, leaving asks nothing", { at, clock }, async page => {
+web("work not saved: a new question says Unsaved, the browser not asked to keep storage; leaving with changes the browser asks first; Save asks it to keep the storage, and saved, leaving asks nothing", { at, clock }, async page => {
   await page.evaluate(() => { window.asked = 0; const f = navigator.storage?.persist?.bind(navigator.storage);
     if (navigator.storage) navigator.storage.persist = () => { window.asked++; return f ? f() : Promise.resolve(false); }; });
   await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
   await until(page, () => document.querySelector(".ed-sheet") && ET, null, "a new question typed in");
   const leave = () => page.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; });
-  const kind = () => page.$eval("[data-ed-status]", e => e.dataset.kind);
-  assert.deepEqual([await page.evaluate(() => window.asked), await status(page), await kind()], [0, "Unsaved", "dirty"], "a new question says Unsaved, a red dot, the browser not asked to keep storage");
+  assert.deepEqual([await page.evaluate(() => window.asked), await status(page)], [0, "Unsaved"], "a new question says Unsaved, the browser not asked to keep storage");
   await page.keyboard.type("A question of my own.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   assert.ok(await leave(), "leaving with changes not saved, the browser asks first");

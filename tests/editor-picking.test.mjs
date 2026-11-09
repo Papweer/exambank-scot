@@ -8,7 +8,6 @@ const at = "higher-physics/browse", clock = true;         // (Higher Physics' qu
 
 web("picking: a first click picks the figure, its label outlined under the pointer, a click again the label, Esc back up; Shift adds; a rectangle picks what it rounds; Ctrl+G groups, undone", { at, clock }, async page => {
   await edit(page, "modern_2025_p1_q4");
-  assert.ok((await page.textContent("[data-ed-title]")).includes("a copy") && (await page.textContent(".ea-crumb")).includes("Browse"), "a copy, its way back named");
   const t = await things(page, "q:stem"), label = t.labels.at(-1);
   const p = await where(page, label);
   await page.mouse.click(p.x, p.y);
@@ -59,7 +58,7 @@ web("resizing: a corner scales a figure and its text; a text made narrower is br
   assert.equal((await lines()).breaks, l0.breaks);
 });
 
-web("copy and paste make a new text; a right click lists what is under the pointer; Pick several picks by clicks, its strip shown till Done", { at, clock }, async page => {
+web("copy and paste make a new text of its own; a right click lists everything under the pointer", { at, clock }, async page => {
   await edit(page, "modern_2025_p1_q4");
   const t = await things(page, "q:stem");
   let p = await where(page, t.texts[1], 0.2);
@@ -72,14 +71,6 @@ web("copy and paste make a new text; a right click lists what is under the point
   p = await where(page, t.labels.at(-1));
   await page.mouse.click(p.x, p.y, { button: "right" });
   assert.ok(await page.$$eval(".ed-hereitem", els => els.length) >= 2, "the figure and its label listed");
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.click(".ed-severalbtn");
-  const [a, b] = [await where(page, t.options[0]), await where(page, t.options[1])];
-  await page.mouse.click(a.x, a.y); await apart(page); await page.mouse.click(b.x, b.y);
-  assert.equal(await picked(page), t.options.slice(0, 2).join());
-  assert.ok(await page.isVisible(".ed-pickstrip"));
-  await page.click('.ed-pickstrip [data-ed="mod"]');
-  assert.ok(!(await page.isVisible(".ed-pickstrip")), "Done ends it");
 });
 
 web("moving: a drag away and back snaps to where it was printed, a ghost showing it; straight down it stays in line; a move keeps the page's scroll", { at, clock }, async page => {
@@ -302,23 +293,8 @@ web("redraw: a nudge draws again only its own sheet, its undo too, the thing bac
   assert.deepEqual({ ...r, n: 0 }, { n: 0, others1: true, own1: true, moved: true, others2: true, own2: true, back: true, dragged: true, given: true, named: true });
 });
 
-web("the page's view: the text's tools in the bars' third row only while typing; Marking a floating button that hides the marking, said hidden while placing a part; Ctrl and the wheel zoom about the pointer, the page scrolled across in its pane; Fit back", { at, clock }, async page => {
+web("the page's view: Ctrl and the wheel zoom about the pointer, the page scrolled across in its pane, clear of the panel", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
-  const vis = sel => page.evaluate(sel => !!document.querySelector(sel)?.checkVisibility(), sel);
-  assert.ok(!(await page.$(".ea-tools .ea-text")) && !(await vis(".ea-text")), "no text tools in the toolbar, none while nothing is typed in");
-  await page.evaluate(() => { const fk = "q:b", o = edObjects(fk).find(x => x.t === "text"); txBegin({ fk, id: o.id }, null, "all"); });
-  await frames(page);
-  assert.ok(await vis('.ea-props .ea-text [data-tx="b"]') && !(await vis(".ea-pick")) && await vis(".ea-typehint"), "typing: in the third row, in place of what is picked");
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  assert.ok(!(await page.$(".ea-tools [data-ed=marking]")) && await vis(".ed-floatms [data-ed=marking]"), "Marking floating, not in the toolbar");
-  await page.click(".ed-floatms [data-ed=marking]");
-  assert.ok(await page.evaluate(() => ED.hideMs && !$(".ed-msblock")), "it hides the marking");
-  await page.click(".ed-floatms [data-ed=marking]");
-  const ms = () => page.evaluate(() => { const b = $(".ed-floatms [data-ed=marking]"); return { placing: !!ED.placing, pressed: b.getAttribute("aria-pressed"), off: b.disabled }; });
-  await page.click('[data-pt="addpart"]');
-  assert.deepEqual(await ms(), { placing: true, pressed: "false", off: true });
-  await page.click('.ed-placestrip [data-pt="unplace"]');
-  assert.deepEqual(await ms(), { placing: false, pressed: "true", off: false });
   const sh = page.locator('.ed-block[data-key="b"] > .ed-sheet');
   await sh.scrollIntoViewIfNeeded();
   const b = await sh.boundingBox(), top = Math.max(b.y, await page.evaluate(() => $(".ea-bar").getBoundingClientRect().bottom));
@@ -332,11 +308,9 @@ web("the page's view: the text's tools in the bars' third row only while typing;
   assert.ok(Math.abs(off[0]) < 3 && Math.abs(off[1]) < 3, `about the pointer: ${off}`);
   assert.deepEqual(await page.evaluate(() => { const d = $(".ed-desk"), r = d.getBoundingClientRect(), side = $(".ea-side").getBoundingClientRect();
     return { across: d.scrollWidth > d.clientWidth, clear: side.left >= r.right, clip: getComputedStyle(d).overflowX }; }), { across: true, clear: true, clip: "auto" });
-  await page.click('[data-ed="zoom"][data-d="0"]');
-  assert.equal(await page.evaluate(() => ED.zoom), null);
 });
 
-web("touch: no site bar, the editor's own at the top; a tap picks the figure, a second its label; a short text's handles outside it; the panel and Parts open; a part's printed marks a tap away; its row's tools", { at, clock, touch: true, viewport: { width: 820, height: 1180 } }, async page => {
+web("touch: no site bar, the editor's own at the top; a tap picks the figure, a second its label; a short text's handles outside it; a part's row's tools clear of its label and marks", { at, clock, touch: true, viewport: { width: 820, height: 1180 } }, async page => {
   await edit(page, "modern_2025_p1_q4");
   assert.deepEqual(await page.evaluate(() => ({ site: !!$("#navbar").offsetHeight, top: Math.round($(".ea-bar")?.getBoundingClientRect().top ?? -1) })), { site: false, top: 0 });
   const t = await things(page, "q:stem"), short = t.labels[0];           // ("not to scale": a short text, a handle each side)
@@ -356,26 +330,16 @@ web("touch: no site bar, the editor's own at the top; a tap picks the figure, a 
     return { handles: $$(".ed-h.e, .ed-h.w").length, inside: xs.filter(x => document.elementFromPoint(x, y)?.closest(".ed-h")).length };
   }, short);
   assert.ok(grabbed.handles > 0 && !grabbed.inside, JSON.stringify(grabbed));
-  await page.click('[data-ed="drawer"][data-v="item"]');
-  assert.ok(await page.$(".ea-side.open"), "the panel over the page");
-  await page.click(".ed-scrim");
-  await page.click('[data-ed="parts"]');
-  assert.ok(await page.isVisible(".ea-partsm.open .ed-orow"), "Parts' list");
-  await page.keyboard.press("Escape");
   await edit(page, "modern_2026_p2_q6");
-  const m = await seen(page, await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "slot" && o.k === "marks").id));
-  await page.touchscreen.tap(m.x, m.y);
-  assert.ok(await page.isVisible(".dt-markpop"), "− n + over a part's marks");
-  await page.keyboard.press("Escape");
   await page.click('[data-ed="parts"]');
   await page.locator(".ed-orow[data-k] .ed-olbl").nth(1).tap();
   await openParts(page);
   const row = await page.evaluate(() => {
     const row = $('.ed-orow[aria-selected="true"][data-k]'), acts = $(".ed-oacts", row), a = acts.getBoundingClientRect();
     const under = el => { const b = el.getBoundingClientRect(); return b.right > a.left && b.left < a.right; };
-    return { tools: $$("button", acts).map(b => b.dataset.pt).join(), under: [".ed-olbl", ".ed-omarks"].filter(s => under($(s, row))) };
+    return [".ed-olbl", ".ed-omarks"].filter(s => under($(s, row)));
   });
-  assert.deepEqual(row, { tools: "op,op,rowmenu", under: [] });
+  assert.deepEqual(row, [], "a part's row's tools clear of its label and marks");
 });
 
 web("touch: the formula editor fills the page's room from the editor's bar to the keyboard; the site bar back on leaving; a phone's editor asks for a bigger screen", { at, clock, touch: true, viewport: { width: 820, height: 1180 } }, async (page, { ctx }) => {

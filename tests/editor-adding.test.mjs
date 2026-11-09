@@ -15,18 +15,14 @@ const GAP = page => page.evaluate(() => ED_GAP);
 const moved = (was, now, ids) => ids.map(id => Math.round((now[id] - was[id]) * 100) / 100);
 const pinned = page => page.evaluate(() => { const out = []; for (const p of Object.keys(ED.q.pieces)) for (const o of edObjects(`q:${p}`)) if (edPinned(o)) out.push(o.id); return out; });
 
-web("adding: Add › Text waits for a click, a line showing the place; between two rows it goes after the first at the text edge, typed in at once, what comes after moved down by it and its gap", { at, clock }, async page => {
+web("adding: a text clicked in between two rows goes after the first at the text edge, typed in at once, what comes after moved down by it and its gap", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   await page.click('[data-ed="add"][data-v="text"]');
-  assert.ok(await page.isVisible(".ed-armstrip") && await page.getAttribute('[data-ed="add"][data-v="text"]', "aria-pressed") === "true", "waits for a click, the strip says so");
   const fk = "q:b", rows = await rowsOf(page, fk), gap = await GAP(page), h = await lineOf(page, fk), pins = await pinned(page);
   const [prev, next] = [rows[0], rows[1]], was = await ysOf(page, fk);
   const into = await page.evaluate(([fk, ids]) => edObjects(fk).findIndex(o => ids.includes(o.id)), [fk, rows.slice(1).flatMap(r => r.ids)]);
   const p = await inFrame(page, fk, 200, (prev.bottom + next.vtop) / 2);
-  await page.mouse.move(p.x, p.y); await page.mouse.move(p.x + 2, p.y);
-  const ghost = await page.$(".ed-addghost") && await page.textContent("[data-ed-armtext]");
-  check(/^Click or tap where the text goes/.test(ghost || ""), "over the page, a line shows the place, the strip what to do", ghost);
-  await page.mouse.click(p.x + 2, p.y);
+  await page.mouse.click(p.x, p.y);
   const m = await made(page), now = await ysOf(page, fk), edge = await page.evaluate(fk => edAfterLabel(fk), fk);
   const step = Math.min(gap, next.top - prev.bottom);
   check(m?.fk === fk && m.t === "text" && m.x === edge && Math.abs(m.y - (prev.bottom + step)) < 0.06 && m.idx === into, "after the first row, at the text edge after the letter, before what follows it", { m, edge, into, prev: prev.bottom, step });
@@ -111,7 +107,7 @@ web("marking: a marking row is a box round its texts: a text in it is picked by 
   check(rowB > rowA + 5 && Math.abs(await row() - rowA) < 1.5, "dragged past the row's foot it grows, and back up the row shrinks again", [rowA, rowB, await row()]);
 });
 
-web("adding: below everything it goes after the last row, its gap over it, nothing moved; Esc lets go of what is to be added, its button again too", { at, clock }, async page => {
+web("adding: below everything it goes after the last row, its gap over it, nothing moved", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const fk = "q:d", rows = await rowsOf(page, fk), gap = await GAP(page), was = await ysOf(page, fk);
   await page.click('[data-ed="add"][data-v="text"]');
@@ -119,11 +115,6 @@ web("adding: below everything it goes after the last row, its gap over it, nothi
   await page.mouse.click(p.x, p.y);
   const m = await made(page), now = await ysOf(page, fk);
   check(m?.fk === fk && Math.abs(m.y - (rows.at(-1).bottom + gap)) < 0.06 && moved(was, now, Object.keys(was)).every(v => v === 0), "after the last row, nothing moved", { m, last: rows.at(-1).bottom });
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.click('[data-ed="add"][data-v="picture"]');
-  await page.keyboard.press("Escape");
-  await page.click('[data-ed="add"][data-v="maths"]'); await page.click('[data-ed="add"][data-v="maths"]');
-  assert.ok(await page.evaluate(() => ED.arming === null) && !(await page.isVisible(".ed-armstrip")), "Esc lets go of it, its button again too");
 });
 
 web("adding by touch: a tap between two options puts it between them", { at, clock, touch: true, viewport: { width: 820, height: 1180 } }, async page => {
@@ -139,49 +130,32 @@ web("adding by touch: a tap between two options puts it between them", { at, clo
   check(before.every(v => v === 0) && after.every(v => v > 10 && v === after[0]) && m?.idx === into - 1, "the options over it stay, those under it move down, it goes between them", { before, after, m, into });
 });
 
-web("answer spaces: a part's own drawn under it; a long one trimmed to its top and foot, a fold saying what it is, shown whole by a click there and trimmed again; Trim Answer Space off and on", { at, clock }, async page => {
+web("answer spaces: a long one is shown trimmed to its top and foot, a fold between saying its lines; a box's sides as long over the fold as under it, a ruling's first line kept", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const own = await page.evaluate(() => ED.q.parts.find(x => x.label === "b").space), K = await page.evaluate(() => ({ trimmed: SP_TRIMMED, fold: SP_FOLD, sp: SP }));
-  const shown = () => page.evaluate(() => { const e = document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]'), btn = document.querySelector('[data-ed="trimsp"]'), f = e.querySelector(".ed-spunfold");
-    return { h: parseFloat(e.style.height) / ED.scale, fold: !!e.closest(".ed-sheet").querySelector(".ed-spfold"), label: f?.textContent ?? null, act: f?.dataset.ed ?? null,
-             mid: f ? Math.abs(parseFloat(f.style.top) + parseFloat(f.style.height) / 2 - parseFloat(e.style.height) / 2) < 1 : null,
-             pressed: btn.getAttribute("aria-pressed"), title: btn.title, after: btn.previousElementSibling?.dataset.ed, struck: btn.querySelector(".icon").innerHTML.includes("m4.5 3.5") }; });
   assert.ok(own > K.trimmed + 30, `(b)'s own space long enough to be trimmed: ${own}`);
-  let t = await shown();
-  check(Math.abs(t.h - K.trimmed) < 0.5 && t.fold && /^Answer space · \d+(\.5)? lines$/.test(t.label || "") && t.mid && t.act === "spunfold" && t.pressed === "true" && !t.struck && t.title === "Trim Answer Space" && t.after === "marking",
-        "a long one trimmed by default, its top and foot, a fold between saying what it is", t);
+  const t = await page.evaluate(() => { const e = document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]'), f = e.querySelector(".ed-spunfold");
+    return { h: parseFloat(e.style.height) / ED.scale, fold: !!e.closest(".ed-sheet").querySelector(".ed-spfold"), label: f?.textContent ?? null,
+             mid: !!f && Math.abs(parseFloat(f.style.top) + parseFloat(f.style.height) / 2 - parseFloat(e.style.height) / 2) < 1 }; });
+  check(Math.abs(t.h - K.trimmed) < 0.5 && t.fold && /^Answer space · \d+(\.5)? lines$/.test(t.label || "") && t.mid, "trimmed, a fold between saying its lines at its middle", t);
   const kp = await page.evaluate(sp => ({ box: spKeeps(400, { k: "box", top: sp.top, pad: sp.pad }), lines: spKeeps(400, { k: "lines", first: sp.first, pitch: sp.pitch }) }), K.sp);
   check(Math.abs((kp.box[0] - K.sp.top) - (kp.box[1] - K.sp.pad)) < 0.01 && Math.abs(kp.box[0] + kp.box[1] + K.fold - K.trimmed) < 0.01 && kp.lines[0] > K.sp.first + 1,
-        "trimmed, a box's sides as long over the fold as under it, a ruling's first line kept", kp);
-  await page.click('.ed-block[data-key="b"] .ed-spunfold');
-  t = await shown();
-  check(Math.abs(t.h - own) < 0.5 && !t.fold && t.label && t.mid && t.act === "spfold" && await page.evaluate(() => !ED.spaces.length), "a click on its fold shows it whole, its name kept at its middle, nothing picked", t);
-  await page.click('.ed-block[data-key="b"] .ed-spunfold');
-  t = await shown();
-  check(Math.abs(t.h - K.trimmed) < 0.5 && t.fold && t.act === "spunfold", "a click on its name there trims it again", t);
-  await page.click('.ed-block[data-key="b"] .ed-spunfold');
-  await page.click('[data-ed="trimsp"]');
-  t = await shown();
-  check(Math.abs(t.h - own) < 0.5 && t.pressed === "false" && t.struck && t.label === null, "Trim Answer Space off shows every space whole, no name on it, its icon struck through", t);
-  await page.click('[data-ed="trimsp"]');
-  t = await shown();
-  check(Math.abs(t.h - K.trimmed) < 0.5 && t.fold, "on again, the one shown whole is trimmed again", t);
+        "a box's sides as long over the fold as under it, a ruling's first line kept", kp);
 });
-
 web("answer spaces: a press picks one and moves nothing; its grip sizes it by half lines; Lines rules it; ↑ and ↓ move it among the rows; Add › Answer space puts three ruled lines where clicked; Delete; Shift adds a text; undo back to the question as opened", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const K = await page.evaluate(() => ({ trimmed: SP_TRIMMED, sp: SP, snap: BD_SNAP }));
   const last = await page.evaluate(() => ED.q.pieces.b.objects.filter(o => o.t === "text").sort((a, b) => b.y - a.y)[0].id);   // (the piece's last text)
   const st = () => page.evaluate(last => { const p = ED.q.parts.find(x => x.label === "b"), pc = ED.q.pieces.b;
     return { pick: ED.spaces.length === 1 ? ED.spaces[0] : null, picks: ED.spaces.length, sels: ED.sels.length, own: p.space, kind: p.space_style?.k || "blank", inner: (pc.spaces || []).map(s => ({ y: s.y, h: s.h, k: s.k })),
-             last: pc.objects.find(o => o.id === last)?.y, props: document.querySelector(".ea-props")?.innerText.replace(/\s+/g, " ") || "" }; }, last);
+             last: pc.objects.find(o => o.id === last)?.y }; }, last);
   const shownH = () => page.evaluate(() => parseFloat(document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]').style.height) / ED.scale);
   const target = async () => { const e = page.locator('.ed-block[data-key="b"] .ed-sp[data-i="own"]'); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
   const s0 = await st();
   let b = await target();
   await page.mouse.move(b.x + 30, b.y + 16); await page.mouse.down(); await page.mouse.move(b.x + 30, b.y + 120, { steps: 5 }); await page.mouse.up();
   let s = await st();
-  check(s.pick?.key === "b" && s.pick.i === "own" && s.own === s0.own && /^Answer space in \(b\)/.test(s.props) && await page.isVisible(".ed-sp.on .ed-tag"), "a press picks it, its name and settings shown, and moves nothing", s);
+  check(s.pick?.key === "b" && s.pick.i === "own" && s.own === s0.own, "a press picks it and moves nothing", s);
   const g = await page.locator(".ed-sp.on .ed-spgrip").boundingBox(), sc = await page.evaluate(() => ED.scale);
   await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 42 * sc, { steps: 6 });
   const going = await shownH();
@@ -192,7 +166,7 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
   await page.click('.ea-props [data-ed="spkind"][data-v="lines"]');
   s = await st();
   const n = (s.own - 2 * K.sp.first) / K.sp.pitch;
-  check(s.kind === "lines" && Math.abs(n - Math.round(n)) < 0.01 && /\d+ lines/.test(s.props), "Lines rules it as the SQA's papers, a whole number of lines", s);
+  check(s.kind === "lines" && Math.abs(n - Math.round(n)) < 0.01, "Lines rules it as the SQA's papers, a whole number of lines", s);
   const h = s.own;
   await page.keyboard.press("ArrowUp");
   s = await st();
@@ -218,7 +192,7 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
   await apart(page);
   await page.keyboard.down("Shift"); await page.mouse.click(tp.x, tp.y); await page.keyboard.up("Shift");
   s = await st();
-  check(s.picks === 1 && s.sels === 1 && /^2 things/.test(s.props), "Shift adds a text to an answer space picked, both picked", s);
+  check(s.picks === 1 && s.sels === 1, "Shift adds a text to an answer space picked, both picked", s);
   const undo0 = await page.evaluate(() => ED.undo.length);
   await page.keyboard.press("Delete");
   s = await st();

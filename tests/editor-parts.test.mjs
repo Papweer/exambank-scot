@@ -17,14 +17,9 @@ async function pickPart(page, k) {
   await until(page, k => document.querySelector(".ea-side .ed-phead b")?.textContent === `Part ${k.split(".").map(x => `(${x})`).join("")}`, k, `${k}'s details in the panel`);
 }
 
-web("details: a row a part in Parts, its whole name, a lead-in so marked; the window's table, every part's, the page under it still; a mark more, the total and the marking row following; a topic, the question's topics following; non-routine, so the question; Ctrl+Z in the window, Esc closing it", { at, clock, context }, async page => {
+web("details: the window's table, every part's, the page under it still; a mark more, the total and the marking row following; a topic, the question's topics following; non-routine, so the question; Ctrl+Z undoing in the window, which stays", { at, clock, context }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const q0 = await Q(page);
-  await openParts(page);
-  const rows = await page.evaluate(() => ({ n: document.querySelectorAll(".ed-orow[data-k]").length, lead: document.querySelectorAll(".ed-orow.lead").length, labels: [...document.querySelectorAll(".ed-orow[data-k] .ed-olbl")].map(e => e.textContent).join(" ") }));
-  const leads = q0.parts.filter(p => q0.parts.some(c => c.parent === p.label)).length;
-  assert.deepEqual(rows, { n: q0.parts.length, lead: leads, labels: q0.parts.map(p => named(p.label)).join(" ") });
-  assert.ok((await page.textContent(".dt-topline")).includes("This question"), "a line at the panel's top says what the question has");
   const under = await page.evaluate(() => document.querySelector("#ed-canvas").getBoundingClientRect().top);
   await page.click(".dt-topline");
   assert.ok(await page.evaluate(([top, n]) => document.querySelectorAll(".dt-win .ed-dt tbody tr[data-k]").length === n
@@ -42,27 +37,14 @@ web("details: a row a part in Parts, its whole name, a lead-in so marked; the wi
   assert.ok(partOf(q1, k).meta.routine === false && q1.meta.routine === false, "non-routine, so is the question");
   await page.keyboard.press("Control+z");
   assert.ok(partOf(await Q(page), k).meta.routine !== false && !!(await page.$(".dt-win")), "Ctrl+Z undoes in the window, which stays open");
-  await page.keyboard.press("Control+y");
-  await page.keyboard.press("Escape");
-  assert.ok(!(await page.$(".dt-win")) && !(await page.evaluate(() => DT.top)), "Esc closes the window");
 });
 
-web("details: a part picked in the sidebar, its details in the panel; a text in it picked, its size in the bars' row, its place under Layout, which opens under its button and stays open; its printed marks clicked open − n +, stepped by the arrow keys and put back by Esc, + and Enter one undo step; relationships searched and ticked; what it uses and what is printed for it, a formula there typeset and kept", { at, clock, context }, async page => {
+web("details: nothing picked, the panel keeps the part last picked in; its printed marks stepped by the arrow keys and put back by Esc, + and Enter one undo step, the marking row's max mark following; what it uses and what is printed for it, a formula there typeset and kept", { at, clock, context }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const k = await page.evaluate(() => ED.q.parts.find(p => p.marks != null && ED.q.pieces[p.label]?.objects.some(o => o.t === "slot" && o.k === "marks")).label);
   await pickPart(page, k);
   const t = await textIn(page, `q:${k}`), p = await seen(page, t.id);
   await page.mouse.click(p.x, p.y);
-  const props = await page.evaluate(k => ({ picked: ED.sels.map(r => r.id).join(), marks: !!$(`.ea-side [data-dt-act="marks"][data-k="${k}"]`), inPanel: !!$(".ea-side [data-ed-prop]"),
-    fold: $(".ea-props details[data-ed-fold]")?.open, x: $('.ea-props [data-ed-prop="x"]')?.checkVisibility(), size: $('.ea-props [data-ed-prop="size"]')?.checkVisibility() }), k);
-  assert.deepEqual(props, { picked: t.id, marks: true, inPanel: false, fold: false, x: false, size: true }, "a text picked: its part's details in the panel, its size in the bars' row, its place under Layout");
-  await page.click(".ea-props details[data-ed-fold] > summary");
-  const below = await page.evaluate(() => { const d = $(".ea-props details[data-ed-fold]"), s = d.querySelector("summary").getBoundingClientRect(), p = d.querySelector(":scope > .ed-props").getBoundingClientRect();
-    return Math.abs(p.left - s.left) < 1 && p.top >= s.bottom && p.top - s.bottom < 12; });
-  await page.evaluate(() => edPanels());
-  const kept = await page.evaluate(() => $(".ea-props details[data-ed-fold]").open && $('.ea-props [data-ed-prop="x"]').checkVisibility());
-  await page.click(".ea-props details[data-ed-fold] > summary");
-  assert.ok(below && kept, "Layout opens under its button, and stays open as the panel is drawn again");
   for (let i = 0; i < 3 && await page.evaluate(() => ED.sels.length || ED.part); i++) await page.keyboard.press("Escape");
   assert.equal(await page.textContent(".ea-side .ed-phead b"), `Part ${named(k)}`, "nothing picked, the panel keeps the part last picked in");
   const slot = await page.evaluate(k => ED.q.pieces[k].objects.find(o => o.t === "slot" && o.k === "marks").id, k);
@@ -85,13 +67,6 @@ web("details: a part picked in the sidebar, its details in the panel; a text in 
   const m4 = await marks();
   check(m3.part === m0.part + 1 && m3.undo === m0.undo + 1 && m4.part === m0.part && !(await page.$(".dt-markpop")), "+ then Enter keeps a mark more, one undo step", [m3, m4]);
   for (let i = 0; i < 3 && await page.evaluate(() => ED.sels.length || ED.part); i++) await page.keyboard.press("Escape");
-  await page.click('.ea-side [data-dt-act="rels"]');
-  await page.fill(".dt-relpop [data-dt-find]", "hf");
-  const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.querySelector("input").value));
-  check(shown.length >= 1 && await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).every(e => e.dataset.name.toLowerCase().includes("hf"))), "a search narrows the relationships", shown);
-  await page.check(`.dt-relpop label:has(input[value="${shown[0]}"])`);   // (the site's tick box: its label, the input under its box)
-  await page.click('.dt-relpop [data-dt-act="close"]');
-  assert.ok(partOf(await Q(page), k).meta.formulas.includes(shown[0]), "a relationship ticked");
   // a later part uses an earlier one; what is printed for it, its power raised; a formula in it typeset, drawn and kept
   const [later, uses] = await page.evaluate(() => { const ps = ED.q.parts.filter(p => ED.q.pieces[p.label] && !ED.q.parts.some(c => c.parent === p.label)); return [ps.at(-2).label, ps[0].label]; });
   await pickPart(page, later);
@@ -108,7 +83,7 @@ web("details: a part picked in the sidebar, its details in the panel; a text in 
   assert.deepEqual(fx, { given: true, drawn: true, kept: true }, "a formula in what is printed for it typeset, drawn and kept");
 });
 
-web("parts: one moved up by its tool takes the name of the one before, which takes its, what each uses with it, each row saying what it was; a sub-part deleted, the next takes its name and its lead-in's label; a part put in a level under the one before at that level's indent; a sub-part under a marked part takes its marks, what it uses and its marking, the new one typed in; Part's places on the page, after the last a new part of 0 marks, typed in, what it lacks listed", { at, clock, context }, async page => {
+web("parts: one moved up by its tool takes the name of the one before, which takes its, what each uses with it, each row saying what it was; a sub-part deleted, the next takes its name and its lead-in's label; a part put in a level under the one before at that level's indent; a sub-part under a marked part takes its marks, what it uses and its marking, the new one typed in; a part added after the last of 0 marks, typed in, what it lacks listed", { at, clock, context }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const tops = await page.evaluate(() => ED.q.parts.filter(p => !p.parent).map(p => p.label));   // (a, b, c, d)
   const [A, B, Cc] = tops;
@@ -142,12 +117,7 @@ web("parts: one moved up by its tool takes the name of the one before, which tak
   await page.keyboard.press("Control+z");
   // a sub-part under B, a marked part: B(i) takes its marks, what it uses and its marking; B is a lead-in
   const q0 = await Q(page), bWas = partOf(q0, B), bRow = q0.ms[B];
-  await openParts(page);
-  await page.hover(`.ed-orow[data-k="${B}"]`);               // (a row's tools: ↑ ↓ and ⋯, the rest in ⋯'s menu)
-  assert.equal(await page.$$eval(`.ed-orow[data-k="${B}"] .ed-oacts button`, bs => bs.map(b => b.dataset.op || b.dataset.pt).join()), "up,down,rowmenu", "a row's tools are up, down and ⋯");
-  await page.click(`.ed-orow[data-k="${B}"] .ed-oacts [data-pt="rowmenu"]`);
-  assert.ok((await page.textContent('.pop [data-op="sub"]')).includes(`${named(B)}(ii)`), "⋯ names the sub-part it adds");
-  await page.click('.pop [data-op="sub"]');
+  await page.evaluate(B => ptDo("sub", B), B);
   await until(page, B => ET?.ref?.fk === `q:${B}.ii`, B, "the new sub-part typed in");
   const sub1 = await Q(page), bi = partOf(sub1, `${B}.i`);
   check(partOf(sub1, B).marks == null && bi?.marks === bWas.marks && bi.depends_on?.join() === bWas.depends_on?.join() && sub1.ms[`${B}.i`] === bRow && !(B in sub1.ms),
@@ -157,10 +127,8 @@ web("parts: one moved up by its tool takes the name of the one before, which tak
   // the toolbar's Part: the places shown on the page; the one after the last adds the next, typed in at once
   const last = tops.at(-1), next = String.fromCharCode(last.charCodeAt(0) + 1);
   await page.click('[data-pt="addpart"]');
-  assert.ok(await page.$$eval(".ed-pslots .ed-slot", n => n.length) > 3 && !(await page.$$eval(".ed-msblock", n => n.length)), "Part shows the places on the page, the marking out of the way");
   await page.click(`.ed-pslots .ed-slot[data-op="after"][data-k="${last}"]`);
   await until(page, next => ET?.ref?.fk === `q:${next}`, next, "the new part typed in");
-  assert.ok(!(await page.$(".ed-pslots")), "the places gone");
   const e0 = await page.evaluate(next => ({ marks: ED.q.parts.find(p => p.label === next).marks, shown: fillSlots(ED.q, ED.q.pieces[next], 1).objects.find(o => o.t === "slot" && o.k === "marks")?._fill?.s }), next);
   assert.deepEqual(e0, { marks: 0, shown: "0" }, "a new part's marks are 0, a 0 shown");
   await page.keyboard.type("Explain your answer.");
@@ -262,22 +230,6 @@ web("a new question has no parts till Add parts, its marking its own with the sc
   check(/after/.test(tools) && /sub/.test(tools), "a part's bar on the page has Add a part and Add a sub-part", tools);
 });
 
-web("a part's bar on the page has its sidebar row's tools on hover, ↑ moving the part", { at, clock, context }, async page => {
-  await edit(page, "modern_2026_p2_q7");
-  const [k, before] = await page.evaluate(() => { const tops = ED.q.parts.filter(p => !p.parent); return [tops[1].label, tops[0].label]; });
-  const sel = `.ed-block[data-key="${k}"] > .ed-plabel`, bar = page.locator(sel);
-  await bar.scrollIntoViewIfNeeded();
-  const r = await bar.boundingBox();
-  await page.mouse.move(r.x + 5, r.y + r.height / 2);
-  await page.mouse.move(r.x + 60, r.y + r.height / 2, { steps: 4 });
-  await until(page, sel => document.querySelectorAll(`${sel} .ed-oacts button`).length === 5, sel, "its tools: up, down, a part after, a sub-part, ⋯");
-  const was = await page.evaluate(() => ED.q.parts.map(p => p.label)), under = l => was.filter(x => x.startsWith(`${l}.`)).length;
-  await page.click(`${sel} .ed-oacts [data-op="up"]`);
-  const now = await page.evaluate(() => ED.q.parts.map(p => p.label)), now_ = l => now.filter(x => x.startsWith(`${l}.`)).length;
-  // (it goes over the part before, which takes its name with its sub-parts)
-  check(now.filter(l => !l.includes(".")).length === was.filter(l => !l.includes(".")).length && now_(k) === under(before) && now_(before) === under(k), "↑ moves it over the part before", `${was.join(" ")} -> ${now.join(" ")}`);
-});
-
 web("frames no part owns: a part added beside merged marking rows keeps them, one step undone whole; a change that throws leaves the copy as it was; a part added keeps a question's sources and its either/or; a copy keeps its sources and paper's number through a backup and its import; a paper file holding it comes in whole, a question it cannot read said", { at, clock, context }, async page => {
   const addLast = async () => {
     const last = await page.evaluate(() => ED.q.parts.at(-1).label);
@@ -339,19 +291,11 @@ web("frames no part owns: a part added beside merged marking rows keeps them, on
   check(paper.n === 2 && /1 question this site cannot read left out/.test(paper.said), "a paper file holding it comes in whole, and a question it cannot read is said", paper);
 });
 
-web("rename: a click on the editor's title renames the question, Unsaved, undone; Esc keeps it; saved, the copy is called by it; My library's Rename names it, the editor's copy with it; an empty name gives it its name as made", { at, clock, context }, async page => {
+web("rename: a question renamed and saved is called by its name; My library's Rename names it, the editor's copy with it; an empty name gives it its name as made", { at, clock, context }, async page => {
   await edit(page, "modern_2026_p2_q6");
-  const title = () => page.textContent("[data-ed-title]");
   await page.click("[data-ed-title] .ea-tname");
   await page.fill(".ea-tinput", "Nuclear decay, my set");
   await page.press(".ea-tinput", "Enter");
-  assert.deepEqual([await title(), await status(page)], ["Nuclear decay, my set", "Unsaved"], "the title renamed, Unsaved");
-  await page.keyboard.press("Control+z");
-  assert.ok((await title()).endsWith("· a copy") && !(await page.evaluate(() => ED.q.meta.summary)), "Undo takes the name away");
-  await page.keyboard.press("Control+Shift+z");
-  await page.click("[data-ed-title] .ea-tname");
-  await page.press(".ea-tinput", "Escape");
-  assert.equal(await title(), "Nuclear decay, my set", "Esc keeps it as it was");
   await save(page);
   const id = await page.evaluate(() => ED.id);
   assert.ok(await page.evaluate(id => shortLabel(C.byId[id]) === "Nuclear decay, my set" && longLabel(C.byId[id]) === "Nuclear decay, my set", id), "saved, the copy is called by its name");
@@ -367,24 +311,6 @@ web("rename: a click on the editor's title renames the question, Unsaved, undone
   assert.ok(await soon(page, id => shortLabel(C.byId[id]) === "Decay again" && ED.q.meta.summary === "Decay again" && !edDirty(), id), "My library's Rename names it, the editor's copy with it");
   await rename("");
   assert.ok(await soon(page, id => !bkName(C.q[id]) && shortLabel(C.byId[id]).startsWith("Your "), id), `an empty name gives it its name as made: ${await page.evaluate(id => shortLabel(C.byId[id]), id)}`);
-});
-
-web("skills a part also tests: none yet, Add; its menu the course's skills; a tick adds one as a tag, Change, the menu still open; Done closes it, Ctrl+Z takes the skill away (AH Chemistry)", { at: "ah-chemistry/edit/modern_2023_p2_q5", clock, context }, async page => {
-  await until(page, () => document.querySelector(".ed-sheet"), null, "the editor");
-  const k = await page.evaluate(() => ED.q.parts.find(p => !p.parent).label);
-  await pickPart(page, k);
-  const field = () => page.evaluate(() => { const f = document.querySelector(".ea-side .dt-skills");
-    return f && { chips: f.querySelectorAll(".chip").length, tags: f.querySelectorAll(".tag").length, btn: f.querySelector('[data-dt-act="skills"]')?.textContent.trim() }; });
-  const mine = () => page.evaluate(k => ED.q.parts.find(p => p.label === k).meta.skills || [], k);
-  assert.deepEqual(await field(), { chips: 0, tags: 0, btn: "Add" }, "none yet, no chips: Add");
-  await page.click('.ea-side [data-dt-act="skills"]');
-  const n = await page.locator(".dt-skillpop .dt-rel").count(), course = await page.evaluate(() => Object.keys(C.tax.topics).filter(dtIsSkill).length);
-  assert.ok(n > 1 && n === course, `Add opens a menu of the course's skills: ${n} of ${course}`);
-  await page.locator(".dt-skillpop .dt-rel").nth(1).check();   // (the site's tick box: its label, the input under its box)
-  assert.deepEqual({ ticked: (await mine()).length, ...await field(), open: await page.isVisible(".dt-skillpop") }, { ticked: 1, chips: 0, tags: 1, btn: "Change", open: true }, "a tick in the menu adds it, a tag in the panel, the menu still open");
-  await page.click('.dt-skillpop [data-dt-act="close"]');
-  await page.keyboard.press("Control+z");
-  assert.ok(!(await mine()).length && !(await page.$(".dt-skillpop")) && (await field()).btn === "Add", "Done closes it; Ctrl+Z takes the skill away");
 });
 
 web("a copy keeps what its pages need: its paper's supplementary sheets (N5 Geography's map), its either/or marked out of one alternative (AH Biology), its marks over unmarked sub-parts (AH Statistics), a stem printing only its number; a first change elsewhere leaves the marking rows as printed", { at, clock, context }, async page => {

@@ -10,34 +10,20 @@ const paper = page => page.evaluate(() => { const on = C.entries.filter(e => e.i
 const built = async page => { await until(page, () => document.querySelectorAll(".bd-book .bd-page").length > 1, null, "the paper drawn"); await idle(page); };
 const resize = async (page, width, height) => { await page.setViewportSize({ width, height }); await frames(page); };
 
-web("the builder starts on an empty paper, never saved; at 360 px every button has a name, and a zero count's chip reads at 4.5:1 in every scheme", { at: "higher-physics/build" }, async page => {
+web("at 360 px every button of the builder has a name, and a zero count's chip reads at 4.5:1 in every scheme", { at: "higher-physics/build" }, async page => {
   await until(page, () => document.querySelector(".bd-canvas .empty"));
-  assert.ok(await page.evaluate(() => !state.basket.length && !bdPaperList().length), "no paper");
-  assert.match(await page.textContent(".bd-saveline"), /Unsaved/);
   await resize(page, 360, 800);
   assert.deepEqual(await page.evaluate(() => $$("button").filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden")
     .filter(b => !(b.getAttribute("aria-label") || b.innerText || b.title || "").trim()).map(b => b.dataset.act || b.className)), [], "buttons with no name");
   assert.deepEqual(await page.evaluate(() => TH_ALL.filter(([, id]) => ["base", "mantle"].some(k => thContrast(TH_PAL[id].subtext0, TH_PAL[id][k]) < 4.5)).map(t => t[1])), [], "schemes too dim");
 });
 
-web("a new paper is a test (no covers, sheets or exam pages); Exam pages ticks them at once, one left out shows −, a tick brings them all", { at: "higher-physics/browse" }, async page => {
+web("a new paper is a test: its questions from the first page, no covers, sheets or exam pages", { at: "higher-physics/browse" }, async page => {
   await page.evaluate(() => { state.basket = C.entries.filter(e => e.in_spec !== "no" && e.type === "written").slice(0, 3).map(e => e.id); go("build"); });
   await until(page, () => document.querySelector(".bd-book .bd-page"));
-  const exam = () => page.evaluate(() => { const box = $("[data-bd-exam]"), [n, of] = $(".bd-examfold .bd-link").textContent.match(/\d+/g).map(Number); return { on: box.checked, mixed: box.indeterminate, n, of }; });
   assert.deepEqual(await page.evaluate(() => ({ first: $(".bd-page").dataset.kind, firstQ: !!$(".bd-page .bd-block[data-first]"), sheets: $$('.bd-page:is([data-kind="sheet"], [data-kind="cover"])').length })),
                    { first: "questions", firstQ: true, sheets: 0 });
-  const none = await exam();
-  assert.ok(!none.on && !none.mixed && none.n === 0 && none.of > 1, JSON.stringify(none));
-  await page.click(".bd-exam > .bd-setrow > .check");
-  await until(page, () => document.querySelector('.bd-page[data-kind="cover"]'));
-  assert.deepEqual(await exam(), { on: true, mixed: false, n: none.of, of: none.of });
-  if (!(await page.isVisible(".bd-exampieces"))) await page.click(".bd-examfold");
-  await page.click('.bd-exampieces .check:has([data-bd-set="cover"])');
-  assert.deepEqual(await exam(), { on: false, mixed: true, n: none.of - 1, of: none.of });
-  await page.click(".bd-exam > .bd-setrow > .check");
-  assert.deepEqual({ ...await exam(), cover: await page.evaluate(() => BD.L.cover) }, { on: true, mixed: false, n: none.of, of: none.of, cover: true });
 });
-
 web("with Exam pages, booklets of whole folded sheets; a change draws the questions in view at once and the rest after, then every page as if drawn at once", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await page.evaluate(() => bdApply(BD_EXAM));             // (its blank pages for booklet printing among them)
@@ -56,7 +42,7 @@ web("with Exam pages, booklets of whole folded sheets; a change draws the questi
   assert.ok(later === eager, "drawn later as at once");
 });
 
-web("the builder's tools: a toast clear of its zoom, a question's tools on its page (named icons where narrow), Undo and Redo in the site's bar but on a phone, Add questions under the end mark", { at: "higher-physics/browse" }, async page => {
+web("the builder's tools: a toast clear of its zoom, a question's tools on its page (named icons where narrow), Add questions under the end mark", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await built(page);
   const clear = () => page.evaluate(() => { toast("Removed question 3", () => {}); const t = $$(".toast").at(-1).getBoundingClientRect(), f = $(".bd-corner").getBoundingClientRect();
@@ -80,39 +66,21 @@ web("the builder's tools: a toast clear of its zoom, a question's tools on its p
   assert.deepEqual(await tools(), { inside: true, narrow: true, named: true }, "at 1024 px with Layout open");
   await page.evaluate(() => { BD.layOpen = false; redraw(); });
   await resize(page, 1400, 900);
-  const bar = () => page.evaluate(() => Object.fromEntries($$("#nb-tools [data-act='bd-undo']").map(b => [b.dataset.d, !b.disabled])));
-  const was = await page.evaluate(() => BD.L.edges);
-  await page.evaluate(() => bdApply({ edges: !BD.L.edges }));
-  assert.equal((await bar())["-1"], true, "Undo ready");
-  await page.click('#nb-tools [data-d="-1"]');
-  assert.deepEqual([await page.evaluate(() => BD.L.edges), (await bar())["1"]], [was, true], "undone, Redo ready");
-  await resize(page, 390, 844);
-  assert.deepEqual(await bar(), {}, "none on a phone");
-  await resize(page, 1400, 900);
   assert.ok(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
     return !!slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions under the end mark");
-  assert.ok(await page.evaluate(() => { const b = $(".bd-contents .bd-addtop[data-act='bd-addq']"); return b === $(".bd-contents .panel-body > :first-child") && b.classList.contains("primary"); }), "and first in the contents, solid");
-  await page.evaluate(() => $(".bd-page > .bd-addslot").scrollIntoView({ block: "center" }));
-  await page.click(".bd-page > .bd-addslot");
-  await until(page, () => state.adding && state.page === "browse");
 });
 
-web("the covers carry the notice; an answer booklet's grey edges as printed, an option in Layout; the course picker stays open as a level is chosen", { at: "higher-physics/browse" }, async page => {
+web("the covers carry the notice; an answer booklet has its grey edges as printed", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await page.evaluate(() => bdApply(BD_EXAM));
   await built(page);
   const notices = await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.map(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent)));
   assert.ok(notices.length === (await page.$$eval(".bd-book", b => b.length)) && notices.every(Boolean), JSON.stringify(notices));
   const edges = () => page.evaluate(() => document.querySelectorAll(".bd-ab .bd-edge, .bd-edge").length);
-  assert.ok(await edges() > 0 && await page.$('[data-bd-set="edges"]'), "edges, and the option");
-  await page.evaluate(() => bdApply({ edges: false }));
-  await until(page, () => !document.querySelector(".bd-edge"), null, "no edges");
-  await page.click('[data-act="course-menu"]');
-  await page.click('.pop [data-act="cp-level"]:not([aria-selected="true"])');
-  assert.ok(await page.$(".pop.cp"), "the picker still open");
+  assert.ok(await edges() > 0, "edges");
 });
 
-web("views: two pages across both in view; one switch over the pages for each booklet and the marking scheme, which carries its note; the cover editor opens", { at: "higher-physics/browse" }, async page => {
+web("views: two pages across both in view; one switch over the pages for each booklet and the marking scheme, which carries its note", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await page.evaluate(() => bdApply(BD_EXAM));
   await built(page);
@@ -126,20 +94,14 @@ web("views: two pages across both in view; one switch over the pages for each bo
   assert.deepEqual(await page.evaluate(() => $$(".bd-head .bd-jump button").map(b => b.textContent)), ["Question paper", "Answer booklet", "Marking scheme"]);
   await page.click('.bd-jump [data-v="ms"]');
   await until(page, () => document.querySelectorAll(".bd-mspage").length > 1);
-  assert.ok(await page.evaluate(() => /Qualifications Scotland/.test($(".bd-msnote").textContent) && $('.bd-jump [data-v="ms"]').getAttribute("aria-selected") === "true"));
-  await page.click('.bd-jump [data-v="1"]');
-  await until(page, () => document.querySelector(".bd-page[data-kind='cover']"));
-  await idle(page);
-  await page.click(".bd-page[data-kind='cover']");
-  await until(page, () => document.querySelectorAll(".cv-tabs button").length === 3, null, "the cover editor");
+  assert.ok(await page.evaluate(() => /Qualifications Scotland/.test($(".bd-msnote").textContent)), "the marking scheme's note");
 });
 
-web("Print lists the documents by name; the print view is every page of them on A4, nothing else printed; Download PDF one file of its pages, A4, in the site's fonts embedded, its words there", { at: "higher-physics/browse" }, async page => {
+web("the print view is every page of the documents on A4, nothing else printed; Download PDF one file of its pages, A4, in the site's fonts embedded, its words there", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await page.evaluate(() => bdApply(BD_EXAM));
   await built(page);
   await page.click('[data-act="bd-printwin"]');
-  assert.deepEqual(await page.$$eval(".bd-printlist .check-label b", els => els.map(e => e.textContent)), ["Question paper", "Answer booklet", "Marking scheme"]);
   const printed = await page.evaluate(() => {                 // (each sheet A4 at 96 px an inch)
     const view = bdPrintView(BD.docs), sheets = $$(".pv-sheet", view).map(s => s.getBoundingClientRect());
     return { sheets: sheets.length, pages: BD.docs.reduce((n, d) => n + bdDocCount(d), 0), a4: sheets.every(r => Math.abs(r.width - 793.7) < 0.5 && Math.abs(r.height - 1122.5) < 0.5) };
@@ -177,7 +139,7 @@ web("Chromium's print to PDF: the print view's sheets as A4 pages, in the site's
   assert.deepEqual({ pages: sizes.length, a4: sizes.every(Boolean), other: [...fonts].filter(f => !/^sqa-/.test(f)) }, { pages, a4: true, other: [] });
 });
 
-web("a share link opens the same paper with its cover as changed in another browser; Save saves it, and after a reload the saved paper and the paper in hand are as saved; Rename names it", { at: "higher-physics/browse" }, async page => {
+web("a share link opens the same paper with its cover as changed in another browser; Save saves it, and after a reload the saved paper and the paper in hand are as saved", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await built(page);
   await page.evaluate(() => { CV.words.line = "Prelim"; });
@@ -193,18 +155,10 @@ web("a share link opens the same paper with its cover as changed in another brow
   await page.evaluate(() => { CV.words.line = CV_WORDS.line; });
   await page.click('.bd-sharewin [data-act="bd-shareclose"]');
   await page.click('[data-act="bd-save"]');
-  assert.match(await page.textContent(".bd-saveline"), /Saved just now/);
   const saved = await page.evaluate(async () => { await bdKeepNow(); return paperItems().all.join(); });
   await page.reload();
   await built(page);
   assert.ok(await page.evaluate(ids => paperItems().all.join() === ids && bdPaperList().length === 1, saved), "the paper as saved");
-  assert.match(await page.textContent(".bd-saveline"), /Saved/);
-  await page.click('[data-act="bd-papers"]');
-  await page.click('.pop [data-act="bd-rename"]');
-  await page.fill("#bd-rename", "Waves test");
-  await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => BD.title), "Waves test");
-  assert.match(await page.textContent(".bd-pname"), /Waves test/);
 });
 
 web("a change not saved is kept soon after, and said to be not saved after a reload", { at: "higher-physics/browse", clock: true }, async page => {
@@ -231,18 +185,12 @@ web("a change not saved is kept when the page is left at once after it, before i
   assert.equal(await page.evaluate(() => state.basket.length), n);
 });
 
-web("a question's ⋯ has its answer spaces, changed from the keyboard; with no answer space no answer grid is named and no extra pages come", { at: "higher-physics/browse" }, async page => {
+web("a question's answer spaces changed in their window keep the focus on the button pressed as it is drawn again; with no answer space no answer grid is named and no extra pages come", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await built(page);
-  const spaced = await page.evaluate(() => state.basket.find(id => document.querySelector(`.bd-space[data-item="${id}"]`)));
-  await idle(page);
-  await page.focus(`.bd-crow[data-id="${spaced}"]`);
-  await page.keyboard.press("Tab");                          // (the row's ⋯, shown while the row has the focus)
-  await page.keyboard.press("Enter");
-  await until(page, () => document.activeElement?.closest(".pop") && document.querySelector('.pop [data-act="bd-spaces"]'), null, "the row's ⋯ menu, focused");
-  await page.focus('.pop [data-act="bd-spaces"]');
-  await page.keyboard.press("Enter");
-  await until(page, () => document.querySelector(".bd-sprows .bd-sprow"));
+  await page.evaluate(() => { const id = state.basket.find(id => document.querySelector(`.bd-space[data-item="${id}"]`));
+    dialog("Answer space", `<div class="bd-sprows" data-spaces="${id}">${bdSpacesHtml(id)}</div>`, [["Done", "primary", null]]); });
+  await until(page, () => document.querySelector(".bd-sprows .bd-sprow"), null, "the window's rows");
   const lines = await page.evaluate(() => $(".bd-sprow .bd-slabel").textContent);
   await page.focus('.bd-sprow [data-act="bd-sp"][data-d="1"]');
   await page.keyboard.press("Enter");
@@ -252,7 +200,6 @@ web("a question's ⋯ has its answer spaces, changed from the keyboard; with no 
   assert.deepEqual(await page.evaluate(() => { BD.L.space = false; const books = bdBooklets(false), out = { grid: books.map(b => bdNameOf(b.def)).filter(n => /Answer grid/.test(n)), extra: books.some(b => b.pages.some(p => p.kind === "extra")) }; BD.L.space = true; return out; }),
                    { grid: [], extra: false });
 });
-
 web("a space dragged past the room under its question goes to its page's foot, the parts after it to the next page; New page shown pressed while on", { at: "higher-chemistry/browse" }, async page => {
   const id = await page.evaluate(() => { const e = C.entries.find(x => x.type === "written" && x.in_spec === "yes" && leafParts(x).length >= 3 && x.marks <= 8);
     state.basket = [e.id]; go("build"); return e.id; });

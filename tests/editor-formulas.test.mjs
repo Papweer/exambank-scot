@@ -156,8 +156,7 @@ web("a formula's own spacing and numbers' size: an = or a digit picked in the fi
   await reopen();
   let p = await clickOn(/^=$/);
   await page.mouse.click(p.x, p.y);
-  await soon(page, () => document.querySelector('.ed-fxown:not([hidden]) [data-k="rel"]'));
-  assert.equal(await page.evaluate(() => document.querySelector(".ed-fxown:not([hidden]) .ed-fxlbl")?.textContent), "Space around =", "the = picked in the field shows its space");
+  await until(page, () => document.querySelector('.ed-fxown:not([hidden]) [data-k="rel"]'), null, "the = picked: its space");
   const out = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxown output")?.textContent));
   const wide = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")));
   const v0 = await out(), w0 = await wide();

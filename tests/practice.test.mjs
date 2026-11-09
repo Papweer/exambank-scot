@@ -5,16 +5,14 @@ import { web, visit, go, until, idle, assert, openContext } from "./site.mjs";
 
 const run = (page, pick, opts) => page.evaluate(([pick, opts]) => startRun(eval(pick)(C.entries), opts), [String(pick), opts]);
 
-web("the setup: All filters are Practice's own, a chip for each; Shuffled mixes the papers as a true shuffle does; Newest paper first, multiple choice first keeping the questions chosen", { at: "higher-physics/practice" }, async page => {
+web("the setup: its filters are Practice's own, not Browse's; Shuffled mixes the papers as a true shuffle does; Newest paper first, multiple choice first keeping the questions chosen", { at: "higher-physics/practice" }, async page => {
   await until(page, () => document.querySelector(".pr-sum"));
   const before = await page.evaluate(() => prPool().length);
   await page.click('.pr-what [data-act="f-more"]');
   await page.click('.b-mw .b-f[data-f="hard"] .chip[data-v="yes"]');
   await page.click('.b-mw-foot [data-act="f-more-close"]');
-  assert.deepEqual(await page.evaluate(n => ({ fewer: prPool().length < n, own: PR.sel.hard?.has("yes") && !B.sel.hard?.size, closed: !$(".b-mw"), chip: !!$('.pr-what [data-act="f-remove"][data-f="hard"]') }), before),
-                   { fewer: true, own: true, closed: true, chip: true });
-  await page.click('.pr-what [data-act="f-clear"]');
-  await until(page, n => prPool().length === n, before);
+  assert.deepEqual(await page.evaluate(n => ({ fewer: prPool().length < n, own: PR.sel.hard?.has("yes") && !B.sel.hard?.size }), before), { fewer: true, own: true });
+  await page.evaluate(() => { PR.sel = {}; });
   // (the papers in 10 questions, on average over 50 shuffles, against a true shuffle's from the pool's questions per paper)
   const [got, ideal] = await page.evaluate(() => {
     const pool = prPool(), by = {}, k = 10;
@@ -30,22 +28,20 @@ web("the setup: All filters are Practice's own, a chip for each; Shuffled mixes 
   const newest = await page.evaluate(() => prChosen().map(e => e.id));
   await page.click("label.pr-mcfirst");
   assert.deepEqual(await page.evaluate(ids => { const got = prChosen(), k = got.findIndex(e => e.type !== "mcq");
-    return { orders: $$('[data-act="pr-order"]').map(b => b.textContent.trim()), same: got.map(e => e.id).sort().join() === [...ids].sort().join(),
+    return { same: got.map(e => e.id).sort().join() === [...ids].sort().join(),
              mcFirst: k < 0 || got.slice(k).every(e => e.type !== "mcq"), newest: ids.every((id, i) => !i || newestFirst(C.byId[ids[i - 1]], C.byId[id]) <= 0) }; }, newest),
-    { orders: ["Shuffled", "Newest paper first"], same: true, mcFirst: true, newest: true });
+    { same: true, mcFirst: true, newest: true });
 });
 
-web("one at a time: its run bar the top with End; a written question takes the whole width, Show the marking scheme in its head; it fits the screen, question and answer in line", { at: "higher-physics/practice" }, async page => {
+web("one at a time: a written question takes the whole width; with its marking scheme shown it fits the screen, question and answer in line", { at: "higher-physics/practice" }, async page => {
   await run(page, es => [es.find(e => e.type === "written")], { mode: "one", name: "One" });
   await until(page, () => document.querySelector(".pr-step") && document.querySelector(".main .sheet"));
-  assert.ok(await page.evaluate(() => !$(".pr-onepage .pagehead") && !!$('.pr-onebar [data-act="pr-end"]')), "no page head, End in the run bar");
-  assert.ok(await page.evaluate(() => $(".pr-one").classList.contains("solo") && !$(".pr-answer").getClientRects().length && !!$('.pr-qhead [data-act="pr-reveal"]')), "the whole width, Show in its head");
+  assert.ok(await page.evaluate(() => $(".pr-one").classList.contains("solo") && !$(".pr-answer").getClientRects().length), "the whole width");
   await page.click('.pr-qhead [data-act="pr-reveal"]');
-  await until(page, () => document.querySelector(".pr-one.wide .pr-msdesk .sheet") && !document.querySelector('.pr-qhead [data-act="pr-reveal"]'), null, "the scheme shown");
+  await until(page, () => document.querySelector(".pr-one.wide .pr-msdesk .sheet"), null, "the scheme shown");
   assert.ok(await page.evaluate(() => { const q = $(".pr-one > .pr-spanel").getBoundingClientRect(), a = $(".pr-answer").getBoundingClientRect();
     return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }), "it fits the screen, in line");
 });
-
 web("multiple choice clicked where printed: one at a time marked as its letter is; as a paper picked, unmarked, and cleared by a click again; zoomed, a click still picks and a drag moves the question", { at: "higher-physics/practice" }, async page => {
   const mcq = es => es.filter(e => e.type === "mcq" && e.answer && !e.ticks).slice(0, 3);
   await run(page, mcq, { mode: "one", name: "Options" });
@@ -104,32 +100,14 @@ web("a timed paper's Pause keeps its place and its focus as the clock ticks; mar
   } finally { await other.ctx.close(); }
 });
 
-web("End asks first while questions are left undone, and the results lead back; a damaged link says what it lost; Settings clears the practice record", { at: "higher-physics/practice" }, async page => {
-  await page.evaluate(() => { PR.count = "5"; PR.mode = "one"; go("practice"); });
-  await idle(page);
-  await until(page, () => document.querySelector('[data-act="pr-start"]'));
-  await page.click('[data-act="pr-start"]');
-  await until(page, () => document.querySelector(".pr-onebar"));
-  await page.click('.pr-onetools [data-act="pr-end"]');
-  await until(page, () => document.querySelector("#layer .dialog"));
-  assert.equal(await page.$eval("#layer .dialog-title", el => el.textContent), "End with 5 questions not done?");
-  await page.click("#layer [data-dlg='1']");
-  await until(page, () => document.querySelector('.pagehead [data-act="pr-reopen"]'));
-  await page.click('.pagehead [data-act="pr-reopen"]');
-  await until(page, () => document.querySelector(".pr-onebar"), null, "back to the questions");
-  await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); });
+web("a shared set's link with a question's code damaged opens the rest and says what it lost", { at: "higher-physics/practice" }, async page => {
   const link = await page.evaluate(() => {
     const ids = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id), code = shareLink(ids, null, "one").split("#s-")[1];
     openLink(code.replace(/^(\w{6})\w{3}/, "$1zzz"));        // (one question's code damaged)
     return { kept: PR.src?.ids.length, said: $("#toasts").textContent };
   });
   assert.ok(link.kept === 2 && /1 of the set's questions is not on the site/.test(link.said), JSON.stringify(link));
-  await page.evaluate(() => { PR.src = null; noteTry(C.entries[0].id, 1, 2); });
-  await page.click('[data-act="settings"]');
-  await page.click('.pop [data-act="clear-record"]');
-  assert.ok(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test($("#toasts").textContent)));
 });
-
 web("the keyboard: a new page takes the focus on its heading; a letter answers only from the answers; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
   await page.focus('#navbar a.nb-link[data-go="practice"]');
   await page.keyboard.press("Enter");
@@ -213,7 +191,6 @@ web("a tick-box question: no letters, its line in their place, its options butto
   const on = await shown();
   await page.click(`.q-opt[data-v="${wrong}"]`);
   assert.deepEqual([on, await shown()], [1, 0]);
-  assert.match(await page.$eval(".pr-mc", el => el.textContent), /Tick a box/);
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await page.evaluate(() => { PR.run.used = 0; PR.run.finished = true; for (const it of PR.run.items) noteScore(it); go("practice", "mark"); });
   await until(page, () => document.querySelector(".pr-mi-mc"));

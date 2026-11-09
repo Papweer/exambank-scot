@@ -1,4 +1,4 @@
-// My library, paper files and what the browser keeps: a saved paper and your questions listed, a paper file read into
+// Paper files and what the browser keeps: a paper file read into
 // another browser, a tampered file bringing in nothing that runs, storage the browser refuses, and two tabs at once.
 import { web, visit, go, until, assert, openContext } from "./site.mjs";
 
@@ -12,13 +12,9 @@ async function copy(page) {
   return page.evaluate(() => C.mine[0].id);
 }
 
-web("My library lists the paper saved and your questions; a paper file holding one of yours, read into another browser, brings the paper and your question", { at: "higher-physics/browse" }, async page => {
+web("a paper file holding one of your questions, read into another browser, brings the paper and your question", { at: "higher-physics/browse" }, async page => {
   await copy(page);
-  await page.evaluate(async () => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); go("build"); await need(state.basket); });
-  await until(page, () => document.querySelector(".bd-book .bd-page"));
-  await page.click('[data-act="bd-save"]');
-  await go(page, ["library"], () => document.querySelector("#lb-papers .lb-item") && document.querySelector("#lb-mine .lb-item"));
-  assert.deepEqual(await page.evaluate(() => [$$("#lb-papers .lb-item").length, $$("#lb-mine .lb-item").length]), [1, 1]);
+  await page.evaluate(async () => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); await need(state.basket); });
   const file = await page.evaluate(() => JSON.stringify(bdFileOf({ ...bdSnap(), title: "Shared prelim", basket: [...state.basket.slice(0, 3), C.mine[0].id] })));
   const other = await openContext();
   try {

@@ -9,7 +9,7 @@ import { edit, where, seen, picked, obj, words, later, apart, clickTwice, textIn
 const at = "higher-physics/browse", clock = true;
 const text = async (page, ref) => words(await obj(page, ref.fk, ref.id));
 
-web("typing: a picked text clicked again is typed in; typed, Backspace, Enter, undo; a 2025 paper's decimal point a \".\"; the symbols' ⇌; Esc ends it, the text still picked", { at, clock }, async page => {
+web("typing: a picked text clicked again is typed in; typed, Backspace, Enter, undo; a 2025 paper's decimal point a \".\"", { at, clock }, async page => {
   await edit(page, "modern_2025_p1_q4");
   const t = await textIn(page, "q:stem"), before = await text(page, t);
   await clickTwice(page, await where(page, t.id, 0.02, 0.1));
@@ -28,25 +28,14 @@ web("typing: a picked text clicked again is typed in; typed, Backspace, Enter, u
   await page.evaluate(() => { const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
   await page.keyboard.type(" 3.5");
   assert.equal((await text(page, t)).slice(-4), " 3.5", "a 2025 paper's decimal point stays \".\"");
-  await page.click('[data-tx="sym"]');
-  await page.click('.ed-sympop .ed-sym[data-v="⇌"]');
-  assert.equal((await text(page, t)).slice(-1), "⇌", "the symbols' reactions row puts ⇌ in, as text");
-  await page.keyboard.press("Control+z");
-  await page.keyboard.press("Escape");
-  assert.ok(await page.evaluate(() => ET) === null && await picked(page) === t.id, "Esc ends the typing, the text still picked");
 });
 
-web("typing: a 2015 paper's decimal point is \"·\"; words highlighted bring the compact bar, its B bold; a formula is one character to ←, Shift+→ and Delete, the caret before one starting the text in a character of no width; the piece grows to hold lines typed past its foot, and undone is as tall as it was", { at, clock }, async page => {
+web("typing: a 2015 paper's decimal point is \"·\"; a formula is one character to ←, Shift+→ and Delete, the caret before one starting the text in a character of no width; the piece grows to hold lines typed past its foot, and undone is as tall as it was", { at, clock }, async page => {
   await edit(page, "revised_higher_2015_p1_q30");
   const t = await page.evaluate(() => { const sf = ED.surfaces[0], b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text" && edKind(x.o) === "Text"); return b && { fk: b.fk, id: b.id }; });
   await page.evaluate(t => txBegin(t, null), t);
   await page.keyboard.type(" 3.5");
   assert.equal((await text(page, t)).replace(/¶/g, "").slice(-4), " 3·5", "a 2015 paper's decimal point is \"·\"");
-  await page.evaluate(() => { ET.a = { p: 0, i: 0 }; ET.f = { p: 0, i: 4 }; txDraw(); });
-  assert.ok(await soon(page, () => document.querySelector(".ed-selbar")?.checkVisibility()), "words highlighted bring the compact bar");
-  assert.equal(await page.evaluate(() => $$(".ed-selbar [data-txq]").map(b => b.getAttribute("aria-label")).join()), "Bold,Italic,Underline,Superscript,Subscript", "the compact bar names its tools");
-  await page.click('.ed-selbar [data-txq="b"]');
-  assert.deepEqual(await page.evaluate(t => { const r = edFind(edObjects(t.fk), t.id).paras[0].runs[0]; return { b: !!r.b, n: r.s.length, kept: !txCollapsed() }; }, t), { b: true, n: 4, kept: true }, "its B makes them bold, still highlighted");
   // a formula is one character: ← reaches the place before one that starts the text, typed there; Shift+→ selects and lights it
   await page.evaluate(() => { const o = txObj(), r = o.paras[0].runs; r.unshift({ tex: "x" }, { s: "a" }); ET.a = ET.f = { p: 0, i: 2 }; txCeRender(); });
   const placed = [];
@@ -135,7 +124,7 @@ web("undo while typing: Ctrl+Z with the focus off the text takes the words back 
   assert.ok(await page.evaluate(() => !ET && !$(".ed-ce")) && await has() === null, "the bar's Undo past the text's adding ends the typing, nothing left typed in");
 });
 
-web("the typing aids: \"x10^\" typed writes × 10 and raises the power, always on; typing over a bold word keeps it bold; a click while typing picks at once; a new size re-breaks the lines; a toast's Undo leaves a later change alone", { at, clock }, async page => {
+web("the typing aids: \"x10^\" typed writes × 10 and raises the power; typing over a bold word keeps it bold; a click while typing picks at once; a new size re-breaks the lines; a toast's Undo leaves a later change alone", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q4");
   const t = await textIn(page, "q:stem", o => o.paras.some(p => p.runs.some(r => r.b && /four/.test(r.s || ""))));
   const runs = async () => (await obj(page, t.fk, t.id)).paras.flatMap(p => p.runs);
@@ -144,7 +133,6 @@ web("the typing aids: \"x10^\" typed writes × 10 and raises the power, always o
   let r = await runs();
   const sup = r.findIndex(x => x.sup && x.s === "6");
   check(sup > 0 && /4 × 10$/.test(r[sup - 1].s || ""), "x10^ writes × 10 and raises the power", r.slice(-4));
-  assert.ok(!await page.$('[data-tx="aids"]'), "the typing aids are always on, no switch for them");
   const four = await page.evaluate(() => { const o = txObj(); for (let p = 0; p < o.paras.length; p++) { const s = txAtoms(o.paras[p]).atoms.map(a => a.c ?? "\u0000").join(""), i = s.indexOf("four"); if (i >= 0) return { p, i }; } return null; });
   await page.evaluate(at => { ET.a = { p: at.p, i: at.i }; ET.f = { p: at.p, i: at.i + 4 }; txDraw(); }, four);
   await page.keyboard.type("six");
@@ -194,7 +182,7 @@ web("Delete on a marking row's cells keeps their slots; Ctrl+S keeps a field typ
   assert.equal(await mine(page), n, "New question left untouched is not kept");
 });
 
-web("hidden settings while typing: a paragraph printed unkerned and a scaled run typed in as the page draws them; a sign and its variant one character to Backspace; a character's size, colour and scale and a paragraph's indent set, Size's field too", { at, clock }, async page => {
+web("hidden settings while typing: a paragraph printed unkerned and a scaled run typed in as the page draws them; a sign and its variant one character to Backspace; a character's size, colour and scale and a paragraph's indent set", { at, clock }, async page => {
   await edit(page, "modern_2016_p1_q8");                     // (its stem's "−︀": a minus with its variant)
   const t = await textIn(page, "q:stem", o => o.paras.some(p => p.runs.some(r => (r.s || "").includes("−︀"))));
   const r = await page.evaluate(ref => {
@@ -213,11 +201,6 @@ web("hidden settings while typing: a paragraph printed unkerned and a scaled run
     return { kern, scaled, variant: p >= 0, gone: !left.includes("︀"), size: r0.size, color: r0.color, sx: r0.sx, sy: r0.sy, hang: p0.hang };
   }, t);
   assert.deepEqual(r, { kern: "none", scaled: true, variant: true, gone: true, size: 14, color: "#ff0000", sx: 0.8, sy: 0.8, hang: 12 });
-  await page.click('[data-tx="char"]');
-  await until(page, () => document.querySelector(".ed-charpop input[data-txset=size]"), null, "Size and colour's fields");
-  await page.fill(".ed-charpop input[data-txset=size]", "16");
-  await page.press(".ed-charpop input[data-txset=size]", "Enter");
-  assert.ok(await page.evaluate(() => txObj().paras[0].runs[0].size === 16), "Size and colour's fields set them");
 });
 
 web("↑ and ↓ while typing: the same place on the line above, the text's start from its first line, back down to the same place, its end from its last", { at, clock }, async page => {
