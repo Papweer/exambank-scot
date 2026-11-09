@@ -92,7 +92,7 @@ The Python tools take the course from `COURSE`, required (no default). Every com
 npm run check                                     # the pipeline type-checked
 npm run test:pipeline                             # the pipeline's unit tests, in seconds
 npm run test:slow                                 # determinism: N5 D&M sampled with one worker and four (writes its export)
-npm test                                          # the core's layout cases, the website walked, the fonts check
+npm test                                          # every test: the core, the website in a browser, the fonts check
 npm run test:editor                               # the whole question editor (ONLY=tables,details for some sections)
 .venv/bin/python -m pytest tools/tests            # sqa-font, sqa-code and sqa-serif as built
 node pipeline/tools/regress.ts save NAME --course C --questions         # before a change (--pages --measures for reading); `diff NAME --course C` after

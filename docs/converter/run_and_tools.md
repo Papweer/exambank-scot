@@ -105,7 +105,7 @@ Writes `site/data/<course>/` and `site/data/courses.json` ([5_assembly.md](5_ass
 | `npm run check` | `tsc`: the pipeline type-checked |
 | `npm run test:pipeline` | The unit tests in six processes, about 15 s |
 | `npm run test:slow` | The determinism, seeded-fault, key and review page tests |
-| `npm test` | The core's layout cases, the site test and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
+| `npm test` | The core's layout cases, the website's tests and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
 | `npm run test:editor` | The editor's test |
 
 ## Workers, scheduling and limits
@@ -250,6 +250,7 @@ To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain c
 | names | `node pipeline/tools/names.ts --course C` | Characters proposed by shape ([1_reading.md](1_reading.md#the-naming-tool)) |
 | acceptreadings | `node pipeline/tools/acceptreadings.ts COURSE…` | Clusters read surely, accepted unreviewed |
 | fontcheck | `node pipeline/tools/fontcheck.ts [--build]` | The site's files clean of the papers' fonts; part of `npm test` |
+| scheme-lines | `.venv/bin/python pipeline/tools/scheme-lines.py [course …]` | Every line a scheme prints against the site's text, after an export: sees a line simply absent (about two minutes) |
 | furnlog | `node pipeline/tools/furnlog.ts COURSE… > furn.tsv` | Every furniture decision; two logs diffed by their first five columns show what a change takes or releases |
 | fit-mathjax, fit-fences | `node tools/fit-mathjax.ts`, `fit-fences.ts` | [4_formulas.md](4_formulas.md#fitting-the-tuning) |
 

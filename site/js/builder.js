@@ -28,7 +28,7 @@ const BD = {
   sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
   inview: null,                        // the question being looked at on the pages
   later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
-  eager: false,                        // every block drawn as the pages are made (a check: site.test.mjs)
+  eager: false,                        // every block drawn as the pages are made (a check: builder.test.mjs)
   book: "1",                           // the booklet in view
   breaks: new Set(),                   // questions that start a new page
   pbreaks: new Set(),                  // "id|part": a new page after the part

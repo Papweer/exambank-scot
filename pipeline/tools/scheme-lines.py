@@ -4,7 +4,7 @@ Each frame of a question's scheme says which regions of which pages it was made 
 regions must be in that question's text on the site, whole, or at least two of its three parts of it (a formula in a line
 breaks it up). Text of the page only, read by PyMuPDF: nothing of any font.
 
-  .venv/bin/python tests/scheme-lines.py [course ...]     every course on the site, or those named
+  .venv/bin/python pipeline/tools/scheme-lines.py [course ...]     every course on the site, or those named
 
 Each course prints its lines not found, of its lines read, those with two or more ordinary words absent from the question
 (certainly lost) marked `!`; the others are mostly formulas, whose words are set otherwise. A line's whole words can all

@@ -28,8 +28,7 @@ Contents:
 |---|---|
 | `.venv/bin/python site/build.py` | Builds into `site/build/` (needs `npm install`) |
 | `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build]` | Serves the build; listens on every address by default, so a tablet can reach it |
-| `npm test` | The core's tests, the site test and the fonts check |
-| `npm run test:editor` | The whole editor test. `ONLY=tables,details` runs some |
+| `npm test` | Every test ([below](#tests)) |
 | `.venv/bin/python site/publish.py [--dry-run]` | Builds into a temporary folder and deploys ([Hosting](#hosting)) |
 | `.venv/bin/python site/hide.py …` | Takes something off the site ([below](#taking-something-down)) |
 
@@ -46,7 +45,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 
 | Output | What it is | Made by |
 |---|---|---|
-| `index.html` | The page: `<base href="/">`, title and description, `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: `tests/serve.mjs` waits for it | `start_page` |
+| `index.html` | The page: `<base href="/">`, title and description, `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
 | `<course>/home.html`, `browse.html`, `practice.html` | The pages search engines read, each with its title, description, canonical address and words. A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`. `HASHED` files kept a year; others checked each visit | `main` |
 | `robots.txt` | Every address open | `main` |
@@ -206,7 +205,7 @@ upright, spreads side by side.
 | `ui-fonts/` | When the theme menu opens | `fontsHtml` |
 
 Thumbnails draw within 400 px of the screen (`thumbObserver`); the last 120 are kept (`THUMBS`, `keepThumb`). Nothing is
-fetched from another site, and the site test fails if so.
+fetched from another site, and the tests fail if so.
 
 ## What the browser keeps
 
@@ -326,19 +325,33 @@ only once something is hidden; commit it. `build.py` reads it:
 
 | Command | What it runs |
 |---|---|
-| `npm test` | `tests/core.test.mjs`, `tests/hide.test.py`, `tests/site.test.mjs`, `fontcheck.ts` |
-| `npm run test:editor` | The whole editor |
-| `BROWSER=chromium npm test` | In Chromium; Firefox by default where Playwright has it (`useChromium`) |
-| `node tests/builder-sweep.mjs [course,…]` | Every past exam built whole; fails on a space cut short, a grid row past its page, or anything past a foot. Opt-in |
+| `npm test` | `tests/run.mjs`: every `tests/*.test.mjs` |
+| `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `pages`…) runs that file, any other the tests whose names hold it |
+| `npm run test:editor` | The whole editor (`tests/editor.mjs`, being split into `editor-*.test.mjs`) |
+| `BROWSER=chromium npm test` | In Chromium; Firefox by default where Playwright has it |
+| `JOBS=8 node tests/run.mjs` | Eight tests at a time; by default a quarter of the cores, at most four |
 | `node tests/page-states.mjs TAG [BASE]` | 116 states' DOM and screenshots, in `tests/out/states/`; with `BASE`, every state that differs is named |
-| `.venv/bin/python tests/scheme-lines.py [course …]` | Every line a scheme prints against the site's text; run after an export. Sees a line simply absent |
 
-The browser tests need a build. They serve their own hard-linked copy (`tests/serve.mjs`), so a build meanwhile cannot
-pull files from under them.
+Every test file runs in one process (`tests/run.mjs`, node's test runner), so the build is served once and the tests
+share it, `JOBS` at a time. Each browser test has a browser context of its own, and each test running at once a
+browser of its own (Firefox's windows side by side in one browser lose clicks). A test waits on what the page says
+(`until`, `idle`: nothing drawn as Loading, the builder's later blocks drawn, the fonts in), never a fixed time; a test
+of the app's timers moves the page's clock on (`clock: true`, then `page.clock`). A test timing out stops the whole run
+there, with the failures so far, since one timing out mostly means all will.
 
-`site.test.mjs` walks every page in a fresh browser, failing on any failed check, page or console error, failed request,
-request to another site, or data file without `?v=`. It covers the first visit, Browse, a question's page, the editor
-briefly, Practice, the builder, My library, courses of each exam shape, and the theme menu.
+| File | What it covers |
+|---|---|
+| `site.mjs` | The helpers: `web(name, options, fn)`, a test in a fresh context that fails on any page or console error, failed request, request to another site, or data file without `?v=`; `visit`, `go`, `until`, `idle` |
+| `serve.mjs` | The build served from a hard-linked copy, so a build meanwhile cannot pull files from under the tests; it waits for `index.html`, the build's last file |
+| `core`, `build`, `logic` | The core's layout cases; what the build publishes (no notes, every licence, MCQ keys, `fontcheck.ts`, `hide.test.py`); the app's small functions and the fonts as drawn |
+| `start`, `browse`, `question`, `practice`, `library` | The first visit and course picker, Browse, a question's page and its sheets, Practice, My library and paper files |
+| `builder`, `pages`, `courses` | The builder's tools and views, its pages as printed, and each exam shape's papers and schemes |
+| `exams` | Each series' first and last exam of every course built whole: no space cut, no grid row or block past a page's foot |
+| `editor-*` | The question editor, by area ([editor.md](editor.md#tests)) |
+
+Expectations come from the data and the app's constants, never from where something happens to be: a test wanting any
+question of a kind finds one by what it is (a written question of three parts), and only one about a printed question's
+own case names it, so adding a question or a course leaves the tests right. A failed browser test's screen is in `tests/out/fail/`. A test that fails on purpose names a fault still to fix.
 
 ## Stand-ins and gaps
 
@@ -356,6 +369,6 @@ briefly, Practice, the builder, My library, courses of each exam shape, and the 
   construction, and new furniture needs no code. Each glyph goes where the browser set it (a Range round each
   character). The sqa fonts are embedded whole from TTFs, since pdf-lib's subsets lost glyphs. Figures and formulas are
   vector paths, one with a mask or pattern a picture at `PDF_RASTER`. What the writer cannot draw is named (`missing`),
-  and the site test fails on it. A PDF made in Firefox follows Firefox's layout.
+  and the builder's test fails on it. A PDF made in Firefox follows Firefox's layout.
 - **Qualifications Scotland's wording, not a notice of the site's own.** Third parties' material stays as published,
   with credits, and comes down on request.

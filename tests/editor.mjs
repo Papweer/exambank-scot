@@ -8,7 +8,7 @@
 // A few minutes: npm test (tests/site.test.mjs) walks the editor briefly; this is the whole of it.
 import { chromium, firefox } from "playwright";
 import fs from "node:fs";
-import { serveBuild, useChromium } from "./serve.mjs";
+import { serveBuild, inChromium as useChromium } from "./serve.mjs";
 
 const { base, close } = await serveBuild();
 const browser = await (useChromium() ? chromium : firefox).launch();

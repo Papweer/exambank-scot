@@ -494,8 +494,8 @@ Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 p
 
 - **Placed, then drawn.** A block is placed by its frame's height (`frameHeight`, `bdFrameH`) and drawn when its page is
   (`bdBlockEl`). `renderBuild` makes the pages but for drawings; blocks in view are drawn first, the rest a few at a
-  time (`bdDrawLater`). `bdDrawAll` draws the rest at once. `BD.eager` draws everything, and `site.test.mjs` checks both
-  come out the same.
+  time (`bdDrawLater`). `bdDrawAll` draws the rest at once. `BD.eager` draws everything, and `builder.test.mjs` checks
+  both come out the same.
 - **Units.** Each unit is a part with its space, plus what comes before it.
 - **Whole questions stay whole.** A question fitting a page is never split. A longer one breaks between units.
 - **A unit no page holds** breaks between its pieces.
@@ -506,7 +506,8 @@ Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 p
   805 pt, then its top to 28 pt, what prints over the text moving up (`BD_OVER`, `--lift`). An answer booklet's opened
   page has no crop marks, and a booklet whose last page opened has a blank after it for the wording.
 - **What even an opened page is too short for** is drawn just smaller (`bdShrunk`). Anything else past its foot is
-  marked on screen (`pg.over`, `bdDocOver`). `node tests/builder-sweep.mjs` sweeps every past exam.
+  marked on screen (`pg.over`, `bdDocOver`). `exams.test.mjs` builds each series' first and last exam of
+  every course and fails on anything past a foot.
 - **Breaks set by hand** (`BD.breaks`, `BD.pbreaks`) are followed.
 - **Numbers.** Each is the paper's, keeping the printed one's right edge (`fillSlots`).
 - **Page furniture:** "page NN" at each foot; "[Turn over" on a right-hand page that goes on, "[Turn over for next
