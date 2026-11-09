@@ -227,7 +227,7 @@ const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
 // comment, no name of the papers' equation editor or fonts, no maintainer, no audit id
 {
   const BUILD = new URL("../site/build/", import.meta.url), found = [];
-  if (fs.existsSync(new URL("app.js", BUILD))) for (const f of ["app.js", "edit.js", "app.css"]) {
+  if (fs.existsSync(new URL("app.js", BUILD))) for (const f of ["app.js", ...fs.readdirSync(BUILD).filter(f => /^edit\..*\.js$/.test(f)), "app.css"]) {
     const t = fs.readFileSync(new URL(f, BUILD), "utf8");
     for (const re of [/"_":"/, /MathType|Cambria/, /the maintainer/, /\baudit\s+[A-Z]{2,4}-\d/, ...(f.endsWith(".css") ? [/\/\*/] : [])])
       if (re.test(t)) found.push(`${f}: ${re}`);

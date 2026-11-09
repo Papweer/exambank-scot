@@ -213,16 +213,28 @@ const loadSearch = (course = C) => !course.searchV ? Promise.resolve() : once(co
 const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () => fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
   .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
   .then(text => CORE.maths.useGlyphs(course.id, text)));                                    //  page before its formulas are drawn)
-// A data file's JSON. Each is named by what it holds (build.py), so a tab opened before a deploy asks for a file the
-// host no longer has, and gets the page instead: said once, with Reload
-let saidUpdated = false;
-function jsonOf(r, what) {
-  if (!r.ok) throw new Error(`${what}: ${r.status}`);
-  if (/json/.test(r.headers.get("content-type") || "")) return r.json();
+// The site updated under an open tab. Its data files and the editor's scripts are named by what they hold (build.py),
+// so a tab opened before a deploy asks for files the host no longer has, and gets the page instead (replaced). Where
+// the file was asked for by a navigation (arriving: the address it goes to, until something is done on the page) and
+// nothing would be lost, that address loads anew, in the new version: the navigation just works (the maintainer's bug
+// list). Otherwise it is said once, with Reload. Never twice in a minute (sessionStorage), so a build missing a file
+// does not reload over and over
+let arriving = location.pathname, saidUpdated = false, reloading = false;
+for (const t of ["pointerdown", "keydown", "wheel"]) addEventListener(t, () => { arriving = null; }, { capture: true, passive: true });
+const replaced = r => r.ok && /text\/html/.test(r.headers.get("content-type") || "");
+const reloadedLately = () => { try { const last = +sessionStorage.getItem("qb-reloaded") || 0; sessionStorage.setItem("qb-reloaded", Date.now()); return Date.now() - last < 60000; } catch { return true; } };
+function siteUpdated(at) {
+  if (reloading) return;
+  if (at && !unsaved() && !reloadedLately()) { reloading = true; return location.assign(at); }
   if (!saidUpdated) { saidUpdated = true; toast("The site has been updated since this page was opened: reload it to carry on", () => location.reload(), "Reload", true); }
+}
+function jsonOf(r, what, at) {
+  if (!r.ok) throw new Error(`${what}: ${r.status}`);
+  if (!replaced(r)) return r.json();
+  siteUpdated(at);
   throw new Error(`${what}: the site has been updated`);
 }
-const getJson = (url, what) => fetch(url).then(r => jsonOf(r, what));
+const getJson = (url, what, at = arriving) => fetch(url).then(r => jsonOf(r, what, at));
 function loadQuestion(id) {
   const course = C, v = course.files[id];
   return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadGlyphs(course), loadPrinciples(course)])
@@ -244,8 +256,9 @@ function whenLoaded(el, id, draw, failed) {
   need([id]).then(() => { if (el.isConnected && course === C && C.q[id]) draw(C.q[id]); }, failed);
 }
 // The editor's scripts (edit.js: build.py EDITOR), loaded when it is first opened, in this script's scope
-const loadEditor = () => loadScript(SITE.editor);
-const withEditor = fn => loadEditor().then(fn, () => toast("The editor could not load: check the connection and try again"));
+// (a failure from a deploy since: siteUpdated, at the address it was opened for)
+const loadEditor = (at = arriving) => loadScript(SITE.editor).catch(err => fetch(SITE.editor).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; }));
+const withEditor = (fn, at) => loadEditor(at).then(fn, () => { if (!reloading) toast("The editor could not load: check the connection and try again"); });
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
 // the question paper, "for use with question 2 (a)"): those of its paper it uses, [{n, title, for, spread, pages}], each
@@ -554,6 +567,9 @@ function here() {                                          // what the address n
   const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decoded);
   return { course, page, arg: rest.join("/") || null };
 }
+// What leaving the page would lose (the editor's changes, the builder's paper not saved): the browser asks first
+const unsavedChecks = [], unsaved = () => unsavedChecks.some(fn => fn());
+addEventListener("beforeunload", ev => { if (!reloading && unsaved()) { ev.preventDefault(); ev.returnValue = ""; } });
 const routeHooks = [], renderHooks = [];
 const onRoute = fn => routeHooks.push(fn);                 // (a page's own, run with where the address now goes before it is drawn: its windows closed on leaving)
 const onRender = fn => renderHooks.push(fn);               // (run after any page is drawn: what changed kept)
@@ -576,6 +592,7 @@ function go(page, arg = null) {                           // (to a page of the c
 }
 function moved() {                                         // (the address changed: by go, Back or Forward)
   const to = here();
+  arriving = location.pathname;
   for (const fn of routeHooks) fn(to);
   closePop();
   $("#layer").innerHTML = "";                              // (a window open: closed with its page)
@@ -704,8 +721,8 @@ document.addEventListener("click", ev => {
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
     }
-    case "edit": return withEditor(() => editQuestion(d.id || state.arg));   // (a bank question: a copy; yours: itself; edpage.js)
-    case "new-question": return withEditor(() => edNewQuestion());
+    case "edit": return withEditor(() => editQuestion(d.id || state.arg), addressOf("edit", d.id || state.arg));   // (a bank question: a copy; yours: itself; edpage.js)
+    case "new-question": return withEditor(() => edNewQuestion(), location.pathname);
     case "retry": return retry?.();
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }

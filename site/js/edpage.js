@@ -249,9 +249,7 @@ function edStatus() {                                       // [text, kind]: wha
   if (edUnsaved()) return ["Unsaved", "dirty"];
   return e.local ? ["Saved", "saved"] : ["No changes yet", "clean"];
 }
-addEventListener("beforeunload", ev => {                    // (the page left, reloaded or closed with changes not saved: the browser asks)
-  if (state.page === "edit" && ED.q && !ED.showOrig && edDirty()) { ev.preventDefault(); ev.returnValue = ""; }
-});
+unsavedChecks.push(() => state.page === "edit" && ED.q && !ED.showOrig && edDirty());   // (the page left, reloaded or closed with changes not saved: the browser asks)
 let edDraftTimer = 0, edDraftSeq = 0;                      // (a write begun before a newer one, or a save, writes nothing)
 function edDraftSoon() {                                    // (after every change: the draft written a moment later)
   if (!ED.q) return;

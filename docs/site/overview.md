@@ -51,7 +51,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`. `HASHED` files kept a year; others checked each visit | `main` |
 | `robots.txt` | Every address open | `main` |
 | `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
-| `edit.js` | The editor's scripts in `EDITOR` order (`SITE.editor`) | `write_app` |
+| `edit.<v>.js` | The editor's scripts in `EDITOR` order (`SITE.editor`) | `write_app` |
 | `app.css` | `@font-face` rules, then `STYLES` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)) | `write_app` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
@@ -66,9 +66,12 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 
 On the way:
 
-- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course and question files are named by it, so a
-  tab from before a deploy asks for a file the host lacks, gets the page, and says the site was updated, with Reload
-  (`jsonOf`). MathJax, MathLive and the QR maker load without `?v=`.
+- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course and question files and `edit.<v>.js` are
+  named by it, so a tab from before a deploy asks for a file the host lacks and gets the page (`replaced`,
+  `siteUpdated`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
+  the page) and nothing is unsaved (`unsavedChecks`), that address loads anew in the new version; otherwise a toast
+  says the site was updated, with Reload. It reloads at most once a minute (`qb-reloaded` in sessionStorage), so a
+  build missing a file cannot loop. MathJax, MathLive and the QR maker load without `?v=`.
 - **The index.** Entries keep `INDEX_KEYS`, and get `v`, the question file's hash (a copy compares it), and `sources`.
 - **Drawings.** An SVG as text; a PNG as a data URI (`drawing()`).
 - **Sheets.** Each page gets a crop: its ink box plus 2.5 % (`ink_box`, cached in `cache/site/ink.json`). All pages of a
@@ -219,6 +222,7 @@ fetched from another site, and the site test fails if so.
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |
+| sessionStorage | `qb-reloaded` | When the tab last loaded itself anew after a deploy ([The build](#the-build)) |
 
 Filters are kept for the visit, in memory.
 

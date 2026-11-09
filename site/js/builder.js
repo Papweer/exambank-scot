@@ -130,9 +130,7 @@ function bdPapersHeard(course, rec) {
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);
 document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
-addEventListener("beforeunload", ev => {                    // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
-  if (state.page === "build" && state.basket.length && bdDirty()) { ev.preventDefault(); ev.returnValue = ""; }
-});
+unsavedChecks.push(() => state.page === "build" && state.basket.length && bdDirty());   // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
 const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
 
 // the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again

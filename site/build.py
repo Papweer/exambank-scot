@@ -8,7 +8,7 @@ site/publish.py):
                                            with the page)
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
-    build/edit.js                          the question editor's scripts (EDITOR), loaded when it is first opened
+    build/edit.<v>.js                      the question editor's scripts (EDITOR), loaded when it is first opened
     build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
@@ -100,7 +100,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.js", "edit.*.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h"]
 
@@ -662,7 +662,7 @@ def write_licences(out):
 
 
 def write_app(courses, out):
-    """app.js, edit.js (the editor's scripts: app.js loads it when the editor is first opened), app.css and
+    """app.js, edit.<v>.js (the editor's scripts: app.js loads it when the editor is first opened), app.css and
     the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
@@ -670,9 +670,10 @@ def write_app(courses, out):
     ui, ui_faces = ui_fonts(out)
     faces, files = paper_fonts(out)
     editor = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR)).encode()
-    (out / "edit.js").write_bytes(editor)
+    edit = f"edit.{version(editor)}.js"                                  # (named by what it holds, as the data files are: a tab from
+    (out / edit).write_bytes(editor)                                       #  before a deploy finds it gone, app.js siteUpdated)
     site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
-            "editor": f"edit.js?v={version(editor)}",
+            "editor": f"{edit}?v={version(editor)}",
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)
@@ -893,7 +894,7 @@ def main(out=OUT):
         write_pages(out, template, meta, info)
     check_limits(out)
     (out / "index.html").write_text(start_page(template, courses))   # (the last file: tests/serve.mjs waits for it)
-    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {(out / 'edit.js').stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
+    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {next(out.glob('edit.*.js')).stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
 
 
 if __name__ == "__main__":

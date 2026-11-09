@@ -178,11 +178,13 @@ async function pickCourse(level, subject) {                // (only a course wit
   const data = courseWithData(level, subject), first = !store.get("course");   // (a first visit's first choice: in place of
   if (!data) return;                                                           //  its stand-in, Back not returning to it)
   if (data.id === C?.id) return store.set("course", C.id);
+  const page = !state.page ? "home" : ["question", "edit"].includes(state.page) ? "browse" : state.page;   // (the same page of the course now shown; a question's
+  const url = addressOf(page, page === state.page ? state.arg : null, data.id);                            //  page or the editor: Browse; from the landing page: the start page)
   $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
-  try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
-  state.course = { level, subject };                        // (the same page of the course now shown; a question's page or the editor: Browse)
-  const page = !state.page ? "home" : ["question", "edit"].includes(state.page) ? "browse" : state.page;   // (from the landing page: the start page)
-  history[first ? "replaceState" : "pushState"](null, "", addressOf(page, page === state.page ? state.arg : null));
+  arriving = url;                                           // (the site updated since: loaded anew there, app.js siteUpdated)
+  try { await loadCourse(data.id); } catch (err) { if (!reloading) toast(`Could not load ${data.name} (${err.message})`); return render(); }
+  state.course = { level, subject };
+  history[first ? "replaceState" : "pushState"](null, "", url);
   navbar();
   moved();
 }
