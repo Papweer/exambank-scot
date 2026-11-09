@@ -2059,6 +2059,20 @@ async function markingRows() {
   const lit = await page.evaluate(() => document.querySelector(".ed-sec.ed-secnew span")?.textContent);
   await page.mouse.up(); await pause(300);
   check(lit === "Commonly observed responses" && await cellOf(id) === cor, "marking rows: a note let go with the pointer over another section joins it, lit and named as it goes", `${lit}, cell ${await cellOf(id)} (${cor})`);
+  // a row's last line taken out: the row ends under what is left, its printed height back with Undo (the maintainer's
+  // bug list: Higher Mathematics 2026 Paper 1 question 7's •4 line)
+  await page.goto(`${base}higher-mathematics/edit/modern_2026_p1_q7`);
+  await page.waitForSelector(".ed-msblock .ed-sheet", { timeout: 30000 }); await pause(300);
+  const s3 = await st("q");
+  await page.evaluate(() => edSelect(["o13", "o14", "o20", "o21", "o22", "o23"].map(id => ({ fk: "ms:q", id })))); await pause(150);
+  await page.keyboard.press("Delete"); await pause(300);
+  const s4 = await st("q"), left = await page.evaluate(() => { const t = ED.q.ms.q.objects.find(o => o.t === "table");
+    return Math.max(...t.cells.filter(c => c.r === 0).flatMap(c => c.children).map(m => (m.y || 0) + edTall(m, edStyle("ms:q")))) + ED_CELL_FOOT; });
+  check(Math.abs(s4.rows[0] - left) < 0.6 && s4.rows[0] < s3.rows[0] - 30 && Math.abs(s4.h - (s3.h - s3.rows[0] + s4.rows[0])) < 0.05 && s4.rows.slice(1).every((h, i) => Math.abs(h - s3.rows[i + 1]) < 0.01),
+        "marking rows: a row's last line deleted, the row ends under what is left and the frame with it", JSON.stringify([s3.rows, s4.rows, left]));
+  await page.keyboard.press("Control+z"); await pause(300);
+  const s5 = await st("q");
+  check(s5.rows.every((h, i) => Math.abs(h - s3.rows[i]) < 0.01) && Math.abs(s5.h - s3.h) < 0.05, "marking rows: Undo gives the row its printed height back", JSON.stringify([s3.rows, s5.rows]));
   await ctx.close();
 }
 

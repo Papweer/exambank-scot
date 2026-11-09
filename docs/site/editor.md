@@ -330,7 +330,8 @@ Settings are listed in `FX_SETTINGS`.
 
 **A marking row is a box, not a table.** Its table draws its lines but is no thing to pick: what its cells hold is at
 the row's level (`edBoxes`). Its height follows what it holds: its least height, or what its cells need plus a margin
-(`edFitRows`, `ED_CELL_FOOT`, `edRowSpace`), so an unchanged row keeps its printed height. Printed rows are found by
+(`edFitRows`, `ED_CELL_FOOT`, `edRowSpace`), so an unchanged row keeps its printed height. Where what it holds ends
+higher than it did, it is what its cells need plus the margin, below its least; emptied, no taller than a new row. Printed rows are found by
 table id (`edPrinted`). A row resized takes what else its frame holds below it (`edFollowRows`). A thing dragged joins
 the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's piece is a table, as below.
 

@@ -149,7 +149,9 @@ function edCommit() {
 }
 // A marking row is a box round what it holds: after each change each row of its table is its least height (as printed:
 // the bank's question's row, ED.orig; a question of your own: the row as it opened, ED.rowSpace), or, where what its
-// cells hold needs more, that and the cells' bottom margin under it. Things may sit over its lines anywhere: only the
+// cells hold needs more, that and the cells' bottom margin under it. Where what it holds ends higher than it did (its
+// last line taken out), it is that and the margin, below its least; emptied, no taller than a new row (the maintainer's
+// bug list: a row kept its printed height under what was left). Things may sit over its lines anywhere: only the
 // height follows them. (The maintainer's bug list, 2026-10-26; a row kept the printed space under what it held, so a
 // row printed with room to spare carried it all under what was typed.)
 // The margin is the papers' one: the space a row its text fills leaves under it (4.2 to 4.6 pt in nine of ten of
@@ -178,13 +180,13 @@ function edPrinted(fk, id) {
   for (const [k, f] of edFramesOf(ED.orig)) if (edSplit(k)[0] === edSplit(fk)[0]) { const o = edFind(f.objects || [], id); if (o) return o; }
   return null;
 }
-function edRowSpace(fk, t, style) {                         // -> {floor, margin}
+function edRowSpace(fk, t, style) {                         // -> {floor, margin, feet}
   const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
   if (had?.floor.length === t.rows.length) return had;
   const printed = edPrinted(fk, t.id), asPrinted = printed?.t === "table" && printed.rows.length === t.rows.length, rows = asPrinted ? printed.rows : t.rows;
   const floor = asPrinted ? printed.rows.slice() : t.rows.map(h => Math.min(h, edSplit(fk)[0] === "ms" ? ED_ROW : h));   // (a marking row of your own: no taller than a new one's, a saved row grown)
   const feet = edFeet(asPrinted ? printed : t, m => edTall(m, style));   // (its room under what it holds: as printed, or as it opened, never its floor's)
-  const space = { floor, margin: rows.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
+  const space = { floor, feet, margin: rows.map((h, r) => feet[r] == null ? ED_CELL_FOOT : Math.min(ED_CELL_FOOT, h - feet[r])) };
   (ED.rowSpace ||= new Map()).set(key, space);
   return space;
 }
@@ -193,9 +195,10 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
   if (!q || q !== ED.q) return;
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
-    const style = edStyle(fk, q), { floor, margin } = edRowSpace(fk, t, style), was = t.rows.slice();
+    const style = edStyle(fk, q), { floor, feet, margin } = edRowSpace(fk, t, style), was = t.rows.slice();
     edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
-      const h = round2(Math.max(floor[r], ft == null ? 0 : ft + margin[r]));
+      const h = round2(ft == null ? (feet[r] == null ? floor[r] : Math.min(floor[r], ED_ROW))
+        : ft < feet[r] - 0.5 ? ft + margin[r] : Math.max(floor[r], ft + margin[r]));
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
     if (f.objects.includes(t)) edFollowRows(f, t, was);
