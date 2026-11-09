@@ -93,7 +93,7 @@ npm run check                                     # the pipeline type-checked
 npm run test:pipeline                             # the pipeline's unit tests, in seconds
 npm run test:slow                                 # determinism: N5 D&M sampled with one worker and four (writes its export)
 npm test                                          # every test: the core, the website in a browser, the fonts check
-npm run test:editor                               # the whole question editor (ONLY=tables,details for some sections)
+node tests/run.mjs editor                         # the question editor's tests alone (any file's name, or words of a test's)
 .venv/bin/python -m pytest tools/tests            # sqa-font, sqa-code and sqa-serif as built
 node pipeline/tools/regress.ts save NAME --course C --questions         # before a change (--pages --measures for reading); `diff NAME --course C` after
 ```

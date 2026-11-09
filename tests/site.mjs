@@ -100,6 +100,11 @@ export async function until(page, fn, arg, what = String(fn)) {
   try { await page.waitForFunction(fn, arg, { timeout: 20000 }); }
   catch (err) { throw new Error(`waited for ${what.slice(0, 200)}: ${err.message.split("\n")[0]}`); }
 }
+// fn(arg) true in the page within a few seconds, or false: a wait whose failing is the test's to say, not a timeout
+// that stops the run (what a step does a moment later: MathJax drawing, a store answering)
+export async function soon(page, fn, arg, ms = 8000) {
+  try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; }
+}
 // two frames drawn: what a change put off to the next frame is on the page
 export const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 

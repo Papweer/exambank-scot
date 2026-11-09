@@ -1,6 +1,6 @@
-// The website's tests (docs/site/overview.md, "Tests"): every tests/*.test.mjs in one process, so one served build and one
-// browser serve them all, JOBS of them at a time (default: a quarter of the cores, at most 4), each browser test in a
-// context of its own.
+// The website's tests (docs/site/overview.md, "Tests"): every tests/*.test.mjs in one process, so one served build serves
+// them all, JOBS of them at a time (default: a quarter of the cores, at most 4, and no more than the free memory holds),
+// each browser test in a context of its own.
 //   node tests/run.mjs [WORD…]       (npm test runs it whole)
 // A WORD naming a file (editor, builder…) runs that file's tests, any other the tests whose names hold it. The run fails
 // when any test does, and a failed browser test's screen is in tests/out/fail/. A test timing out (a wait on the page
@@ -17,7 +17,10 @@ const all = fs.readdirSync(HERE).filter(f => f.endsWith(".test.mjs")).sort();
 const words = process.argv.slice(2), named = words.filter(w => all.some(f => f.startsWith(`${w}.`) || f.startsWith(`${w}-`)));
 const files = named.length ? all.filter(f => named.some(w => f.startsWith(`${w}.`) || f.startsWith(`${w}-`))) : all;
 const patterns = words.filter(w => !named.includes(w));
-const JOBS = Number(process.env.JOBS) || Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 4)));
+// (each test running at once has a browser of its own, about a gigabyte with an editor's page: as many as the memory
+// free now holds, at a GB_PER_JOB each, as well as the cores)
+const GB_PER_JOB = 1.5, free = () => { try { return Number(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync("/proc/meminfo", "utf8"))[1]) * 1024; } catch { return os.freemem(); } };
+const JOBS = Number(process.env.JOBS) || Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 4), Math.floor(free() / 2 ** 30 / GB_PER_JOB)));
 fs.rmSync(path.join(HERE, "out", "fail"), { recursive: true, force: true });
 
 const t0 = performance.now();
@@ -38,4 +41,5 @@ stream.on("test:fail", async ({ name, details }) => {
   process.exit(1);                                          //  closing hook outside their run; the browsers end with the process)
 });
 stream.on("end", () => process.stdout.write(`${files.length} files, ${JOBS} at a time, ${took()}\n`));
+process.stdout.write(`${JOBS} at a time (${(free() / 2 ** 30).toFixed(1)} GB free)\n`);
 stream.compose(spec).pipe(process.stdout);

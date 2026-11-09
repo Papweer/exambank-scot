@@ -449,7 +449,7 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
   `courses.json`.
 - **A course with `"answers": "booklet"` and no `answer_space.json`** stops the site export.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
-  drawer stamp, so the next `compare` redraws everything. Run `npm test` and `npm run test:editor`.
+  drawer stamp, so the next `compare` redraws everything. Run `npm test`.
 - **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/answer_space.py`). A
   renamed field changes there too. A converter change reclassifies nothing.
 

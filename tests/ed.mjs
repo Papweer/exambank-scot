@@ -1,6 +1,6 @@
 // The editor tests' helpers (tests/editor-*.test.mjs): a question opened in the editor, the things on its pages found by
 // what they are (never by an id the converter gave them), and where on the screen they are drawn.
-import { until, frames, idle } from "./site.mjs";
+import { until, soon, frames, idle, assert } from "./site.mjs";
 
 // the bank's question (or yours) opened in the editor, from the page the test is on
 export async function edit(page, id) {
@@ -40,7 +40,6 @@ export const inFrame = (page, fk, x, y) => page.evaluate(([fk, x, y]) => {
   return at();
 }, [fk, x, y]);
 export const picked = page => page.evaluate(() => ED.sels.map(r => r.id).join(","));
-export const status = page => page.textContent(".ed-status");
 export const obj = (page, fk, id) => page.evaluate(([fk, id]) => JSON.parse(JSON.stringify(edFind(edObjects(fk), id) ?? null)), [fk, id]);
 export const words = o => o?.paras?.map(p => p.runs.map(r => r.s ?? (r.tex ? `$${r.tex}$` : "")).join("")).join("¶") ?? null;
 
@@ -63,4 +62,23 @@ export async function drag(page, p, dx, dy, steps = 6) {
 }
 // the parts' list open (Parts ▾)
 export const openParts = page => page.evaluate(() => { if (!ED.partsOpen) edPartsMenu(true); });
-export { until, frames, idle };
+// a piece's top-level text that holds words, the first down the page (or the first `where` says is it)
+export const textIn = (page, fk, where = "o => true") => page.evaluate(([fk, where]) => {
+  const ts = edObjects(fk).filter(o => o.t === "text" && ptWords(o) && eval(where)(o)).sort((a, b) => a.y - b.y);
+  return ts[0] ? { fk, id: ts[0].id } : null;
+}, [fk, String(where)]);
+// a piece's rows as the editor places by them (edRows): {top, bottom, ids}, top to bottom
+export const rowsOf = (page, fk) => page.evaluate(fk => edRows(edSurfaceOf({ fk }), fk, [-Infinity, Infinity]).map(r => ({ top: r.top, vtop: r.vtop, bottom: r.bottom, ids: r.items.map(i => i.id) })), fk);
+// each thing's y in a piece, its tables' cells' things too
+export const ysOf = (page, fk) => page.evaluate(fk => { const out = {}, walk = l => { for (const o of l) { out[o.id] = o.y; walk(o.children || []); for (const c of o.cells || []) walk(c.children || []); } };
+  walk(edObjects(fk)); return out; }, fk);
+// a check that says what it saw when it fails
+export const check = (ok, what, seen = "") => assert.ok(ok, seen === "" ? what : `${what}: ${typeof seen === "string" ? seen : JSON.stringify(seen)}`);
+export const status = page => page.textContent(".ed-status");
+export const mine = page => page.evaluate(() => C.mine.length);
+// the question kept as your copy: Save pressed, its address yours
+export async function save(page) {
+  await page.click('[data-ed="save"]');
+  await until(page, () => C.byId[ED.id]?.local && /Saved/.test(document.querySelector(".ed-status")?.textContent || ""), null, "the copy saved");
+}
+export { until, soon, frames, idle };

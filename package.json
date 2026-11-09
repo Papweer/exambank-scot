@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node tests/run.mjs",
-    "test:editor": "node tests/editor.mjs",
     "check": "tsc -p tsconfig.json",
     "test:pipeline": "node pipeline/test/shards.ts",
     "pipeline": "node pipeline/run/cli.ts",

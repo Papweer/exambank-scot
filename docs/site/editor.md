@@ -503,8 +503,8 @@ The scripts are plain scripts in the shared scope, bundled as `edit.js` (`EDITOR
 
 | Command | What it runs |
 |---|---|
-| `npm test` | `editor-*.test.mjs`, by area (being moved there from `tests/editor.mjs`) |
-| `npm run test:editor` | `tests/editor.mjs`, the whole editor in Higher Physics. `BROWSER=chromium` or `firefox`; `ONLY=picking,tables` runs some sections |
+| `npm test` | Every test, the editor's among them |
+| `node tests/run.mjs editor` | The editor's alone: `editor-picking`, `-adding`, `-text`, `-formulas`, `-tables`, `-parts`, `-saving`, `-marking` (`node tests/run.mjs editor-tables` one of them) |
 
 It fails on any failed check, page error or console error. Both need a build; they serve their own copy
 ([overview.md](overview.md#tests)).

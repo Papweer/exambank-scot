@@ -337,7 +337,6 @@ COURSE=C .venv/bin/python tools/answer_space.py   # a booklet course
 node pipeline/run/cli.ts export-site --course C
 .venv/bin/python site/build.py
 npm test
-npm run test:editor
 ```
 
 The profile: the course's facts over its family's over `BASE`

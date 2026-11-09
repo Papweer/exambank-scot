@@ -574,7 +574,7 @@ settings refitted. Compare flags before and after, and rebuild the site.
 - **A change in the reader, or the data it reads through, re-measures every document's style** (names, vocabulary,
   sqa-font's metrics, `course.json`, MathJax's version).
 - **Without MathJax a formula is its printed box**, with no maths entries.
-- **`mjtune.js` is the editor's too**: run `npm run test:editor` and rebuild.
+- **`mjtune.js` is the editor's too**: run `node tests/run.mjs editor` and rebuild.
 - **The look sees only the formula's own ink.** Collisions are the comparison's.
 - **Thresholds are tight on purpose.** Do not loosen them to clear flags.
 

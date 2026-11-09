@@ -327,9 +327,8 @@ only once something is hidden; commit it. `build.py` reads it:
 |---|---|
 | `npm test` | `tests/run.mjs`: every `tests/*.test.mjs` |
 | `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `pages`…) runs that file, any other the tests whose names hold it |
-| `npm run test:editor` | The whole editor (`tests/editor.mjs`, being split into `editor-*.test.mjs`) |
 | `BROWSER=chromium npm test` | In Chromium; Firefox by default where Playwright has it |
-| `JOBS=8 node tests/run.mjs` | Eight tests at a time; by default a quarter of the cores, at most four |
+| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default a quarter of the cores, at most four, and no more than the free memory holds at 1.5 GB each (`GB_PER_JOB`) |
 | `node tests/page-states.mjs TAG [BASE]` | 116 states' DOM and screenshots, in `tests/out/states/`; with `BASE`, every state that differs is named |
 
 Every test file runs in one process (`tests/run.mjs`, node's test runner), so the build is served once and the tests

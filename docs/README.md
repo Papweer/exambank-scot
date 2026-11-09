@@ -22,7 +22,7 @@ Contents:
    editor.
 3. Where a question or scheme is drawn wrongly from data that is right: [site/rendering.md](site/rendering.md), the
    core the converter shares. Where the data is wrong: [From a symptom to the file](#from-a-symptom-to-the-file).
-4. The tests: `npm test` and `npm run test:editor` ([site/overview.md](site/overview.md#tests)).
+4. The tests: `npm test`, or `node tests/run.mjs editor` for the editor's ([site/overview.md](site/overview.md#tests)).
 
 **Fixing a conversion.**
 
