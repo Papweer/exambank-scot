@@ -170,6 +170,33 @@ web("moving's snaps: the part's letter snaps only after it, on its line; the que
   assert.deepEqual(got, { x: true, line: true });
 });
 
+web("snapping several things: dragged near where text starts after the part's letter, their left edge goes onto it and the first text's line onto the letter's; no mark is a target", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  const ids = await page.evaluate(() => ED.q.pieces.b.objects.filter(o => o.t === "text").sort((a, b) => a.y - b.y).slice(0, 2).map(o => o.id));
+  await page.evaluate(ids => edChange(q => { for (const o of q.pieces.b.objects) if (ids.includes(o.id)) { o.x += 40; o.y += 30; } }), ids);   // (moved off the start)
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:b", id }))), ids);
+  const want = await page.evaluate(ids => { const sf = edSurfaceOf({ fk: "q:b" }), bs = edBoxes(sf), fr = sf.frames[0].el.getBoundingClientRect(), base = sf.el.getBoundingClientRect();
+    const lbl = bs.find(b => b.fk === "q:b" && b.o.t === "slot" && b.o.k === "label"), top = bs.find(b => b.id === ids[0]), u = edUnion(ids.map(id => bs.find(b => b.id === id)));
+    return { dx: fr.left - base.left + edAfterLabel("q:b") * sf.s - u.x, dy: lbl.bl[0] - top.bl[0], marks: edTargets(sf, ids.map(id => bs.find(b => b.id === id))).ys.some(t => t.b?.o.k === "marks") }; }, ids);
+  const p = await seen(page, ids[0], 0.3, 0.5);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 30, p.y + 30, { steps: 4 });
+  await page.mouse.move(p.x + want.dx + 4, p.y + want.dy - 3, { steps: 6 }); await page.mouse.up();
+  const now = await page.evaluate(ids => { const sf = edSurfaceOf({ fk: "q:b" }), bs = edBoxes(sf), lbl = bs.find(b => b.fk === "q:b" && b.o.t === "slot" && b.o.k === "label");
+    return { x: edFind(edObjects("q:b"), ids[0]).x, start: edAfterLabel("q:b"), line: Math.abs(bs.find(b => b.id === ids[0]).bl[0] - lbl.bl[0]) }; }, ids);
+  check(Math.abs(now.x - now.start) < 0.5 && now.line < 0.5 && !want.marks, "on the start, on the letter's line, no mark a target", { ...now, marks: want.marks });
+});
+
+web("a part's letter picked with a text: Delete and Copy take the text, the letter stays", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  const pick = () => page.evaluate(() => { const t = ED.q.pieces.b.objects.find(o => o.t === "text"), l = ED.q.pieces.b.objects.find(o => o.t === "slot" && o.k === "label");
+    edSelect([{ fk: "q:b", id: t.id }, { fk: "q:b", id: l.id }]); return [t.id, l.id]; });
+  const [t, l] = await pick();
+  await page.keyboard.press("Control+c");
+  assert.deepEqual(await page.evaluate(() => ED.clip?.objs.map(o => o.t)), ["text"], "copied: the text alone");
+  await page.keyboard.press("Delete");
+  assert.deepEqual(await page.evaluate(([t, l]) => [!!edFind(edObjects("q:b"), t), !!edFind(edObjects("q:b"), l)], [t, l]), [false, true], "deleted: the text, the letter left");
+});
+
 web("moving's limits: never wholly off its page, 8 pt of it left on dragged or nudged up, left or right; a table's lines and bars move with it as it is dragged", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   // (the top text of a piece at the top of its page: nothing above it to be dragged into)

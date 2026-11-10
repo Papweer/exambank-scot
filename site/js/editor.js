@@ -775,27 +775,29 @@ function edOpenObj(b, at, how = "point") {                  // a double click or
 // ---------- snapping: guides for a moving box ----------
 // Targets: the other things at the level (their edges and centres, a text's baselines), the piece's column (the
 // number edge, the text edge, the right edge) and, for one thing, where the paper printed it.
+// What a move snaps to: few, where a text starts after its letter first (the maintainer, 2026-11-10: "the most important
+// snapping is the left edge ... which text should sit up against, on the right of the question number/letter"). On x,
+// the left edge of what moves onto that start (edAfterLabel; not while its letter moves with it), the piece's text edge,
+// its other texts' left edges and the frame's left; a picture, group or table's middle onto the column's (from that
+// start to the frame's right). On y, a text's first line onto a letter's or number's line or another text's in reach;
+// what has no line, its top onto others' tops. Never onto a mark, nor any right edge or a box's middle.
 function edTargets(sf, moving) {
-  const ids = new Set(moving.map(b => b.id)), fk = moving[0].fk, parent = moving[0].parent;
+  const ids = new Set(moving.map(b => b.id)), fk = moving[0].fk, parent = moving[0].parent, lined = moving.some(b => b.bl?.length);
   const xs = [], ys = [];
   for (const b of edBoxes(sf)) {
     if (b.fk !== fk || b.parent !== parent || ids.has(b.id)) continue;
-    if (b.o.t === "slot" && (b.o.k === "label" || b.o.k === "num")) {   // (a part's letter, the question's number: its line alone, and the
-      for (const v of b.bl || []) ys.push({ v, b, bl: 1 });             //  place after it, a column's (edAfterLabel): the maintainer, 2026-11-05)
-      continue;
-    }
-    xs.push({ v: b.x, b }, { v: b.x + b.w / 2, b, c: 1 }, { v: b.x + b.w, b });
-    ys.push({ v: b.y, b }, { v: b.y + b.h / 2, b, c: 1 }, { v: b.y + b.h, b });
-    for (const v of b.bl || []) ys.push({ v, b, bl: 1 });
+    if (b.o.t === "slot") { if (b.o.k === "label" || b.o.k === "num") for (const v of b.bl || []) ys.push({ v, b, bl: 1 }); continue; }
+    if (b.o.t === "text") { xs.push({ v: b.x, b }); for (const v of b.bl || []) ys.push({ v, b, bl: 1 }); }
+    else if (!lined) ys.push({ v: b.y, b });
   }
   if (parent == null) {                                     // (the column: in the piece's own frame)
     const fr = sf.frames.find(f => f.fk === fk), base = sf.el.getBoundingClientRect(), o0 = fr.el.getBoundingClientRect();
-    const fx = o0.left - base.left, w = edHolder(fk, edShown()).w;
-    const edge = edTextEdge(fk, ids), after = edAfterLabel(fk);
-    const col = v => ({ v: fx + v * sf.s, col: 1 });
-    xs.push(col(0), col(w));
+    const fx = o0.left - base.left, w = edHolder(fk, edShown()).w, col = (v, k = {}) => ({ v: fx + v * sf.s, col: 1, ...k });
+    const edge = edTextEdge(fk, ids), after = moving.some(b => b.o.t === "slot" && (b.o.k === "label" || b.o.k === "num")) ? null : edAfterLabel(fk);
+    xs.push(col(0));
     if (edge != null && edge > 1) xs.push(col(edge));
-    if (after != null && Math.abs(after - (edge ?? -9)) > 0.5) xs.push(col(after));
+    if (after != null) xs.push(col(after, { start: 1 }));   // (the start: wins a near tie)
+    if (!lined) xs.push(col(((after ?? edge ?? 0) + w) / 2, { mid: 1 }));
   }
   return { xs, ys };
 }
@@ -829,17 +831,15 @@ function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge
   return xs.length ? xs.sort((a, b) => xs.filter(v => Math.abs(v - b) < 0.5).length - xs.filter(v => Math.abs(v - a) < 0.5).length)[0] : null;
 }
 // Where the paper printed it snaps on each axis by itself (moved straight down, a thing stays in line with its printed
-// place) and wins a near tie; the other targets snap the box's edges, centre and (one text) its first baseline, a
-// text's line onto a line in reach (another text's, or a part's letter's: edBoxes) before any edge.
+// place) and wins a near tie, the text's start next; the other targets (edTargets) snap the box's left edge (its middle
+// onto the column's), and its first line (the topmost text's, of several) onto a line, or its top onto a top.
 function edSnapMove(G, dx, dy) {
   const T = ED_SNAP, U = G.u, out = { dx, dy, gx: null, gy: null };
-  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.orig ? 2 : 0);
+  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.orig ? 3 : t.start ? 2 : 0);
     if (Math.abs(e) <= T && (!best || score < best.score)) best = { e, t, v, score }; } return best; };
-  const xs = G.orig ? [...G.t.xs, { v: U.x + G.orig.dx, orig: 1 }] : G.t.xs, ys = G.orig ? [...G.t.ys, { v: U.y + G.orig.dy, orig: 1 }] : G.t.ys;
-  const bx = G.lockY ? null : near(xs, [U.x, U.x + U.w / 2, U.x + U.w], dx);
-  const byAny = G.lockX ? null : near(ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
-  const byBl = G.lockX || !G.bl.length ? null : near(ys.filter(t => t.bl), G.bl, dy);   // (a text's line onto another's or a letter's, in
-  const by = byBl && !byAny?.t.orig ? byBl : byAny;                                     //  reach: before an edge, after the printed place)
+  const best = (...c) => c.filter(Boolean).sort((a, b) => a.score - b.score)[0] ?? null, was = t => G.orig ? [t] : [];
+  const bx = G.lockY ? null : best(near([...G.t.xs.filter(t => !t.mid), ...was({ v: U.x + G.orig?.dx, orig: 1 })], [U.x], dx), near(G.t.xs.filter(t => t.mid), [U.x + U.w / 2], dx));
+  const by = G.lockX ? null : best(near(G.t.ys, G.bl.length ? G.bl : [U.y], dy), near(was({ v: U.y + G.orig?.dy, orig: 1 }), [U.y], dy));
   if (bx) { out.dx = dx + bx.e; out.gx = bx; }
   if (by) { out.dy = dy + by.e; out.gy = by; }
   return out;
@@ -1052,7 +1052,7 @@ function edDragStart(p) {
   const fr = sf.frames.find(f => f.fk === bs[0].fk);
   p.items = bs.map(b => ({ b, el: fr.el.querySelector(`[data-id="${b.id}"]`), o: b.o }));
   p.u = edUnion(bs);
-  p.G = { u: p.u, t: edTargets(sf, bs), bl: bs.length === 1 ? (bs[0].bl || []).slice(0, 1) : [], orig: null };
+  p.G = { u: p.u, t: edTargets(sf, bs), bl: bs.filter(b => b.bl?.length).map(b => b.bl[0]).sort((a, b) => a - b).slice(0, 1), orig: null };   // (the topmost text's first line)
   if (bs.length === 1) {                                    // (where the paper printed it, if it came from the paper)
     const was = edFind(edObjects(bs[0].fk, ED.orig), bs[0].id);
     if (was) p.G.orig = { dx: (was.x - bs[0].o.x) * sf.s, dy: (was.y - bs[0].o.y) * sf.s };   // (there or not: moved straight, it holds)
@@ -1412,10 +1412,9 @@ function edSelectAll() {
 function edDelete() {
   if (!ED.sels.length && ED.spaces.length) return spDelete();
   if (!ED.sels.length && ptCellPicked()) return ptDeleteCell();
-  const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
-  if (!objs.length) return;
-  if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
-  const refs = ED.sels.slice(), spaces = ED.spaces.slice(), ms = new Set(refs.filter(r => edSplit(r.fk)[0] === "ms").map(r => edSplit(r.fk)[1]));
+  const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), objs = refs.map(edObj);   // (the paper's slots picked with them: left)
+  if (!objs.length) return ED.spaces.length ? spDelete() : ED.sels.length && toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
+  const spaces = ED.spaces.slice(), ms = new Set(refs.filter(r => edSplit(r.fk)[0] === "ms").map(r => edSplit(r.fk)[1]));
   const heads = [...ms].map(k => [k, ptHeadedSections(ED.q, k, refs.filter(r => r.fk === `ms:${k}`).map(r => r.id))]);   // (a marking's sections whose headings go)
   ED.sels = []; ED.spaces = [];
   edChange(q => {                                           // (the answer spaces picked too, the same step; a section unheaded with nothing in it folded away)
@@ -1438,13 +1437,12 @@ function edClipOut(dt = null) {                             // (dt: a copy event
   try { navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([c.text], { type: "text/plain" }), "text/html": new Blob([html], { type: "text/html" }) })]).catch(() => {}); } catch {}
 }
 const edClipFor = dt => !dt ? ED.clip : ED.clip && dt.getData("text/html").includes(`data-ed-clip="${ED.clip.id}"`) ? ED.clip : null;
-function edCopy() {
-  const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
-  if (!objs.length) return ED.spaces.length ? spCopy() : false;
-  if (objs.some(o => o.t === "slot")) { toast("The paper fills in the number, labels, marks and letters: copy what is around them"); return false; }
+function edCopy() {                                        // (the paper's slots picked with them: left out)
+  const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), objs = refs.map(edObj);
+  if (!objs.length) { if (ED.sels.length) toast("The paper fills in the number, labels, marks and letters: copy what is around them"); return ED.spaces.length ? spCopy() : false; }
   const texts = [], walk = list => { for (const o of list) if (o.t === "text") texts.push(o); else walk(edKids(o) || []); };
   walk(objs.slice().sort((a, b) => (a.y || 0) - (b.y || 0)));
-  ED.clip = edClipWords(texts.flatMap(o => txRich(o)), structuredClone(objs), ED.sels[0].fk);
+  ED.clip = edClipWords(texts.flatMap(o => txRich(o)), structuredClone(objs), refs[0].fk);
   toast(objs.length > 1 ? `${objs.length} things copied` : `${edKind(objs[0])} copied`);
   return true;
 }

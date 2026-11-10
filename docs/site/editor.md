@@ -145,9 +145,13 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
 - **A picked thing's box** is what it draws (`edBoxes`). A run of words counts as its layout line box (`edRect`,
   `_low`), not the browser's, which differs by browser. A marking row's table has no box.
 - **Never wholly off its page**: 8 pt stays on (`edRoom`, `ED_ON`); down it goes freely, the page growing.
-- **Snapping** is on (`ed-snap`; Alt turns it off for a drag). Within `ED_SNAP`, to other things' edges, centres and
-  baselines (`edSlotBase`), the piece's column (`edAfterLabel`) and, for one thing, its printed place. Each axis snaps
-  alone; the printed place wins a near tie. Guides show what snapped.
+- **Snapping** is on (`ed-snap`; Alt turns it off for a drag), within `ED_SNAP`, to few places (`edTargets`,
+  `edSnapMove`). Across: the left edge of what moves onto where text starts after the part's letter or the question's
+  number (`edAfterLabel`, the strongest), the piece's text edge, its other texts' left edges and the frame's left; a
+  picture's, group's or table's middle onto the column's. Down: the first line of a text (the topmost, of several) onto
+  a letter's or number's line or another text's (`edSlotBase`); what has no line, its top onto others' tops. For one
+  thing, its printed place too, which wins a near tie. Never a mark, a right edge or a box's middle. Each axis snaps
+  alone. Guides show what snapped.
 - **Handles** (`edHandles`): squares for a mouse, rounds on a coarse pointer. A text has its sides and a turning handle,
   a picture or group its corners and a turning handle (an option no turning handle). A turned thing has only the turning
   handle, its size set from Layout. A table and a slot have none.
@@ -180,7 +184,8 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   Answer spaces copy and paste as their own ([Answer spaces](#answer-spaces)).
   Pasted things get fresh ids. Duplicate puts a copy 8 pt down and right, at its level.
 - **Group** wraps things at one level; **Ungroup** undoes it. An option stays a group.
-- **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)).
+- **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)). Picked with other things,
+  Delete, Cut, Copy and Duplicate take the others and leave them.
 
 Constants: `ED_SLOP`, `ED_DRAG`, `ED_NUDGE`, `ED_SNAP`, `ED_LONG`, `ED_DBL`.
 
