@@ -325,6 +325,28 @@ web("dragging between the question and its marking and through a piece's table: 
   assert.deepEqual(await loc(own), { fk: "q:a.ii", cell: [1, 1], inside: true }, "a piece's own text into its table's cell, inside it");
 });
 
+web("several things dragged into a short part go in as a paste does: it grows round them, nothing over another; a piece's last thing deleted, it comes up to what is left in it; a mark dragged off its column snaps back from far", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  await page.evaluate(() => edZoomTo(0.5));
+  const c = await things(page, "q:c"), d = await things(page, "q:d"), h = () => page.evaluate(() => [ED.q.pieces.stem.h, ED.q.pieces.d.h]), [s0, d0] = await h();
+  const boxes = fk => page.evaluate(fk => edBoxes(edSurfaceOf({ fk })).filter(b => b.fk === fk && b.o.t !== "slot" && b.parent == null).map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })), fk);
+  const over = bs => bs.flatMap(m => bs.filter(r => r !== m && Math.min(m.x + m.w, r.x + r.w) - Math.max(m.x, r.x) > 2 && Math.min(m.y + m.h, r.y + r.h) - Math.max(m.y, r.y) > 2).map(r => [m.id, r.id]));
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:c", id }))), [...c.texts, c.figure]);
+  const p = await seen(page, c.figure), to = await where(page, d.texts[0], 0.5, 1);
+  await drag(page, p, to.x - p.x, to.y + 5 - p.y, 12);
+  const into = await boxes("q:d");
+  check([...c.texts, c.figure].every(id => into.some(b => b.id === id)) && !over(into).length, "all in (d), nothing over another", over(into));
+  await page.evaluate(() => { const ts = ED.q.pieces.stem.objects.filter(o => o.t === "text"); edSelect([{ fk: "q:stem", id: ts.at(-1).id }]); edDelete(); });
+  const [s1, d1] = await h();
+  check(d1 - d0 > 150 && s0 - s1 > 15 && s1 > 20, "(d) grown round them; the question's text up to its first text's foot", [s0, s1, d0, d1]);
+  const marks = d.slots.marks, x0 = (await obj(page, "q:d", marks)).x;
+  await later(page);
+  const m = await seen(page, marks);
+  await page.mouse.click(m.x, m.y);
+  await drag(page, m, -14, 10, 8);
+  check(Math.abs((await obj(page, "q:d", marks)).x - x0) < 0.05, "the mark back on its column", await obj(page, "q:d", marks));
+});
+
 web("dragging with the page scrolled under it: the thing stays with the pointer; near the screen's foot the page scrolls by itself; an undo off the screen scrolls to what changed", { at, clock }, async page => {
   await edit(page, "modern_2025_p2_q4");
   const id = await page.evaluate(() => edBoxes(edSurfaceOf({ fk: "q:a" })).find(x => x.fk === "q:a" && x.o.t === "text" && x.w > 40).id);

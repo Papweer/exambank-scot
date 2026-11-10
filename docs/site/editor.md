@@ -151,7 +151,8 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   picture's, group's or table's middle onto the column's. Down: the first line of a text (the topmost, of several) onto
   a letter's or number's line or another text's (`edSlotBase`); what has no line, its top onto others' tops. For one
   thing, its printed place too, which wins a near tie. Never a mark, a right edge or a box's middle. Each axis snaps
-  alone. Guides show what snapped.
+  alone. Guides show what snapped. A mark moved alone snaps across only onto its column, from `ED_PULL` times as far
+  (`edMarksCol`): a piece's at its right edge, one in a table's cell where the other marks in that column stand.
 - **Handles** (`edHandles`): squares for a mouse, rounds on a coarse pointer. A text has its sides and a turning handle,
   a picture or group its corners and a turning handle (an option no turning handle). A turned thing has only the turning
   handle, its size set from Layout. A table and a slot have none.
@@ -162,8 +163,9 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
 - **Into another sheet**: dragged over another sheet or its heading (another part's, or its own part's question or
   marking), a thing goes into that frame where it is let go (`edDropUnder`, `edDropInto`): in a marking row, into the
   cell under the pointer (or the nearest); in a piece, into the cell of its table under the pointer, else onto the piece.
-  It is fitted to the room there (`edFitTo`). The sheet it goes into is lit. Slots and options stay in their part; what
-  is inside a group is taken out first.
+  There it goes as a paste does: as one block at the place between the rows nearest the pointer (`edDropAt`, shown as an
+  add's line while it is dragged), fitted to the room, what is under it moved down and the frame grown round it. The
+  sheet it goes into is lit. Slots and options stay in their part; what is inside a group is taken out first.
 - **Through a table** (`edSecUnder`, `edDragEnd`): within its frame, a thing let go over another cell of a table goes
   into that cell, inside it and fitted to it, lit and named as it goes; a piece's thing over its table's cell goes in, and
   one of a piece's table let go off every cell goes onto the piece. A marking row's stays in its cells. A piece's table's
@@ -179,15 +181,19 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   comes from elsewhere: a picture a new picture, words a new text. What is pasted goes where a thing added would
   (`edPasteAt`, `edAddAt`): under what is picked while it is in view (in its cell; under its group), else at the menu's
   point or the pointer over a sheet, else the middle of the screen. It is fitted to the room there (`edFitTo`: a text
-  narrowed, or set in another kind of piece, has its lines broken again; a picture made smaller), and what comes after
-  moves down, beside it too (`edPlace`). The menu's Paste reads the system's clipboard only when Copy holds nothing.
+  narrowed, or set in another kind of piece, has its lines broken again; a picture made smaller), what grew pushing
+  down what is under it among the things pasted (`edFitBlock`), and what comes after moves down, beside it too
+  (`edPlace`). The menu's Paste reads the system's clipboard only when Copy holds nothing.
   Answer spaces copy and paste as their own ([Answer spaces](#answer-spaces)).
   Pasted things get fresh ids. Duplicate puts a copy 8 pt down and right, at its level.
 - **Group** wraps things at one level; **Ungroup** undoes it. An option stays a group.
+- **Deleted, or dragged into another frame**, things leave a frame its room under its lowest thing: its foot, and a
+  part's own answer space under it, comes up as far as the lowest left (`edTakeAway`). A mark or a letter left there
+  holds it. What was under them stays where it is.
 - **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)). Picked with other things,
   Delete, Cut, Copy and Duplicate take the others and leave them.
 
-Constants: `ED_SLOP`, `ED_DRAG`, `ED_NUDGE`, `ED_SNAP`, `ED_LONG`, `ED_DBL`.
+Constants: `ED_SLOP`, `ED_DRAG`, `ED_NUDGE`, `ED_SNAP`, `ED_PULL`, `ED_LONG`, `ED_DBL`.
 
 ## Adding a text, formula, picture, table or answer space
 
@@ -433,8 +439,8 @@ worked on lit. A click picks it and shuts the list. Add a part is its last row.
   finish.
 - **A lead-in's text.** A dashed "Text for (a)" line makes its piece (`ptAddLead`); left empty it folds (`ptFoldLead`).
 - **A question of no parts** is its text alone, with its own marks, row, space and details. Deleting its last part makes
-  one, as does **Make it the question itself** (`PT_OPS.whole`, `ptToWhole`), offered for a part alone in its ⋯, on a
-  dashed line under it, and on the toast of a change that leaves one part. A part added takes them over (`ptToParts`).
+  one, as does **Make it the question itself** (`PT_OPS.whole`, `ptToWhole`), offered for a part alone in its ⋯, in its heading
+  ("A single part does not need a letter"), and on the toast of a change that leaves one part. A part added takes them over (`ptToParts`).
 - **The question's text is optional where it has parts.** Left empty it folds (`ptFoldStem`), its number going on the
   first part's line, there through moves and deletes (`ptApply`); a dashed line adds it again (`ptAddStem`). Save
   folds only a text changed since opening.

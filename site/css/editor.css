@@ -556,6 +556,11 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 @media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
 @media (pointer: coarse) { .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; } }   /* (no hover: the part worked on's tools in view; its
    rows and their tools a computer's size) */
+.ed-pwhole { display: flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1px dashed var(--surface1); border-radius: 6px; background: none;
+              color: var(--subtext0); font: inherit; cursor: pointer; }   /* (one part alone, in its bar: making it the question itself) */
+.ed-pwhole:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
+.ed-pwhole .icon { width: 14px; height: 14px; }
+.ed-pwhole small { color: var(--overlay1); font-size: 1em; }
 .ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
                background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
 .ed-addstem:hover, .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }

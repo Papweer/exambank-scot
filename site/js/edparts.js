@@ -592,7 +592,8 @@ const ptCarried = key => {                                   // (the lead-ins wi
 // a piece's name over it, a click on it picking the part (a lead-in whose label it prints, before it)
 function ptCaption(key) {
   const part = ED.q.parts?.find(p => p.label === key), name = key === "stem" ? (ptMcq() ? "Question" : "Question text") : label(key);
-  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part ? `<span class="ed-oacts" data-k="${key}"></span>` : ""}`;   // (a part's: the sidebar row's tools, on hover)
+  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part && ED.q.parts.length === 1 && !ptMcq() && !ED.showOrig   // (one part alone: making it the question itself, PT_OPS.whole)
+    ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part ? `<span class="ed-oacts" data-k="${key}"></span>` : ""}`;   // (a part's: the sidebar row's tools, on hover)
 }
 function ptMark() {                                          // the part worked on: lit on the page and in the sidebar
   if (!ED.q) return;

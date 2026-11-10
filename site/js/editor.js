@@ -18,6 +18,7 @@ const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may mi
 const ED_DRAG = { mouse: 4, pen: 4, touch: 8 };             // px a press moves before it is a drag
 const ED_NUDGE = [0.5, 5];                                  // pt an arrow moves (Shift, or the larger step)
 const ED_SNAP = 8;                                          // px from a guide that snaps
+const ED_PULL = 5;                                          // a mark's column snaps from this many times as far (edMarksCol)
 const ED_TURN_HOLD = 2.5;                                   // degrees from a 15° step that a turning thing holds at
 const ED_LONG = 500;                                        // ms: a long press
 const ED_DBL = 400;                                         // ms: a double click or tap
@@ -535,10 +536,6 @@ function edCanvas(box) {
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
-  if (q.type !== "mcq" && order.length === 1 && !ED.showOrig) {   // (one part alone: a line to make it the question itself, PT_OPS.whole)
-    const h = `<button class="ed-addstem" data-pt="op" data-op="whole" data-k="${order[0]}" style="width: ${Math.round(qW * s)}px" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(order[0]))} the question itself</span><small>a part alone needs no ${esc(label(order[0]))}</small></button>`;
-    blocks.push({ id: "whole", sig: [h], make: () => html(h).firstChild });
-  }
   if (ptWhole(q) && !ED.showOrig) {                         // (a question of no parts: (a) and (b) at a click, one alone being no parts)
     const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Parts (a) and (b), the question's text over them">${icon("plus")}<span>Add parts</span></button>`;
     blocks.push({ id: "addparts", sig: [h], make: () => html(h).firstChild });
@@ -780,7 +777,8 @@ function edOpenObj(b, at, how = "point") {                  // a double click or
 // the left edge of what moves onto that start (edAfterLabel; not while its letter moves with it), the piece's text edge,
 // its other texts' left edges and the frame's left; a picture, group or table's middle onto the column's (from that
 // start to the frame's right). On y, a text's first line onto a letter's or number's line or another text's in reach;
-// what has no line, its top onto others' tops. Never onto a mark, nor any right edge or a box's middle.
+// what has no line, its top onto others' tops. Never onto a mark, nor any right edge or a box's middle. A mark moved
+// alone: across, only onto its column (edMarksCol), from far off (the maintainer, 2026-11-10: "snap very heavily").
 function edTargets(sf, moving) {
   const ids = new Set(moving.map(b => b.id)), fk = moving[0].fk, parent = moving[0].parent, lined = moving.some(b => b.bl?.length);
   const xs = [], ys = [];
@@ -790,6 +788,7 @@ function edTargets(sf, moving) {
     if (b.o.t === "text") { xs.push({ v: b.x, b }); for (const v of b.bl || []) ys.push({ v, b, bl: 1 }); }
     else if (!lined) ys.push({ v: b.y, b });
   }
+  if (moving.every(b => b.o.t === "slot" && b.o.k === "marks")) return { xs: edMarksCol(moving[0]).map(v => ({ v: moving[0].ox + v * sf.s, col: 1, pull: 1 })), ys };
   if (parent == null) {                                     // (the column: in the piece's own frame)
     const fr = sf.frames.find(f => f.fk === fk), base = sf.el.getBoundingClientRect(), o0 = fr.el.getBoundingClientRect();
     const fx = o0.left - base.left, w = edHolder(fk, edShown()).w, col = (v, k = {}) => ({ v: fx + v * sf.s, col: 1, ...k });
@@ -800,6 +799,20 @@ function edTargets(sf, moving) {
     if (!lined) xs.push(col(((after ?? edge ?? 0) + w) / 2, { mid: 1 }));
   }
   return { xs, ys };
+}
+// Where a mark goes across (pt, from its cell's corner or its frame's): a piece's at the frame's right edge, where the paper
+// sets it; in a table's cell, where the other marks in that column of the tables (the marking's, or its piece's) stand
+// most often; at a marking row's top, where its others do
+function edMarksCol(b) {
+  const [kind] = edSplit(b.fk), at = edCellOf(b.fk, b.id), xs = [];
+  if (kind === "q" && !at) return [edHolder(b.fk).w];
+  const mark = o => o.t === "slot" && o.k === "marks" && o.id !== b.id;
+  for (const h of kind === "q" ? [edHolder(b.fk)] : Object.values(ED.q.ms)) for (const o of h.objects || []) {
+    if (!at) { if (mark(o)) xs.push(o.x); }
+    else if (o.t === "table") for (const c of o.cells) if (c.c === at.c.c) for (const m of c.children || []) if (mark(m)) xs.push(m.x);
+  }
+  const n = v => xs.filter(x => Math.abs(x - v) < 0.5).length;
+  return xs.length ? [xs.sort((a, b) => n(b) - n(a))[0]] : [];
 }
 // a slot's baseline under its top, pt: as a line of text in its frame's style sets it (each style's once)
 const edSlotBases = new Map();
@@ -835,8 +848,8 @@ function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge
 // onto the column's), and its first line (the topmost text's, of several) onto a line, or its top onto a top.
 function edSnapMove(G, dx, dy) {
   const T = ED_SNAP, U = G.u, out = { dx, dy, gx: null, gy: null };
-  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.orig ? 3 : t.start ? 2 : 0);
-    if (Math.abs(e) <= T && (!best || score < best.score)) best = { e, t, v, score }; } return best; };
+  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.pull ? 99 : t.orig ? 3 : t.start ? 2 : 0);
+    if (Math.abs(e) <= T * (t.pull ? ED_PULL : 1) && (!best || score < best.score)) best = { e, t, v, score }; } return best; };
   const best = (...c) => c.filter(Boolean).sort((a, b) => a.score - b.score)[0] ?? null, was = t => G.orig ? [t] : [];
   const bx = G.lockY ? null : best(near([...G.t.xs.filter(t => !t.mid), ...was({ v: U.x + G.orig?.dx, orig: 1 })], [U.x], dx), near(G.t.xs.filter(t => t.mid), [U.x + U.w / 2], dx));
   const by = G.lockX ? null : best(near(G.t.ys, G.bl.length ? G.bl : [U.y], dy), near(was({ v: U.y + G.orig?.dy, orig: 1 }), [U.y], dy));
@@ -1089,7 +1102,9 @@ function edDragMove(p, ev, dx, dy) {
 }
 // Dragged over another sheet (another part's, or its own part's question or marking), it goes into the frame under the
 // pointer where it is let go: in a marking row, into the cell under the pointer (or the nearest); in a piece, into the
-// cell of its table under the pointer, else onto the piece. Its text is fitted to the room there (edFitTo). A slot
+// cell of its table under the pointer, else onto the piece; there, as a paste goes, at the place between its rows nearest
+// the pointer (edAddAt), what is under it moved down and the frame grown to hold it all, its texts fitted to the room
+// there (edFitBlock). A slot
 // belongs to its part and an option to its letter, and what is inside a group is taken out first, so those stay.
 function edDropUnder(p, ev) {
   const from = p.items[0].b.fk;
@@ -1100,37 +1115,35 @@ function edDropUnder(p, ev) {
   let fr = sf && sf.frames.reduce((a, f) => gap(f) < gap(a) ? f : a, sf.frames[0]);   // (between a sheet's frames: the nearest)
   if (!fr || fr.fk === from) return null;
   const b = fr.el.getBoundingClientRect();
-  return { sf, fr, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s };
+  return { sf, fr, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s, cx: ev.clientX, cy: ev.clientY };
 }
-function edDropLight(p, to) {                               // (its sheet over the others while it is dragged, the part it would go into lit)
-  p.sf.el.classList.toggle("ed-dragfrom", !!to);
+function edDropLight(p, to) {                               // (its sheet over the others while it is dragged, the part it would go into lit,
+  p.sf.el.classList.toggle("ed-dragfrom", !!to);            //  the place there shown as an add's is)
   if (p.to?.sf !== to?.sf) { p.to?.sf.el.classList.remove("ed-dropto"); to?.sf.el.classList.add("ed-dropto"); }
+  edAddGhost(to?.sf ?? null, to && edDropAt(to));
   p.to = to;
 }
-function edDropInto(p, to) {
-  const from = p.items[0].b.fk, base = p.sf.el.getBoundingClientRect(), goal = to.fr.el.getBoundingClientRect(), s = p.sf.s;
-  const placed = p.items.map(it => ({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s - goal.left) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s - goal.top) / to.sf.s }));
+function edDropInto(p, to) {                                // (as a paste at the pointer: the things as one block at the place there,
+  const from = p.items[0].b.fk, at = edDropAt(to), base = p.sf.el.getBoundingClientRect(), s = p.sf.s;   //  fitted, what is under it moved down)
+  if (!at) return edRefresh();
+  const placed = p.items.map(it => ({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s) / to.sf.s }));
+  let ids;
   edChange(q => {
-    const holder = edHolder(to.fr.fk, q), marking = edSplit(to.fr.fk)[0] === "ms", style = edStyle(to.fr.fk, q), set = edStyle(from, q);
-    let table = marking && holder.objects.find(o => o.t === "table"), cell = null;
-    if (table) {                                            // (a marking row: the nearest cell, under the table or beside it)
-      const ex = tbOffsets(table.cols), ey = tbOffsets(table.rows), inside = (v, o, e) => Math.max(o, Math.min(o + e.at(-1) - 0.01, v));
-      cell = edCellAt(table, inside(to.x, table.x || 0, ex), inside(to.y, table.y || 0, ey));
-    } else for (const t of holder.objects) if (t.t === "table" && (cell = edCellAt(t, to.x, to.y))) { table = t; break; }   // (a piece: its table's cell under the pointer)
-    const [ox, oy, x1] = cell ? edCellBox(table, cell) : [0, 0, holder.w || Infinity], list = cell ? cell.children ||= [] : holder.objects;
-    for (const { id, x, y } of placed) {
-      const was = edListOf(edObjects(from, q), id), o = was.find(k => k.id === id);
-      was.splice(was.indexOf(o), 1);
-      o.x = round2(Math.max(0, Math.min((holder.w || Infinity) - ED_ON, x) - ox));
-      o.y = round2(Math.max(0, y - oy));
-      edFitTo(o, x1 - ox - o.x - 4, style, set);
-      const i = list.findIndex(k => (k.y || 0) > o.y);
-      list.splice(i < 0 ? list.length : i, 0, o);           // (in the order read)
-    }
-    if (cell && !marking) edFitRows(q, table);
+    const objs = edTakeAway(q, placed.map(({ id }) => ({ fk: from, id })));
+    objs.forEach((o, i) => Object.assign(o, { x: placed[i].x, y: placed[i].y }));
+    const { w, h } = edFitBlock(objs, at.room, edStyle(at.fk, q), edStyle(from, q));
+    ids = edPut(q, { t: "group", w, h, children: objs }, h, at, true);
     ED.sels = [];
   });
-  edSelect(placed.map(({ id }) => ({ fk: to.fr.fk, id })));
+  edPlaced(at.fk, ids);
+}
+function edDropAt(to) {                                     // where a drop goes: as edAddAt says, or in a piece's table's cell under it
+  const fk = to.fr.fk;
+  if (edSplit(fk)[0] === "q") for (const t of edHolder(fk).objects) {
+    const cell = t.t === "table" && edCellAt(t, to.x, to.y);
+    if (cell) return edAddInCell(to.sf, fk, t, cell, edCellBox(t, cell), to.y, edRows(to.sf, fk, [-Infinity, Infinity]));
+  }
+  return edAddAt(to.sf, to.cx, to.cy);
 }
 function edDragEnd(p) {
   const to = p.to;
@@ -1418,12 +1431,27 @@ function edDelete() {
   const heads = [...ms].map(k => [k, ptHeadedSections(ED.q, k, refs.filter(r => r.fk === `ms:${k}`).map(r => r.id))]);   // (a marking's sections whose headings go)
   ED.sels = []; ED.spaces = [];
   edChange(q => {                                           // (the answer spaces picked too, the same step; a section unheaded with nothing in it folded away)
-    for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); }
+    edTakeAway(q, refs);
     spTakeAll(spaces, q);
     for (const [k, secs] of heads) ptFoldSections(q, k, secs);
   });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
+// Things taken out of the copy (deleted, or dragged into another frame) -> them. A frame they leave keeps the room it had
+// under its lowest thing, so its foot, and a part's own answer space under it, comes up as far as the lowest left
+// (compact.js grows a frame, never this); what was under them stays where it is
+function edTakeAway(q, refs) {
+  const out = [];
+  for (const fk of new Set(refs.map(r => r.fk))) {
+    const holder = edHolder(fk, q), style = edStyle(fk, q), foot0 = edFoot(holder, style);
+    for (const r of refs) if (r.fk === fk) { const list = edListOf(edObjects(fk, q), r.id), i = list.findIndex(o => o.id === r.id); out.push(...list.splice(i, 1)); }
+    const up = foot0 - edFoot(holder, style);
+    if (up > 0.005 && holder.h != null) holder.h = round2(Math.max(0, Math.max(holder.h, foot0) - up));
+  }
+  return out;
+}
+const edFoot = (f, st) => Math.max(CORE.frame.frameHeight({ objects: f.objects }, st), ...(f.objects || []).filter(o => o.t === "slot").map(o => (o.y || 0) + st.size * (st.lf || 1.2)),
+                                   ...(f.spaces || []).map(s => s.y + s.h));   // (a frame's lowest thing's foot, pt; a slot's line's)
 // ---------- copy and paste (docs/site/editor.md, "Copy and paste") ----------
 // Copy keeps (ED.clip) {id, objs, fk, paras, text}: the things picked (none: words copied as they were typed in), their
 // words rich (each paragraph's atoms: styles, formulas) and plain (a formula as $…$), and writes those to the system's
@@ -1457,10 +1485,7 @@ function edPasteFrom(dt, point = null) {
   if (file) return edPictureFrom(file, at);
   if (own?.spaces) return spPaste(own.spaces, at);
   if (!own?.objs) return edPasteWords(own ? own.paras : txParse(text, {}), at);
-  const style = edStyle(at.fk), was = edStyle(own.fk), next = { n: edMaxId() + 1 }, objs = own.objs.map(o => edReId(structuredClone(o), next));
-  const x0 = Math.min(...objs.map(o => o.x || 0)), y0 = Math.min(...objs.map(o => o.y || 0));
-  for (const o of objs) { o.x = round2((o.x || 0) - x0); o.y = round2((o.y || 0) - y0); edFitTo(o, at.room - o.x, style, was); }
-  const w = Math.max(...objs.map(o => o.x + (o.w ?? (o.cols ? sum(o.cols) : 0)))), h = Math.max(...objs.map(o => o.y + edTall(o, style)));
+  const next = { n: edMaxId() + 1 }, objs = own.objs.map(o => edReId(structuredClone(o), next)), { w, h } = edFitBlock(objs, at.room, edStyle(at.fk), edStyle(own.fk));
   edPlace({ t: "group", w, h, children: objs }, h, at, { unwrap: true });   // (one block: what comes after moved under it all)
 }
 function edPasteWords(paras, at) {                          // words pasted: a new text, as wide as the room
@@ -1682,32 +1707,51 @@ function edAnchors(holder, style) {
   return out;
 }
 function edPlace(obj, h, at, { type = false, unwrap = false } = {}) {   // a new object where edAddAt says, what comes after it moved down
-  const { fk } = at, id = `o${edMaxId() + 1}`;              //  (type: a new text, typed in at once, its words picked; unwrap: a group
-  let ids = [id];                                           //  placed as one, then its things each on their own, a paste's)
+  let ids;                                                  //  (type: a new text, typed in at once, its words picked; unwrap: a group
+  edChange(q => { ids = edPut(q, obj, h, at, unwrap); });   //  placed as one, then its things each on their own, a paste's)
+  edPlaced(at.fk, ids);
+  if (type) txBegin({ fk: at.fk, id: ids[0] }, null, "all");
+}
+function edPut(q, obj, h, at, unwrap) {                     // (in the copy being changed) -> the ids placed
+  const { fk } = at, id = `o${edMaxId() + 1}`;
   const from = at.move.length ? at.next - at.below : at.last || at.y;   // (the foot of the place it goes in: what is
-  edChange(q => {                                           //  under it keeps the gap it had to that, compact.js)
-    const holder = edHolder(fk, q), style = edStyle(fk, q), [ox, oy] = at.cell ? at.cell.box : [0, 0];
-    let list = holder.objects;
-    if (at.cell) {                                          // (in a marking table's cell: its row grows to hold it, what
-      const t = edFind(list, at.cell.id);                   //  is under the table moving down with it)
-      list = t.cells.find(x => x.r === at.cell.r && x.c === at.cell.c).children ||= [];
-    }
-    const o = { id, ...obj, x: round2(at.x - ox), y: round2(at.y - oy) }, first = list.findIndex(m => at.move.includes(m.id));
-    list.splice(first < 0 ? list.length : first, 0, o);     // (in the order read: before what comes after it)
-    const f = from - oy, w = o.w;
-    o.w = Math.max(w ?? (o.cols ? sum(o.cols) : 0), at.room);   // (as wide as its room while what is under it moves: beside it too,
-    compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,   //  a step's mark)
-                      anchors: edAnchors(holder, style), lineTop: () => 0 });
-    if (w == null) delete o.w; else o.w = w;
-    if (unwrap) { list.splice(list.indexOf(o), 1, ...o.children.map(c => ({ ...c, x: round2(c.x + o.x), y: round2(c.y + o.y) }))); ids = o.children.map(c => c.id); }
-  });
+  const holder = edHolder(fk, q), style = edStyle(fk, q), [ox, oy] = at.cell ? at.cell.box : [0, 0];   //  under it keeps the gap it had to that, compact.js)
+  let list = holder.objects;
+  if (at.cell) {                                            // (in a table's cell: its row grows to hold it, what is under the
+    const t = edFind(list, at.cell.id);                     //  table moving down with it)
+    list = t.cells.find(x => x.r === at.cell.r && x.c === at.cell.c).children ||= [];
+  }
+  const o = { id, ...obj, x: round2(at.x - ox), y: round2(at.y - oy) }, first = list.findIndex(m => at.move.includes(m.id));
+  list.splice(first < 0 ? list.length : first, 0, o);       // (in the order read: before what comes after it)
+  const f = from - oy, w = o.w;
+  o.w = Math.max(w ?? (o.cols ? sum(o.cols) : 0), at.room);   // (as wide as its room while what is under it moves: beside it too,
+  compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,   //  a step's mark)
+                    anchors: edAnchors(holder, style), lineTop: () => 0 });
+  if (w == null) delete o.w; else o.w = w;
+  if (!unwrap) return [id];
+  list.splice(list.indexOf(o), 1, ...o.children.map(c => ({ ...c, x: round2(c.x + o.x), y: round2(c.y + o.y) })));
+  return o.children.map(c => c.id);
+}
+// Things put somewhere as one (a paste's, a drop's), each fitted to the room there (from its own left edge) and in the
+// style there (was: the one they were set in): the block from (0, 0), what grew taller pushing down what was under it
+// in the block (compact.js) -> {w, h}
+function edFitBlock(objs, room, style, was) {
+  const x0 = Math.min(...objs.map(o => o.x || 0)), y0 = Math.min(...objs.map(o => o.y || 0)), before = new Map();
+  for (const o of objs) {
+    o.x = round2((o.x || 0) - x0); o.y = round2((o.y || 0) - y0);
+    before.set(o, [o.y, o.y + edTall(o, was)]);
+    edFitTo(o, room - o.x, style, was);
+  }
+  compact({ children: objs }, { height: m => m.t === "text" ? textBox(m, style) : undefined, was: m => before.get(m) });
+  return { w: Math.max(...objs.map(o => o.x + (o.w ?? (o.cols ? sum(o.cols) : 0)))), h: Math.max(...objs.map(o => o.y + edTall(o, style))) };
+}
+function edPlaced(fk, ids) {                                // what was placed picked, and brought into view (a finger may have placed it low)
   ED.inside = null;
   ED.lastFk = fk;
   edSelect(ids.map(i => ({ fk, id: i })));
   const nsf = edSurfaceOf({ fk }), bs = nsf && ids.map(i => edBoxOf(nsf, { fk, id: i })).filter(Boolean), nb = bs?.length && edUnion(bs), top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
-  if (nb) { const r = nsf.el.getBoundingClientRect(), y0 = r.top + nb.y, y1 = y0 + nb.h;   // (it in view: a finger may have placed it low)
+  if (nb) { const r = nsf.el.getBoundingClientRect(), y0 = r.top + nb.y, y1 = y0 + nb.h;
     if (y1 > innerHeight - 20 || y0 < top + 10) window.scrollBy({ top: y0 - (top + innerHeight) / 2, behavior: smooth() }); }
-  if (type) txBegin({ fk, id }, null, "all");
 }
 function edResetObj() {
   const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
