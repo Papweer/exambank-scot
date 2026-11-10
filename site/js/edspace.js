@@ -73,12 +73,13 @@ function spRuling(k, key, q) {                              // a new ruling, as 
 }
 const spFields = st => st ? Object.fromEntries(SP_RULING.filter(f => st[f] != null).map(f => [f, st[f]])) : null;
 // what starts at or under `from` in a piece moved d down (a space opened or closed over it): its objects, its spaces
-// and their notes, where its later page regions start, a tick box's boxes; the piece as much taller
-function spShift(piece, from, d) {
+// and their notes, where its later page regions start, a tick box's boxes; the piece as much taller. `own`: the space
+// whose foot `from` is, made taller or shorter, which never moves itself (at no lines its top is its foot)
+function spShift(piece, from, d, own = null) {
   if (!d) return;
   const under = y => y >= from - 0.5, by = y => round2(y + d);
   for (const o of piece.objects) if (under(o.y || 0)) o.y = by(o.y || 0);
-  for (const s of piece.spaces || []) { if (under(s.y)) s.y = by(s.y); if (s.note != null && under(s.note)) s.note = by(s.note); }
+  for (const s of piece.spaces || []) { if (s === own) continue; if (under(s.y)) s.y = by(s.y); if (s.note != null && under(s.note)) s.note = by(s.note); }
   for (const r of piece.source || []) if (r.dy > 0 && under(r.dy)) r.dy = by(r.dy);
   for (const t of piece.ticks || []) for (const b of [t.at, t.box]) if (b && under(b[1])) b[1] = by(b[1]);
   piece.h = round2(Math.max(0, (piece.h || 0) + d));
@@ -132,7 +133,7 @@ function spSetH(ref, q, h) {                                // (one inside: what
   const sp = spGet(ref, q);
   if (!sp) return;
   if (sp.own) { sp.o.space = h; return; }
-  spShift(q.pieces[ref.key], sp.o.y + sp.o.h, h - sp.o.h);
+  spShift(q.pieces[ref.key], sp.o.y + sp.o.h, h - sp.o.h, sp.o);
   sp.o.h = h;
 }
 function spStep(d) {

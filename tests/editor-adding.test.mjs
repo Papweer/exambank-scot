@@ -182,6 +182,15 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
   s = await st();
   check(s.inner.length === 1 && Math.abs(s.inner[0].y - s0.last) < 0.6 && s.inner[0].k === "lines" && Math.abs(s.inner[0].h - (2 * K.sp.first + 2 * K.sp.pitch)) < 0.01 && s.pick?.i === 0 && s.own === h,
         "Add › Answer space puts three ruled lines between the rows clicked, picked", s);
+  const step = async (d, n) => { for (let i = 0; i < n; i++) { await apart(page); await page.click(`.ea-props [data-ed="spstep"][data-d="${d}"]`); } };
+  for (let round = 0; round < 2; round++) {                 // (no lines: its foot is its top, and it stays put as it grows again)
+    await step(-1, 3);
+    s = await st();
+    check(s.inner[0]?.h === 0 && Math.abs(s.inner[0].y - s0.last) < 0.6 && Math.abs(s.last - s0.last) < 0.6, "a line less, to none: what was under it back up", s);
+    await step(1, 3);
+    s = await st();
+    check(Math.abs(s.inner[0].y - s0.last) < 0.6 && Math.abs(s.last - (s.inner[0].y + s.inner[0].h)) < 0.6, "a line more, from none: the space where it was, what is under it at its foot", s);
+  }
   await page.keyboard.press("Delete");
   s = await st();
   check(!s.inner.length && !s.pick && Math.abs(s.last - s0.last) < 0.6, "Delete takes it away, what was under it back up", s);

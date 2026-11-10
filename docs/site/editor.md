@@ -237,7 +237,9 @@ piece stay whole, as what is under them would move.
 - **A click picks it** (`ED.space`): its outline, name and a grip; settings: Blank, Lines or Box, size in lines, Delete.
   Only a picked space drags.
 - **Shift** adds to what is picked; a rectangle takes in spaces wholly inside (`ED.spaces`).
-- **Its grip** sizes it: a ruled space by whole lines, others by half a line (`BD_SNAP`).
+- **Its grip** sizes it: a ruled space by whole lines, others by half a line (`BD_SNAP`). One inside moves what is
+  under its foot with it, never itself (`spShift`): at no lines its top is its foot, and it stays where it is as it
+  grows again.
 - **Dragged, it moves** between its piece's rows (`edRows`, `spShift`), closed up and put in before the row. Under the
   last row it is the part's own. ↑ and ↓ move a place. Over another part's question it goes among that piece's rows
   (`spPlacesFor`), its own place only where that part has none and the space has no note.
