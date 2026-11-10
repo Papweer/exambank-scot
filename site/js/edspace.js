@@ -37,6 +37,8 @@ const SP_RULING = ["k", "first", "pitch", "top", "pad", "x0", "x1"];  // (a ruli
 let spDrag = null;                                          // a picked space's grip or body being dragged
 const spInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
 const spBooklet = () => C.profile.answers === "booklet";    // (its own space in the answer booklet, never ruled there)
+// a piece that holds spaces: a part's, the question's (no source's, none printed in another's frame, no multiple choice's)
+const spPiece = (key, q = ED.q) => !!q?.pieces?.[key] && !q.pieces[key].same && !key.startsWith("source:") && q.type !== "mcq";
 // what holds the own space under a piece: a part with none under it, or the question where it has no parts
 function spHolder(key, q = ED.q) {
   if (!q || q.type === "mcq" || q.pieces?.[key]?.same) return null;
@@ -161,7 +163,7 @@ function spPropsHtml() {
     ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="How it is ruled">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
     <span class="ed-spstep">${iconbtn("minus", "A line less", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spSize(sp.h, sp.st))}</b>${iconbtn("plus", "A line more", 'data-ed="spstep" data-d="1"')}</span>
-    <div class="ed-pacts">${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
+    <div class="ed-pacts">${book ? "" : btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
 }
 
 // ---------- drawn on the sheet (edPieceSheet): a part's own under the piece's frame, the paper made as much taller,
@@ -283,15 +285,71 @@ function spPlaceNow(places, ref) {
   const i = places.findIndex(p => !p.own && Math.abs(p.y - (sp.o.y + sp.o.h)) < 1);
   return i < 0 ? places.length - 1 : i;
 }
-function spMove(ref, at) {                                  // (one undo step; the space picked where it went)
+function spMove(ref, at) {                                  // (one undo step; the space picked where it went: at.key, another part's piece)
   let now = null;
+  const key = at.key ?? ref.key;
   edChange(q => {
     const it = spTakeOut(ref, q);
     if (!it) return;
-    const to = at.own ? at : { y: it.end != null && at.y >= it.end - 0.5 ? round2(at.y - (it.end - it.top)) : at.y };
-    now = spPutIn(ref.key, q, to, it);
+    const to = at.own || key !== ref.key ? at : { y: it.end != null && at.y >= it.end - 0.5 ? round2(at.y - (it.end - it.top)) : at.y };
+    now = spPutIn(key, q, to, it);
   });
-  if (now) { ED.spaces = [now]; edRefresh(); }
+  if (now) { ED.spaces = [now]; ED.part = ptPartOfFk(`q:${key}`); edRefresh(); }
+}
+// the places a space dragged can go in a piece (key: its own, or another part's): its own piece's as spPlaces; another's
+// as spPlacesIn, its own place only where it has none and the space has no note; in a booklet only that
+function spPlacesFor(sf, ref, key) {
+  if (key === ref.key) return spPlaces(sf, ref);
+  const sp = spGet(ref), holder = spHolder(key), own = !!holder && !(holder.space > 0) && (sp.own || sp.o.note == null);
+  const places = spPlacesIn(sf, key, null, own);
+  return spBooklet() ? places.filter(p => p.own) : places;
+}
+
+// ---------- copied, pasted and duplicated: Copy with spaces alone picked keeps them (ED.clip.spaces), a paste puts them in
+// at the place nearest where it goes (edPasteAt), in their order; Duplicate puts a copy under each ----------
+const spCopyOf = ref => spTakeOut(ref, structuredClone({ type: ED.q.type, parts: ED.q.parts, pieces: ED.q.pieces }));   // ({h, st, notes, noteH}, the question as it is)
+function spCopy() {
+  const spaces = ED.spaces.map(spCopyOf).filter(Boolean);
+  if (!spaces.length) return false;
+  ED.clip = { ...edClipWords([]), spaces };
+  toast(spaces.length > 1 ? `${spaces.length} answer spaces copied` : "Answer space copied");
+  return true;
+}
+// spaces put in a piece at a place (an own place: the last of them the part's own, if it can be; the rest, and any
+// with a note, one inside at the last row's foot), each over the one after: their order kept -> picked
+function spPutAll(key, place, spaces) {
+  const sf = edSurfaceOf({ fk: `q:${key}` }), foot = sf && spPlacesIn(sf, key, null, false).at(-1).y;
+  if (foot == null) return;
+  let refs = [];
+  edChange(q => {
+    let n = edMaxId(q);
+    const next = () => `o${++n}`, inside = [];
+    for (const it of spaces.slice().reverse()) {
+      const own = place.own && !it.notes.length && !(spHolder(key, q)?.space > 0) && !refs.length;
+      const fresh = { ...it, notes: it.notes.map(o => { const c = structuredClone(o); c.id = next(); ptReId(edKids(c), next); return c; }) };
+      const r = spPutIn(key, q, own ? place : { y: place.own ? foot : place.y }, fresh);
+      if (own) refs.push(r); else inside.push(r);
+    }
+    if (inside.length) { const i0 = Math.min(...inside.map(r => r.i)); refs = [...refs, ...inside.map((_, k) => ({ key, i: i0 + k }))]; }
+  });
+  if (!refs.length) return;
+  edSelect([]);
+  ED.spaces = refs;
+  ED.part = ptPartOfFk(`q:${key}`);
+  edRefresh();
+}
+function spPaste(spaces, at) {
+  const [kind, key] = edSplit(at.fk);
+  if (kind !== "q" || !spPiece(key)) return toast(kind !== "q" ? "An answer space goes in the question, not its marking" : "A multiple-choice question is answered in the grid");
+  const holder = spHolder(key), own = !!holder && !(holder.space > 0);
+  if (spBooklet() && !own) return toast("This course is answered in a booklet: a part's space there is the one under it");
+  spPutAll(key, spNearest(spPlacesIn(edSurfaceOf({ fk: at.fk }), key, null, own), at.line), spBooklet() ? spaces.slice(-1) : spaces);
+}
+function spDuplicate() {                                    // (each under itself, the last picked's piece: one inside, under it)
+  const ref = ED.spaces.at(-1), sp = spGet(ref);
+  if (!sp || spBooklet()) return spBooklet() && toast("This course is answered in a booklet: a part has one space there");
+  const sf = edSurfaceOf({ fk: `q:${ref.key}` });
+  spPutAll(ref.key, sp.own ? { y: spPlacesIn(sf, ref.key, null, false).at(-1).y } : { y: round2(sp.o.y + sp.o.h) }, ED.spaces.filter(r => r.key === ref.key).map(spCopyOf));
 }
 function spMoveBy(d) {                                      // ↑ and ↓: a place up or down
   const ref = spOne(), sf = ref && edSurfaceOf({ fk: `q:${ref.key}` });
@@ -314,12 +372,17 @@ function spPointerMove(ev) {
     else { spSetH(d.ref, ED.q, h); edRefresh(); }           // (one inside: drawn again as it goes, one step at its end)
     return;
   }
-  d.places ||= spPlaces(d.sf, d.ref);                       // (the body: the place it would go, shown as a line)
-  const fr = d.sf.frames.find(f => f.fk === `q:${d.ref.key}`), b = fr.el.getBoundingClientRect(), py = (ev.clientY - b.top) / d.s;
-  d.at = spNearest(d.places, py);
-  const base = d.sf.el.getBoundingClientRect();
-  d.sf.over.querySelector(".ed-addghost")?.remove();
-  d.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left}px;top:${b.top - base.top + d.at.line * d.s}px;width:${b.width}px"></div>`);
+  // the body: the place it would go, shown as a line, in its piece or the piece of another part under the pointer
+  const inside = r => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+  const sf = ED.surfaces.find(s => inside((s.el.closest(".ed-block") || s.el).getBoundingClientRect()) && s.frames.some(f => f.fk.startsWith("q:") && spPiece(edSplit(f.fk)[1]))) || d.sf;
+  const fr = sf.frames.find(f => f.fk === `q:${d.ref.key}`) || sf.frames.find(f => f.fk.startsWith("q:") && spPiece(edSplit(f.fk)[1])), key = edSplit(fr.fk)[1];
+  const places = (d.places ||= {})[key] ||= spPlacesFor(sf, d.ref, key);
+  for (const s of ED.surfaces) if (s !== sf) s.over.querySelector(".ed-addghost")?.remove();
+  if (!places.length) { d.at = null; return sf.over.querySelector(".ed-addghost")?.remove(); }
+  const b = fr.el.getBoundingClientRect(), base = sf.el.getBoundingClientRect();
+  d.at = { ...spNearest(places, (ev.clientY - b.top) / d.s), key };
+  sf.over.querySelector(".ed-addghost")?.remove();
+  sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left}px;top:${b.top - base.top + d.at.line * sf.s}px;width:${b.width}px"></div>`);
 }
 addEventListener("pointermove", spPointerMove);
 function spDragEnd(done) {
@@ -327,7 +390,7 @@ function spDragEnd(done) {
   if (!d) return;
   spDrag = null;
   document.body.classList.remove("ed-spsizing", "ed-spmoving");
-  d.sf.over.querySelector(".ed-addghost")?.remove();
+  for (const s of ED.surfaces) s.over.querySelector(".ed-addghost")?.remove();
   if (!d.moved) {                                           // (a click, no drag: one of several picked is then picked alone)
     if (d.grip && !spGet(d.ref)?.own) ED.gestBefore = null;
     if (ED.sels.length || ED.spaces.length > 1) { edSelect([]); ED.spaces = [d.ref]; }
@@ -340,7 +403,8 @@ function spDragEnd(done) {
     return was ? edRestore(was) : edRefresh();
   }
   if (d.grip) return done && d.h !== d.h0 ? edChange(q => spSetH(d.ref, q, d.h)) : edRefresh();
-  if (done && d.at && d.places[spPlaceNow(d.places, d.ref)] !== d.at) return spMove(d.ref, d.at);
+  const mine = d.places?.[d.ref.key], now = mine?.[spPlaceNow(mine, d.ref)];
+  if (done && d.at && (d.at.key !== d.ref.key || now?.line !== d.at.line || !!now?.own !== !!d.at.own)) return spMove(d.ref, d.at);
   edRefresh();                                              // (where it was: what is picked drawn again)
 }
 addEventListener("pointerup", ev => { if (spDrag && ev.pointerId === spDrag.id) spDragEnd(true); });

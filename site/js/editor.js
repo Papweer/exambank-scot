@@ -1440,7 +1440,7 @@ function edClipOut(dt = null) {                             // (dt: a copy event
 const edClipFor = dt => !dt ? ED.clip : ED.clip && dt.getData("text/html").includes(`data-ed-clip="${ED.clip.id}"`) ? ED.clip : null;
 function edCopy() {
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
-  if (!objs.length) return false;
+  if (!objs.length) return ED.spaces.length ? spCopy() : false;
   if (objs.some(o => o.t === "slot")) { toast("The paper fills in the number, labels, marks and letters: copy what is around them"); return false; }
   const texts = [], walk = list => { for (const o of list) if (o.t === "text") texts.push(o); else walk(edKids(o) || []); };
   walk(objs.slice().sort((a, b) => (a.y || 0) - (b.y || 0)));
@@ -1457,6 +1457,7 @@ function edPasteFrom(dt, point = null) {
   const at = edPasteAt(point);
   if (!at) return;
   if (file) return edPictureFrom(file, at);
+  if (own?.spaces) return spPaste(own.spaces, at);
   if (!own?.objs) return edPasteWords(own ? own.paras : txParse(text, {}), at);
   const style = edStyle(at.fk), was = edStyle(own.fk), next = { n: edMaxId() + 1 }, objs = own.objs.map(o => edReId(structuredClone(o), next));
   const x0 = Math.min(...objs.map(o => o.x || 0)), y0 = Math.min(...objs.map(o => o.y || 0));
@@ -1508,7 +1509,7 @@ async function edPasteMenu() {                              // the menu's: where
 }
 function edDuplicate() {                                    // (a copy beside it, at its level; the clipboard as it was)
   const refs = ED.sels.filter(r => edObj(r)?.t !== "slot"), fk = refs[0]?.fk;
-  if (!refs.length) return;
+  if (!refs.length) return ED.spaces.length && spDuplicate();
   const next = { n: edMaxId() + 1 }, objs = refs.map(r => { const c = edReId(structuredClone(edObj(r)), next); c.x += 8; c.y += 8; return c; });
   edChange(q => edListOf(edObjects(fk, q), refs[0].id).push(...structuredClone(objs)));
   edSelect(objs.map(o => ({ fk, id: o.id })), { keepInside: true });
@@ -1850,7 +1851,7 @@ function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n && !ED.spaces.length, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));

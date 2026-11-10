@@ -177,6 +177,7 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   point or the pointer over a sheet, else the middle of the screen. It is fitted to the room there (`edFitTo`: a text
   narrowed, or set in another kind of piece, has its lines broken again; a picture made smaller), and what comes after
   moves down, beside it too (`edPlace`). The menu's Paste reads the system's clipboard only when Copy holds nothing.
+  Answer spaces copy and paste as their own ([Answer spaces](#answer-spaces)).
   Pasted things get fresh ids. Duplicate puts a copy 8 pt down and right, at its level.
 - **Group** wraps things at one level; **Ungroup** undoes it. An option stays a group.
 - **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)).
@@ -225,7 +226,11 @@ piece stay whole, as what is under them would move.
 - **Shift** adds to what is picked; a rectangle takes in spaces wholly inside (`ED.spaces`).
 - **Its grip** sizes it: a ruled space by whole lines, others by half a line (`BD_SNAP`).
 - **Dragged, it moves** between its piece's rows (`edRows`, `spShift`), closed up and put in before the row. Under the
-  last row it is the part's own. ↑ and ↓ move a place.
+  last row it is the part's own. ↑ and ↓ move a place. Over another part's question it goes among that piece's rows
+  (`spPlacesFor`), its own place only where that part has none and the space has no note.
+- **Copied, pasted, duplicated** (`spCopy`, `spPaste`, `spDuplicate`): Copy with only spaces picked keeps them; a paste
+  puts them in at the place nearest where it goes (as things paste), in their order; Duplicate (Ctrl+D, or in its
+  settings) puts a copy under it. Not in a course answered in a booklet.
 - **Lines or Box** rules it as the papers do: lines every 27.37 pt from 24.87 pt under its top; a box 11.67 pt under its
   top and 24.85 over its foot; from the text edge to 19.3 pt short of the piece's width.
 - **A course answered in a booklet**: a part's own is never ruled, and only a part's own is added.

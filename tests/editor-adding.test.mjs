@@ -200,3 +200,29 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
   await page.evaluate(() => { while (ED.undo.length) edUndo(); });
   assert.ok(await page.evaluate(() => !edDirty()), "undo brings the question back as it opened");
 });
+
+web("answer spaces across parts: a part's own dragged over another part goes in among its rows; Ctrl+D puts a copy under it; copied, a paste with nothing picked puts it where the pointer is, in another part", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  await page.evaluate(() => edZoomTo(0.5));
+  const state = () => page.evaluate(() => Object.fromEntries(["a.i", "b", "c"].map(k => [k, { own: ED.q.parts.find(p => p.label === k).space || 0, inner: (ED.q.pieces[k].spaces || []).map(s => s.h) }])));
+  const into = (fk, y) => page.evaluate(([fk, y]) => { const sf = edSurfaceOf({ fk }), r = sf.frames[0].el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + y * sf.s }; }, [fk, y]);
+  const was = await state(), h = was["a.i"].own;
+  const p = await page.evaluate(() => { const e = [...document.querySelectorAll(".ed-sheet")].find(s => s._sp?.key === "a.i").querySelector(':scope > .ed-spaces > .ed-sp[data-i="own"]');
+    e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 12) }; });
+  await page.mouse.click(p.x, p.y);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + 10, { steps: 3 });
+  await page.evaluate(() => document.querySelector('.ed-block[data-key="b"]').scrollIntoView({ block: "center" }));
+  const to = await into("q:b", 25);
+  await page.mouse.move(to.x, to.y, { steps: 8 }); await page.mouse.up();
+  let now = await state();
+  assert.deepEqual([now["a.i"].own, now.b.inner, now.b.own], [0, [h], was.b.own], "(a)(i)'s space taken from it into (b), among its rows, (b)'s own as it was");
+  await page.keyboard.press("Control+d");
+  assert.deepEqual((await state()).b.inner, [h, h], "Ctrl+D: a copy under it");
+  await page.keyboard.press("Control+c");
+  await page.evaluate(() => { ED.spaces = []; edSelect([]); document.querySelector('.ed-block[data-key="c"]').scrollIntoView({ block: "center" }); });
+  const c = await into("q:c", 20);
+  await page.mouse.move(c.x, c.y);
+  await page.keyboard.press("Control+v");
+  now = await state();
+  assert.deepEqual([now.c.inner, now.c.own, now.b.inner.length], [[h], was.c.own, 2], "pasted into (c) where the pointer is");
+});
