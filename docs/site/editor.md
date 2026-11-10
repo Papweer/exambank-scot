@@ -187,9 +187,11 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   Answer spaces copy and paste as their own ([Answer spaces](#answer-spaces)).
   Pasted things get fresh ids. Duplicate puts a copy 8 pt down and right, at its level.
 - **Group** wraps things at one level; **Ungroup** undoes it. An option stays a group.
-- **Deleted, or dragged into another frame**, things leave a frame its room under its lowest thing: its foot, and a
-  part's own answer space under it, comes up as far as the lowest left (`edTakeAway`). A mark or a letter left there
-  holds it. What was under them stays where it is.
+- **A frame keeps the room under its lowest thing** (`edKeepRoom`, after every change, gesture and run of typing, beside
+  `edFitRows`): whatever moves that thing (dragged, nudged, typed longer or shorter, deleted, dragged away), the frame's
+  foot, and a part's own answer space under it, moves as far, up or down. A change that sets the frame's height itself
+  (a paste's push-down, a row's fitting, an answer space's) is left as it set it. A mark or a letter at the foot is a
+  thing there too. What lies under a thing that moved stays where it is.
 - **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)). Picked with other things,
   Delete, Cut, Copy and Duplicate take the others and leave them.
 

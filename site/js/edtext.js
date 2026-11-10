@@ -58,10 +58,11 @@ function txEdit(fn, merge = null) {                         // (the question cop
   const o = txObj();
   if (!o) return;
   const now = Date.now(), joins = merge && ED.lastMerge === merge && now - ED.lastAt < 1500;
-  const before = joins ? null : edSnap(), was = JSON.stringify(o.paras), h0 = textBox(o, edStyle(ET.ref.fk));
+  const before = joins ? null : edSnap(), was = JSON.stringify(o.paras), h0 = textBox(o, edStyle(ET.ref.fk)), feet = edFeetNow([ET.ref.fk]);
   fn(o, txStyleOf(o, edStyle(ET.ref.fk)));
   if (JSON.stringify(o.paras) === was) return txDraw();
   txGrowCell(o, h0);
+  edKeepRoom(feet);
   if (!joins) { ED.undo.push(before); ED.redo = []; }
   ED.lastMerge = merge; ED.lastAt = now;
   txDraw(true);

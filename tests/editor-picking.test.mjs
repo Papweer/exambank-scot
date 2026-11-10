@@ -325,7 +325,7 @@ web("dragging between the question and its marking and through a piece's table: 
   assert.deepEqual(await loc(own), { fk: "q:a.ii", cell: [1, 1], inside: true }, "a piece's own text into its table's cell, inside it");
 });
 
-web("several things dragged into a short part go in as a paste does: it grows round them, nothing over another; a piece's last thing deleted, it comes up to what is left in it; a mark dragged off its column snaps back from far", { at, clock }, async page => {
+web("several things dragged into a short part go in as a paste does: it grows round them, nothing over another; a piece keeps the room under its lowest thing, deleted or moved up; a mark dragged off its column snaps back from far", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   await page.evaluate(() => edZoomTo(0.5));
   const c = await things(page, "q:c"), d = await things(page, "q:d"), h = () => page.evaluate(() => [ED.q.pieces.stem.h, ED.q.pieces.d.h]), [s0, d0] = await h();
@@ -339,6 +339,10 @@ web("several things dragged into a short part go in as a paste does: it grows ro
   await page.evaluate(() => { const ts = ED.q.pieces.stem.objects.filter(o => o.t === "text"); edSelect([{ fk: "q:stem", id: ts.at(-1).id }]); edDelete(); });
   const [s1, d1] = await h();
   check(d1 - d0 > 150 && s0 - s1 > 15 && s1 > 20, "(d) grown round them; the question's text up to its first text's foot", [s0, s1, d0, d1]);
+  const b = await things(page, "q:b"), b0 = await page.evaluate(() => ED.q.pieces.b.h);
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:b", id }))), [b.texts.at(-1), b.slots.marks]);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowUp");
+  check(Math.abs(b0 - 20 - await page.evaluate(() => ED.q.pieces.b.h)) < 0.05, "(b)'s last line and its mark moved up 20 pt: (b) as much shorter", [b0, await page.evaluate(() => ED.q.pieces.b.h)]);
   const marks = d.slots.marks, x0 = (await obj(page, "q:d", marks)).x;
   await later(page);
   const m = await seen(page, marks);

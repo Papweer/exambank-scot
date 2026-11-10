@@ -126,8 +126,8 @@ const edDirty = () => edSnap() !== ED.saved;
 
 // ---------- changes, undo, saving ----------
 function edChange(fn, { merge = null, keepRedo = false } = {}) {   // merge: a key; a change with the last one's key joins its step
-  const before = edSnap(), was = { ...ED.q };
-  try { fn(ED.q); edFitRows(); }
+  const before = edSnap(), was = { ...ED.q }, feet = edFeetNow();
+  try { fn(ED.q); edFitRows(); edKeepRoom(feet); }
   catch (err) {                                            // (a change made whole or not at all: on a throw the copy as it was)
     for (const k of Object.keys(ED.q)) if (!(k in was)) delete ED.q[k];
     Object.assign(ED.q, was);
@@ -142,11 +142,13 @@ function edChange(fn, { merge = null, keepRedo = false } = {}) {   // merge: a k
   if (ED.undo.length > 200) ED.undo.shift();
   edRefresh();
 }
-const edBegin = () => { ED.gestBefore = edSnap(); };        // a gesture changing the copy as it goes: one step at its end
+const edBegin = () => { ED.gestBefore = edSnap(); ED.gestFeet = edFeetNow(); };        // a gesture changing the copy as it goes: one step at its end
 function edCommit() {
   const before = ED.gestBefore;
   ED.gestBefore = null;
   edFitRows();
+  if (ED.gestFeet) edKeepRoom(ED.gestFeet);
+  ED.gestFeet = null;
   if (before && edSnap() !== before) { ED.undo.push(before); ED.redo = []; ED.lastMerge = null; }
   edRefresh();
 }
@@ -206,6 +208,21 @@ function edRowSpace(fk, t, style) {                         // -> {floor, margin
   return space;
 }
 const edFramesOf = q => [...Object.entries(q.pieces || {}).map(([k, f]) => [`q:${k}`, f]), ...Object.entries(q.ms || {}).map(([k, f]) => [`ms:${k}`, f])];
+// A frame keeps the room under its lowest thing (the paper's, and a part's own answer space under it): whatever moved
+// that thing, typed it longer or shorter, or took it away, its foot moves as far, up or down; a change that set the
+// frame's height itself (compact.js, a row's fitting, an answer space's) is left as it set it. What lies under a thing
+// that moved stays where it is. feet: edFeetNow before the change (fks: those frames only)
+const edFeetNow = (fks = null, q = ED.q) => new Map(edFramesOf(q).filter(([fk]) => !fks || fks.includes(fk)).map(([fk, f]) => [fk, { f, h: f.h, foot: edFoot(f, edStyle(fk, q)) }]));
+function edKeepRoom(feet, q = ED.q) {
+  for (const [fk, f] of edFramesOf(q)) {
+    const b = feet.get(fk);
+    if (!b || b.f !== f || f.h == null || f.h !== b.h) continue;
+    const d = edFoot(f, edStyle(fk, q)) - b.foot;
+    if (Math.abs(d) > 0.005) f.h = round2(Math.max(0, Math.max(b.h, b.foot) + d));
+  }
+}
+const edFoot = (f, st) => Math.max(CORE.frame.frameHeight({ objects: f.objects }, st), ...(f.objects || []).filter(o => o.t === "slot").map(o => (o.y || 0) + st.size * (st.lf || 1.2)),
+                                   ...(f.spaces || []).map(s => s.y + s.h));   // (its lowest thing's foot, pt; a slot's line's)
 function edFitRows(q = ED.q, only = null) {                 // (every marking row's tables; only: one table typed in, wherever it is)
   if (!q || q !== ED.q) return;
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
@@ -1437,21 +1454,7 @@ function edDelete() {
   });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
-// Things taken out of the copy (deleted, or dragged into another frame) -> them. A frame they leave keeps the room it had
-// under its lowest thing, so its foot, and a part's own answer space under it, comes up as far as the lowest left
-// (compact.js grows a frame, never this); what was under them stays where it is
-function edTakeAway(q, refs) {
-  const out = [];
-  for (const fk of new Set(refs.map(r => r.fk))) {
-    const holder = edHolder(fk, q), style = edStyle(fk, q), foot0 = edFoot(holder, style);
-    for (const r of refs) if (r.fk === fk) { const list = edListOf(edObjects(fk, q), r.id), i = list.findIndex(o => o.id === r.id); out.push(...list.splice(i, 1)); }
-    const up = foot0 - edFoot(holder, style);
-    if (up > 0.005 && holder.h != null) holder.h = round2(Math.max(0, Math.max(holder.h, foot0) - up));
-  }
-  return out;
-}
-const edFoot = (f, st) => Math.max(CORE.frame.frameHeight({ objects: f.objects }, st), ...(f.objects || []).filter(o => o.t === "slot").map(o => (o.y || 0) + st.size * (st.lf || 1.2)),
-                                   ...(f.spaces || []).map(s => s.y + s.h));   // (a frame's lowest thing's foot, pt; a slot's line's)
+const edTakeAway = (q, refs) => refs.map(r => { const list = edListOf(edObjects(r.fk, q), r.id); return list.splice(list.findIndex(o => o.id === r.id), 1)[0]; });   // (things taken out -> them)
 // ---------- copy and paste (docs/site/editor.md, "Copy and paste") ----------
 // Copy keeps (ED.clip) {id, objs, fk, paras, text}: the things picked (none: words copied as they were typed in), their
 // words rich (each paragraph's atoms: styles, formulas) and plain (a formula as $…$), and writes those to the system's
