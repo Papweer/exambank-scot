@@ -165,9 +165,14 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   cell under the pointer (or the nearest); in a piece, into the cell of its table under the pointer, else onto the piece.
   There it goes as a paste does: as one block at the place between the rows nearest the pointer (`edDropAt`, shown as an
   add's line while it is dragged), fitted to the room, what is under it moved down and the frame grown round it. The
-  sheet it goes into is lit. Slots and options stay in their part; what is inside a group is taken out first.
+  sheet it goes into is lit. Things from several cells keep their places to each other: each goes into the cell as many
+  rows and columns from the one under the pointer as its own was from the one pressed, a block for each cell
+  (`edCellShift`, `edDropCells`), so a marking row's whole goes into another column by column, each text as wide as it
+  was. Slots and options stay in their part, and what is inside a group is taken out first: picked with what goes, they
+  go back where they were.
 - **Through a table** (`edSecUnder`, `edDragEnd`): within its frame, a thing let go over another cell of a table goes
-  into that cell, inside it and fitted to it, lit and named as it goes; a piece's thing over its table's cell goes in, and
+  into that cell, inside it and fitted to it, lit and named as it goes (several from several cells: each to the cell
+  `edCellShift` gives, as above); a piece's thing over its table's cell goes in, and
   one of a piece's table let go off every cell goes onto the piece. A marking row's stays in its cells. A piece's table's
   rows fit what they hold after (`edFitRows`).
 - **Scrolling in a gesture** (`edEdgeWatch`, `edEdgeScrolled`, `edScrolled`): moving, resizing, a rectangle, a table's
@@ -365,7 +370,8 @@ Settings are listed in `FX_SETTINGS`.
 **A marking row is a box, not a table.** Its table draws its lines but is no thing to pick: what its cells hold is at
 the row's level (`edBoxes`). Its height follows what it holds: its least height, or what its cells need plus a margin
 (`edFitRows`, `ED_CELL_FOOT`, `edRowSpace`), so an unchanged row keeps its printed height. Where what it holds ends
-higher than it did, it is what its cells need plus the margin, below its least; emptied, no taller than a new row.
+higher than it did, it is what its cells need plus the margin, below its least; emptied, no taller than a new row. It is
+never under a line's height, a text's line with a cell's room over and under it (`edLineRow`), unless printed so.
 
 **A marking row's sections.** The mathematics courses' schemes print Notes and Commonly observed responses under a
 part's main row: full-width rows of its table, each headed by its name and running to the next heading or the table's

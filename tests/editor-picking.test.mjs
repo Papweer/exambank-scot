@@ -351,6 +351,24 @@ web("several things dragged into a short part go in as a paste does: it grows ro
   check(Math.abs((await obj(page, "q:d", marks)).x - x0) < 0.05, "the mark back on its column", await obj(page, "q:d", marks));
 });
 
+web("a marking row's things dragged into another's keep their columns and widths, its mark picked with them staying in its own row, which is a line high left with no text", { at: "higher-computing-science/browse", clock, viewport: { width: 1280, height: 1500 } }, async page => {
+  await edit(page, "modern_2026_p1_q19");
+  await page.evaluate(() => edZoomTo(0.5));
+  const cells = k => page.evaluate(k => Object.fromEntries(ED.q.ms[k].objects[0].cells.flatMap(c => (c.children || []).map(o => [o.id, { c: c.c, w: o.w }]))), k);
+  const c0 = await cells("c"), texts = Object.keys(c0).filter(id => c0[id].w), marks = Object.keys(c0).find(id => !c0[id].w && c0[id].c === 4);
+  check(new Set(texts.map(id => c0[id].c)).size === 2, "row (c) has texts in two columns", c0);
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "ms:c", id }))), [...texts, marks]);
+  const b0 = await cells("b"), last = Object.keys(b0).filter(id => b0[id].c === 3).at(-1);
+  await seen(page, last);
+  const p = await where(page, texts.find(id => c0[id].c === 3)), to = await where(page, last, 0.5, 1);
+  await drag(page, p, to.x - p.x, to.y + 3 - p.y, 12);
+  const b1 = await cells("b"), c1 = await cells("c"), st = await page.evaluate(() => ED.q.ms_style);
+  check(texts.every(id => b1[id]?.c === c0[id].c && b1[id].w === c0[id].w), "each text in (b) in its own column, as wide as it was", b1);
+  check(c1[marks]?.c === 4 && !texts.some(id => c1[id]), "the mark back in (c)", c1);
+  const row = await page.evaluate(() => ED.q.ms.c.objects[0].rows[0]);
+  check(Math.abs(row - (st.size * (st.lf || 1.2) + 2 * 4.3)) < 0.05, "(c) a line high", row);
+});
+
 web("dragging with the page scrolled under it: the thing stays with the pointer; near the screen's foot the page scrolls by itself; an undo off the screen scrolls to what changed", { at, clock }, async page => {
   await edit(page, "modern_2025_p2_q4");
   const id = await page.evaluate(() => edBoxes(edSurfaceOf({ fk: "q:a" })).find(x => x.fk === "q:a" && x.o.t === "text" && x.w > 40).id);

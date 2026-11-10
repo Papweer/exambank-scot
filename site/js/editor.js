@@ -227,15 +227,16 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
   if (!q || q !== ED.q) return;
   for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
     if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
-    const style = edStyle(fk, q), { floor, feet, margin } = edRowSpace(fk, t, style), was = t.rows.slice();
-    edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone)
-      const h = round2(ft == null ? (feet[r] == null ? floor[r] : Math.min(floor[r], ED_ROW))
-        : ft < feet[r] - 0.5 ? ft + margin[r] : Math.max(floor[r], ft + margin[r]));
+    const style = edStyle(fk, q), { floor, feet, margin } = edRowSpace(fk, t, style), was = t.rows.slice(), line = edLineRow(style);
+    edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone; never under a
+      const h = round2(Math.max(Math.min(floor[r], line), ft == null ? (feet[r] == null ? floor[r] : Math.min(floor[r], ED_ROW))   //  line's height
+        : ft < feet[r] - 0.5 ? ft + margin[r] : Math.max(floor[r], ft + margin[r])));   //  unless printed so: the maintainer's bug list, 2026-11-10)
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
     if (f.objects.includes(t)) edFollowRows(f, t, was);
   }
 }
+const edLineRow = st => st.size * (st.lf || 1.2) + 2 * ED_CELL_FOOT;   // (a row of one line: a text's, with a cell's room over and under it)
 // A frame's table's rows grown or shrunk: what else the frame holds goes with the line it stands on or under (the rules
 // the papers print as lines of their own, a box's foot) and the frame with its foot, so the marking always holds what it
 // shows (the maintainer, 2026-11-05: its own rules had stayed where they were printed, over what had grown)
@@ -276,7 +277,17 @@ function edCellAt(t, x, y) {                                // the cell over a p
   const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(z => z <= v)), e.length - 2), k = tbCover(t)[at(ey, y)][at(ex, x)];
   return k >= 0 ? t.cells[k] : null;
 }
-function edSecName(q, t, c) {                               // its first words (a row under the main one), or the header's over its column
+// Things moved together into a table's cells keep their places to each other (the maintainer's bug list, 2026-11-10: a
+// marking row's whole moved into another's went into one cell, each word on a line): each goes into the cell as many rows
+// and columns from the one under the pointer (here) as its own is from the pressed thing's (held at the table's edge);
+// one in no cell, or each when the pressed one is in none, into the pointer's -> the cell for a thing's own (or none)
+function edCellShift(t, here, pressed) {
+  const cover = tbCover(t), at = (v, n) => Math.max(0, Math.min(n - 1, v));
+  return c => (c && pressed && t.cells[cover[at(c.r + here.r - pressed.r, t.rows.length)][at(c.c + here.c - pressed.c, t.cols.length)]]) || here;
+}
+const edPressed = p => { const gap = b => Math.hypot(Math.max(b.x - p.at.x, 0, p.at.x - b.x - b.w), Math.max(b.y - p.at.y, 0, p.at.y - b.y - b.h));
+  return p.items.reduce((a, it) => gap(it.b) < gap(a.b) ? it : a); };   // (the dragged thing the press was on, or nearest it)
+function edSecName(q, t, c) {                            // its first words (a row under the main one), or the header's over its column
   const words = o => o?.t === "text" ? o.paras.flatMap(p => p.runs.filter(r => "s" in r).map(r => r.s)).join("").trim() : "";
   const first = [...(c.children || [])].sort((a, b) => (a.y || 0) - (b.y || 0)).find(o => words(o));
   if (c.r > 0 && first) return words(first).replace(/:.*$/, "").slice(0, 40);
@@ -1121,18 +1132,19 @@ function edDragMove(p, ev, dx, dy) {
 // pointer where it is let go: in a marking row, into the cell under the pointer (or the nearest); in a piece, into the
 // cell of its table under the pointer, else onto the piece; there, as a paste goes, at the place between its rows nearest
 // the pointer (edAddAt), what is under it moved down and the frame grown to hold it all, its texts fitted to the room
-// there (edFitBlock). A slot
-// belongs to its part and an option to its letter, and what is inside a group is taken out first, so those stay.
+// there (edFitBlock); into a table's cells, each into the cell edCellShift gives, a block for each. A slot belongs to its
+// part and an option to its letter, and what is inside a group is taken out first: picked with what goes, those go back
+// where they were (the maintainer's bug list, 2026-11-10: a mark picked with them had kept them all in their part).
 function edDropUnder(p, ev) {
-  const from = p.items[0].b.fk;
-  if (p.items.some(it => it.o.t === "slot" || it.o.role === "option" || !(edObjects(from).includes(it.o) || edCellOf(from, it.b.id)))) return null;
+  const from = p.items[0].b.fk, items = p.items.filter(it => it.o.t !== "slot" && it.o.role !== "option" && (edObjects(from).includes(it.o) || edCellOf(from, it.b.id)));
+  if (!items.length) return null;
   const over = el => { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
   let sf = ED.surfaces.find(x => over(x.el.closest(".ed-block") || x.el));   // (its heading too)
   const gap = f => { const r = f.el.getBoundingClientRect(); return Math.max(r.top - ev.clientY, ev.clientY - r.bottom, 0); };
   let fr = sf && sf.frames.reduce((a, f) => gap(f) < gap(a) ? f : a, sf.frames[0]);   // (between a sheet's frames: the nearest)
   if (!fr || fr.fk === from) return null;
   const b = fr.el.getBoundingClientRect();
-  return { sf, fr, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s, cx: ev.clientX, cy: ev.clientY };
+  return { sf, fr, items, x: (ev.clientX - b.left) / sf.s, y: (ev.clientY - b.top) / sf.s, cx: ev.clientX, cy: ev.clientY };
 }
 function edDropLight(p, to) {                               // (its sheet over the others while it is dragged, the part it would go into lit,
   p.sf.el.classList.toggle("ed-dragfrom", !!to);            //  the place there shown as an add's is)
@@ -1141,18 +1153,32 @@ function edDropLight(p, to) {                               // (its sheet over t
   p.to = to;
 }
 function edDropInto(p, to) {                                // (as a paste at the pointer: the things as one block at the place there,
-  const from = p.items[0].b.fk, at = edDropAt(to), base = p.sf.el.getBoundingClientRect(), s = p.sf.s;   //  fitted, what is under it moved down)
-  if (!at) return edRefresh();
-  const placed = p.items.map(it => ({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s) / to.sf.s }));
-  let ids;
+  const from = p.items[0].b.fk, here = edDropAt(to), base = p.sf.el.getBoundingClientRect(), s = p.sf.s;   //  fitted, what is under it moved down)
+  if (!here) return edRefresh();
+  const into = edDropCells(to, here, edCellOf(from, edPressed(p).b.id)?.c), blocks = new Map(), ids = [];
+  for (const it of to.items) {
+    const at = into(edCellOf(from, it.b.id)?.c);
+    if (!blocks.has(at)) blocks.set(at, []);
+    blocks.get(at).push({ id: it.b.id, x: (base.left + it.b.ox + (it.o.x + (p.dx || 0)) * s) / to.sf.s, y: (base.top + it.b.oy + (it.o.y + (p.dy || 0)) * s) / to.sf.s });
+  }
   edChange(q => {
-    const objs = edTakeAway(q, placed.map(({ id }) => ({ fk: from, id })));
-    objs.forEach((o, i) => Object.assign(o, { x: placed[i].x, y: placed[i].y }));
-    const { w, h } = edFitBlock(objs, at.room, edStyle(at.fk, q), edStyle(from, q));
-    ids = edPut(q, { t: "group", w, h, children: objs }, h, at, true);
+    for (const [at, placed] of blocks) {
+      const objs = edTakeAway(q, placed.map(({ id }) => ({ fk: from, id })));
+      objs.forEach((o, i) => Object.assign(o, { x: placed[i].x, y: placed[i].y }));
+      const { w, h } = edFitBlock(objs, at.room, edStyle(at.fk, q), edStyle(from, q));
+      ids.push(...edPut(q, { t: "group", w, h, children: objs }, h, at, true));
+    }
     ED.sels = [];
   });
-  edPlaced(at.fk, ids);
+  edPlaced(here.fk, ids);
+}
+// Where each of a drop's things goes, by its cell (none: onto the frame): onto a piece, all at the place there; into a
+// table's cells, each cell's place as edAddInCell gives it, at the pointer's height
+function edDropCells(to, here, pressed) {
+  if (!here.cell) return () => here;
+  const t = edFind(edHolder(here.fk).objects, here.cell.id), c0 = t.cells.find(c => c.r === here.cell.r && c.c === here.cell.c);
+  const shift = edCellShift(t, c0, pressed), all = edRows(to.sf, here.fk, [-Infinity, Infinity]), ats = new Map([[c0, here]]);
+  return c => { const c1 = shift(c); if (!ats.has(c1)) ats.set(c1, edAddInCell(to.sf, here.fk, t, c1, edCellBox(t, c1), to.y, all)); return ats.get(c1); };
 }
 function edDropAt(to) {                                     // where a drop goes: as edAddAt says, or in a piece's table's cell under it
   const fk = to.fr.fk;
@@ -1168,13 +1194,14 @@ function edDragEnd(p) {
   if (to) return edDropInto(p, to);
   const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0, sec = p.sec;
   if (!dx && !dy) return edRefresh();
-  edChange(q => {                                           // (let go over another cell: that one's, where it was let go; a piece's
-    const fit = new Set();                                  //  cell's off every cell, onto the piece; a marking row's stays in its cell)
+  edChange(q => {                                           // (let go over another cell: the one edCellShift gives, where it was let go;
+    const fit = new Set(), t = sec && edObjects(sec.fk, q).find(x => x.id === sec.t), pressed = t && edCellOf(sec.fk, edPressed(p).b.id, q);   //  a piece's
+    const into = t && edCellShift(t, t.cells[sec.k], pressed?.t === t ? pressed.c : null);   //  cell's off every cell, onto the piece; a marking row's stays in its cell)
     for (const r of refs) {
       const o = edFind(edObjects(r.fk, q), r.id);
       o.x = round2(o.x + dx); o.y = round2(o.y + dy);
       const at = edCellOf(r.fk, r.id, q), list = at ? at.c.children : edObjects(r.fk, q), piece = edSplit(r.fk)[0] === "q";
-      const t = sec?.fk === r.fk ? edObjects(r.fk, q).find(x => x.id === sec.t) : null, to = t?.cells[sec.k];
+      const to = t && sec.fk === r.fk ? into(at?.t === t ? at.c : null) : null;
       if (to ? to === at?.c : !(at && piece)) continue;
       if (!list.includes(o)) continue;                      // (in a group: it stays there)
       const [ax, ay] = at ? edCellBox(at.t, at.c) : [0, 0], [bx, by, bx1] = to ? edCellBox(t, to) : [0, 0];
