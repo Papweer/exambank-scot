@@ -243,7 +243,7 @@ web("turning: any angle, by 15° with Shift; near a 15° step it holds, Alt lets
   assert.ok(Math.abs(drawn.tall - (drawn.h + drawn.w) / 2) < 0.01 && Math.abs(drawn.plain - drawn.h) < 0.01, JSON.stringify(drawn));
 });
 
-web("dragging: over another part a thing goes into it, still picked, undone as one step; a marking cell's text over the next part's question goes to its marking", { at, clock }, async page => {
+web("dragging: over another part a thing goes into it, still picked, undone as one step; a marking cell's text over the next part's question goes into that question", { at, clock }, async page => {
   await edit(page, "modern_2025_p2_q4");
   const id = await page.evaluate(() => edBoxes(edSurfaceOf({ fk: "q:a" })).find(x => x.fk === "q:a" && x.o.t === "text" && x.w > 40).id);
   const into = (fk, from, ms) => page.evaluate(([fk, from, ms]) => { const r = edSurfaceOf({ fk }).el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + (ms ? 20 : 30), innerHeight - 60) }; }, [fk, from, ms]);
@@ -267,11 +267,35 @@ web("dragging: over another part a thing goes into it, still picked, undone as o
   await page.mouse.move(p.x, p.y); await page.mouse.down();
   const over = await into("q:b", null, true);
   await page.mouse.move(over.x, over.y, { steps: 4 });
-  const litMs = await page.evaluate(() => edSurfaceOf({ fk: "ms:b" }).el.classList.contains("ed-dropto"));
+  const litQ = await page.evaluate(() => edSurfaceOf({ fk: "q:b" }).el.classList.contains("ed-dropto"));
   await page.mouse.up();
-  assert.ok(litMs, "its marking lit");
-  assert.deepEqual(await parts(cell, ["ms:a", "ms:b"]), ["ms:b"]);
-  assert.ok(await page.evaluate(id => { const c = edCellOf("ms:b", id); return !!c && edHolder("ms:b").objects.find(o => o.t === "table") === c.t; }, cell), "in its table, under what is there");
+  assert.ok(litQ, "the question lit");
+  assert.deepEqual(await parts(cell, ["ms:a", "ms:b", "q:b"]), ["q:b"]);
+});
+
+web("dragging between the question and its marking and through a piece's table: a question's text over its marking goes into the cell under the pointer, narrowed to it; over another piece's table, into the cell under the pointer; out of the table onto the piece; a piece's text into its table's cell, inside it", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  await page.evaluate(() => edZoomTo(0.5));
+  const loc = id => page.evaluate(id => { for (const [fk] of edFramesOf(ED.q)) { const o = edFind(edObjects(fk), id); if (o) { const c = edCellOf(fk, id), b = c && edCellBox(c.t, c.c); return { fk, cell: c ? [c.c.r, c.c.c] : null, inside: !c || (o.x >= 0 && b[0] + o.x + o.w <= b[2] + 0.5) }; } } return null; }, id);
+  const move = async (from, to) => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 10 }); await page.mouse.up(); await frames(page); };
+  const src = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "text").id);
+  const guide = await page.evaluate(() => ED.q.ms["a.i"].objects.find(o => o.t === "table").cells.find(c => c.r === 0 && c.c === 5).children[0].id);
+  let p = await seen(page, src);
+  await page.mouse.click(p.x, p.y);
+  await move(p, await where(page, guide, 0.5, 1.5));
+  assert.deepEqual(await loc(src), { fk: "ms:a.i", cell: [0, 5], inside: true }, "into its marking's cell under the pointer, narrowed to it");
+  const cellText = await page.evaluate(() => ED.q.pieces["a.ii"].objects.find(o => o.t === "table").cells.find(c => c.r === 1 && c.c === 1).children[0].id);
+  await move(await seen(page, src), await where(page, cellText, 0.5, 1.2));
+  assert.deepEqual(await loc(src), { fk: "q:a.ii", cell: [1, 1], inside: true }, "into the next part's table, the cell under the pointer");
+  const foot = await page.evaluate(() => ED.q.pieces["a.ii"].objects.filter(o => o.t === "text").sort((a, b) => b.y - a.y)[0].id);
+  await move(await seen(page, src), await where(page, foot, 0.3, 2));
+  assert.deepEqual(await loc(src), { fk: "q:a.ii", cell: null, inside: true }, "out of the table onto the piece");
+  const own = await page.evaluate(() => ED.q.pieces["a.ii"].objects.filter(o => o.t === "text").sort((a, b) => a.y - b.y)[1].id);
+  await later(page);
+  p = await seen(page, own);
+  await page.mouse.click(p.x, p.y);
+  await move(p, await where(page, cellText, 0.5, 1.2));
+  assert.deepEqual(await loc(own), { fk: "q:a.ii", cell: [1, 1], inside: true }, "a piece's own text into its table's cell, inside it");
 });
 
 web("dragging with the page scrolled under it: the thing stays with the pointer; near the screen's foot the page scrolls by itself; an undo off the screen scrolls to what changed", { at, clock }, async page => {

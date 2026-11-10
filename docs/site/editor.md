@@ -155,10 +155,15 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   table's corners scale everything (`edScaleBody`).
 - **Turning**: any angle, to 0.1°, held within `ED_TURN_HOLD` of each 15°. Shift goes by 15° and holds near 90°. Alt or
   Snap off takes away the hold. A text turns about its corner; a picture or group about its centre.
-- **Into another part**: dragged over another part's sheet or its heading, a thing goes into that part where it is let
-  go (`edDropUnder`, `edDropInto`): a piece's into a piece, a marking row's into the cell under the pointer in a marking
-  row. Over the part's sheet of the other kind it goes to the foot of the one of its own kind. The sheet it goes into is
-  lit. Slots and options stay in their part; what is inside a group or a piece's table is taken out first.
+- **Into another sheet**: dragged over another sheet or its heading (another part's, or its own part's question or
+  marking), a thing goes into that frame where it is let go (`edDropUnder`, `edDropInto`): in a marking row, into the
+  cell under the pointer (or the nearest); in a piece, into the cell of its table under the pointer, else onto the piece.
+  It is fitted to the room there (`edFitTo`). The sheet it goes into is lit. Slots and options stay in their part; what
+  is inside a group is taken out first.
+- **Through a table** (`edSecUnder`, `edDragEnd`): within its frame, a thing let go over another cell of a table goes
+  into that cell, inside it and fitted to it, lit and named as it goes; a piece's thing over its table's cell goes in, and
+  one of a piece's table let go off every cell goes onto the piece. A marking row's stays in its cells. A piece's table's
+  rows fit what they hold after (`edFitRows`).
 - **Scrolling in a gesture** (`edEdgeWatch`, `edEdgeScrolled`, `edScrolled`): moving, resizing, a rectangle, a table's
   lines and bars and an answer space stay with the pointer as the page scrolls. Within `ED_EDGE` of the screen's foot, or
   under the bar at its top, the page scrolls by itself, up to `ED_EDGE_SPEED`.
