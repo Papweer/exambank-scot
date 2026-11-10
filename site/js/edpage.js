@@ -1,11 +1,11 @@
 // The editor's page (/<course>/edit/<id>; docs/site/editor.md, laid out round by round by the maintainer, 2026-11-04):
 // under the site's bar, the editor's own. Its first row: where it was opened from and the question's name; at the right
-// Parts ▾ (the parts' list, edparts.js), Undo and Redo, Versions, ⋯ (Show original, Discard changes), whether it is
-// saved, and Save. The second, the toolbar: the things to add, by name; the text's tools (greyed until a text is typed
-// in); at the right the tools for what is picked, the marking shown or not, Snap and the zoom. A third while something
-// is picked: its settings. Under them the question's sheets, each part's marking under it (unless hidden); at the right
-// the panel: the question's line (its details' window, eddetails.js) over the details of the part worked on. On
-// narrower screens the panel opens over the page. Phones get a word instead: questions are edited on a tablet, a laptop
+// Undo and Redo, Versions, ⋯ (Show original, Discard changes), whether it is saved, and Save. The second, the toolbar:
+// the things to add, by name; at the right the tools for what is picked, Snap and the zoom. A third, as far as the
+// panel: what is picked, its settings, or the text's tools while typing. Under them the question's sheets, each part's
+// marking under it (unless hidden); at the right, from the third row down, the panel: the question's line (its details'
+// window, eddetails.js) over the details of the part worked on, and under it a panel of the parts' list (edparts.js).
+// On narrower screens they open over the page. Phones get a word instead: questions are edited on a tablet, a laptop
 // or a desktop.
 // Keeping it (the Save button, the plan's): a bank question is a copy when it is first saved, and then one of yours
 // (bank.js); each save keeps a version; what is not saved is kept as a draft as it is made, so a reload or leaving the
@@ -55,7 +55,7 @@ function renderEdit(main, id) {
       return;
     }
     if (ED.q) { txEnd({ keepSel: false, quiet: true }); edDraftFlush(); }   // (a text being typed in ends with its question)
-    Object.assign(ED, { part: null, placing: false, partsOpen: false }); DT.top = false; DT.more = null;
+    Object.assign(ED, { part: null, placing: false }); DT.top = false; DT.more = null;
     edOpen(id);
     ED.back ||= e.local ? { page: "library", mine: true, name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }
@@ -127,9 +127,7 @@ function edPageHtml() {
         <a class="crumb ea-crumb" href="#" data-ed="back">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
         <div class="ea-title"><h1 data-ed-title>${edTitleBtn()}</h1></div>
         <span class="grow"></span>
-        <div class="ea-partsm${ED.partsOpen ? " open" : ""}"><button class="btn ghost ea-partsbtn" data-ed="parts" aria-haspopup="true" aria-expanded="${!!ED.partsOpen}">${icon("list")}<span class="lbl">Parts</span>${icon("down", "caret")}</button>
-          <div class="ea-parts ed-outline" data-ed-panel="parts" aria-label="Parts"></div></div>
-        ${edSep()}${iconbtn("undo", "Undo (Ctrl+Z)", 'data-ed="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-ed="redo"')}
+        ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-ed="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-ed="redo"')}
         ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"', "ea-txonly")}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"', "ea-txonly")}${edSep()}
         ${iconbtn("clock", "Versions: earlier versions, and the bank's question", 'data-ed="versions" aria-haspopup="true"')}${iconbtn("more", "More: show the original, discard changes", 'data-ed="more" aria-haspopup="true"')}
         <span class="ed-status" data-ed-status></span>${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}
@@ -151,21 +149,13 @@ function edPageHtml() {
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
         <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div>
         ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim Answer Space" title="Trim Answer Space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
-      <aside class="ea-side panel" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
-        <div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></aside></div>
+      <aside class="ea-side" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
+        <section class="panel ea-dpanel"><div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></section>
+        <section class="panel ea-ppanel"><div class="ed-outline" data-ed-panel="parts" aria-label="Parts"></div></section></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
 // ⋯: what the bar keeps out of sight (Discard changes: only with some)
 const edMoreHtml = () => `<div class="pop-list">${ED.isNew ? "" : bdItem('data-ed="orig"', ED.showOrig ? "Back to your copy" : "Show the original", "eye")}${bdItem('data-ed="leave"', "Discard changes", "trash", { ok: edDirty(), danger: true })}</div>`;
-function edPartsMenu(open) {                                // Parts ▾: the parts' list (edparts.js), open while worked in, shut by a part picked
-  ED.partsOpen = open;                                      // (or a click elsewhere, or Esc)
-  const m = $(".ea-partsm");
-  m?.classList.toggle("open", open);
-  m?.querySelector("[data-ed=\"parts\"]")?.setAttribute("aria-expanded", String(open));
-  if (open) edPanels();
-}
-document.addEventListener("pointerdown", ev => { if (ED.partsOpen && !ev.target.closest?.(".ea-partsm, .ed-poplayer")) edPartsMenu(false); });
-document.addEventListener("keydown", ev => { if (ev.key === "Escape" && ED.partsOpen && !$(".ed-poplayer")) { edPartsMenu(false); $(".ea-partsbtn")?.focus(); } }, true);
 function edDrawer(which) {                                  // (narrower screens: the panel over the page)
   ED.drawer = which;
   $(".ea-side")?.classList.toggle("open", which === "item");
@@ -197,6 +187,7 @@ function edPageChrome() {                                   // (the title; typin
     if (ab && ab.dataset.ic !== ic) { ab.dataset.ic = ic; ab.innerHTML = `${icon(ic)}${icon("down", "caret")}`; }
   }
   document.documentElement.style.setProperty("--ea-bar-h", `${bar.offsetHeight}px`);   // (it grows a row while something is picked)
+  document.documentElement.style.setProperty("--ea-top-h", `${$(".ea-props", bar).offsetTop}px`);   // (the panel's top, beside the third row)
   strip.hidden = !ED.mods.add;
   const c = $("[data-ed-count]", strip);
   if (c) c.textContent = ED.sels.length ? `${plural(ED.sels.length, "thing")} picked` : "nothing picked yet";

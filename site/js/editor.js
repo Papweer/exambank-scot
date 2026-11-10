@@ -54,7 +54,6 @@ const ED = {
   trimSp: store.get("ed-trimsp", true),                    // long answer spaces shown trimmed (Trim Answer Space, right of Marking; on by default:
                                                             //  the maintainer, 2026-11-06), kept in this browser (edspace.js, spPaint)
   spOpen: [],                                               // the pieces whose own space a click on its fold showed whole, till Trim Answer Space is pressed
-  partsOpen: false,                                         // Parts ▾ open (edpage.js, edPartsMenu)
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
 };
 
@@ -1883,10 +1882,10 @@ function edPropsHtml() {
     <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
-// The panels: the parts' list (Parts ▾: edparts.js); the question's line at the right panel's top (its details' window:
-// eddetails.js); the right panel, the details of the part worked on and nothing else (the maintainer's layout,
-// 2026-11-04): the part picked by its name, or the part of what is picked, else the part last worked on (ED.lastPart),
-// or, before any, a word on what to do; and what is picked, its settings in the bars' third row ("props")
+// The panels: the question's line at the right panel's top (its details' window: eddetails.js); under it the details
+// of the part worked on (the maintainer's layout, 2026-11-04): the part picked by its name, or the part of what is
+// picked, else the part last worked on (ED.lastPart), or, before any, a word on what to do; under those the parts' list
+// (edparts.js); and what is picked, its settings in the bars' third row ("props")
 const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
@@ -2026,9 +2025,9 @@ function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed
   layer.addEventListener("contextmenu", ev => { ev.preventDefault(); edPopClose(); });
   return pop;
 }
-function edPop(anchor, content, cls = "") {                 // (one opened from the bars kept through a scroll: they do not scroll, as
-  const r = anchor.getBoundingClientRect();                 //  a part moved from Parts ▾ scrolls the page to it meanwhile)
-  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar")), pw = pop.offsetWidth, ph = pop.offsetHeight;
+function edPop(anchor, content, cls = "") {                 // (one opened from the bars or the panel kept through a scroll: they do not
+  const r = anchor.getBoundingClientRect();                 //  scroll, as a part moved from the parts' list scrolls the page to it meanwhile)
+  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar, .ea-side")), pw = pop.offsetWidth, ph = pop.offsetHeight;
   const below = innerHeight - r.bottom, above = r.top;
   pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2))}px`;
   pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
@@ -2071,7 +2070,6 @@ function edAction(t) {
     case "resetall": return edResetAll();
     case "versions": return edPop(t, edVersionsHtml(), "ed-vpop");
     case "more": return edPop(t, edMoreHtml(), "dt-popw");
-    case "parts": return edPartsMenu(!ED.partsOpen);
     case "marking": ED.hideMs = !ED.hideMs; store.set("ed-hidems", ED.hideMs); return edRefresh();
     case "trimsp": ED.trimSp = !ED.trimSp; ED.spOpen = []; store.set("ed-trimsp", ED.trimSp); return edRefresh();   // (each shown whole trimmed again)
     case "spunfold": ED.spOpen = [...ED.spOpen, t.closest(".ed-sheet")._sp.key]; return edRefresh();   // (a trimmed one's fold: shown whole, edspace.js)

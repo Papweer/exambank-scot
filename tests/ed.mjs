@@ -60,8 +60,6 @@ export async function drag(page, p, dx, dy, steps = 6) {
   await page.mouse.move(p.x + dx, p.y + dy, { steps }); await page.mouse.up();
   await frames(page);
 }
-// the parts' list open (Parts ▾)
-export const openParts = page => page.evaluate(() => { if (!ED.partsOpen) edPartsMenu(true); });
 // a piece's top-level text that holds words, the first down the page (or the first `where` says is it)
 export const textIn = (page, fk, where = "o => true") => page.evaluate(([fk, where]) => {
   const ts = edObjects(fk).filter(o => o.t === "text" && ptWords(o) && eval(where)(o)).sort((a, b) => a.y - b.y);

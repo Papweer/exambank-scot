@@ -1,5 +1,5 @@
-// The question's parts (docs/site/editor.md, "Parts"): their list in the top bar's Parts ▾ (the maintainer's pick of
-// 2026-11-04), a row a part (its whole name, (a)(i), under its lead-in, its marks; move up, move down and ⋯ for the
+// The question's parts (docs/site/editor.md, "Parts"): their list in the panel under the part's details (the
+// maintainer's bug list, 2026-11-10; before, under the top bar's Parts ▾), a row a part (its whole name, (a)(i), under its lead-in, its marks; move up, move down and ⋯ for the
 // rest always in view; Alt+↑ ↓ ← → on a row, its menu by a right click); the toolbar's Part, every place a part can go
 // shown on the page between the parts for a click to put it there; and the rules every change of the parts follows, so
 // labels, indents and marking rows are always as the papers print them. A change shows itself: rows slide to their
@@ -593,8 +593,8 @@ const ptCarried = key => {                                   // (the lead-ins wi
 function ptCaption(key) {
   const part = ED.q.parts?.find(p => p.label === key), name = key === "stem" ? (ptMcq() ? "Question" : "Question text") : label(key);
   return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part && ED.q.parts.length === 1 && !ptMcq() && !ED.showOrig   // (one part alone: making it the question itself, PT_OPS.whole)
-    ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part ? `<span class="ed-oacts" data-k="${key}"></span>` : ""}`;   // (a part's: the sidebar row's tools, on hover)
-}
+    ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part && !ED.showOrig ? `<span class="ed-oacts" data-k="${key}">${ptActsHtml(key, true)}</span>` : ""}`;   // (a part's: its row's
+}                                                            //  tools, always in view: the maintainer's bug list, 2026-11-10)
 function ptMark() {                                          // the part worked on: lit on the page and in the sidebar
   if (!ED.q) return;
   const cur = ptCur(), on = k => cur && cur !== "q" && (k === cur || k.startsWith(`${cur}.`));
@@ -602,8 +602,6 @@ function ptMark() {                                          // the part worked 
   for (const r of $$(".ed-orow[data-k]")) r.setAttribute("aria-selected", String(r.dataset.k === cur));
   $(".ed-orow[data-stem]")?.setAttribute("aria-selected", String(cur === "q"));
   for (const r of $$(".ed-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
-  const bar = $(`.ed-block[data-key="${cur}"] > .ed-plabel`);
-  if (bar) ptActs(bar);
 }
 
 // ---------- a question's text and a question of no parts (the maintainer, 2026-10-29) ----------
@@ -708,9 +706,8 @@ function ptToParts(q, roots) {                               // the first part o
   if (stem) stem.objects = stem.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
 }
 
-// ---------- the parts' list (Parts ▾) ----------
-function ptSideHtml() {                                     // (drawn while Parts ▾ is open: each row's tools are worked out)
-  if (!ED.partsOpen) return "";
+// ---------- the parts' list (in the panel) ----------
+function ptSideHtml() {
   const q = ED.q;
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? partsMarks(q, marked) : q.marks || 0;   // (no parts: its own; either/or: one alternative's)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
@@ -736,10 +733,6 @@ function ptActsHtml(k, page) {                               // a part's tools, 
     const say = !r ? `${l}: not possible here` : d === "after" || d === "sub" ? `${l}: the new part is ${label(r)}${d === "sub" && !ptLead(k) ? `, and ${label(k)} becomes ${label(`${k}.${partNamer(ptParts())(ptDepth(k) + 1, 0)}`)}` : ""}` : `${l}: it becomes ${label(r)}`;
     return `<button class="iconbtn" data-pt="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;
   }).join("") + iconbtn("more", `${label(k)}: duplicate, delete…`, `data-pt="rowmenu" data-k="${k}" aria-haspopup="true"`);
-}
-function ptActs(bar) {                                       // a part's bar on the page: its tools made as it is pointed at (or worked
-  const box = bar.querySelector(".ed-oacts");                //  on), again each time, kept through changes of the parts
-  if (box) box.innerHTML = ptActsHtml(box.dataset.k, true);
 }
 function ptRowMenu(key) {                                    // a row's menu (⋯, a right click, a long press), each item naming what it makes
   const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return bdItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
@@ -772,7 +765,7 @@ function ptPlacing(on) {                                     // Part: the places
   const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 4;
   const anchor = $$(".ed-block[data-key], .ed-block[data-ms]").find(b => b.getBoundingClientRect().bottom > line);
   const key = anchor && (anchor.dataset.key ? `[data-key="${anchor.dataset.key}"]` : `[data-ms="${anchor.dataset.ms}"]`), top = anchor?.getBoundingClientRect().top;
-  if (on) { edArm(null); edPartsMenu(false); if (ET) txEnd({ quiet: true }); }
+  if (on) { edArm(null); if (ET) txEnd({ quiet: true }); }
   ED.placing = on;
   edRefresh();
   const now = key && $(`.ed-block${key}`);
@@ -842,8 +835,8 @@ document.addEventListener("click", ev => {
   if (state.page !== "edit" || !ED.q) return;
   const t = ev.target.closest("[data-pt]");
   if (!t) {
-    const row = ev.target.closest(".ed-orow");               // (anywhere on a row picks it, Parts ▾ shut)
-    if (row && !ev.target.closest("button")) { ev.preventDefault(); edPartsMenu(false); ptPick(row.dataset.k || "q"); }
+    const row = ev.target.closest(".ed-orow");               // (anywhere on a row picks it)
+    if (row && !ev.target.closest("button")) { ev.preventDefault(); ptPick(row.dataset.k || "q"); }
     return;
   }
   if (t.disabled) return;
@@ -851,7 +844,7 @@ document.addEventListener("click", ev => {
   const d = t.dataset;
   if (t.closest(".ed-poplayer")) edPopClose();
   switch (d.pt) {
-    case "pick": if (t.closest(".ea-partsm")) edPartsMenu(false); return ptPick(d.k);
+    case "pick": return ptPick(d.k);
     case "op": return ptDo(d.op, d.k || null);
     case "addpart": return ptWhole(ED.q) ? ptDo("parts") : ptPlacing(!ED.placing);   // (a question of none: nowhere to choose)
     case "unplace": return ptPlacing(false);
@@ -862,17 +855,12 @@ document.addEventListener("click", ev => {
     case "section": return ptAddSection(d.k, d.sec);
   }
 }, true);
-document.addEventListener("pointerover", ev => {
-  if (state.page !== "edit") return;
-  const bar = ev.target.closest?.(".ed-block[data-key] > .ed-plabel");   // (a part's bar on the page: its tools, made again
-  if (bar && !bar.contains(ev.relatedTarget)) ptActs(bar);               //  as the pointer comes onto it)
-});
 document.addEventListener("contextmenu", ev => {             // (a row's menu by a right click or a long press)
   if (state.page !== "edit") return;
   const row = ev.target.closest?.(".ed-orow[data-k]");
   if (!row) return;
   ev.preventDefault();
-  edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw", true);   // (Parts ▾ in the bars: kept through a scroll)
+  edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw", true);   // (the panel held in view: kept through a scroll)
 });
 document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Alt+← → its level (Tab moves on)
   if (state.page !== "edit" || !ED.q) return;

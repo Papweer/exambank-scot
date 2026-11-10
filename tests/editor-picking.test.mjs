@@ -2,7 +2,7 @@
 // with its snaps and limits, turning, dragging into another part, the page scrolled under a drag, redrawing only what
 // changed, the page's view, and touch.
 import { web, until, frames, assert } from "./site.mjs";
-import { edit, things, where, seen, inFrame, picked, obj, words, later, apart, clickTwice, drag, openParts, check } from "./ed.mjs";
+import { edit, things, where, seen, inFrame, picked, obj, words, later, apart, clickTwice, drag, check } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;         // (Higher Physics' questions; the page's clock moved past a double click)
 
@@ -467,9 +467,9 @@ web("touch: no site bar, the editor's own at the top; a tap picks the figure, a 
   }, short);
   assert.ok(grabbed.handles > 0 && !grabbed.inside, JSON.stringify(grabbed));
   await edit(page, "modern_2026_p2_q6");
-  await page.click('[data-ed="parts"]');
+  await page.locator(".ea-propsbtn").tap();                  // (upright, the panels open from Details)
+  await until(page, () => Math.abs($(".ea-side").getBoundingClientRect().right - innerWidth) < 1, null, "the panels open");
   await page.locator(".ed-orow[data-k] .ed-olbl").nth(1).tap();
-  await openParts(page);
   const row = await page.evaluate(() => {
     const row = $('.ed-orow[aria-selected="true"][data-k]'), acts = $(".ed-oacts", row), a = acts.getBoundingClientRect();
     const under = el => { const b = el.getBoundingClientRect(); return b.right > a.left && b.left < a.right; };

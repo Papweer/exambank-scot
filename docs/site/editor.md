@@ -67,32 +67,38 @@ bigger screen. While open it sets `maximum-scale=1`, so iOS does not zoom into a
 
 ```
 the site's bar (none on a touch screen)
-┌ way back · the question's name ──────────────── Parts ▾ │ ↶ ↷ │ Versions ⋯  saved state  Save ┐
+┌ way back · the question's name ─────────────────────────────────── ↶ ↷ │ Versions ⋯  saved state  Save ┐
 │ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − Fit + │
-│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ──────────────────── Layout ▾ Duplicate Delete │
-│   typing, in its place: B I U x² x₂ │ √ Inline formula Ω Symbols │ Aa ≡▾  an aid's word ── Esc ends│
-└────────────────────────────────────────────────────────────────────────────────────────────────────┘
-┌ the sheets ─────────────────────────────────────────────┐ ┌ This question: 8 marks · unit ▾ ┐
-│ Question text   [the stem's sheet]                       │ │ Part (b)(i)                      │
-│ (a)             [(a)'s sheet]                            │ │ Marks        − 2 marks +         │
-│ Marking (a)     [the header and (a)'s marking row]       │ │ Topic                            │
-│ (b) …                                                    │ │ [Selecting and presenting …   ▾] │
-└──────────────────────────────────────────────────────────┘ └──────────────────────────────────┘
+│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ── Layout ▾ Duplicate Delete │ ┌ This question ▾ ──────┐
+│   typing, in its place: B I U x² x₂ │ √ Ω │ Aa ≡▾ ─────── Esc ends            │ │ Part (b)(i)    − 2 +  │
+└───────────────────────────────────────────────────────────────────────────────┘ │ Topic [Selecting … ▾] │
+┌ the sheets ───────────────────────────────────────────────────────┐            │ Kind  [Analysis    ▾] │
+│ Question text   [the stem's sheet]                                │            │ ☐ Non-routine ☐ Chall.│
+│ (a) ↑ ↓ + ↳ ⋯   [(a)'s sheet]                                     │            │ More ⌄ Relationships  │
+│ Marking (a)     [the header and (a)'s marking row]                │            └───────────────────────┘
+│ (b) …                                                             │            ┌ Parts  8 marks ───────┐
+└───────────────────────────────────────────────────────────────────┘            │ Question text         │
+                                                                                 │ (a)      3 marks ↑ ↓ ⋯│
+                                                                                 └───────────────────────┘
 ```
 
-- **The bar** (`edPageHtml`). First row: the way back and title; a click renames (`edRename`, `meta.summary`); Parts ▾,
-  Undo and Redo, Versions, ⋯ (Show the original, Discard changes: `edMoreHtml`), the saved state (`edStatus`), Save.
-  Second, the toolbar: things to add, tools for what is picked, Snap and zoom. Third, what is picked
-  ([below](#what-is-picked)), or the text's tools while typing. On a touch screen the site's bar is not shown
+- **The bar** (`edPageHtml`). First row: the way back and title; a click renames (`edRename`, `meta.summary`); Undo and
+  Redo, Versions, ⋯ (Show the original, Discard changes: `edMoreHtml`), the saved state (`edStatus`), Save.
+  Second, the toolbar: things to add, tools for what is picked, Snap and zoom. Third, as far as the panels, what is
+  picked ([below](#what-is-picked)), or the text's tools while typing. The panels come up beside it: the bar is painted
+  and takes clicks everywhere but there (`--ea-top-h`, `--ea-side`). On a touch screen the site's bar is not shown
   (`setBare`), and the editor keeps a computer's sizes except handles and 16 px field text (an iPad zooms into smaller).
 - **Floating at the lower right:** Marking (shows or hides each part's marking, `ed-hidems`, `.ed-floatms`) and Trim
   Answer Space (`ED.trimSp`, `ed-trimsp`, on by default).
-- **The middle** holds a sheet per piece, each under its name; a click on the name picks the part. Each part's marking
+- **The middle** holds a sheet per piece, each under its name; a click on the name picks the part. A part's name has
+  its tools beside it, always shown: up, down, a part after, a sub-part, ⋯ (`ptCaption`). Each part's marking
   row is under its piece, the header over the first, unless Marking is off. A later row shows the line the scheme prints
   as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons.
-- **The panel**: the question's line at its top, then the details of the part worked on (or last, `ED.lastPart`).
+- **The panels**, one over the other. The details: the question's line, then the part worked on (or last,
+  `ED.lastPart`). Under it, the parts' list. The parts' panel keeps its whole height up to half the column; past that the
+  details' panel scrolls first, so a long part's details never push the list away.
 - **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing, so the toolbar is one
-  row on a sideways iPad. Below 1000 px the panel opens from Details.
+  row on a sideways iPad. Below 1000 px the panels open from Details.
 
 **Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled and each marking row by
 `renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a transform. Fit is
@@ -423,11 +429,12 @@ neighbour (`tbInsert`). One row and column stay.
 
 ## Parts
 
-**Parts ▾** (`ptSideHtml`, `edPartsMenu`) opens the list: Question text, then a row a part, whole name, marks, the part
-worked on lit. A click picks it and shuts the list. Add a part is its last row.
+**The parts' panel** (`ptSideHtml`) lists Question text, then a row a part, whole name, marks, the part worked on lit.
+A click picks it. Add a part is its last row.
 
 - **A row's tools**: move up, down and ⋯ (a part after, a sub-part, in or out a level, Duplicate, Delete, each saying
-  what it makes). A right click opens the same. A part's bar on the page has them too (`ptCaption`, `ptActs`).
+  what it makes). A right click opens the same. A part's bar on the page has them too, with a part after and a
+  sub-part (`ptCaption`).
 - **Keys on a row**: Alt+↑↓ move, Alt+←→ change level, Enter picks.
 - **Part** in the toolbar shows every place a part can go, naming its label and what it pushes on. A click puts it
   there, typed in at once.
@@ -466,12 +473,13 @@ The panel's top line says marks, unit and what is left (`dtTopHtml`). It, or Que
 
 - **The question**: section, marks, unit; Reset the whole question; multiple choice's answer; what is missing, each a
   click from its part.
-- **Every part** in a table: marks, topic, kind, routine, challenging, and ⌄ for skills, relationships and parts it
+- **Every part** in a table: marks, topic, kind, non-routine, challenging, and ⌄ for skills, relationships and parts it
   uses. A label the course lacks (`unlabelled`) has no column.
 
-A part picked shows its details in the panel: marks, topic and skills, kind, routine, challenging, relationships, the
-parts it uses and what a paper prints when they are left out (`given`, `dtGivens`, `givenFrame`). Skills and
-relationships show as tags with a menu (`dtSkillsPop`, `dtRelsPop`).
+A part picked shows its details in the panel: its name with its marks, − n + (the number alone); topic; kind;
+Non-routine and Challenging, two ticks on a line (unticked Non-routine is routine). Under More, folded (`ed-dtmore`) and
+naming those set: skills, relationships, the parts it uses and what a paper prints when they are left out (`given`,
+`dtGivens`, `givenFrame`). Skills and relationships show as tags with a menu (`dtSkillsPop`, `dtRelsPop`).
 
 **Derived labels** (`dtDerive`): marks the marked parts' sum; topics their topics and skills; unit the content unit with
 most marks; kind the kind with most; relationships all; routine when every part is; challenging when any is. A part's
@@ -553,8 +561,8 @@ It fails on any failed check, page error or console error. Both need a build; th
 
 ## Decisions
 
-- **The page**: an app bar over one toolbar, a third row for what is picked; each part's block; the panel the part's
-  details alone. Turned down: cards per part, a Question/Marking switch per part, floating text tools, word-processor
+- **The page**: an app bar over one toolbar, a third row for what is picked; each part's block; at the right the
+  part's details and, under them, the parts. Turned down: cards per part, a Question/Marking switch per part, floating text tools, word-processor
   menus, the parts as a sidebar.
 - **Picking**: the whole thing first, then a click again for its part; snapping on; Pick several for touch. Turned down:
   levels by double click, deepest first, gestures alone.
@@ -562,7 +570,8 @@ It fails on any failed check, page error or console error. Both need a build; th
   aids.
 - **Tables and options**: bars round the table, plus strips, moved by bars; options reordered by swapping contents.
 - **Adding**: click where it goes, snapped to a place between rows.
-- **Parts**: a list under Parts ▾ with ↑ ↓ ⋯ always in view; Part shows every place on the page.
+- **Parts**: a panel of their own under the details, ↑ ↓ ⋯ always in view (before, a list under Parts ▾ in the bar);
+  Part shows every place on the page.
 - **Details**: the panel's top line opening a window with every part's table; a part's in the panel.
 - **Saving is explicit**, with drafts.
 - **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people. Before

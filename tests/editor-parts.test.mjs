@@ -4,7 +4,7 @@
 // question's parts and marking; a part's bar on the page; frames no part owns (merged marking rows, sources) kept;
 // renaming a question; a part's skills; and what a copy keeps of what its pages need.
 import { web, frames, assert } from "./site.mjs";
-import { edit, where, seen, openParts, check, until, soon, status, textIn, save } from "./ed.mjs";
+import { edit, where, seen, check, until, soon, status, textIn, save } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true, context = { reducedMotion: "reduce" };   // (the page scrolled to a part at once)
 const Q = page => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.marks])) })));
@@ -12,7 +12,6 @@ const named = label => label.split(".").map(x => `(${x})`).join("");
 const partOf = (q, label) => q.parts.find(p => p.label === label);
 // a part picked in the sidebar: its details in the panel
 async function pickPart(page, k) {
-  await openParts(page);
   await page.click(`.ed-orow[data-k="${k}"] .ed-olbl`);
   await until(page, k => document.querySelector(".ea-side .ed-phead b")?.textContent === `Part ${k.split(".").map(x => `(${x})`).join("")}`, k, `${k}'s details in the panel`);
 }
@@ -32,7 +31,7 @@ web("details: the window's table, every part's, the page under it still; a mark 
   await page.selectOption(`.ed-dt tr[data-k="${k}"] select[data-dt="topic"]`, topic);
   q1 = await Q(page);
   assert.ok(partOf(q1, k).meta.topic === topic && q1.meta.topics.includes(topic), "the topic set, the question's topics follow");
-  await page.click(`.ed-dt tr[data-k="${k}"] [data-dt-act="demand"][data-v="non"]`);
+  await page.click(`.ed-dt tr[data-k="${k}"] .check:has([data-dt="nonroutine"])`);
   q1 = await Q(page);
   assert.ok(partOf(q1, k).meta.routine === false && q1.meta.routine === false, "non-routine, so is the question");
   await page.keyboard.press("Control+z");
@@ -70,6 +69,7 @@ web("details: nothing picked, the panel keeps the part last picked in; its print
   // a later part uses an earlier one; what is printed for it, its power raised; a formula in it typeset, drawn and kept
   const [later, uses] = await page.evaluate(() => { const ps = ED.q.parts.filter(p => ED.q.pieces[p.label] && !ED.q.parts.some(c => c.parent === p.label)); return [ps.at(-2).label, ps[0].label]; });
   await pickPart(page, later);
+  await page.click(".ea-side .dt-rare > summary");            // (what it depends on, under More)
   await page.click(`.ea-side [data-dt-act="dep"][data-v="${uses}"]`);
   await page.fill('.ea-side textarea[data-dt="given"]', "The mass of nucleus X is 3.9 x 10^-25 kg.");
   await page.locator('.ea-side textarea[data-dt="given"]').blur();
@@ -91,7 +91,6 @@ web("parts: one moved up by its tool takes the name of the one before, which tak
   // B uses the last of A's; C moved up is B, B (with what it uses) is C
   await page.evaluate(([B, uses]) => edChange(q => { q.parts.find(p => p.label === B).depends_on = [uses]; }), [B, sub.at(-1)]);
   const cText = (await textIn(page, `q:${Cc}`)).id;
-  await openParts(page);
   await page.click(`.ed-orow[data-k="${Cc}"] .ed-oacts [data-op="up"]`);
   const q1 = await Q(page);
   const moved = await page.evaluate(([id, B]) => ({ text: ED.q.pieces[B].objects.some(o => o.id === id), slots: ED.q.pieces[B].objects.filter(o => o.t === "slot").map(o => o.part),
@@ -101,14 +100,12 @@ web("parts: one moved up by its tool takes the name of the one before, which tak
   check(moved.was.includes(`was ${named(Cc)}`) && moved.was.includes(`was ${named(B)}`), "after the move each relabelled row says what it was", moved.was);
   await page.keyboard.press("Control+z");
   // the first sub-part deleted from its menu: the second takes its name, and carries its lead-in's label
-  await openParts(page);
   await page.click(`.ed-orow[data-k="${sub[0]}"]`, { button: "right" });
   await page.click(`.pop [data-op="remove"][data-k="${sub[0]}"]`);
   const gone = await page.evaluate(k => ({ labels: ED.q.parts.map(p => p.label), slots: ED.q.pieces[k].objects.filter(o => o.t === "slot" && o.k === "label").map(o => o.part).sort() }), sub[0]);
   check(gone.labels.join() === [A, ...sub.slice(0, -1), B, ...tops.slice(2)].join() && gone.slots.join() === [A, sub[0]].join(), `${named(sub[0])} deleted, ${named(sub[1])} is ${named(sub[0])} and carries ${named(A)}'s label`, gone);
   await page.keyboard.press("Control+z");
   // B in a level: under A, the next of its sub-parts, its text at the last one's indent
-  await openParts(page);
   await page.focus(`.ed-orow[data-k="${B}"]`);               // (a row's level by the keyboard: Alt+→)
   await page.keyboard.press("Alt+ArrowRight");
   const ind = await page.evaluate(([A, n, last]) => { const k = ED.q.parts.filter(p => p.parent === A).map(p => p.label)[n], p = ED.q.pieces[k], t = p?.objects.find(o => o.t === "text"), t2 = ED.q.pieces[last].objects.find(o => o.t === "text");
@@ -207,9 +204,9 @@ web("a new question has no parts till Add parts, its marking its own with the sc
   await until(page, () => !ET, null, "typing ended");
   await page.mouse.click(5, 300);
   assert.ok(await soon(page, () => !ED.q.pieces.a) && await page.evaluate(() => ED.q.pieces["a.i"].objects.filter(o => o.k === "label").map(o => o.part).join() === "a,a.i"), "left empty it folds away, the label back on the part under it");
-  const barHeights = await page.evaluate(() => { const bar = $('.ed-block[data-key="b"] > .ed-plabel'), acts = bar.querySelector(".ed-oacts") || bar.appendChild(html('<span class="ed-oacts"><button class="iconbtn"></button></span>').firstChild), was = bar.offsetHeight;
-    acts.style.display = "flex"; const on = bar.offsetHeight; acts.style.display = ""; return [was, on]; });   // (its tools shown, as on hover)
-  assert.equal(barHeights[0], barHeights[1], "pointing at a part's letter moves nothing");
+  const barHeights = await page.evaluate(() => { const bar = $('.ed-block[data-key="b"] > .ed-plabel'), acts = bar.querySelector(".ed-oacts"), on = bar.offsetHeight;
+    acts.style.display = "none"; const off = bar.offsetHeight; acts.style.display = ""; return [on, off]; });
+  assert.equal(barHeights[0], barHeights[1], "a part's tools in its bar make it no taller");
   const table = await page.evaluate(() => { const fk = "q:stem", at = { fk, x: 24, y: 40, room: 300, line: 40, move: [], below: 8, next: 0, last: 30, bottom: 30 }; tbNew(at);
     const t = ED.q.pieces.stem.objects.find(o => o.t === "table"); return { cells: t.cells.length, each: t.cells.every(c => c.children.length === 1 && c.children[0].t === "text"), ids: new Set(t.cells.map(c => c.children[0].id)).size === t.cells.length }; });
   assert.deepEqual(table, { cells: 9, each: true, ids: true }, "a new table has a text in each cell");
@@ -226,7 +223,7 @@ web("a new question has no parts till Add parts, its marking its own with the sc
   await page.keyboard.press("Escape");
   await until(page, () => document.querySelector('.ed-addstem[data-pt="stem"]'), null, "the line to add the question's text");
   assert.ok(await page.evaluate(() => !ED.q.pieces.stem && ED.q.pieces.a.objects.some(o => o.k === "num")), "Add parts with the question's text left empty folds it away, its number on (a)");
-  const tools = await page.evaluate(() => { const bar = $('.ed-block[data-key="a"] > .ed-plabel'); ptActs(bar); return $$(".ed-oacts button", bar).map(b => b.dataset.op || "more").join(); });
+  const tools = await page.evaluate(() => { const bar = $('.ed-block[data-key="a"] > .ed-plabel'); return $$(".ed-oacts button", bar).map(b => b.dataset.op || "more").join(); });
   check(/after/.test(tools) && /sub/.test(tools), "a part's bar on the page has Add a part and Add a sub-part", tools);
   const numOn = () => page.evaluate(() => Object.entries(ED.q.pieces).filter(([, p]) => p.objects?.some(o => o.k === "num")).map(([k]) => k).join());
   await page.evaluate(() => ptDo("down", "a"));

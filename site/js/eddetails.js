@@ -1,9 +1,10 @@
 // The question's details (docs/site/editor.md, "The question's details"): at the right panel's top, a line saying what
 // it has (its marks, unit, what is left to do), opening a window over the editor, its facts in its title line (a
 // multiple-choice question's answer and labels under it) and every part's details in a table (marks, topic, kind,
-// routine or not, challenging, where the course has them: labelled; a row's ⌄ for the skills across it, the
-// relationships used and what it depends on); and a part's, in the right panel under that line, one a line, when the
-// part is picked (its name on the page, its row in Parts) or something in it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question
+// non-routine, challenging, where the course has them: labelled; a row's ⌄ for the skills across it, the
+// relationships used and what it depends on); and a part's, in the right panel under that line, its marks by its name
+// and the rarer fields folded under More, when the part is picked (its name on the page, its row in Parts) or
+// something in it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question
 // is one marked part. The question's own topics, unit, kind, relationships, marks and demand follow from its parts'. What a question still lacks
 // (dtWarnings, bank.js: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card
 // in My questions. The parts themselves (added, moved, removed): edparts.js.
@@ -63,9 +64,9 @@ const dtKindOpts = cur => `<option value="">No kind</option>${(C.tax.kinds || []
 const dtSelect = (f, key, opts, aria) => `<span class="field select"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
 const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
 const dtWhose = key => key === "q" ? "the question" : label(key);
-function dtMarksHtml(key) {
-  const p = key === "q" ? ED.q : dtPart(ED.q, key);
-  return `<span class="stepper">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${p.marks ? "" : "disabled"}`)}<output>${p.marks ? plural(p.marks, "mark") : "No marks"}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
+function dtMarksHtml(key) {                                 // (the number alone: what it counts is named beside it, the
+  const p = key === "q" ? ED.q : dtPart(ED.q, key), n = p.marks || 0;   //  maintainer's bug list, 2026-11-10)
+  return `<span class="stepper">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${n ? "" : "disabled"}`)}<output aria-label="${plural(n, "mark")}">${n}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
 }
 // the skills it tests besides its topic: those chosen, and Add or Change for a menu of the course's, as Relationships
 // (the maintainer, 2026-11-06: AH Chemistry's ten as chips ran long)
@@ -80,7 +81,12 @@ function dtSkillsPop(key) {                                 // the course's skil
       `<label class="check dt-rel"><input type="checkbox" data-dt="skill" data-k="${key}" value="${esc(t)}" ${on.includes(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span>${esc(topicName(t))}</span></label>`).join("")}</div>
     <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
-const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""} title="Fewer than half of candidates get it right"`, "Challenging");
+// non-routine and challenging, two ticks of one kind on a line (the maintainer's bug list, 2026-11-10: a routine part
+// unticked, as one not yet said)
+const DT_HARD = "Fewer than half of candidates get it right";
+const dtNonRoutineAttrs = key => `data-dt="nonroutine" data-k="${key}" ${dtDemand(ED.q, key) === "non" ? "checked" : ""}`;
+const dtHardAttrs = key => `data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""}`;
+const dtFlagsHtml = key => `<div class="dt-flags">${labelled("routine") ? checkbox(dtNonRoutineAttrs(key), DEMAND_NAMES.non) : ""}${labelled("challenging") ? checkbox(`${dtHardAttrs(key)} title="${DT_HARD}"`, "Challenging") : ""}</div>`;
 function dtRelsTags(key) {
   const rels = dtGet(ED.q, key, "formulas");
   return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" role="img" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
@@ -101,17 +107,22 @@ function dtDepsHtml(key) {                                  // the earlier parts
       <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The result from ${named}">${esc(runsText(p.given))}</textarea>
       ${p.given?.length ? `<span class="dt-givenp" data-k="${key}"></span>` : ""}</label>` : ""}`;
 }
-function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
-                                                           // relationships where the course has them: none in Computing Science)
+// a marked part's fields, one under another (skills and relationships where the course has them: none in Computing
+// Science): in the window all of them; in the panel its marks by its name (dtPartHtml) and the skills, relationships
+// and what it depends on folded under More, saying which are set (the maintainer's bug list, 2026-11-10: the panel
+// shorter, for the parts' list under it)
+function dtFieldsHtml(key, panel = false) {
   const q = ED.q, fld = (l, body) => `<div class="ed-fld"><span>${l}</span>${body}</div>`;
-  return `${key === "q" && !ptWhole(q) && !dtMarkedWhole(q) ? "" : fld("Marks", dtMarksHtml(key))}
+  const skills = Object.keys(C.tax.topics).some(dtIsSkill), rels = Object.keys(C.tax.formulas || {}).length;
+  const rare = `${skills ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}${rels ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
+  const set = [skills && dtGet(q, key, "skills").length && "Skills", rels && dtGet(q, key, "formulas").length && C.profile.rels.group,
+               key !== "q" && dtPart(q, key).depends_on?.length && "Depends on"].filter(Boolean);
+  return `${panel || (key === "q" && !ptWhole(q) && !dtMarkedWhole(q)) ? "" : fld("Marks", dtMarksHtml(key))}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
-    ${Object.keys(C.tax.topics).some(t => t.startsWith("SKILLS.")) ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
-    ${labelled("routine") ? fld("Routine or non-routine", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`) : ""}
-    ${labelled("challenging") ? dtChallengingHtml(key) : ""}
-    ${Object.keys(C.tax.formulas || {}).length ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}
-    ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
+    ${labelled("routine") || labelled("challenging") ? dtFlagsHtml(key) : ""}
+    ${!rare ? "" : panel ? `<details class="ed-fold dt-rare" data-ed-fold="dtmore" ${store.get("ed-dtmore") ? "open" : ""}><summary>More${icon("down", "caret")}<span class="dim">${esc(set.join(" · "))}</span></summary>
+      <div class="dt-fields">${rare}</div></details>` : rare}`;
 }
 
 // ---------- over the question: a line, opening into its details and every part's ----------
@@ -143,7 +154,7 @@ function dtCardHtml() {                                   // the window's: the q
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
   const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
-  const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 20) + (hard ? 0 : 8);   // (a label's column given to topic and kind)
+  const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 10) + (hard ? 0 : 10);   // (a label's column given to topic and kind)
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
     if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(sum(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null), x => x.marks), "mark")}</td></tr>`;
@@ -151,12 +162,12 @@ function dtEveryHtml() {                                    // every part's deta
       ${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}<div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div></div></td></tr>` : "";   // (the skills, the widest, across the row and first: the maintainer)
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
-      ${demand ? `<td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>` : ""}
-      ${hard ? `<td><label class="check" title="Fewer than half of candidates get it right"><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging"><span class="box">${icon("check")}</span></label></td>` : ""}
+      ${demand ? `<td><label class="check"><input type="checkbox" ${dtNonRoutineAttrs(k)} aria-label="${label(k)} non-routine"><span class="box">${icon("check")}</span></label></td>` : ""}
+      ${hard ? `<td><label class="check" title="${DT_HARD}"><input type="checkbox" ${dtHardAttrs(k)} aria-label="${label(k)} challenging"><span class="box">${icon("check")}</span></label></td>` : ""}
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
-  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${22 + free / 2}%"><col style="width: ${19 + free / 2}%">${demand ? '<col style="width: 20%">' : ""}${hard ? '<col style="width: 8%">' : ""}<col style="width: 5%"></colgroup>
-    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th>${demand ? "<th>Routine</th>" : ""}${hard ? '<th title="Fewer than half of candidates get it right">Challenging</th>' : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${27 + free / 2}%"><col style="width: ${22 + free / 2}%">${demand ? '<col style="width: 10%">' : ""}${hard ? '<col style="width: 10%">' : ""}<col style="width: 5%"></colgroup>
+    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th>${demand ? "<th>Non-routine</th>" : ""}${hard ? `<th title="${DT_HARD}">Challenging</th>` : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // The details' window over the editor, not opened in place over the question (where it pushed the question down: the
 // maintainer, 2026-10-26), wide enough for every part's table; drawn again with the panels (edPanels), closed by its ✕,
@@ -184,14 +195,15 @@ document.addEventListener("click", ev => { if (ev.target.classList?.contains("dt
 onRoute(to => { if (to.page !== "edit") DT.top = false; });
 
 // ---------- in the panel: a picked part's details (a lead-in: its sub-parts); a question of no parts' own ----------
-const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b></div><div class="dt-fields">${dtFieldsHtml("q")}</div></div>`;
+// (its name as the site's panels name theirs, its marks at its right: the maintainer's bug list, 2026-11-10)
+const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b>${dtMarksHtml("q")}</div><div class="dt-fields">${dtFieldsHtml("q", true)}</div></div>`;
 function dtPartHtml(key) {
   const q = ED.q, p = dtPart(q, key);
   if (!p) return "";
   const kids = q.parts.filter(x => x.parent === key), total = sum(q.parts.filter(x => x.label.startsWith(`${key}.`) && x.marks != null), x => x.marks);
-  const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b>${kids.length ? `<span class="dim">a lead-in · ${plural(total, "mark")}</span>` : ""}</div>`;   // (a marked part's fields say the rest: the maintainer)
+  const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b>${kids.length ? `<span class="dim">a lead-in · ${plural(total, "mark")}</span>` : dtMarksHtml(key)}</div>`;
   if (kids.length) return `<div class="ed-details">${head}<p class="hint">A lead-in: its sub-parts carry the marks.</p><div class="dt-kids">${kids.map(k => `<button class="dt-kid" data-pt="pick" data-k="${k.label}"><b>${esc(label(k.label))}</b><span class="dim">${esc(dtSummaryLine(k.label) || "lead-in")}</span>${icon("right")}</button>`).join("")}</div></div>`;
-  return `<div class="ed-details">${head}<div class="dt-fields">${dtFieldsHtml(key)}</div></div>`;
+  return `<div class="ed-details">${head}<div class="dt-fields">${dtFieldsHtml(key, true)}</div></div>`;
 }
 const dtDepth = key => key.split(".").length - 1;
 
@@ -234,7 +246,6 @@ document.addEventListener("click", ev => {
   if (a === "top") { DT.top = !DT.top; return edPanels(); }
   if (a === "more") { DT.more = DT.more === k ? null : k; return edPanels(); }
   if (a === "marks") return edChange(q => dtSetMarks(q, k, +d), { merge: `marks:${k}` });
-  if (a === "demand") return edChange(q => dtSet(q, k, "routine", dtDemand(q, k) === v ? null : v === "routine"));
   if (a === "dep") return edChange(q => { const p = dtPart(q, k), s = p.depends_on || []; p.depends_on = s.includes(v) ? s.filter(x => x !== v) : [...s, v].sort((x, y) => dtKeys(q).indexOf(x) - dtKeys(q).indexOf(y));
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
@@ -245,6 +256,7 @@ document.addEventListener("change", ev => {
   const t = ev.target, f = t.dataset?.dt, k = t.dataset?.k;
   if (!f) return;
   if (f === "topic" || f === "kind") return edChange(q => dtSet(q, k, f, t.value || null));
+  if (f === "nonroutine") return edChange(q => dtSet(q, k, "routine", !t.checked));
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "skill") return edChange(q => { const s = dtGet(q, k, "skills"); dtSet(q, k, "skills", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });

@@ -314,10 +314,17 @@ body.ed-dragging .ed-tag { display: none; }
 
 /* ---------- the page: under the site's bar, the editor's bar and toolbar; the question; the panel ---------- */
 .main.ea-main-page { padding: 0; }
-.ea-bar { position: sticky; top: var(--under-nav); z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 10px var(--gutter) 8px;
-          background: var(--base); border-bottom: 1px solid var(--surface1); }
+/* the third row as far as the panel, which comes up beside it (the maintainer's bug list, 2026-11-10: the room on the
+   right the panel's): the bar painted, and its rows taking clicks, all but there, so the panel shows and takes its own;
+   the rows meet, a click between them never reaching the page under the bar */
+.ea { --ea-side: 300px; }
+.ea-bar { position: sticky; top: var(--under-nav); z-index: 30; display: flex; flex-direction: column; padding: 0 var(--gutter); pointer-events: none;
+          background: linear-gradient(var(--base) 0 0) 0 0 / 100% var(--ea-top-h, 100%) no-repeat,
+                      linear-gradient(var(--base) 0 0) 0 0 / calc(100% - var(--gutter) - var(--ea-side)) 100% no-repeat; }
+.ea-bar > .ea-row { pointer-events: auto; }
 .ea-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; min-width: 0; }
-.ea-app { gap: 6px 8px; }
+.ea-app { gap: 6px 8px; padding: 10px 0 3px; }
+.ea-tools { padding: 3px 0 6px; }
 .ea-title { flex: 0 1 auto; min-width: 0; }
 .ea-title h1 { font-size: 1.3em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the title renames the question: a click on it, its field in its place (edRename); the button its padding past the
@@ -347,7 +354,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-text [data-tx="sub"] sub { top: .38em; }
 .ed-charbtn { font: 600 13px/1 var(--font) !important; }
 .ed-alignbtn { gap: 2px; padding-inline: 6px !important; }
-:is(.ed-alignbtn, .ea-partsbtn, .ed-wallsbtn) .caret { width: 12px; height: 12px; }
+:is(.ed-alignbtn, .ed-wallsbtn) .caret { width: 12px; height: 12px; }
 .ed-alignpop { width: auto; min-width: 0; }
 .ed-wallsbtn { gap: 4px; }
 .ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
@@ -360,18 +367,14 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-floatms .ed-msbtn[aria-pressed="false"] { color: var(--subtext0); }
 .ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone, the maintainer) */
 .ea-drawers { display: none; align-self: center; gap: 6px; }
-/* Parts ▾: the parts' list, under its button at the bar's right */
-.ea-partsm { position: relative; }
-.ea-partsm > .ea-parts { display: none; position: absolute; z-index: 45; top: calc(100% + 6px); right: 0; width: 340px; max-height: min(70vh, 600px); overflow-y: auto;
-                         overscroll-behavior-y: none; border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
-.ea-partsm.open > .ea-parts { display: flex; }
 /* what is picked: its settings, the bars' third row (Layout ▾, Reset, Duplicate, Delete at its right) */
 /* its room one line, kept picked or not: the page under the bars never moves as something is picked, so a click again,
    a Shift-click or a drag lands where it was aimed; settings longer than a line (a table's, or on a narrow screen) lie
    over the page's top rather than push it down */
-.ea-props { position: relative; height: 40px; padding-top: 6px; border-top: 1px solid var(--surface0); font-size: 13px; }
+.ea-props { position: relative; height: 49px; margin: 0 calc(var(--ea-side) + 16px) 0 calc(-1 * var(--gutter)); padding: 7px 0 8px var(--gutter);
+             border-bottom: 1px solid var(--surface1); background: linear-gradient(var(--surface0) 0 0) var(--gutter) 0 / 100% 1px no-repeat; font-size: 13px; }
 .ea-pick:empty::before { content: "Pick something on the page for its settings"; color: var(--overlay1); }
-.ea-pick > .ed-props { position: absolute; z-index: 2; left: 0; right: 0; top: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+.ea-pick > .ed-props { position: absolute; z-index: 2; left: var(--gutter); right: 0; top: 7px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px;
                         padding-bottom: 6px; background: var(--base); }
 .ea-pick > .ed-props > * { flex: none; }
 .ea-props .ed-path { display: none; }
@@ -395,14 +398,21 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props details.ed-fold > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }
 .ea-props details.ed-fold > .ed-props .ed-num { width: auto; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.ea-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
+.ea-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--ea-side); gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
 .ea-desk .desk { min-height: 60svh; padding: 18px 12px; }
 /* the question kept in its pane, the lighter ground (the maintainer, 2026-11-05): what is wider (zoomed in, a picture past
    the paper) scrolled across in it, from its left; nothing drawn over the bars, the panel or the page's foot */
 .ed-desk { overflow-x: auto; overflow-y: hidden; }
 .ed-stack { align-items: safe center; }
-.ea-side { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 16px); max-height: calc(100dvh - var(--sticky-top) - var(--ea-bar-h, 96px) - 32px);
-                      overflow-y: auto; overscroll-behavior-y: none; padding: 12px; }
+/* the column at the right, its top the third row's (edPageChrome's --ea-top-h): the details' panel over the parts'; the
+   parts' whole up to half the column, the details scrolled in their panel first, so a long part's never pushes the
+   parts' list away (the maintainer's bug list, 2026-11-10) */
+.ea-side { --ea-side-h: calc(100dvh - var(--under-nav) - var(--ea-top-h, 96px) - 16px);
+           position: sticky; top: calc(var(--under-nav) + var(--ea-top-h, 96px)); margin-top: calc(var(--ea-top-h, 96px) - var(--ea-bar-h, 96px) - 16px);
+           display: flex; flex-direction: column; gap: 10px; max-height: var(--ea-side-h); }
+.ea-side > .panel { padding: 12px; overflow-y: auto; overscroll-behavior-y: none; }
+.ea-dpanel { flex: 0 1 auto; }
+.ea-ppanel { flex: none; max-height: calc((var(--ea-side-h) - 10px) / 2); }
 .ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
                 margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
 .ed-pickstrip[hidden] { display: none; }
@@ -426,13 +436,16 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
   .ea-bar :is(.btn.ghost, .ea-text .btn) { padding-inline: 5px; }
   .ea-bar .iconbtn { width: 30px; }
   .ea-bar .ed-sep { margin: 0 3px; }
-  .ea-body { grid-template-columns: minmax(0, 1fr) 280px; }
+  .ea { --ea-side: 280px; }
 }
 @container app (max-width: 999px) {                         /* (the panel over the page, from Details) */
   .ea-body { grid-template-columns: minmax(0, 1fr); }
+  .ea-bar { background: var(--base); }
+  .ea-props { margin-right: 0; padding-right: var(--gutter); }
   .ea-drawers, .ea-propsbtn { display: inline-flex; }
   .ea-side .ea-dhead { display: flex; }
-  .ea-side { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; border-radius: 0; box-shadow: var(--shadow-pop);
+  .ea-side { --ea-side-h: calc(100dvh - 42px - var(--ctl)); position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; margin: 0;
+             padding: 12px; background: var(--base); box-shadow: var(--shadow-pop);
              transform: translateX(105%); transition: transform .2s ease; visibility: hidden; }
   .ea-side.open { transform: none; visibility: visible; }
   .ed-addgroup .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -442,15 +455,24 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 
 /* ---------- the question's details (eddetails.js): a line over the question opening into them and every part's in a
    table; a part's in the panel; the relationships' list ---------- */
-.dt-top { margin: 0 0 12px; }
+.dt-top { margin: 0 0 8px; }
 .dt-top .dt-topline { flex-wrap: wrap; }
 .dt-top .dt-topline > span:not(.dt-tmore) { order: 3; flex: 1 1 100%; white-space: normal; }   /* (the panel's width: its facts under it, whole) */
-.ea-side .ed-phead b { font-size: 1.35em; font-weight: 700; }
-.ea-side .dt-fields { gap: 8px; }
-.ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, .tabs, select[data-dt="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
+.ea-side .ed-phead { flex-direction: row; align-items: center; gap: 8px; min-height: var(--ctl-sm); }   /* (its name as the site's panels' titles, its
+   marks at its right: the maintainer's bug list, 2026-11-10) */
+.ea-side .ed-phead b { flex: 1; min-width: 0; font-size: 1em; font-weight: 600; }
+.ea-side .ed-details { gap: 7px; }
+.ea-side .dt-fields { gap: 5px; }
+.ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, select[data-dt="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
   display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }   /* (a name and its control on a line; the topic's
    long names its whole width, under its name) */
-.ea-side .dt-fields > .ed-fld:has(.dt-demand) > span:first-child { display: none; }   /* (Routine / Non-routine names itself) */
+.dt-flags { display: flex; flex-wrap: wrap; gap: 4px 18px; }   /* (non-routine and challenging: two ticks on a line) */
+.dt-rare > summary { display: flex; align-items: center; gap: 4px; list-style: none; }   /* (the rarer fields, folded: those set named) */
+.dt-rare > summary::-webkit-details-marker { display: none; }
+.dt-rare > summary .caret { flex: none; width: 12px; height: 12px; }
+.dt-rare[open] > summary .caret { transform: rotate(180deg); }
+.dt-rare > summary .dim { min-width: 0; margin-left: 4px; overflow: hidden; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+.dt-rare[open] > summary { margin-bottom: 8px; }
 .ea-side .dt-fields .field.select { width: 100%; }
 .ea-side .dt-skills { gap: 4px; }
 .ea-side .dt-skills .tag { height: auto; max-width: 100%; white-space: normal; text-align: left; }   /* (a long skill's name on two lines in
@@ -478,8 +500,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-dt tr.on { background: var(--mantle); }
 .ed-dt tr.on th .ed-cname b { color: var(--accent); }
 .ed-dt .field.select { width: 100%; min-width: 0; height: var(--ctl-sm); }
-.ed-dt .dt-demand { display: flex; width: 100%; font-size: .84em; }
-.ed-dt .dt-demand button { flex: 1; min-width: 0; padding-left: 2px; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; }
 .ed-dt .stepper { display: flex; align-items: center; width: 100%; }
 .ed-dt .stepper output { flex: 1; min-width: 0; text-align: center; white-space: nowrap; font-size: .92em; }
 .ed-dt .stepper .iconbtn { flex: none; width: 24px; }
@@ -496,7 +516,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-fields .field { height: var(--ctl-sm); }
 .dt-deps .chip { height: 26px; font-size: .88em; background: var(--base); border-color: var(--surface1); }
 .dt-deps .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-.dt-demand button { font-size: .9em; }
 .dt-rels, .dt-skills { align-items: center; }
 .dt-rels .tag, .dt-skills .tag { font-size: .86em; }
 .dt-rels > .btn, .dt-skills > .btn { background: var(--base); border-color: var(--surface1); }   /* (Add or Change: a field's white, never the panel's own grey) */
@@ -529,16 +548,17 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-vnone { padding: 4px 4px 6px; }
 .ed-code { font-family: sqa-code, monospace; font-weight: bold; }   /* (the Code tool: set as code, Computing Science) */
 
-/* ---------- the parts' list (edparts.js, in Parts ▾): a row a part, its whole name under its lead-in, its marks, its
-   ↑ ↓ ⋯ always in view; what a change did ---------- */
-.ed-outline { flex-direction: column; gap: 4px; padding: 8px; }
-.ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 4px 8px; }
+/* ---------- the parts' list (edparts.js, in the panel under the part's details): a row a part, its whole name under
+   its lead-in, its marks, its ↑ ↓ ⋯ always in view; what a change did ---------- */
+.ed-outline { display: flex; flex-direction: column; gap: 4px; }
+.ea-side .ed-outline { margin: 0 -4px; }
+.ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 4px 2px; }
 .ed-otitle { font-weight: 600; }
 .ed-ototal { color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; }
 .ed-ohelp { display: inline-flex; color: var(--overlay1); cursor: help; }
 .ed-ohelp .icon { width: 16px; height: 16px; }
 .ed-orows { position: relative; display: flex; flex-direction: column; gap: 1px; }
-.ed-orow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 4px 2px calc(8px + var(--d, 0) * 16px); border-radius: 8px;
+.ed-orow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 4px 2px calc(8px + var(--d, 0) * 16px); border-radius: 8px;
            outline: none; cursor: pointer; transition: transform .14s ease; }
 .ed-orow:hover { background: var(--surface0); }
 .ed-orow[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--base)); }
@@ -552,10 +572,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-oacts .iconbtn:hover:not(:disabled) { background: var(--surface1); color: var(--text); }
 .ed-oacts .iconbtn:disabled { opacity: .3; }
 .ed-oacts .iconbtn .icon { width: 14px; height: 14px; }
-.ed-plabel > .ed-oacts { display: none; margin: -3px 0 -3px auto; }   /* (a part's bar on the page: its row's tools, on hover, taller than its row: nothing moves) */
-@media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
-@media (pointer: coarse) { .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; } }   /* (no hover: the part worked on's tools in view; its
-   rows and their tools a computer's size) */
+.ed-plabel > .ed-oacts { margin: -4px 0 -4px auto; }   /* (a part's bar on the page: its row's tools, always in view, taller than its row: the
+   rows apart as before) */
 .ed-pwhole { display: flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1px dashed var(--surface1); border-radius: 6px; background: none;
               color: var(--subtext0); font: inherit; cursor: pointer; }   /* (one part alone, in its bar: making it the question itself) */
 .ed-pwhole:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
