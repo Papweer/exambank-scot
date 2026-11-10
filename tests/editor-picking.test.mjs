@@ -2,7 +2,7 @@
 // with its snaps and limits, turning, dragging into another part, the page scrolled under a drag, redrawing only what
 // changed, the page's view, and touch.
 import { web, until, frames, assert } from "./site.mjs";
-import { edit, things, where, seen, inFrame, picked, obj, words, later, apart, clickTwice, drag, openParts } from "./ed.mjs";
+import { edit, things, where, seen, inFrame, picked, obj, words, later, apart, clickTwice, drag, openParts, check } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;         // (Higher Physics' questions; the page's clock moved past a double click)
 
@@ -71,6 +71,47 @@ web("copy and paste make a new text of its own; a right click lists everything u
   p = await where(page, t.labels.at(-1));
   await page.mouse.click(p.x, p.y, { button: "right" });
   assert.ok(await page.$$eval(".ed-hereitem", els => els.length) >= 2, "the figure and its label listed");
+});
+
+web("pasted things go where they are pasted: under what is picked, a question's text into a marking cell fitted to it, the marks beside the lines under it moved down with them; with nothing picked, at the pointer in another part; words copied typing keep their formula; words from elsewhere a new text, $…$ a formula", { at, clock }, async page => {
+  await edit(page, "modern_2026_p2_q6");
+  const boxes = fk => page.evaluate(fk => edBoxes(edSurfaceOf({ fk })).filter(b => b.fk === fk && b.o.t !== "slot" && b.o.t !== "table").map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })), fk);
+  const clash = (bs, ids) => bs.filter(b => ids.includes(b.id)).flatMap(m => bs.filter(r => !ids.includes(r.id) && Math.min(m.x + m.w, r.x + r.w) - Math.max(m.x, r.x) > 2 && Math.min(m.y + m.h, r.y + r.h) - Math.max(m.y, r.y) > 2).map(r => r.id));
+  const sels = () => page.evaluate(() => ED.sels.map(r => r.id));
+  const src = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "text").id);
+  let p = await seen(page, src);
+  await page.mouse.click(p.x, p.y);
+  await page.keyboard.press("Control+c");
+  const cell = await page.evaluate(() => { const t = ED.q.ms.b.objects.find(o => o.t === "table"), c = t.cells.find(c => c.r === 0 && c.children?.filter(x => x.t === "text").length > 3);
+    const first = c.children.filter(x => x.t === "text").sort((a, b) => a.y - b.y)[0]; return { id: first.id, under: c.children.filter(x => x.t === "text" && x.y > first.y + 5).map(x => x.id) }; });
+  const before = await boxes("ms:b");
+  p = await seen(page, cell.id);
+  await later(page);
+  await page.mouse.click(p.x, p.y);
+  await page.keyboard.press("Control+v");
+  const into = await page.evaluate(() => { const r = ED.sels[0], c = edCellOf(r.fk, r.id), o = edObj(r), [x0, , x1] = edCellBox(c.t, c.c); return { fk: r.fk, fits: o.x >= 0 && x0 + o.x + o.w <= x1 }; });
+  const after = await boxes("ms:b"), pasted = await sels(), dy = cell.under.map(id => after.find(b => b.id === id).y - before.find(b => b.id === id).y);
+  check(into.fk === "ms:b" && into.fits && !clash(after, pasted).length, "the question's text pasted into the marking cell picked, fitted to it, over nothing", into);
+  check(dy.every(d => d > 5 && Math.abs(d - dy[0]) < 1), "what was under it in the cell, each step's mark too, moved down together", dy);
+  await page.keyboard.press("Escape");
+  const tb = await page.evaluate(() => ED.q.pieces.b.objects.find(o => o.t === "text").id);
+  p = await seen(page, tb, 0.5, 1);
+  await page.mouse.move(p.x, p.y + 30);
+  await page.keyboard.press("Control+v");
+  check(await page.evaluate(() => ED.sels[0]?.fk) === "q:b" && !clash(await boxes("q:b"), await sels()).length, "nothing picked: pasted at the pointer, in (b), over nothing");
+  const formula = await page.evaluate(() => ED.q.pieces.stem.objects.find(o => o.t === "text" && o.paras.some(p => p.runs.some(r => "tex" in r))).id);
+  await page.evaluate(id => txBegin({ fk: "q:stem", id }, null, "all"), formula);
+  await page.keyboard.press("Control+c");
+  await page.keyboard.press("Escape");
+  await page.evaluate(id => txBegin({ fk: "q:b", id }), tb);
+  await page.keyboard.press("Control+v");
+  await page.keyboard.press("Escape");
+  check(await page.evaluate(id => edFind(edObjects("q:b"), id).paras.some(p => p.runs.some(r => "tex" in r)), tb), "words copied typing, pasted into another text: their formula a formula");
+  await page.evaluate(() => { const t = document.body.appendChild(document.createElement("textarea")); t.value = "Show that $E = mc^2$ holds."; t.select(); });
+  await page.keyboard.press("Control+c");
+  await page.evaluate(() => { document.querySelector("body > textarea").remove(); edSelect([]); });
+  await page.keyboard.press("Control+v");
+  assert.deepEqual(await page.evaluate(() => { const o = edObj(ED.sels[0]); return o && { t: o.t, tex: o.paras[0].runs.filter(r => "tex" in r).map(r => r.tex) }; }), { t: "text", tex: ["E = mc^2"] }, "words from elsewhere: a new text, $…$ in them a formula");
 });
 
 web("moving: a drag away and back snaps to where it was printed, a ghost showing it; straight down it stays in line; a move keeps the page's scroll", { at, clock }, async page => {

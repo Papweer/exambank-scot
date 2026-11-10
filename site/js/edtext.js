@@ -41,16 +41,17 @@ function txStyleAt(o, pos) {                                // what typing at a 
   const near = (pos.i > 0 && "c" in (atoms[pos.i - 1] || {})) ? atoms[pos.i - 1] : "c" in (atoms[pos.i] || {}) ? atoms[pos.i] : null;
   return near ? { ...near.st } : {};
 }
-function txText(o, A, B) {                                  // the plain text between two places (a formula as its LaTeX)
-  let s = "";
-  for (let p = A.p; p <= B.p; p++) {
-    const { atoms } = txAtoms(o.paras[p]);
-    const a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;
-    s += atoms.slice(a, b).map(x => x.c ?? (x.tex != null ? `$${x.tex}$` : x.br ? "\n" : x.tab ? "\t" : "")).join("");
-    if (p < B.p) s += "\n";
-  }
-  return s;
+// The words between two places, rich: each paragraph's atoms, their styles and formulas (o's whole: no places given);
+// and as plain text, a paragraph a line, a formula as its LaTeX in $…$, as the system's clipboard has them
+function txRich(o, A = { p: 0, i: 0 }, B = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }) {
+  const out = [];
+  for (let p = A.p; p <= B.p; p++) { const { atoms } = txAtoms(o.paras[p]); out.push(atoms.slice(p === A.p ? A.i : 0, p === B.p ? B.i : atoms.length)); }
+  return out;
 }
+const txPlain = paras => paras.map(atoms => atoms.map(x => x.c ?? (x.tex != null ? `$${x.tex}$` : x.br ? "\n" : x.tab ? "\t" : "")).join("")).join("\n");
+// Plain text as paragraphs of atoms in a style, a $…$ in it a formula (as Copy writes one; "$5 and $6" is words)
+const txParse = (str, st) => str.replace(/\r\n?/g, "\n").split("\n")
+  .map(line => line.split(/\$([^$\s](?:[^$\n]*[^$\s])?)\$/).flatMap((s, k) => k % 2 ? [{ tex: s }] : txChars(s).map(c => ({ c, st }))));
 
 // ---------- changes to the text (each one step of undo, a run of typing one) ----------
 function txEdit(fn, merge = null) {                         // (the question copied for undo once a run of typing, not each key)
@@ -101,6 +102,17 @@ function txInsertAtoms(list, merge = "type") {
     txWrite(o, at.p, atoms, txShift(soft, at.i, list.length), at.i, st);
     ET.a = ET.f = { p: at.p, i: at.i + list.length };
   }, merge);
+}
+function txInsertParas(paras) {                             // (pasted: the first paragraph at the caret, each after it a new one)
+  paras.forEach((atoms, k) => { if (k) txSplit(); if (atoms.length) txInsertAtoms(atoms.map(a => ({ ...a })), "paste"); });
+}
+// Pasted or dropped in: Copy's words as copied, their styles and formulas (edClipFor), else the clipboard's text in the
+// style at the caret
+function txPaste(dt) {
+  const o = txObj(), own = edClipFor(dt), str = own ? null : dt?.getData("text/plain");
+  if (!o || !(own || str)) return;
+  const A = txMin(ET.a, ET.f), first = !txCollapsed() && txAtoms(o.paras[A.p]).atoms[A.i];   // (over a selection: its first character's style)
+  txInsertParas(own ? own.paras : txParse(str, first && "c" in first && !ET.style ? { ...first.st } : txStyleAt(o, A)));
 }
 function txInsertText(str) {
   const o = txObj();
@@ -447,12 +459,13 @@ function txCeMount() {
   ce.addEventListener("keydown", txKeydown);
   ce.addEventListener("compositionstart", () => { ET.composing = true; });
   ce.addEventListener("compositionend", () => { ET.composing = false; setTimeout(txCeReconcile, 0); });
-  ce.addEventListener("paste", ev => { ev.preventDefault(); txSyncSel(); txInsertText(ev.clipboardData.getData("text/plain")); });
-  const copy = ev => {
+  ce.addEventListener("paste", ev => { ev.preventDefault(); txSyncSel(); txPaste(ev.clipboardData); });
+  const copy = ev => {                                      // (Copy's: its words, kept rich for a paste here, edClipOut)
     txSyncSel();
     if (txCollapsed()) return false;
     ev.preventDefault();
-    ev.clipboardData.setData("text/plain", txText(txObj(), ...txRange()));
+    ED.clip = edClipWords(txRich(txObj(), ...txRange()));
+    edClipOut(ev.clipboardData);
     return true;
   };
   ce.addEventListener("copy", copy);
@@ -585,7 +598,7 @@ function txCeBefore(ev) {
   const del = txCmp(ET.a, ET.f) !== 0;
   switch (ev.inputType) {
     case "insertText": case "insertReplacementText": return txInsertText(ev.data ?? ev.dataTransfer?.getData("text/plain") ?? "");
-    case "insertFromPaste": case "insertFromDrop": return txInsertText(ev.dataTransfer?.getData("text/plain") ?? "");
+    case "insertFromPaste": case "insertFromDrop": return txPaste(ev.dataTransfer);
     case "insertParagraph": return txSplit();
     case "insertLineBreak": return txBreak();
     case "deleteContentBackward": case "deleteWordBackward": case "deleteSoftLineBackward": case "deleteHardLineBackward": return del ? txBackspace() : txBackspace(ev.inputType !== "deleteContentBackward");

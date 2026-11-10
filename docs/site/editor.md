@@ -164,7 +164,15 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   under the bar at its top, the page scrolls by itself, up to `ED_EDGE_SPEED`.
 - **The menu** (`edMenu`): what is under the pointer, a table's actions, Cut, Copy, Paste, Duplicate, Group, Ungroup, Go
   inside, Delete.
-- **Copy and paste** work between pieces, rows and questions (`ED.clip`). Pasted things get fresh ids.
+- **Copy and paste** work between pieces, marking rows and questions, and with other apps, by the browser's copy, cut
+  and paste events (`edCopy`, `edPasteFrom`). Copy keeps the things (`ED.clip`) and writes their words to the system's
+  clipboard, a formula as `$…$`, marked with its id (`edClipOut`); a paste holding that id is Copy's things, any other
+  comes from elsewhere: a picture a new picture, words a new text. What is pasted goes where a thing added would
+  (`edPasteAt`, `edAddAt`): under what is picked while it is in view (in its cell; under its group), else at the menu's
+  point or the pointer over a sheet, else the middle of the screen. It is fitted to the room there (`edFitTo`: a text
+  narrowed, or set in another kind of piece, has its lines broken again; a picture made smaller), and what comes after
+  moves down, beside it too (`edPlace`). The menu's Paste reads the system's clipboard only when Copy holds nothing.
+  Pasted things get fresh ids. Duplicate puts a copy 8 pt down and right, at its level.
 - **Group** wraps things at one level; **Ungroup** undoes it. An option stays a group.
 - **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)).
 
@@ -256,7 +264,8 @@ words bring a compact bar of B, I, U, superscript, subscript and Code (`txSelBar
 - **Symbols** (`TX_SYMBOLS`): signs and units; reaction arrows, as text; step numbers ① to ⑳.
 - **Size and colour**: size, scale (`sx`, `sy`), colour, `hang` (`txSetChar`, `txCharPop`). A value as the text's own is
   no setting.
-- **Pasted text** comes as plain text, a paragraph a line. Copy gives plain text, a formula as `$…$`.
+- **Copy and paste in a text** (`txRich`, `txPaste`): Copy's words paste as copied, styles and formulas kept; words from
+  elsewhere come in the style at the caret, a paragraph a line, a `$…$` a formula (`txParse`; "$5 and $6" stays words).
 
 **The hidden settings stay.** A typed character takes the style before the caret, carried by each atom (`TX_STYLE`). A
 paragraph's tracking and `kern: 0` stay through any edit. A sign's variant is one character with its sign (`txChars`).

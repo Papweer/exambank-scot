@@ -40,7 +40,8 @@ const ED = {
   mods: { add: false },                                     // Pick several (in the toolbar): each tap adds or takes away, as Shift
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
   lock: true,                                               // a picture keeps its proportions (Shift the other way)
-  clip: null, lastFk: "q:stem",
+  clip: null, lastFk: "q:stem",                             // what Copy keeps (edCopy); the frame last picked in or placed into
+  pointer: null, menuAt: null,                              // the mouse on the screen; where the menu was opened (a paste's place)
   tbSel: null,                                              // a picked table's cells: {fk, id, r0, c0, r1, c1} (edtables.js)
   arming: null,                                             // the thing to add (Add › Text, …), waiting for a click or tap on the page
   part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
@@ -238,10 +239,12 @@ function edFollowRows(f, t, was) {
 // observed responses), each holding what is placed from its corner. A thing dragged in one joins the cell under the
 // pointer when let go, lit with its name as it goes (the maintainer, 2026-11-05: by the pointer,
 // not the thing's corner); the one it joins grows to hold it, the one it left back to its least (edFitRows)
-function edCellOf(fk, id, q = ED.q) {                       // {t, c}: the frame's table and the cell holding a thing at its level
-  if (edSplit(fk)[0] !== "ms") return null;
-  const t = edHolder(fk, q)?.objects.find(o => o.t === "table"), c = t?.cells.find(x => (x.children || []).some(o => o.id === id));
-  return c ? { t, c } : null;
+function edCellOf(fk, id, q = ED.q) {                       // {t, c}: a table of the frame's (at its top level) and the cell holding a thing
+  for (const t of edHolder(fk, q)?.objects || []) {
+    const c = t.t === "table" && t.cells.find(x => (x.children || []).some(o => o.id === id));
+    if (c) return { t, c };
+  }
+  return null;
 }
 function edCellBox(t, c) {                                  // [x0, y0, x1, y1] in the frame
   const ex = tbOffsets(t.cols).map(v => v + (t.x || 0)), ey = tbOffsets(t.rows).map(v => v + (t.y || 0));
@@ -1310,7 +1313,8 @@ function edMenu(sf, at, cx, cy) {
     if (cell && !(s && edSame(s, P.ref) && cell.r0 >= s.r0 && cell.r1 <= s.r1 && cell.c0 >= s.c0 && cell.c1 <= s.c1)) tbPickRange(P.ref, cell, cell);
   }
   const n = ED.sels.length, one = edSelObj();
-  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste", "", !ED.clip)}${item("dup", "dup", "Duplicate", "", !n)}
+  ED.menuAt = { x: cx, y: cy };
+  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste")}${item("dup", "dup", "Duplicate", "", !n)}
     <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group") : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
@@ -1346,9 +1350,6 @@ function edKey(ev) {                                        // (in the capture p
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
-  if (mod && k === "c") { ev.preventDefault(); return edCopy(); }
-  if (mod && k === "x") { ev.preventDefault(); return edCut(); }
-  if (mod && k === "v") { ev.preventDefault(); return edPaste(); }
   if (mod && k === "d") { ev.preventDefault(); return edDuplicate(); }
   if (mod && k === "g") { ev.preventDefault(); return ev.shiftKey ? edUngroup() : edGroup(); }
   if (mod && k === "a") { ev.preventDefault(); return edSelectAll(); }
@@ -1417,25 +1418,94 @@ function edDelete() {
   });
   toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
+// ---------- copy and paste (docs/site/editor.md, "Copy and paste") ----------
+// Copy keeps (ED.clip) {id, objs, fk, paras, text}: the things picked (none: words copied as they were typed in), their
+// words rich (each paragraph's atoms: styles, formulas) and plain (a formula as $…$), and writes those to the system's
+// clipboard with its id (edClipOut). A paste whose clipboard holds that id is Copy's; any other comes from elsewhere,
+// a picture a new picture and words a new text. What is pasted goes where a thing added would (edPasteAt), fitted to
+// the room there
+const edClipWords = (paras, objs = null, fk = null) => ({ id: Math.random().toString(36).slice(2), objs, fk, paras, text: txPlain(paras) });
+function edClipOut(dt = null) {                             // (dt: a copy event's; none, the menu's Copy)
+  const c = ED.clip, html = `<span data-ed-clip="${c.id}">${esc(c.text)}</span>`;
+  if (dt) { dt.setData("text/plain", c.text); dt.setData("text/html", html); return; }
+  try { navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([c.text], { type: "text/plain" }), "text/html": new Blob([html], { type: "text/html" }) })]).catch(() => {}); } catch {}
+}
+const edClipFor = dt => !dt ? ED.clip : ED.clip && dt.getData("text/html").includes(`data-ed-clip="${ED.clip.id}"`) ? ED.clip : null;
 function edCopy() {
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
-  if (!objs.length) return;
-  if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: copy what is around them");
-  ED.clip = { objs: structuredClone(objs), fk: ED.sels[0].fk };
+  if (!objs.length) return false;
+  if (objs.some(o => o.t === "slot")) { toast("The paper fills in the number, labels, marks and letters: copy what is around them"); return false; }
+  const texts = [], walk = list => { for (const o of list) if (o.t === "text") texts.push(o); else walk(edKids(o) || []); };
+  walk(objs.slice().sort((a, b) => (a.y || 0) - (b.y || 0)));
+  ED.clip = edClipWords(texts.flatMap(o => txRich(o)), structuredClone(objs), ED.sels[0].fk);
   toast(objs.length > 1 ? `${objs.length} things copied` : `${edKind(objs[0])} copied`);
+  return true;
 }
-function edCut() { const before = ED.clip; edCopy(); if (ED.clip !== before) edDelete(); }
-function edPaste(offset = null) {
-  if (!ED.clip) return toast("Nothing copied yet");
-  const one = ED.sels[0], fk = one?.fk || ED.lastFk;
-  const off = offset ?? (fk === ED.clip.fk ? 8 : 0);
-  const next = { n: edMaxId() + 1 };
-  const objs = ED.clip.objs.map(o => { const c = edReId(structuredClone(o), next); c.x += off; c.y += off; return c; });
-  const ids = objs.map(o => o.id);
-  edChange(q => { const list = one ? edListOf(edObjects(fk, q), one.id) : edObjects(fk, q); list.push(...structuredClone(objs)); });
-  edSelect(ids.map(id => ({ fk, id })), { keepInside: true });
+const edCut = () => edCopy() && (edDelete(), true);
+// A paste (dt: its clipboard; none, Copy's), where it goes (point: the menu's, on the screen)
+function edPasteFrom(dt, point = null) {
+  if (ED.showOrig) return toast("Back to your copy first");
+  const own = edClipFor(dt), file = !own && [...(dt?.files || [])].find(f => /^image\/(png|jpeg|svg\+xml)$/.test(f.type)), text = !own && !file && dt?.getData("text/plain");
+  if (!own && !file && !text) return toast("Nothing copied yet");
+  const at = edPasteAt(point);
+  if (!at) return;
+  if (file) return edPictureFrom(file, at);
+  if (!own?.objs) return edPasteWords(own ? own.paras : txParse(text, {}), at);
+  const style = edStyle(at.fk), was = edStyle(own.fk), next = { n: edMaxId() + 1 }, objs = own.objs.map(o => edReId(structuredClone(o), next));
+  const x0 = Math.min(...objs.map(o => o.x || 0)), y0 = Math.min(...objs.map(o => o.y || 0));
+  for (const o of objs) { o.x = round2((o.x || 0) - x0); o.y = round2((o.y || 0) - y0); edFitTo(o, at.room - o.x, style, was); }
+  const w = Math.max(...objs.map(o => o.x + (o.w ?? (o.cols ? sum(o.cols) : 0)))), h = Math.max(...objs.map(o => o.y + edTall(o, style)));
+  edPlace({ t: "group", w, h, children: objs }, h, at, { unwrap: true });   // (one block: what comes after moved under it all)
 }
-function edDuplicate() { const keep = ED.clip; edCopy(); if (ED.clip !== keep) { edPaste(8); ED.clip = keep; } }
+function edPasteWords(paras, at) {                          // words pasted: a new text, as wide as the room
+  const style = edStyle(at.fk), o = { t: "text", w: Math.round(at.room), paras: paras.map(atoms => ({ runs: txRuns(atoms.map(a => ({ ...a })), new Set()) })) };
+  txReflow(o, style);
+  edPlace(o, textBox(o, style), at);
+}
+// A thing put where there is less room than it had, or into another kind of piece (was: the style it was set in): a
+// text narrowed and its lines broken again, a picture made smaller; a group or a table as it was
+function edFitTo(o, room, style, was) {
+  room = Math.max(30, room);
+  if (o.t === "text" && !o.rot && (o.w > room || was !== style)) { o.w = round2(Math.min(o.w, room)); txReflow(o, style); }
+  else if (o.t === "img" && o.w > room) { o.h = round2(o.h * room / o.w); o.w = round2(room); }
+}
+// Where a paste goes: under what is picked, while it is in view (in its table's cell, if in one; under its group, if in
+// one); else at the point (the menu's, or the pointer over a sheet), else the middle of the screen; as edAddAt says
+function edPasteAt(point) {
+  const top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0, one = !point && ED.sels.at(-1), sf = one && edSurfaceOf(one);
+  let b = sf && edBoxOf(sf, one);
+  for (let up; b?.parent != null && (up = edBoxOf(sf, { fk: b.fk, id: b.parent }))?.o.t !== "table";) b = up;
+  const r = sf?.el.getBoundingClientRect();
+  if (b && r.top + b.y + b.h > top && r.top + b.y < innerHeight) {
+    const at = edCellOf(b.fk, b.id), fr = sf.frames.find(f => f.fk === b.fk);
+    if (at) return edAddInCell(sf, b.fk, at.t, at.c, edCellBox(at.t, at.c), (r.top + b.y + b.h + 1 - fr.el.getBoundingClientRect().top) / sf.s, edRows(sf, b.fk, [-Infinity, Infinity]));
+    return edAddAt(sf, r.left + b.x + 1, r.top + b.y + b.h + 1);
+  }
+  const over = p => ED.surfaces.find(s => { const q = s.el.getBoundingClientRect(); return p.x >= q.left && p.x <= q.right && p.y >= q.top && p.y <= q.bottom; });
+  const box = $("#ed-canvas")?.getBoundingClientRect(), mid = box && { x: (box.left + box.right) / 2, y: (Math.max(top, box.top) + Math.min(innerHeight, box.bottom)) / 2 };
+  const p = point || (ED.pointer && over(ED.pointer) ? ED.pointer : mid);
+  if (!p) return null;
+  const gap = s => { const q = s.el.getBoundingClientRect(); return Math.max(q.top - p.y, p.y - q.bottom, 0); };
+  const near = over(p) || ED.surfaces.reduce((a, s) => !a || gap(s) < gap(a) ? s : a, null);
+  return near && edAddAt(near, p.x, p.y);
+}
+async function edPasteMenu() {                              // the menu's: where it was opened; Copy's, else the system's clipboard
+  if (ED.clip) return edPasteFrom(null, ED.menuAt);         //  (read with the browser's leave, where it gives it)
+  const files = [];
+  let text = "";
+  try { for (const item of await navigator.clipboard.read()) for (const type of item.types) {
+    if (type === "text/plain") text = await (await item.getType(type)).text();
+    else if (type.startsWith("image/")) files.push(new File([await item.getType(type)], "pasted", { type }));
+  } } catch { return toast("Nothing copied yet: Ctrl+V pastes what was copied elsewhere"); }
+  edPasteFrom({ files, getData: t => t === "text/plain" ? text : "" }, ED.menuAt);
+}
+function edDuplicate() {                                    // (a copy beside it, at its level; the clipboard as it was)
+  const refs = ED.sels.filter(r => edObj(r)?.t !== "slot"), fk = refs[0]?.fk;
+  if (!refs.length) return;
+  const next = { n: edMaxId() + 1 }, objs = refs.map(r => { const c = edReId(structuredClone(edObj(r)), next); c.x += 8; c.y += 8; return c; });
+  edChange(q => edListOf(edObjects(fk, q), refs[0].id).push(...structuredClone(objs)));
+  edSelect(objs.map(o => ({ fk, id: o.id })), { keepInside: true });
+}
 function edGroup() {
   if (ED.sels.length < 2) return toast("Pick two things or more to group them (Shift-click, or draw a rectangle round them)");
   const sf = edSurfaceOf(ED.sels[0]), bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean), s = sf.s;
@@ -1489,20 +1559,19 @@ function edAdd(kind, at = null) {                           // at: where it goes
   if (kind === "picture") {
     const input = document.createElement("input");
     input.type = "file"; input.accept = "image/png,image/jpeg,image/svg+xml";
-    input.onchange = () => {
-      const f = input.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { const img = new Image(); img.onload = () => {
-        const w = Math.min(240, at.room, img.naturalWidth * 0.75), h = w * img.naturalHeight / img.naturalWidth;
-        edPlace({ t: "img", src: bkUrlOf(edPictureData(img, f.type, r.result)), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10 }, h, at);
-      }; img.src = r.result; };
-      r.readAsDataURL(f);
-    };
+    input.onchange = () => { if (input.files?.[0]) edPictureFrom(input.files[0], at); };
     return input.click();
   }
   const st = edStyle(at.fk);
-  edPlace({ t: "text", w: Math.round(at.room), paras: [{ runs: [{ s: "New text" }] }] }, st.size * (st.lf || 1.2), at, true);   // (a line high)
+  edPlace({ t: "text", w: Math.round(at.room), paras: [{ runs: [{ s: "New text" }] }] }, st.size * (st.lf || 1.2), at, { type: true });   // (a line high)
+}
+function edPictureFrom(f, at) {                             // a picture file (chosen, or pasted) placed
+  const r = new FileReader();
+  r.onload = () => { const img = new Image(); img.onload = () => {
+    const w = Math.min(240, at.room, img.naturalWidth * 0.75), h = w * img.naturalHeight / img.naturalWidth;
+    edPlace({ t: "img", src: bkUrlOf(edPictureData(img, f.type, r.result)), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10 }, h, at);
+  }; img.src = r.result; };
+  r.readAsDataURL(f);
 }
 function edArm(kind) {                                      // the next click or tap on the page places it
   if (kind && ED.placing) ptPlacing(false);                 // (Part's places let go)
@@ -1606,8 +1675,9 @@ function edAnchors(holder, style) {
   }
   return out;
 }
-function edPlace(obj, h, at, type = false) {                 // a new object where edAddAt says, what comes after it moved down
-  const { fk } = at, id = `o${edMaxId() + 1}`;              //  (type: a new text, typed in at once, its words picked)
+function edPlace(obj, h, at, { type = false, unwrap = false } = {}) {   // a new object where edAddAt says, what comes after it moved down
+  const { fk } = at, id = `o${edMaxId() + 1}`;              //  (type: a new text, typed in at once, its words picked; unwrap: a group
+  let ids = [id];                                           //  placed as one, then its things each on their own, a paste's)
   const from = at.move.length ? at.next - at.below : at.last || at.y;   // (the foot of the place it goes in: what is
   edChange(q => {                                           //  under it keeps the gap it had to that, compact.js)
     const holder = edHolder(fk, q), style = edStyle(fk, q), [ox, oy] = at.cell ? at.cell.box : [0, 0];
@@ -1618,14 +1688,17 @@ function edPlace(obj, h, at, type = false) {                 // a new object whe
     }
     const o = { id, ...obj, x: round2(at.x - ox), y: round2(at.y - oy) }, first = list.findIndex(m => at.move.includes(m.id));
     list.splice(first < 0 ? list.length : first, 0, o);     // (in the order read: before what comes after it)
-    const f = from - oy;
-    compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,
+    const f = from - oy, w = o.w;
+    o.w = Math.max(w ?? (o.cols ? sum(o.cols) : 0), at.room);   // (as wide as its room while what is under it moves: beside it too,
+    compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,   //  a step's mark)
                       anchors: edAnchors(holder, style), lineTop: () => 0 });
+    if (w == null) delete o.w; else o.w = w;
+    if (unwrap) { list.splice(list.indexOf(o), 1, ...o.children.map(c => ({ ...c, x: round2(c.x + o.x), y: round2(c.y + o.y) }))); ids = o.children.map(c => c.id); }
   });
   ED.inside = null;
   ED.lastFk = fk;
-  edSelect({ fk, id });
-  const nsf = edSurfaceOf({ fk }), nb = nsf && edBoxOf(nsf, { fk, id }), top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
+  edSelect(ids.map(i => ({ fk, id: i })));
+  const nsf = edSurfaceOf({ fk }), bs = nsf && ids.map(i => edBoxOf(nsf, { fk, id: i })).filter(Boolean), nb = bs?.length && edUnion(bs), top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
   if (nb) { const r = nsf.el.getBoundingClientRect(), y0 = r.top + nb.y, y1 = y0 + nb.h;   // (it in view: a finger may have placed it low)
     if (y1 > innerHeight - 20 || y0 < top + 10) window.scrollBy({ top: y0 - (top + innerHeight) / 2, behavior: smooth() }); }
   if (type) txBegin({ fk, id }, null, "all");
@@ -1905,9 +1978,9 @@ function edAction(t) {
     case "celltype": return ptTypeInCell();
     case "disarm": return edArm(null);
     case "delete": return edDelete();
-    case "cut": return edCut();
-    case "copy": return edCopy();
-    case "paste": return edPaste();
+    case "cut": return edCut() && edClipOut();
+    case "copy": return edCopy() && edClipOut();
+    case "paste": return edPasteMenu();
     case "dup": return edDuplicate();
     case "group": return edGroup();
     case "ungroup": return edUngroup();
@@ -1951,6 +2024,16 @@ document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target
 document.addEventListener("keydown", edKey, true);
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-canvas")) edPointerDown(ev); });
 document.addEventListener("pointermove", edPointerMove);
+document.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") ED.pointer = { x: ev.clientX, y: ev.clientY }; });
+// Copy, Cut and Paste by the browser's events (its keys, its Edit menu), so the system's clipboard goes both ways; not
+// in a field, the text typed in (its own: edtext.js), the formula editor or a window
+const edClipHere = ev => state.page === "edit" && !!ED.q && !ET && !FX && !$("#layer .scrim-layer, #layer .dt-win") && !ev.target.closest?.("input, select, textarea, [contenteditable], .ed-poplayer");
+for (const cut of [false, true]) document.addEventListener(cut ? "cut" : "copy", ev => {
+  if (!edClipHere(ev) || ED.showOrig || !(cut ? edCut() : edCopy())) return;
+  ev.preventDefault();
+  edClipOut(ev.clipboardData);
+});
+document.addEventListener("paste", ev => { if (edClipHere(ev)) { ev.preventDefault(); edPasteFrom(ev.clipboardData); } });
 document.addEventListener("pointermove", edEdgeWatch);
 addEventListener("scroll", edEdgeScrolled, { passive: true, capture: true });
 document.addEventListener("pointerup", edPointerUp);
