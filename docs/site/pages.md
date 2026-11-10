@@ -98,7 +98,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 - **A question** zooms inside its own box: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six
   times; the page stays still. Its box grows into the room beside it, to its container's width. Zoomed, it drags, and
-  its corner shows Back to its size. A double click zooms in or back. At its size a finger scrolls the page and the
+  its corner shows Back to its size. A drag and the wheel are one movement (`zmPan`): the question moves as far as its
+  content goes, and the rest scrolls what holds it (`zmScroller`), so its foot is reached either way. A double click zooms in or back. At its size a finger scrolls the page and the
   mouse selects. The content keeps its own transform (`scaleBox`) and moves by CSS `translate` and `scale`, so nothing
   is redrawn and it stays sharp. A Practice option is part of the question: a gesture may start on it.
 - **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, one to five times; a large picture until a pixel

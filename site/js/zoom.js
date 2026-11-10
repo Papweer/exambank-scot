@@ -32,10 +32,14 @@ function zmWiden(v) {                                      // the box as large a
   v.box.style.width = on ? `${Math.ceil(w * v.k)}px` : "";
   v.box.style.height = on ? `${Math.max(h, Math.min(zmRoomUnder(v.box), Math.ceil(h * v.k)))}px` : "";
 }
-function zmRoomUnder(box) {                                // from its top to the foot of what scrolls it as seen, less its desk's padding
+function zmScroller(box) {                                 // what scrolls it: a panel, or the page
   let el = box.parentElement;
   while (el && el !== document.body && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
-  const foot = el && el !== document.body && el !== document.documentElement ? el.getBoundingClientRect().top + el.clientTop + el.clientHeight : innerHeight;
+  return el && el !== document.body ? el : document.scrollingElement;
+}
+function zmRoomUnder(box) {                                // from its top to the foot of what scrolls it as seen, less its desk's padding
+  const el = zmScroller(box);
+  const foot = el !== document.scrollingElement && el !== document.documentElement ? el.getBoundingClientRect().top + el.clientTop + el.clientHeight : innerHeight;
   return Math.floor(foot - box.getBoundingClientRect().top - parseFloat(getComputedStyle(box.parentElement).paddingBottom));
 }
 function zmWrite(v) {                                      // the shift held so the content covers the box
@@ -47,6 +51,16 @@ function zmWrite(v) {                                      // the shift held so 
   v.box.classList.toggle("zm-on", on);
   const r = $(":scope > .zm-reset", v.box);
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
+}
+// Zoomed, a drag and the wheel are one movement (the maintainer, 2026-11-10: dragged up, the page's scroll could not
+// reach its foot): the question moves by d (px) as far as its content goes, and what is left scrolls what holds it
+function zmPan(v, d) {
+  const t0 = [...v.t];
+  v.t = [v.t[0] + d[0], v.t[1] + d[1]];
+  zmWrite(v);
+  const left = d[1] - (v.t[1] - t0[1]);
+  if (Math.abs(left) > 0.5) zmScroller(v.box).scrollTop -= left;
+  return [Math.abs(v.t[0] - t0[0]) > 0.5, Math.abs(v.t[1] - t0[1]) > 0.5];   // (whether it moved, each way)
 }
 const zmInBox = (v, [x, y]) => { const r = v.box.getBoundingClientRect(); return [x - r.left - v.box.clientLeft, y - r.top - v.box.clientTop]; };
 const zmUnder = (v, at) => zmInBox(v, at).map((f, i) => v.c[i] + (f - v.c[i] - v.t[i]) / v.k);   // (the content's point there, unzoomed)
@@ -145,7 +159,7 @@ function docSettle(doc) {                                  // the zoom stretched
 let zmG = null, zmMoved = false;
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
-function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
+function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), last: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
 let docG = null;                                           // a sheet's pinch: its fingers, the zoom and their spread at its start
 let docPan = null;                                         // a zoomed sheet dragged by the mouse: its pointer, where it was and began
 const docPans = doc => !!doc && doc.classList.contains("sp-drag") && doc._k > 1.001;   // (doc: an element, or false for a finger)
@@ -201,7 +215,8 @@ document.addEventListener("pointermove", ev => {
   if (Math.hypot(m[0] - g.m0[0], m[1] - g.m0[1]) > 4 || g.ps.size > 1) g.moved = true;
   if (g.moved && g.hold === ev.pointerId) { g.hold = null; v.box.setPointerCapture?.(ev.pointerId); }
   if (g.ps.size > 1) zmTo(v, g.k0 * zmSpread(g.ps) / g.d0, g.p, m);   // a pinch: the point under the fingers' middle stays under it
-  else if (v.k > 1.001) { v.t = [g.t0[0] + m[0] - g.m0[0], g.t0[1] + m[1] - g.m0[1]]; zmWrite(v); }
+  else if (v.k > 1.001) zmPan(v, [m[0] - g.last[0], m[1] - g.last[1]]);   // (past its edge, the page scrolled on)
+  g.last = m;
 });
 function zmUp(ev) {
   if (docPan?.id === ev.pointerId) {
@@ -224,7 +239,13 @@ function zmUp(ev) {
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
 document.addEventListener("wheel", ev => {                 // Ctrl and the wheel, and a trackpad's pinch (the browser's Ctrl)
-  if (!ev.ctrlKey) return;
+  if (!ev.ctrlKey) {                                       // (the wheel alone over a zoomed question: it moves, then the page)
+    const v = zmViewAt(ev.target), f = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? innerHeight : 1;
+    if (!v || v.k <= 1.001) return;
+    const across = ev.shiftKey && !ev.deltaX, moved = zmPan(v, [-(across ? ev.deltaY : ev.deltaX) * f, across ? 0 : -ev.deltaY * f]);
+    if (moved[0] || moved[1]) ev.preventDefault();         // (at its edge already: the page's own scroll)
+    return;
+  }
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
   if (!doc && !v) return;
   ev.preventDefault();
