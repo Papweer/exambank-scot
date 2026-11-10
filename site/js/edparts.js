@@ -468,7 +468,8 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
   if (refused) return toast(refused);
   if (said) toast(said, edUndoThis());
   if (pick && res) { ED.part = res; ptShow(res); }
-  if (say && res) toast(say(res), edUndoThis());
+  const one = before.size > 1 && (ED.q.parts || []).length === 1 ? ED.q.parts[0].label : null;   // (one part left: making it the question offered)
+  if (say && res) toast(say(res), edUndoThis(), "Undo", false, one && [`Make ${label(one)} the question itself`, () => ptDo("whole", one)]);
   edPanels(); edRefreshChrome();
   if (res) ptSettle(before, (ED.q.parts || []).find(p => p.label === res) || null, from);
   return res;

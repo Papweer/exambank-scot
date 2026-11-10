@@ -629,10 +629,13 @@ function toastsClear() {
   const tops = $$(FOOT_BARS).map(b => b.getBoundingClientRect()).filter(r => r.height && r.top < foot && r.bottom > foot - 64).map(r => r.top);
   $("#toasts").style.setProperty("--toast-up", `${tops.length ? Math.max(20, Math.ceil(foot - Math.min(...tops)) + 10) : 20}px`);
 }
-function toast(msg, undo, label = "Undo", stay = false) {  // (undo: what its button does; label: its word; stay: until closed)
-  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">${esc(label)}</span></button>` : ""}${stay ? iconbtn("x", "Close", "", "toast-x") : ""}</div>`).firstChild;
+function toast(msg, undo, label = "Undo", stay = false, more = null) {   // (undo: what its button does; label: its word; stay: until closed;
+  const btn = l => `<button class="btn ghost sm"><span class="lbl">${esc(l)}</span></button>`;   //  more: [word, what it does], a second button)
+  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? btn(label) : ""}${more ? btn(more[0]) : ""}${stay ? iconbtn("x", "Close", "", "toast-x") : ""}</div>`).firstChild;
   toastsClear();
-  if (undo) t.querySelector(".btn").onclick = () => { undo(); t.remove(); };
+  const [b0, b1] = t.querySelectorAll(".btn");
+  if (undo) b0.onclick = () => { undo(); t.remove(); };
+  if (more) (undo ? b1 : b0).onclick = () => { more[1](); t.remove(); };
   if (stay) { t.querySelector(".toast-x").onclick = () => t.remove(); $("#toasts").appendChild(t); return; }
   $("#toasts").appendChild(t);
   setTimeout(() => t.classList.add("leaving"), 3200);

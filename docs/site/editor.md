@@ -409,8 +409,8 @@ worked on lit. A click picks it and shuts the list. Add a part is its last row.
   finish.
 - **A lead-in's text.** A dashed "Text for (a)" line makes its piece (`ptAddLead`); left empty it folds (`ptFoldLead`).
 - **A question of no parts** is its text alone, with its own marks, row, space and details. Deleting its last part makes
-  one, as does **Make it the question itself** (`PT_OPS.whole`, `ptToWhole`). A part added takes them over
-  (`ptToParts`).
+  one, as does **Make it the question itself** (`PT_OPS.whole`, `ptToWhole`), offered for a part alone in its ⋯, on a
+  dashed line under it, and on the toast of a change that leaves one part. A part added takes them over (`ptToParts`).
 - **The question's text is optional where it has parts.** Left empty it folds (`ptFoldStem`), its number going on the
   first part's line, there through moves and deletes (`ptApply`); a dashed line adds it again (`ptAddStem`). Save
   folds only a text changed since opening.

@@ -527,6 +527,10 @@ function edCanvas(box) {
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
+  if (q.type !== "mcq" && order.length === 1 && !ED.showOrig) {   // (one part alone: a line to make it the question itself, PT_OPS.whole)
+    const h = `<button class="ed-addstem" data-pt="op" data-op="whole" data-k="${order[0]}" style="width: ${Math.round(qW * s)}px" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(order[0]))} the question itself</span><small>a part alone needs no ${esc(label(order[0]))}</small></button>`;
+    blocks.push({ id: "whole", sig: [h], make: () => html(h).firstChild });
+  }
   if (ptWhole(q) && !ED.showOrig) {                         // (a question of no parts: (a) and (b) at a click, one alone being no parts)
     const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Parts (a) and (b), the question's text over them">${icon("plus")}<span>Add parts</span></button>`;
     blocks.push({ id: "addparts", sig: [h], make: () => html(h).firstChild });
