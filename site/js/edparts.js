@@ -350,6 +350,7 @@ function ptApply(q, roots) {
   walk(roots, null);
   const owned = new Set(was.values()), others = fs => Object.fromEntries(Object.entries(fs || {}).filter(([k]) => !owned.has(k)));
   const pieces = others(q.pieces), ms = others(q.ms);
+  const num = !q.pieces?.stem && [...owned].map(k => ptNumIn(q.pieces?.[k]?.objects)?.[1]).find(Boolean);   // (no text of its own: its number on a part's line)
   for (const [n] of flat) {
     const p = n.p, old = was.get(p), lbl = now.get(p), d = ptDepth(lbl);
     let pc = p._piece || (old != null ? q.pieces[old] : null), row = p._ms || (old != null ? q.ms?.[old] : null);
@@ -414,6 +415,11 @@ function ptApply(q, roots) {
       return { id: `${k}-l-${l}`, t: "slot", k: "label", part: l, x: was ? was.x : round2(ptLabelX(g, l)), y: was ? was.y : 0 }; }));
     if (!lead.has(k) && !pc.objects.some(o => o.t === "slot" && o.k === "marks")) pc.objects.push({ id: `${k}-m`, t: "slot", k: "marks", part: k, x: pc.w, y: 0 });
     if (lead.has(k)) pc.objects = pc.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
+  }
+  const top = order.map(k => pieces[k]).find(pc => pc?.objects);   // (the question's number on the first part's line, where that part moved or went)
+  if (num && top && !ptNumIn(top.objects)) {
+    for (const k of order) if (pieces[k]?.objects) pieces[k].objects = pieces[k].objects.filter(o => !(o.t === "slot" && o.k === "num"));
+    top.objects.unshift({ ...num, y: top.objects.find(o => o.t === "slot" && o.k === "label")?.y ?? 0 });
   }
   let first = !(ms.q?.objects || []).some(function has(o) { return o.t === "slot" && o.k === "num" || (edKids(o) || []).some(has); });
   for (const k of CORE.scheme.schemeRows(q)) {

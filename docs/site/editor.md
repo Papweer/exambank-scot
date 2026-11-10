@@ -412,7 +412,8 @@ worked on lit. A click picks it and shuts the list. Add a part is its last row.
   one, as does **Make it the question itself** (`PT_OPS.whole`, `ptToWhole`). A part added takes them over
   (`ptToParts`).
 - **The question's text is optional where it has parts.** Left empty it folds (`ptFoldStem`), its number going on the
-  first part's line; a dashed line adds it again (`ptAddStem`). Save folds only a text changed since opening.
+  first part's line, there through moves and deletes (`ptApply`); a dashed line adds it again (`ptAddStem`). Save
+  folds only a text changed since opening.
 
 After any change rows slide, the part flashes, and changed labels say what they were (`ptSettle`).
 

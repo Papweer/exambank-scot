@@ -175,7 +175,7 @@ web("a question's text: left empty with parts, folded away, its number on the fi
   assert.ok(await page.evaluate(() => C.byId[ED.id].parts.length === 0), "saved as a question of no parts");
 });
 
-web("a new question has no parts till Add parts, its marking its own with the scheme's header; Add parts makes (a) and (b), each row a text to type in, printing its number, label and marks; a lead-in takes a text of its own, its label moved to it, and left empty folds away; a part's bar keeps its height with its tools; a new table and row a text in each cell; a marking piece no place outside its lines; a row grown goes back; the question's text left empty folds away", { at, clock, context }, async page => {
+web("a new question has no parts till Add parts, its marking its own with the scheme's header; Add parts makes (a) and (b), each row a text to type in, printing its number, label and marks; a lead-in takes a text of its own, its label moved to it, and left empty folds away; a part's bar keeps its height with its tools; a new table and row a text in each cell; a marking piece no place outside its lines; a row grown goes back; the question's text left empty folds away, its number staying on the first part's line through a move and a delete", { at, clock, context }, async page => {
   await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
   await until(page, () => ED.isNew && ET?.ref?.fk === "q:stem", null, "a new question typed in");
   assert.ok(await page.evaluate(() => !ED.q.parts.length && !!ED.q.ms.q && ED.q.pieces.stem.objects.some(o => o.k === "marks") && !!$('.ed-addstem[data-op="parts"]')), "no parts, its marking its own, and Add parts under it");
@@ -228,6 +228,14 @@ web("a new question has no parts till Add parts, its marking its own with the sc
   assert.ok(await page.evaluate(() => !ED.q.pieces.stem && ED.q.pieces.a.objects.some(o => o.k === "num")), "Add parts with the question's text left empty folds it away, its number on (a)");
   const tools = await page.evaluate(() => { const bar = $('.ed-block[data-key="a"] > .ed-plabel'); ptActs(bar); return $$(".ed-oacts button", bar).map(b => b.dataset.op || "more").join(); });
   check(/after/.test(tools) && /sub/.test(tools), "a part's bar on the page has Add a part and Add a sub-part", tools);
+  const numOn = () => page.evaluate(() => Object.entries(ED.q.pieces).filter(([, p]) => p.objects?.some(o => o.k === "num")).map(([k]) => k).join());
+  await page.evaluate(() => ptDo("down", "a"));
+  await page.keyboard.press("Escape");
+  assert.equal(await numOn(), "a", "(a) moved down, the question's number stays on the first part's line");
+  await page.evaluate(() => ptDo("sub", "b"));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => ptDo("remove", "a"));
+  assert.equal(await numOn(), "a.i", "(a) deleted, the number goes on the first part's line, a sub-part's under a lead-in with no text");
 });
 
 web("frames no part owns: a part added beside merged marking rows keeps them, one step undone whole; a change that throws leaves the copy as it was; a part added keeps a question's sources and its either/or; a copy keeps its sources and paper's number through a backup and its import; a paper file holding it comes in whole, a question it cannot read said", { at, clock, context }, async page => {
