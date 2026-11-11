@@ -239,7 +239,7 @@ arrow as wide as two or three capitals or italic letters. A vector stands on its
 **Homes** (`homeOf`): a construct is centred on its axis; its row is the one beside it whose baseline lies `HOME` under
 the axis, preferring non-brackets, non-script, then nearest `AXIS`. A fraction whose numerator stands on a row's
 baseline is Word's, set in that row. A small construct in a row's band is its script, unless a bar's part. Else its own
-rows, or a line `AXIS` under. `homeless` gives one the row of a construct set against it.
+rows, or a line `AXIS` under. `homeless` gives one the row of a construct set against it, in passes until none takes one: a chain of them takes the row whatever order they are met in.
 
 ### Rows and scripts (`rows.ts`)
 

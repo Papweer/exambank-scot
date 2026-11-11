@@ -1299,3 +1299,17 @@ test("a formula starting at a prime takes back the letter the prime is set again
   const tex = texs(gs).join(" ");
   assert.ok(/A\}?'\(t\)/.test(tex.replace(/\\left|\\right/g, "")), tex);
 });
+
+test("tall brackets in a chain each take the row of the one beside them, in whatever order they are met (N5 Mathematics 2018 scheme Q18's note 7)", () => {
+  const pieces = (x: number, open: boolean) => [{ c: open ? "⎛" : "⎞", x, y: 456.18 }, { c: open ? "⎜" : "⎟", x, y: 465.62 }, { c: open ? "⎝" : "⎠", x, y: 472.83 }]
+    .map((g) => ({ ...g, sz: 12.2, f: SYM, w: 4.7, box: [g.x, g.y - 10.1, g.x + 4.7, g.y + 2.1] as Box }));
+  const frac = (x: number, top: string, foot: string) => [...pieces(x, true), { c: top, x: x + 7.1, y: 455.27, sz: 12.2, f: IT, w: 6.1 },
+    { c: foot, x: x + 7.2, y: 471.51, sz: 12.2, f: IT, w: 6.1 }, ...pieces(x + 15.5, false)];
+  const gs = [...word("•¹", 75.4, { y: 461.81, sz: 11.04 }), ...frac(90.9, "o", "h"), ...frac(112.2, "a", "h"), ...frac(133.6, "o", "a")];
+  for (const order of [[0, 1, 2], [0, 2, 1], [2, 1, 0]]) {
+    const bars = [bar(97.3, 104.6, 459.6), bar(118.6, 126.2, 459.6), bar(140.2, 147.6, 459.6)];
+    const fs = read(gs, order.map((i) => bars[i]!), 11.04);
+    assert.equal(fs.length, 1, `bars in order ${order}: ${fs.map((f) => f.tex).join(" | ")}`);
+    assert.ok(Math.abs(fs[0]!.baseline - 461.81) < 0.01, `bars in order ${order}: baseline ${fs[0]!.baseline}`);
+  }
+});

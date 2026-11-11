@@ -24,7 +24,9 @@ const TALL_TOP = 0.1;               // em: how far over a tall bracket's top a s
                                     // Higher 2024 scheme Q1's heading's dash, 0.27 em over, is none)
 
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
- *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13) */
+ *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13), passes repeated while one does: a chain of them takes the row whatever
+ *  order they come in (N5 Mathematics 2018 scheme Q18's "(o/h)(a/h)(o/a)", its third, met before the second had the row,
+ *  set 2.4 pt under it on its own) */
 export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): void {
   const onLine = new Map<number, MG[]>();
   for (const g of rest) if (!sp(g)) pushTo(onLine, g.line, g);
@@ -33,22 +35,26 @@ export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCt
   // on its body's row, which it took itself, that finds no row there stays on it: a vector over letters printed on a line
   // of their own (N5 Mathematics 2025 scheme Q15's GF, a little stretched, 0.6 pt off its text: homed by its middle, half
   // an em high; Higher Mathematics 2021 Q13's QD finds its sentence's row)
-  for (const p of cons) {
-    if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line)) {
-      const [y, line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
-      if (line >= 0 || !p.onBody) [p.y, p.line] = [y, line];
+  for (let homed = true, pass = 0; homed && pass < cons.length; pass++) {
+    homed = false;
+    for (const p of cons) {
+      if (p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line)) {
+        const [y, line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
+        if (line >= 0 || !p.onBody) [p.y, p.line] = [y, line];
+      }
+      if (p.line >= 0) continue;
+      const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
+      // its row by its axis, as axis.ts homes it; to what stands on that line, not past a power of the construct: 2023 AH
+      // scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket
+      const gap = (q: Con) => Math.min(off(q), ...(onLine.get(q.line) ?? []).map(off));
+      const em = (q: Con) => Math.max(p.size, q.size);   // (the larger's: a fraction of scripts by its binomial, old AH 2014 scheme Q2)
+      const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * em(q) <= q.y && q.y <= p.axis + HOME[1] * em(q) && gap(q) <= (ctx.widest + 0.5) * em(q));
+      if (!by.length) continue;
+      let best = by[0]!;
+      for (const q of by) if (gap(q) < gap(best)) best = q;
+      p.y = best.y; p.line = best.line;
+      homed = true;
     }
-    if (p.line >= 0) continue;
-    const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
-    // its row by its axis, as axis.ts homes it; to what stands on that line, not past a power of the construct: 2023 AH
-    // scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket
-    const gap = (q: Con) => Math.min(off(q), ...(onLine.get(q.line) ?? []).map(off));
-    const em = (q: Con) => Math.max(p.size, q.size);   // (the larger's: a fraction of scripts by its binomial, old AH 2014 scheme Q2)
-    const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * em(q) <= q.y && q.y <= p.axis + HOME[1] * em(q) && gap(q) <= (ctx.widest + 0.5) * em(q));
-    if (!by.length) continue;
-    let best = by[0]!;
-    for (const q of by) if (gap(q) < gap(best)) best = q;
-    p.y = best.y; p.line = best.line;
   }
 }
 
