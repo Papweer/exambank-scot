@@ -432,7 +432,7 @@ neighbour (`tbInsert`). One row and column stay.
 
 **The parts' panel** (`ptSideHtml`) lists Question text, then a row a part, whole name, marks, the part worked on
 filled with the accent. The rows of the parts on the screen are in a band of it as the page scrolls, and the list
-scrolls to keep them in sight (`ptSeen`); a lead-in only when none of its parts is on the screen. A move a row cannot make has no button, its place kept. A click picks it. Add a part is its last row. A click on a part's bare paper makes it the part worked on
+scrolls to keep them in sight (`ptSeen`): a part whose text or marking row is on the screen, not just the paper round it. A move a row cannot make has no button, its place kept. A click picks it. Add a part is its last row. A click on a part's bare paper makes it the part worked on
 (`ptPartAt`).
 
 - **A row's tools**: move up, down and ⋯ (a part after, a sub-part, in or out a level, Duplicate, Delete, each saying

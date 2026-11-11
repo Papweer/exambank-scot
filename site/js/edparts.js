@@ -610,18 +610,21 @@ function ptMark() {                                          // the part worked 
   ptSeen();
 }
 // The parts on the screen, their rows marked in the list and kept in its sight as the page scrolls (the maintainer's
-// bug list, 2026-11-11: it did not show where the page was). A lead-in only while none of its parts is: the part
-// scrolled to, not its parent too (the maintainer).
+// bug list, 2026-11-11: it did not show where the page was). A part's frames on the screen, not its sheet's paper
+// round them (a lead-in's text gone under the bar was marked by its paper's foot, the maintainer); a lead-in with no
+// piece of its own with the piece printing its label.
 function ptSeen() {
   cancelAnimationFrame(ptSeen.f); ptSeen.f = 0;
   const rows = $$(".ed-orow"), box = $(".ea-ppanel");
   if (!rows.length || !box) return;
   const top = $(".ea-bar")?.getBoundingClientRect().bottom || 0, seen = new Set();
-  for (const b of $$(".ed-block[data-key], .ed-block[data-ms]")) {
-    const r = b.getBoundingClientRect();
-    if (r.bottom > top && r.top < innerHeight) seen.add(ptPartOfFk(b.dataset.key ? `q:${b.dataset.key}` : `ms:${b.dataset.ms}`));
+  for (const sf of ED.surfaces) for (const f of sf.frames) {
+    const r = f.el.getBoundingClientRect(), [kind, key] = edSplit(f.fk);
+    if (!f.el.isConnected || r.bottom <= top || r.top >= innerHeight) continue;
+    seen.add(ptPartOfFk(f.fk));
+    if (kind === "q") for (const a of ptCarried(key)) seen.add(a);
   }
-  const on = k => seen.has(k) && ![...seen].some(s => s.startsWith(`${k}.`));
+  const on = k => seen.has(k);
   for (const r of rows) r.classList.toggle("ed-oseen", on(r.dataset.stem ? "q" : r.dataset.k));
   const key = [...seen].join(), lit = rows.filter(r => r.classList.contains("ed-oseen"));
   if (key === box._seen || !lit.length) return;             // (on the panel: a page made again starts afresh)

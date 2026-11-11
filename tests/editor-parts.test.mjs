@@ -109,13 +109,12 @@ web("the panel: a long parts' list takes the room the details leave, scrolling o
   await page.evaluate(k => { $(`.ed-block[data-key="${k}"]`).scrollIntoView({ block: "center" }); }, k);
   await until(page, k => { const r = $(`.ed-orow[data-k="${k}"]`), b = $(".ea-ppanel").getBoundingClientRect(), y = r.getBoundingClientRect();
     return r.classList.contains("ed-oseen") && !$(".ed-orow[data-stem]").classList.contains("ed-oseen") && y.top >= b.top && y.bottom <= b.bottom; }, k, "the last part in view, its row in the list's sight");
-  const sub = await page.evaluate(() => {                      // (a sub-part's piece at the screen's foot, its lead-in's over it)
-    const k = ED.q.parts.find(p => p.label.includes(".") && $(`.ed-block[data-key="${ptUp(p.label)}"]`)).label;
-    $(`.ed-block[data-key="${k}"]`).scrollIntoView({ block: "end" });
-    return k;
-  });
-  await until(page, k => $(`.ed-orow[data-k="${k}"]`).classList.contains("ed-oseen") && $(`.ed-block[data-key="${ptUp(k)}"]`).getBoundingClientRect().bottom > $(".ea-bar").getBoundingClientRect().bottom
-    && !$(`.ed-orow[data-k="${ptUp(k)}"]`).classList.contains("ed-oseen"), sub, "a sub-part in view, its lead-in's text over it too: only the sub-part marked");
+  const sub = await page.evaluate(() => ED.q.parts.find(p => p.label.includes(".") && $(`.ed-block[data-key="${ptUp(p.label)}"]`)).label);
+  for (const [past, lit] of [[5, false], [-40, true]]) {     // (a lead-in's text just under the bar, its paper's foot in view; then its text in view)
+    await page.evaluate(([k, past]) => { const f = edSurfaceOf({ fk: `q:${ptUp(k)}` }).frames[0].el; scrollBy(0, f.getBoundingClientRect().bottom - $(".ea-bar").getBoundingClientRect().bottom + past); }, [sub, past]);
+    await until(page, ([k, lit]) => $(`.ed-orow[data-k="${k}"]`).classList.contains("ed-oseen") && $(`.ed-block[data-key="${ptUp(k)}"]`).getBoundingClientRect().bottom > $(".ea-bar").getBoundingClientRect().bottom
+      && $(`.ed-orow[data-k="${ptUp(k)}"]`).classList.contains("ed-oseen") === lit, [sub, lit], `${sub} in view, its lead-in ${lit ? "marked, its text in view" : "not, only its paper's foot"}`);
+  }
 });
 
 web("parts: one moved up by its tool takes the name of the one before, which takes its, what each uses with it, each row saying what it was; a sub-part deleted, the next takes its name and its lead-in's label; a part put in a level under the one before at that level's indent; a sub-part under a marked part takes its marks, what it uses and its marking, the new one typed in; a part added after the last of 0 marks, typed in, what it lacks listed", { at, clock, context }, async page => {
