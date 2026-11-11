@@ -202,7 +202,7 @@ its extensions; a group holding either is dropped. White heads do not count, so 
 
 - An upright ending within a thick rule's band is on that rule's middle (Word draws a 2 pt border as filled boxes).
 - Uprights end to end are one rule, unless a row rule passes through where they meet. An upright under `STUB` of the
-  longest is a neighbour's stub, unless a level rule meets each end.
+  longest is a neighbour's stub, unless a level rule meets each end (on a scheme, the region's edge joining it counts).
 - A level rule at an underline's depth under one line of words, its ends near theirs and not both on uprights, is an
   underline.
 - A level rule from an upright to a free end inside a cell, with a glyph beside that end (`hangs`), is no cell side: a
