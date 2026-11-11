@@ -186,7 +186,7 @@ Both apply to the frames as printed, before re-setting.
 
 **`courses/<c>/moves.json`** (`assemble/moves.ts`): what prints inside a box drawn moved, by hand, where re-setting left
 it off and no rule can say where: `{id: [{side, page, box, dx, dy, why}]}`, in page coordinates. An object wholly inside
-moves in its frame; a figure's ink inside moves within its file, by op and clip (`opsIn`, `shifts`, replay's `shift`).
+moves where it stands, in its frame, a table's cell or a figure; a figure's ink inside moves within its file, by op and clip (`opsIn`, `shifts`, replay's `shift`).
 The work file's selections carry them, so a move opens no review side. A move of nothing fails the stage.
 
 A **drop** (`{side, page, box, drop: true, why}`) leaves out what prints inside: objects before re-setting, figure ink,

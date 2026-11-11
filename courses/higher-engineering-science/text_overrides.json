@@ -1,0 +1,56 @@
+{
+ "modern_2022_p1_q10": [
+  {
+   "piece": "ms.a",
+   "was": "·C·D) + (A·B·C",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "·C·"
+    },
+    {
+     "eq": 1,
+     "letters": "sans",
+     "size": 11.04,
+     "tex": "\\overline{\\mathrm{D}}"
+    },
+    {
+     "font": "scheme",
+     "s": ") + (A·B·C"
+    }
+   ],
+   "why": "(a)'s NOT bars are hand-drawn 2.25 pt strokes, set a little higher or lower each; the one over the second term's D stands 11.4 pt over the baseline, past the overline's 1 em reach, so it was left a drawn bar over plain letters: set as the overline the others read as (moves.json leaves the drawn bar out; the maintainer's review of 2026-11-11)"
+  },
+  {
+   "piece": "ms.a",
+   "was": "(A·B·C) + (B·C·D)",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "(A·B·C) + ("
+    },
+    {
+     "eq": 1,
+     "letters": "sans",
+     "size": 11.04,
+     "tex": "\\overline{\\mathrm{B}}"
+    },
+    {
+     "font": "scheme",
+     "s": "·C·"
+    },
+    {
+     "eq": 1,
+     "letters": "sans",
+     "size": 11.04,
+     "tex": "\\overline{\\mathrm{D}}"
+    },
+    {
+     "font": "scheme",
+     "s": ")"
+    }
+   ],
+   "why": "the same: the bars over B and D in \"OR (A·B·C) + (B̄·C·D̄)\" stand 11.6 and 11.3 pt over the baseline, past the overline's reach; set as overlines (moves.json leaves the drawn bars out; the maintainer's review of 2026-11-11)"
+  }
+ ]
+}

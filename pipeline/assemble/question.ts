@@ -307,18 +307,25 @@ function assembleSides(ctx: QuestionContext): Assembled {
 }
 
 /** the course's moves (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
- *  re-setting), or left out of its frame (a drop); one that takes no object and no ink of a figure is stale
- *  (work.corrections) -> the objects moved */
+ *  re-setting), or left out of what holds it (a drop): its frame, its table cell or its figure (a scheme's objects all
+ *  stand in cells: N5 Computing Science 2022 MS Q13's ∞; a figure's file whose ink is all dropped goes with it); one that
+ *  takes no object and no ink of a figure is stale (work.corrections) -> the objects moved */
 function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Set<ObjIR> {
   const moved = new Set<ObjIR>();
   for (const mv of moves) {
     const s = sided.find(([sd]) => sd.side === mv.side)?.[0], frames = sided.find(([sd]) => sd.side === mv.side)?.[1] ?? [];
     let n = 0;
-    for (const f of frames) for (const o of [...f.objects]) if (o.printed.page === mv.page && inside(o.printed.box, mv)) {
-      if (mv.drop) f.objects.splice(f.objects.indexOf(o), 1);
-      else { o.x += mv.dx; o.y += mv.dy; moved.add(o); }
-      n++;
-    }
+    const take = (list: ObjIR[]) => {
+      for (const o of [...list]) {
+        if (o.printed.page === mv.page && inside(o.printed.box, mv)) {
+          if (mv.drop) list.splice(list.indexOf(o), 1);
+          else { o.x += mv.dx; o.y += mv.dy; moved.add(o); }
+          n++;
+        } else if (o.t === "table") for (const c of o.cells) take(c.children);
+        else if (o.t === "group") take(o.children);
+      }
+    };
+    for (const f of frames) take(f.objects);
     if (!n && s && !opsIn(ctx.page(s.doc, mv.page), ctx.doc(s.doc).raw.pages[mv.page]!, [mv]).size)
       ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `moves.json p${mv.page} [${mv.box.join(", ")}] ${mv.drop ? "drops" : "moves"} nothing` });
   }

@@ -5,7 +5,7 @@
 // once text_overrides.json sets "①–⑩"). The course's moves.json:
 //   {question id: [{side: "paper" | "ms", page, box: [x0, y0, x1, y1], dx, dy | drop: true, why}]}, page coordinates
 //   of the side's document (pages from 0), dx and dy in pt.
-// An object printed wholly inside a move's box moves in its frame (a drop: is left out); a figure's ink inside it moves
+// An object printed wholly inside a move's box moves where it stands, in its frame, cell or figure (a drop: is left out); a figure's ink inside it moves
 // within (is left out of) the figure's file (each op every item of which lies inside: its drawings, pictures and
 // glyphs, and a clip whose window does, an image's clip with it); the comparison replays its print with the same ops
 // moved (left out), so a move opens no review side.

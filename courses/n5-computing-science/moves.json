@@ -1,0 +1,6 @@
+{
+ "modern_2022_p1_q13": [
+  {"side": "ms", "page": 9, "box": [512, 383.5, 525.5, 411.5], "drop": true,
+   "why": "(a)'s ∞ in Trebuchet MS at 23.52 pt: text_overrides.json sets it in its line"}
+ ]
+}
