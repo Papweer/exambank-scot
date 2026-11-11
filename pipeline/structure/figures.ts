@@ -4,8 +4,10 @@
 //   table's cell takes its labels from its cell)
 // Items within GAP of each other are one cluster (a grid of GAP cells over their boxes: a page of 100,000 drawings in
 // a moment), clusters whose boxes come within GAP merged until none do; a stroke's half width counts where it reaches
-// past the figure file's margin. Body text bounds each cluster's band above and below (a section of two lines or
-// more; one wide line at such a section's edge or the region's left text edge; anything reading as prose). A text in
+// past the figure file's margin. Body text, by where it stands and never by its words, bounds each cluster's band above
+// and below: a text WIDE or wider starting at a text edge (a section of two lines or more's left, or the region's left
+// text edge), but none in a drawn cell (a figure's ink spanning it within CELL em over it and under it: a table drawn
+// as a figure, its heading and its statements set as printed with it). A text in
 // a band, not body text and not an option's letter, is the nearest figure's label within LABEL_REACH of it, when it
 // touches the figure (within TOUCH of its box) or a label that does, chained: a text far from every drawing is no
 // figure's (the known issue of texts taken from across the page). Reports: labels beyond LABEL_FAR (far), labels of
@@ -16,6 +18,9 @@ import { UnionFind } from "../core/spatial.ts";
 
 export const GAP = 8.0, LABEL_FAR = 40.0, LABEL_REACH = 3 * LABEL_FAR, LONG_LABEL = 5, PAD = 1.0, WIDE = 120.0;
 export const TOUCH = LABEL_FAR;     // pt: a label this near its figure's box, or near a label that is, chained
+const CELL = 1.5;                   // em: a figure's ink spanning a text this near over it and under it holds it in a cell
+                                    // (old Higher Biology 2007 Q30's heading 3.0 and 3.8 pt from its rules, 2007 P2 Q11's
+                                    // last statement 11 pt from its)
 
 export interface FigItem { kind: "drawing" | "picture" | "glyph"; id: number; box: Box }
 export interface FigText { id: number; box: Box; lines: number; width: number; x: number; words: string[]; rot: boolean }
@@ -64,15 +69,16 @@ export function clusters(boxes: readonly Box[]): [Box, number[]][] {
   }
 }
 
-/** a text that reads as a sentence: four words or more ending as one, or six or more starting with a capital */
-export const prose = (words: readonly string[]) => (words.length >= 4 && /[.?!]$/.test(words[words.length - 1]!)) || (words.length >= 6 && /^\p{Lu}/u.test(words[0]!));
-
-export function figures(items: readonly FigItem[], texts: readonly FigText[], alike: (box: Box, t: FigText) => boolean = () => true): Fig[] {
+export function figures(items: readonly FigItem[], texts: readonly FigText[], alike: (box: Box, t: FigText) => boolean = () => true, size = 11): Fig[] {
   if (!items.length) return [];
-  const plain = texts.filter((t) => !t.rot), multi = plain.filter((t) => t.lines >= 2);
-  const edges = [...multi.map((t) => Math.round(t.x)), ...(plain.length ? [Math.round(Math.min(...plain.map((t) => t.x)))] : [])];
-  const body = new Set(plain.filter((t) => t.lines >= 2 || (edges.some((e) => Math.abs(t.x - e) <= 1) && t.width >= WIDE) || prose(t.words)).map((t) => t.id));
   const groups = clusters(items.map((i) => i.box)).sort((a, b) => a[0][1] - b[0][1] || a[0][0] - b[0][0]);
+  const inCell = (t: FigText) => groups.some(([, ms]) => {   // (its ink's edges across the whole text: a rule's, a box's top and foot)
+    const ys = ms.map((m) => items[m]!.box).filter((b) => b[0] <= t.box[0] + 1 && b[2] >= t.box[2] - 1).flatMap((b) => [b[1], b[3]]);
+    return ys.some((y) => y <= t.box[1] + 0.5 && t.box[1] - y <= CELL * size) && ys.some((y) => y >= t.box[3] - 0.5 && y - t.box[3] <= CELL * size);
+  });
+  const plain = texts.filter((t) => !t.rot && !inCell(t)), multi = plain.filter((t) => t.lines >= 2);
+  const edges = [...multi.map((t) => Math.round(t.x)), ...(plain.length ? [Math.round(Math.min(...plain.map((t) => t.x)))] : [])];
+  const body = new Set(plain.filter((t) => t.width >= WIDE && edges.some((e) => Math.abs(t.x - e) <= 1)).map((t) => t.id));
   const bodyBoxes = texts.filter((t) => body.has(t.id)).map((t) => t.box);
   const bands = groups.map(([box]) => {
     const above = bodyBoxes.filter((b) => b[3] <= box[1] + 1).map((b) => b[3]), below = bodyBoxes.filter((b) => b[1] >= box[3] - 1).map((b) => b[1]);

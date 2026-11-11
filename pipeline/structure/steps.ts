@@ -245,7 +245,7 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
   const first = chosen.length ? Math.min(...chosen.map(({ t: l }) => l.section.y)) - TOL : Infinity;   // (the options' top)
   const stemFigure = (box: Box, t: FigText) => box[3] >= first || t.box[1] < first || near(t.box, box, GAP);   // (a figure above the options takes
                                                      // a text among them only touching it, never by a chain of labels: old Higher Chemistry 2008 Q7's graph)
-  for (const f of figures(items, figTexts, (box, t) => !options.has(t.id) && onLine(box, t.id) && stemFigure(box, t) && cellOf(box) === cellOf(t.box))) {   // (a figure in a cell: its labels in it)
+  for (const f of figures(items, figTexts, (box, t) => !options.has(t.id) && onLine(box, t.id) && stemFigure(box, t) && cellOf(box) === cellOf(t.box), textSize)) {   // (a figure in a cell: its labels in it)
     const id = s.next++;
     if (TRACING) {
       const subject = (m: FigItem) => (m.kind === "drawing" ? drawingSubject(pg, m.id) : m.kind === "picture" ? pictureSubject(pg, m.id) : glyphSubject(pg, m.id));
@@ -264,11 +264,12 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
 }
 
 /** 9b. a diagram's text printed in a serif face (Times, an old paper's Imprint) set in sqa-serif where it has the
- *  character, as a house paper's Times is: a structure's atoms on their bonds at their printed widths (revised Higher
- *  Chemistry 2015 P1 Q8, re-set in sqa-font they missed them). A diagram's text: a figure's label but a long one
- *  (LONG_LABEL words or more: a sentence it took), and a text no figure took beside one (DIAGRAM_NEAR) whose lines are
- *  DIAGRAM_WORDS words or fewer, a graph's axis title stacked word under word or its column of values (old AH Biology
- *  2007 P1 Q11's "Rate of / sucrose / breakdown"). The body, its prose, stays the house face (the maintainer, 2026-11-05) */
+ *  character, as a house paper's Times is: a figure is drawn as printed, and its text set in another face runs into its
+ *  ink, off its places, out of line with it (revised Higher Chemistry 2015 P1 Q8's atoms off their bonds). A diagram's
+ *  text is a figure's label (figures.ts: by where it stands, never by its words: old Higher Biology 2007 Q30's table
+ *  heading, a sentence in a cell, was the house face's beside its serif headings); but not a piece of the body's line a
+ *  figure took, on its line beside a text no figure took (revised Higher Biology 2013 P1 Q30's "and ⑩ ?"). The body
+ *  stays the house face (the maintainer, 2026-11-05) */
 export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
   const g = cl.pg.glyphs, texts = cl.out.filter((o): o is TextObj => o.kind === "text"), byId = new Map(texts.map((t) => [t.id, t]));
   const serif = (r: Run) => {
@@ -278,17 +279,14 @@ export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
   };                                  //  Mathematics 2015 MS's marks)
   const set = (t: TextObj) => { for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? { ...r, font: "serif" as const } : r)); };
   const figs = cl.out.filter((o) => o.kind === "figure"), labelled = new Set(figs.flatMap((f) => f.labels));
-  const short = (t: TextObj) => t.section.lines.every((l) => l.runs.map((r) => r.s ?? " ").join("").split(/\s+/).filter(Boolean).length <= DIAGRAM_WORDS);
-  const prose = texts.filter((t) => !labelled.has(t.id) && !short(t));
-  const inProse = (t: TextObj) => prose.some((b) => {   // (a piece of a sentence a figure took, on its line beside it: revised
-    const ov = Math.min(t.box[3], b.box[3]) - Math.max(t.box[1], b.box[1]), h = Math.min(t.box[3] - t.box[1], b.box[3] - b.box[1]);   //  Higher Biology
-    return h > 0 && ov > h / 2 && Math.max(t.box[0] - b.box[2], b.box[0] - t.box[2]) < textSize(t);   //  2013 P1 Q30's "and ⑩ ?")
-  });
+  const body = texts.filter((t) => !labelled.has(t.id));
   const textSize = (t: TextObj) => (t.glyphs.length ? g.size[t.glyphs[0]!]! : 10);
-  for (const f of figs) for (const id of f.labels) { const t = byId.get(id); if (t && !f.long.includes(id) && !inProse(t)) set(t); }
-  for (const t of texts) if (!labelled.has(t.id) && short(t) && figs.some((f) => near(t.box, f.box, DIAGRAM_NEAR))) set(t);
+  const inBody = (t: TextObj) => body.some((b) => {
+    const ov = Math.min(t.box[3], b.box[3]) - Math.max(t.box[1], b.box[1]), h = Math.min(t.box[3] - t.box[1], b.box[3] - b.box[1]);
+    return h > 0 && ov > h / 2 && Math.max(t.box[0] - b.box[2], b.box[0] - t.box[2]) < textSize(t);
+  });
+  for (const f of figs) for (const id of f.labels) { const t = byId.get(id); if (t && !inBody(t)) set(t); }
 }
-const DIAGRAM_WORDS = 3, DIAGRAM_NEAR = 12;   // words a line; pt: a diagram's text beside its figure
 
 /** 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
  *  but one run on across a side of its cell with no rule by it, CELL_PAST; slots; tables set in a cell, inside it to

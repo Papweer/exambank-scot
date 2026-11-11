@@ -100,7 +100,7 @@ Then `claimRegion` for each piece's regions, in order:
 | 4 | `claimAnswers` | Answer lines and boxes (ruled courses); working notes | `ANSWER`, `NOTE` |
 | 5 | `claimTexts` | The glyphs nobody owns; each section takes its underlines and formulas | `TEXT` |
 | 6 | `claimFigures` | The drawings and pictures nobody owns, with their labels | `FIGURE`, `IMAGE` |
-| | `serifLabels` | Nothing: a diagram's serif text is set in sqa-serif, unless long or prose; a run of signs alone keeps the house face's signs | |
+| | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif, all of them, but a piece of the body's line a figure took; a run of signs alone keeps the house face's signs | |
 | 7 | `placeInCells` | Nothing: each cell takes the objects inside it | |
 | 8 | `schemeRules` | Nothing: on a scheme, frame rules no table draws become line shapes | |
 
@@ -420,8 +420,10 @@ merge.
 
 **Labels.**
 
-- Body text never labels a figure: two lines or more; a line of `WIDE` at the left; prose (`prose`). A turned text is
-  never body.
+- Body text never labels a figure. It is told by where it stands, never by its words or lines: a text `WIDE` or wider
+  starting at a text edge (a section of two lines or more's left, or the region's left text edge). A text in a drawn
+  cell is never body (a figure's ink spanning it within `CELL` em over it and under it: a table drawn as a figure, old
+  Higher Biology 2007 Q30's heading). A turned text is never body.
 - Each figure's band runs between the nearest body text above and below.
 - A text in a band goes to the nearest figure within `LABEL_REACH`, its label when within `LABEL_FAR` of its box or of a
   label that does, chained.
