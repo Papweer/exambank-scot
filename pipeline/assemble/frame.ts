@@ -24,6 +24,7 @@ import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import { WORKING, WORKING_ALONE, type Section, type Style } from "../structure/sections.ts";
+import { COLUMN } from "../structure/steps.ts";
 import type { CellIR, FrameIR, ObjIR, RegionIR, SlotIR, SpaceIR, SpaceStyle, TableIR, TextIR } from "./ir.ts";
 import { RUN_ON } from "./exported.ts";
 import type { AnswerRun } from "../structure/answers.ts";
@@ -310,7 +311,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;   // (a blank too small to write in, unruled)
   if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }   // (answered on the answer pages after the
                                                     //  paper's questions, G17: no space on its own, Environmental Science's)
-  return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects,
+  const column = s.side === "paper" && p.regions.every((r) => r.rect[2] - r.rect[0] < COLUMN * ctx.page(s.doc, r.page).w);
+  return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), ...(column ? { column: true as const } : {}), objects,
     ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };
 }
 

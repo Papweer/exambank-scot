@@ -217,9 +217,11 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       if (t.rot !== undefined || !t.src) continue;
       const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
       const obs = obstaclesOf(r);
-      const right = (holder?.t === "table" ? edge      // (in a cell: to what is drawn beside it, its rule, the next cell's text;
-        : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);   //  else its column's edge, a section's lines sharing its first's: a hang
-                                                      //  is no inset; less its grid move, the edge staying where it is)
+      // (in a cell: to what is drawn beside it, its rule, the next cell's text; in a page's column, outside a figure or a
+      //  table: on past the column's edge, as far as one more column, its lines kept as printed, never wrapped (the
+      //  frame as wide as they reach, after); else its column's edge, a section's lines sharing its first's: a hang is no
+      //  inset; less its grid move, the edge staying where it is)
+      const right = (frame.column && !holder ? edge + frame.w : holder?.t === "table" ? edge : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);
       const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
       // (a paragraph printed on a line of its own may break where that line runs into what stands beside it, past the
       //  frame's edge where a mark is drawn level with it (at the edge: printed at the page's, no room's obstacle), or
@@ -302,6 +304,13 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
+    if (frame.column) {                               // (a column's lines run on past it: the frame as wide as they reach)
+      const widest = texts.filter(([, h]) => !h).map(([t]) => t).reduce<TextIR | null>((a, t) => (!a || t.x + t.w > a.x + a.w ? t : a), null);
+      if (widest && widest.x + widest.w > frame.w + 0.005) {
+        if (TRACING) trace("reset.widened", subjectOf(frame, widest), { from: frame.w, to: r2(widest.x + widest.w) });
+        frame.w = r2(widest.x + widest.w);
+      }
+    }
     report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));
   }
   return report;

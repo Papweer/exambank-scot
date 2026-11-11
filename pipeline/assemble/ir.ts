@@ -60,6 +60,7 @@ export interface FrameIR {
   side: "paper" | "ms" | "head"; key: string;
   regions: RegionIR[];
   w: number; h: number; x0?: number;
+  column?: true;                    // a paper's printed in one of its pages' columns (re-setting runs its lines on past it: reset.ts)
   objects: ObjIR[];
   space?: number;                   // the blank (ruled or boxed) its regions leave under what they print: its part's answer space
   spaceStyle?: SpaceStyle;          // how the paper rules it

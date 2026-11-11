@@ -164,7 +164,7 @@ export function columnEdge(pg: PageModel, rect: Box): number {
   }
   return edge;
 }
-const COLUMN = 0.6;                 // of a page's width: a region narrower is one of its columns
+export const COLUMN = 0.6;          // of a page's width: a region narrower is one of its columns
 const COLUMNS = new WeakMap<PageModel, Map<number, number>>();
 
 /** 8. text: the lines of the glyphs nobody has, each line's right edge known (its cell's, or the column's); a paper's

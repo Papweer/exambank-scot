@@ -247,7 +247,11 @@ grid.
   segments and picture boxes.
 - **`limit(obstacles, line, self, edge)`:** the first obstacle in the line's band beyond its printed end, less `CLEAR`;
   else the edge. Never short of the printed end.
-- **The edge:** in a cell, the frame's right; elsewhere the section's first line's, else the frame's.
+- **The edge:** in a cell, the frame's right; elsewhere the section's first line's, else the frame's. In a frame
+  printed in one of a page's two columns (`column`: its regions under `COLUMN` of the page's width), a text outside a
+  figure or table runs on past the column's edge, as far as one more column: its lines stay as printed, never wrapped
+  (the maintainer, 2026-11-11), and the frame widens to the furthest it reaches (`reset.widened`). A two-column
+  question is shown alone or in a built paper's one wide column, where the room is.
 
 ### The fit
 
