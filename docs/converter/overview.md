@@ -63,7 +63,7 @@ the scheme's header row.
 
 | File | What it is | Read by |
 |---|---|---|
-| `courses/<c>/course.json` | The course: its series (by folder and years), options such as `formulas`, `options`, `unknown_faces`, `code_faces`, `answer_space`, the exam and sheets | everything |
+| `courses/<c>/course.json` | The course: its series (by folder and years), options such as `formulas`, `options`, `unknown_faces`, `code_faces`, `answer_space`, `blank_answers`, the exam and sheets | everything |
 | `courses/<c>/papers/<folder>/<year>_{paper,ms,supp}.pdf` | The question papers, marking instructions and supplementary sheets | reading |
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |

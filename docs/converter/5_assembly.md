@@ -101,12 +101,18 @@ A slot goes into the region of its first glyph's piece holding its centre, unles
 ## Answer space
 
 A paper's answer space is room for writing, drawn with the part and sized by the builder. `buildFrame` finds it from
-`space` runs, `note` objects and texts ending "Space for working" (`WORKING`):
+`space` runs, `note` objects and texts ending in a working note (`WORKING`: "Space for working", "Space for
+calculation", "… if required", "Space for rough working"; split off as a text of their own, `workingApart`):
 
 - **The part's own space** (`space`): the blank under the region's lowest object to its foot, summed over regions. Under
   a ruled run with nothing after it, to `TAIL` below its last line, and that run gives `space_style`. On a ruled paper,
   a blank with no lines or box under `BLANK_MIN` is no space: the part is answered inline. An old-layout paper's mark at
   the foot of its blank moves to the foot of the text above, so the blank is the part's space.
+- **A page's foot** (`pageTurn`): on a ruled paper, a blank with no lines or box running down to the page's foot (the
+  index's `bottom`) is the page ending, not answer space. The part is answered in its own table, diagram, short lines,
+  tick boxes or code, or on the page opposite, or goes on overleaf. It stays answer space under a working note, where
+  `index_overrides.json` gives it (`blank`: room to draw in, Engineering Science's flowcharts drawn on from their
+  "start"), and in a course whose papers leave their writing space unruled (`course.json` `blank_answers`).
 - **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
   starts a lead below the content above and runs to the content below. Nothing may print beside it; a blank under a note
   must be `WORKING_MIN`. Each is `{y, h, k, note?}` with the style's fields.
@@ -114,7 +120,7 @@ A paper's answer space is room for writing, drawn with the part and sized by the
 - **A run no space takes** (something printed beside it) is drawn as printed: line shapes. A part's last run keeps its
   space, even with a unit after it.
 
-A course answered in a booklet takes the booklet's spaces in the site export.
+A course or series answered in a booklet takes the booklet's spaces in the site export.
 
 ## Scheme frames
 
@@ -388,8 +394,8 @@ out, and the kept one lists them (`also_in`).
 - each part: `marks` from the classification, `meta`, `depends_on`, `given` as runs (`givenRuns`, a `$…$` span a
   formula), typeset into `maths` (`givenMaths`).
 - **Command words** (`commandWords`): task verbs a part asks with; else its nearest ancestor's.
-- **A booklet course** (`"answers": "booklet"`): each part's space is the booklet's (`answer_space.json`, else marks at
-  `per_mark`, up to a page), no `space_style`.
+- **A booklet course** (`"answers": "booklet"`, or a series' own: old and revised AH Biology's): each part's space is
+  the booklet's (`answer_space.json`, else marks at `per_mark`, up to a page), no `space_style`.
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A piece holding a formula stops the export.
@@ -447,7 +453,7 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
 - **Options are made after re-setting**, so the report names texts later in groups.
 - **The site export needs the classification.** A missing question stops it; an unclassified one keeps the course out of
   `courses.json`.
-- **A course with `"answers": "booklet"` and no `answer_space.json`** stops the site export.
+- **A course with `"answers": "booklet"`, its own or a series', and no `answer_space.json`** stops the site export.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
   drawer stamp, so the next `compare` redraws everything. Run `npm test`.
 - **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/answer_space.py`). A

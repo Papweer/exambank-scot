@@ -7,6 +7,8 @@
  "code_faces": ["times"],
  "formulas": false,
  "answer_space": "ruled",
+ "answers": "booklet",
+ "answer_space_like": "higher-computing-science",
  "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",

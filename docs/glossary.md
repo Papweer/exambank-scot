@@ -19,7 +19,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   claimed twice. [converter/3_structure.md](converter/3_structure.md#the-ledger)
 - **`also_in`**: see Identical copy.
 - **Answer booklet**: the separate booklet a course is answered in (`"answers": "booklet"` in `course.json`: AH
-  Mathematics, Higher and AH Design and Manufacture); each part's answer space then comes from `answer_space.json`.
+  Mathematics, Higher and AH Design and Manufacture, AH Computing Science; or a series', old and revised AH Biology's);
+  each part's answer space then comes from `answer_space.json`.
   [courses/adding_a_course.md](courses/adding_a_course.md#2-coursejson)
 - **Answer run**: ruled answer lines or an empty answer box found on a paper whose course rules its answer space
   (`"answer_space": "ruled"`). [converter/3_structure.md](converter/3_structure.md#answer-space-and-working-notes)

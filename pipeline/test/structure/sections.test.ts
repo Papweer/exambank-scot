@@ -47,6 +47,13 @@ test("sections: a working note printed as its text's last paragraph is a text of
   assert.equal(text!.section.lf, 1.2);               // (its prose at the paper's other step, its code listings' 1.329 the paper's lf: whole)
 });
 
+test("sections: a note \"Space for calculation\" after its question's \"?\" is a text of its own too (N5 Environmental Science 2024 Q9)", () => {
+  const os = other("n5-environmental-science", "modern_2024_p1_q9", "paper");
+  assert.equal(plain(find(os, "Space for calculation")), "Space for calculation");
+  const text = os.find((x) => plain(x).includes("Calculate the total cost of the order"));
+  assert.ok(text && !plain(text).includes("Space for"));
+});
+
 test("sections: a last line longer than the line before it is no justified paragraph's (N5 Physics 2019 Q12's label)", () => {
   const o = claimSide(new QuestionContext(loadCourse("n5-physics"), "modern_2019_p2_q12", env), "paper").objects
     .filter((x): x is TextObj => x.kind === "text" && x.page === 44).find((x) => /^1\s*mm\s*thick/.test(plain(x)));   // (its spaces narrow ones)

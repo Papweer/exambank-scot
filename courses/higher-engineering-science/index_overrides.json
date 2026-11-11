@@ -1,0 +1,38 @@
+{
+ "modern_2016": {
+  "1_7": [
+   {
+    "kind": "blank",
+    "page": 13,
+    "why": "(a) \"Draw a flowchart\": the page under it, blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2022": {
+  "1_8": [
+   {
+    "kind": "blank",
+    "page": 14,
+    "why": "(a) \"Complete … this flow chart\": its first steps printed, the branches left open into the blank under them: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2025": {
+  "1_10": [
+   {
+    "kind": "blank",
+    "page": 28,
+    "why": "(b) \"Complete … the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2026": {
+  "1_11": [
+   {
+    "kind": "blank",
+    "page": 28,
+    "why": "(a) \"Complete … the flowchart\": its first steps printed, the branches left open into the blank under them: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ }
+}

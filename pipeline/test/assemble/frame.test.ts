@@ -53,3 +53,26 @@ test("frames: on a ruled paper a blank too small to write in, with no lines, is 
   const line = frame("b.i");                                           // ("State …": one ruled line under it)
   assert.ok(line.spaceStyle?.k === "lines" && line.space! > 30, `${line.space}`);
 });
+
+const spaceOf = (c: string, id: string, key: string) => {
+  const ctx = new QuestionContext(loadCourse(c), id, env), s = claimSide(ctx, "paper");
+  return buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === key), styleOf(ctx.measures(s.doc)));
+};
+
+test("frames: on a ruled paper a blank with no lines down to its page's foot is no space, the part answered in its table (Higher CS 2026 Q10 (b)); its box's stays (Q1 (b))", () => {
+  assert.equal(spaceOf("higher-computing-science", "modern_2026_p1_q10", "b").space, 0);
+  const box = spaceOf("higher-computing-science", "modern_2026_p1_q1", "b");
+  assert.ok(box.spaceStyle?.k === "box" && box.space! > 100, `${box.space}`);
+});
+
+test("frames: a page's foot's blank stays under a working note (Higher Applications of Mathematics 2024 Q1 (b)), given by hand (N5 Engineering Science 2014 Q13's flowchart) and where the papers leave writing space unruled (Higher Environmental Science 2016 Q3 (b))", () => {
+  assert.ok(spaceOf("higher-applications-of-mathematics", "modern_2024_p1_q1", "b").space! > 200);
+  assert.ok(spaceOf("n5-engineering-science", "modern_2014_p1_q13", "stem").space! > 600);
+  assert.ok(spaceOf("higher-environmental-science", "modern_2016_p1_q3", "b").space! > 100);
+});
+
+test("frames: the blank between a working note and the answer line under it is a space inside the part (N5 Environmental Science 2024 Q9 (g)(i))", () => {
+  const f = spaceOf("n5-environmental-science", "modern_2024_p1_q9", "g.i");
+  assert.ok(f.spaces?.length === 1 && f.spaces[0]!.k === "blank" && f.spaces[0]!.h > 60, JSON.stringify(f.spaces));
+  assert.equal(f.space, 0);                                           // (none under its answer line, the page's foot)
+});

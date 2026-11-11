@@ -111,8 +111,8 @@ Contents:
 | `parent` | The part it is under; absent at the top level |
 | `marks` | Its marks; `null` on a lead-in, a part that only groups others |
 | `meta.material` | What it does with the material printed for it (a `source:` piece, or a supplementary sheet): `uses` (its answer needs it), `helps` (it can be answered alone, but the material makes it easier) or `context` (it only sets the scene). `uses` and `helps` open the material beside it; `context` a closed tab |
-| `space` | The answer space on its paper (pt). A booklet course: its space in the booklet (`answer_space.json`), else marks × a mark's space, at most 690 pt |
-| `space_style` | How it is ruled: `{k: "lines", first, pitch, x0, x1}` or `{k: "box", top, pad, x0, x1}`. Absent in a booklet course |
+| `space` | The answer space on its paper (pt). A booklet course or series: its space in the booklet (`answer_space.json`), else marks × a mark's space, at most 690 pt |
+| `space_style` | How it is ruled: `{k: "lines", first, pitch, x0, x1}` or `{k: "box", top, pad, x0, x1}`. Absent in a booklet course or series |
 | `meta` | Its labels: `topic`, `skills`, `kind`, `formulas` (the relationships it uses), `routine`, `challenging`, `commands` (the command words its own text asks with, else its nearest ancestor's). Every part has it; a lead-in's are null and empty. |
 | `depends_on` | The earlier parts it uses |
 | `given` | What a paper prints for them when they are left out: runs, so powers show as printed (`[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`), a formula a formula run (`{"tex": "y=2e^{5x}"}`) drawn from the question's `maths` at the question's text size |

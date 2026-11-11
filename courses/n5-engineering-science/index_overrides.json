@@ -38,5 +38,68 @@
     "why": "(d)'s a working box drawn short of the page's answer edge, 0.72 of its width (the course's others reach it): answer space"
    }
   ]
+ },
+ "modern_2014": {
+  "1_13": [
+   {
+    "kind": "blank",
+    "page": 12,
+    "why": "\"Complete … the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2017": {
+  "1_9": [
+   {
+    "kind": "blank",
+    "page": 10,
+    "why": "\"Complete … the flowchart\": its first steps printed, the page under them blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2018": {
+  "1_10": [
+   {
+    "kind": "blank",
+    "page": 8,
+    "why": "(a) \"Complete the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2021": {
+  "1_13": [
+   {
+    "kind": "blank",
+    "page": 26,
+    "why": "(b) \"Complete the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2022": {
+  "1_9": [
+   {
+    "kind": "blank",
+    "page": 8,
+    "why": "(a) \"Complete the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2023": {
+  "1_8": [
+   {
+    "kind": "blank",
+    "page": 8,
+    "why": "(a) \"Complete the flowchart\": its first steps printed, the page under them blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
+ },
+ "modern_2025": {
+  "1_9": [
+   {
+    "kind": "blank",
+    "page": 12,
+    "why": "(a) \"Complete the flowchart\": only its \"start\" printed, the page under it blank: room to draw the flowchart in, though no lines or box rule it"
+   }
+  ]
  }
 }

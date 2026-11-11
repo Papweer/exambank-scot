@@ -145,11 +145,12 @@ as `profile.json`.
 | `formulas` | `false`: no formula read, MathJax not started |
 | `code_faces` | Families an older series prints code in |
 | `answer_space` | `"ruled"`: what follows a part's ruled space is the next part's |
+| `blank_answers` | `true`: a ruled course whose papers leave the writing space itself unruled (Higher Environmental Science): a blank to a page's foot is answer space |
 | `unknown_faces` | `"drawn"`: every course sets it |
 | `answers` | `"booklet"`: answered apart; the export needs `answer_space.json` |
 | `materials` | `true`: the model says what each part does with shared material. Set before the batch |
 | `dates` | `true`: the model flags answers that date. Set before the batch |
-| `answer_space_like` | The course whose answer spaces a mark it takes |
+| `answer_space_like` | The course whose answer spaces a mark it takes (its own, where only some series are answered in a booklet) |
 | `vocabulary` | Additions to the shared vocabulary |
 
 A series:
@@ -174,6 +175,7 @@ A series:
 | `paper_numbers` | The printed paper each part is, where they differ |
 | `sections`, `paper_sections` | Sections printed as headings; the section each part is |
 | `principles` | The series whose marking principles its papers share |
+| `answers` | `"booklet"`: this series is answered apart, where the course is not (old and revised AH Biology's answer book) |
 
 `exam` has three shapes (`courseSections()`):
 

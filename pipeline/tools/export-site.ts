@@ -459,14 +459,16 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   const exam = examMismatches(course, indexes);
   if (exam.length) throw new Error(`course.json's exam is not the newest paper's (its sections' marks): ${exam.join("; ")}`);
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
-  const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
+  const booked = (paper: string) => (course.series(paper).answers ?? course.config.answers) === "booklet";   // (a series of its own:
+                                                    // old and revised AH Biology's, answered in an answer book)
+  const booklet = course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
   const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>();
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
     const lettered = !!indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.alternatives;
-    const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false, lettered);
+    const q = siteQuestion(e, labels, dev, ask, order, booked(e.paper) ? booklet : null, course.config.formulas !== false, lettered);
     for (const x of indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((y) => y.part === e.part && y.q === e.q)?.sources ?? [])
       if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part naming it: the site places it there)
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course

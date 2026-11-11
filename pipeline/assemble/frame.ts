@@ -36,6 +36,17 @@ const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lin
                                     // answer lines, is the gap before the next part, not answer space (an answer written
                                     // into the part's own table, code or boxes: N5 CS's "complete" parts, 7-45 pt)
 
+/** a part's blank with no lines or box in it, down to its page's foot, on a paper that rules its answers: the page
+ *  ending, no answer space. The part is answered in its own table, diagram, short lines, tick boxes or code, or on the
+ *  page opposite (Higher CS 2026 Q10 (b)'s 229 pt under its table, Higher GC 2025 Q5 (b)'s 583 under its two lines), or
+ *  goes on overleaf (old AH Biology 2009 Q1 (a)'s table, its question on the next page). Answer space all the same under
+ *  a working note, its working's room (Higher Applications of Mathematics 2024 Q1 (b)); where index_overrides.json
+ *  gives it ("blank": room to draw in, a flowchart drawn on from its start); and in a course whose papers leave their
+ *  writing space unruled (course.json "blank_answers": Higher Environmental Science's) */
+function pageTurn(ctx: QuestionContext, s: Side, page: number, foot: number, worked: boolean): boolean {
+  return s.ruled && !ctx.course.config.blank_answers && !worked && !s.blanks.includes(page) && foot >= ctx.ixPage(s.doc, page).bottom - 1;
+}
+
 /** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
  *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
  *  print both); a paper with no one-digit number, its number's left. One origin for every piece of a question on
@@ -274,7 +285,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
         }
       }
       const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
-      if (!endMid && !(ruled && !placed.length)) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
+      const turn = !trail && pageTurn(ctx, s, r.page, rect[3], marks.some((m) => !m.run && m.bottom >= lowest - 1));
+      if (!endMid && !(ruled && !placed.length) && !turn) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
       for (const f of found) {
         if (f.trailing) { ruled ??= spaceStyle(f.run!, lowest, f.end - lowest, fx); continue; }
         spaces.push({ y: r2(f.y - fy + dy), h: r2(f.h), ...(f.note !== null ? { note: r2(f.note - fy + dy) } : {}), ...(f.run ? spaceStyle(f.run, f.y, f.h, fx) : { k: "blank" as const }) });

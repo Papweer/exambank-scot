@@ -32,6 +32,8 @@ export interface Series {
   written_after_mcq?: boolean;                  // with parts 2: part 1 runs on past its mcq questions, written (old Higher
                                                 // Mathematics' Paper 1: Section A's 20, Section B from 21)
   mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
+  answers?: string;                             // "booklet": answered in a separate booklet, where the course is not
+                                                // (old and revised AH Biology's answer book: tools/export-site.ts)
   ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; sections?: number[]; why: string };
@@ -54,6 +56,8 @@ interface CourseConfig {
   unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
   code_faces?: string[];                  // the families an older series prints code in
   answer_space?: string;                  // "ruled": the papers rule their answer space
+  blank_answers?: boolean;                // true: they leave the writing space itself blank, unruled (Higher Environmental
+                                          // Science's): a blank down to a page's foot is answer space (assemble/frame.ts)
   [key: string]: unknown;
 }
 

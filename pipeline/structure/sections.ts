@@ -47,8 +47,12 @@ export interface Rec {
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
                                     // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
                                     // check's flag)
-export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
-export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
+export const WORKING = /(?:^|[.?!)]\s+)space for (?:rough )?(?:working|calculations?)(?: if required)?\s*\.?\s*$/i;   // a note
+                                    // the space under it is answer space, its question's last sentence or a text of its own:
+                                    // "Space for working", "Space for calculation" (the biology courses'), "Space for working
+                                    // if required" (Higher Applications of Mathematics'), "Space for rough working"
+export const WORKING_ALONE = /^\s*space for (?:rough )?(?:working|calculations?)(?: if required)?\s*\.?\s*$/i;   // (that note
+                                    // a text of its own)
 export interface Section {
   t: "text"; x: number; y: number; w: number; paras: Para[]; page: number;
   ps?: number; lf?: number; rot?: number;
