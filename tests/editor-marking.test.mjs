@@ -139,6 +139,10 @@ web("sections: Notes emptied stay, under their heading; their heading deleted th
 
 web("sections: N5 Mathematics' Notes go over its printed responses, which stay; a row picked by its cell goes over the one before, what it holds with it, the table's foot where it was", { at: "n5-mathematics/edit/modern_2026_p1_q3", clock }, async page => {
   await ready(page);
+  // ((b) prints Notes over its responses, as every N5 Mathematics row with responses does: its Notes row deleted first,
+  //  the responses printed alone)
+  await page.evaluate(() => ptPickCell({ k: "b", r: ptSections(ED.q.ms.b.objects.find(o => o.t === "table")).find(s => s.kind.key === "notes").r0, c: 0 }));
+  await page.keyboard.press("Delete"); await frames(page);
   const n0 = await st(page, "b");
   await addSection(page, '[data-pt="section"][data-k="b"][data-sec="notes"]', "Accept x = 3 without working.");
   const n1 = await st(page, "b");
