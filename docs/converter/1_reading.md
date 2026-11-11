@@ -725,7 +725,7 @@ phrases; the face table and label patterns are the shared file's alone.
 | `labels` | pattern fragments of part labels | the index, furniture |
 | `titles` | marking tables' and booklets' column titles | furniture |
 | `margin` | "DO NOT WRITE IN THIS MARGIN" | furniture |
-| `fixed` | furniture phrases on compact text: `#` a number, `@` a letter; `where`; `until`; `choice` | furniture; the index |
+| `fixed` | furniture phrases on compact text: `#` a number, `@` a letter; `where`; `until`; `choice`; `pages` (a direction to the answer pages, G17) | furniture; the index |
 | `acknowledgements`, `footer`, `sectionHeading`, `headingEnd`, `workingNote` | regular expressions | furniture, the footer line |
 | `choice`, `continued` | "OR", "continued" | furniture |
 | `index` | the index's phrases | [2_index.md](2_index.md) |

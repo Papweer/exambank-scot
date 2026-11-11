@@ -118,7 +118,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `removed`, `part_totals` |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `removed`, `part_totals`, `answer_pages` (G17) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -146,6 +146,7 @@ The code's comments tag the index's general rules:
 | G14 | the choices a paper gives | `sections()`, `choices()` |
 | G15 | section and part headings | `headings()`, `choices()` |
 | G16 | History's sources | `readSources()` |
+| G17 | the answer pages after the questions, and the questions sent to them | `answerPages()` |
 | Rule A | a continuation region starts under the page's furniture | `regionsFor()`, `writtenRows()` |
 | Rule B | a boundary never cuts an item; B4: a drawing past its region widens it | `clear()`, `regions.ts`, `reach()` |
 
@@ -257,6 +258,15 @@ question records the titles it is printed under, its `context`: the classificati
   phrases marked `choice` (`choiceNamed()`). Alternatives of different marks are a problem.
 
 The index file keeps them (`choices`). Nothing on the site models a choice: a learner picks by filtering.
+
+**Answer pages (G17).** Pages headed "SPACE FOR ANSWERS" (`answerPage`; not "ADDITIONAL SPACE FOR ANSWERS") end the
+questions, as additional space does (`pageEnds`), and the heading is furniture. Where a paper has such pages right after
+its questions and a direction marked `pages` names questions ("Write your answers to questions 9 and 10 on the
+following pages", anywhere in its row; "For questions 10 and 11 choose to …", whose next sentence says so; "Questions 1
+and 2 should be attempted on the blank pages which follow"), each named question takes its share, rounded up:
+`answer_pages`. Environmental Science's four pages are two each, old Higher Biology's six three each. Assembly gives
+such a question no space on its own pages. A paper printed without the pages gives none (revised Higher Human Biology
+2012's). Biology's "in the space below and on pages 26 and 27", in the question's own words, is the site's to read.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), from a rubric or section
 start to the line handing over to its questions, else the next question. Numbers inside are no question's. Its block is

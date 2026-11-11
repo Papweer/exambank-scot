@@ -91,6 +91,7 @@ Contents:
 | `ms_grid` | A question of your own: where its marking rows print the number and each level's label, `{num, ms}`, each `{c (the column), x, y}`, from the scheme it was ruled from, for rows that do not have them yet |
 | `additional` | From `additional.json`, by `site/build.py`: what the paper offers again, at the back of a built paper. Each `{part, from, object, kind, line}`: `part` (`"q"`: the whole question); `from`, the piece holding it where not `part`; `object`, which of that piece's figures, tables and pictures, from 1, or a list; `kind`: `diagram`, `grid`, `table`, `map`; `line`: `"below"` where its line prints under the diagram |
 | `alternatives` | A question answered one way of several: top-level labels, `["A", "B"]` or `["a", "b"]`, each adding up to `marks` |
+| `answer_pages` | The answer pages after its paper's questions it is answered on, its share where a direction sends several there ("Write your answers to questions 9 and 10 on the following pages": Environmental Science's, old Higher Biology's Section C). It has no space on its own pages; a built paper draws the pages after it |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |
 | `space`, `space_style` | A written question that is one part: its answer space and ruling, as a part's; in a booklet course, also one whose printed parts are marked together |

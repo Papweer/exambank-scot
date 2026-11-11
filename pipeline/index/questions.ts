@@ -4,11 +4,11 @@
 //   findQuestions(ix) -> { questions, numbers }
 // Numbers run expected .. expected + 3, set in the style (face, weight, heading or not) the paper's first three
 // consecutive numbers share (G2); a number 12 pt right of the last is an indented step. Paper 2 starts at its cover or a
-// restart at 1 (G3).
+// restart at 1 (G3). The answer pages after the questions go to those a direction sends there (G17).
 
 import { roundEven, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { choiceNamed, compact, vocabulary } from "../core/vocabulary.ts";
+import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import { headings, sections } from "./headings.ts";
@@ -34,7 +34,8 @@ export interface Question {
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
   alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: a "lettered" choice phrase)
   either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: a "named" choice phrase)
-}
+  answerPages?: number;                             // its share of the answer pages after the paper's questions, a direction
+}                                                   // sending it there (G17)
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
 const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
@@ -154,5 +155,27 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       else { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
     }
   }
+  answerPages(ix, questions);
   return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
+}
+
+/** G17: the answer pages after the paper's questions, headed "SPACE FOR ANSWERS" (not its additional space), shared by
+ *  the questions a direction sends there ("Write your answers to questions 9 and 10 on the following pages",
+ *  Environmental Science's; "Questions 1 and 2 should be attempted on the blank pages which follow", old Higher
+ *  Biology's Section C): each its share, rounded up (Higher Environmental Science's four, two each). A paper printed
+ *  without them gives none (revised Higher Human Biology 2012's) */
+function answerPages(ix: IxDoc, questions: Question[]): void {
+  const v = vocabulary(ix.course), head = new RegExp(v.index.answerPage, "i");
+  const from = Math.max(-1, ...questions.flatMap((q) => q.regions.map((r) => r.page))) + 1;
+  let n = 0;
+  while (from + n < ix.pages && head.test(ix.furnitureText(from + n))) n++;
+  if (!n) return;
+  for (let p = 0; p < ix.pages; p++) for (const line of linesOf(ix.page(p))) {
+    const named = pagesNamed(v, compact(line.words.map((w) => w.text).join("")));
+    if (!named) continue;
+    for (const k of named) {
+      const q = questions.find((x) => x.q === k && x.page >= p - 1);
+      if (q) q.answerPages = Math.ceil(n / named.length);
+    }
+  }
 }

@@ -303,6 +303,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   if (s.side === "ms") runOnTables(ctx, s, p.regions, objects, starts);
   const left = Math.min(0, ...objects.map((o) => o.x));
   if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;   // (a blank too small to write in, unruled)
+  if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }   // (answered on the answer pages after the
+                                                    //  paper's questions, G17: no space on its own, Environmental Science's)
   return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects,
     ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };
 }

@@ -382,6 +382,9 @@ desktop (`bdBarTools`).
   `BD_LINE`; its size, a way back to the exam's, a new page after the part.
 - **Space limits.** A space grows to its page's foot; grown past the room under its question, a new page after its part
   is set (`bdOverflows`). Dragged to nothing, a dashed line stays. A part the exam gave no space has none (`bdNoSpace`).
+- **Alternatives' space.** A question answered by one of its alternatives, the last of which alone has a space under
+  it ("Attempt either A or B. Write your answer in the space below", Biology's), has it after whichever is kept last
+  (`bdSharedSpace`).
 - **Spaces inside a piece** (`a@1`): the piece is drawn in slices round it (`bdSlices`, `bdSpaceInk`). Every other page
   closes them up (`closeSpaces`); the editor shows them as printed.
 
@@ -471,6 +474,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions, the grid (`BD_GRID_ROWS` a page), a blank back |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on the left |
 | `end:<key>` | The end marker, 34 pt under the last question, nearer on a short page, at last in the foot's "[Turn over" spot (`BD_END`) |
+| `answers` | A question's answer pages, blank and headed "SPACE FOR ANSWER FOR QUESTION 9", "(continued)" after, straight after it with space on: as many as its words name ("in the space below and on pages 26 and 27", `BD_ANSWERS_LINE`, the line renumbered as graph paper's), else its `answer_pages` (`bdOwnAnswers`) |
 | `graph`, `additional` | Pages a question's lines name, with space and a part asking. A question's own graph paper (`BD_OWN_LINE`) right after it; additional paper (`BD_MORE_LINE`) at the back. A copy of a question's diagram where the paper offers one again: its hand-set `additional` (`bdAdditional`). The question prints this paper's page (`bdRepaged`, `BD.backAt`). Elsewhere the additional paper's line is taken out (`noMoreLines`), and a diagram's line is written by the builder (`bdLineOf`). Many PDFs stop before these pages, so none comes from print |
 | `extra` | Additional space pages (`plain` name, `bdNameOf`) |
 | `marker` | The marker's grid |

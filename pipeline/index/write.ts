@@ -32,6 +32,7 @@ interface IndexQuestion {
   sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names: its block's regions, the part naming it (G16)
   principles?: string[];            // the scheme's marking principles by type its parts take (principles.ts)
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
+  answer_pages?: number;            // its share of the answer pages after the paper's questions, a direction sending it there (G17)
   part_totals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions, no
                                                     // mark of its own: left to the page (facts.ts)
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
@@ -79,6 +80,7 @@ export function indexFile(x: Readings): IndexFile {
       text: e.text, section: e.section, ...(e.title ? { title: e.title } : {}), ...(e.context ? { context: e.context } : {}),
       ...(e.sources?.length ? { sources: e.sources.map((x) => ({ n: x.n, regions: regions(x.regions), ...(x.part ? { part: x.part } : {}) })) } : {}),
       ...(e.principles?.length ? { principles: e.principles } : {}), ...(e.alternatives ? { alternatives: true } : {}),
+      ...(e.answerPages ? { answer_pages: e.answerPages } : {}),
       ...(f?.partTotals?.length ? { part_totals: f.partTotals.map((t) => ({ page: t.page, box: box(t.box), value: t.value })) } : {}) };
     if (p && p.parts.length) {
       out.stem = regions(p.stem);
@@ -114,7 +116,7 @@ export function indexFile(x: Readings): IndexFile {
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "principles", "credits"],
   sources: ["paper", "ms", "supp", "n", "regions", "part"], numbers: ["style", "x"], style: ["face", "bold"],
-  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "part_totals", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "answer_pages", "part_totals", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
   part_totals: ["page", "box", "value"],
   context: ["section", "part"],
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],

@@ -456,6 +456,10 @@
    "where": "start"
   },
   {
+   "text": "SPACE FOR ANSWERS",
+   "where": "start"
+  },
+  {
    "text": "ADDITIONAL SPACE FOR ANSWER to question #",
    "where": "whole"
   },
@@ -512,7 +516,8 @@
   {
    "text": "Questions # and # should be attempted on the blank pages",
    "where": "start",
-   "until": "."
+   "until": ".",
+   "pages": true
   },
   {
    "text": "All questions in this section should be attempted",
@@ -562,8 +567,8 @@
   {"text": "Now answer Questions", "where": "start"},
   {"text": "Do not attempt this question if you have already answered Question #", "where": "start"},
   {"text": "For each question, attempt either A or B", "where": "start", "until": "."},
-  {"text": "For questions # and # choose to", "where": "start", "until": "."},
-  {"text": "Write your answers to questions # and #", "where": "start", "until": "."},
+  {"text": "For questions # and # choose to", "where": "start", "until": ".", "pages": true},
+  {"text": "Write your answers to questions # and #", "where": "start", "until": ".", "pages": true},
   {"text": "[Question # is on fold-out Page", "where": "start"},
   {"text": "are on fold-out Page", "where": "anywhere"},
   {"text": "NOW GO TO SECTION", "where": "start"},
@@ -586,7 +591,8 @@
   "paperTwoWith": "Total marks",
   "blank": "BLANK PAGE",
   "ends": "\\[END|END OF",
-  "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|ADDITIONAL SPACE|Additional space",
+  "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|SPACE FOR ANSWERS|ADDITIONAL SPACE|Additional space",
+  "answerPage": "(?<!ADDITIONAL )SPACE FOR ANSWERS",
   "section": "^SECTION (\\d)\\b",
   "questionWord": "Question",
   "setupHead": "Questions",

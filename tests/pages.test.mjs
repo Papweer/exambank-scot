@@ -120,6 +120,23 @@ web("graph paper: additional paper at the booklet's back with the question print
   assert.ok(/q:13 own q:12/.test(on) && / more$/.test(on) && /own/.test(off) && !/more/.test(off) && ruled === String(own).padStart(2, "0"), JSON.stringify({ on, off, ruled, own }));
 });
 
+web("answer pages: those a question's words name straight after it, its line saying which, the alternatives' space after the one kept; its share of the pages after its paper's questions, the space on its own page none", { at: "higher-biology/browse" }, async page => {
+  await build(page, null, ["modern_2024_p2_q15"]);
+  const pages = () => page.evaluate(() => { bdDrawAll(); const b = bdBooklets(false).at(-1);
+    return { at: b.pages.flatMap((p, k) => (p.kind === "answers" ? [k + 1] : [])), heads: $$('.bd-page[data-kind="answers"] .bd-backhead').map(h => h.textContent),
+      said: $$(".bd-block").map(x => x.textContent).join(" ").match(/space below and on pages (\d+) and\s*(\d+)/)?.slice(1).map(Number),
+      spaces: $$(".bd-space").map(s => s.dataset.part), after: b.pages.flatMap(p => p.blocks || []).filter(x => x.item).map(x => x.part).at(-1) }; });
+  const both = await pages();
+  assert.ok(both.at.length === 2 && both.at[1] === both.at[0] + 1 && JSON.stringify(both.said) === JSON.stringify(both.at)
+    && /^SPACE FOR ANSWER FOR QUESTION 1$/.test(both.heads[0]) && /^SPACE FOR ANSWER FOR QUESTION 1 \(continued\)$/.test(both.heads[1]), JSON.stringify(both));
+  await page.evaluate(() => { BD.keep.set("modern_2024_p2_q15", ["A"]); redraw(); });
+  const one = await pages();
+  assert.ok(JSON.stringify(one.spaces) === '["B"]' && one.after === "B" && one.at.length === 2, JSON.stringify(one));   // (B's space, after A)
+  await build(page, "higher-environmental-science", ["modern_2024_p2_q10"]);
+  const es = await page.evaluate(() => ({ at: bdBooklets(false).at(-1).pages.filter(p => p.kind === "answers").length, spaces: $$(".bd-space").length }));
+  assert.ok(es.at === 2 && es.spaces === 0, JSON.stringify(es));
+});
+
 web("an additional diagram comes as a copy while its part is kept, the question saying which page, not with additional pages off; a question's page names no additional paper", { at: "n5-physics/browse" }, async page => {
   await build(page, null, ["modern_2025_p2_q13"]);
   const copy = await page.evaluate(() => {

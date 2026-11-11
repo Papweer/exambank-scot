@@ -467,10 +467,11 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
-    const lettered = !!indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.alternatives;
-    const q = siteQuestion(e, labels, dev, ask, order, booked(e.paper) ? booklet : null, course.config.formulas !== false, lettered);
-    for (const x of indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((y) => y.part === e.part && y.q === e.q)?.sources ?? [])
-      if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part naming it: the site places it there)
+    const at = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q);
+    const q = siteQuestion(e, labels, dev, ask, order, booked(e.paper) ? booklet : null, course.config.formulas !== false, !!at?.alternatives);
+    for (const x of at?.sources ?? []) if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part
+                                                    // naming it: the site places it there)
+    if (at?.answer_pages) q.answer_pages = at.answer_pages;   // (its answer pages after the paper's questions: the site draws them)
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
                                                     // revision's set, kept once in principles.json)
     await givenMaths(q);
@@ -482,8 +483,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     const have = fs.existsSync(files) ? fs.readdirSync(files).sort() : [];
     for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
     for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
-    const printed = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
-    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, printed)));
+    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, at?.section ?? null)));
     search[e.id] = plainText(q);
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);

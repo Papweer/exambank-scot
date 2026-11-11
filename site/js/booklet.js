@@ -67,6 +67,15 @@ const bdNoSpace = (id, label) => {
   return !BD.space.has(`${id}|${label}`) && (style?.k === "lines" ? h - 1 < style.first : h < BD_LINE);
 };
 const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdExamSpace(id, label).h;
+// A question answered by one of its alternatives, the space under the last its only one ("Attempt either A or B. Write
+// your answer in the space below": Biology's): the space all of theirs, drawn after whichever is kept last (the label
+// of the part holding it), else null
+function bdSharedSpace(id) {
+  const q = C.q[id], alts = q?.alternatives, spaced = (q?.parts || []).filter(p => p.space);
+  if (!alts || alts.length < 2 || spaced.length !== 1) return null;
+  const [p] = spaced, top = p.label.split(".")[0], last = q.parts.filter(x => x.label === top || x.label.startsWith(`${top}.`)).at(-1);
+  return top === alts.at(-1) && last === p ? p.label : null;
+}
 // how a space changes: a ruled one by its lines (the paper's pitch), any other by BD_LINE
 const bdUnit = key => { const [id, label] = key.split("|"), s = bdExamSpace(id, label).style; return s?.k === "lines" ? s.pitch : BD_LINE; };
 // a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
@@ -125,34 +134,47 @@ const bdLeaves = id => leafParts(C.byId[id]);
 // required, can be found on page 47.)") and a diagram the paper offers again (course's additional.json, by hand: its
 // `additional`) come at the back of its booklet, with Layout's switch. Only a built paper says where they are: the additional
 // graph paper's line is taken out of a question anywhere else (noMoreLines), and a diagram's line, which the bank's text does
-// not hold, is written here (bdLineOf). Many of the papers' PDFs stop before these pages, so the graph paper is drawn here and a
+// not hold, is written here (bdLineOf). A question's answer pages ("Write your answer in the space below and on pages 26 and
+// 27", Biology's; its share of those after its paper's questions, Environmental Science's: answer_pages) come straight
+// after it too, blank as printed. Many of the papers' PDFs stop before these pages, so the graph paper is drawn here and a
 // diagram copied from its question ----------
-const BD_PAGE_NO = "\\bpage\\s+((?:(?:twenty|thirty|forty|fifty)[\\s-]+)?[\\w-]+)";   // (in figures or words, "thirty-four" perhaps over two lines)
+const BD_NUM = "(?:(?:twenty|thirty|forty|fifty)[\\s-]+)?[\\w-]+";   // (a page's number in figures or words, "thirty-four" perhaps over two lines)
+const BD_PAGE_NO = `\\bpage\\s+(${BD_NUM})`;
 const BD_MORE_LINE = new RegExp(`\\(?\\s*additional\\s+graph\\b(?:\\s+paper)?[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
 const BD_OWN_LINE = new RegExp(`(?:square-ruled|graph)\\s+paper\\s+on\\s+${BD_PAGE_NO}`, "gi");
+const BD_ANSWERS_LINE = new RegExp(`\\bspace\\s+below\\s+and\\s+on\\s+pages?\\s+(${BD_NUM})(?:\\s+and\\s+(${BD_NUM}))?`, "gid");
 const bdParaWords = p => p.runs.map(r => (r.lb || r.br ? " " : r.s || "")).join("");
-// a piece's lines about those pages: [{key, id (the text), k (its para), from, to (its place in the para's words), at (its page
-// number's), was, more (additional, not its own), ref (which of the piece's lines of its kind)}]
+// a piece's lines about those pages, one a page they name: [{key, id (the text), k (its para), from, to (the line's place in
+// the para's words), at (its page number's), was, kind (own: its graph paper; more: additional; answers: an answer page),
+// ref (which of the piece's lines of its kind)}]
 function bdLinesOf(key, piece) {
-  const out = [], count = { true: 0, false: 0 };
+  const out = [], count = { own: 0, more: 0, answers: 0 };
   for (const [o] of CORE.frame.walk(piece.objects || [])) if (o.t === "text") o.paras.forEach((p, k) => {
-    const words = bdParaWords(p), line = (m, more) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length, at: m.index + m[0].lastIndexOf(m[1]), was: m[1], more, ref: `${more ? "m" : "o"}${key}/${count[more]++}` });
-    for (const m of words.matchAll(BD_MORE_LINE)) line(m, true);
-    for (const m of words.matchAll(BD_OWN_LINE)) line(m, false);
+    const words = bdParaWords(p), line = (m, kind, g = 1) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length,
+      at: m.indices ? m.indices[g][0] : m.index + m[0].lastIndexOf(m[g]), was: m[g], kind, ref: `${kind[0]}${key}/${count[kind]++}` });
+    for (const m of words.matchAll(BD_MORE_LINE)) line(m, "more");
+    for (const m of words.matchAll(BD_OWN_LINE)) line(m, "own");
+    for (const m of words.matchAll(BD_ANSWERS_LINE)) { line(m, "answers"); if (m[2]) line(m, "answers", 2); }
   });
   return out;
 }
 const bdPageLines = q => orderedPieces(q).filter(([k]) => !k.startsWith("source:")).flatMap(([k, p]) => bdLinesOf(k, p));
 const bdPartOf = key => key === "stem" ? "q" : key;
 const bdBackKept = (id, part) => part === "q" || bdKeeps(id, part);
-const bdGraphPage = (id, l) => ({ kind: "graph", id, part: bdPartOf(l.key), n: l.ref, more: l.more });
-const bdOwnGraph = id => bdPageLines(C.q[id] || { pieces: {} }).filter(l => !l.more).map(l => bdGraphPage(id, l)).filter(x => bdBackKept(id, x.part));
+const bdGraphPage = (id, l) => ({ kind: "graph", id, part: bdPartOf(l.key), n: l.ref, more: l.kind === "more" });
+const bdOwnGraph = id => bdPageLines(C.q[id] || { pieces: {} }).filter(l => l.kind === "own").map(l => bdGraphPage(id, l)).filter(x => bdBackKept(id, x.part));
+function bdOwnAnswers(id) {                                 // (as many as its line names, else its answer_pages)
+  const q = C.q[id];
+  if (!q) return [];
+  const lines = bdPageLines(q).filter(l => l.kind === "answers");
+  return Array.from({ length: lines.length || q.answer_pages || 0 }, (_, k) => ({ kind: "answers", id, part: "q", n: lines[k]?.ref ?? `a/${k}`, k }));
+}
 function bdBackOf(id) {                                    // what it brings to the booklet's back, in the order of its parts
   const q = C.q[id];
   if (!q) return [];
   const order = (q.parts || []).map(p => p.label), rank = x => order.indexOf(x.part);
   const copies = (q.additional || []).map((a, k) => ({ kind: "additional", id, part: a.part, from: a.from || a.part, object: a.object, what: a.kind || "diagram", n: `d${k}` }));
-  return [...copies, ...bdPageLines(q).filter(l => l.more).map(l => bdGraphPage(id, l))].filter(x => bdBackKept(id, x.part)).sort((a, b) => rank(a) - rank(b));
+  return [...copies, ...bdPageLines(q).filter(l => l.kind === "more").map(l => bdGraphPage(id, l))].filter(x => bdBackKept(id, x.part)).sort((a, b) => rank(a) - rank(b));
 }
 // A line's words taken out of a para's runs: [from, to) of its words
 function bdCutWords(p, from, to) {
@@ -174,7 +196,7 @@ const bdShiftUnder = (out, not, foot, dy) => {             // what stands from f
 };
 // A piece without its lines about additional graph paper, what stood under them closed up
 function noMoreLines(piece, style) {
-  const lines = bdLinesOf("", piece).filter(l => l.more);
+  const lines = bdLinesOf("", piece).filter(l => l.kind === "more");
   if (!lines.length) return piece;
   const out = structuredClone(piece), objs = objectsIn(out.objects);
   for (const l of lines.reverse()) {                       // (the last first: places in a para stay right)
@@ -215,7 +237,7 @@ function bdRepaged(id, key, piece, style) {
   const lines = BD.L.space ? bdLinesOf(key, base) : [], copies = on ? (q.additional || []).map((a, k) => ({ ...a, k })).filter(a => bdLineHome(q, a) === key && BD.backAt.has(`${id}|d${a.k}`)) : [];
   if (!lines.length && !copies.length) return base;
   const out = structuredClone(base), objs = objectsIn(out.objects);
-  for (const l of lines) {
+  for (const l of [...lines].sort((a, b) => b.at - a.at)) {   // (the last in a para first: places in it stay right)
     const page = BD.backAt.get(`${id}|${l.ref}`), p = objs.find(x => x.id === l.id)?.paras[l.k];
     if (page == null || !p) continue;
     bdCutWords(p, l.at, l.at + l.was.length);              // (the number, over runs perhaps: "Page thirty" and "three")
@@ -225,7 +247,7 @@ function bdRepaged(id, key, piece, style) {
   for (const a of copies) bdLineOf(out, a, BD.backAt.get(`${id}|d${a.k}`), style, key);
   return out;
 }
-const bdBackHead = pg => `${pg.kind === "graph" ? `${pg.more ? "Additional " : ""}graph paper` : `Additional ${pg.what}`} for question ${bdNumbers()[pg.id]}${pg.part === "q" ? "" : ` ${bdShown(pg.id, pg.part)}`}`.toUpperCase().replace(/\(([A-Z]+)\)/g, m => m.toLowerCase());
+const bdBackHead = pg => `${pg.kind === "graph" ? `${pg.more ? "Additional " : ""}graph paper` : pg.kind === "answers" ? "Space for answer" : `Additional ${pg.what}`} for question ${bdNumbers()[pg.id]}${pg.part === "q" ? "" : ` ${bdShown(pg.id, pg.part)}`}${pg.k ? " (continued)" : ""}`.toUpperCase().replace(/\(([A-Z]+)\)/g, m => m.toLowerCase());   // (an answer page's as the SQA's, "SPACE FOR ANSWER FOR QUESTION 9")
 // a page of graph paper as the papers' (16 by 24 cm in 2 mm squares, each centimetre heavier, in turn lighter and heavier, the
 // left and foot edges heaviest): one path a weight
 function bdGraphPaper() {
@@ -437,8 +459,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       });
       const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
       if (meta?.marks == null && !whole) return;
-      const label = whole ? "q" : key;
-      if (spaced && !bdNoSpace(id, label)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style });
+      const label = whole ? "q" : key, shared = bdSharedSpace(id);
+      const sp = shared && k === pieces.length - 1 ? shared : label === shared ? null : label;   // (the alternatives' space after the last kept)
+      if (spaced && sp && !bdNoSpace(id, sp)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, sp), bdMaxSpace()), item: id, part: sp, style: bdExamSpace(id, sp).style });
       units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
     });
@@ -491,7 +514,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const named = namedSections() && F.sectionNames !== false && ownNameOf(g.k) ? ` — ${ownNameOf(g.k).toUpperCase()}`   // (the technologies print
       : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";                                  //  theirs without names)
     put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${plural(marks, "mark")}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
-    g.ids.forEach(id => { place(id, isWritten); if (isWritten && L.space && book.def.answers) ownGraph.push(...bdOwnGraph(id)); });
+    g.ids.forEach(id => { place(id, isWritten); if (isWritten && L.space && book.def.answers) ownGraph.push(...bdOwnGraph(id), ...bdOwnAnswers(id)); });
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"; a question marked as a
   // whole, "3."), as tall as set
@@ -565,7 +588,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     }
   });
   // these pages known only now: where they differ from those printed in the questions, laid out again with them
-  const at = new Map(books.flatMap(b => b.pages.flatMap((pg, k) => pg.kind === "graph" || pg.kind === "additional" ? [[`${pg.id}|${pg.n}`, k + 1]] : [])));
+  const at = new Map(books.flatMap(b => b.pages.flatMap((pg, k) => ["graph", "additional", "answers"].includes(pg.kind) ? [[`${pg.id}|${pg.n}`, k + 1]] : [])));
   const moved = [...at].filter(([key, n]) => BD.backAt.get(key) !== n);
   if (moved.length) { for (const [key, n] of moved) BD.backAt.set(key, n); return bdBooklets(answers); }
   for (const b of books) for (const pg of b.pages) if (pg.kind === "questions") pg.over = pg.blocks.some(bl => bl.head !== "end" && bl.y + bl.h - (bl.gap || 0) > pg.g.bottom + 0.5);
@@ -660,7 +683,7 @@ function bdOwnPage(pg) {
   switch (pg.kind) {
     case "cover": return cvCover(pg);
     case "graph": return `<div class="bd-extra bd-backhead">${esc(bdBackHead(pg))}</div>${bdGraphPaper()}`;
-    case "additional": return `<div class="bd-extra bd-backhead">${esc(bdBackHead(pg))}</div>`;
+    case "additional": case "answers": return `<div class="bd-extra bd-backhead">${esc(bdBackHead(pg))}</div>`;
     case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${esc(pg.alt)}" loading="lazy">`;
     case "supp": return bdSuppPage(pg);
     case "mcqhow": return `<div class="bd-mcqhow">${bdMcqHow({ mcq: bdMarksOf(mcq), two: bdTwo(), ...bdWhere(BD.pagesNow || []) })}</div>`;
@@ -738,7 +761,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
   if (answers) {
     if (!tall) a4.insertAdjacentHTML("beforeend", `${pg.kind === "supp" ? "" : `<i class="bd-crop tl"></i><i class="bd-crop tr"></i>`}<i class="bd-crop bl"></i><i class="bd-crop br"></i>`);   // (a page opened past them: none. A worksheet prints its own top two, its foot cut with the barcode)
     if (pg.kind !== "cover" && BD.L.edges) a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);   // (as printed, unless left out: Layout's Grey edges)
-    const back = ["extra", "graph", "additional"].includes(pg.kind);
+    const back = ["extra", "graph", "additional", "answers"].includes(pg.kind);
     if (bdFormat().answerBooks && (pg.spaces || back))
       a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
     else if ((pg.kind === "questions" && pg.written) || back) a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);

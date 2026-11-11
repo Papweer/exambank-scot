@@ -6,6 +6,8 @@
 //   compact(text): spaces dropped, lower case; escaped(text): as a regular expression's literal
 //   matchFixed(v, compact) -> the fixed phrase a row's compact text matches, or null
 //   choiceNamed(v, compact) -> a choice direction's kind and the question numbers it names, where the row starts with one
+//   pagesNamed(v, compact) -> the question numbers a direction sends to the answer pages after the questions, where a
+//     row holds one
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line (a
 //     long title's middle words too)
 //   v.re: the file's regular expressions compiled (\d any digit)
@@ -19,7 +21,10 @@ import { ROOT } from "./root.ts";
 export interface Fixed {
   text: string; where: "start" | "whole" | "anywhere"; until?: string;
   choice?: "lettered" | "named";                  // (a direction giving a choice: the question its first number names answered
-}                                                 //  by one of its lettered parts, or those its numbers name by one of A and B)
+                                                  //  by one of its lettered parts, or those its numbers name by one of A and B)
+  pages?: true;                                   // (a direction sending the questions its numbers name to the answer pages
+}                                                 //  after the paper's questions: "… on the following pages", or in its next
+                                                  //  sentence, Higher Environmental Science 2016-18's)
 interface VocabularyFile {
   faces: { match: string; family: string }[];
   labels: { letter: string; roman: string; capital: string; subroman: string };
@@ -32,6 +37,7 @@ interface VocabularyFile {
   index: {                                        // the index's phrases: regular expressions on a
     cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
+    answerPage: string;                           // an answer page's heading, its furniture's words ("SPACE FOR ANSWERS")
     questionWord: string;                         // a heading's word before its number, "Question 3" (questions.ts, G13)
     alternatives: string;                         // a question answered by one of its alternatives, "Attempt either A or B"
     grid: string;                                 // an answer grid's page of instructions, its sample question
@@ -50,6 +56,7 @@ type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" 
 export interface Vocabulary extends VocabularyFile {
   fixedPatterns: { entry: Fixed; re: RegExp; whole: RegExp }[];   // (whole: the phrase and nothing more, for one over two rows)
   choicePatterns: { entry: Fixed; re: RegExp }[];  // the choice directions, each # a group
+  pagesPatterns: RegExp[];                        // the directions to the answer pages, anywhere in a row, each # a group
   anyFixed: RegExp;                               // any of them (most rows match none)
   titleWords: string[][];                         // titles, lower case
   titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
@@ -101,6 +108,8 @@ export function vocabulary(course?: Course): Vocabulary {
     fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry), whole: phrase({ ...entry, where: "whole" }) })),
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
     choicePatterns: file.fixed.filter((entry) => entry.choice).map((entry) => ({ entry, re: phrase(entry, true) })),
+    pagesPatterns: file.fixed.filter((entry) => entry.pages).map((entry) => phrase({ ...entry, where: "anywhere" }, true)),   // (after
+                                                    // another direction on its row: Higher Environmental Science 2019's)
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
     re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "contents", "workingNote"] as const)
@@ -120,6 +129,16 @@ export function choiceNamed(v: Vocabulary, c: string): { kind: "lettered" | "nam
   for (const p of v.choicePatterns) {
     const m = p.re.exec(c);
     if (m) return { kind: p.entry.choice!, numbers: m.slice(1).map(Number) };
+  }
+  return null;
+}
+
+/** the questions a direction a row's compact text holds sends to the answer pages after the paper's questions
+ *  ("Write your answers to questions 9 and 10 on the following pages": 9 and 10), else null */
+export function pagesNamed(v: Vocabulary, c: string): number[] | null {
+  for (const re of v.pagesPatterns) {
+    const m = re.exec(c);
+    if (m) return m.slice(1).map(Number);
   }
   return null;
 }
