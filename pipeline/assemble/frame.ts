@@ -41,11 +41,16 @@ const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lin
  *  page opposite (Higher CS 2026 Q10 (b)'s 229 pt under its table, Higher GC 2025 Q5 (b)'s 583 under its two lines), or
  *  goes on overleaf (old AH Biology 2009 Q1 (a)'s table, its question on the next page). Answer space all the same under
  *  a working note, its working's room (Higher Applications of Mathematics 2024 Q1 (b)); where index_overrides.json
- *  gives it ("blank": room to draw in, a flowchart drawn on from its start); and in a course whose papers leave their
- *  writing space unruled (course.json "blank_answers": Higher Environmental Science's) */
-function pageTurn(ctx: QuestionContext, s: Side, page: number, foot: number, worked: boolean): boolean {
-  return s.ruled && !ctx.course.config.blank_answers && !worked && !s.blanks.includes(page) && foot >= ctx.ixPage(s.doc, page).bottom - 1;
+ *  gives it ("blank": room to draw in, a flowchart drawn on from its start); under words above it on its page that
+ *  name it (SPACE_BELOW: AH Biology's essays, "Answer either A or B in the space below and on Page 25", their space
+ *  run to the foot); and in a course whose papers leave their writing space unruled (course.json "blank_answers":
+ *  Higher Environmental Science's) */
+function pageTurn(ctx: QuestionContext, s: Side, page: number, top: number, foot: number, worked: boolean): boolean {
+  return s.ruled && !ctx.course.config.blank_answers && !worked && !s.blanks.includes(page) && foot >= ctx.ixPage(s.doc, page).bottom - 1
+    && !s.objects.some((o) => o.kind === "text" && o.page === page && o.box[3] <= top + 1 && SPACE_BELOW.test(wordsOf(o)));
 }
+const SPACE_BELOW = /\bin\s+the\s+space\s+below\b/i;
+const wordsOf = (o: TextObj) => o.section.paras.map((p) => p.runs.map((r) => (r.lb || r.br ? " " : r.s ?? "")).join("")).join(" ");
 
 /** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
  *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
@@ -285,7 +290,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
         }
       }
       const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
-      const turn = !trail && pageTurn(ctx, s, r.page, rect[3], marks.some((m) => !m.run && m.bottom >= lowest - 1));
+      const turn = !trail && pageTurn(ctx, s, r.page, lowest, rect[3], marks.some((m) => !m.run && m.bottom >= lowest - 1));
       if (!endMid && !(ruled && !placed.length) && !turn) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
       for (const f of found) {
         if (f.trailing) { ruled ??= spaceStyle(f.run!, lowest, f.end - lowest, fx); continue; }

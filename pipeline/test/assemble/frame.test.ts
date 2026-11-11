@@ -65,9 +65,10 @@ test("frames: on a ruled paper a blank with no lines down to its page's foot is 
   assert.ok(box.spaceStyle?.k === "box" && box.space! > 100, `${box.space}`);
 });
 
-test("frames: a page's foot's blank stays under a working note (Higher Applications of Mathematics 2024 Q1 (b)), given by hand (N5 Engineering Science 2014 Q13's flowchart) and where the papers leave writing space unruled (Higher Environmental Science 2016 Q3 (b))", () => {
+test("frames: a page's foot's blank stays under a working note (Higher Applications of Mathematics 2024 Q1 (b)), given by hand (N5 Engineering Science 2014 Q13's flowchart), under words naming it (AH Biology 2018 Q11 B (ii), \"in the space below\") and where the papers leave writing space unruled (Higher Environmental Science 2016 Q3 (b))", () => {
   assert.ok(spaceOf("higher-applications-of-mathematics", "modern_2024_p1_q1", "b").space! > 200);
   assert.ok(spaceOf("n5-engineering-science", "modern_2014_p1_q13", "stem").space! > 600);
+  assert.ok(spaceOf("ah-biology", "modern_2018_p2_q11", "B.ii").space! > 400);
   assert.ok(spaceOf("higher-environmental-science", "modern_2016_p1_q3", "b").space! > 100);
 });
 

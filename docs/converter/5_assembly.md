@@ -112,7 +112,8 @@ calculation", "… if required", "Space for rough working"; split off as a text 
   index's `bottom`) is the page ending, not answer space. The part is answered in its own table, diagram, short lines,
   tick boxes or code, or on the page opposite, or goes on overleaf. It stays answer space under a working note, where
   `index_overrides.json` gives it (`blank`: room to draw in, Engineering Science's flowcharts drawn on from their
-  "start"), and in a course whose papers leave their writing space unruled (`course.json` `blank_answers`).
+  "start"), under words above it on its page that name it ("in the space below": AH Biology's essays), and in a
+  course whose papers leave their writing space unruled (`course.json` `blank_answers`).
 - **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
   starts a lead below the content above and runs to the content below. Nothing may print beside it; a blank under a note
   must be `WORKING_MIN`. Each is `{y, h, k, note?}` with the style's fields.
