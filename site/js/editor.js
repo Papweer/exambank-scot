@@ -1068,8 +1068,8 @@ function edPointerUp(ev) {
     const next = edNextUnder(p.sf, p.at, edBoxOf(p.sf, p.was[0]) || p.hit);
     if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
   }
-  if (!p.hit && !p.shift) { ED.inside = null; edSelect([]); }  // (the paper: nothing picked, out of every group)
-}
+  if (!p.hit && !p.shift) { ED.inside = null; ED.part = ptPartAt(p.sf, ev.clientY) || ED.part; edSelect([]); }   // (the paper: nothing picked, out of
+}                                                           //  every group, the part it is in worked on)
 
 // the printed marks a click is on: whose they are (a marked part, or a question of no parts) and where on the screen
 function edMarksSlot(sf, ref) {

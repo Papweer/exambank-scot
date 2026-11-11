@@ -83,6 +83,31 @@ web("details: nothing picked, the panel keeps the part last picked in; its print
   assert.deepEqual(fx, { given: true, drawn: true, kept: true }, "a formula in what is printed for it typeset, drawn and kept");
 });
 
+web("the panel: a long parts' list takes the room the details leave, scrolling only in a full column; a click on a part's bare paper makes it the part worked on; the rows of the parts on the screen marked, and kept in sight, as the page scrolls", { at, clock, context }, async page => {
+  await edit(page, "modern_2025_p2_q10");
+  const room = () => page.evaluate(() => { const b = $(".ea-ppanel"), side = $(".ea-side"); return { scrolls: b.scrollHeight > b.clientHeight + 1, full: side.getBoundingClientRect().height >= parseFloat(getComputedStyle(side).maxHeight) - 1 }; });
+  for (const height of [900, 620]) {                         // (the list whole; then too long for the column)
+    await page.setViewportSize({ width: 1400, height });
+    await frames(page);
+    const r = await room();
+    check(!r.scrolls || r.full, `${height} px high: the list scrolls only once the column is full`, r);
+  }
+  const k = await page.evaluate(() => ED.q.parts.at(-1).label);
+  const p = await page.evaluate(k => {                       // (the paper left of the part's frame: nothing there)
+    const sf = edSurfaceOf({ fk: `q:${k}` }), f = sf.frames[0].el.getBoundingClientRect(), s = sf.el.getBoundingClientRect();
+    f.top < 200 || scrollBy(0, f.top - 200);
+    const g = sf.frames[0].el.getBoundingClientRect();
+    return { x: s.left + 3, y: g.top + Math.min(20, g.height / 2) };
+  }, k);
+  await page.mouse.click(p.x, p.y);
+  await until(page, k => ED.part === k && !ED.sels.length && $(`.ed-orow[data-k="${k}"]`).getAttribute("aria-selected") === "true", k, `${k} the part worked on`);
+  await page.evaluate(() => scrollTo(0, 0));
+  await until(page, () => $(".ed-orow[data-stem]").classList.contains("ed-oseen") && !$$(".ed-orow[data-k]").at(-1).classList.contains("ed-oseen"), null, "the question's text in view, its last part not");
+  await page.evaluate(k => { $(`.ed-block[data-key="${k}"]`).scrollIntoView({ block: "center" }); }, k);
+  await until(page, k => { const r = $(`.ed-orow[data-k="${k}"]`), b = $(".ea-ppanel").getBoundingClientRect(), y = r.getBoundingClientRect();
+    return r.classList.contains("ed-oseen") && !$(".ed-orow[data-stem]").classList.contains("ed-oseen") && y.top >= b.top && y.bottom <= b.bottom; }, k, "the last part in view, its row in the list's sight");
+});
+
 web("parts: one moved up by its tool takes the name of the one before, which takes its, what each uses with it, each row saying what it was; a sub-part deleted, the next takes its name and its lead-in's label; a part put in a level under the one before at that level's indent; a sub-part under a marked part takes its marks, what it uses and its marking, the new one typed in; a part added after the last of 0 marks, typed in, what it lacks listed", { at, clock, context }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const tops = await page.evaluate(() => ED.q.parts.filter(p => !p.parent).map(p => p.label));   // (a, b, c, d)

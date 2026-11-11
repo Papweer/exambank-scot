@@ -579,6 +579,11 @@ function ptShow(key) {                                       // a part's sheets 
 
 // ---------- which part: a frame's, the one worked on ----------
 function ptPartOfFk(fk) { const [kind, key] = edSplit(fk || ""); return key === "q" || key === "stem" ? (kind === "ms" && key !== "q" ? key : "q") : key || null; }
+function ptPartAt(sf, y) {                                   // the part a point on a sheet is in: the frame it is in, or the nearest
+  const off = f => { const r = f.el.getBoundingClientRect(); return Math.max(r.top - y, y - r.bottom, 0); };   //  (the paper round them)
+  const fr = sf.frames.reduce((a, f) => !a || off(f) < off(a) ? f : a, null);
+  return fr && ptPartOfFk(fr.fk);
+}
 const ptCur = () => ED.part || (ED.sels[0] ? ptPartOfFk(ED.sels[0].fk) : null);
 const ptMcq = () => ED.q?.type === "mcq";
 const ptParts = () => (ED.q?.parts || []).map(p => p.label);
@@ -602,7 +607,32 @@ function ptMark() {                                          // the part worked 
   for (const r of $$(".ed-orow[data-k]")) r.setAttribute("aria-selected", String(r.dataset.k === cur));
   $(".ed-orow[data-stem]")?.setAttribute("aria-selected", String(cur === "q"));
   for (const r of $$(".ed-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
+  ptSeen();
 }
+// The parts on the screen, their rows marked in the list and kept in its sight as the page scrolls (the maintainer's
+// bug list, 2026-11-11: it did not show where the page was). A lead-in printed on its first part's piece is in view
+// with its parts.
+function ptSeen() {
+  cancelAnimationFrame(ptSeen.f); ptSeen.f = 0;
+  const rows = $$(".ed-orow"), box = $(".ea-ppanel");
+  if (!rows.length || !box) return;
+  const top = $(".ea-bar")?.getBoundingClientRect().bottom || 0, own = new Set(), seen = new Set();
+  for (const b of $$(".ed-block[data-key], .ed-block[data-ms]")) {
+    const k = ptPartOfFk(b.dataset.key ? `q:${b.dataset.key}` : `ms:${b.dataset.ms}`), r = b.getBoundingClientRect();
+    own.add(k);
+    if (r.bottom > top && r.top < innerHeight) seen.add(k);
+  }
+  const on = k => seen.has(k) || (!own.has(k) && [...seen].some(s => s.startsWith(`${k}.`)));
+  for (const r of rows) r.classList.toggle("ed-oseen", on(r.dataset.stem ? "q" : r.dataset.k));
+  const key = [...seen].join(), lit = rows.filter(r => r.classList.contains("ed-oseen"));
+  if (key === ptSeen.was || !lit.length) return;
+  ptSeen.was = key;
+  const b = box.getBoundingClientRect(), a = lit[0].getBoundingClientRect(), z = lit.at(-1).getBoundingClientRect();
+  if (a.top < b.top) box.scrollTop -= b.top - a.top + 12;     // (the first in view at its top, the last at its foot: the first
+  else if (z.bottom > b.bottom) box.scrollTop += Math.min(z.bottom - b.bottom + 12, a.top - b.top - 12);   //  kept in sight)
+}
+addEventListener("scroll", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); }, { passive: true });
+addEventListener("resize", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); });
 
 // ---------- a question's text and a question of no parts (the maintainer, 2026-10-29) ----------
 // A written question's text is optional where it has parts: with none, its number prints on its first part's line,
