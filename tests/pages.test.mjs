@@ -195,7 +195,8 @@ web("a part's ruled answer space prints the paper's lines, a line more at its pi
 
 web("a part the exam gives no answer space has none to open; a question going on overleaf is only turned over; the end marker stays under the last question while the foot has room", { at: "higher-biology/browse" }, async page => {
   await build(page, null, ["modern_2018_p2_q10"]);
-  assert.deepEqual(await page.evaluate(() => $$(".bd-space").map(s => s.dataset.part)), await page.evaluate(() => C.q.modern_2018_p2_q10.parts.filter(p => p.space).map(p => p.label)));
+  assert.deepEqual(await page.evaluate(() => $$(".bd-space").map(s => s.dataset.part)), await page.evaluate(() => { const q = C.q.modern_2018_p2_q10;   // ((b)(iii)'s
+    return q.parts.flatMap(p => [...bdInner(q.pieces[p.label]).map((_, n) => `${p.label}@${n + 1}`), ...(p.space ? [p.label] : [])]); }));   //  working space inside it)
   await build(page, "higher-engineering-science", ["modern_2022_p1_q10"]);   // (its circuit's page ends 300 pt short, the question going on)
   await until(page, () => document.querySelector(".bd-turn"));
   const turns = await page.evaluate(() => $$(".bd-turn").map(t => t.textContent));
