@@ -610,19 +610,18 @@ function ptMark() {                                          // the part worked 
   ptSeen();
 }
 // The parts on the screen, their rows marked in the list and kept in its sight as the page scrolls (the maintainer's
-// bug list, 2026-11-11: it did not show where the page was). A lead-in printed on its first part's piece is in view
-// with its parts.
+// bug list, 2026-11-11: it did not show where the page was). A lead-in only while none of its parts is: the part
+// scrolled to, not its parent too (the maintainer).
 function ptSeen() {
   cancelAnimationFrame(ptSeen.f); ptSeen.f = 0;
   const rows = $$(".ed-orow"), box = $(".ea-ppanel");
   if (!rows.length || !box) return;
-  const top = $(".ea-bar")?.getBoundingClientRect().bottom || 0, own = new Set(), seen = new Set();
+  const top = $(".ea-bar")?.getBoundingClientRect().bottom || 0, seen = new Set();
   for (const b of $$(".ed-block[data-key], .ed-block[data-ms]")) {
-    const k = ptPartOfFk(b.dataset.key ? `q:${b.dataset.key}` : `ms:${b.dataset.ms}`), r = b.getBoundingClientRect();
-    own.add(k);
-    if (r.bottom > top && r.top < innerHeight) seen.add(k);
+    const r = b.getBoundingClientRect();
+    if (r.bottom > top && r.top < innerHeight) seen.add(ptPartOfFk(b.dataset.key ? `q:${b.dataset.key}` : `ms:${b.dataset.ms}`));
   }
-  const on = k => seen.has(k) || (!own.has(k) && [...seen].some(s => s.startsWith(`${k}.`)));
+  const on = k => seen.has(k) && ![...seen].some(s => s.startsWith(`${k}.`));
   for (const r of rows) r.classList.toggle("ed-oseen", on(r.dataset.stem ? "q" : r.dataset.k));
   const key = [...seen].join(), lit = rows.filter(r => r.classList.contains("ed-oseen"));
   if (key === box._seen || !lit.length) return;             // (on the panel: a page made again starts afresh)
