@@ -4,15 +4,16 @@
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body) (its steps kept where the
 //     body is the house size printed rounded, SIZE_GRID); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
-//   resetFrames(frames, printed, target, scale, ink, glyph, moved?) -> the report: a side's frames re-set in place (moved:
-//     each object's grid move, grid.ts, made just before: what it moved from, and its room to the edge less by it)
+//   resetFrames(frames, printed, target, scale, ink, glyph, moved?, keys?) -> the report: a side's frames re-set in place
+//     (moved: each object's grid move, grid.ts, made just before: what it moved from, and its room to the edge less by it;
+//     keys: each option's letter and the text on its line, assemble/options.ts optionLines)
 // Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
 // glyphs); every size scaled (code, Times and formulas keep their printed size: sqa-code and sqa-serif are set as
 // printed, a formula at MathType's size as on the modern papers); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
 // one size; each text on its printed first baseline (its top moving with its first line's height), a figure's label
 // where its strokes end at it and its bonds' ends after it (strokes.ts: the figure's bends); what lies under a
-// text that grew moves down (compact.js), slots and marks riding the line they printed
+// text that grew moves down (compact.js), slots, marks and options' letters riding the line they printed
 // level with, and what was set with a line's end (a space or two after it) along with that end; and last, what now runs
 // into something it stood apart from in print (overlaps.ts).
 // The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, squeezed, overlaps: [{ a, b, what, at }] } (objects;
@@ -189,7 +190,7 @@ export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number
 }
 
 export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt,
-  held: (t: TextIR) => boolean, moved: ReadonlyMap<ObjIR, number> = new Map()): ResetReport {
+  held: (t: TextIR) => boolean, moved: ReadonlyMap<ObjIR, number> = new Map(), keys: ReadonlyMap<TextIR, TextIR> = new Map()): ResetReport {
   const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], squeezed: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
@@ -285,6 +286,11 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
     };
     lists(frame.objects);
+    for (const [l, t] of keys) {                      // (an option's letter rides its option's first line, not it the letter: the
+      if (!frame.objects.includes(l)) continue;       //  letter goes down with it where what is above it grew)
+      if (anchors.get(t)?.to === l) anchors.delete(t);
+      anchors.set(l, { to: t, line: 0, dy: r2(l.y - t.y) });
+    }
     alongLines(anchors, style, keepsSizes(texts.map(([t]) => t), scale), held, (to, line) => nextBeside(obstaclesOf(to.printed.region), line, to)?.ob.owner ?? null,
       (s) => drawnAt(obstaclesOf(s.printed.region), s.printed.box));
     const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));

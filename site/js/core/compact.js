@@ -13,8 +13,9 @@
 //   was(o)         its top and bottom before, [y0, y1] in its container; undefined: [y, y + its h (or its height)]. A
 //                  thing added is given [f, f], f the foot of the place it went in: what is under it keeps the gap it
 //                  had to that place, and it is above what comes after it in the list from there
-//   anchors        Map: a thing riding a line of a text beside it (a slot, a mark) -> {to, line, dy}: placed with that
-//                  line, dy under its top, after the text (a slot whose text comes later goes last, nobody's above)
+//   anchors        Map: a thing riding a line of a text beside it (a slot, a mark, an option's letter) -> {to, line, dy}:
+//                  placed with that line, dy under its top, after the text (a slot, or a thing left of its text, whose
+//                  text comes later goes last, nobody's above)
 //   lineTop(t, n)  where line n (-1: the last) of the text t starts now, from its top (with anchors)
 
 export const ABOVE = 2;      // pt: a thing starting above another is above it though their boxes overlap this much
@@ -78,7 +79,7 @@ function settle(list, m, spaces = []) {
     const done = [], later = [], placed = new Set();
     for (const it of order) {
       const a = anchors?.get(it.o), on = a && byObj.has(a.to) && placed.has(byObj.get(a.to));
-      if (a && !on && it.o.t === "slot" && byObj.has(a.to)) { later.push([it, a]); continue; }
+      if (a && !on && byObj.has(a.to) && (it.o.t === "slot" || it.x1 <= byObj.get(a.to).x0 + SIDE)) { later.push([it, a]); continue; }
       let g = null;
       for (const p of done) if (above(p, it)) { const v = p.ny + p.h + (it.y - p.bottom); if (g === null || v > g) g = v; }
       it.ny = on ? (g === null ? along(a) : Math.max(along(a), g)) : g ?? it.y;

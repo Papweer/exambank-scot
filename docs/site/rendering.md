@@ -193,8 +193,8 @@ holds them grows; a shorter one pulls up.
 - **Shapes stretch.** An upright keeps what is inside it inside; placing repeats (`PASSES`).
 - **Joints go with their rule** (`STANDS`).
 - **Answer spaces** go with what is above them.
-- **The measure**: `height(o)`; `was(o)` (an added thing `[f, f]`); `anchors` (riders to `{to, line, dy}`); `lineTop(t,
-  n)`.
+- **The measure**: `height(o)`; `was(o)` (an added thing `[f, f]`); `anchors` (riders to `{to, line, dy}`: a slot, or a
+  thing left of its text, placed after the text); `lineTop(t, n)`.
 - Values round to 0.01 pt; what did not move is not written.
 
 ## Frames and closing spaces (frame.js)

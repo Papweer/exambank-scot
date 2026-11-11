@@ -279,7 +279,8 @@ rest.
 
 - **Each text stays on its printed first baseline.** Its top moves instead, past `BASE_MOVE`.
 - **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle; a text level with a printed line
-  on its left rides that line. A text beside a table (`rowAnchors`) rides that row.
+  on its left rides that line. A text beside a table (`rowAnchors`) rides that row. An option's letter rides its
+  option's first line (`optionLines`), not that line the letter, and goes down with it where the option above grew.
 - **Set with a line** (`alongLines`): a rider within `SET_WITH` after its line's end, the next thing beside it and no
   drawing meeting it, keeps that gap to the re-set end, link by link. Not after a line the comparison holds to its
   printed place (`heldAlong`).

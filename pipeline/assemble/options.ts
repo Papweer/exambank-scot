@@ -135,6 +135,19 @@ export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
   return { kind: "groups", keys: [...keys], letters: keyed, members };
 }
 
+/** each option's letter and the text of its option set on its line after it, the nearest: re-setting keeps the letter
+ *  on that line, as its key slot is kept after (reset.ts; revised Higher Biology 2012 Q21's C and D, left over their
+ *  texts as B's grew a line under them) */
+export function optionLines(plan: OptionsPlan): Map<TextIR, TextIR> {
+  const out = new Map<TextIR, TextIR>();
+  if (plan.kind !== "groups") return out;
+  for (const [l, k] of plan.letters) {
+    const on = [...plan.members.entries()].filter(([o, m]) => m === k && o.t === "text" && o.x >= l.x + l.w - TOL && Math.abs(o.y - l.y) <= ROW);
+    if (on.length) out.set(l, on.reduce((a, b) => (b[0].x < a[0].x ? b : a))[0] as TextIR);
+  }
+  return out;
+}
+
 export const TICK_BOX: readonly [number, number] = [18, 26];   // pt: a printed tick box's side
 /** a tick-box question's options (a paper with no letters, course.json's series `ticks`): each box, in reading order,
  *  takes a letter of keys, never shown: `at`, the box where a tick is drawn; `box`, what a click takes, the box with what

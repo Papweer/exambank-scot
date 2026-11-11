@@ -58,3 +58,13 @@ test("re-set: a letter beside a table's row rides the row, not the text over it 
   assert.equal(table.y, 60);
   assert.deepEqual(keys.map((k) => k.y), [90, 112.5]);
 });
+
+test("re-set: an option's letter rides its option's first line, down with it where the option above grew (revised Higher Biology 2012 Q21)", () => {
+  const letters = ["A", "B", "C"].map((k, i) => ({ ...text(1 + i, k, 0, 7), y: 20 * i, h: 12 } as TextIR));
+  const texts = ["short life cycle", "storage organs and vegetative reproduction", "high seed output"].map((s, i) => ({ ...text(4 + i, s, 20, 200), y: 20 * i, h: 12 } as TextIR));
+  const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>(letters.map((l, i) => [l, { to: texts[i]!, line: 0, dy: 0 }]));
+  const frame = { objects: [...letters, ...texts], h: 52 } as unknown as FrameIR;
+  compact(frame, { height: (o: ObjIR) => (o === texts[1] ? 24 : undefined), anchors, lineTop: () => 0 });   // (B's text a line longer)
+  assert.deepEqual(texts.map((t) => t.y), [0, 20, 52]);
+  assert.deepEqual(letters.map((l) => l.y), [0, 20, 52]);
+});

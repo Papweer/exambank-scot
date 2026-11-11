@@ -38,7 +38,7 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
 import { objectsOf, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
-import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
+import { applyOptions, optionLines, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 import { dropped, inside, movedExtent, movesOf, opsIn, shifts, type Move } from "./moves.ts";
@@ -282,7 +282,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
   if (needed(ctx.measures(paper.doc))) {
     const t = target(ctx, paper.doc, pstyle);       // (an old paper's label columns onto the newest paper's grid first)
     const grid = ctx.measures(paper.doc).profile.body.family === "text-serif" ? gridMove(pieces, courseGrid(ctx), spec.type === "mcq") : null;
-    resets.paper = { ...ctx.time("reset", () => resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), held, grid?.moved)), ...(grid ? { grid: grid.shift } : {}) };
+    resets.paper = { ...ctx.time("reset", () => resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), held, grid?.moved,
+      new Map(plans.flatMap(([, plan]) => [...optionLines(plan)])))), ...(grid ? { grid: grid.shift } : {}) };
     pOut = t.style;
   }
   if (ms && mstyle) {
