@@ -31,10 +31,11 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TableIR, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
-import { fitGroup, fitText, lines, over, ownStyle, squeezed, type Fitting } from "./fit.ts";
+import { fitGroup, fitText, lines, over, ownStyle, SLACK, squeezed, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
 import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
+import { MARKS_ROOM } from "../compare/edges.ts";
 import { atStrokes, bendsOf } from "./strokes.ts";
 import { r2, roundEven } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
@@ -208,6 +209,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     }
     const obstacles = new Map<number, Obstacle[]>(), obstaclesOf = (r: number) => obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
     const fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
+    const marks = frame.objects.filter((o) => o.t === "slot" && o.k === "marks");   // (drawn at the frame's edge)
     const base0 = new Map<TextIR, number>(texts.map(([t]) => [t, firstBase(t, printed)]));   // (each text's first baseline as printed)
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
@@ -218,7 +220,20 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
         : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);   //  else its column's edge, a section's lines sharing its first's: a hang
                                                       //  is no inset; less its grid move, the edge staying where it is)
       const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
-      const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
+      // (a paragraph printed on a line of its own may break where that line runs into what stands beside it, past the
+      //  frame's edge where a mark is drawn level with it (at the edge: printed at the page's, no room's obstacle), or
+      //  past the marks' room beyond, as the comparison's overrun has it; on a paper only: past its column alone, nothing
+      //  there, it stays a line, its label beside it (old Higher Human Biology 2008 P1 Q2's numbered statements, 1.2 pt
+      //  past a two-column paper's frame); a scheme's lines stand level with the marks beside them)
+      const ts = tops.get(t) ?? [], marked = (k: number) => marks.some((m) => {
+        const cy = m.y + m.h / 2;
+        return t.y + ts[k]! - 1 <= cy && cy <= t.y + (ts[k + 1] ?? t.h) + 1;
+      });
+      // (nor a printed line the reader kept apart from the rest of its paragraph, set right under it: old Higher Human
+      //  Biology 2010 P1 Q27's options, "They accelerate the transmission of sensory" over "impulses.")
+      const runsOn = texts.some(([u, h]) => u !== t && h === holder && Math.abs(u.x - t.x) <= 1 && u.y > t.y && u.y <= t.y + t.h + LEVEL);
+      const lone = frame.side === "paper" && !runsOn && over(t, style, t.src.lines.map((l, k) => limit(obs, l, t, edge + (marked(k) ? 0 : MARKS_ROOM) - (shiftOf.get(t) ?? 0)) - t.src!.x)) > SLACK;
+      const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text", lone };
       fitting.set(t, f);
       if (holder) (groups.get(holder) ?? groups.set(holder, []).get(holder)!).push(f);
       const wasOver = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)

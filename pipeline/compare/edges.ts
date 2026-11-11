@@ -15,7 +15,7 @@ import { count, crop, mask } from "../look/ink.ts";
 import { box2, DRIFT, LINE_INK, type Box, type Checking } from "./checking.ts";
 
 const EDGE_TOL = 1.0;               // pt: an object or line drawn further past the frame's edge (and its marks' room) runs off it
-const MARKS_ROOM = 8;               // pt: the site's room past a frame for its marks slots, a wider mark's own width (ui.js
+export const MARKS_ROOM = 8;        // pt: the site's room past a frame for its marks slots, a wider mark's own width (ui.js
                                     // marksRoom: "the marks reach a little past the column")
 const SHEET_PAD = 22;               // pt: the site's sheet's margin round that (ui.js sheet()), past which it clips
 const meets = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;

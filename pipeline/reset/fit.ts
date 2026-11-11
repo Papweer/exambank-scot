@@ -6,7 +6,7 @@
 //     over by SLACK at most: left at its size, as a font's wider advance by a fraction of a point is no reason to set
 //     a whole table smaller, AH Mathematics' schemes' lone "•" 0.68 pt over); "group" (in a figure or table: its
 //     group decides, fitGroup); "rebroken" (a paragraph with soft breaks flowed at the room of its lines over theirs,
-//     forced breaks kept); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
+//     forced breaks kept; one printed on a line of its own too, where f.lone: reset.ts); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
 //     "overflow" (still over: listed for review)
 //   fitGroup(texts, pending, style) -> the one scale a figure's or table's texts take: the least that fits those still
 //     over, given to all of them (sizes never mix in a figure or table); a text no scale down to GROUP_MIN fits is
@@ -33,8 +33,9 @@ export const SHRINK = 1 / 3;         // of a word space: as far as a justified l
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
-export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean; tracked?: number }   // (tracked: the
-                                    // tracking the fit gave it, em, undone where its group's size alone fits it)
+export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean; lone: boolean; tracked?: number }   // (lone: a
+                                    // paragraph printed on a line of its own may break, reset.ts; tracked: the tracking the fit
+                                    // gave it, em, undone where its group's size alone fits it)
 
 /** the style a text is set in: the document's with its own size, leading and paragraph step */
 export const ownStyle = (t: Pick<TextIR, "size" | "lf" | "ps">, style: Style): Style =>
@@ -136,18 +137,26 @@ function flow(atoms: Atom[], soft: Set<number>, from: number, k: number, W: numb
   return out;
 }
 
-/** the paragraphs flowed at width W from each line still over it -> whether any was */
-function rebreak(t: TextIR, style: Style, W: number): boolean {
-  const st = ownStyle(t, style), bare = txBareBreaks(t);
+/** the paragraphs flowed at width W from each line still over it -> whether any was. With lone, one printed on a line of its
+ *  own breaks too, at a word space (revised Higher Human Biology 2013 P3 Q2's "Describe non-specific defences … pathogens.",
+ *  run into its mark), but a label of LABEL_WORDS words or fewer, shrunk instead, and one with nowhere to break (a lone
+ *  formula) */
+function rebreak(t: TextIR, style: Style, W: number, lone: boolean): boolean {
+  // (bare: its breaks stored without their space, as the reader stores them, so a text with none yet too: a space kept
+  //  at a new break was measured with its line, revised Higher Human Biology 2013 P2 Q6's 0.54 pt over its room)
+  const st = ownStyle(t, style), bare = txBareBreaks(t) || !t.paras.some((p) => p.runs.some((r) => r.lb));
   let changed = false;
   for (const p of t.paras) {
-    if (!p.runs.some((r) => r.lb)) continue;
+    const one = !p.runs.some((r) => r.lb);
+    if (one && (!lone || wordsOf(p) <= LABEL_WORDS)) continue;
     const hang = p.hang ?? 0, para = layout.paraStyle(st, p);
     for (let done = -1; ;) {
       const { atoms, soft } = txAtoms(p), ranges = txLineRanges(atoms, soft);
       const k = paraLines(p, st).findIndex((l, n) => n > done && l.x + l.w > W + TOL);
       if (k < 0 || !ranges[k]) break;
-      p.runs = txRuns(atoms, flow(atoms, soft, ranges[k]!.s, k, W, hang, para), bare) as Run[];
+      const breaks = flow(atoms, soft, ranges[k]!.s, k, W, hang, para);
+      if (one && !breaks.size) break;
+      p.runs = txRuns(atoms, breaks, bare) as Run[];
       changed = true;
       done = k;
     }
@@ -162,16 +171,17 @@ const roomOver = (t: TextIR, style: Style, limits: readonly number[]) =>
 /** the text re-broken at the room of its lines over theirs (a short last line's room beside a label, 198 pt under two of 380, is
  *  none for the rest: revised Higher Biology 2013 Q8's, squeezed over themselves), else, its lines not then in their own
  *  rooms, at its narrowest; its width that -> whether any was */
-function rebroken(t: TextIR, style: Style, limits: readonly number[]): boolean {
+function rebroken(t: TextIR, style: Style, limits: readonly number[], lone: boolean): boolean {
   let W = roomOver(t, style, limits);
-  if (!rebreak(t, style, W)) return false;
+  if (!rebreak(t, style, W, lone)) return false;
   const room = (k: number) => Math.min(W, limits[k] ?? limits[limits.length - 1]!);
-  if (!fits(t, style, lines(t, style).map((_, k) => room(k)))) { W = Math.min(...limits); rebreak(t, style, W); }
+  if (!fits(t, style, lines(t, style).map((_, k) => room(k)))) { W = Math.min(...limits); rebreak(t, style, W, lone); }
   t.w = r2(W);
   return true;
 }
 
-const words = (t: TextIR) => t.paras.map((p) => p.runs.map((r) => r.s ?? "x").join("")).join(" ").split(/\s+/).filter(Boolean).length;
+const wordsOf = (p: TextIR["paras"][number]) => p.runs.map((r) => r.s ?? "x").join("").split(/\s+/).filter(Boolean).length;
+const words = (t: TextIR) => t.paras.reduce((n, p) => n + wordsOf(p), 0);
 const oneLine = (t: TextIR) => t.paras.length === 1 && !t.paras[0]!.runs.some((r) => r.lb || r.br);
 
 /** the scale at which a text's lines fit their limits */
@@ -207,7 +217,7 @@ export function fitText(f: Fitting, style: Style): Step {
       if (over(t, style, limits) <= SLACK) step = "stands";
       else if (f.code) step = "overflow";
       else if (f.inGroup) return "group";
-      else if (rebroken(t, style, limits)) {
+      else if (rebroken(t, style, limits, f.lone)) {
         return fits(t, style, lines(t, style).map(() => t.w)) ? "rebroken" : "overflow";
       } else if (oneLine(t) && words(t) <= LABEL_WORDS) {
         const s = fitScale(t, style, limits);

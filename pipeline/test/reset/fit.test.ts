@@ -9,7 +9,7 @@ import type { Style } from "../../structure/sections.ts";
 const style: Style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 }, space: 0.3 };
 const text = (runs: Run[][], w = 300): TextIR => ({ t: "text", id: 1, printed: { region: 0, page: 0, box: [0, 0, 0, 0] }, x: 0, y: 0, w, h: 14, paras: runs.map((r) => ({ runs: r })) });
 const ends = (t: TextIR) => lines(t, style).map((l) => l.x + l.w);
-const fitting = (t: TextIR, limits: number[], more: Partial<Fitting> = {}): Fitting => ({ t, limits, code: false, inGroup: false, ...more });
+const fitting = (t: TextIR, limits: number[], more: Partial<Fitting> = {}): Fitting => ({ t, limits, code: false, inGroup: false, lone: true, ...more });
 
 test("fit: a line fitted by its spaces that would close them past a third is tracked for the rest; one they can take is left", () => {
   const set = (cut: number) => { const t = text([[{ s: "Average number of waggle dances performed" }]]); t.paras[0]!.align = "ja"; t.w = ends(t)[0]! - cut; return t; };
@@ -94,6 +94,17 @@ test("fit: a short label is set to its room, never under GROUP_MIN", () => {
   const u = text([[{ s: "Aluminium" }]]);
   assert.equal(fitText(fitting(u, [e / 1.3]), style), "overflow");
   assert.equal(u.size, Math.round(11 * GROUP_MIN * 100) / 100);
+});
+
+test("fit: a sentence printed on one line breaks at a word space on a paper, never on a scheme", () => {
+  const s = "Describe non-specific defences that the body uses to protect itself from pathogens.";
+  const t = text([[{ s }]]), W = ends(t)[0]! - 60;
+  assert.equal(fitText(fitting(t, [W]), style), "rebroken");
+  assert.equal(t.paras[0]!.runs.filter((r) => r.lb).length, 1);
+  assert.ok(ends(t).every((e) => e <= W + TOL));
+  const u = text([[{ s }]]);
+  assert.equal(fitText(fitting(u, [W], { lone: false }), style), "overflow");
+  assert.equal(u.paras[0]!.runs.length, 1);
 });
 
 test("rooms: a line runs to the first thing beside it, never short of its printed end", () => {

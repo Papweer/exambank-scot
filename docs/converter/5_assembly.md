@@ -260,7 +260,7 @@ them (`lines()`, `layout.paraStyle`, `layout.place()`).
 | `stands` | Over by `SLACK` at most | Left at its size |
 | `overflow` | All code or Times | Listed; never re-broken or smaller |
 | `group` | In a table or figure | Its group decides |
-| `rebroken` | A paragraph with soft breaks | Flowed at its room (`flow`); words never cross a forced break; `overflow` if still over |
+| `rebroken` | A paragraph with soft breaks; on a paper, one printed on a line of its own (over `LABEL_WORDS` words) whose line runs into what stands beside it, past the frame's edge where a mark is level with it, or past the marks' room (`MARKS_ROOM`), and no printed line of it set apart under it | Flowed at its room (`flow`), new breaks stored bare; words never cross a forced break; `overflow` if still over |
 | `shrunk` | One line of `LABEL_WORDS` or fewer | Set to its room, no smaller than `GROUP_MIN`; else `overflow` |
 | `overflow` | Anything else | Listed for review |
 
