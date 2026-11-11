@@ -633,18 +633,25 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carboxylic_acids",
+    "topic": "OFF.acids_bases",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The question asks which hydrogen in the molecule ionises most easily in aqueous solution, which is the ionisation of acids in water (acid strength), content of the old Higher not on the current course; the current course has carboxylic acids only reacting with metal oxides, hydroxides and carbonates.",
+  "fixed": [
+   "course_note",
+   "on_course"
+  ]
  },
  {
   "part": 1,

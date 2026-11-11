@@ -1,0 +1,11 @@
+{
+ "old_higher_2010_p2_q1": [
+  {
+   "side": "paper",
+   "page": 8,
+   "box": [499.5, 365.5, 515.5, 379.5],
+   "drop": true,
+   "why": "a question without parts that prints both its mark \"2\" and its total \"(2)\" under it, the only one of the old layout's: the total, furniture where a question has parts, left out so its mark shows once"
+  }
+ ]
+}

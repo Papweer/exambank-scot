@@ -80,7 +80,7 @@ Cross-cutting: tested beside a content topic (Researching chemistry, and the ski
 ### OFF — Old course topics
 Not on the current course: the old Higher's content (the 2007–2015 old Higher papers) that the current course does not
 have. The Revised and CfE Highers' content is almost all on it.
-- `OFF.acids_bases` — Acids and bases as equilibria (strong and weak acids and bases, the pH of a strong acid's or alkali's solution from its concentration, the ionic product of water, why a salt's solution is acidic or alkaline, dilution's effect on pH and conductivity)
+- `OFF.acids_bases` — Acids and bases as equilibria (strong and weak acids and bases, an acid's ionisation in water and which of a molecule's hydrogens ionises, the pH of a strong acid's or alkali's solution from its concentration, the ionic product of water, why a salt's solution is acidic or alkaline, dilution's effect on pH and conductivity)
 - `OFF.electrolysis` — Electrolysis and its quantities (the faraday, Q = It, the mass or volume of a product from a current and a time, electrolysis of molten hydrides or of aluminium oxide, the quantitative electrolysis experiment)
 - `OFF.nuclear` — Nuclear chemistry (alpha, beta, gamma and positron emission, nuclear equations, half-life and count rates, radioisotopes' uses and dating, fission and fusion, isotopes in nuclide notation)
 - `OFF.polymers` — Synthetic polymers (addition and condensation polymerisation, monomers and repeating units, polyesters and polyamides such as Kevlar, new polymers such as poly(ethenol) and photoconductive polymers, chain length controlled)
