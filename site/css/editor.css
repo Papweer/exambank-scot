@@ -404,14 +404,17 @@ body.ed-dragging .ed-tag { display: none; }
    the paper) scrolled across in it, from its left; nothing drawn over the bars, the panel or the page's foot */
 .ed-desk { overflow-x: auto; overflow-y: hidden; }
 .ed-stack { align-items: safe center; }
-/* the column at the right, its top the third row's (edPageChrome's --ea-top-h): the details' panel over the parts', each
-   a row of a grid sharing the column out evenly: either whole where it fits in half, the other the rest, and each half
-   where neither does; so a long part's details never push the parts' list away (the maintainer's bug list, 2026-11-10),
-   and a long list never scrolls with room under it (2026-11-11) */
+/* the column at the right, its top the third row's (edPageChrome's --ea-top-h): the details' panel over the parts'. The
+   parts' as tall as the details leave room for, never under half the column, the details scrolled in their panel first
+   (their height kept by edSideObs: a grid's rows share a column only of a height set, in Firefox): so a long part's
+   details never push the list away (the maintainer's bug list, 2026-11-10), and a long list never scrolls with room
+   under it (2026-11-11) */
 .ea-side { --ea-side-h: calc(100dvh - var(--under-nav) - var(--ea-top-h, 96px) - 16px);
            position: sticky; top: calc(var(--under-nav) + var(--ea-top-h, 96px)); margin-top: calc(var(--ea-top-h, 96px) - var(--ea-bar-h, 96px) - 16px);
-           display: grid; grid-template-rows: minmax(0, auto) minmax(0, auto); align-content: start; gap: 10px; max-height: var(--ea-side-h); }
+           display: flex; flex-direction: column; gap: 10px; max-height: var(--ea-side-h); }
 .ea-side > .panel { padding: 12px; overflow-y: auto; overscroll-behavior-y: none; }
+.ea-dpanel { flex: 0 1 auto; }
+.ea-ppanel { flex: none; max-height: max((var(--ea-side-h) - 10px) / 2, var(--ea-side-h) - 10px - var(--ea-dh, 100vh)); }
 .ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
                 margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
 .ed-pickstrip[hidden] { display: none; }
@@ -443,7 +446,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
   .ea-props { margin-right: 0; padding-right: var(--gutter); }
   .ea-drawers, .ea-propsbtn { display: inline-flex; }
   .ea-side .ea-dhead { display: flex; }
-  .ea-side { grid-template-rows: auto minmax(0, auto) minmax(0, auto); position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; margin: 0;
+  .ea-side { --ea-side-h: calc(100dvh - 42px - var(--ctl)); position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; margin: 0;
              padding: 12px; background: var(--base); box-shadow: var(--shadow-pop);
              transform: translateX(105%); transition: transform .2s ease; visibility: hidden; }
   .ea-side.open { transform: none; visibility: visible; }
@@ -548,7 +551,9 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-code { font-family: sqa-code, monospace; font-weight: bold; }   /* (the Code tool: set as code, Computing Science) */
 
 /* ---------- the parts' list (edparts.js, in the panel under the part's details): a row a part, its whole name under
-   its lead-in, its marks, its ↑ ↓ ⋯ always in view; what a change did ---------- */
+   its lead-in, its marks, its ↑ ↓ ⋯ always in view; the parts on the screen in a band of the accent, the part worked
+   on filled with it (the maintainer's choice of four, 2026-11-11: the accent's tint was a grey pill in the default
+   schemes); what a change did ---------- */
 .ed-outline { display: flex; flex-direction: column; gap: 4px; }
 .ea-side .ed-outline { margin: 0 -4px; }
 .ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 4px 2px; }
@@ -556,17 +561,23 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-ototal { color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; }
 .ed-ohelp { display: inline-flex; color: var(--overlay1); cursor: help; }
 .ed-ohelp .icon { width: 16px; height: 16px; }
-.ed-orows { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.ed-orows { position: relative; display: flex; flex-direction: column; }
 .ed-orow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 4px 2px calc(8px + var(--d, 0) * 16px); border-radius: 8px;
            outline: none; cursor: pointer; transition: transform .14s ease; }
+.ed-orow.ed-oseen { border-radius: 0; background: color-mix(in srgb, var(--accent) 8%, transparent); }   /* (a band: round at its ends) */
+.ed-orow.ed-oseen:not(.ed-oseen + .ed-oseen) { border-top-left-radius: 8px; border-top-right-radius: 8px; }
+.ed-orow.ed-oseen:not(:has(+ .ed-oseen)) { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
 .ed-orow:hover { background: var(--surface0); }
-.ed-orow[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--base)); }
-.ed-orow[aria-selected="true"] .ed-olbl { color: var(--accent); }
-.ed-orow:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.ed-olbl { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.ed-orow.lead .ed-olbl { color: var(--subtext0); }
+.ed-orow[aria-selected="true"] { border-radius: 8px; background: var(--accent); }
+.ed-orow[aria-selected="true"] :is(.ed-olbl, .ed-omarks, .ed-oacts .iconbtn) { color: var(--on-accent); }
+.ed-orow[aria-selected="true"] .ed-oacts .iconbtn:hover:not(:disabled) { background: color-mix(in srgb, var(--on-accent) 22%, transparent); color: var(--on-accent); }
+.ed-orow:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.ed-orow[aria-selected="true"]:focus-visible { box-shadow: inset 0 0 0 2px var(--on-accent), 0 0 0 2px var(--accent); }
+.ed-olbl { flex: 1; min-width: 0; overflow: hidden; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
 .ed-omarks { flex: none; color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ed-orow > .ed-oacts { display: flex; flex: none; }
+.ed-orow .ed-oacts .iconbtn { color: var(--overlay1); }
+.ed-orow .ed-oacts .iconbtn:disabled { visibility: hidden; }   /* (a move it cannot make: no button there, its place kept) */
 .ed-oacts .iconbtn { width: 26px; height: 26px; color: var(--subtext0); }
 .ed-oacts .iconbtn:hover:not(:disabled) { background: var(--surface1); color: var(--text); }
 .ed-oacts .iconbtn:disabled { opacity: .3; }

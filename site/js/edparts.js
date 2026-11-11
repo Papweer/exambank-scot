@@ -625,8 +625,8 @@ function ptSeen() {
   const on = k => seen.has(k) || (!own.has(k) && [...seen].some(s => s.startsWith(`${k}.`)));
   for (const r of rows) r.classList.toggle("ed-oseen", on(r.dataset.stem ? "q" : r.dataset.k));
   const key = [...seen].join(), lit = rows.filter(r => r.classList.contains("ed-oseen"));
-  if (key === ptSeen.was || !lit.length) return;
-  ptSeen.was = key;
+  if (key === box._seen || !lit.length) return;             // (on the panel: a page made again starts afresh)
+  box._seen = key;
   const b = box.getBoundingClientRect(), a = lit[0].getBoundingClientRect(), z = lit.at(-1).getBoundingClientRect();
   if (a.top < b.top) box.scrollTop -= b.top - a.top + 12;     // (the first in view at its top, the last at its foot: the first
   else if (z.bottom > b.bottom) box.scrollTop += Math.min(z.bottom - b.bottom + 12, a.top - b.top - 12);   //  kept in sight)
@@ -751,7 +751,7 @@ function ptSideHtml() {
 }
 function ptRowHtml(p, cur) {                                 // its name whole, under its lead-in; its tools, whole as it is drawn (none
   const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;   //  made again under a pointer: a click lands where aimed)
-  return `<div class="ed-orow${lead ? " lead" : ""}" role="treeitem" aria-level="${d + 2}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0">
+  return `<div class="ed-orow" role="treeitem" aria-level="${d + 2}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0">
     <span class="ed-olbl">${esc(label(k))}</span><span class="ed-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m != null ? plural(m, "mark") : "–"}</span>
     <span class="ed-oacts" data-k="${k}">${ptActsHtml(k, false)}</span></div>`;
 }

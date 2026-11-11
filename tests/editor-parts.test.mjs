@@ -85,12 +85,15 @@ web("details: nothing picked, the panel keeps the part last picked in; its print
 
 web("the panel: a long parts' list takes the room the details leave, scrolling only in a full column; a click on a part's bare paper makes it the part worked on; the rows of the parts on the screen marked, and kept in sight, as the page scrolls", { at, clock, context }, async page => {
   await edit(page, "modern_2025_p2_q10");
-  const room = () => page.evaluate(() => { const b = $(".ea-ppanel"), side = $(".ea-side"); return { scrolls: b.scrollHeight > b.clientHeight + 1, full: side.getBoundingClientRect().height >= parseFloat(getComputedStyle(side).maxHeight) - 1 }; });
+  const room = () => page.evaluate(() => {
+    const b = $(".ea-ppanel"), side = $(".ea-side"), h = side.getBoundingClientRect().height, max = parseFloat(getComputedStyle(side).maxHeight);
+    return { scrolls: b.scrollHeight > b.clientHeight + 1, full: h >= max - 1, over: b.getBoundingClientRect().bottom > side.getBoundingClientRect().bottom + 1 || h > max + 1, half: b.clientHeight >= (max - 10) / 2 - 1 };
+  });
   for (const height of [900, 620]) {                         // (the list whole; then too long for the column)
     await page.setViewportSize({ width: 1400, height });
     await frames(page);
     const r = await room();
-    check(!r.scrolls || r.full, `${height} px high: the list scrolls only once the column is full`, r);
+    check(!r.over && (!r.scrolls || r.full && r.half), `${height} px high: the list in the column, scrolling only once the column is full, at half of it at least`, r);
   }
   const k = await page.evaluate(() => ED.q.parts.at(-1).label);
   const p = await page.evaluate(k => {                       // (the paper left of the part's frame: nothing there)

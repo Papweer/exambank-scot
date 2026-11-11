@@ -95,9 +95,9 @@ the site's bar (none on a touch screen)
   row is under its piece, the header over the first, unless Marking is off. A later row shows the line the scheme prints
   as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons.
 - **The panels**, one over the other. The details: the question's line, then the part worked on (or last,
-  `ED.lastPart`). Under it, the parts' list. The two share the column evenly as grid rows: either whole where it fits
-  in half, the other taking the rest, each half where neither fits; so a long part's details never push the list away,
-  and the list never scrolls with room under it.
+  `ED.lastPart`). Under it, the parts' list, as tall as the details leave room for and never under half the column;
+  past that the details' panel scrolls first (their height kept by `edSideObs`). So a long part's details never push
+  the list away, and the list never scrolls with room under it.
 - **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing, so the toolbar is one
   row on a sideways iPad. Below 1000 px the panels open from Details.
 
@@ -430,9 +430,9 @@ neighbour (`tbInsert`). One row and column stay.
 
 ## Parts
 
-**The parts' panel** (`ptSideHtml`) lists Question text, then a row a part, whole name, marks, the part worked on lit.
-The rows of the parts on the screen are marked as the page scrolls, and the list scrolls to keep them in sight
-(`ptSeen`). A click picks it. Add a part is its last row. A click on a part's bare paper makes it the part worked on
+**The parts' panel** (`ptSideHtml`) lists Question text, then a row a part, whole name, marks, the part worked on
+filled with the accent. The rows of the parts on the screen are in a band of it as the page scrolls, and the list
+scrolls to keep them in sight (`ptSeen`). A move a row cannot make has no button, its place kept. A click picks it. Add a part is its last row. A click on a part's bare paper makes it the part worked on
 (`ptPartAt`).
 
 - **A row's tools**: move up, down and ⋯ (a part after, a sub-part, in or out a level, Duplicate, Delete, each saying

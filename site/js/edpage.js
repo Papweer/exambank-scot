@@ -203,10 +203,15 @@ const edCanvasObs = new ResizeObserver(([en]) => {          // (fitted again whe
   edCanvasObs.width = en.contentRect.width;
   if (state.page === "edit" && ED.q && $("#ed-canvas")) { edCanvas($("#ed-canvas")); edRefreshChrome(); }
 });
+const edSideObs = new ResizeObserver(() => {                 // (the details' height: the parts' panel takes the room under them, editor.css)
+  const d = $(".ea-dpanel");
+  d?.parentElement.style.setProperty("--ea-dh", `${d.scrollHeight}px`);
+});
 function edDocking() {
-  edCanvasObs.disconnect();
+  edCanvasObs.disconnect(); edSideObs.disconnect();
   const c = $("#ed-canvas");
   if (c) { edCanvasObs.width = c.clientWidth; edCanvasObs.observe(c); }
+  for (const el of $$(".ea-dpanel > *")) edSideObs.observe(el);
 }
 onRoute(to => {                                             // (leaving the page by any way: typing ends; what is not saved stays a draft)
   if (to.page === "edit") return;
