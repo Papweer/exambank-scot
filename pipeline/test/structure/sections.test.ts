@@ -164,3 +164,9 @@ test("figures: a column starts at the text at a number's tab, never a structure'
   const atoms = os.filter((o): o is TextObj => o.kind === "text" && o.page === 5 && plain(o) === "C" && o.box[1] < 530);
   assert.ok(atoms.length >= 10 && atoms.every((o) => labels.has(o.id)), JSON.stringify(atoms.filter((o) => !labels.has(o.id)).map((o) => o.box)));
 });
+
+test("sections: a label and a text on another baseline are no hanging paragraph, the text its own (Mechanics 2016 scheme Q14's 7 pt \"5\" printed apart from its 16 pt bullet, 5 pt over it)", () => {
+  const mech = loadCourse("ah-mathematics-of-mechanics"), os = claimSide(new QuestionContext(mech, "modern_2016_p1_q14", env), "ms").objects.filter((o): o is TextObj => o.kind === "text");
+  assert.ok(!os.some((o) => plain(o).startsWith("•⇥5")), "no bullet joined to its raised 5");
+  assert.ok(os.some((o) => plain(o).trim() === "5"));
+});

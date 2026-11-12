@@ -21,7 +21,7 @@
 //   spaces as printed
 
 import { hex } from "../core/colours.ts";
-import { r2, type Box } from "../core/geom.ts";
+import { BASELINE, r2, type Box } from "../core/geom.ts";
 import { isDigit, isSelector, isSpace, mathAlnum } from "../core/chars.ts";
 import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
@@ -129,6 +129,7 @@ function spacesFor(gap: number, spaces: Record<string, number>): string | null {
 }
 
 const ON_FORMULA = 0.5;             // pt: text this near a formula's baseline stands on it
+const OFF_LEVEL = 0.2;              // of the full size: a glyph at a script's size this far off the full-size baseline is a script
 
 /** a chunk with no glyph on its page line's baseline (that line's level-0 glyphs another text's or a formula's): its own
  *  baseline, a formula's in it (the line's baseline a formula's denominator: the text on the formula's own is level
@@ -149,35 +150,48 @@ export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Pla
 }
 
 /** a chunk's own baseline, wherever its page line's is: its formulas' and full-size glyphs' (a run of words raised off its
- *  line, no script for its words: Mechanics 2016 scheme Q7's "•³ and 4", 5 pt up; formulas alone, Higher Mathematics
- *  2019 scheme Q6's dy/dx=…, its line dx's), else lifted's; null with neither, or turned (its line's baseline is across
- *  its own direction, its glyphs' y the page's: N5 Chemistry 2026 P2 Q4's upside-down "H"). Its line's level, at full
- *  size against the body's (size; else its own glyphs' median), never its glyphs' sizes alone: a formula's baseline can
- *  make its words a level off and a raised script the level one, Higher Mathematics 2019 scheme P2 Q8's "at •¹." (the
- *  ¹ no full size, so lifted's, its words'); a line of scripts has a script's median size, Higher Engineering Science
- *  2025 scheme Q11's "R_hinge²" all scripts but its R. Never two baselines' glyphs at full size: N5 Engineering Science
- *  2018 Q9's 11 pt "A" beside its 14 pt "º", one a level off the other. Text set smaller than the body has none:
- *  lifted's, or its line's
+ *  line, no script for its words: Mechanics 2016 scheme Q7's "•³ and 4", 5 pt up, its words set at 7 pt; formulas
+ *  alone, Higher Mathematics 2019 scheme Q6's dy/dx=…, its line dx's), else lifted's; null with neither, or turned (its
+ *  line's baseline is across its own direction, its glyphs' y the page's: N5 Chemistry 2026 P2 Q4's upside-down "H").
+ *  Its line's level at full size against its glyphs' median (a big bracket, a larger circled number, a lone script
+ *  digit no measure: Higher Biology revised 2013 Q30's ①–⑩, Higher Mathematics 2023 scheme Q3's "•² ✗"); a raised
+ *  script on a formula's line is no full size, its words a level off, so lifted's, Higher Mathematics 2019 scheme P2
+ *  Q8's "at •¹.". Where those stand on more than one baseline, the one most of them share; of equals, one its text stands
+ *  on before one only formulas hold (a formula's baseline as read is no measure of its text's: N5 Chemistry 2024 scheme
+ *  Q4's "K₂⁺Cr₂" read 2.28 pt under its "O₇²⁻", one formula printed on one baseline; Higher Mathematics 2015 scheme
+ *  Q12's "•² −½", its bullet set 2.5 pt up on its formula's), then the lowest (what stands higher raised off it: a line
+ *  of scripts has a script's median, Higher Engineering Science 2025 scheme Q11's "R_hinge²" its R and its ²)
  */
-export function ownBase(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = [], size = 0): number | null {
-  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k)));
+export function ownBase(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): number | null {
+  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), mid = glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0;
   if (glyphs.some((k) => v.dir(k) !== 0)) return null;
-  const full = SCRIPT_SIZE * (size || (glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0));
-  const level = chunk.filter((k) => k < 0 || (!isSpace(v.ch(k)) && v.lv(k) === 0 && v.size(k) >= full));
-  return level.length ? median(level.map((k) => v.y(k))) : lifted(pg, chunk, ph)?.base ?? null;
+  const level = chunk.filter((k) => k < 0 || (!isSpace(v.ch(k)) && v.lv(k) === 0 && v.size(k) >= SCRIPT_SIZE * mid));
+  if (!level.length) return lifted(pg, chunk, ph)?.base ?? null;
+  const bases: { y: number; ks: number[] }[] = [];
+  for (const k of level) { const b = bases.find((x) => Math.abs(x.y - v.y(k)) < BASELINE); if (b) b.ks.push(k); else bases.push({ y: v.y(k), ks: [k] }); }
+  const text = (b: { ks: number[] }) => (b.ks.some((k) => k >= 0) ? 1 : 0);
+  const best = bases.reduce((a, b) => (b.ks.length - a.ks.length || text(b) - text(a) || b.y - a.y) > 0 ? b : a);
+  return median(best.ks.map((k) => v.y(k)));
 }
 /** a formula in a line: where it printed, and its run */
 export interface FormulaItem extends Placeholder { run: Run }
 
 export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx, ph: readonly FormulaItem[] = []): Run[] {
   const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
-  const up = lifted(pg, chunk, ph), onFormula = up?.formula ? up.base : null, shift = up && !up.formula ? up.shift : 0;
+  // (on a formula's line, text on the chunk's own baseline is level 0: of formulas on two baselines, ownBase's one, not
+  //  their median, AH Physics 2011 scheme Q6's "f_obs = f (v/(v−v_s))", its f on the fraction's, 1.6 pt off the
+  //  median, set as a subscript)
+  const up = lifted(pg, chunk, ph), onFormula = up?.formula ? (ownBase(pg, chunk, ph) ?? up.base) : null, shift = up && !up.formula ? up.shift : 0;
   // (a line's text at the size and baseline of the chunk's full-size level 0 is level 0, whatever its page line took it for: Higher
   //  Mathematics 2019 scheme Q13's "… to find f(x) award 0/5.", read past its f(x) on the line of the larger formula, 0.6 pt
   //  higher; never a script at a script's size, an ion's charge on a line of its own, N5 Chemistry 2019 Q11's Ca²⁺CO₃²⁻)
   const textAt = (k: number) => `${r2(v.y(k))}:${r2(v.size(k))}`, zero = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k)) && v.lv(k) === 0), largest = Math.max(0, ...zero.map((k) => v.size(k)));
-  const level0 = new Set(zero.filter((k) => v.size(k) >= SCRIPT_SIZE * largest).map(textAt));
-  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? (v.lv(k) && level0.has(textAt(k)) ? 0 : v.lv(k) - shift) : v.lv(k));
+  const full = zero.filter((k) => v.size(k) >= SCRIPT_SIZE * largest), level0 = new Set(full.map(textAt)), base0 = full.length ? median(full.map((k) => v.y(k))) : 0;
+  // (and the other way: a glyph its page line took for level 0 at a script's size, OFF_LEVEL of the full size off their
+  //  baseline, is a script, N5 Chemistry 2024 scheme Q4's "O₇²⁻": its 7 pt "2-" 4.6 pt up drawn on the line; upright
+  //  only, a turned line's y running along it, AH Engineering Science 2016 Q5's axis label "I_DS(A)")
+  const offLevel = (k: number) => (v.dir(k) === 0 && v.lv(k) === 0 && v.size(k) < SCRIPT_SIZE * largest && Math.abs(v.y(k) - base0) >= OFF_LEVEL * largest ? Math.sign(base0 - v.y(k)) : 0);
+  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? (v.lv(k) && level0.has(textAt(k)) ? 0 : (v.lv(k) || offLevel(k)) - shift) : v.lv(k));
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
   const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif"

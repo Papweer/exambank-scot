@@ -124,7 +124,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
       // (formulas alone, nothing of their line on its baseline: that is their own part's, their baseline theirs, Higher
       //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
       const alone = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
-      const at = alone ?? lifted(pg, c, ph)?.base ?? base, own = ownBase(pg, c, ph, ctx.style.size);
+      const at = alone ?? lifted(pg, c, ph)?.base ?? base, own = ownBase(pg, c, ph);
       recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: at, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
         dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell,
         ...(own !== null && Math.abs(own - at) >= BASELINE ? { own } : {}) });
@@ -163,7 +163,9 @@ function withFormulas(pg: PageModel, mask: Uint8Array, ph: readonly LineFormula[
   return ls.sort((a, b) => a.order - b.order).map((l) => l.ids.map((k, i) => ({ k, i })).sort((p, q) => v.a0(p.k) - v.a0(q.k) || p.i - q.i).map((e) => e.k));
 }
 
-/** a line of two chunks, a label and its text, as one record: the label, a tab, the text, its lines hanging at the text */
+/** a line of two chunks, a label and its text, as one record: the label, a tab, the text, its lines hanging at the text;
+ *  never a text on another baseline, which keeps its own (Mechanics 2016 scheme Q14's "•⁵": a 7 pt 5 printed apart from
+ *  its 16 pt bullet, 5 pt over its baseline, was drawn on it) */
 function hanging(pg: PageModel, recs: Rec[], vr: Rules): Rec[] {
   const g = pg.glyphs, byLine = new Map<number, Rec[]>(), out: Rec[] = [];
   for (const r of recs) (byLine.get(r.line) ?? byLine.set(r.line, []).get(r.line)!).push(r);
@@ -172,7 +174,7 @@ function hanging(pg: PageModel, recs: Rec[], vr: Rules): Rec[] {
     if (rs.length === 2) {
       const [a, b] = rs as [Rec, Rec], label = a.runs.map((r) => r.s ?? "").join("").trim(), gap = b.x0 - a.x1;
       const size = Math.max(...a.glyphs.map((k) => g.size[k]!));
-      if (LABEL.test(label) && a.dir === 0 && b.dir === 0 && gap <= (TAB[1] + 0.3) * size && !vr.between(a.x1, b.x0, a.base, size)) {
+      if (LABEL.test(label) && a.dir === 0 && b.dir === 0 && Math.abs((b.own ?? b.base) - (a.own ?? a.base)) < BASELINE && gap <= (TAB[1] + 0.3) * size && !vr.between(a.x1, b.x0, a.base, size)) {
         out.push({ ...a, runs: [...a.runs, { tab: 1 }, ...b.runs], glyphs: [...a.glyphs, ...b.glyphs], items: [...a.items, ...b.items], x1: b.x1, alone: true, hang: b.x0 - a.x0,
           top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), right: a.right });
         continue;

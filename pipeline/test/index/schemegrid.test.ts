@@ -22,7 +22,8 @@ test("scheme frames: the max mark from the Max mark column, the header band with
   const course = loadCourse("n5-design-and-manufacture"), ctx = new QuestionContext(course, "modern_2014_p1_q1", env), s = claimSide(ctx, "ms");
   const { frames, head } = schemeFrames(ctx, s, styleOf(ctx.measures(s.doc)));
   assert.deepEqual(frames.slice(0, 2).map((f) => [f.key, f.marks]), [["a.i", "1"], ["a.ii", "2"]]);   // (py-final's)
-  const titles = head!.objects.filter((o) => o.t === "text").map((o) => o.t === "text" ? o.paras.flatMap((p) => p.runs.map((r) => r.s ?? (r.br ? "/" : ""))).join("") : "");
+  const titles = head!.objects.filter((o) => o.t === "text").map((o) => o.t === "text" ? o.paras.flatMap((p) => p.runs.map((r) => r.s ?? (r.br || r.lb ? "/" : ""))).join("") : "");   // (a break
+                                                      // either way: "Mark" did not fit beside "Max" in its column, a soft one)
   assert.ok(titles.includes("Max/Mark"), titles.join(" | "));
 });
 

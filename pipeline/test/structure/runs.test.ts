@@ -163,13 +163,14 @@ test("runs: text at the size and baseline of its chunk's text is level 0, though
   assert.equal(alone[0]?.sub, undefined, JSON.stringify(alone));
 });
 
-test("runs: a script at a script's size stays one though a small glyph of the chunk's level 0 stands on its baseline (N5 Chemistry 2019 Q11's Ca²⁺CO₃²⁻)", () => {
+test("runs: a script at a script's size stays one though a small glyph of the chunk's level 0 stands on its baseline; one its line took for level 0 is one (N5 Chemistry 2019 Q11's Ca²⁺CO₃²⁻)", () => {
   const pg = page([...set("Ca", 40, () => 0, 0, { y: 100, sz: 12 }), ...set("2+", 54, () => 0, 0, { y: 95, sz: 8 }), ...set("CO", 80, () => 0, 0, { y: 100, sz: 12 }), ...set("2-", 200, () => 0, 0, { y: 95, sz: 8 })]), ln = pg.lines();
   const k = Array.from({ length: pg.glyphs.n }, (_, i) => i);
   assert.equal(ln.lv[k.find((i) => pg.glyphs.c[i] === "+")!], 1);
   assert.equal(ln.lv[k.find((i) => pg.glyphs.c[i] === "-")!], 0);   // (far from any base: level 0 on a line of its own)
   assert.equal(runs(pg, ln, k, ctx).find((r) => r.s?.includes("+"))?.sup, 1);
-});
+  assert.equal(runs(pg, ln, k, ctx).find((r) => r.s?.includes("-"))?.sup, 1);   // (level 0 to its line, a script by its size and
+});                                                                             //  place: N5 Chemistry 2024 scheme Q4's "O₇²⁻")
 
 test("lifted: a chunk's level is its full-size glyphs', a step's number raised over its bullet aside (Higher Mathematics 2019 scheme Q7's \"at •⁵.\" under a numerator's line)", () => {
   const course = loadCourse("higher-mathematics"), pg = loadDoc(course, "modern_2019_ms", buildNames(course)).page(38), g = pg.glyphs;
@@ -191,21 +192,21 @@ test("ownBase: a run of words raised off its line stands on its own baseline, it
   assert.ok(Math.abs(ownBase(pg, words)! - 419) < 0.1);
 });
 
-test("ownBase: its line's level at full size against the body's, never the chunk's glyphs alone nor two baselines' (Higher Engineering Science 2025 scheme Q11's \"R_hinge²\", Higher Mathematics 2019 scheme P2 Q8's \"at •¹.\", N5 Engineering Science 2018 Q9's \"A º\")", () => {
+test("ownBase: its line's level at full size against its median, of two baselines the one most share, of equals its text's, then the lowest; never a script on a formula's line (Higher Engineering Science 2025 scheme Q11's \"R_hinge²\", Higher Mathematics 2019 scheme P2 Q8's \"at •¹.\", N5 Engineering Science 2018 Q9's \"A º\")", () => {
   const hes = loadCourse("higher-engineering-science"), pg = loadDoc(hes, "modern_2025_ms", buildNames(hes)).page(19), g = pg.glyphs;
   const chunk = Array.from({ length: g.n }, (_, k) => k).filter((k) => g.box[4 * k + 1]! > 170 && g.box[4 * k + 3]! < 186 && g.x[k]! >= 132 && g.x[k]! < 160 && g.c[k]!.trim());
   assert.equal(chunk.map((k) => g.c[k]).join(""), "Rhinge2");
   const r = chunk.find((k) => g.c[k] === "R")!;
-  assert.ok(Math.abs(ownBase(pg, chunk, [], 11)! - g.y[r]!) < 0.1, `${ownBase(pg, chunk, [], 11)} vs ${g.y[r]}`);
+  assert.ok(Math.abs(ownBase(pg, chunk)! - g.y[r]!) < 0.1, `${ownBase(pg, chunk)} vs ${g.y[r]}`);
   const hm = loadCourse("higher-mathematics"), mp = loadDoc(hm, "modern_2019_ms", buildNames(hm)).page(39), mg = mp.glyphs, ml = mp.lines();
   const at = Array.from({ length: mg.n }, (_, k) => k).filter((k) => mg.box[4 * k + 1]! > 430 && mg.box[4 * k + 3]! < 455 && mg.x[k]! > 465 && mg.x[k]! < 495 && mg.c[k]!.trim());
   assert.equal(at.map((k) => mg.c[k]).join(""), "at•1.");
   assert.ok(at.filter((k) => mg.c[k] !== "1").every((k) => ml.lv[k] !== 0), "its words a level off the formula's line");
-  assert.ok(Math.abs(ownBase(mp, at, [], 11)! - mg.y[at[0]!]!) < 0.1);
+  assert.ok(Math.abs(ownBase(mp, at)! - mg.y[at[0]!]!) < 0.1);
   const es = loadCourse("n5-engineering-science"), ep = loadDoc(es, "modern_2018_paper", buildNames(es)).page(5), eg = ep.glyphs;
   const gate = Array.from({ length: eg.n }, (_, k) => k).filter((k) => eg.y[k]! > 478 && eg.y[k]! < 485 && eg.x[k]! > 135 && eg.x[k]! < 152 && eg.c[k]!.trim());
   assert.deepEqual(gate.map((k) => `${eg.c[k]}${eg.size[k]}`), ["A11", "º14"]);   // (the A a level off, 4 pt over the º's baseline)
-  assert.ok(Math.abs(ownBase(ep, gate, [], 12)! - eg.y[gate[1]!]!) < 0.1, `${ownBase(ep, gate, [], 12)}`);
+  assert.ok(Math.abs(ownBase(ep, gate)! - eg.y[gate[1]!]!) < 0.1, `${ownBase(ep, gate)}`);
 });
 
 test("runs: a glyph of a face the site has nothing like, kept in a house line, keeps its printed advance as its own tracking (N5 Engineering Science 2025 Q14's Arial t in \"−t°\")", () => {

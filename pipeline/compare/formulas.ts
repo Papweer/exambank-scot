@@ -9,9 +9,10 @@
 //   where it stands with every formula at its printed width, the site's layout again: words.ts' carry) are reported
 //   once, as its line's formulas' (one finding a line, their width's difference and the words carried).
 // - rows (a re-set frame): each text's line and each formula alone on its line against the other objects printed on
-//   its line (baselines ROW apart): down by POS_DOWN, POS_DOWN_OTHER or FORMULA_POS off theirs (those in their printed
-//   design first), and where the frame keeps its printed sizes (KEEPS) its start by POS_ALONG off theirs in its own
-//   container; re-setting's own moves are whole blocks', not one line's.
+//   its line (baselines ROW apart, and down only what is printed beside it off its baseline: BESIDE): down by POS_DOWN,
+//   POS_DOWN_OTHER or FORMULA_POS off theirs (those in their printed design first), and where the frame keeps its
+//   printed sizes (KEEPS) its start by POS_ALONG off theirs in its own container; re-setting's own moves are whole
+//   blocks', not one line's.
 
 import type { ExportObj as Obj, WorkFormula, WorkObject } from "../assemble/exported.ts";
 import { r2 } from "../core/geom.ts";
@@ -26,6 +27,9 @@ import { POS_ALONG, POS_DOWN, POS_DOWN_OTHER, POS_MS, type LineMove } from "./wo
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 const ROW = 1.0;                    // pt: a re-set frame's lines and formulas printed on one line, their baselines this close
+const BESIDE = 0.5;                 // of the lower's band: a line printed beside another off its baseline (a raised "3 and 4" after a
+                                    // bullet) is held to it where their printed bands overlap this much in one container, it no wider,
+                                    // set with it (SET_WITH along)
 const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
 
 /** the distance (px) back from x to a plane's nearest ink in rows y0..y1, up to `back`; null where there is none */
@@ -144,22 +148,40 @@ function inkIn(c: Checking, b: readonly number[], drawings = false): boolean {
 
 const TICK_LINE = /^the line "[✓✗]/, TICK_DROP = 0.25;   // em: a tick in a design the site has not (old Higher 2010-11's, its font unknown)
                                     // prints this much lower than sqa-font's: the character right, its ink no measure of its place
-/** a re-set frame's rows: each line or lone formula against the rest of its printed line, and against what was printed
- *  just before it on that line in its container (within the re-set's SET_WITH, nothing printed between: set with it, an
- *  equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
+/** a re-set frame's rows: each line or lone formula against the rest of its printed line (with what is printed beside it
+ *  in its container off its baseline, BESIDE: Mechanics 2016 scheme Q7's 7 pt "3 and 4", 5 pt over its line, drawn on
+ *  it unflagged), and against what was printed just before it on that line in its container (within the re-set's
+ *  SET_WITH, nothing printed between: set with it, an equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
  *  re-set scale, s: the frame's letters' median), where the line before is not judged along (re-setting moves what
  *  follows only such a line: reset.ts alongLines) */
 export function checkRows(c: Checking, items: RowItem[], s: number): void {
   const { rep } = c;
   items.sort((a, b) => a.base - b.base);
+  const band = (o: RowItem) => [o.base - 0.7 * o.size, o.base + 0.2 * o.size] as const;
+  const beside = (it: RowItem, row: readonly RowItem[]) => {
+    const [t, b] = band(it);
+    return items.filter((o) => {
+      // (the narrower is what moves off a line, not the line: never held to it, a lone "−" printed beside "2. Do not
+      //  accept", AH Mathematics 2023 scheme Q2; beside it is set with it, within SET_WITH along, never another
+      //  structure's atom across a figure, Higher Chemistry 2015 Q11's "⇌" and a ring's "4 C"; never a tick, its ink no
+      //  measure of its place, TICK_LINE: old Higher Mathematics 2014 scheme Q8's "•²" beside its ✓)
+      if (o.id === it.id || TICK_LINE.test(o.what) || o.within !== it.within || o.ends[1] - o.ends[0] < it.ends[1] - it.ends[0] || row.includes(o)) return false;
+      if (Math.max(o.ends[0] - it.ends[1], it.ends[0] - o.ends[1]) > SET_WITH * Math.max(o.size, it.size)) return false;
+      const [ot, ob] = band(o);
+      return Math.min(b, ob) - Math.max(t, ot) >= BESIDE * Math.min(b - t, ob - ot);
+    });
+  };
   for (let i = 0; i < items.length;) {                // (a printed line: baselines ROW apart at most from its first)
     let k = i;
     while (k < items.length && items[k]!.base - items[i]!.base <= ROW) k++;
     const row = items.slice(i, k);
     for (const it of row) {
-      const others = row.filter((o) => o.id !== it.id), ref = others.some((o) => o.same) ? others.filter((o) => o.same) : it.same ? [] : others;
-      if (!ref.length) continue;                      // (one in its printed design: against its likes only)
-      const xs = ref.flatMap((o) => (o.move[0] === null || o.within !== it.within ? [] : [o.move[0]])), dx = it.move[0] !== null && xs.length ? it.move[0] - median(xs) : 0;
+      // (one in its printed design against its likes only; along against its own row only, what is beside it off its
+      //  baseline not set with it)
+      const likes = (os: RowItem[]) => (os.some((o) => o.same) ? os.filter((o) => o.same) : it.same ? [] : os);
+      const inRow = row.filter((o) => o.id !== it.id), ref = likes([...inRow, ...beside(it, row)]);
+      if (!ref.length) continue;
+      const xs = likes(inRow).flatMap((o) => (o.move[0] === null || o.within !== it.within ? [] : [o.move[0]])), dx = it.move[0] !== null && xs.length ? it.move[0] - median(xs) : 0;
       const dy = it.move[1] - median(ref.map((o) => o.move[1])), held = it.formula ? FORMULA_POS : it.same && ref.every((o) => o.same) ? POS_DOWN : POS_DOWN_OTHER;
       const down = !it.same && TICK_LINE.test(it.what) ? Math.max(held, TICK_DROP * it.size) : held;
       if (Math.abs(dx) < POS_ALONG && Math.abs(dy) < down) continue;

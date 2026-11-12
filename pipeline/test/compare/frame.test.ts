@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { FrameInput } from "../../compare/checking.ts";
 import { checkFrame } from "../../compare/frame.ts";
+import { checkRows, type RowItem } from "../../compare/formulas.ts";
 import { layout, metrics } from "../../core/site.ts";
 import type { Plane } from "../../look/ink.ts";
 
@@ -142,4 +143,17 @@ test("frame: a rule printed thick and drawn thin fails by its weight; drawn a pi
   assert.ok(run(6, 2).some((w) => /drawn thick is printed thin/.test(w)));
   assert.deepEqual(run(5, 6), []);
   assert.deepEqual(run(2, 2), []);
+});
+
+test("rows: a re-set line printed beside a wider one off its baseline is held to it; the wider never to it (Mechanics 2016 scheme Q7's \"3 and 4\", 7 pt, printed 5 pt over its line)", () => {
+  const item = (id: string, base: number, size: number, dy: number): RowItem => ({ id, what: `the line "${id}…"`, box: [0, 0, 1, 1], base, move: [0, dy], same: true, formula: false, within: "0,0", ends: [0, 5 * id.length], size });
+  const rows = (dy: number) => { const rep = { words: { n: 0, bad: [] as { why: string }[] }, formulas: { n: 0, bad: [] } }; checkRows({ rep } as never, [item("Alternative", 424, 11, 0), item("3 and 4", 419, 7, dy)], 1); return rep.words.bad.map((b) => b.why); };
+  assert.deepEqual(rows(0), []);
+  assert.deepEqual(rows(5), ['the line "3 and 4…" drawn 5 pt below the rest of its printed line']);
+  const apart = { rep: { words: { n: 0, bad: [] as { why: string }[] }, formulas: { n: 0, bad: [] } } };   // (in another container: not beside it)
+  checkRows(apart as never, [item("Alternative", 424, 11, 0), { ...item("3 and 4", 419, 7, 5), within: "100,0" }], 1);
+  assert.deepEqual(apart.rep.words.bad, []);
+  const far = { rep: { words: { n: 0, bad: [] as { why: string }[] }, formulas: { n: 0, bad: [] } } };     // (far along: not set with it)
+  checkRows(far as never, [item("Alternative", 424, 11, 0), { ...item("3 and 4", 419, 7, 5), ends: [200, 235] }], 1);
+  assert.deepEqual(far.rep.words.bad, []);
 });

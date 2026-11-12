@@ -300,8 +300,8 @@ vertical rules, the upright strokes that end a line's room, and the drawn lines 
   gap of `APART`.
 - Each line is cut into chunks ([1_reading.md](1_reading.md#chunks)). Each chunk's runs make a **record**: glyphs, runs,
   baseline (a chunk with nothing on its line's baseline takes its own, `lifted`), `x0`, `x1`, top, bottom, direction,
-  and `own`: its own baseline where that lies `BASELINE` or more off it (`ownBase`: its formulas' and level glyphs' median,
-  full size against the body's size, else its lowest level's; a turned chunk none). Lines are joined by `baseline`, then set on `own`: a
+  and `own`: its own baseline where that lies `BASELINE` or more off it (`ownBase`: its formulas' and full-size level glyphs'
+  median, on the baseline most of them share, of equals one its text stands on, then the lowest; else its lowest level's; a turned chunk none). Lines are joined by `baseline`, then set on `own`: a
   run of words raised off its line, a text sharing a page line with a fraction's denominator.
 - **Alone:** its line has one chunk, or it is first and the others lie beyond a rule or are marks (`MARKLIKE`). Only
   alone records join others.
@@ -310,8 +310,9 @@ vertical rules, the upright strokes that end a line's room, and the drawn lines 
   a side of a rectangle drawn round text (`uprights`; never a diagram's stroke, which would widen an atom to its bond). Failing that the column edge (`right`),
   only for a line that ends within it; else none, keeping every break hard. A region under `COLUMN` of its page is a
   column of two: `columnEdge`.
-- **Hanging labels:** exactly two records, a `LABEL` then its text, within `TAB[1]` + 0.3 em, are one record: label,
-  `tab` run, text. `hang` is the text's start.
+- **Hanging labels:** exactly two records, a `LABEL` then its text, within `TAB[1]` + 0.3 em and on one baseline
+  (`BASELINE`: a step's number printed raised apart from its bullet keeps its own), are one record: label, `tab` run,
+  text. `hang` is the text's start.
 
 ### Sections
 

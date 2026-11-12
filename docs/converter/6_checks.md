@@ -262,7 +262,9 @@ Each formula of a text:
 
 ### Rows of a re-set frame
 
-Each re-set line and lone formula against the others on its printed line (`ROW`): its move down against their median,
+Each re-set line and lone formula against the others on its printed line (`ROW`), and, down only, those printed beside
+it off its baseline (a raised "3 and 4" after a bullet): in its container, set with it (`SET_WITH` along), no narrower,
+their bands overlapping by `BESIDE`. Its move down against their median,
 within `FORMULA_POS`, `POS_DOWN` or `POS_DOWN_OTHER` (`TICK_DROP` for a leading tick); and along, where the frame keeps
 its printed sizes (`KEEPS`), its start against theirs in its container within `POS_ALONG`. Where the line before is not
 judged along, each against what was set with it just before (`SET_WITH`): their gap as drawn against printed.

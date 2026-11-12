@@ -13,6 +13,10 @@ is a misreading.
   traced.
 - Old Higher Business Management's passages overlap a figure in about 4 places, flagged on each of their questions (73).
 - Higher Engineering Science 2022 Q6: a tight line whose spaces close 2.7 pt. Nothing collides.
+- A small text printed beside a line off its baseline is drawn 1 to 3.4 pt off where printed: old Higher Mathematics'
+  step marks beside a cross printed as a letter X (2011 P2 Q4's "•⁷", 2007 P2 Q8), commas after a formula (2019 P2 Q10,
+  old 2010 P2 Q6), old Higher 2014 P1 Q10's "→", AH Physics 2008 Q3's subscript "max". Not visible without the print;
+  the comparison flags each against what is printed beside it.
 
 ## Spacing not traced
 

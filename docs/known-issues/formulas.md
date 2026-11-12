@@ -52,6 +52,10 @@ review page's Checks filter lists malformed sides first. No check confirms what 
 - 380 formulas stand 3 pt or more off print (mean miss 1.36 pt), the largest AH Mathematics 2007 Q5's matrix: printed gaps
   lost by merging.
 - A small formula off its line: Higher Mathematics 2011 P1 Q22 c.i, 2015 P1 Q25 b.
+- A formula printed a few points off its text's baseline (Word placed some equation objects so) is drawn on its line and
+  looks right, but the comparison flags it "drawn N pt down from its printed place": 12 formulas in 9 questions, up to
+  4 pt, Higher Mathematics 2015 P1 Q12's "•² −½", AH Physics 2011 Q6's "f_obs =". A formula run has no raise to carry
+  it, and the print's offset is not worth one.
 - A fit moves a formula's drift into its signs' spaces, as digits' and brackets' widths have no setting: Higher Physics
   2015 P2 Q3's `F=` touches its fraction, N5 Mathematics 2024 P2 Q12 is up to 28.6 pt short.
 - Misread sizes gain too much from the root's fit: Higher Mathematics 2019 P2 Q2's `6\sqrt{x}`, AH Physics 2025 Q16's. Higher
@@ -63,7 +67,7 @@ review page's Checks filter lists malformed sides first. No check confirms what 
 - Six bracketed subscripts (R₍T₎, E₍photon₎) draw full size: their stretched brackets read as a fence. It waits for one
   decider of script level.
 - AH Engineering 2016 Q5 draws 126.8 pt wide against 149.3 printed. AH 2026 P2 Q11's minus stands against its bracket.
-- The "•¹" of Mechanics 2016-17's schemes sits 2.5 pt low. AH Mathematics 2023 P2 Q12's bullets stand 2 pt into their text.
+- AH Mathematics 2023 P2 Q12's bullets stand 2 pt into their text.
 
 **Weight and face**
 
