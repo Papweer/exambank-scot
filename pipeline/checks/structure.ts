@@ -15,7 +15,9 @@ import { assembleQuestion } from "../assemble/question.ts";
 import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
-const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
+const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top; right: x, or as far as it printed past
+                                    // it and half x again (AH Mathematics of Mechanics 2016 scheme Q12's cosine rule, its "°" on the
+                                    // column's rule: a text printed into its cell's rule stays its, steps.ts's across)
 const ORIGIN = 2;                   // pt: rows of one scheme page this far apart in their origins are misplaced against each other
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
@@ -47,7 +49,9 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
               const ys = [0, cw * Math.sin(a), h * Math.cos(a), cw * Math.sin(a) + h * Math.cos(a)];
               x0 = ch.x + Math.min(...xs); x1 = ch.x + Math.max(...xs); y0 = ch.y + Math.min(...ys);
             }
-            if (x0 < -CELL_OUT.x || y0 < -CELL_OUT.y || x1 > w + CELL_OUT.x)
+            const tb = work.objects[o.id]?.box, cb = work.objects[ch.id]?.box;   // (as printed, page coordinates)
+            const printedPast = tb && cb ? cb[2]! - (tb[0]! + xs[c.c + (c.cs ?? 1)]!) : 0;
+            if (x0 < -CELL_OUT.x || y0 < -CELL_OUT.y || x1 > w + Math.max(CELL_OUT.x, printedPast + CELL_OUT.x / 2))
               failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
           }
         }
