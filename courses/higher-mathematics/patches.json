@@ -82,5 +82,87 @@
    },
    "why": "italic, as printed, as the note above it"
   }
+ ],
+ "old_higher_2007_p1_q11": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "(\\ 6\\ )",
+   "runs": [
+    {
+     "tex": "\\left(\\frac{\\pi}{6},2\\right)"
+    }
+   ],
+   "why": "the graph's label (π/6, 2) read as \"( 6 )\" with its π (Symbol, read as '\"') and \", 2\" apart: set whole"
+  },
+  {
+   "side": "ms",
+   "page": 15,
+   "box": [
+    476.5,
+    313.5,
+    480.3,
+    319.8
+   ],
+   "remove": true,
+   "why": "the π of (π/6, 2), read as '\"': the label is set whole above"
+  },
+  {
+   "side": "ms",
+   "page": 15,
+   "box": [
+    481.5,
+    315.6,
+    488.2,
+    321.8
+   ],
+   "remove": true,
+   "why": "the \", 2\" of (π/6, 2): the label is set whole above"
+  },
+  {
+   "side": "ms",
+   "page": 15,
+   "box": [
+    447.2,
+    321.6,
+    453.7,
+    328.3
+   ],
+   "show": "√3",
+   "why": "the graph's √3, its root sign (Symbol) read as \"!\""
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{2\\text{\"}}{3}",
+   "runs": [
+    {
+     "tex": "\\dfrac{2\\pi}{3}"
+    }
+   ],
+   "why": "the graph's 2π/3, its π (Symbol) read as '\"'"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{5\\text{\"}}{3}",
+   "runs": [
+    {
+     "tex": "\\dfrac{5\\pi}{3}"
+    }
+   ],
+   "why": "the graph's 5π/3, its π (Symbol) read as '\"'"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{7\\text{\"}}{6},-2",
+   "runs": [
+    {
+     "tex": "\\dfrac{7\\pi}{6},-2"
+    }
+   ],
+   "why": "the graph's (7π/6, −2), its π (Symbol) read as '\"'"
+  }
  ]
 }

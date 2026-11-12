@@ -33,6 +33,8 @@ is a misreading.
 - Old AH History 2014: its sources in another face (10).
 - Old Higher Mathematics' typed working (2010 P2 Q6, 2011 P2 Q6): Times text with its root and "sin" a formula. Reads right.
 - AH Statistics 2025 P2 Q3's scheme: a tall brace touches the "P" beside it.
+- Higher Mathematics 2019 MS Q11: the table's bottom rule runs through the "Ignore incorrect" bubble. The site draws rules above
+  every figure, and here the print paints the bubble's white over the rule. Wants a figure marked as painted over rules.
 - AH Physics 2008 Q8's `F(E)`: the F is a separate text run at full size.
 - N5 Philosophy 2019 Q2's `layout` and Higher PE 2016 Q3's `layout` are not traced.
 - N5 Applications: 2019 P1 Q10's bars, 2017 P2 Q7's lost "2".

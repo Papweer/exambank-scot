@@ -257,5 +257,29 @@
    "add": "upright",
    "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
   }
+ ],
+ "old_ah_2008_p1_q8": [
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "\\left(\\mathrm{E}\\right)=\\dfrac{\\mathrm{Q}_{1}\\mathrm{Q}_{2}}{4\\mathrm{π}ε_{0}\\mathrm{r}^{2}}=\\dfrac{1\\cdot6\\times10^{-19}\\times1\\cdot6\\times10^{-19}}{4\\times\\mathrm{π}\\times8\\cdot85\\times10^{-12}\\left(22\\times10^{-6}\\right)^{2}}=4\\cdot8\\times10^{-19}",
+   "runs": [
+    {
+     "tex": "{}_{\\left(\\mathrm{E}\\right)}=\\dfrac{\\mathrm{Q}_{1}\\mathrm{Q}_{2}}{4\\mathrm{π}ε_{0}\\mathrm{r}^{2}}=\\dfrac{1\\cdot6\\times10^{-19}\\times1\\cdot6\\times10^{-19}}{4\\times\\mathrm{π}\\times8\\cdot85\\times10^{-12}\\left(22\\times10^{-6}\\right)^{2}}=4\\cdot8\\times10^{-19}"
+    }
+   ],
+   "why": "F's \"(E)\" printed as its subscript, read full size on its line"
+  },
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "F\\left(G\\right)=\\dfrac{Gm_{1}m_{2}}{r^{2}}=\\dfrac{6\\cdot67\\times10^{-11}\\times1\\cdot673\\times10^{-27}\\times1\\cdot673\\cdot\\ 10^{-27}}{\\left(22\\times10^{-6}\\right)^{2}}",
+   "runs": [
+    {
+     "tex": "F_{\\left(G\\right)}=\\dfrac{Gm_{1}m_{2}}{r^{2}}=\\dfrac{6\\cdot67\\times10^{-11}\\times1\\cdot673\\times10^{-27}\\times1\\cdot673\\times10^{-27}}{\\left(22\\times10^{-6}\\right)^{2}}"
+    }
+   ],
+   "why": "F's \"(G)\" printed as its subscript, read full size on its line; the last × read as \"·\""
+  }
  ]
 }
