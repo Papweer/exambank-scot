@@ -128,6 +128,19 @@ test("sections: a text set at another of its document's line steps is one text a
   assert.equal(t!.section.lf, 1.1101);
 });
 
+test("sections: a note in a drawn box breaks soft at the box's side, one text at the step it printed at (old Higher Mathematics 2008 MS Q21)", () => {
+  const t = other("higher-mathematics", "old_higher_2008_p1_q21", "ms").find((x) => plain(x).startsWith("•9, candidates must show some"));   // (1.5 em,
+  assert.ok(t && plain(t).endsWith("as \"underlining the zero\"."));                                                                                //  a step no
+  assert.equal(t!.section.lf, 1.5);                                                                                                                  //  line's)
+  assert.ok(t!.section.lines.every((l) => l.right !== null && l.right < 380), JSON.stringify(t!.section.lines.map((l) => l.right)));   // (the box's side, not the column's 425)
+  assert.ok(!plain(t!).includes("↵"));
+});
+
+test("sections: a line in a table in a cell takes its own cell's edge, never the cell's round it (Higher Mathematics 2024 MS Q10's synthetic division)", () => {
+  const os = other("higher-mathematics", "modern_2024_p1_q10", "ms").filter((x) => x.page === 18 && plain(x) === "−2" && x.box[0] > 445 && x.box[1] < 230);
+  assert.ok(os.length && os.every((o) => o.section.w < 13), JSON.stringify(os.map((o) => o.section.w)));
+});
+
 test("formulas: none runs across a table cell's side (Higher Mathematics 2023 MS Q10's grid method, \"−10x²\" and \"+15x\" in two cells)", () => {
   const texes = other("higher-mathematics", "modern_2023_p1_q10", "ms").flatMap((o) => o.section.paras.flatMap((p) => p.runs.flatMap((r) => (r.tex ? [r.tex] : []))));
   assert.ok(texes.includes("-10x^{2}") && texes.includes("+15x") && !texes.some((x) => x.includes("10x^{2}+15x")), JSON.stringify(texes.filter((x) => x.includes("15x"))));
@@ -143,4 +156,11 @@ test("formulas: what is maths is read on the printed line, its cells' rules cutt
   assert.ok(runs.some((r) => r.tex === "x") && !runs.some((r) => r.s === "x"));
   const letters = other("ah-biology", "old_ah_2015_p1_q23", "paper").flatMap((o) => o.section.paras.flatMap((p) => p.runs)).filter((r) => ["A", "B", "C", "D"].includes(r.s ?? r.tex ?? ""));
   assert.ok(letters.length >= 4 && letters.every((r) => r.s !== undefined), JSON.stringify(letters));
+});
+
+test("figures: a column starts at the text at a number's tab, never a structure's atom printed level with it (old Higher Chemistry 2015 Q23's \"H\" and every \"C\" under it)", () => {
+  const os = claimSide(new QuestionContext(loadCourse("higher-chemistry"), "old_higher_2015_p1_q23", env), "paper").objects;
+  const labels = new Set(os.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
+  const atoms = os.filter((o): o is TextObj => o.kind === "text" && o.page === 5 && plain(o) === "C" && o.box[1] < 530);
+  assert.ok(atoms.length >= 10 && atoms.every((o) => labels.has(o.id)), JSON.stringify(atoms.filter((o) => !labels.has(o.id)).map((o) => o.box)));
 });

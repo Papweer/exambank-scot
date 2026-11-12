@@ -15,12 +15,12 @@ import { TIMES } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import { segments, strokeEnds } from "../pdf/strokes.ts";
-import { Crossings, END_REACH, Ends, uprightBox } from "../text/chunks.ts";
+import { Crossings, END_REACH, Ends, TAB, uprightBox } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { runs } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
 import { underlines } from "./decorations.ts";
-import { figures, GAP, PAD, type FigItem, type FigText } from "./figures.ts";
+import { figures, GAP, isRect, PAD, type FigItem, type FigText } from "./figures.ts";
 import { chooseLetters, optionLetter, TOL } from "./options.ts";
 import type { FrameObj, Obj, Side, TableObj, TextObj } from "./region.ts";
 import type { Run, RunCtx } from "./runs.ts";
@@ -168,19 +168,24 @@ export function columnEdge(pg: PageModel, rect: Box): number {
 export const COLUMN = 0.6;          // of a page's width: a region narrower is one of its columns
 const COLUMNS = new WeakMap<PageModel, Map<number, number>>();
 
+/** the region's tables' cells (page coordinates) */
+const tableCells = (out: readonly Obj[]): Box[] =>
+  out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
+
 /** 8. text: the lines of the glyphs nobody has, each line's right edge known (its cell's, or the column's); a paper's
  *  working note printed as a text's last paragraph a text of its own */
 export function claimTexts(cl: Claiming, text: RegionText): void {
   const { s, pg, c, piece, rno, r, out } = cl, g = pg.glyphs, ds = pg.drawings;
   const mask = new Uint8Array(g.n);
   for (const k of cl.glyphs) if (c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) mask[k] = 1;
-  const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
+  const cells = tableCells(out);
   const here = new Set(cl.drawings), unders = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => here.has(d)), rules = unders.map((d) => drawn(pg, d));
   const outlines = outlinesOf(pg);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
+  const vrules = cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => uprightBox(pg, d, drawn(pg, d)));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: r.rect[2] - r.rect[0] < COLUMN * pg.w ? columnEdge(pg, r.rect) : s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)),
-    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => uprightBox(pg, d, drawn(pg, d))), crossings: crossings(pg, cl.drawings, new Set(unders), outlines),
+    vrules, crossings: crossings(pg, cl.drawings, new Set(unders), outlines), uprights: uprights(pg, cl.drawings, vrules),
     ends: new Ends(unclaimed(cl, ItemKind.DRAWING, cl.drawings).filter((d) => !outlines.has(d)).flatMap((d) => strokeEnds(pg, d))) };   // (a figure's, to come)
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
@@ -199,6 +204,15 @@ export function claimTexts(cl: Claiming, text: RegionText): void {
   }
 }
 
+/** a text as the figures see it: its box as the layout sets it (its top its first line's, its foot the last's descent),
+ *  and its lines' (a turned text's lines are its own way up: its page box alone) */
+function figText(t: TextObj, textSize: number): FigText {
+  const descent = -metrics("Regular").descent / metrics("Regular").upem, ls = t.section.lines, rot = t.section.rot !== undefined;
+  return { id: t.id, lines: rot ? [t.box] : ls.map((l) => [l.x0, l.top, l.x1, l.bottom] as Box),
+    box: rot ? t.box : [t.section.x, t.section.y, Math.max(...ls.map((l) => l.x1)), ls[ls.length - 1]!.base + descent * textSize] as Box,
+    words: t.section.paras.map((p) => p.runs.map((q) => q.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean), rot };
+}
+
 /** 9. figures: the drawings, pictures and drawn text nobody has (a slot's, its own), clustered, with their labels (a multiple-choice
  *  piece's option letters no figure's, its options' values only a figure's on their line: the course's letters, keys) */
 export function claimFigures(cl: Claiming, textSize: number, keys: string | null): void {
@@ -206,7 +220,7 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
   const items: FigItem[] = [];
   for (const d of unclaimed(cl, ItemKind.DRAWING, cl.drawings)) {
     const half = ds.stroke[d]! >= 0 ? Math.max(0, ds.width[d]! / 2 - PAD) : 0, b = drawn(pg, d);
-    items.push({ kind: "drawing", id: d, box: half ? [b[0] - half, b[1] - half, b[2] + half, b[3] + half] : b });
+    items.push({ kind: "drawing", id: d, box: half ? [b[0] - half, b[1] - half, b[2] + half, b[3] + half] : b, segs: segments(pg, d), fill: ds.fill[d]!, stroke: ds.stroke[d]! });
   }
   const read = new Set(g.pics?.values() ?? []);      // (pictures characters were read from: a formula printed as a bitmap)
   for (let i = 0; i < pics.n; i++) {                 // (a scheme's picture printed across two rows: each row's part of it)
@@ -219,11 +233,8 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
   }
   for (const k of cl.glyphs) if (s.drawnText.get(r.page)?.has(k) && c.owner(ItemKind.GLYPH, r.page, k) === PAGE) items.push({ kind: "glyph", id: k, box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!] });
   const texts = out.filter((o): o is TextObj => o.kind === "text");
-  const descent = -metrics("Regular").descent / metrics("Regular").upem;   // (a text's box as the layout sets it: its top
-  const figTexts: FigText[] = texts.map((t) => ({ id: t.id, lines: t.section.lines.length,   //  its first line's, its foot the last's descent)
-    box: t.section.rot !== undefined ? t.box : [t.section.x, t.section.y, Math.max(...t.section.lines.map((l) => l.x1)), t.section.lines[t.section.lines.length - 1]!.base + descent * textSize] as Box, width: Math.max(...t.section.lines.map((l) => l.x1 - l.x0)), x: t.section.x,
-    words: t.section.paras.map((p) => p.runs.map((q) => q.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean), rot: t.section.rot !== undefined }));
-  const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
+  const figTexts = texts.map((t) => figText(t, textSize));
+  const cells = tableCells(out);
   const cellOf = (b: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cells.findIndex((q) => q[0] <= cx && cx <= q[2] && q[1] <= cy && cy <= q[3]); };
   const ends = keys ? new Ends(items.flatMap((m) => (m.kind === "drawing" ? strokeEnds(pg, m.id) : []))) : null;   // (a lone letter strokes end
   const atom = (t: TextObj) => {                                                                                  //  at running two ways: a
@@ -246,7 +257,13 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
   const first = chosen.length ? Math.min(...chosen.map(({ t: l }) => l.section.y)) - TOL : Infinity;   // (the options' top)
   const stemFigure = (box: Box, t: FigText) => box[3] >= first || t.box[1] < first || near(t.box, box, GAP);   // (a figure above the options takes
                                                      // a text among them only touching it, never by a chain of labels: old Higher Chemistry 2008 Q7's graph)
-  for (const f of figures(items, figTexts, (box, t) => !options.has(t.id) && onLine(box, t.id) && stemFigure(box, t) && cellOf(box) === cellOf(t.box), textSize)) {   // (a figure in a cell: its labels in it)
+  const starts = s.slots.filter((sl) => sl.page === r.page && sl.kind !== "marks").flatMap((sl) => {   // (the column's starts: the text after
+    const after = figTexts.filter((t) => Math.abs(t.box[1] - sl.box[1]) <= LINE && t.box[0] >= sl.box[2] - 0.5   //  a number or label on its line, at its
+      && t.box[0] <= sl.box[2] + (TAB[1] + 0.3) * textSize);   //  tab as a hanging label's: never a figure's label beside it, old Higher Chemistry
+                                                   //  2015 Q23's "H" over its structure, every "C" under it then the body's)
+    return after.length ? [Math.min(...after.map((t) => t.box[0]))] : [];
+  });
+  for (const f of figures(items, figTexts, { size: textSize, starts, alike: (box, t) => !options.has(t.id) && onLine(box, t.id) && stemFigure(box, t) && cellOf(box) === cellOf(t.box) })) {   // (a figure in a cell: its labels in it)
     const id = s.next++;
     if (TRACING) {
       const subject = (m: FigItem) => (m.kind === "drawing" ? drawingSubject(pg, m.id) : m.kind === "picture" ? pictureSubject(pg, m.id) : glyphSubject(pg, m.id));
@@ -264,29 +281,19 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
   }
 }
 
-/** 9b. a diagram's text printed in a serif face (Times, an old paper's Imprint) set in sqa-serif where it has the
+/** 9b. a figure's labels printed in a serif face (Times, an old paper's Imprint) set in sqa-serif where it has the
  *  character, as a house paper's Times is: a figure is drawn as printed, and its text set in another face runs into its
- *  ink, off its places, out of line with it (revised Higher Chemistry 2015 P1 Q8's atoms off their bonds). A diagram's
- *  text is a figure's label (figures.ts: by where it stands, never by its words: old Higher Biology 2007 Q30's table
- *  heading, a sentence in a cell, was the house face's beside its serif headings); but not a piece of the body's line a
- *  figure took, on its line beside a text no figure took (revised Higher Biology 2013 P1 Q30's "and ⑩ ?"). The body
- *  stays the house face (the maintainer, 2026-11-05) */
+ *  ink, off its places, out of line with it (revised Higher Chemistry 2015 P1 Q8's atoms off their bonds). Which texts
+ *  are a figure's is told by where they stand (figures.ts), never by their words or length; the body stays the house
+ *  face (the maintainer, 2026-11-05) */
 export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
-  const g = cl.pg.glyphs, texts = cl.out.filter((o): o is TextObj => o.kind === "text"), byId = new Map(texts.map((t) => [t.id, t]));
+  const g = cl.pg.glyphs, labels = new Set(cl.out.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
   const serif = (r: Run) => {
     const ks = (r._g ?? []).filter((k) => k >= 0);
     return r.s !== undefined && r.font === undefined && ks.length > 0 && ks.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...r.s].every((c) => isSpace(c) || hasSerifChar(c))
       && /[\p{L}\p{N}]/u.test(r.s);   // (signs alone keep the house face's traced ones: Times' × drawn 0.69 of the printed ink, Higher
   };                                  //  Mathematics 2015 MS's marks)
-  const set = (t: TextObj) => { for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? { ...r, font: "serif" as const } : r)); };
-  const figs = cl.out.filter((o) => o.kind === "figure"), labelled = new Set(figs.flatMap((f) => f.labels));
-  const body = texts.filter((t) => !labelled.has(t.id));
-  const textSize = (t: TextObj) => (t.glyphs.length ? g.size[t.glyphs[0]!]! : 10);
-  const inBody = (t: TextObj) => body.some((b) => {
-    const ov = Math.min(t.box[3], b.box[3]) - Math.max(t.box[1], b.box[1]), h = Math.min(t.box[3] - t.box[1], b.box[3] - b.box[1]);
-    return h > 0 && ov > h / 2 && Math.max(t.box[0] - b.box[2], b.box[0] - t.box[2]) < textSize(t);
-  });
-  for (const f of figs) for (const id of f.labels) { const t = byId.get(id); if (t && !inBody(t)) set(t); }
+  for (const t of cl.out) if (t.kind === "text" && labels.has(t.id)) for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? { ...r, font: "serif" as const } : r));
 }
 
 /** 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
@@ -353,8 +360,24 @@ export const THROUGH = 0.5;         // a scheme's upright down this share of a r
 const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
 const SAME_WAY = 0.9;        // cos: two strokes ending at a letter whose ways are this alike run one way (a bar's sides)
+const LINE = 3.0;            // pt: a text whose top is this near a slot's is on its line (reset/grid.ts)
 const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
                                     // (a figure's label only where the figure reaches that line)
+
+/** the region's uprights that end a line's room (sections' edges), as Rules wants them: its upright rules, and the sides
+ *  of the boxes drawn round text (a rectangle's: old Higher Mathematics schemes' notes); never a diagram's stroke (a
+ *  structure's bond would widen the atom beside it to itself) */
+function uprights(pg: PageModel, drawings: readonly number[], vrules: readonly Box[]): Box[] {
+  const out = [...vrules];
+  for (const d of drawings) {
+    if (pg.drawings.kind[d] !== DrawKind.SHAPE) continue;
+    const segs = segments(pg, d);
+    if (!isRect(segs)) continue;
+    const b = drawn(pg, d);
+    out.push(uprightBox(pg, d, [b[0], b[1], b[0], b[3]]), uprightBox(pg, d, [b[2], b[1], b[2], b[3]]));
+  }
+  return out;
+}
 
 /** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's
  *  outline (a formula's root, a drawn sign) and an underline */

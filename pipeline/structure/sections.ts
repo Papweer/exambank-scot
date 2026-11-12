@@ -8,8 +8,9 @@
 //     with the space under it (assemble/frame.ts); a paper's only
 // A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
 // text. Each line's right edge is known before building: a line in a table's cell has the cell's inner edge (its
-// inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
-// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building:
+// inset from the cell's left kept on the right; a section's lines share its first's); the rest the first upright stroke
+// beside it (a rule, a box's side), RULE_CLEAR short, before the column's measured edge (the text profile's `right`, on a scheme too), none
+// where unmeasured (every break hard). Building:
 // lines by (baseline, left), each continuing the latest section whose model carries
 // on to it (a line step within STEP_TOL of the layout's predicted step, or that and the section's paragraph step: the
 // model adds the step line by line, from each paragraph's first line),
@@ -20,7 +21,7 @@
 // then gets its tracking and its kerning (runs.ts).
 
 import { isSpace, MIRRORED } from "../core/chars.ts";
-import { BASELINE, type Box, r2, roundEven } from "../core/geom.ts";
+import { BASELINE, type Box, r2, roundEven, smallestAt } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
@@ -31,6 +32,7 @@ import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, ty
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
+const RULE_CLEAR = 1.5;             // pt: a line stops this far short of an upright stroke beside it (re-setting's CLEAR)
 const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
 
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number
@@ -41,7 +43,7 @@ export interface Rec {
   ph: readonly LineFormula[];       // its region's formulas (stage 3)
   x0: number; x1: number; dir: number; page: number; top: number; bottom: number;
   hang?: number;
-  right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
+  right: number | null;             // the edge its line could have run to: its cell's inner edge, an upright rule beside it, or the column's (a line in it)
   cell: number;                     // the table cell it stands in (ctx.cells), −1 for none
 }
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
@@ -65,6 +67,7 @@ export interface TextCtx {
   formulas?: readonly LineFormula[];   // the region's formulas (stage 3)
   widest: number; space: number;    // the document's widest word space, its body's (em)
   vrules: readonly Box[]; crossings?: Crossings; ends?: Ends;
+  uprights?: readonly Box[];        // every upright stroke drawn (a box's side too), as Rules wants them: what ends a line's room
   options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
   fonts: readonly FontInfo[];
   style: Style;
@@ -82,13 +85,18 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     const ids = Array.from(l).filter((k) => !sp(k));
     return ids.length > 1 && ctx.options.includes(ch(ids[0]!)) ? [Math.round(v.a0(ids[1]!) * 10) / 10] : [];
   }) : null;
-  const vr = new Rules(ctx.vrules), recs: Rec[] = [];
+  const vr = new Rules(ctx.vrules), up = new Rules(ctx.uprights ?? ctx.vrules), recs: Rec[] = [];
   const text = (ids: readonly number[]) => ids.filter((k) => !sp(k)).map(ch).join("");
-  const cellOf = (x0: number, top: number, x1: number, bottom: number): number => {
-    const cx = (x0 + x1) / 2, cy = (top + bottom) / 2;
-    return ctx.cells.findIndex((c) => c[0] <= cx && cx <= c[2] && c[1] <= cy && cy <= c[3]);
+  const cellOf = (x0: number, top: number, x1: number, bottom: number): number => smallestAt(ctx.cells, (x0 + x1) / 2, (top + bottom) / 2);   // (a
+                                                      // table's in a cell: its own, Higher Mathematics 2024 scheme Q10's synthetic division)
+  // (outside a table, an upright stroke beside the line before the column's edge (old Higher Mathematics schemes' notes in
+  //  drawn boxes: their lines broke at the box's side, softly); the column's edge only a line ending within it's (2009 MS's
+  //  primary method, a box right of the text's column, and 2010's notes run past it had no room to grow)
+  const rightOf = (x0: number, x1: number, base: number, size: number, cell: number): number | null => {
+    if (cell >= 0) return ctx.cells[cell]![2] - Math.max(x0 - ctx.cells[cell]![0], 1);
+    const column = ctx.right !== null && x1 <= ctx.right + EDGE_TOL ? ctx.right : null, rule = up.after(x1, base, size);
+    return rule !== null && (column === null || rule - RULE_CLEAR < column) ? rule - RULE_CLEAR : column;
   };
-  const rightOf = (x0: number, cell: number): number | null => (cell >= 0 ? ctx.cells[cell]![2] - Math.max(x0 - ctx.cells[cell]![0], 1) : ctx.right);
   const baseOf = (l: ArrayLike<number>) => {          // (a page line's; a formula's own line, or lines it joined: theirs)
     const first = Array.from(l).find((q) => !sp(q))!;
     if (!ph.length) return ln.baseline[ln.line[first]!]!;
@@ -115,7 +123,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
       //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
       const own = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
       recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: own ?? lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
-        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, cell), cell });
+        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell });
     });
   });
   return hanging(pg, recs, vr);
@@ -205,6 +213,7 @@ function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
 }
 
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
+const WRAPPED = 2.0;                 // em: a soft break's next line at most this far under it (further: a gap)
 const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it
 
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
@@ -224,7 +233,26 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   // a text's second line one of the document's other steps below its first (a step its texts print in runs of lines:
   // textprofile.ts' steps) is set at that step, its lines judged by it from there, as by lf (N5 RMPS 2018's scheme sets
   // texts at 12.3 pt beside its 12.78, AH Chemistry 2025's cells at 12.78 beside its 13.31: broken at every line once the
-  // document's step was measured exactly)
+  // document's step was measured exactly); or the step it printed at, where its first line broke soft (the next word
+  // would not have fitted before the edge: one paragraph, at whatever step), words either side of the break, and a third
+  // line follows at that step too, a run as the text profile counts one (old Higher Mathematics schemes' notes, 1.5 em in
+  // a drawn box, every line a text of its own once; not Higher Chemistry 2015 scheme Q5's "This is an open ended
+  // question" over "1 mark: …", a paragraph's gap)
+  const word = (r: Run | undefined) => r !== undefined && r.tex === undefined && /\S/.test(r.s ?? "");
+  const wrapped = (a: Rec, b: Rec) => word(a.runs.findLast((r) => !r.lb && !r.br && /\S/.test(r.s ?? r.tex ?? ""))) && word(b.runs.find((r) => /\S/.test(r.s ?? r.tex ?? "")));   // (words at
+                                                      // the break: only a word wraps, never a line of equations, Higher Physics 2015 scheme Q8's)
+  // (the run's step from a text's second line on: first to last over its count, as the text profile measures one, a
+  //  grid's rounding gone (AH History 2018 scheme Q56's 13.92 and 14.06 pt in turn: its first step, 0.5 pt off by the
+  //  14th line); null short of a third line)
+  const runStep = (rec: Rec, st: number): number | null => {
+    let n = 1, at = rec.base;
+    for (;;) {
+      const next = recs.find((r) => r.alone && r.dir === rec.dir && r.cell === rec.cell && Math.abs(r.x0 - rec.x0) <= STEP_TOL && Math.abs(r.base - at - st) <= STEP_TOL);
+      if (!next) break;
+      at = next.base; n++;
+    }
+    return n >= 2 ? (at - (rec.base - st)) / n : null;
+  };
   const ownStep = (st: number, size: number) => style.steps?.find((s) => Math.abs(st - s * size) <= STEP_TOL);
   const own = (sec: Sec, rec: Rec, pred: number) => (sec._lf === undefined ? pred : layout.step(rec.runs, { ...style, lf: sec._lf }));
   const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | "own" | null => {
@@ -235,7 +263,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
                                                       // alone; an option's value starts on its letter's line: revised AH Chemistry 2013 Q10's equations)
     const st = rec.base - sec._model, at = own(sec, rec, pred), size = layout.lineSize(rec.runs, style);
     const kind = Math.abs(st - at) <= STEP_TOL ? "line" : Math.abs(st - at - (sec._ps ?? style.ps)) <= STEP_TOL ? "para"
-      : sec.lines.length === 1 && sec._lf === undefined && ownStep(st, size) !== undefined ? "own" : null;
+      : sec.lines.length === 1 && sec._lf === undefined && (ownStep(st, size) !== undefined || (size <= st && st < WRAPPED * size && wrapped(last, rec) && soft(sec, last, rec) && runStep(rec, st) !== null)) ? "own" : null;
     if (kind === null) return null;
     const item = rec.hang !== undefined;
     const start = kind !== "para" && !item ? sec._x + (sec.paras[sec.paras.length - 1]!.hang ?? 0) : sec._x;
@@ -253,7 +281,10 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       for (let i = secs.length - 1; i >= 0 && !joined; i--) {
         const sec = secs[i]!, kind = step(sec, rec, pred);
         if (!kind) continue;
-        if (kind === "own") sec._lf = ownStep(rec.base - sec._model, layout.lineSize(rec.runs, style));   // (its own step from here)
+        if (kind === "own") {                         // (its own step from here)
+          const st = rec.base - sec._model, size = layout.lineSize(rec.runs, style);
+          sec._lf = ownStep(st, size) ?? roundEven(runStep(rec, st)! / size, 4);
+        }
         const fresh = kind === "para" || rec.hang !== undefined;
         if (fresh) { sec._ps = kind === "line" ? 0 : style.ps; sec.paras.push(para(rec)); }
         else {

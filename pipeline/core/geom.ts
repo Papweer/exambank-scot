@@ -5,6 +5,7 @@
 //   meets(a, b, pad): the boxes overlap or touch (b grown by pad)
 //   midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): edges in; centreAt(boxes,
 //     i, rect, pad): centreIn for item i of 4n boxes
+//   smallestAt(boxes, x, y): the smallest box holding the point (a table's cell in a cell: the inner), −1 for none
 //   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
 //   segmentDistance(x, y, s): from a point to the segment [x0, y0, x1, y1]
 //   r2(v): rounded to 0.01, halves up (what the stages write); roundEven(x, n), r2Even(x): the exact double rounded to n
@@ -39,6 +40,11 @@ const pointIn = (x: number, y: number, r: Box, pad = 0): boolean => r[0] - pad <
 export const centreIn = (b: Box, r: Box, pad = 0): boolean => pointIn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, r, pad);
 export const centreAt = (boxes: ArrayLike<number>, i: number, r: ArrayLike<number>, pad = 0): boolean =>
   pointIn((boxes[4 * i]! + boxes[4 * i + 2]!) / 2, (boxes[4 * i + 1]! + boxes[4 * i + 3]!) / 2, r as unknown as Box, pad);
+export function smallestAt(boxes: readonly Box[], x: number, y: number): number {
+  let best = -1, area = Infinity;
+  boxes.forEach((b, k) => { const a = (b[2] - b[0]) * (b[3] - b[1]); if (a < area && pointIn(x, y, b)) { best = k; area = a; } });
+  return best;
+}
 export function segmentDistance(x: number, y: number, s: ArrayLike<number>): number {
   const x0 = s[0]!, y0 = s[1]!, dx = s[2]! - x0, dy = s[3]! - y0;
   const t = dx || dy ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;

@@ -34,5 +34,30 @@
    ],
    "why": "a nature table's label dy/dx and the first two entries in its row, \"−\" and \"0\" across the table's upright, read as one formula, the 0 a script with no base: the label a formula, its entries text at their printed places as the row's others are (the maintainer's review of 2026-11-05); the label lowered 0.2 em, its bar 1 pt over the row's baseline as printed, not on the maths axis, and the − set larger and narrowed to stand as high as its Symbol minus, printed 0.8 pt over the 0's baseline (the website session's recheck)"
   }
+ ],
+ "old_higher_2007_p1_q9": [
+  {
+   "piece": "ms.c",
+   "was": "See foot of next page for examples of a nature",
+   "runs": [
+    {
+     "s": "See foot of next page for examples of a",
+     "b": 1
+    }
+   ],
+   "w": 170,
+   "why": "note 11, prose the sketch beside it takes as its label: set in the house bold, wider than its Times print, it kept its right end and ran 4 pt into its number \"11\"; its last word set on its second line and the line its own width, so it stands at its printed place, clear of the sketch's axis, at its word spacing"
+  },
+  {
+   "piece": "ms.c",
+   "was": "table.",
+   "runs": [
+    {
+     "s": "nature table.",
+     "b": 1
+    }
+   ],
+   "why": "note 11's second line, taking the word its first line gave up"
+  }
  ]
 }

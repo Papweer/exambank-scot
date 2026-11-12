@@ -108,6 +108,15 @@ export class Rules {
     }
     return false;
   }
+
+  /** where the first rule from x on that crosses the line's lower half em starts (its stroke's left side), null for none */
+  after(x: number, base: number, size: number): number | null {
+    const mid = this.mid;
+    let lo = 0, hi = mid.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (mid[m]! < x) lo = m + 1; else hi = m; }
+    for (let i = lo; i < mid.length; i++) if (this.y0[i]! <= base && this.y1[i]! >= base - 0.5 * size) return mid[i]! - this.half[i]!;
+    return null;
+  }
 }
 
 /** drawn lines as straight segments [x0, y0, x1, y1], for the test of one crossing a line between two letters */

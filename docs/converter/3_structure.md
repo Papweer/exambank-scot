@@ -100,9 +100,13 @@ Then `claimRegion` for each piece's regions, in order:
 | 4 | `claimAnswers` | Answer lines and boxes (ruled courses); working notes | `ANSWER`, `NOTE` |
 | 5 | `claimTexts` | The glyphs nobody owns; each section takes its underlines and formulas | `TEXT` |
 | 6 | `claimFigures` | The drawings and pictures nobody owns, with their labels | `FIGURE`, `IMAGE` |
-| | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif, all of them, but a piece of the body's line a figure took; a run of signs alone keeps the house face's signs | |
+| | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif; a run of signs alone keeps the house face's signs | |
 | 7 | `placeInCells` | Nothing: each cell takes the objects inside it | |
 | 8 | `schemeRules` | Nothing: on a scheme, frame rules no table draws become line shapes | |
+
+A figure's labels keep their printed Times because the house face, wider or narrower, runs them into the drawing's ink,
+off their places or out of line. Which texts are a figure's labels is told by where they stand (below), never by their
+words or length.
 
 Each step reads all its region's items for context but claims only items nobody owns. A region's items are those whose
 centre lies in it, or within `EDGE` of it and in no other piece's region (`ours`), so a rule on the border of two rows
@@ -279,7 +283,7 @@ the last paragraph of a text is set apart by the text step ([below](#working-not
 section is a `text` object, given the underlines and formulas its runs hold.
 
 `TextCtx`: the document's run context (`textContext`), formulas, table cells, the column's right edge, drawings and
-vertical rules, and the drawn lines that cut a line.
+vertical rules, the upright strokes that end a line's room, and the drawn lines that cut a line.
 
 ### Line records
 
@@ -291,8 +295,11 @@ vertical rules, and the drawn lines that cut a line.
   baseline (a chunk with nothing on its line's baseline takes its own, `lifted`), `x0`, `x1`, top, bottom, direction.
 - **Alone:** its line has one chunk, or it is first and the others lie beyond a rule or are marks (`MARKLIKE`). Only
   alone records join others.
-- **Its right edge:** in a cell, the cell's right less the line's inset. Elsewhere the column edge (`right`), or none,
-  keeping every break hard. A region under `COLUMN` of its page is a column of two: `columnEdge`.
+- **Its right edge:** in a cell (the smallest holding the line: a table in a cell is the cell's), the cell's right less
+  the line's inset. Elsewhere the first upright stroke beside the line, `RULE_CLEAR` short of it: an upright rule, or
+  a side of a rectangle drawn round text (`uprights`; never a diagram's stroke, which would widen an atom to its bond). Failing that the column edge (`right`),
+  only for a line that ends within it; else none, keeping every break hard. A region under `COLUMN` of its page is a
+  column of two: `columnEdge`.
 - **Hanging labels:** exactly two records, a `LABEL` then its text, within `TAB[1]` + 0.3 em, are one record: label,
   `tab` run, text. `hang` is the text's start.
 
@@ -305,7 +312,11 @@ sections whose model carries on to it:
 - the step from the model baseline is `layout.step(runs, style)` within `STEP_TOL`: a line; or that plus the paragraph
   step: a new paragraph. The paragraph step is set once (0 for lists a line apart, `ps: 0`). The model baseline is
   predicted from the paragraph's first line, so an error is not inherited. A text set at one of the document's other
-  `steps` carries it as its own `lf`, kept in points (`target`, [5_assembly.md](5_assembly.md));
+  `steps` carries it as its own `lf`, kept in points (`target`, [5_assembly.md](5_assembly.md)). So does a text whose
+  first line breaks soft to its second at any step under `WRAPPED` em, with words either side of the break and a third
+  line following at that step: the break shows they are one paragraph, the run that the step is a line's. Its `lf` is
+  the run's mean step, so the first step's rounding does not drift down the lines (old Higher Mathematics schemes' notes, 1.5 em apart,
+  a step the text profile never counts as a line's; not a paragraph's gap after a line ending near the edge);
 - it starts at the section's left within `STEP_TOL`, or at its hang;
 - nothing is printed between the two lines;
 - in a multiple-choice piece, neither is a lone option letter, and the new line is not beside one.
@@ -409,7 +420,7 @@ Characters stay as printed, but:
 
 ## Figures
 
-`claimFigures` gathers members and `figures(items, texts, alike)` clusters them.
+`claimFigures` gathers members and `figures(items, texts, placing)` clusters them.
 
 **Members:** drawings nobody owns, boxes grown by half their stroke; pictures, except those read as characters (on a
 scheme, a picture across a row's edge gives the row its part inside); on a paper, drawn-text glyphs still the page's,
@@ -418,18 +429,30 @@ which stay furniture in the ledger and are drawn by the figure's file.
 **Clusters.** Members within `GAP` are one cluster (union-find over a grid). Clusters whose boxes come within `GAP`
 merge.
 
-**Labels.**
+**Labels.** A text is a figure's when its ink reaches it.
 
-- Body text never labels a figure. It is told by where it stands, never by its words or lines: a text `WIDE` or wider
-  starting at a text edge (a section of two lines or more's left, or the region's left text edge). A text in a drawn
-  cell is never body (a figure's ink spanning it within `CELL` em over it and under it: a table drawn as a figure, old
-  Higher Biology 2007 Q30's heading). A turned text is never body.
-- Each figure's band runs between the nearest body text above and below.
-- A text in a band goes to the nearest figure within `LABEL_REACH`, its label when within `LABEL_FAR` of its box or of a
-  label that does, chained.
+- What reaches nothing:
+  - the figure's outline: a box round all the rest, drawn as one or as four rules along its sides, or a fill behind it
+    all (a band), peeled while one is left round what is inside it; and the rules across all of it one way only, its
+    columns or rows (a table's grid, both ways, reaches);
+  - a box round any text: a frame round a passage, a band behind a heading, a boxed word (a box round nothing, a key's
+    symbol, is its own content);
+  - a picture, beside it (it reaches what lies on it).
+- A line alone (a rule, an answer line, a bond), however short, reaches the texts past both its ends, a bond's atoms,
+  never one beside it. Any other figure no bigger than `DOT` em both ways reaches nothing.
+- Otherwise a text is reached when the ink shuts it in (a crossing over, under, left and right of it), is within
+  `REACH` em of its strokes, or it lies on a filled shape or picture; when it touches a reached text (over or under
+  within `STACK` em and overlapping, or beside on its line within `JOIN` em, no ink between); and, for a drawing (a
+  curve, a slant, a picture), when its block's nearest thing is the figure's ink (a turned block's, its ink or a label),
+  within `FAR` em (an axis's title past its values). A turned text is measured by its page box.
+- The body is no figure's unless shut in or pointed at (a stroke's free end within `REACH` em, the text past it; an end
+  another stroke meets at an angle, a table's rule's, is not free): a block (texts touching, no ink between) starting
+  within `START` of a column's start (the text after a slot on its line, at its tab: within `TAB[1]` + 0.3 em, never a
+  figure's label printed level with the number).
+- A text two figures reach is the nearer's.
 - `alike` narrows this: same cell or none; an option's letter is never a label; an option's value labels only a figure
   reaching its line.
-- For review: `far` (taken by a chain) and `long` (`LONG_LABEL` words).
+- For review: `far` (beyond `LABEL_FAR` of the figure's box) and `long` (`LONG_LABEL` words).
 
 A figure's `cluster` is its members' box, its `box` that grown by `PAD` with its labels'.
 
