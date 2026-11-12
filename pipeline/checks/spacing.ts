@@ -3,8 +3,8 @@
 // PAIR_TOL em or more off the gap sqa-font (its kerning unless the paragraph was printed unkerned, kern 0), the run's
 // tracking and its horizontal scale give it (PAIR_PT pt or more at a large size). Each is a flag, left as the site sets
 // it (the user, 2026-10-23): fixed where it is a pattern the converter misses (a pair the font kerns, a paragraph
-// printed unkerned), and where set so it runs into something, a one-off, listed in the course's corrections.json
-// (track: the word's own tracking, measured so here). A paragraph printed partly kerned, partly not, is kept kerned and
+// printed unkerned), and where set so it runs into something, a one-off, a patch in the course's patches.json
+// (set: {track}, the text's own tracking, measured so here). A paragraph printed partly kerned, partly not, is kept kerned and
 // flagged ("kerning"), as is a re-set document whose kerning is mixed (structure/runs.ts paraKern, docKern). What the
 // papers show: the font's pairs printed once (learnt: tools/sqa_font.py's KERN_ONE), a figure's labels set by a program
 // on Trebuchet MS's kerning (Higher GC 2024 Q3's "TO" and "WA"), one drawing's figures (N5 GC 2016 Q4's "12" 0.1 em
@@ -12,7 +12,6 @@
 //   spacingCheck(ctx) -> { failures (spacing, kerning), counts: pairs, off }
 
 import { isSpace } from "../core/chars.ts";
-import { trackedGlyphs } from "../core/corrections.ts";
 import { face, layout, metrics } from "../core/site.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -34,7 +33,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
       if (docKern(k) === "mixed") failures.push({ code: "kerning", side, message: `${s.doc} printed partly kerned (${k.kerned} of ${k.plain + k.kerned} pairs sqa-font kerns): kept kerned` });
       continue;
     }
-    const fonts = ctx.doc(s.doc).fonts, tracked = new Map<number, Map<number, number>>();   // (by page: the glyphs a correction tracks)
+    const fonts = ctx.doc(s.doc).fonts;
     for (const o of s.objects) {
       if (o.kind !== "text") continue;
       const paraOf: Para[] = o.section.paras.flatMap((p) => layout.linesOf(p).map(() => p));   // (each line's paragraph)
@@ -46,8 +45,6 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
       for (const [li, rec] of o.section.lines.entries()) {
         const kerned = paraOf[li]?.kern !== 0;
         const pg = ctx.page(s.doc, rec.page), g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!;
-        let own = tracked.get(rec.page);
-        if (!own) tracked.set(rec.page, own = trackedGlyphs(ctx.course, ctx.id, s.doc, rec.page, pg));
         for (const r of rec.runs) {
           if (r.s === undefined || r.font || !r._g) continue;
           const mt = metrics(face(r)), gs = r._g;
@@ -57,7 +54,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
             if (!isHouse(fonts[g.font[a]!]!) || g.font[a] !== g.font[b] || Math.abs(g.size[a]! - g.size[b]!) > 0.01) continue;
             if (!(ch(a) in mt.adv)) continue;
             counts.pairs++;
-            const sz = r.size ?? g.size[a]!, track = (own.get(a) ?? r.track ?? 0) / 1000;
+            const sz = r.size ?? g.size[a]!, track = (r.track ?? 0) / 1000;
             const set = (((mt.adv[ch(a)]! + (kerned ? mt.kern[ch(a) + ch(b)] ?? 0 : 0)) * sz) / mt.upem + track * sz) * (r.sx ?? 1);
             const off = (g.a0[b]! - g.a0[a]! - set) / g.size[a]!;   // (along the line: a level glyph's a0 is its origin)
             if (Math.abs(off) < PAIR_TOL && Math.abs(off) * g.size[a]! < PAIR_PT) continue;

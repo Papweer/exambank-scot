@@ -1,8 +1,9 @@
 {
  "old_ah_2011_p1_q8": [
   {
-   "piece": "ms.b",
-   "was": "\\dfrac{3\\ {·}6\\times10^{-3}\\times1\\ {·}\\ 6\\times10^{-19}\\times2\\ {·}\\ 8\\times10^{-3}}{9\\ {·}\\ 11\\times10^{-31}}",
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{3\\ {·}6\\times10^{-3}\\times1\\ {·}\\ 6\\times10^{-19}\\times2\\ {·}\\ 8\\times10^{-3}}{9\\ {·}\\ 11\\times10^{-31}}",
    "runs": [
     {
      "tex": "\\dfrac{3{·}6\\times10^{-3}\\times1{·}6\\times10^{-19}\\times2{·}8\\times10^{-3}}{9{·}11\\times10^{-31}}"
@@ -11,8 +12,9 @@
    "why": "its decimal points read with spaces either side, so the fraction drew wider than printed and its bar ran into the \"=\" before it: the points set tight, as printed (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.b",
-   "was": "\\dfrac{1\\ {·}6128\\times10^{-31}}{9\\ {·}11\\times10^{-31}}",
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{1\\ {·}6128\\times10^{-31}}{9\\ {·}11\\times10^{-31}}",
    "runs": [
     {
      "tex": "\\dfrac{1{·}6128\\times10^{-31}}{9{·}11\\times10^{-31}}"
@@ -23,8 +25,9 @@
  ],
  "old_ah_2007_p1_q1": [
   {
-   "piece": "ms.a",
-   "was": "1-\\dfrac{\\left(\\rule[-0.53em]{0em}{1.56em}2\\cdot8\\times10^{8}\\right)^{2}}{\\left(\\rule[-0.53em]{0em}{1.56em}3\\cdot0\\times10^{8}\\right)^{2}}",
+   "side": "ms",
+   "piece": "a",
+   "text": "1-\\dfrac{\\left(\\rule[-0.53em]{0em}{1.56em}2\\cdot8\\times10^{8}\\right)^{2}}{\\left(\\rule[-0.53em]{0em}{1.56em}3\\cdot0\\times10^{8}\\right)^{2}}",
    "runs": [
     {
      "tex": "1-\\dfrac{\\left(2\\cdot8\\times10^{8}\\right)^{2}}{\\left(3\\cdot0\\times10^{8}\\right)^{2}}"
@@ -35,10 +38,28 @@
  ],
  "old_ah_2013_p1_q5": [
   {
-   "piece": "ms.b",
-   "was": "1",
+   "side": "ms",
+   "piece": "b",
+   "text": "1",
    "runs": [],
    "why": "(b)'s numerator printed a \"1\" past its end, under the cell's clip, nothing of it showing; read as a formula of its own once the fraction's bar was no table rule (before, read into the numerator, \"…×10⁻²⁷1\"): left out"
+  }
+ ],
+ "revised_ah_2015_p1_q12": [
+  {
+   "side": "paper",
+   "page": 20,
+   "box": [
+    152,
+    493,
+    206,
+    524
+   ],
+   "move": [
+    -23.8,
+    0
+   ],
+   "why": "Figure 12C's \"signal generator\", printed beside the circuit, stayed at its printed place while the re-set paper's grid moved the circuit 23.8 pt left, so it ran into the generator's symbol: moved with it (the maintainer's review of 2026-11-06)"
   }
  ]
 }

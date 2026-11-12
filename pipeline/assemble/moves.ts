@@ -1,31 +1,20 @@
-// Moves (docs/converter/5_assembly.md, "Moves"): what a question prints inside a box drawn moved, or left out, by hand,
-// where re-setting left it out of place and no rule can say where it goes (old Higher Business Management 2012 P1 Q8's
-// logo, low in its gap once the case study's lines around it were re-set tighter), or where a hand-set text takes over
-// what it printed (revised Higher Biology 2013 P1 Q30's dash drawn between two circled numbers, the text's own dash
-// once text_overrides.json sets "①–⑩"). The course's moves.json:
-//   {question id: [{side: "paper" | "ms", page, box: [x0, y0, x1, y1], dx, dy | drop: true, why}]}, page coordinates
-//   of the side's document (pages from 0), dx and dy in pt.
-// An object printed wholly inside a move's box moves where it stands, in its frame, cell or figure (a drop: is left out); a figure's ink inside it moves
-// within (is left out of) the figure's file (each op every item of which lies inside: its drawings, pictures and
-// glyphs, and a clip whose window does, an image's clip with it); the comparison replays its print with the same ops
-// moved (left out), so a move opens no review side.
-//   movesOf(ctx) -> Move[]; opsIn(pg, raw, moves) -> Map<op, Move>; shifts(ops), dropped(ops); inside(box, move)
+// Moves (docs/converter/5_assembly.md, "Patches"): the ink a patch's box moves or leaves out (assemble/patches.ts:
+// what printed inside it, where re-setting left it out of place, old Higher Business Management 2012 P1 Q8's logo; or
+// what a hand-set text takes over, revised Higher Biology 2013 P1 Q30's dash between two circled numbers):
+//   Move {side, page, box: [x0, y0, x1, y1], dx, dy, drop?}, page coordinates of the side's document (pages from 0).
+// A figure's ink inside a box moves within (is left out of) the figure's file (each op every item of which lies
+// inside: its drawings, pictures and glyphs, and a clip whose window does, an image's clip with it); the comparison
+// replays its print with the same ops moved (left out), so a move opens no review side. Whole objects:
+// question.ts's handMoves.
+//   opsIn(pg, raw, moves) -> Map<op, Move>; shifts(ops), dropped(ops); movedExtent(pg, ops); inside(box, move)
 
-import path from "node:path";
-import { readJsonOr } from "../core/json.ts";
 import type { Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { Op, type RawPage } from "../pdf/trace.ts";
-import type { QuestionContext } from "../run/context.ts";
 
 export interface Move { side: "paper" | "ms"; page: number; box: [number, number, number, number]; dx: number; dy: number; drop?: true; why: string }
 
 const TOL = 0.5;                    // pt: an item this little past a move's box is inside it
-
-/** the question's moves (the course's moves.json; a drop moves by nothing) */
-export function movesOf(ctx: QuestionContext): Move[] {
-  return (readJsonOr<Record<string, Move[]>>(path.join(ctx.course.dir, "moves.json"), {})[ctx.spec().id] ?? []).map((m) => ({ ...m, dx: m.dx ?? 0, dy: m.dy ?? 0 }));
-}
 
 /** box b lies inside the move's box */
 export const inside = (b: ArrayLike<number>, m: Move): boolean =>

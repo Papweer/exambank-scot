@@ -1,8 +1,9 @@
 {
  "old_higher_2008_p1_q24": [
   {
-   "piece": "ms.a.ii",
-   "was": "I=\\dfrac{E}{R\\left(\\mathrm{T}\\right)}",
+   "side": "ms",
+   "piece": "a.ii",
+   "text": "I=\\dfrac{E}{R\\left(\\mathrm{T}\\right)}",
    "runs": [
     {
      "tex": "I=\\dfrac{E}{R_{(\\mathrm{T})}}"

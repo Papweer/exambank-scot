@@ -1,8 +1,9 @@
 {
  "revised_higher_2014_p2_q5": [
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "1",
+   "text": "1",
    "runs": [
     {
      "s": "1",
@@ -13,8 +14,9 @@
    "why": "the pedigree's boxes read as a table's cells (its lines drawn as one): this number, in a box, a cell's text in the house face, its neighbours the figure's labels in sqa-serif as printed in Times; set in sqa-serif with them"
   },
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "6",
+   "text": "6",
    "runs": [
     {
      "s": "6",

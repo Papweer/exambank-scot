@@ -52,13 +52,13 @@ def words(o, acc):
 
 
 def replaced(course):
-    """the lines changed by hand, the course's text_overrides.json: a misprint put right is no line lost (AH History 2016
+    """the lines changed by hand, the course's patches.json: a misprint put right is no line lost (AH History 2016
     Q8's scheme, printed under Q7's heading) -> {question: {line, normalised}}"""
-    path = f"courses/{course}/text_overrides.json"
+    path = f"courses/{course}/patches.json"
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf8") as fh:
-        return {q: {norm(e.get("was", "")) for e in edits} for q, edits in json.load(fh).items()}
+        return {q: {norm(e["text"]) for e in edits if "text" in e} for q, edits in json.load(fh).items()}
 
 
 def scan(course):

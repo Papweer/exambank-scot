@@ -1,8 +1,9 @@
 {
  "old_higher_2014_p1_q21": [
   {
-   "piece": "ms.a",
-   "was": "\\dfrac{dy}{dx}-{}_{0}",
+   "side": "ms",
+   "piece": "a",
+   "text": "\\dfrac{dy}{dx}-{}_{0}",
    "runs": [
     {
      "tex": "\\lower{0.2em}{\\dfrac{dy}{dx}}",
@@ -37,8 +38,9 @@
  ],
  "old_higher_2007_p1_q9": [
   {
-   "piece": "ms.c",
-   "was": "See foot of next page for examples of a nature",
+   "side": "ms",
+   "piece": "c",
+   "text": "See foot of next page for examples of a nature",
    "runs": [
     {
      "s": "See foot of next page for examples of a",
@@ -49,8 +51,9 @@
    "why": "note 11, prose the sketch beside it takes as its label: set in the house bold, wider than its Times print, it kept its right end and ran 4 pt into its number \"11\"; its last word set on its second line and the line its own width, so it stands at its printed place, clear of the sketch's axis, at its word spacing"
   },
   {
-   "piece": "ms.c",
-   "was": "table.",
+   "side": "ms",
+   "piece": "c",
+   "text": "table.",
    "runs": [
     {
      "s": "nature table.",

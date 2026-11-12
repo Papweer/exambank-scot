@@ -504,7 +504,7 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
 - **Positioned objects**: reflowing text was too inconsistent and needed too much manual work.
 - **One format everywhere**: the bank's questions, yours and copies share it, so a copy renders exactly as the bank's.
 - **The converter's output goes to the site as extracted.** Hand changes are kept to a course's hand files
-  ([converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)).
+  ([converter/5_assembly.md](converter/5_assembly.md#patches)).
 - **Every per-item setting is editable** in the editor, except the text fine-tuning (`track`, `kern: 0`), which is
   hidden data kept through edits. A per-item setting the editor cannot show is left out of the format
   ([site/editor.md](site/editor.md#decisions)).

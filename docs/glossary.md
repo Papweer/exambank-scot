@@ -99,7 +99,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Command word**: the verb a part asks with ("calculate", "explain"), found by rule from the vocabulary's
   `commands`, not by the model. [converter/5_assembly.md](converter/5_assembly.md#the-site-export)
 - **Compaction**: moving what lies under a thing that grew down by its growth, keeping each gap (`compact.js`, shared
-  by re-setting, text overrides and the editor). [site/rendering.md](site/rendering.md#compaction-compactjs)
+  by re-setting, patches and the editor). [site/rendering.md](site/rendering.md#compaction-compactjs)
 - **Compare key**: a question's export digest plus its work file's hash; `compare` draws again only questions whose key
   changed. [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
 - **Comparison**: `cli.ts compare`: each question drawn by the site's core in Chromium and compared, plane by plane,
@@ -115,9 +115,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   as modified wherever it is drawn. [site/editor.md](site/editor.md#the-way-in-and-what-a-save-does)
 - **Core fonts for the Web**: Microsoft's freely given 1998 fonts (Trebuchet MS, Courier New, Times New Roman), whose
   designs the site's fonts are traced from. [fonts.md](fonts.md#the-sources)
-- **Correction**: a `corrections.json` entry: a one-off hand change of one paper (`show` the text to read, `track` a
-  word's own tracking), pinned to its glyphs; one that matches nothing fails the question's export.
-  [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)
 - **Course**: one SQA course in the bank, `<level>-<subject>` (`higher-physics`), everything it owns in
   `courses/<course>/`. [courses/adding_a_course.md](courses/adding_a_course.md#what-a-course-owns)
 - **`course.json`**: what a course is: its name, family, series, multiple-choice letters, sheets, exam and options.
@@ -257,7 +254,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Halo**: a white copy of a letter printed under it for contrast; dropped.
   [converter/1_reading.md](converter/1_reading.md#the-readings)
 - **Hand files**: the files of hand fixes, each entry with its reason: a course's `index_overrides.json`,
-  `credit_overrides.json`, `corrections.json`, `text_overrides.json` and `outlines.json`, and the shared
+  `credit_overrides.json`, `patches.json` and `outlines.json`, and the shared
   `glyph_keys.json`. [courses/adding_a_course.md](courses/adding_a_course.md#rules-throughout)
 - **Hang**: a paragraph's hanging indent (`hang`): lines after its first start there, and a `tab` jumps to it.
   [format.md](format.md#text)
@@ -447,6 +444,9 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [site/overview.md](site/overview.md#addresses-and-routing)
 - **`_ph`**: a formula run's printed box, `{w, h, d}` in pt: where the formula is placed, and drawn as a box marked
   missing, before or without a typeset. [format.md](format.md#formula-run)
+- **Patch**: a `patches.json` entry: a hand fix of what one question shows (words, a label, a face, a place, print
+  left out), naming a run of a piece or a box of a page; one that finds nothing fails the question's export.
+  [converter/5_assembly.md](converter/5_assembly.md#patches)
 - **Piece**: one part of a side as printed, made into one frame: on the paper the stem and each part with printed
   content; on the scheme each marking row (`q` for a question marked whole) and the header (`head`).
   [format.md](format.md#a-piece), [converter/3_structure.md](converter/3_structure.md#inputs-and-outputs)
@@ -621,8 +621,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Test run, full run**: the paid classification batch over two or three papers first, then the rest.
   [courses/adding_a_course.md](courses/adding_a_course.md#5-the-classification)
   [converter/run_and_tools.md](converter/run_and_tools.md#the-command-line)
-- **Text override**: a `text_overrides.json` entry putting back words a printed paper lost, after a named run of a
-  piece, or putting right a misprinted run in its place. [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)
 - **Text profile**: a document's word space, widest space, line step, paragraph step, script share and offset, right
   edge and kerning. [converter/1_reading.md](converter/1_reading.md#text-profile)
 - **Theme menu**: the site's palette menu: light, dark or the device's, the colour schemes and the site's font.

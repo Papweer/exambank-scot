@@ -6,9 +6,9 @@ Course data ([../courses/adding_a_course.md](../courses/adding_a_course.md)).
 
 - N5 Graphic Communication 2024 Q4: the scheme misprints "(vi)" labels (a `show` correction).
 - N5 Graphic Communication 2016 Q4: "122" runs into its dimension line (a `track` correction).
-- Higher Physics 2019 P2 Q3: the scheme ends where its print is cut off (a text override).
+- Higher Physics 2019 P2 Q3: the scheme ends where its print is cut off (a patch).
 
-Formats: [../converter/5_assembly.md](../converter/5_assembly.md#corrections-and-text-overrides).
+Formats: [../converter/5_assembly.md](../converter/5_assembly.md#patches).
 
 ## Repeats
 

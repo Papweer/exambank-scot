@@ -1,0 +1,61 @@
+{
+ "old_ah_2009_p1_q13": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "∞",
+   "runs": [
+    {
+     "tex": "\\infty",
+     "size": 12
+    }
+   ],
+   "why": "\"⇒ … as x → ∞\": the ∞ read apart from its formula, a lone sign in the house face beside the formula's serif; set as a formula (the maintainer's list; the formula before it, printed twice in the row, cannot be told apart)"
+  }
+ ],
+ "old_ah_2014_p1_q13": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "andsosin ",
+   "runs": [
+    {
+     "s": "and so sin "
+    }
+   ],
+   "why": "MathType's words in the formula's line, 0.1 em apart with no space characters: under the half word space that puts a left-out space back, which spaced letters elsewhere need"
+  }
+ ],
+ "modern_2019_p1_q13": [
+  {
+   "side": "paper",
+   "piece": "stem",
+   "text": "(",
+   "runs": [
+    {
+     "s": "(",
+     "size": 16.6,
+     "font": "serif"
+    }
+   ],
+   "why": "Symbol's tall thin bracket, the one printed glyph between formula pieces read from outlines (its partner is a drawn shape): the house face's at 16.6 pt is heavy"
+  }
+ ],
+ "old_ah_2010_p1_q6": [
+  {
+   "side": "ms",
+   "page": 4,
+   "box": [
+    289.5,
+    129.5,
+    294.5,
+    160
+   ],
+   "move": [
+    -1.5,
+    0
+   ],
+   "why": "The second determinant's closing bar, printed 2.65 pt before \"+ k\" on the line above: re-set in the house face 2.55 pt wider and moved 1.39 pt right with the \"4\" before it, it ran 1.29 pt into \"+ k\"; moved back clear of it (the determinant is printed as separate texts, a reader weakness)"
+  }
+ ]
+}

@@ -76,7 +76,7 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     ctx.digest = hash.digest("hex").slice(0, 16);
     ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
     const count = (f: Frames = {}) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
-    const failures = [...(work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a correction matches nothing (stale): ${t.what}` })),   // (corrections.json)
+    const failures = [...(work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a patch finds nothing (stale): ${t.what}` })),   // (corrections.json)
       ...(work.figures ?? []).map((f) => ({ code: "figure", side: f.side, message: `${f.file} ${f.faults.join("; ")}` }))];   // (a figure a browser draws wrong)
     return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces).length, objects: count(question.pieces) + count(question.ms) } };
   },

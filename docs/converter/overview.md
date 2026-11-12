@@ -68,8 +68,7 @@ the scheme's header row.
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
 | `courses/<c>/outlines.json` | Characters printed as outlines or pictures, as accepted on the review page's Outlines tab | reading |
-| `courses/<c>/corrections.json` | One-off hand changes of one paper (`show`, `track`), pinned to their glyphs | assembly, the checks |
-| `courses/<c>/text_overrides.json` | Words a printed paper lost or misprinted, put right by hand | assembly |
+| `courses/<c>/patches.json` | Hand fixes of what a question shows: words, labels, faces, places, print left out ([5_assembly.md](5_assembly.md#patches)) | assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |
 | `courses/<c>/taxonomy.md`, `relationships.json`, `answer_space.json` | The course's vocabulary, its relationships as printed, a booklet course's answer spaces | the site export |
 | `shared/vocabulary.json` | The face table, labels, titles, phrases, footers, and the installed fonts the run checks at start (`references`) | everything |
@@ -246,7 +245,7 @@ commit it on its own, never with code.
 
 - **No model in the conversion**: what the rules cannot read is flagged for review.
 - **No code for one question.** A one-off of one paper with no good general handling goes in the course's
-  `corrections.json`, pinned to its glyphs, and only where leaving it makes something visibly wrong; never a pattern
+  `patches.json`, and only where leaving it makes something visibly wrong; never a pattern
   of the papers or a weakness of the converter ([6_checks.md](6_checks.md#how-a-flag-is-cleared)).
 - **Part trees are guarded.** The part labels key the paid classification, so `index` writes no changed part tree
   without `--accept-parts`.

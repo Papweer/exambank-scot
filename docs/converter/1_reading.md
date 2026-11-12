@@ -61,7 +61,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/outlines.ts`, `outlinereads.ts` | shapes read as characters; the readings for review |
 | `pdf/substitutes.ts` | which builtin draws a font the document does not embed |
 | `pdf/rulelines.ts`, `strokes.ts` | a page's rules; a drawing's path as geometry |
-| `core/chars.ts`, `fonts.ts`, `spatial.ts`, `vocabulary.ts`, `corrections.ts` | character classes; the installed fonts' check; spatial lookups; the vocabulary; corrections pinned to glyphs |
+| `core/chars.ts`, `fonts.ts`, `spatial.ts`, `vocabulary.ts` | character classes; the installed fonts' check; spatial lookups; the vocabulary |
 | `text/rows.ts`, `chunks.ts` | rows, lines and words; chunks |
 | `measures/profile.ts`, `textprofile.ts`, `document.ts` | body face, columns and code faces; spacing, scripts and kerning; the cached record |
 | `measures/furniture.ts`, `furn.ts`, `furnglyphs.ts`, `furnheaders.ts`, `furndrawings.ts` | furniture: the page loop and its passes |
@@ -466,7 +466,7 @@ PDF.
 - **Selection**: per op 0 skip, 1 whole, 2 partial, with a partial op's glyph rows (`glyphs`) or commands (`cmds`).
 - **Moved points** (`hooks.points`): a path rebuilt with points at old places drawn at new ones
   ([5_assembly.md](5_assembly.md#labels-at-their-strokes)).
-- **Moved ops** (`hooks.shift`): an op's matrix moved ([5_assembly.md](5_assembly.md#moves)).
+- **Moved ops** (`hooks.shift`): an op's matrix moved ([5_assembly.md](5_assembly.md#patches)).
 - **Always forwarded**: clips, groups, masks and layers, so every target's state balances, and a soft mask's definition
   whole, since no selection holds it.
 - **Tiles** go to a target whose selection holds them; otherwise they are left out whole.
@@ -743,10 +743,9 @@ Three files fix what no rule can, each entry pinned so it cannot reach another p
 |---|---|---|
 | `shared/glyph_keys.json` | glyph names by key, frozen, by place | `pdf/names.ts` |
 | `courses/<c>/outlines.json` | outline and picture characters accepted | `pdf/outlinereads.ts`, `loadDoc()` |
-| `courses/<c>/corrections.json` | one-off changes of one paper | `core/corrections.ts`, assembly, the checks |
+| `courses/<c>/patches.json` | hand fixes of what a question shows | `assemble/patches.ts`, assembly |
 
-`pinned(page, c)` finds a correction's glyphs from its first glyph's origin and printed text, or null, which fails its
-question's export (stale). Format and rules: [5_assembly.md](5_assembly.md#corrections-and-text-overrides).
+A patch that finds nothing fails its question's export (stale). Format and rules: [5_assembly.md](5_assembly.md#patches).
 
 ## Checking a reading change
 

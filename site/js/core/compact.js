@@ -1,5 +1,5 @@
 // Compaction: what lies under a thing that grew moves down with it, keeping the gap it had, and what holds them grows
-// (docs/site/rendering.md, "Compaction (compact.js)"). One function for the converter's re-setting and text overrides
+// (docs/site/rendering.md, "Compaction (compact.js)"). One function for the converter's re-setting and patches
 // and the editor's push-down (a thing added), recursive through tables and option groups.
 //   compact(container, measure) -> its new height (its objects' y, its spaces', a group's h, a table's rows written)
 // A container is a frame ({objects, h, spaces}: a piece, a marking row's body), an option group ({t: "group",

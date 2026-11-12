@@ -3,8 +3,8 @@
 //   layoutCheck(ctx) -> { failures, counts: lines, condensed, bad }
 // The measure: a glyph as the site draws it (drawnAs: sqa-font's, sqa-code's or sqa-serif's advances and kerning, a
 // code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
-// a space put back by the document's word space; a run's tracking and horizontal scale (a word a track correction
-// pins, core/corrections.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
+// a space put back by the document's word space; a run's tracking and horizontal scale (a word a patch tracks,
+// assemble/patches.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
 // house document a line is measured whole; on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
 // justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) or
 // condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own
@@ -13,7 +13,6 @@
 // scheme header's titles.
 
 import { CIRCLED, isSelector, isSpace } from "../core/chars.ts";
-import { trackedGlyphs } from "../core/corrections.ts";
 import { median } from "../core/stats.ts";
 import { face, layout } from "../core/site.ts";
 import type { Measure, Style as LayoutStyle } from "../../site/js/core/layout.js";
@@ -37,7 +36,7 @@ const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set t
                                     // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
                                     // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
 
-interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; tracked: Map<number, number> }
+interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
 /** a glyph measured by the widths the site draws it on: sqa-font's for any glyph of a run in it (the house face's,
  *  Symbol's, and Trebuchet MS's too: the site draws it on Trebuchet 2010's widths, so it is measured so), sqa-code's
@@ -62,7 +61,7 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned = true): num
   chars.forEach((c, i) => {
     const k = gs[i]!;
     if (isSelector(c)) { if (seg) seg += c; return; }   // (a sign's variant: measured with it)
-    tracked += ((k >= 0 ? d.tracked.get(k) : undefined) ?? run.track ?? 0) / 1000;
+    tracked += (run.track ?? 0) / 1000;
     if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size * sx; prev = -1; return; }   // (put back: a word space, or a fixed one)
     const at = run.sx !== undefined || isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;   // (set at
                                     // another size than its glyph's: scaled, a small cap; a space, the run's: N5 GC 2021 Q1's "Ø 20")
@@ -121,25 +120,23 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
 }
 
 /** the tracking after a placed line's last letter (pt), which the model counts and nothing is drawn with */
-function trailing(line: ReturnType<typeof layout.place>[number], style: LayoutStyle, d: Doc): number {
+function trailing(line: ReturnType<typeof layout.place>[number], style: LayoutStyle): number {
   const last = [...line.runs].reverse().find((p) => (p.run as Run).s?.trim());
   if (!last) return 0;
-  const run = last.run as Run, gs = run._g ?? [], k = gs[gs.length - 1] ?? -1;
-  return (((k >= 0 ? d.tracked.get(k) : undefined) ?? run.track ?? 0) / 1000) * layout.size(run, style) * (run.sx ?? 1);
+  const run = last.run as Run;
+  return ((run.track ?? 0) / 1000) * layout.size(run, style) * (run.sx ?? 1);
 }
 
 export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts = { lines: 0, condensed: 0, bad: 0 };
   for (const s of claimedSides(ctx)) {
     const side = s.side, m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
-    const names = ctx.doc(s.doc).fonts.map((f) => f.name), tracked = new Map<number, Map<number, number>>();   // (by page: the
-                                    // glyphs a correction tracks)
+    const names = ctx.doc(s.doc).fonts.map((f) => f.name);
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
       ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
     for (const { sec, piece } of texts) {
       const pg = ctx.page(s.doc, sec.page);
-      if (!tracked.has(sec.page)) tracked.set(sec.page, trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg));
-      const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: tracked.get(sec.page)! };
+      const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space };
       const measure: Measure = (r, st) => {           // (its paragraph's kerning: kern 0, printed unkerned; a formula at its
         const run = r as Run;                         //  printed width: its own width is the comparison's to report, with what it carries)
         return run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run, st), st.kern !== 0) : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run, st);
@@ -152,7 +149,7 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
         const printedW = rec.x1 - rec.x0, turned = sec.rot !== undefined;
         const dx = turned ? 0 : sec.x + p.x - rec.x0, dy = turned ? 0 : sec.y + p.baseline - rec.base;
         let dw: number;
-        if (sqa) dw = p.width - trailing(p, style, d) - printedW;   // (a line ends at its last letter's ink: its tracking after it draws nothing)
+        if (sqa) dw = p.width - trailing(p, style) - printedW;   // (a line ends at its last letter's ink: its tracking after it draws nothing)
         else {
           const ws = words(d, rec);
           if (ws.some(([mw, aw, c]) => c && Math.abs(mw - aw) > WORD_TOL)) counts.condensed++;

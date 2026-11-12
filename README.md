@@ -38,7 +38,7 @@ courses/<course>/     everything one course owns (docs/courses/adding_a_course.m
   taxonomy.md           its classification vocabulary; relationships.json, each relationship as its sheet prints it
   reports/              the course reports (prose.json, intended.json: what was read from them by hand)
   course_reports.json, item_stats.json      the reports and the schemes' item statistics, part by part
-  *_overrides.json, corrections.json, text_overrides.json, outlines.json   hand fixes and readings
+  *_overrides.json, patches.json, outlines.json   hand fixes and readings
   review.json           the review page's verdicts (written by the review server while someone reviews)
   pipeline/             made by the converter, not in git: reports.sqlite, export/ (the development export), cache/, snapshots/
 shared/               what serves every course: vocabulary.json (the face table, phrases, the fonts the run checks),

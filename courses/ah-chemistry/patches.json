@@ -1,8 +1,9 @@
 {
  "revised_ah_2015_p2_q12": [
   {
-   "piece": "ms.b",
-   "was": "\\left[\\begin{gathered}\\mathrm{H}\\\\[0.21em]-\\mathrm{S}\\ \\mathrm{C}\\ \\mathrm{H}\\\\[0.21em]\\mathrm{H}\\end{gathered}\\kern1.39em\\right]^{+}",
+   "side": "ms",
+   "piece": "b",
+   "text": "\\left[\\begin{gathered}\\mathrm{H}\\\\[0.21em]-\\mathrm{S}\\ \\mathrm{C}\\ \\mathrm{H}\\\\[0.21em]\\mathrm{H}\\end{gathered}\\kern1.39em\\right]^{+}",
    "runs": [
     {
      "tex": "\\left[\\kern0.35em\\begin{gathered}\\mathrm{H}\\\\[0.21em]\\kern0.22em\\mathrm{S}\\kern0.9em\\mathrm{C}\\kern0.93em\\mathrm{H}\\\\[0.21em]\\mathrm{H}\\end{gathered}\\right]^{+}"
@@ -11,8 +12,9 @@
    "why": "(b)'s structures printed as atoms in Times with drawn bonds between them, read as lines of letters a space apart, so the atoms stood off their bonds: each atom at its printed place (S, C, H 18.8 and 20.3 pt apart, the CH3S ion's H over and under C; H, C, S, H 16.6, 18.75, 18.7 pt apart, its H over C), the hidden hyphen before S left out (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.b",
-   "was": "\\left[\\rule[-1.86em]{0em}{4.22em}\\begin{gathered}\\mathrm{H}\\\\[0.21em]\\mathrm{H}\\ \\mathrm{C}\\ \\mathrm{S}\\ \\mathrm{H}\\end{gathered}\\kern1.75em\\right]^{+}",
+   "side": "ms",
+   "piece": "b",
+   "text": "\\left[\\rule[-1.86em]{0em}{4.22em}\\begin{gathered}\\mathrm{H}\\\\[0.21em]\\mathrm{H}\\ \\mathrm{C}\\ \\mathrm{S}\\ \\mathrm{H}\\end{gathered}\\kern1.75em\\right]^{+}",
    "runs": [
     {
      "tex": "\\left[\\begin{gathered}\\mathrm{H}\\kern1.71em\\\\[0.21em]\\mathrm{H}\\kern0.63em\\mathrm{C}\\kern0.9em\\mathrm{S}\\kern0.88em\\mathrm{H}\\\\[0.21em]\\vphantom{\\mathrm{H}}\\end{gathered}\\right]^{+}",
@@ -24,8 +26,9 @@
  ],
  "old_ah_2012_p2_q3": [
   {
-   "piece": "ms.c",
-   "was": "Wrong",
+   "side": "ms",
+   "piece": "c",
+   "text": "Wrong",
    "runs": [
     {
      "s": "Wrong formula, flouride, fluride, wrong charges,"
@@ -35,34 +38,53 @@
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.c",
-   "was": "formula,",
+   "side": "ms",
+   "piece": "c",
+   "text": "formula,",
    "runs": [],
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.c",
-   "was": "flouride,",
+   "side": "ms",
+   "piece": "c",
+   "text": "flouride,",
    "runs": [],
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.c",
-   "was": "fluride,",
+   "side": "ms",
+   "piece": "c",
+   "text": "fluride,",
    "runs": [],
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.c",
-   "was": "wrong",
+   "side": "ms",
+   "piece": "c",
+   "text": "wrong",
    "runs": [],
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.c",
-   "was": "charges,",
+   "side": "ms",
+   "piece": "c",
+   "text": "charges,",
    "runs": [],
    "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  }
+ ],
+ "old_ah_2010_p2_q7": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "  COOCH",
+   "runs": [
+    {
+     "font": "serif",
+     "s": "COOCH"
+    }
+   ],
+   "why": "the ester's formula, \"CH₃COOCH₂CH₃\": two space characters the scheme prints between CH₃ and COO, drawn as a 5.4 pt gap where the print shows none"
   }
  ]
 }

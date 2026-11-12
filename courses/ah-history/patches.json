@@ -1,0 +1,40 @@
+{
+ "modern_2016_p1_q8": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "Question 7",
+   "runs": [
+    {
+     "b": 1,
+     "s": "Question 8"
+    }
+   ],
+   "why": "the scheme heads question 8's instructions (Sources C and D, the Viking conversion) with question 7's number and wording, a second time (index_overrides.json places the question)"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "How fully does Source B reveal the cultural and religious influences shaping",
+   "runs": [
+    {
+     "b": 1,
+     "s": "How much do Sources C and D reveal about differing interpretations of the"
+    }
+   ],
+   "why": "the same heading's first line: question 8's own words (the paper's), broken to fit the line's width"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "the the kingdom of Dalriada?",
+   "runs": [
+    {
+     "b": 1,
+     "s": "nature of the Viking conversion to Christianity?"
+    }
+   ],
+   "why": "the same heading's second line"
+  }
+ ]
+}

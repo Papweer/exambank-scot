@@ -12,7 +12,6 @@
 
 import { compact } from "../../site/js/core/compact.js";
 import { isSelector } from "../core/chars.ts";
-import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import type { Packed } from "../render/layers.ts";
@@ -41,27 +40,11 @@ import { objectsOf, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { applyOptions, optionLines, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
-import { dropped, inside, movedExtent, movesOf, opsIn, shifts, type Move } from "./moves.ts";
-import { textFixes } from "./textfixes.ts";
+import { dropped, inside, movedExtent, opsIn, shifts, type Move } from "./moves.ts";
+import { asMove, boxed, found, patchesOf, type Boxed, type Found } from "./patches.ts";
 
 type Json = Record<string, unknown>;
-/** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
- *  (corrections.ts's track) -> done? */
-function trackWord(o: { paras: { runs: Run[] }[] }, pins: readonly number[], track: number): boolean {
-  for (const p of o.paras) for (let i = 0; i < p.runs.length; i++) {
-    const r = p.runs[i]!, gs = r._g;
-    if (r.s === undefined || !gs) continue;
-    const from = gs.indexOf(pins[0]!);
-    let to = gs.indexOf(pins[pins.length - 1]!);
-    if (from < 0 || to < from) continue;
-    const chars = [...r.s];
-    while (to + 1 < chars.length && isSelector(chars[to + 1]!)) to++;   // (a last sign's variant with it)
-    const part = (a: number, b: number, extra: Partial<Run> = {}): Run[] => (a < b ? [{ ...r, s: chars.slice(a, b).join(""), _g: gs.slice(a, b), ...extra }] : []);
-    p.runs.splice(i, 1, ...part(0, from), ...part(from, to + 1, { track }), ...part(to + 1, chars.length));
-    return true;
-  }
-  return false;
-}
+type Stale = { side: "paper" | "ms"; what: string };   // (a patch that finds nothing: work.corrections)
 /** a paragraph's runs as the format writes them: its tracking the paragraph's (its most letters' in the text face, else
  *  its runs'), a run's only where it differs (code in prose: Higher CS 2021's −36); its kern 0, printed unkerned;
  *  private fields gone */
@@ -147,70 +130,61 @@ function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[],
   }
 }
 
-/** the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
- *  slot holding them (a slot's in what it shows: fills); one matching nothing is stale */
-function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]][], letters: ReadonlyMap<ObjIR, number[] | null>): { fills: Map<ObjIR, string>; stale: Correction[] } {
-  const fills = new Map<ObjIR, string>(), stale: Correction[] = [];
-  for (const c of ofQuestion(ctx.course, ctx.spec().id)) {
-    const [s, frames] = sided.find(([x]) => x.doc === c.doc) ?? [null, []], pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
+/** the question's box patches that show or set (patches.ts), before re-setting: each slot printed wholly inside the box
+ *  shows what it says (a slot's fill), each text inside it shows its letters letter for letter and takes its run
+ *  properties; one that takes nothing is stale -> the slots' fills, the texts changed, the stale */
+function applyBoxPatches(patches: readonly Boxed[], sided: readonly [Side, FrameIR[]][]): { fills: Map<ObjIR, string>; edited: Set<ObjIR>; stale: Stale[] } {
+  const fills = new Map<ObjIR, string>(), edited = new Set<ObjIR>(), stale: Stale[] = [];
+  for (const p of patches) {
     let hit = false;
-    if (s && pins) for (const f of frames) for (const [o] of objectsOf(f.objects)) {
-      if (o.printed.page !== c.page || hit) continue;
-      if (o.t === "text") {
-        const ks = letters.get(o);
-        if (!ks || !pins.every((k) => ks.includes(k))) continue;
-        hit = true;
-        const at = pins.map((k) => ks.indexOf(k));
-        if (c.track !== undefined && !trackWord(o, pins, c.track)) { hit = false; continue; }
-        if (c.show !== undefined) {                   // (letter for letter: the text's letters in its runs' characters)
-          const want = [...c.show].filter((x) => x.trim());
-          if (want.length !== at.length) { hit = false; continue; }
-          let j = 0;
-          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
-        }
-      } else if (o.t === "slot") {
-        const b = o.printed.box, pg = ctx.page(s.doc, c.page);
-        if (!pins.every((k) => pg.glyphs.x[k]! >= b[0] - PIN && pg.glyphs.x[k]! <= b[2] + PIN && pg.glyphs.y[k]! >= b[1] - PIN && pg.glyphs.y[k]! <= b[3] + PIN)) continue;
-        hit = true;
-        if (c.show !== undefined) fills.set(o, c.show);
+    for (const f of sided.find(([s]) => s.side === p.side)?.[1] ?? []) for (const [o] of objectsOf(f.objects)) {
+      if (o.printed.page !== p.page || !inside(o.printed.box, asMove(p))) continue;
+      if (o.t === "slot" && p.show !== undefined) { fills.set(o, p.show); hit = true; }
+      if (o.t !== "text") continue;
+      if (p.show !== undefined) {                     // (letter for letter: the text's letters in its runs' characters)
+        const want = [...p.show].filter((x) => x.trim()), have = o.paras.flatMap((q) => q.runs.flatMap((r) => [...(r.s ?? "")].filter((ch) => ch.trim() && !isSelector(ch))));
+        if (want.length !== have.length) continue;
+        let j = 0;
+        for (const q of o.paras) for (const r of q.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : want[j++]!)).join("");
       }
+      if (p.set) for (const q of o.paras) q.runs = q.runs.map((r) => ({ ...r, ...p.set }));
+      edited.add(o);
+      hit = true;
     }
-    if (!hit) stale.push(c);
+    if (!hit) stale.push({ side: p.side, what: `p${p.page} [${p.box.join(", ")}] ${p.show !== undefined ? `shows "${p.show}"` : "sets"} on nothing` });
   }
-  return { fills, stale };
+  return { fills, edited, stale };
 }
 
-/** words a printed paper lost or misprinted, put right by hand (the course's text_overrides.json: {question id: [{piece
- *  ("stem", "a.i", "ms.<key>" for a marking row), after (the words a run ends with, once in the piece) or was (a run's
- *  whole text or a formula run's whole LaTeX, or a paragraph's its runs spell, once in the piece: revised AH Biology 2014
- *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box; nth, the
- *  nth of several alike still there, in the frame's order, from 1: a line's three "/" printed apart), runs
- *  (text runs and line breaks put in after it, or in its place, a formula's keeping its printed box), w (the text's width,
- *  where runs join a printed line's words set as texts apart: old Higher Biology 2012 MS Q5's), why}]}; nothing
- *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
- *  Q8's scheme headed with question 7's number and words), before re-setting; the frame grows under the text
- *  (compact.js) -> those whose words are not found once (stale), and the texts they changed (their letters no longer the
- *  print's one for one: the comparison takes them as known) */
-function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): { stale: string[]; edited: Set<ObjIR> } {
-  const stale: string[] = [], edited = new Set<ObjIR>();
-  for (const fix of textFixes(ctx)) {
-    const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
-    const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
-    const spots: [TextIR, Run[], number, number, ObjIR | null][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)
+/** the question's patches of a found run (patches.ts: words a printed paper lost or misprinted: revised AH Biology 2014
+ *  Q1's axis labels printed twice, read "11000"; N5 Applications 2022 MS Q7's denominator printed as an empty box; HP
+ *  2019 P2 Q3's scheme cell cut off at its foot; nth, one of several alike: a line's three "/" printed apart), before
+ *  re-setting: the run (a run's whole text, a formula run's whole LaTeX, or a paragraph's its runs spell) replaced, the
+ *  text's width set (where runs join a printed line's words set as texts apart: old Higher Biology 2012 MS Q5's), its
+ *  runs' properties set; the frame grows under the text (compact.js) -> those not found once (stale), and the texts
+ *  they changed (their letters no longer the print's one for one: the comparison takes them as known) */
+function applyFound(patches: readonly Found[], pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): { stale: Stale[]; edited: Set<ObjIR> } {
+  const stale: Stale[] = [], edited = new Set<ObjIR>();
+  for (const fix of patches) {
+    const style = fix.side === "ms" ? mstyle : pstyle, frame = (fix.side === "ms" ? msFrames : pieces).find((f) => f.key === fix.piece && f.side !== "head");
+    const spots: [TextIR, Run[], number, number, ObjIR | null][] = [];   // (the run, or a paragraph's runs, in its place)
     if (frame && style) for (const [o, holder] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) {
-      p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was || r.tex === fix.was) spots.push([o, p.runs, put ? k + 1 : k, put ? 0 : 1, holder]); });
-      if (!put && p.runs.length > 1 && p.runs.every((r) => r.s !== undefined) && p.runs.map((r) => r.s).join("") === fix.was) spots.push([o, p.runs, 0, p.runs.length, holder]);
+      p.runs.forEach((r, k) => { if (r.s === fix.text || r.tex === fix.text) spots.push([o, p.runs, k, 1, holder]); });
+      if (p.runs.length > 1 && p.runs.every((r) => r.s !== undefined) && p.runs.map((r) => r.s).join("") === fix.text) spots.push([o, p.runs, 0, p.runs.length, holder]);
     }
     const pick = fix.nth === undefined ? (spots.length === 1 ? 0 : -1) : fix.nth - 1;   // (nth: one of several alike, the frame's order)
-    if (!spots[pick]) { stale.push(`text_overrides.json ${fix.piece} "${fix.was ?? fix.after}"${fix.nth ? ` #${fix.nth}` : ""} found ${spots.length} times`); continue; }
+    if (!spots[pick]) { stale.push({ side: fix.side, what: `${fix.piece} "${fix.text}"${fix.nth ? ` #${fix.nth}` : ""} found ${spots.length} times` }); continue; }
     const [t, runs, at, n, holder] = spots[pick]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
-    const formula = n === 1 && runs[at]!.tex !== undefined ? runs[at]! : null;   // (a formula's LaTeX put right keeps its printed box and settings)
-    runs.splice(at, n, ...fix.runs.map((r) => (formula && r.tex !== undefined ? { ...formula, ...r } : { ...r })));
+    if (fix.runs) {
+      const formula = n === 1 && runs[at]!.tex !== undefined ? runs[at]! : null;   // (a formula's LaTeX put right keeps its printed box and settings)
+      runs.splice(at, n, ...fix.runs.map((r) => (formula && r.tex !== undefined ? { ...formula, ...r } : { ...r })));
+    }
     if (t.paras.every((p) => !p.runs.length)) {     // (a text left with no runs goes: a stretched line's words, joined into its first)
       const list = holdingList(frame!, holder, t);
       list.splice(list.indexOf(t), 1);
       continue;
     }
+    if (fix.set) for (const p of t.paras) p.runs = p.runs.map((r) => ({ ...r, ...fix.set }));
     if (fix.w !== undefined) t.w = fix.w;             // (its width too: a line's words printed as texts apart, joined into the first)
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
@@ -238,12 +212,12 @@ interface Assembled {
   atOf: Map<ObjIR, number[]>;                       // (where each object printed in its frame: before re-setting)
   figureOf: Map<number, { s: Side; f: FigureObj }>;
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
-  edited: Set<ObjIR>;                               // (the texts the course's text overrides changed)
-  fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
-  moves: Move[]; moved: Set<ObjIR>;                 // (the course's moves.json's, its drops too, and the objects they moved whole)
+  edited: Set<ObjIR>;                               // (the texts the course's patches changed)
+  fills: Map<ObjIR, string>;                        // (a slot's fill a patch sets)
+  moves: Move[]; moved: Set<ObjIR>;                 // (the patches' moves and removals, and the objects they moved whole)
 }
 
-/** each side claimed and its frames built; the corrections and text overrides; the old paper's grid move, the re-set
+/** each side claimed and its frames built; the patches before re-setting; the old paper's grid move, the re-set
  *  sides and the scheme's label columns; the options grouped */
 function assembleSides(ctx: QuestionContext): Assembled {
   const spec = ctx.spec(), course = ctx.course, q = Number(/_q(\d+)$/.exec(spec.id)![1]);
@@ -269,10 +243,11 @@ function assembleSides(ctx: QuestionContext): Assembled {
   for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
   const held = (t: TextIR) => { const b = boxes.get(t); return !!b && heldAlong(t, b.lh); };   // (a text the comparison holds to its
                                                                                               //  printed places along: re-setting too)
-  const { fills, stale } = applyCorrections(ctx, sided, letters), { stale: lost, edited } = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
-  if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
-    ...lost.map((what) => ({ side: "paper" as const, what }))] };
-  const moves = movesOf(ctx);
+  const patches = patchesOf(ctx), inBoxes = patches.filter(boxed);
+  const shown = applyBoxPatches(inBoxes.filter((p) => p.show !== undefined || p.set), sided), set = applyFound(patches.filter(found), pieces, msFrames, pstyle, mstyle);
+  const fills = shown.fills, edited = new Set([...shown.edited, ...set.edited]), stale = [...shown.stale, ...set.stale];
+  if (stale.length) work.corrections = { stale };
+  const moves = inBoxes.filter((p) => p.move || p.remove).map(asMove);
   handMoves(ctx, moves.filter((m) => m.drop), sided, work);   // (before re-setting: nothing set round what is left out)
   const ticking = spec.type === "mcq" && !!course.series(spec.paper).ticks;
   const plans = spec.type === "mcq" && !ticking ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
@@ -307,7 +282,7 @@ function assembleSides(ctx: QuestionContext): Assembled {
   return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, figureOf, letters, boxes, fills, edited, ticks, moves, moved };
 }
 
-/** the course's moves (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
+/** the patches' moves and removals (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
  *  re-setting), or left out of what holds it (a drop): its frame, its table cell or its figure (a scheme's objects all
  *  stand in cells: N5 Computing Science 2022 MS Q13's ∞; a figure's file whose ink is all dropped goes with it); one that
  *  takes no object and no ink of a figure is stale (work.corrections) -> the objects moved */
@@ -328,7 +303,7 @@ function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly
     };
     for (const f of frames) take(f.objects);
     if (!n && s && !opsIn(ctx.page(s.doc, mv.page), ctx.doc(s.doc).raw.pages[mv.page]!, [mv]).size)
-      ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `moves.json p${mv.page} [${mv.box.join(", ")}] ${mv.drop ? "drops" : "moves"} nothing` });
+      ((work.corrections ??= { stale: [] }).stale).push({ side: mv.side, what: `p${mv.page} [${mv.box.join(", ")}] ${mv.drop ? "removes" : "moves"} nothing` });
   }
   return moved;
 }

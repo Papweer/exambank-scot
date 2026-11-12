@@ -1,8 +1,9 @@
 {
  "old_higher_2009_p2_q14": [
   {
+   "side": "paper",
    "piece": "a",
-   "was": "Volume of 0·︀1 mol l",
+   "text": "Volume of 0·︀1 mol l",
    "runs": [
     {
      "s": "Volume of 0·︀1 mol l",
@@ -12,8 +13,9 @@
    "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list; its superscript 3, printed thrice in the part, cannot be told apart)"
   },
   {
+   "side": "paper",
    "piece": "a",
-   "was": "–1",
+   "text": "–1",
    "runs": [
     {
      "s": "–1",
@@ -25,8 +27,9 @@
    "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list; its superscript 3, printed thrice in the part, cannot be told apart)"
   },
   {
+   "side": "paper",
    "piece": "a",
-   "was": "sodium hydroxide to",
+   "text": "sodium hydroxide to",
    "runs": [
     {
      "s": "sodium hydroxide to",
@@ -36,8 +39,9 @@
    "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list; its superscript 3, printed thrice in the part, cannot be told apart)"
   },
   {
+   "side": "paper",
    "piece": "a",
-   "was": "neutralise 20 cm",
+   "text": "neutralise 20 cm",
    "runs": [
     {
      "s": "neutralise 20 cm",
@@ -47,8 +51,9 @@
    "why": "Part (a)'s graph: its axis title, a line of seven words, stood as prose in the house face beside its serif ticks; set in sqa-serif as printed (the maintainer's list; its superscript 3, printed thrice in the part, cannot be told apart)"
   },
   {
+   "side": "paper",
    "piece": "a",
-   "was": " acid",
+   "text": " acid",
    "runs": [
     {
      "s": " acid",
@@ -60,8 +65,9 @@
  ],
  "revised_higher_2012_p2_q3": [
   {
-   "piece": "ms.b",
-   "was": "\\frac{50}{0.00145}",
+   "side": "ms",
+   "piece": "b",
+   "text": "\\frac{50}{0.00145}",
    "runs": [
     {
      "tex": "\\kern-0.07em\\raise{0.225em}{\\dfrac{50}{\\kern0.63em0.00145\\kern0.63em}}",
@@ -69,6 +75,20 @@
     }
    ],
    "why": "a typed fraction, its parts Arial 9 pt in an 11 pt line under a 45 pt bar, read as a fraction in the line drawn at the script share (7.8 pt) with a bar to its parts: set at its parts' printed size, its bar as long as printed, as the same line's 50000/1.45 is drawn (the maintainer's review of 2026-11-05); raised 0.225 em onto its print, where display shifts set it 2.2 pt deeper, and kerned 0.07 em to the print's 3.3 pt after \"ratio\" (it follows the re-set words, not the print's x) (the website session's recheck: the row grew 2.2 pt)"
+  }
+ ],
+ "old_higher_2010_p2_q1": [
+  {
+   "side": "paper",
+   "page": 8,
+   "box": [
+    499.5,
+    365.5,
+    515.5,
+    379.5
+   ],
+   "remove": true,
+   "why": "a question without parts that prints both its mark \"2\" and its total \"(2)\" under it, the only one of the old layout's: the total, furniture where a question has parts, left out so its mark shows once"
   }
  ]
 }

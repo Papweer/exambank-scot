@@ -24,7 +24,7 @@
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is accounted for at
 // both ends: printed letters past the last drawn one, or drawn letters past the last printed one, fail the text (but
-// one a text override changed; a last word deleted was flagged 0 times in 111).
+// one a patch changed; a last word deleted was flagged 0 times in 111).
 
 import { and, andNot, at, blobs, crop, dilate, inkRows, mask, or, overlap, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import type { Word } from "../../site/js/core/layout.js";
@@ -102,7 +102,7 @@ export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
   lw?: string;                       // each printed letter bold ("1") or not: none in a work file made before it (not weighed so)
-  edited?: boolean;                  // the course's text overrides changed it: its letters are not counted against the print's
+  edited?: boolean;                  // the course's patches changed it: its letters are not counted against the print's
   raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
   sides: InkSides; scale: number;    // px/pt
   printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px

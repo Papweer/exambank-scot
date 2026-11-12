@@ -1,8 +1,9 @@
 {
  "modern_2018_p1_q4": [
   {
-   "piece": "ms.q",
-   "was": "\\left(\\rule[-1.91em]{0em}{4.32em}5\\right)",
+   "side": "ms",
+   "piece": "q",
+   "text": "\\left(\\rule[-1.91em]{0em}{4.32em}5\\right)",
    "runs": [
     {
      "tex": "\\left(\\begin{gathered}5\\\\[0.3em]\\phantom{0}\\\\[0.3em]\\phantom{0}\\end{gathered}\\right)"
@@ -11,8 +12,9 @@
    "why": "Note 2's one correct component, printed in its place in an otherwise empty column vector: read as a lone entry in tall brackets, centred; the only such vector in the bank"
   },
   {
-   "piece": "ms.q",
-   "was": "\\left(\\rule[-2.01em]{0em}{4.52em}-9\\right)",
+   "side": "ms",
+   "piece": "q",
+   "text": "\\left(\\rule[-2.01em]{0em}{4.52em}-9\\right)",
    "runs": [
     {
      "tex": "\\left(\\begin{gathered}\\phantom{0}\\\\[0.3em]-9\\\\[0.3em]\\phantom{0}\\end{gathered}\\right)"
@@ -21,8 +23,9 @@
    "why": "Note 2's one correct component, printed in its place in an otherwise empty column vector (its middle row)"
   },
   {
-   "piece": "ms.q",
-   "was": "\\left(\\rule[-1.98em]{0em}{4.47em}2\\right)",
+   "side": "ms",
+   "piece": "q",
+   "text": "\\left(\\rule[-1.98em]{0em}{4.47em}2\\right)",
    "runs": [
     {
      "tex": "\\left(\\begin{gathered}\\phantom{0}\\\\[0.3em]\\phantom{0}\\\\[0.3em]2\\end{gathered}\\right)"

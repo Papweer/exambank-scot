@@ -1,8 +1,9 @@
 {
  "revised_ah_2014_p2_q1": [
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "8·.00",
+   "text": "8·.00",
    "runs": [
     {
      "s": "8·0"
@@ -11,8 +12,9 @@
    "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
   },
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "2·.00",
+   "text": "2·.00",
    "runs": [
     {
      "s": "2·0"
@@ -21,8 +23,9 @@
    "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
   },
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "11000",
+   "text": "11000",
    "runs": [
     {
      "s": "100"
@@ -31,8 +34,9 @@
    "why": "Figure 1's axis labels are printed twice, a \"·\" layer and a 12 pt \".\" one; where the reader joined the two copies the label reads letter by letter from both, so it is set from the first layer's"
   },
   {
+   "side": "paper",
    "piece": "stem",
-   "was": "-–11000",
+   "text": "-–11000",
    "runs": [
     {
      "s": "–100"
@@ -43,8 +47,9 @@
  ],
  "old_ah_2009_p3_q4": [
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀7",
+   "text": "0·︀7",
    "runs": [
     {
      "s": "0·︀7",
@@ -55,8 +60,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀6",
+   "text": "0·︀6",
    "runs": [
     {
      "s": "0·︀6",
@@ -67,8 +73,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀5",
+   "text": "0·︀5",
    "runs": [
     {
      "s": "0·︀5",
@@ -79,8 +86,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀4",
+   "text": "0·︀4",
    "runs": [
     {
      "s": "0·︀4",
@@ -91,8 +99,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀3",
+   "text": "0·︀3",
    "runs": [
     {
      "s": "0·︀3",
@@ -103,8 +112,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀2",
+   "text": "0·︀2",
    "runs": [
     {
      "s": "0·︀2",
@@ -115,8 +125,9 @@
    "why": "Part (d)'s graph: its value column stands further from the figure than its serif axis title, so it was set in the house face beside it; set in sqa-serif as printed (the maintainer's list)"
   },
   {
+   "side": "paper",
    "piece": "d",
-   "was": "0·︀1",
+   "text": "0·︀1",
    "runs": [
     {
      "s": "0·︀1",
@@ -129,8 +140,9 @@
  ],
  "old_ah_2012_p4_q2": [
   {
-   "piece": "ms.a",
-   "was": "individually",
+   "side": "ms",
+   "piece": "a",
+   "text": "individually",
    "runs": [
     {
      "s": "individually characteristic / highly repeatable / outside body /"
@@ -140,55 +152,95 @@
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "characteristic",
+   "side": "ms",
+   "piece": "a",
+   "text": "characteristic",
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "highly",
+   "side": "ms",
+   "piece": "a",
+   "text": "highly",
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "repeatable",
+   "side": "ms",
+   "piece": "a",
+   "text": "repeatable",
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "outside",
+   "side": "ms",
+   "piece": "a",
+   "text": "outside",
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "body",
+   "side": "ms",
+   "piece": "a",
+   "text": "body",
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "/",
+   "side": "ms",
+   "piece": "a",
+   "text": "/",
    "nth": 1,
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "/",
+   "side": "ms",
+   "piece": "a",
+   "text": "/",
    "nth": 1,
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
   },
   {
-   "piece": "ms.a",
-   "was": "/",
+   "side": "ms",
+   "piece": "a",
+   "text": "/",
    "nth": 1,
    "runs": [],
    "why": "(b)(i)'s first line printed with its spaces stretched, each word a text at its place, its last \"/\" past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
+  }
+ ],
+ "revised_ah_2015_p2_q1": [
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    108,
+    151,
+    244,
+    179
+   ],
+   "move": [
+    11.34,
+    0
+   ],
+   "why": "Figure 3's title, printed a tab after \"Figure 3:\": the grid move gave \"Figure 3:\" (before every column) the number column's +1.49 pt and the title (in the part column) its -9.85, so it ran into the label; moved back to its printed gap, the one heading the move splits in every course (the maintainer's review of 2026-11-11)"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    238.5,
+    227,
+    288,
+    316
+   ],
+   "move": [
+    11.34,
+    0
+   ],
+   "why": "Figure 3's key texts, printed beside the key's marks: reaching past the graph's box they took the sub column's -9.86 pt and the graph the number column's +1.49, so \"constant\" ran over its mark; moved back with the graph (the maintainer's review of 2026-11-11)"
   }
  ]
 }

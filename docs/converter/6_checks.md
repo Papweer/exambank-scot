@@ -44,7 +44,7 @@ can a `side`, `piece`, `ids`, `text` or `box`, so it is marked where found. Any 
 
 - **`spec`** fails a region on a page its document lacks.
 - **`claims`** only counts; coverage turns the counts into failures.
-- **`export`** assembles the question and computes its digest. A stale correction or text override is `correction`. A
+- **`export`** assembles the question and computes its digest. A stale patch is `correction`. A
   figure file a browser would draw wrong (`svgFaults()`: a missing reference, a pattern painting nothing) is `figure`.
   These stop export-site, so review reasons live elsewhere.
 
@@ -138,7 +138,7 @@ malformed.
 
 ### maths
 
-`checks/maths.ts`: each formula against its print, except one a text override replaced (`replacedFormulas`). It fails
+`checks/maths.ts`: each formula against its print, except one a patch replaced (`replacedFormulas`). It fails
 with its worst reason:
 
 | Code | Fails when |
@@ -233,7 +233,7 @@ fails:
 - **heavier or lighter**: summed darkness `WEIGHT` times off.
 
 **Every letter at both ends.** Drawn letters pair with printed in order, so a text running out either way fails, unless
-`edited` by a text override.
+`edited` by a patch.
 
 A word off only because a formula before it is wider gets one finding on the formula: "formula drawn N pt wider than
 printed, carrying M words".
@@ -482,8 +482,7 @@ A flag goes for good by a change at its cause, then `convert` and `compare`:
 | Cause | Where it is fixed |
 |---|---|
 | A converter rule that misreads | The converter, by a general rule |
-| A misprint, or a one-off that runs into something | `corrections.json` ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
-| Words a paper lost, a misprinted run | `text_overrides.json` |
+| A misprint, words a paper lost, a one-off that looks wrong | `patches.json` ([5_assembly.md](5_assembly.md#patches)) |
 | Characters printed as outlines or pictures | The Outlines tab |
 | A label, marks or number the index cannot read | `index_overrides.json` ([2_index.md](2_index.md#overrides)) |
 | A wrong label | The classification file ([../courses/classification.md](../courses/classification.md)) |

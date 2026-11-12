@@ -1,4 +1,4 @@
-// Types for compact.js (the converter's re-setting and text overrides compact with the editor's own push-down)
+// Types for compact.js (the converter's re-setting and patches compact with the editor's own push-down)
 import type { Obj } from "./frame.js";
 export const ABOVE: number;
 export interface Anchor<O = Obj> { to: O; line: number; dy: number }

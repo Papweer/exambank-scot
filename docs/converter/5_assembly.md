@@ -15,7 +15,7 @@ Contents:
 - [Answer space](#answer-space)
 - [Scheme frames](#scheme-frames)
 - [Merged frames](#merged-frames)
-- [Corrections and text overrides](#corrections-and-text-overrides)
+- [Patches](#patches)
 - [Multiple-choice options](#multiple-choice-options)
 - [Re-setting](#re-setting)
 - [Ids and the question file](#ids-and-the-question-file)
@@ -45,7 +45,7 @@ Contents:
 | `assemble/frame.ts` | `buildFrame`, `numberEdge`, `answerSpaces` |
 | `assemble/scheme.ts` | `schemeFrames`, `headFrame` |
 | `index/schemegrid.ts` | A scheme page's columns ([2_index.md](2_index.md#a-schemes-columns)) |
-| `assemble/options.ts`, `textfixes.ts`, `moves.ts` | Options; text overrides; moves |
+| `assemble/options.ts`, `patches.ts`, `moves.ts` | Options; patches; the ink a patch moves |
 | `reset/reset.ts`, `rooms.ts`, `fit.ts` | Re-setting a side; how far a line may run; the fit |
 | `reset/overlaps.ts`, `strokes.ts`, `grid.ts`, `labelcols.ts` | New collisions; labels at strokes; an old paper's grid; scheme label columns |
 | `render/svg.ts`, `pictures.ts`, `layers.ts`, `selections.ts` | Figure files by replay; pictures; printed planes |
@@ -61,7 +61,7 @@ Steps 1-9 are `assembleSides`, step 10 the `QuestionWriter`.
 3. **Frames.** `buildFrame` per paper piece; `schemeFrames`.
 4. **As printed.** Each object's box and frame height are noted before anything moves. Each text's letters are paired
    with their glyphs (`printedLetters`), with box, face (`faceCode`) and whether bold (`lw`), for the comparison.
-5. **Corrections and text overrides.**
+5. **Patches** before re-setting: found runs, `set`, `show`, `remove`.
 6. **Multiple choice:** what each option holds is planned (`planOptions`).
 7. **Re-setting the paper** where needed: `gridMove`, then `resetFrames`.
 8. **The scheme:** `widenLabels` on every scheme, then `resetFrames` where needed.
@@ -171,30 +171,34 @@ A merged piece is one frame under its first part's key; the others are `{"same":
 slots, has no mark of its own, and shows no rule or highlight. The site draws it wherever any part is shown; the editor
 edits it under its first part.
 
-## Corrections and text overrides
+## Patches
 
-Both apply to the frames as printed, before re-setting.
+**`courses/<c>/patches.json`** (`assemble/patches.ts`): every hand fix of what a question shows, one entry each (the
+user, 2026-11-12: in place of corrections.json, text_overrides.json and moves.json):
+`{id: [{side, piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, why}]}`.
 
-- **`courses/<c>/corrections.json`**: `{"corrections": [{q, doc, page, text, at, show?, track?, upright?, why}]}`,
-  pinned to the glyphs from `at`. `show` replaces characters letter for letter or what a slot shows. `upright` sets a
-  turned glyph upright where its ink prints. `track` gives the word its own tracking. A match of nothing fails `export`.
-- **`courses/<c>/text_overrides.json`**: words a paper lost or misprinted, `{id: [{piece, after | was, runs, w?,
-  why}]}`. `piece` is a paper piece's key or `ms.<key>`. The runs go after the run ending with `after`, or replace the
-  run (or formula's LaTeX, or paragraph) spelling `was`, found exactly once. `w` sets the text's width. The text and its
-  frame grow (`compact.js`). Found 0 or 2+ times fails the stage. `assemble/textfixes.ts` reads it.
+What it changes, one of:
+- **`piece`, `text`**: the run of a text in that frame spelling `text` (a formula run's LaTeX, or a paragraph's runs
+  together), found once; `nth` picks one of several alike, in the frame's order, from 1. `piece` is a paper piece's key
+  or a scheme row's.
+- **`page`, `box`**: what prints wholly inside the box, on that page of the side's document (pages from 0, page
+  coordinates): objects, and a figure's ink.
 
-### Moves
+How:
+- **`runs`** (a found run): replaced by these, a formula's keeping its printed box; a text left with none goes. **`w`**:
+  the text's width. The text and its frame grow (`compact.js`).
+- **`set`**: run properties every run of the found text, or of each text in the box, takes (`{"font": "serif"}`,
+  `{"track": -20}`).
+- **`show`** (a box): what a slot inside shows, or a text's letters, letter for letter (a misprinted label).
+- **`move`** (a box): `[dx, dy]` pt, after re-setting. An object wholly inside moves where it stands, in its frame, a
+  table's cell or a figure; a figure's ink inside moves within its file, by op and clip (`opsIn`, `shifts`, replay's
+  `shift`). The work file's selections carry them, so a move opens no review side.
+- **`remove`** (a box): what prints inside is left out before re-setting: objects, figure ink, and the ops from the
+  selections. It is for print a hand-set text takes over.
 
-**`courses/<c>/moves.json`** (`assemble/moves.ts`): what prints inside a box drawn moved, by hand, where re-setting left
-it off and no rule can say where: `{id: [{side, page, box, dx, dy, why}]}`, in page coordinates. An object wholly inside
-moves where it stands, in its frame, a table's cell or a figure; a figure's ink inside moves within its file, by op and clip (`opsIn`, `shifts`, replay's `shift`).
-The work file's selections carry them, so a move opens no review side. A move of nothing fails the stage.
-
-A **drop** (`{side, page, box, drop: true, why}`) leaves out what prints inside: objects before re-setting, figure ink,
-and the ops from the selections. It is for print a hand-set text takes over.
-
-Only a one-off with no good general handling goes in any of these: never a pattern or converter weakness, and spacing
-only where it looks visibly wrong.
+Found runs, `set` and `show` apply to the frames as printed, before re-setting. A patch that finds nothing fails
+`export` (`correction`); one of the wrong form fails the course. Only a one-off with no good general handling goes here:
+never a pattern or converter weakness, and only where the page looks wrong.
 
 ## Multiple-choice options
 

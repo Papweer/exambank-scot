@@ -45,7 +45,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `course_reports.json`, `item_stats.json` | What the reports and item statistics say | `tools/reports.py`, `tools/itemstats.py` | yes |
 | `answer_space.json` | A booklet course's space per part | `tools/answer_space.py` | yes |
 | `index_overrides.json`, `credit_overrides.json` | What the index cannot read | hand | yes |
-| `corrections.json`, `text_overrides.json`, `moves.json`, `outlines.json` | One-off fixes and accepted readings | hand, the review page | yes |
+| `patches.json`, `outlines.json` | One-off fixes and accepted readings | hand, the review page | yes |
 | `review.json` | Verdicts | the review server | yes, on its own |
 | `pipeline/` | Caches, export, reports, snapshots | the pipeline | no |
 
@@ -262,9 +262,7 @@ the failures again. When a block is done, run every course and read each differe
 | Hand fix | File | When |
 |---|---|---|
 | A glyph's name | `shared/glyph_keys.json` | A glyph nothing names; `names.ts` proposes |
-| A one-off | `corrections.json` | A visible problem with no general handling ([5_assembly.md](../converter/5_assembly.md#corrections-and-text-overrides)) |
-| Printed out of place | `moves.json` | [Moves](../converter/5_assembly.md#moves) |
-| Words lost or misprinted | `text_overrides.json` | Text cut off in print, or a misprint `show` cannot give |
+| A one-off that looks wrong | `patches.json` | Words lost or misprinted, a misprinted label, a face, something out of place, print to leave out ([5_assembly.md](../converter/5_assembly.md#patches)) |
 | Outline characters | `outlines.json` | The Outlines tab; `acceptreadings.ts C` accepts those read surely |
 
 What costs time:
@@ -291,7 +289,7 @@ Pitfalls:
 - A long column title wraps its middle words: the titles take them.
 - A run printing nothing on one core is stuck on one document: look at threads, then time its pages.
 - Options not found fail structure: letters where the reader does not look need a general rule.
-- `corrections.json` is for one-offs only, never a pattern or weakness.
+- `patches.json` is for one-offs only, never a pattern or weakness.
 
 ## 5. The classification
 

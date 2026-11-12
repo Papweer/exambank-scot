@@ -71,7 +71,7 @@ Contents:
 | [converter/2_index.md](converter/2_index.md) | Stage 2: the index: questions and their regions, the scheme, part labels and trees, marks and facts, supplementary sheets, credits, overrides, the gate |
 | [converter/3_structure.md](converter/3_structure.md) | Stage 3: structure: the claim order and ledger, merged parts, slots, tables, underlines, answer space, text sections and runs (tracking, kerning, spaces), figures, option letters |
 | [converter/4_formulas.md](converter/4_formulas.md) | Stage 4: formulas: the reader, LaTeX, each formula's own settings, a document's equation style, MathJax and its tuning, the maths check, the fits |
-| [converter/5_assembly.md](converter/5_assembly.md) | Stage 5: frames, answer space, scheme frames, corrections and text overrides, options, re-setting, the question and work files, figure files, the site export |
+| [converter/5_assembly.md](converter/5_assembly.md) | Stage 5: frames, answer space, scheme frames, patches, options, re-setting, the question and work files, figure files, the site export |
 | [converter/6_checks.md](converter/6_checks.md) | Stage 6: the checks and their codes, the comparison, the review list, the review page, verdicts and digests, how a flag is cleared |
 | [courses/adding_a_course.md](courses/adding_a_course.md) | Adding a course step by step: what a course owns, `course.json`, the index, conversion, the classification, the export and the site |
 | [courses/subjects.md](courses/subjects.md) | The SQA subjects: what the site leaves out, the courses in the bank, what the site handles and what is still to build, exam changes, where the papers are, permission |
@@ -103,9 +103,8 @@ The standing rules a change to the project keeps. Each file's Decisions section 
 - **General rules, never code for one question.** A converter rule is about the documents: their faces, layouts and
   editors. When a measure varies for no visible reason, find its cause in the raw data (glyphs, faces, spaces, ink)
   before fitting a value to it. A per-document value is used only for a real per-document setting, and its cause is
-  named. A one-off of one paper with a visible problem goes in that course's `corrections.json` or
-  `text_overrides.json`, pinned to its glyphs; patterns of the papers and weaknesses of the converter never do
-  ([converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)). The census
+  named. A one-off of one paper with a visible problem goes in that course's `patches.json`; patterns of the papers and weaknesses of the converter never do
+  ([converter/5_assembly.md](converter/5_assembly.md#patches)). The census
   ([converter/run_and_tools.md](converter/run_and_tools.md#the-census)) finds rules that fire in three questions or
   fewer.
 - **Targets are floors.** Thresholds stay tight and are not loosened to clear flags. The checks clear only what they
