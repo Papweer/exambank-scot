@@ -3,7 +3,7 @@
 // the rules a patch adds.
 //   columnEdge(pg, rect) -> a two-column page's column's edge
 
-import { isSpace } from "../core/chars.ts";
+import { isAlnum, isSpace } from "../core/chars.ts";
 import { boxOf, meets as near, r2, union, type Box } from "../core/geom.ts";
 import { hasSerifChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
@@ -299,7 +299,8 @@ export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
   const g = cl.pg.glyphs, labels = new Set(cl.out.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
   const serif = (r: Run) => {
     const ks = (r._g ?? []).filter((k) => k >= 0);
-    return r.s !== undefined && r.font === undefined && ks.length > 0 && ks.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...r.s].every((c) => isSpace(c) || hasSerifChar(c))
+    return r.s !== undefined && r.font === undefined && ks.length > 0 && [...r.s].every((c) => isSpace(c) || hasSerifChar(c))
+      && ks.every((k) => TIMES.includes(fonts[g.font[k]!]!.family) || !isAlnum(g.c[k]!))   // (its signs from any face: Symbol's "×" in "1 × 10")
       && /[\p{L}\p{N}]/u.test(r.s);   // (signs alone keep the house face's traced ones: Times' × drawn 0.69 of the printed ink, Higher
   };                                  //  Mathematics 2015 MS's marks)
   const set = (t: TextObj) => { let any = false; for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? (any = true, { ...r, font: "serif" as const }) : r)); return any; };

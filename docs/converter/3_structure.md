@@ -100,7 +100,7 @@ Then `claimRegion` for each piece's regions, in order:
 | 4 | `claimAnswers` | Answer lines and boxes (ruled courses); working notes | `ANSWER`, `NOTE` |
 | 5 | `claimTexts` | The glyphs nobody owns; each section takes its underlines and formulas | `TEXT` |
 | 6 | `claimFigures` | The drawings and pictures nobody owns, with their labels | `FIGURE`, `IMAGE` |
-| | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif, and then its other serif texts printed wholly within it; a run of signs alone keeps the house face's signs | |
+| | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif, and then its other serif texts printed wholly within it; a run of signs alone keeps the house face's signs, and a run's signs may come from another face (Symbol's × in "1 × 10") | |
 | 7 | `placeInCells` | Nothing: each cell takes the objects inside it | |
 | 8 | `schemeRules` | Nothing: on a scheme, frame rules no table draws become line shapes | |
 | 9 | `addRules` | Nothing: the rules a patch adds, cut to its box, become line shapes of the region holding its centre | |
