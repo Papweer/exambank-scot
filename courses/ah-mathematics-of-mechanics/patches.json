@@ -39,32 +39,6 @@
    "why": "mark 7's |QrP|², printed as mark 6's, read Q^r P: as printed (the maintainer's review of 2026-11-06)"
   }
  ],
- "modern_2016_p1_q16": [
-  {
-   "side": "ms",
-   "page": 23,
-   "box": [
-    119.0,
-    82.58,
-    124.0,
-    102.24
-   ],
-   "add": "upright",
-   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
-  },
-  {
-   "side": "ms",
-   "page": 23,
-   "box": [
-    536.0,
-    82.91,
-    541.0,
-    102.24
-   ],
-   "add": "upright",
-   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
-  }
- ],
  "modern_2021_p1_q14": [
   {
    "side": "ms",

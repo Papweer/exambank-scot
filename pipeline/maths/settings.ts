@@ -6,6 +6,8 @@
 //     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
 //     that best puts its glyphs where printed, where it differs from the style's by KEEP or more
+//   fractionParts(expect, t, size, num, style, fractions) -> {n1?, d1?}: its display fraction's numerator and denominator
+//     shifts (num1, denom1), where its parts print PART_KEEP or more off where its style sets them
 // Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Times New Roman's
 // traced digits (glyphs.json's serif); upright
 // letters in a sans face in the house face. An unnamed font (MathType's) is judged by whose widths its letters print on
@@ -19,12 +21,13 @@ import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import { lookOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { drawnPlaces, printedPlaces } from "./places.ts";
+import { drawnPlaces, places, printedPlaces } from "./places.ts";
 import { growRun, OVER_HEADS } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
-import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
+import { numberShare, TERMES_PARAMS, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
+import type { FractionKind } from "./latex.ts";
 
 const SS_KEEP = 0.02;               // a script share this far from the style's is the formula's own
 const NUM_KEEP = 0.03;              // the numbers' share likewise
@@ -42,6 +45,7 @@ const APART = ["over", "under", "idx"];   // places sized as MathType sizes them
 const SCRIPT_MIN = 0.4;             // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
 const WIDTH_LETTERS = 4, WIDTH_FIT = 0.005, WIDTH_SHARE = 0.8;   // (letters at least; em; of them)
 const KEEP = 0.03;                  // em: a formula spaced this much wider or narrower about its operators keeps its own
+const PART_KEEP = 0.05;             // em: a display fraction's part printed this far off where its style sets it keeps its own shift
 const MOST = 0.6;                   // em: no space is wider (a wider gap is a misread or parts set apart)
 const RIDGE = 1.0;                  // the fit's pull towards the style's spaces (as one glyph more where they are right)
 const FULL_SHARE = 0.9;             // a part drawn at this share of the formula's size or more is spaced (not a script)
@@ -200,5 +204,17 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
   }
   const out: { rel?: number; bin?: number } = {};
   kinds.forEach((kd, i) => { if (Math.abs(delta[i]!) >= KEEP) out[kd] = Math.round(Math.min(MOST, Math.max(0, space[kd] + delta[i]!)) * 100) / 100; });
+  return out;
+}
+
+/** its display fraction's numerator and denominator shifts (num1, denom1), each where its own part prints PART_KEEP or more
+ *  off where its document's style sets it: a fraction set unlike its document's others (N5 Chemistry 2019 scheme Q5
+ *  (c)(i)'s 8 pt parts in an 11 pt line, its numerator 0.81 em up where the scheme's style has 0.49) */
+export function fractionParts(expect: readonly Expect[], t: Typeset, size: number, num: number, style: Style, fractions: ReadonlyMap<string, FractionKind>): { n1?: number; d1?: number } {
+  if (fractions.get("") !== "display") return {};
+  const shift = new Map(places(expect, t, size, num).shifts.map((s) => [s.place, s.dy / size]));   // (em, down)
+  const at = (name: string) => style.params?.[name] ?? TERMES_PARAMS[name]!, n = shift.get("num"), d = shift.get("den"), out: { n1?: number; d1?: number } = {};
+  if (n !== undefined && Math.abs(n) >= PART_KEEP) out.n1 = round(at("num1") - n);
+  if (d !== undefined && Math.abs(d) >= PART_KEEP) out.d1 = round(at("denom1") + d);
   return out;
 }

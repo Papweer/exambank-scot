@@ -70,6 +70,7 @@ export interface Run {
   tab?: 1; lb?: 1; br?: 1;
   tex?: string;                     // a formula's LaTeX (stage 3): the run is the formula; its own settings (maths/run.ts):
   ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number; vec?: number; digits?: "serif"; letters?: "sans"; word?: 1;
+  n1?: number; d1?: number;         // its display fraction's numerator and denominator shifts (num1, denom1), where not its style's
   dy?: number;                      // how far under its line's baseline it is drawn from where its LaTeX sets it (pt)
   eq?: number;                      // its document's style: the question's maths_styles[eq] (0 where absent: the paper's)
   _f?: number;                      // its formula (the side's index)

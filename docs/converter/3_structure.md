@@ -209,7 +209,10 @@ its extensions; a group holding either is dropped. White heads do not count, so 
 
 - An upright ending within a thick rule's band is on that rule's middle (Word draws a 2 pt border as filled boxes).
 - Uprights end to end are one rule, unless a row rule passes through where they meet. An upright under `STUB` of the
-  longest is a neighbour's stub, unless a level rule meets each end (on a scheme, the region's edge joining it counts).
+  longest is a neighbour's stub, unless a level rule meets each end (on a scheme, the region's edge joining it counts),
+  or one end and it stands on one of its scheme page's column rules (`schemeRules`: a column's rule printed beside a
+  row's first lines only, over a figure across the row). Never what a cover leaves of a rule running on under it: that
+  is the table's stubs (below).
 - A level rule at an underline's depth under one line of words, its ends near theirs and not both on uprights, is an
   underline.
 - A level rule from an upright to a free end inside a cell, with a glyph beside that end (`hangs`), is no cell side: a
@@ -296,9 +299,10 @@ vertical rules, the upright strokes that end a line's room, and the drawn lines 
 - The page's lines through the mask. Each formula sits on its line; lines on one baseline join where a formula leaves no
   gap of `APART`.
 - Each line is cut into chunks ([1_reading.md](1_reading.md#chunks)). Each chunk's runs make a **record**: glyphs, runs,
-  baseline, `x0`, `x1`, top, bottom, direction. Its baseline is its own where that lies `BASELINE` or more off its page
-  line's (`ownBase`: its formulas' and full-size level glyphs' median, else its lowest level's, `lifted`; a turned chunk
-  none): a run of words raised off its line, a text sharing a page line with a fraction's denominator.
+  baseline (a chunk with nothing on its line's baseline takes its own, `lifted`), `x0`, `x1`, top, bottom, direction,
+  and `own`: its own baseline where that lies `BASELINE` or more off it (`ownBase`: its formulas' and full-size level
+  glyphs' median, else its lowest level's; a turned chunk none). Lines are joined by `baseline`, then set on `own`: a
+  run of words raised off its line, a text sharing a page line with a fraction's denominator.
 - **Alone:** its line has one chunk, or it is first and the others lie beyond a rule or are marks (`MARKLIKE`). Only
   alone records join others.
 - **Its right edge:** in a cell (the smallest holding the line: a table in a cell is the cell's), the cell's right less

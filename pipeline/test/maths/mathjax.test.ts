@@ -19,6 +19,15 @@ test("a vector's arrow as tall as it is printed (vec), its foot 0.88 em up, as w
   assert.equal(shape(typeset(tex)), shape(plain));
 });
 
+test("a display fraction's own numerator and denominator shifts (n1, d1) move its parts, each by what it differs from the style's; the next formula the style's again", () => {
+  const tex = "\\dfrac{a}{b}", plain = typeset(tex), own = typeset(tex, { n1: 0.9, d1: 1.0 }), y = (t: Typeset, c: string) => glyph(t, c).y;
+  const n1 = STYLE.params?.num1 ?? 0.676, d1 = STYLE.params?.denom1 ?? 0.686;   // (a denominator raised no nearer its bar than TeX's gap)
+  assert.ok(Math.abs((y(plain, "𝑎") - y(own, "𝑎")) - (0.9 - n1)) < 1e-3, `${y(plain, "𝑎")} ${y(own, "𝑎")}`);
+  assert.ok(Math.abs((y(own, "𝑏") - y(plain, "𝑏")) - (1.0 - d1)) < 1e-3, `${y(plain, "𝑏")} ${y(own, "𝑏")}`);
+  forgetTypesets();
+  assert.equal(shape(typeset(tex)), shape(plain));
+});
+
 test("a style set again typesets as it did the first time", () => {
   const tex = "E=\\dfrac{1}{2}mv^{2}+\\sqrt{x}", first = shape(typeset(tex));
   const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd: { floor: 1.2, over: 0.3, foot: 0.2, left: 0.1, inside: 0.7, end: 0.1 }, space: { thickmathspace: 0.5 } };

@@ -183,3 +183,16 @@ test("tables: two columns' rules 1.3 pt apart, each in its own rows, each drawn 
   assert.deepEqual(g!.xs, [100, 248.7, 250, 400]);
   assert.deepEqual(g!.rules.v, [[0, 0, 2], [1, 1, 2], [2, 0, 1], [3, 0, 2]]);
 });
+
+test("tables: a scheme page's column rule printed beside a row's first lines only parts them; what a cover leaves of one is the table's stubs (AH Physics 2020 MS Q15 (b), old AH Chemistry 2014 MS Q10 (c))", () => {
+  const xs = [50, 150, 250, 350], ys = [100, 200, 400];
+  const lines = (to: number): Line[] => [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), { v: [50, 100, 400] }, { v: [350, 100, 400] },
+    ...[150, 250].flatMap((x) => [{ v: [x, 100, 200] as [number, number, number] }, { v: [x, 200, to] as [number, number, number] }])];
+  const words = [...fill(xs, [100, 200]), ...fill(xs, [260, 300])];
+  const [short] = grids(page(lines(216)), region, all, all, words, true);
+  assert.deepEqual(short!.ys, [100, 200, 216, 400]);
+  assert.ok(!short!.stubs, JSON.stringify(short!.stubs));
+  const [covered] = grids(page(lines(400), [[120, 216, 280, 400]]), region, all, all, words, true);
+  assert.deepEqual(covered!.ys, [100, 200, 400]);
+  assert.deepEqual(covered!.stubs?.map((t) => t.box), [[150, 200, 150, 216], [250, 200, 250, 216]]);
+});

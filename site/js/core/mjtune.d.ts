@@ -12,7 +12,7 @@ export interface Style { script?: number; number?: number; fence?: number; strut
   space?: Record<string, number>; params?: Record<string, number>;
   script_frac?: { sup?: [number, number, number]; close?: [number, number, number]; rule?: number };   // (a fraction in a power, by its base (sup a letter's or digit's, close a closing bracket's): its numerator, bar and denominator raised; its bars' thickness, em)
   [k: string]: unknown }
-export interface Own { ss?: number; ss2?: number; fs?: number; rel?: number; bin?: number; num?: number; arrow?: number; vec?: number;
+export interface Own { ss?: number; ss2?: number; fs?: number; rel?: number; bin?: number; num?: number; n1?: number; d1?: number; arrow?: number; vec?: number;
   digits?: "serif" | null; letters?: "sans" | null; word?: number }
 export interface Typeset { ok: boolean; error: string | null; w: number; h: number; d: number; svg: string; node: unknown }
 export interface Tuned {

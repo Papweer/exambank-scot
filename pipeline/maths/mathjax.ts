@@ -30,6 +30,8 @@ interface Sized { svg: string; w: number; h: number; d: number }
 
 const SHARED = path.join(ROOT, "shared", "mathjax");
 export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"), "utf8")) as Style;
+/** the font's own vertical parameters a style's params move (Termes's) */
+export const TERMES_PARAMS: Readonly<Record<string, number>> = { sup1: 0.413, sup2: 0.363, sup3: 0.289, sub1: 0.15, sub2: 0.247, num1: 0.676, denom1: 0.686 };
 /** a style's numbers' share of the maths size (the house digits' 11 pt in 12) */
 export const numberShare = (s: Style): number => s.number ?? 11 / 12;
 const MEMO = 4000;                  // typesets a worker keeps (each about 7 KB of SVG and its LiteDOM tree)

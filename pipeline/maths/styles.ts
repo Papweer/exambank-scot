@@ -42,7 +42,7 @@ import { docStamp } from "../pdf/raw.ts";
 import { canon } from "./canon.ts";
 import { mathsContext, readFormulas, type FormulaRead } from "./formulas.ts";
 import { print, TIGHT } from "./latex.ts";
-import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } from "./mathjax.ts";
+import { mathJaxReady, numberShare, STYLE, TERMES_PARAMS, typeset, type Style, type Typeset } from "./mathjax.ts";
 import { pushTo } from "./items.ts";
 import { drawnPlaces, places, printedPlaces } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
@@ -73,7 +73,6 @@ const CRAMPED = /(^|\/)(den|rad)\/sup$/;
  *  Mathematics 2013's scheme: 75 in the line, 27 display; pooled, num1 went to 1.0 and denom1 to 1.09, its display
  *  fractions' parts drawn 0.27 and 0.29 em further out than printed) */
 const FRACTION_PARTS = ["num", "den"];
-const DEFAULTS: Readonly<Record<string, number>> = { sup1: 0.413, sup2: 0.363, sup3: 0.289, sub1: 0.15, sub2: 0.247, num1: 0.676, denom1: 0.686 };   // (Termes's)
 
 const OPENS = "([", CLOSES = ")]";
 const OPERATORS_INK = "=+−×÷±<>≤≥≈";
@@ -135,7 +134,7 @@ function withParams(d: Measuring, start: Style): Style {
       if (shifts[kind].length < MIN_PLACES) continue;
       const m = median(shifts[kind]);
       if (Math.abs(m) < KEEP) continue;
-      for (const [name, way] of PARAMS[kind]) params[name] = Math.round(((params[name] ?? DEFAULTS[name]!) + way * m) * 1000) / 1000;
+      for (const [name, way] of PARAMS[kind]) params[name] = Math.round(((params[name] ?? TERMES_PARAMS[name]!) + way * m) * 1000) / 1000;
       moved = true;
     }
     if (!moved) break;

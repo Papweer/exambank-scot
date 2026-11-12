@@ -2,6 +2,7 @@
 // page: its marking table's column rules and borders from the page's rule chains, the frame's edges, and its columns by
 // their printed titles.
 //   schemeGrid(pg, words) -> SchemeGrid
+//   schemeRules(pg) -> its column rules and borders alone (what the page's rules say, no words: the tables read them)
 //   titledColumn(grid, words, title) -> {x0, x1} | null: the cell between two column rules holding a title's words
 // Borders are horizontal chains drawing BORDER of the uprights' span; columns the uprights (20 pt or longer) reaching
 // two borders or more. The Max mark column is the cell titled "Max mark" ("Max" over "Mark", "Maximum mark"; one per
@@ -24,10 +25,20 @@ export interface SchemeGrid {
   marks: { x0: number; x1: number } | null;
 }
 
-const grids = new WeakMap<PageModel, SchemeGrid>();
+type Rules = Omit<SchemeGrid, "marks">;
+const grids = new WeakMap<PageModel, SchemeGrid>(), ruled = new WeakMap<PageModel, Rules>();
 
 export function schemeGrid(pg: PageModel, words: readonly { text: string; box: readonly number[] }[]): SchemeGrid {
   const have = grids.get(pg);
+  if (have) return have;
+  const out: SchemeGrid = { ...schemeRules(pg), marks: null };
+  out.marks = titledColumn(out, words, MAX_MARK);
+  grids.set(pg, out);
+  return out;
+}
+
+export function schemeRules(pg: PageModel): Rules {
+  const have = ruled.get(pg);
   if (have) return have;
   const rl = pg.rules(), C = rl.chains, P = rl.pieces, ds = pg.drawings;
   const solid = (c: number) => {                     // (a chain of solid, thin, dark rules)
@@ -42,7 +53,7 @@ export function schemeGrid(pg: PageModel, words: readonly { text: string; box: r
     if (!solid(c) || C.to[c]! - C.from[c]! < MIN_RULE) continue;
     if (C.axis[c] === 1 && C.to[c]! - C.from[c]! >= COLUMN_MIN) vs.push(c); else if (C.axis[c] === 0) hs.push(c);
   }
-  const out: SchemeGrid = { page: pg.index, columns: [], borders: [], left: null, right: null, marks: null };
+  const out: Rules = { page: pg.index, columns: [], borders: [], left: null, right: null };
   if (vs.length >= 2) {
     const x0 = Math.min(...vs.map((c) => C.at[c]!)), x1 = Math.max(...vs.map((c) => C.at[c]!));
     const borders = hs.filter((c) => C.from[c]! <= x0 + TOUCH && C.to[c]! >= x1 - TOUCH ? true : C.drawn[c]! >= BORDER * (x1 - x0)).map((c) => C.at[c]!).sort((a, b) => a - b);
@@ -53,8 +64,7 @@ export function schemeGrid(pg: PageModel, words: readonly { text: string; box: r
     for (const x of cols) if (!out.columns.length || x - out.columns[out.columns.length - 1]! > TOUCH) out.columns.push(x);
     if (out.columns.length) { out.left = out.columns[0]!; out.right = out.columns[out.columns.length - 1]!; }
   }
-  out.marks = titledColumn(out, words, MAX_MARK);
-  grids.set(pg, out);
+  ruled.set(pg, out);
   return out;
 }
 

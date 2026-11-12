@@ -5,8 +5,8 @@
 // metrics merged in), and a formula's own settings, as its run carries them (docs/format.md): ss and ss2 (its first-
 // and second-level scripts' share of its size), fs (a fraction set in the line: its parts' share, where not ss), rel
 // and bin (the space either side of its relations and of its binary operators, em), num (its numbers' share of its
-// size), arrow (its arrows' length, em: each drawn that long, its shaft lengthened as tools/mathjax_glyphs.py's
-// lengthened; a labelled arrow, \xrightarrow, stretched to it at least), vec (its vectors' arrows' height, em:
+// size), n1 and d1 (its display fraction's numerator and denominator shifts, TeX's num1 and denom1, em), arrow (its
+// arrows' length, em: each drawn that long, its shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least), vec (its vectors' arrows' height, em:
 // \overrightarrow's head that tall, MathType's 0.14, where it is no 0.5), digits ("serif": Times New Roman's, as the
 // Word schemes print them; else the house font's, MathType's Trebuchet) and letters ("sans": its upright letters in the
 // house font's face; else Times New Roman's). Decimal points as printed: a point's variant picked by the variation
@@ -216,6 +216,7 @@ export function install(MathJax, glyphs, tuning = {}) {
   const params = { ...font.params }, SPACE = MathJax._.util.lengths.MATHSPACE, spaces = { ...SPACE };
   const N = MathJax._.core.MmlTree.MmlNodes;
   let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2), scale1 = script;   // (scale1: this formula's scripts')
+  let styled = {};                                      // (the style's display fraction shifts: a formula's own n1, d1 over them)
 
   // a tall bracket as MathType sets one: its normal glyph stretched upright, about the axis, to the height asked up to
   // style.stretch (em; pieces beyond it), its sides set by the papers' ink
@@ -728,6 +729,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     style = s || {};
     for (const k of Object.keys(font.params)) font.params[k] = params[k];
     Object.assign(font.params, style.params || {});
+    styled = { num1: font.params.num1, denom1: font.params.denom1 };
     Object.assign(SPACE, spaces, style.space || {});
     styleSpace = { ...SPACE };
     script = style.script || 1 / Math.sqrt(2);
@@ -738,6 +740,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = own.ss || script;
     level2 = own.ss2 ? Math.sqrt(own.ss2) : null;
     fracShare = own.fs || null;
+    font.params.num1 = own.n1 ?? styled.num1;            // (its display fraction's parts where its print sets them)
+    font.params.denom1 = own.d1 ?? styled.denom1;
     SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
     SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)

@@ -28,7 +28,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings, type Ends } from "../text/chunks.ts";
 import { APART, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { asPrinted, kerning, ownBase, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, kerning, lifted, ownBase, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
@@ -43,6 +43,8 @@ export interface Rec {
   ph: readonly LineFormula[];       // its region's formulas (stage 3)
   x0: number; x1: number; dir: number; page: number; top: number; bottom: number;
   hang?: number;
+  own?: number;                     // its own baseline where it printed BASELINE or more off its line's (ownBase): where it
+                                    // is set, once the lines are joined by their line's
   right: number | null;             // the edge its line could have run to: its cell's inner edge, an upright rule beside it, or the column's (a line in it)
   cell: number;                     // the table cell it stands in (ctx.cells), −1 for none
 }
@@ -119,10 +121,13 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
         return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
       const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3))), cell = cellOf(x0, top, x1, bottom);
-      const own = ownBase(pg, c, ph);                // (its own off its line's, BASELINE or more; on it, the line's: a row's
-                                                     //  atoms one baseline, not each its own hundredths apart)
-      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: own !== null && Math.abs(own - base) >= BASELINE ? own : base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
-        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell });
+      // (formulas alone, nothing of their line on its baseline: that is their own part's, their baseline theirs, Higher
+      //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
+      const alone = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
+      const at = alone ?? lifted(pg, c, ph)?.base ?? base, own = ownBase(pg, c, ph);
+      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: at, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
+        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell,
+        ...(own !== null && Math.abs(own - at) >= BASELINE ? { own } : {}) });
     });
   });
   return hanging(pg, recs, vr);
@@ -300,6 +305,8 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     }
     if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base });
   }
+  for (const sec of secs) for (const l of sec.lines) if (l.own !== undefined) l.base = l.own;   // (joined by their line's
+                                                      //  baseline, set on their own: a bullet 0.5 pt over its formula's no line of the text above)
   return secs.flatMap((sec) => {
     const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)

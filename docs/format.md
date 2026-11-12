@@ -146,7 +146,7 @@ style.
 
 `maths` maps each formula, as drawn, to its typeset: `{"<key>": {w, h, d, svg}}`, `w` its width, `h` its height over
 the baseline and `d` its depth under it, in pt at that size. The key is the size to two places, the formula's own
-settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`,
+settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`, `r<rel>`, `b<bin>`, `n<num>`, `u<n1>`, `d<d1>`, `a<arrow>`,
 `v<vec>` (numbers to two places but `eq`), `t` (serif digits), `l` (house upright letters), `w` (Word's widths),
 `y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
 `<use href="#g…">` from the course's glyph sheet; in the development export and in a question of yours the outlines are
@@ -273,6 +273,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `fs` | A fraction set in the line (`\frac` in text style): its parts' share, where it is not `ss` |
 | `rel`, `bin` | The space either side of its relations (= ≈ < →) and of its binary operators (+ − × ±), em, 0 to 1 |
 | `num` | Its numbers' share of its size: 1 where they are as big as its letters; absent, MathType's 11 pt in 12 pt |
+| `n1`, `d1` | Its display fraction's numerator and denominator shifts (em, TeX's `num1` and `denom1`), where printed off its document's style's |
 | `vec` | Its vectors' arrows' height (em): `\\overrightarrow`'s head drawn that tall, on a thin shaft (MathType's 0.14); absent, the font's (0.5) |
 | `arrow` | Its arrows' length (em): each drawn that long, its head as it is, a labelled one stretched to it at least; absent, the glyph's own (→ 0.987 em, ↔ 1.042, ⟶ 1.6) |
 | `digits` | `"serif"`: its digits in Times's face, where printed in a serif face; absent, the house font's |

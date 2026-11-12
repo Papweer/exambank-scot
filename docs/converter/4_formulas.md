@@ -382,8 +382,8 @@ A gap is measured from where the glyph before reaches: its ink where past its bo
 
 ## A formula's own settings
 
-`settle(f, page, style)` runs where the formula is claimed: `settingsOf`, one typeset, `spacingFit`, and what differs
-from the style goes on its run.
+`settle(f, page, style)` runs where the formula is claimed: `settingsOf`, one typeset, `spacingFit`, its display
+fraction's parts (`fractionParts`, typeset again where they move), `dy`, and what differs from the style goes on its run.
 
 | Setting | Measured from | Kept when | MathJax draws |
 |---|---|---|---|
@@ -396,6 +396,7 @@ from the style goes on its run.
 | `vec` | median height of its vectors' arrows' ink | off 0.5 by `ARROW_KEEP` | `\overrightarrow`'s head that tall |
 | `arrow` | median length of plain arrows | off the tuned font's by `ARROW_KEEP` | arrows that long |
 | `sy` | median vertical scale, not stretched glyphs | off 1 by `SY_KEEP` | the drawing stretched to that height |
+| `n1`, `d1` | its display fraction's numerator and denominator, how far each prints off where the style sets it (`fractionParts`) | `PART_KEEP` or more | its parts by those shifts (`num1`, `denom1`) |
 | `dy` | median of how far glyphs print under MathJax's place, without stretched ones (`offLine`) | `OFF_LINE` or more | drawn that far lower |
 | `rel`, `bin` | `spacingFit` | below | the space either side of relations and binary operators |
 

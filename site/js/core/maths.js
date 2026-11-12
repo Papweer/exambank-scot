@@ -1,7 +1,8 @@
 // Formulas, typeset ahead of time: each question file carries a maths cache (the export runs MathJax 4 with the
 // Termes font over its LaTeX), keyed by size, the formula's own settings where it has them (its scripts' share; e: the
 // document's equation style it takes; s: its second-level scripts' share; r, b, n, a: the space either side of its
-// relations and of its binary operators, em, its numbers' share of its size and its arrows' length, em; t: its digits
+// relations and of its binary operators, em, its numbers' share of its size and its arrows' length, em; u, d: its display
+// fraction's numerator and denominator shifts, em; t: its digits
 // in Times's face; l: its upright letters in the house font's; y: its vertical scale, drawn squashed or stretched to
 // its box) and LaTeX,
 // giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (The pipeline keys
@@ -45,10 +46,10 @@ export function onMathsMiss(fn) {
   miss = fn;
 }
 
-export function mathsOwn(own = {}) {                    // own: a formula's run (or {eq, ss, ss2, fs, rel, bin, num, arrow, vec, digits, letters, sy})
+export function mathsOwn(own = {}) {                    // own: a formula's run (or {eq, ss, ss2, fs, rel, bin, num, n1, d1, arrow, vec, digits, letters, sy})
   const f = (p, v) => v != null ? p + v.toFixed(2) : "";
   return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${own.eq != null ? "e" + own.eq : ""}${f("s", own.ss2)}${f("f", own.fs)}${f("r", own.rel)}${f("b", own.bin)}` +
-    `${f("n", own.num)}${f("a", own.arrow)}${f("v", own.vec)}` +
+    `${f("n", own.num)}${f("u", own.n1)}${f("d", own.d1)}${f("a", own.arrow)}${f("v", own.vec)}` +
     (own.digits === "serif" ? "t" : "") + (own.letters === "sans" ? "l" : "") + (own.word ? "w" : "") + (own.sy ? "y" + own.sy.toFixed(2) : "");
 }
 
