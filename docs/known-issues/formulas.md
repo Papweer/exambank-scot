@@ -73,7 +73,7 @@ review page's Checks filter lists malformed sides first. No check confirms what 
   letters are serif italic where print is sans.
 
 **Old AH Mathematics schemes**: a summation run into the fraction below (2011 Q8), derivatives merged (2010 Q13), re-set overlaps
-where a formula at its printed size is wider than print (2014 Q13), rules and lines (2012 Q1, Q3, Q7). AH Mathematics 2007 Q5's
+where a formula at its printed size is wider than print (2014 Q13), rules and lines (2012 Q1, Q7). AH Mathematics 2007 Q5's
 matrix reads right, narrower and taller than print.
 
 **The reader's code**: `print` is not pure, script levels are decided in four places, and what counts as a decimal point

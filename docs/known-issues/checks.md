@@ -24,8 +24,11 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
 ## Flags and false alarms
 
 - Flags are nearly all spacing: 1 content error in 206 judged. Content and spacing share the same reasons.
-- "A line drawn here is not printed" at a table's foot can be a false alarm: the rule is on the paper, missing from the
-  comparison's copy of the print (Higher Fashion and Textile Technology 2019). Not read one by one.
+- A rule on a frame's edge, or a hairline, is cut or lost in the comparison's capture, which flags it as not drawn; the
+  site draws it: a table's foot rule (23 frames), old Higher Mathematics 2014 Q9's 0.12 pt divider, the column rules of
+  Higher History's scheme heads (21 questions). The other way, "a line drawn here is not printed" at a table's foot: the
+  rule is on the paper, missing from the comparison's copy of the print (Higher Fashion and Textile Technology 2019). Not
+  read one by one.
 - A hidden line counts: revised Higher Biology 2013 Q8's clipped hatching counts at full length.
 
 ## Verdicts

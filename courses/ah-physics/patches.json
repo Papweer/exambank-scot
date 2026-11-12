@@ -61,5 +61,201 @@
    ],
    "why": "Figure 12C's \"signal generator\", printed beside the circuit, stayed at its printed place while the re-set paper's grid moved the circuit 23.8 pt left, so it ran into the generator's symbol: moved with it (the maintainer's review of 2026-11-06)"
   }
+ ],
+ "modern_2020_p1_q15": [
+  {
+   "side": "ms",
+   "page": 17,
+   "box": [
+    311.7,
+    372.44,
+    316.7,
+    403.44
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 17,
+   "box": [
+    350.04,
+    372.44,
+    355.04,
+    403.44
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q14": [
+  {
+   "side": "ms",
+   "page": 43,
+   "box": [
+    360.18,
+    101.5,
+    365.18,
+    155.17
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 43,
+   "box": [
+    402.68,
+    101.5,
+    407.68,
+    155.17
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q4": [
+  {
+   "side": "ms",
+   "page": 16,
+   "box": [
+    360.2,
+    102.7,
+    365.2,
+    117.03
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 17,
+   "box": [
+    360.2,
+    88.9,
+    365.2,
+    103.23
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 17,
+   "box": [
+    402.7,
+    88.9,
+    407.7,
+    103.23
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q7": [
+  {
+   "side": "ms",
+   "page": 26,
+   "box": [
+    359.96,
+    89.14,
+    364.96,
+    144.14
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q5": [
+  {
+   "side": "ms",
+   "page": 20,
+   "box": [
+    360.2,
+    88.9,
+    365.2,
+    147.23
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "old_ah_2013_p1_q7": [
+  {
+   "side": "ms",
+   "page": 27,
+   "box": [
+    359.96,
+    88.78,
+    364.96,
+    142.45
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 27,
+   "box": [
+    402.46,
+    88.78,
+    407.46,
+    142.45
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q13": [
+  {
+   "side": "ms",
+   "page": 41,
+   "box": [
+    360.18,
+    89.14,
+    365.18,
+    138.47
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 41,
+   "box": [
+    402.68,
+    89.14,
+    407.68,
+    138.47
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "revised_ah_2013_p1_q15": [
+  {
+   "side": "ms",
+   "page": 45,
+   "box": [
+    360.18,
+    102.94,
+    365.18,
+    153.27
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 45,
+   "box": [
+    402.68,
+    102.94,
+    407.68,
+    153.27
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
  ]
 }

@@ -242,5 +242,205 @@
    ],
    "why": "Figure 3's key texts, printed beside the key's marks: reaching past the graph's box they took the sub column's -9.86 pt and the graph the number column's +1.49, so \"constant\" ran over its mark; moved back with the graph (the maintainer's review of 2026-11-11)"
   }
+ ],
+ "old_ah_2013_p5_q4": [
+  {
+   "side": "ms",
+   "page": 37,
+   "box": [
+    402.42,
+    637.81,
+    407.42,
+    652.14
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 37,
+   "box": [
+    444.92,
+    637.81,
+    449.92,
+    652.14
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "old_ah_2013_p2_q7": [
+  {
+   "side": "ms",
+   "page": 18,
+   "box": [
+    402.66,
+    525.53,
+    407.66,
+    538.53
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 18,
+   "box": [
+    445.16,
+    525.53,
+    450.16,
+    538.53
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "old_ah_2009_p1_q21": [
+  {
+   "side": "paper",
+   "page": 6,
+   "box": [
+    333,
+    371,
+    458,
+    431.5
+   ],
+   "set": {
+    "font": null
+   },
+   "why": "the stem's first lines, printed beside the drawing, are taken as its label and set in its labels' sqa-serif: the stem's body, in the house face"
+  }
+ ],
+ "old_ah_2011_p5_q4": [
+  {
+   "side": "paper",
+   "page": 27,
+   "box": [
+    167.6,
+    365.0,
+    216.3,
+    378.0
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"Vertebrae\" is one of the bar chart's labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  }
+ ],
+ "old_ah_2013_p2_q1": [
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    185.6,
+    442.0,
+    265.1,
+    455.0
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"Before exposure\" is one of the drawings' labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  },
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    284.8,
+    442.0,
+    358.0,
+    455.0
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"After exposure\" is one of the drawings' labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    120,
+    404,
+    136.5,
+    488
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "the density graph's axis title, turned, \"(individuals l−1)\": printed in Times as the graph's other labels, read as text beside it: set in sqa-serif with them"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    119.5,
+    617.5,
+    146.5,
+    722
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "the spine graph's axis title, turned, \"Relative spine length (% of body length)\": printed in Times as the graph's other labels, read as text beside it: set in sqa-serif with them"
+  }
+ ],
+ "revised_ah_2013_p2_q1": [
+  {
+   "side": "paper",
+   "page": 7,
+   "box": [
+    185.6,
+    442.0,
+    265.1,
+    455.0
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"Before exposure\" is one of the drawings' labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  },
+  {
+   "side": "paper",
+   "page": 7,
+   "box": [
+    284.8,
+    442.0,
+    358.0,
+    455.0
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"After exposure\" is one of the drawings' labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  },
+  {
+   "side": "paper",
+   "page": 8,
+   "box": [
+    120,
+    404,
+    136.5,
+    488
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "the density graph's axis title, turned, \"(individuals l−1)\": printed in Times as the graph's other labels, read as text beside it: set in sqa-serif with them"
+  },
+  {
+   "side": "paper",
+   "page": 8,
+   "box": [
+    119.5,
+    617.5,
+    146.5,
+    722
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "the spine graph's axis title, turned, \"Relative spine length (% of body length)\": printed in Times as the graph's other labels, read as text beside it: set in sqa-serif with them"
+  }
  ]
 }

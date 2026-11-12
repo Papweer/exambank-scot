@@ -15,11 +15,11 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 
 ## Tables and cells
 
-- An object leaves its cell (`cell`, 27): AH Engineering Science 2016 Q8 and 2024 Q3, N5 Chemistry 2015 P2 Q11 and 2017 P2 Q3,
-  N5 History 2016 Q59, Mechanics 2017 and 2018 P1 Q12, Higher Engineering Science 2025 Q8, Higher Environmental Science 2021
-  P2 Q6.
-- A text runs past its room (`overflow`, 110): Higher Mathematics 51, AH Mathematics 20, Higher Human Biology 18, Higher Biology
-  8; N5 RMPS 2019 Q22's scheme.
+- An object leaves its cell (`cell`, 13 in 6 questions): AH Engineering Science 2016 Q8 (8), N5 Chemistry 2015 P2 Q11 and
+  2017 P2 Q3, N5 History 2026 Q67, AH Computing Science 2026 Q4, Mechanics 2018 P1 Q12.
+- A text runs past its room (`overflow`, 33): AH Mathematics 17 (old 2010 Q6's determinants 6), Higher Mathematics 9, AH
+  Physics 2; one each in Higher Biology, AH Biology, N5 Computing Science, old Higher Geography 2013 P2 Q3 and N5 RMPS 2019
+  Q22's scheme.
 
 ## Answer space
 
@@ -32,17 +32,21 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 - Figures hold pieces they should not: Higher Fashion and Textile Technology 2019 Q2's scheme keeps 25 dots of 0.48 pt; pieces
   of pictures in N5 Modern Studies' charts (3), Higher Business Management and N5 Fashion and Textile Technology 2023 Q1.
 - AH Chemistry's structural formulas stay in several objects (old 2009 Q27's `CH₃ — CH — CH —`). Nothing shows.
-- A figure's texts printed in Times that are not its labels keep the house face beside its labels' sqa-serif, so one
-  drawing shows two faces: about 190 frames in 170 questions, most in old Biology, Human Biology and AH Biology papers
-  (old Higher Biology 2007 Q30's table, 2014 Q9's grid, old Higher Human Biology 2012 Q6's axis numbers, 2013 Q5's
-  flowchart). Old Higher and AH Mathematics schemes make up most of the rest, but there the texts are maths, not labels.
-  Tables drawn with a rectangle border, or nested in a scheme's cell, become figures and show it most.
+- A figure's serif texts take sqa-serif with its labels only where they lie wholly within it (labels' box included): a
+  caption reaching past it keeps the house face (old AH Biology 2013 P2 Q1's "Before exposure"). A run with a sign printed
+  in Symbol keeps the house face whole (old Higher Biology 2007 Q30's "1 × 10" before its serif "–8"). The labels where
+  this showed carry `set` font patches (15 questions of AH Biology, AH Chemistry, Higher Biology, Higher Human Biology and
+  Higher Physics); a caption ("Figure 6C", "Graph 2") keeps the house face, as the body does.
+- Tables drawn with a rectangle border, or nested in a scheme's cell, become figures (old AH Biology 2008 Q3's): reading a
+  rectangle's sides as rules wants the table finder to take shapes.
 
 ## Scheme rules
 
-- A column rule printed only beside a row's first lines, above a figure across the row, is not drawn (AH Physics
-  revised 2013 Q4, Q5, Q7, Q13 to Q15, old 2013 Q7; AH Chemistry old and revised 2013 schemes; N5 Biology 2020 Q13; N5
-  and AH Engineering Science; Higher Physics 2015 Q2). AH Classical Studies 2021 to 2026's principle B header loses its
-  column rules (24 questions). Old Higher Geography 2013 and 2014 schemes' column rules start a little low (7).
-- A table's foot rule on its frame's foot is cut in half by the comparison's capture, which flags it as not drawn (23
-  frames); the site draws it.
+- A column's rule printed only beside a row's first lines, a figure across the row under it, is under a quarter of the
+  row and dropped as a stub. Keeping such a rule split a rectangle-bordered table from its figure, so the schemes it
+  shows in carry `add` patches (AH Physics and AH Chemistry 2013, N5 Biology 2020 Q13, N5 and AH Engineering Science,
+  Higher Physics 2015 Q2, AH Mechanics 2016 Q16, AH Biology 2013).
+- A column header the page repeats is furniture, so a scheme row printed under it on a later page starts under a blank
+  band: patched where it showed (AH Classical Studies' principle B, old Higher Geography 2013 and 2014, AH Mechanics 2021
+  Q14). The header's column rules the table's run on into stay in the comparison's print, flagged as not drawn (AH
+  Mechanics 2021 Q14, old Higher Geography 2013 and 2014: 8 questions).

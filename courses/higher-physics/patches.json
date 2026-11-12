@@ -11,5 +11,63 @@
    ],
    "why": "R(T)'s (T) printed as R's subscript, read full size on its line (malformed: a script set on its line; the maintainer's review of 2026-11-06)"
   }
+ ],
+ "modern_2015_p2_q2": [
+  {
+   "side": "ms",
+   "page": 5,
+   "box": [
+    309.21,
+    92.36,
+    314.21,
+    108.69
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 5,
+   "box": [
+    344.7,
+    92.36,
+    349.7,
+    108.69
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ],
+ "old_higher_2010_p1_q22": [
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    74.5,
+    217.5,
+    126.8,
+    231.5
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"computer\" is one of the apparatus diagram's labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  }
+ ],
+ "revised_higher_2012_p1_q3": [
+  {
+   "side": "paper",
+   "page": 3,
+   "box": [
+    473.8,
+    377.7,
+    504.2,
+    392.4
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"0 m s–1\" is one of the trolleys diagram's labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
+  }
  ]
 }

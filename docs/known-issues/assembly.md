@@ -27,14 +27,12 @@ is a misreading.
 
 - Revised AH Physics 2013 Q11: re-set text 1.2 pt into its figure.
 - Old Higher Geography 2013 P2 Q3: "Mississippi", set a little wider, runs past its room into the next map.
-- Old Higher Geography's schemes: "–" up to 4.3 pt left (6 questions), 2013's scheme lines not drawn (7). Higher 2016 P1 Q1's
-  "°N" 7.3 pt right.
+- Old Higher Geography's schemes: "–" up to 4.3 pt left (6 questions). Higher 2016 P1 Q1's "°N" 7.3 pt right.
 - N5 History 2016's paper: words up to 2 pt left (22 questions).
-- Higher History: sources' lines 3.6 pt along (20 questions), 28 schemes' lines not drawn.
+- Higher History: sources' lines 3.6 pt along (20 questions).
 - Old AH History 2014: its sources in another face (10).
 - Old Higher Mathematics' typed working (2010 P2 Q6, 2011 P2 Q6): Times text with its root and "sin" a formula. Reads right.
 - AH Statistics 2025 P2 Q3's scheme: a tall brace touches the "P" beside it.
-- Higher Business Management old 2012 P1 Q8: its logo is to be centred.
 - AH Physics 2008 Q8's `F(E)`: the F is a separate text run at full size.
 - N5 Philosophy 2019 Q2's `layout` and Higher PE 2016 Q3's `layout` are not traced.
 - N5 Applications: 2019 P1 Q10's bars, 2017 P2 Q7's lost "2".

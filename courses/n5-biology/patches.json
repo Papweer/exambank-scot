@@ -1,0 +1,28 @@
+{
+ "modern_2020_p2_q13": [
+  {
+   "side": "ms",
+   "page": 6,
+   "box": [
+    318.04,
+    75.86,
+    323.04,
+    99.53
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  },
+  {
+   "side": "ms",
+   "page": 6,
+   "box": [
+    357.7,
+    75.86,
+    362.7,
+    99.86
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ]
+}

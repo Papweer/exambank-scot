@@ -12,5 +12,21 @@
    "table": false,
    "why": "the pedigree's boxes, ruled like a table's cells, read as one: its 1–2 line lost and its numbers in the house face, its other labels sqa-serif"
   }
+ ],
+ "revised_higher_2014_p2_q4": [
+  {
+   "side": "paper",
+   "page": 13,
+   "box": [
+    45,
+    221,
+    112.2,
+    247
+   ],
+   "set": {
+    "font": "serif"
+   },
+   "why": "\"DNA strands separate\" is one of the DNA diagram's labels, printed in Times as they are, read as text beside it: set in sqa-serif with the others"
+  }
  ]
 }

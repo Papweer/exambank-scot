@@ -1,0 +1,16 @@
+{
+ "modern_2022_p1_q12": [
+  {
+   "side": "ms",
+   "page": 10,
+   "box": [
+    318.1,
+    359.65,
+    323.1,
+    383.65
+   ],
+   "add": "upright",
+   "why": "a column's rule printed beside the row's first lines only, a figure across the row under it: under a quarter of the row, read as a stub and not drawn"
+  }
+ ]
+}
