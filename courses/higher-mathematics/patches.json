@@ -62,5 +62,25 @@
    ],
    "why": "note 11's second line, taking the word its first line gave up"
   }
+ ],
+ "old_higher_2010_p2_q2": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "no justification required, but do not accept  ",
+   "set": {
+    "i": 1
+   },
+   "why": "the scheme's notes printed in Times italic, set upright in the house face, run 13.5 pt past their room into the column's rule: italic, as printed, they stand in it"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "accept any answer which rounds to 23",
+   "set": {
+    "i": 1
+   },
+   "why": "italic, as printed, as the note above it"
+  }
  ]
 }

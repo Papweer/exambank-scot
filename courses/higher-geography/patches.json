@@ -85,6 +85,21 @@
    ],
    "add": "level",
    "why": "the table's top rule, the column header's foot: the header is the page's (furniture), and its rule went with it"
+  },
+  {
+   "side": "ms",
+   "page": 12,
+   "box": [
+    112.9,
+    427.7,
+    120.1,
+    439.8
+   ],
+   "move": [
+    -2,
+    0
+   ],
+   "why": "the site sets the printed \"ii\" as \"(ii)\", wider, into the column's rule (the label columns are not widened: the scheme's tables differ in them): moved left in its column"
   }
  ],
  "old_higher_2013_p1_q7": [
@@ -141,6 +156,40 @@
    ],
    "add": "level",
    "why": "the table's top rule, the column header's foot: the header is the page's (furniture), and its rule went with it"
+  }
+ ],
+ "old_higher_2013_p1_q2": [
+  {
+   "side": "ms",
+   "page": 5,
+   "box": [
+    94.9,
+    114.3,
+    102.1,
+    126.3
+   ],
+   "move": [
+    -2,
+    0
+   ],
+   "why": "the site sets the printed \"a\" as \"(a)\", wider, into the column's rule (the label columns are not widened: the scheme's tables differ in them): moved left in its column"
+  }
+ ],
+ "old_higher_2013_p2_q6": [
+  {
+   "side": "ms",
+   "page": 56,
+   "box": [
+    112.9,
+    125.4,
+    120.1,
+    137.5
+   ],
+   "move": [
+    -2,
+    0
+   ],
+   "why": "the site sets the printed \"ii\" as \"(ii)\", wider, into the column's rule (the label columns are not widened: the scheme's tables differ in them): moved left in its column"
   }
  ]
 }

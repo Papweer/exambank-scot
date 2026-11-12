@@ -33,5 +33,53 @@
    ],
    "why": "Note 2's one correct component, printed in its place in an otherwise empty column vector (its bottom row)"
   }
+ ],
+ "modern_2026_p2_q10": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\dfrac{\\mathrm{π}\\times22-5\\times\\left(\\dfrac{1}{2}\\times11\\times11\\times\\sin72\\right)}{5}\\rightarrow\\dfrac{69.︁11-287.︀69\\kern0.94em}{5}\\rightarrow\\pm43.︀7",
+   "runs": [
+    {
+     "tex": "\\dfrac{\\mathrm{π}\\times22-5\\times\\left(\\dfrac{1}{2}\\times11\\times11\\times\\sin72\\right)}{5}\\rightarrow\\dfrac{69.︁11\\ldots-287.︀69\\ldots}{5}\\rightarrow\\pm43.︀7"
+    }
+   ],
+   "why": "the dots after 69.11 and 287.69, printed as a picture the reader leaves unread, draw at their printed places while the formula is set apart from them, into its minus: set in the formula, the picture left out"
+  },
+  {
+   "side": "ms",
+   "page": 39,
+   "box": [
+    272.4,
+    556.1,
+    390.2,
+    577.9
+   ],
+   "remove": true,
+   "why": "the picture of those dots (69.11…, 287.69…), set in the formula above"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\dfrac{\\dfrac{4}{3}\\times\\mathrm{π}\\times11^{2}-5\\times\\dfrac{1}{2}\\times11\\times11\\times\\sin72}{5}\\rightarrow\\dfrac{506.︁84\\quad -287.︁69\\kern0.94em}{5}\\rightarrow43.︁8",
+   "runs": [
+    {
+     "tex": "\\dfrac{\\dfrac{4}{3}\\times\\mathrm{π}\\times11^{2}-5\\times\\dfrac{1}{2}\\times11\\times11\\times\\sin72}{5}\\rightarrow\\dfrac{506.︁84\\ldots-287.︁69\\ldots}{5}\\rightarrow43.︁8"
+    }
+   ],
+   "why": "the dots after 506.84 and 287.69, printed as a picture the reader leaves unread, draw at their printed places while the formula is set apart from them, into its minus: set in the formula, the picture left out"
+  },
+  {
+   "side": "ms",
+   "page": 39,
+   "box": [
+    293,
+    695.7,
+    418.3,
+    718.6
+   ],
+   "remove": true,
+   "why": "the picture of those dots (506.84…, 287.69…), set in the formula above"
+  }
  ]
 }
