@@ -234,7 +234,9 @@ grid.
 - **The grid** (`courseGrid`): per level (`num`, `mcq`, `part`, `sub`, `subsub`), the median x of the text next on each
   label's line in the newest paper, skipping displayed lines (`DISPLAYED`). Cached in `pipeline/cache/grid.json`.
 - **The move** (`gridMove`): each level's shift is the grid's less the question's. A label moves with its level's text;
-  other objects with the last column at or before them, or the first; one at the number's edge with the number. The
+  other objects with the last column at or before them, or the first; one at the number's edge with the number; a
+  figure or shape set on a text's printed line after it with that text (`lineBefore`: an answer line drawn as a bar
+  after "Explanation", old Higher Biology 2012 Q15, had moved 13 pt into the word). The
   number, marks and a heading's title stay. A figure or table moves right at most to the frame's edge, with those level
   with it held back as much; a text re-breaks instead. What stands inside a figure's or table's box (`HELD`) moves with
   it.
@@ -247,7 +249,13 @@ grid.
   segments and picture boxes.
 - **`limit(obstacles, line, self, edge)`:** the first obstacle in the line's band beyond its printed end, less `CLEAR`;
   else the edge. Never short of the printed end.
-- **The edge:** in a cell, the frame's right; elsewhere the section's first line's, else the frame's. In a frame
+- **Past a rider** (`past`, reset.ts): where that first obstacle is the line's rider as printed (`anchorsOf`, within
+  `SET_WITH` of its end, no drawing meeting it), the line's room runs on to the rider's own room, less what the rider
+  takes from the line's printed end, link by link: `alongLines` moves it with the line after the fit (old Higher
+  Mathematics 2012 MS Q1's "64 − 208 = −144", then "✓ •6").
+- **The edge:** in a cell, the frame's right; elsewhere the farthest of the section's lines' edges, shared by all its
+  lines, else the frame's: a short first line's column edge never narrows the rest (old Higher Mathematics 2008 MS Q1's
+  "Cave" note, its heading its first line, its lines running on to its box's side). In a frame
   printed in one of a page's two columns (`column`: its regions under `COLUMN` of the page's width), a text outside a
   figure or table runs on past the column's edge, as far as one more column: its lines stay as printed, never wrapped
   (the maintainer, 2026-11-11), and the frame widens to the furthest it reaches (`reset.widened`). A two-column
@@ -282,8 +290,9 @@ rest.
 ### Baselines, riders and compaction
 
 - **Each text stays on its printed first baseline.** Its top moves instead, past `BASE_MOVE`.
-- **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle; a text level with a printed line
-  on its left rides that line. A text beside a table (`rowAnchors`) rides that row. An option's letter rides its
+- **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle; a text whose first baseline is
+  level (`LEVEL`) with a printed line's on its left rides that line (by baselines, not tops: a scheme's bold 11 pt tick
+  stands 1.7 pt over the 10 pt line it follows). A text beside a table (`rowAnchors`) rides that row. An option's letter rides its
   option's first line (`optionLines`), not that line the letter, and goes down with it where the option above grew.
 - **Set with a line** (`alongLines`): a rider within `SET_WITH` after its line's end, the next thing beside it and no
   drawing meeting it, keeps that gap to the re-set end, link by link. Not after a line the comparison holds to its

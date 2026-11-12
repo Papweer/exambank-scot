@@ -14,7 +14,8 @@
 //     document stamp (pdf/raw.ts docStamp), its index file, course.json, the vocabulary and sqa-font's metrics)
 //   gridMove(frames, grid, mcq) -> {shift, moved}: each level's shift, and each object's (a side's frames moved onto the
 //     grid, in place; the re-set takes moved: a text's room to its column's edge is less by its move); figures side by
-//     side move alike, the one held at the frame's edge holding the others
+//     side move alike, the one held at the frame's edge holding the others; a figure or shape set on a text's line after
+//     it moves with that text
 
 import fs from "node:fs";
 import path from "node:path";
@@ -115,6 +116,11 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
       if (o.t !== "text" && d > 0) d = Math.max(0, Math.min(d, f.w - (o.x + o.w)));   // (a figure or table to the edge at most:
       ds.set(o, d);                                                                    //  past it, it is cut; a text re-breaks)
     }
+    for (const o of ds.keys()) {                      // (a figure or shape set on a text's printed line after it moves with that
+      if (o.t === "text" || o.t === "slot") continue; //  text: old Higher Biology 2012 Q15's "Explanation", its answer line a bar,
+      const t = lineBefore(f, o);                     //  had moved with the column the bar starts in, 13 pt into the word)
+      if (t && ds.has(t)) ds.set(o, ds.get(t)!);
+    }
     const holders = [...ds.keys()].filter((o) => o.t === "group" || o.t === "table" || o.t === "img").sort((a, b) => a.w * a.h - b.w * b.h);
     keepRows(holders, ds, columnOf);
     const by = new Map([...ds.keys()].map((o) => [o, o.t === "slot" ? undefined : holders.find((h) => h !== o && inside(o, h))]));
@@ -127,6 +133,16 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
     }
   }
   return { shift, moved };
+}
+/** the text whose printed line the object stands on, ending before it (the nearest end), page coordinates */
+function lineBefore(f: FrameIR, o: ObjIR): ObjIR | null {
+  const b = o.printed.box, cy = (b[1] + b[3]) / 2;
+  let best: ObjIR | null = null, end = -Infinity;
+  for (const t of f.objects) {
+    if (t.t !== "text" || !t.src || t.printed.page !== o.printed.page) continue;
+    for (const l of t.src.lines) if (l.top <= cy && cy <= l.bottom && l.x1 <= b[0] + EDGE && l.x1 > end) { end = l.x1; best = t; }
+  }
+  return best;
 }
 /** what is drawn side by side stays as printed: a figure held at the edge holds the ones level with it by as much (the
  *  two halves of old Higher Human Biology 2010 Q30's population pyramid, its age labels in the gap between them, the

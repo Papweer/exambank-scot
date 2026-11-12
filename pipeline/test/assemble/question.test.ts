@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { before, test } from "node:test";
 import assert from "node:assert/strict";
 import { assembleQuestion, readingOrder } from "../../assemble/question.ts";
 import type { ObjIR } from "../../assemble/ir.ts";
@@ -7,9 +7,11 @@ import { canonical } from "../../core/json.ts";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { STAGES } from "../../run/stages.ts";
+import { startMathJax } from "../../maths/mathjax.ts";
 import { walk } from "../../../site/js/core/frame.js";
 
 const env = workerEnv(), course = loadCourse("n5-design-and-manufacture");
+before(startMathJax);                               // (a formula course's questions: a convert worker's readying)
 const written = (id: string, c = course): { q: ExportQuestion; work: Work } => {
   const { question, work } = assembleQuestion(new QuestionContext(c, id as never, env));
   return { q: question, work };
@@ -69,4 +71,20 @@ test("texts on one printed line read left to right, whatever their boxes' tops (
   const text = (x: number, y: number, base: number) => ({ t: "text", x, y, w: 20, h: 12, printed: { page: 1, region: 0, box: [0, 0, 0, 0] }, paras: [], src: { x, y, lines: [{ x0: x, x1: x + 20, top: y, bottom: y + 12, base, right: null }] } }) as unknown as ObjIR;
   const words = text(10, 21, 30), formula = text(40, 19, 30.4), more = text(70, 21, 30), below = text(10, 40, 50);
   assert.deepEqual(readingOrder([below, more, formula, words], 12), [words, formula, more, below]);
+});
+
+test("re-set: a line's room runs on past its rider, which moves with it (old Higher Mathematics 2012 MS Q1's \"64 − 208 = −144\" then \"✓ •6\", a bold tick level by its baseline)", () => {
+  const { work } = written("old_higher_2012_p2_q1", loadCourse("higher-mathematics"));
+  assert.deepEqual(work.reset?.ms?.overflow ?? [], []);
+  assert.deepEqual(work.reset?.ms?.overlaps ?? [], []);
+});
+
+test("re-set: an old paper's answer line set after its word moves onto the grid with it (old Higher Biology 2012 Q15's \"Explanation\" and its bar)", () => {
+  const { work } = written("old_higher_2012_p2_q15", loadCourse("higher-biology"));
+  assert.deepEqual(work.reset?.paper?.overlaps ?? [], []);
+});
+
+test("re-set: a text's room is its farthest line's, never a short first line's column edge (old Higher Mathematics 2008 MS Q1's \"Cave\" note, its heading its first line)", () => {
+  const { work } = written("old_higher_2008_p2_q1", loadCourse("higher-mathematics"));
+  assert.deepEqual(work.reset?.ms?.overlaps ?? [], []);
 });

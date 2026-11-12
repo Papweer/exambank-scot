@@ -48,7 +48,8 @@ const SIZE_GRID = 0.12;             // pt: Word's PDFs print a size rounded to a
                                     // 11.04 its lines ran over print: N5 Mathematics' schemes' 3 pt over, 102 to 304) and its
                                     // steps kept in points (scaled with it, a re-set text's lines stepped 0.05 pt short each, a
                                     // long text's last lines a point off their row)
-export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
+export const LEVEL = 2.0;           // pt: a slot whose top, a text whose first baseline is this close to a line's of a text on its
+                                    // left rides that line (by baselines: a scheme's bold 11 pt tick, its top 1.7 pt over the 10 pt line's)
 const BESIDE_ROW = 2;        // em: a text this close beside a table, its middle in a row, rides that row
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
@@ -105,10 +106,14 @@ function lineTops(t: TextIR, style: Style): number[] {
   return layout.place(t, style).map((p) => p.baseline - layout.first(p.runs.map((q) => q.run), st));
 }
 
+/** each line's baseline in a text, from its top, as the layout sets it */
+const lineBases = (t: TextIR, style: Style): number[] => layout.place(t, style).map((p) => p.baseline);
+
 /** what rides a line of a text beside it, in one list of objects: each slot (its text: the nearest whose lines hold its
- *  middle, starting at or above it), and each text level with a printed line of a text on its left that ended before
- *  it (a marks column, an old scheme's "(1)") -> thing -> { to, line (-1: the last, which stays the last), dy } */
-function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map<ObjIR, { to: ObjIR; line: number; dy: number }>): void {
+ *  middle, starting at or above it), and each text whose first baseline is level with a printed line's of a text on its
+ *  left that ended before it (a marks column, an old scheme's "(1)") -> thing -> { to, line (-1: the last, which stays
+ *  the last), dy } */
+function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, bases: Map<TextIR, number[]>, out: Map<ObjIR, { to: ObjIR; line: number; dy: number }>): void {
   const texts = list.filter((o): o is TextIR => o.t === "text" && o.rot === undefined);
   for (const s of list) {
     if (s.t !== "slot" && s.t !== "text") continue;
@@ -118,9 +123,10 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
       to = holds.sort((a, b) => Math.min(Math.abs(a.x - s.x), Math.abs(a.x + a.w - s.x)) - Math.min(Math.abs(b.x - s.x), Math.abs(b.x + b.w - s.x)))[0];
     } else {
       let best = -Infinity;
+      const at = s.y + (bases.get(s)?.[0] ?? 0);
       for (const t of texts) {
         if (t === s || t.x >= s.x || !t.src) continue;
-        const k = (tops.get(t) ?? []).findIndex((top) => Math.abs(t.y + top - s.y) <= LEVEL), line = t.src.lines[k];
+        const k = (bases.get(t) ?? []).findIndex((b) => Math.abs(t.y + b - at) <= LEVEL), line = t.src.lines[k];
         const end = line ? t.x + line.x1 - t.src.x : null;
         if (end !== null && end <= s.x + 1 && end > best) { best = end; to = t; }
       }
@@ -193,7 +199,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
   held: (t: TextIR) => boolean, moved: ReadonlyMap<ObjIR, number> = new Map(), keys: ReadonlyMap<TextIR, TextIR> = new Map()): ResetReport {
   const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], squeezed: [], overlaps: [] };
   for (const frame of frames) {
-    const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
+    const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), bases = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
     const before = new Map<ObjIR, { x: number; y: number; rows?: number[] }>(), letters = new Map<TextIR, number[] | null>();
     const shiftOf = new Map<ObjIR, number>();         // (each object's grid move: a top-level one's, its children's too)
     for (const o of frame.objects) { const d = moved.get(o); if (d) for (const [c] of objectsOf([o])) shiftOf.set(c, d); }
@@ -206,23 +212,47 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       if (o.t !== "text") continue;
       texts.push([o, holder]);
       tops.set(o, lineTops(o, printed));
+      bases.set(o, lineBases(o, printed));
       was.set(o, [o.y, o.y + textHeight(o, printed)]);
     }
     const obstacles = new Map<number, Obstacle[]>(), obstaclesOf = (r: number) => obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
+    const anchorsIn = (objs: readonly ObjIR[], out: Map<ObjIR, { to: ObjIR; line: number; dy: number }>, rows: boolean): void => {
+      anchorsOf(objs, tops, bases, out);
+      if (rows) rowAnchors(objs, style.size, out);
+      for (const o of objs) { if (o.t === "table") for (const c of o.cells) anchorsIn(c.children, out, rows); if (o.t === "group" && o.role !== "figure") anchorsIn(o.children, out, rows); }
+    };
+    const riders = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();   // (as printed: what the fit lets a line's room run past)
+    anchorsIn(frame.objects, riders, false);
+    // (a line's room runs on past what rides it, less what that takes from the line's printed end: what alongLines moves
+    //  with the line, its rider printed within SET_WITH of its end, the first thing beside it, that no drawing meets,
+    //  link by link; old Higher Mathematics 2012 MS Q1's "64 − 208 = −144", its "✓ •6" after it, had no room to grow)
+    const holderOf = new Map(texts);
+    // (in a cell: to what is drawn beside it, its rule, the next cell's text; in a page's column, outside a figure or a
+    //  table: on past the column's edge, as far as one more column, its lines kept as printed, never wrapped (the frame
+    //  as wide as they reach, after); else the farthest of its lines' edges, a section's lines sharing it: a hang is no
+    //  inset, nor a short first line its column's edge, its other lines running on to a box's side (old Higher Mathematics
+    //  2008 MS Q1's "Cave" note); less its grid move, the edge staying where it is)
+    const rightOf = (t: TextIR): number => {
+      const holder = holderOf.get(t), edge = frame.regions[t.printed.region]!.at[0] + frame.w;
+      return (frame.column && !holder ? edge + frame.w : holder?.t === "table" ? edge : Math.max(...t.src!.lines.map((l) => l.right ?? edge))) - (shiftOf.get(t) ?? 0);
+    };
+    const past = (obs: readonly Obstacle[], l: PrintedLine, t: TextIR, seen: Set<ObjIR>): number => {
+      const next = nextBeside(obs, l, t), s = next?.ob.owner, r = s && riders.get(s), k = t.src!.lines.indexOf(l);
+      if (!next || !r || r.to !== t || (r.line < 0 ? t.src!.lines.length - 1 : r.line) !== k || s!.t !== "text" || !s!.src || seen.has(s!)
+        || next.x - l.x1 > SET_WITH * ownStyle(t, style).size || drawnAt(obs, s!.printed.box)) return limit(obs, l, t, rightOf(t));
+      seen.add(s!);
+      const on = s!.src.lines[0]!;
+      return Math.max(l.x1, past(obs, on, s!, seen) - (on.x1 - l.x1));
+    };
     const fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
     const marks = frame.objects.filter((o) => o.t === "slot" && o.k === "marks");   // (drawn at the frame's edge)
-    const base0 = new Map<TextIR, number>(texts.map(([t]) => [t, firstBase(t, printed)]));   // (each text's first baseline as printed)
+    const base0 = new Map<TextIR, number>(texts.map(([t]) => [t, bases.get(t)![0] ?? 0]));   // (each text's first baseline as printed)
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
       if (t.rot !== undefined || !t.src) continue;
-      const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
+      const r = t.printed.region, edge = frame.regions[r]!.at[0] + frame.w;
       const obs = obstaclesOf(r);
-      // (in a cell: to what is drawn beside it, its rule, the next cell's text; in a page's column, outside a figure or a
-      //  table: on past the column's edge, as far as one more column, its lines kept as printed, never wrapped (the
-      //  frame as wide as they reach, after); else its column's edge, a section's lines sharing its first's: a hang is no
-      //  inset; less its grid move, the edge staying where it is)
-      const right = (frame.column && !holder ? edge + frame.w : holder?.t === "table" ? edge : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);
-      const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
+      const limits = t.src.lines.map((l) => past(obs, l, t, new Set([t])) - t.src!.x);
       // (a paragraph printed on a line of its own may break where that line runs into what stands beside it, past the
       //  frame's edge where a mark is drawn level with it (at the edge: printed at the page's, no room's obstacle), or
       //  past the marks' room beyond, as the comparison's overrun has it; on a paper only: past its column alone, nothing
@@ -282,12 +312,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     }
     for (const [g, m] of bends) g.bends = [...m.values()].map(({ b }) => b.map(r2));
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
-    const lists = (objs: readonly ObjIR[]): void => {
-      anchorsOf(objs, tops, anchors);
-      rowAnchors(objs, style.size, anchors);
-      for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
-    };
-    lists(frame.objects);
+    anchorsIn(frame.objects, anchors, true);
     for (const [l, t] of keys) {                      // (an option's letter rides its option's first line, not it the letter: the
       if (!frame.objects.includes(l)) continue;       //  letter goes down with it where what is above it grew)
       if (anchors.get(t)?.to === l) anchors.delete(t);
