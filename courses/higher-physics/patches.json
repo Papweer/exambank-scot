@@ -69,5 +69,26 @@
    },
    "why": "\"0 m s–1\" is one of the trolleys diagram's labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
   }
+ ],
+ "modern_2019_p2_q3": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "also if the candidate merely restates",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "also if the candidate merely restates"
+    },
+    {
+     "lb": 1
+    },
+    {
+     "font": "scheme",
+     "s": "the physics given in the question"
+    }
+   ],
+   "why": "the scheme's print is cut off mid-sentence at the row's foot: its last line as the same paper's Q13 prints it"
+  }
  ]
 }

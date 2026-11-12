@@ -1,0 +1,56 @@
+{
+ "modern_2016_p1_q4": [
+  {
+   "side": "paper",
+   "page": 20,
+   "box": [
+    120.4,
+    320,
+    139.5,
+    335
+   ],
+   "set": {
+    "track": -50
+   },
+   "why": "\"122\", set in sqa-font's bold digits, draws 1.7 pt wider than printed and runs into the slanted dimension line it stands clear of: tightened to its printed width"
+  }
+ ],
+ "modern_2024_p1_q4": [
+  {
+   "side": "ms",
+   "page": 9,
+   "box": [
+    104.4,
+    466.5,
+    123,
+    479.6
+   ],
+   "show": "(iv)",
+   "why": "the scheme misprints (c) (iv)'s label as \"(vi)\", after (iii)"
+  },
+  {
+   "side": "ms",
+   "page": 10,
+   "box": [
+    104.4,
+    194.2,
+    123,
+    207.2
+   ],
+   "show": "(iv)",
+   "why": "the scheme misprints (d) (iv)'s label as \"(vi)\" too, between (iii) and (v)"
+  },
+  {
+   "side": "ms",
+   "page": 10,
+   "box": [
+    104,
+    268.9,
+    123.4,
+    281.9
+   ],
+   "remove": true,
+   "why": "the scheme prints a stray \"(iii)\" beside (e), which has no parts"
+  }
+ ]
+}
