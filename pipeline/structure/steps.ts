@@ -291,7 +291,10 @@ export function claimFigures(cl: Claiming, textSize: number, keys: string | null
  *  character, as a house paper's Times is: a figure is drawn as printed, and its text set in another face runs into its
  *  ink, off its places, out of line with it (revised Higher Chemistry 2015 P1 Q8's atoms off their bonds). Which texts
  *  are a figure's is told by where they stand (figures.ts), never by their words or length; the body stays the house
- *  face (the maintainer, 2026-11-05) */
+ *  face (the maintainer, 2026-11-05). A figure whose labels are set so is a drawing with its text in that face: its
+ *  other texts printed wholly within it, its labels with it, are set so too, or the one drawing shows two faces (old
+ *  Higher Biology 2007 Q30's table read as a figure, "39" by "42"; old Higher Human Biology 2012 Q6's axis, "0" by "4",
+ *  its numbers beyond its ink) */
 export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
   const g = cl.pg.glyphs, labels = new Set(cl.out.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
   const serif = (r: Run) => {
@@ -299,7 +302,13 @@ export function serifLabels(cl: Claiming, fonts: readonly FontInfo[]): void {
     return r.s !== undefined && r.font === undefined && ks.length > 0 && ks.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...r.s].every((c) => isSpace(c) || hasSerifChar(c))
       && /[\p{L}\p{N}]/u.test(r.s);   // (signs alone keep the house face's traced ones: Times' × drawn 0.69 of the printed ink, Higher
   };                                  //  Mathematics 2015 MS's marks)
-  for (const t of cl.out) if (t.kind === "text" && labels.has(t.id)) for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? { ...r, font: "serif" as const } : r));
+  const set = (t: TextObj) => { let any = false; for (const p of t.section.paras) p.runs = p.runs.map((r) => (serif(r) ? (any = true, { ...r, font: "serif" as const }) : r)); return any; };
+  const texts = cl.out.filter((o): o is TextObj => o.kind === "text");
+  const serifed = new Set(texts.filter((t) => labels.has(t.id) && set(t)).map((t) => t.id));
+  for (const f of cl.out) {
+    if (f.kind !== "figure" || !f.labels.some((l) => serifed.has(l))) continue;
+    for (const t of texts) if (!labels.has(t.id) && f.box[0] <= t.box[0] && f.box[1] <= t.box[1] && t.box[2] <= f.box[2] && t.box[3] <= f.box[3]) set(t);
+  }
 }
 
 /** 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
@@ -360,7 +369,7 @@ export function schemeRules(cl: Claiming): void {
   }
 }
 
-/** 12. rules a patch adds (patches.ts' add): each level or upright rule printed across a box whose centre is in the region,
+/** 12. rules a patch adds (patches.ts' add): each level or upright rule (or those of one way) printed across a box whose centre is in the region,
  *  drawn in it cut to the box, as the scheme's own rules are; owned by whatever read it (a rule a reading drops: one
  *  drawing down two scheme rows, drawn in the first only) */
 export function addRules(cl: Claiming): void {
@@ -369,7 +378,7 @@ export function addRules(cl: Claiming): void {
     const cx = (a.box[0] + a.box[2]) / 2, cy = (a.box[1] + a.box[3]) / 2;
     if (!a.add || a.page !== r.page || cx < r.rect[0] || cx > r.rect[2] || cy < r.rect[1] || cy > r.rect[3]) continue;
     for (let d = 0; d < ds.n; d++) {
-      if (ds.kind[d] !== DrawKind.H && ds.kind[d] !== DrawKind.V) continue;
+      if ((ds.kind[d] !== DrawKind.H || a.add === "upright") && (ds.kind[d] !== DrawKind.V || a.add === "level")) continue;
       const b = drawn(pg, d), h = ds.kind[d] === DrawKind.H;
       const cut: Box = h ? [Math.max(b[0], a.box[0]), b[1], Math.min(b[2], a.box[2]), b[3]] : [b[0], Math.max(b[1], a.box[1]), b[2], Math.min(b[3], a.box[3])];
       if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0 || (h ? b[1] < a.box[1] || b[3] > a.box[3] : b[0] < a.box[0] || b[2] > a.box[2])) continue;

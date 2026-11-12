@@ -188,19 +188,23 @@ How:
 - **`runs`** (a found run): replaced by these, a formula's keeping its printed box; a text left with none goes. **`w`**:
   the text's width. The text and its frame grow (`compact.js`).
 - **`set`**: run properties every run of the found text, or of each text in the box, takes (`{"font": "serif"}`,
-  `{"track": -20}`).
+  `{"track": -20}`); `null` takes one off (`{"font": null}`: the house face).
 - **`show`** (a box): what a slot inside shows, or a text's letters, letter for letter (a misprinted label).
 - **`move`** (a box): `[dx, dy]` pt, after re-setting. An object wholly inside moves where it stands, in its frame, a
   table's cell or a figure; a figure's ink inside moves within its file, by op and clip (`opsIn`, `shifts`, replay's
-  `shift`). The work file's selections carry them, so a move opens no review side.
+  `shift`). The work file's selections carry them, and its printed boxes and letters stand where they moved to, so a
+  move opens no review side.
 - **`remove`** (a box): what prints inside is left out before re-setting: objects, figure ink, and the ops from the
   selections. It is for print a hand-set text takes over.
 - **`table: false`** (a box): the rules inside make no table, so the figure takes them (stage 3's `claimTables`): a
   drawing ruled like a table, such as revised Higher Human Biology 2014 Q5's pedigree, whose line between two boxes the
   table lost.
-- **`add: true`** (a box): each level or upright rule printed across the box is drawn in it, cut to it, as a line shape of
-  the piece whose region holds the box's centre (stage 3's `addRules`). It is for a rule a reading drops: old AH
-  Mathematics 2011 and 2012 schemes' marks column, one drawing down two rows, drawn in the first only.
+- **`add`** (a box): each level or upright rule printed across the box is drawn in it, cut to it, as a line shape of the
+  piece whose region holds the box's centre (stage 3's `addRules`); `"upright"` or `"level"` takes those only, `true`
+  both. The comparison replays the rules a frame's shapes draw, so an added rule is checked against its print. It is for
+  a rule a reading drops: old AH Mathematics 2011 and 2012 schemes' marks column, one drawing down two rows, drawn in the
+  first only; a column's rule printed beside a row's first lines only, a figure across the row under it (AH Physics
+  revised 2013 MS Q14), dropped as a stub.
 
 Found runs, `set` and `show` apply to the frames as printed, before re-setting. A patch that finds nothing (a `table`
 box no grid lies in, an `add` box no rule crosses) fails

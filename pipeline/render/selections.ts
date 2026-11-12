@@ -6,9 +6,10 @@
 // rule of the question's tables, frames and shapes running RUN pt or more down through the region (a scheme's column
 // rules pass through every row, but their centre is in one), and the furniture's pieces of a rule a region's rule runs
 // on into (a scheme's column rules under its header, repeated page after page), cut to its band as everything is.
-// Furniture, working notes, answer space (the page draws it with the part's space) and what lies outside the question
-// are left out, but in the scheme's header band, whose titles are what it shows; so are formulas (their glyphs and
-// drawings: the frame's formula check replays each itself; in the lines plane they were "printed, not drawn").
+// The rules the frame draws as line shapes are its, whoever read them (a rule a patch adds). Furniture, working notes,
+// answer space (the page draws it with the part's space) and what lies outside the question are left out, but in the
+// scheme's header band, whose titles are what it shows; so are formulas (their glyphs and drawings: the frame's formula
+// check replays each itself; in the lines plane they were "printed, not drawn").
 
 import { centreAt, type Box } from "../core/geom.ts";
 import type { Printed, RegionIR } from "../assemble/ir.ts";
@@ -16,7 +17,7 @@ import { HEAD, planeSelections, type Owned, type RegionPlanes } from "./layers.t
 import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
 import { DrawKind, printsWith } from "../pdf/paths.ts";
-import type { FigureObj, Side } from "../structure/region.ts";
+import type { FigureObj, ShapeObj, Side } from "../structure/region.ts";
 import { coversOver, paintsIn } from "./svg.ts";
 import { EDGE } from "../structure/regions.ts";
 
@@ -38,6 +39,8 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     const out: Owned & { drawnGlyphs: number[]; paints: number[]; textDrawings: number[]; textPictures: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [], textDrawings: [], textPictures: [] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
+    const shaped = new Set(s.objects.filter((o): o is ShapeObj => o.kind === "shape" && o.piece === piece && o.page === reg.page).map((o) => o.drawing));   // (the
+                                    // rules the frame draws as its shapes, whoever read them: a rule a patch adds, the page header's)
     const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, rect, EDGE);
     // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
     const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f)));
@@ -63,6 +66,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
       const why = c.why(ItemKind.DRAWING, reg.page, d);
       if (why === Why.FORMULA) continue;              // (a fraction's bar, a root's sign, a character drawn as a shape: the formula's)
       if (withText.has(d)) continue;
+      if (shaped.has(d) && (inside(db, d) || through(d))) { out.drawings.push(d); continue; }
       if (why === Why.RING) { if (ours(m.drawing[d]!) && inside(db, d)) out.textDrawings.push(d); continue; }   // (a circled number's ring: with its digit)
       const shape = () => drawnAs.has(`${reg.page}:${Array.from(db.subarray(4 * d, 4 * d + 4), (v) => Math.round(v * 100)).join(",")}`);
       if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT_DRAWN.has(why) || (why === Why.ANSWER && shape())) out.drawings.push(d); }   // (underlines

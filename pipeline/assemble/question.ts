@@ -8,7 +8,8 @@
 // max marks and the header band. Ids follow reading order: frames in order, each container's children by readingOrder.
 // Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. A side printed in another
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
-// the work file is where it printed, before re-setting moved it.
+// the work file is where it printed, before re-setting moved it, and its `box` where it printed, a hand move's moved
+// (the comparison replays the print so).
 
 import { compact } from "../../site/js/core/compact.js";
 import { isSelector } from "../core/chars.ts";
@@ -41,7 +42,7 @@ import { applyOptions, optionLines, planOptions, tickAnswer, tickOptions, TICK_B
 import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 import { dropped, inside, movedExtent, opsIn, shifts, type Move } from "./moves.ts";
-import { asMove, boxed, found, patchesOf, type Boxed, type Found } from "./patches.ts";
+import { asMove, boxed, found, patchesOf, withSet, type Boxed, type Found } from "./patches.ts";
 
 type Json = Record<string, unknown>;
 type Stale = { side: "paper" | "ms"; what: string };   // (a patch that finds nothing: work.corrections)
@@ -104,12 +105,17 @@ function sideGlyphs(ctx: QuestionContext, s: Side): GlyphAt {
   };
 }
 
-type LetterBoxes = { lb: number[]; lh: string; lw: string; raised?: number[] };
+type LetterBoxes = { lb: number[]; lh: string; lw: string; raised?: number[]; origin?: number[] };
 /** each text's letters' glyphs as printed (the comparison pairs words by them), by their boxes about the baseline and
- *  their face: into letters and boxes */
-function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[], letters: Map<ObjIR, number[] | null>, boxes: Map<ObjIR, LetterBoxes>): void {
+ *  their face, a hand move's moved as the comparison replays their print (moves.ts): into letters and boxes */
+function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[], moves: readonly Move[], letters: Map<ObjIR, number[] | null>, boxes: Map<ObjIR, LetterBoxes>): void {
   const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
-  const g = sideGlyphs(ctx, s), fonts = ctx.doc(s.doc).fonts;
+  const g = sideGlyphs(ctx, s), fonts = ctx.doc(s.doc).fonts, shifted = new Map<number, Map<number, [number, number]>>();
+  const shiftOf = (page: number) => {
+    let m = shifted.get(page);
+    if (!m) shifted.set(page, m = shifts(opsIn(ctx.page(s.doc, page), ctx.doc(s.doc).raw.pages[page]!, moves.filter((v) => v.page === page))));
+    return m;
+  };
   for (const f of frames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") {
     const ks = printedLetters(o, g);
     letters.set(o, ks);
@@ -126,7 +132,13 @@ function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[],
       lb.push(r2(x0), r2(gl.y[k]! - A * sz), r2(x1), r2(gl.y[k]! + D * sz));
     }
     const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
-    boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), lw: ks.map((k) => (gl.bold[k] ? "1" : "0")).join(""), ...(raised.length ? { raised } : {}) });
+    const shift = shiftOf(o.printed.page), by = shift.size ? shift.get(gl.op[ks[0]!]!) : undefined;
+    if (shift.size) ks.forEach((k, j) => {
+      const v = shift.get(gl.op[k]!);
+      if (v && o.rot === undefined) for (let i = 0; i < 4; i++) lb[4 * j + i] = r2(lb[4 * j + i]! + v[i % 2]!);
+    });
+    boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), lw: ks.map((k) => (gl.bold[k] ? "1" : "0")).join(""), ...(raised.length ? { raised } : {}),
+      ...(by && o.src ? { origin: [r2(o.src.x + by[0]), r2(o.src.y + by[1])] } : {}) });
   }
 }
 
@@ -147,7 +159,7 @@ function applyBoxPatches(patches: readonly Boxed[], sided: readonly [Side, Frame
         let j = 0;
         for (const q of o.paras) for (const r of q.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : want[j++]!)).join("");
       }
-      if (p.set) for (const q of o.paras) q.runs = q.runs.map((r) => ({ ...r, ...p.set }));
+      if (p.set) for (const q of o.paras) q.runs = q.runs.map((r) => withSet(r, p.set!));
       edited.add(o);
       hit = true;
     }
@@ -184,7 +196,7 @@ function applyFound(patches: readonly Found[], pieces: readonly FrameIR[], msFra
       list.splice(list.indexOf(t), 1);
       continue;
     }
-    if (fix.set) for (const p of t.paras) p.runs = p.runs.map((r) => ({ ...r, ...fix.set }));
+    if (fix.set) for (const p of t.paras) p.runs = p.runs.map((r) => withSet(r, fix.set!));
     if (fix.w !== undefined) t.w = fix.w;             // (its width too: a line's words printed as texts apart, joined into the first)
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
@@ -214,7 +226,7 @@ interface Assembled {
   letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
   edited: Set<ObjIR>;                               // (the texts the course's patches changed)
   fills: Map<ObjIR, string>;                        // (a slot's fill a patch sets)
-  moves: Move[]; moved: Set<ObjIR>;                 // (the patches' moves and removals, and the objects they moved whole)
+  moves: Move[]; moved: Map<ObjIR, Move>;           // (the patches' moves and removals, and the objects they moved whole)
 }
 
 /** each side claimed and its frames built; the patches before re-setting; the old paper's grid move, the re-set
@@ -239,16 +251,15 @@ function assembleSides(ctx: QuestionContext): Assembled {
   for (const s of sides) for (const o of s.objects) if (o.kind === "figure") figureOf.set(o.id, { s, f: o });
   const inkOf = (s: Side) => sideInk(ctx, s, figureOf), glyphOf = (s: Side) => sideGlyphs(ctx, s);
   const sided: [Side, FrameIR[]][] = [[paper, pieces], ...(ms ? [[ms, msFrames] as [Side, FrameIR[]]] : [])];
+  const patches = patchesOf(ctx), inBoxes = patches.filter(boxed), moves = inBoxes.filter((p) => p.move || p.remove).map(asMove);
   const letters = new Map<ObjIR, number[] | null>(), boxes = new Map<ObjIR, LetterBoxes>();
-  for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
+  for (const [s, frames] of sided) printedBoxes(ctx, s, frames, moves.filter((m) => m.side === s.side), letters, boxes);
   const held = (t: TextIR) => { const b = boxes.get(t); return !!b && heldAlong(t, b.lh); };   // (a text the comparison holds to its
                                                                                               //  printed places along: re-setting too)
-  const patches = patchesOf(ctx), inBoxes = patches.filter(boxed);
   const shown = applyBoxPatches(inBoxes.filter((p) => p.show !== undefined || p.set), sided), set = applyFound(patches.filter(found), pieces, msFrames, pstyle, mstyle);
   const fills = shown.fills, edited = new Set([...shown.edited, ...set.edited]), stale = [...shown.stale, ...set.stale,
     ...sides.flatMap((s) => s.byHand.filter((n) => !n.hit).map((n) => ({ side: s.side, what: `p${n.page} [${n.box.join(", ")}] ${n.noTable ? "no table" : "no rule"} there` })))];
   if (stale.length) work.corrections = { stale };
-  const moves = inBoxes.filter((p) => p.move || p.remove).map(asMove);
   handMoves(ctx, moves.filter((m) => m.drop), sided, work);   // (before re-setting: nothing set round what is left out)
   const ticking = spec.type === "mcq" && !!course.series(spec.paper).ticks;
   const plans = spec.type === "mcq" && !ticking ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
@@ -286,9 +297,9 @@ function assembleSides(ctx: QuestionContext): Assembled {
 /** the patches' moves and removals (moves.ts) of whole objects: each printed wholly inside a move's box moved by it, as set (after
  *  re-setting), or left out of what holds it (a drop): its frame, its table cell or its figure (a scheme's objects all
  *  stand in cells: N5 Computing Science 2022 MS Q13's ∞; a figure's file whose ink is all dropped goes with it); one that
- *  takes no object and no ink of a figure is stale (work.corrections) -> the objects moved */
-function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Set<ObjIR> {
-  const moved = new Set<ObjIR>();
+ *  takes no object and no ink of a figure is stale (work.corrections) -> the objects moved, each with its move */
+function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly [Side, FrameIR[]][], work: Work): Map<ObjIR, Move> {
+  const moved = new Map<ObjIR, Move>();
   for (const mv of moves) {
     const s = sided.find(([sd]) => sd.side === mv.side)?.[0], frames = sided.find(([sd]) => sd.side === mv.side)?.[1] ?? [];
     let n = 0;
@@ -296,7 +307,7 @@ function handMoves(ctx: QuestionContext, moves: readonly Move[], sided: readonly
       for (const o of [...list]) {
         if (o.printed.page === mv.page && inside(o.printed.box, mv)) {
           if (mv.drop) list.splice(list.indexOf(o), 1);
-          else { o.x += mv.dx; o.y += mv.dy; moved.add(o); }
+          else { o.x += mv.dx; o.y += mv.dy; moved.set(o, mv); }
           n++;
         } else if (o.t === "table") for (const c of o.cells) take(c.children);
         else if (o.t === "group") take(o.children);
@@ -350,9 +361,10 @@ class QuestionWriter {
 
   /** an object as the format writes it, its id in reading order */
   object(o: ObjIR, region: number): Json {
-    const { work, atOf, letters, boxes, fills, edited, figureOf } = this.a, id = `o${this.next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
+    const { work, atOf, letters, boxes, fills, edited, figureOf, moved } = this.a, id = `o${this.next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
     this.ids.set(o, id);
-    work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
+    const mv = moved.get(o), box = mv ? o.printed.box.map((v, i) => v + (i % 2 ? mv.dy : mv.dx)) : o.printed.box;
+    work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(edited.has(o) ? { edited: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),

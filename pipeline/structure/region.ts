@@ -47,7 +47,7 @@ interface NoteObj { id: number; kind: "note"; piece: number; page: number; box: 
 export interface TextObj { id: number; kind: "text"; piece: number; page: number; box: Box; glyphs: number[]; section: Section; formulas: number[] }   // formulas: the side's
 export interface FigureObj { id: number; kind: "figure"; piece: number; page: number; box: Box; cluster: Box; drawings: number[]; pictures: number[]; glyphs: number[]; labels: number[]; far: number[]; long: number[] }
 export interface FrameObj { id: number; kind: "frame"; piece: number; page: number; box: Box; items: number[] }   // a scheme's own rules
-interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
+export interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
 export type Obj = TableObj | SpaceObj | NoteObj | TextObj | FigureObj | FrameObj | ShapeObj;
 /** a formula read in one of the side's regions (maths/formulas.ts), its glyphs and drawings claimed for the text that
  *  will hold it */
@@ -77,7 +77,7 @@ export interface Side {
   ruled: boolean;                   // the course's papers rule their answer space
   boxes: { page: number; at: [number, number] }[];   // answer boxes given by hand, short of the edge (index_overrides.json's "box")
   blanks: number[];                 // pages whose foot's blank is answer space by hand (index_overrides.json's "blank")
-  byHand: { page: number; box: Box; noTable: boolean; add: boolean; hit: boolean }[];   // patches.json's boxes read at this stage:
+  byHand: { page: number; box: Box; noTable: boolean; add: true | "upright" | "level" | null; hit: boolean }[];   // patches.json's boxes read at this stage:
                                     // rules that make no table ("table": false), rules drawn ("add"); hit: one acted, else stale
   mcq: boolean;                     // a multiple-choice question's paper: no answer space, whatever is ruled on it
   formulas: SideFormula[];          // its formulas, in reading order (stage 3)
@@ -183,7 +183,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", boxes: side === "paper" ? boxesAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
     blanks: side === "paper" ? blanksAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
-    byHand: patchesOf(ctx).filter((p): p is Boxed => boxed(p) && p.side === side && (p.table === false || !!p.add)).map((p) => ({ page: p.page, box: p.box, noTable: p.table === false, add: !!p.add, hit: false })),
+    byHand: patchesOf(ctx).filter((p): p is Boxed => boxed(p) && p.side === side && (p.table === false || !!p.add)).map((p) => ({ page: p.page, box: p.box, noTable: p.table === false, add: p.add ?? null, hit: false })),
     mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq,
     ctx.course.config.unknown_faces === "drawn" ? unknownFaces(dm.fonts, m.profile.body.font ? stem(m.profile.body.font) : null) : undefined);

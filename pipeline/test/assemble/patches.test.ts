@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { asMove, boxed, found, patchesOf, replacedFormulas, type Patch } from "../../assemble/patches.ts";
+import { asMove, boxed, found, patchesOf, replacedFormulas, withSet, type Patch } from "../../assemble/patches.ts";
 import type { QuestionContext } from "../../run/context.ts";
 
 /** a course of one question whose patches.json holds these */
@@ -20,7 +20,7 @@ test("patches: a found run or a box, each with only what it can take", () => {
   assert.deepEqual(ps.map((p) => [found(p), boxed(p)]), [[true, false], [false, true]]);
   assert.deepEqual(asMove(ps[1] as never), { side: "paper", page: 2, box: [1, 2, 3, 4], dx: 0, dy: -3, why: "out of place" });
   assert.deepEqual([...replacedFormulas(ctxOf([run, box]))], ["ms|a|\\dfrac{1}{x}"]);
-  const read: Patch[] = [{ side: "paper", page: 3, box: [1, 2, 3, 4], table: false, why: "a pedigree" }, { side: "ms", page: 3, box: [1, 2, 3, 4], add: true, why: "a rule dropped" }];
+  const read: Patch[] = [{ side: "paper", page: 3, box: [1, 2, 3, 4], table: false, why: "a pedigree" }, { side: "ms", page: 3, box: [1, 2, 3, 4], add: "upright", why: "a rule dropped" }];
   assert.equal(patchesOf(ctxOf(read)).length, 2);
 });
 
@@ -36,5 +36,11 @@ test("patches: one of the wrong form fails, never applies", () => {
     { side: "paper", page: 1, box: [0, 0, 1, 1], table: true, why: "a table is not made by hand" },
     { side: "ms", piece: "a", text: "x", add: true, why: "add needs a box" },
     { side: "ms", page: 1, box: [0, 0, 1, 1], table: false, add: true, why: "table or add" },
+    { side: "ms", page: 1, box: [0, 0, 1, 1], add: "across", why: "add takes true, upright or level" },
   ]) assert.throws(() => patchesOf(ctxOf([bad as Patch])), /patches\.json q1/);
+});
+
+test("patches: set takes a run property on, or off with null (the house face)", () => {
+  assert.deepEqual(withSet({ s: "x", font: "serif" }, { font: null } as never), { s: "x" });
+  assert.deepEqual(withSet({ s: "x" }, { font: "serif" }), { s: "x", font: "serif" });
 });

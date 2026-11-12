@@ -100,3 +100,18 @@ test("patches: a rule added is drawn in the row whose region holds the box (old 
   assert.equal(work.corrections, undefined);
   assert.ok(objects(q.ms!.b as ExportFrame).some((o) => o.t === "shape" && o.k === "line" && (o.h ?? 0) > 150));
 });
+
+test("patches: what a box moves the comparison judges where it moved to (AH Mechanics 2021 MS Q14's \"ALTERNATIVE SOLUTION\" box, moved onto its table)", () => {
+  const { q, work } = written("modern_2021_p1_q14", loadCourse("ah-mathematics-of-mechanics"));
+  assert.equal(work.corrections, undefined);
+  const word = objects(q.ms!.b as ExportFrame).find((o) => o.t === "text" && (o.paras ?? []).some((p) => p.runs.some((r) => r.s?.includes("ALTERNATIVE"))))!;
+  const w = work.objects[word.id!]!;
+  assert.ok(w.box![1]! > 70 && w.lb![1]! > 70);   // (printed at 42.6 pt on its page, moved 32.64 pt down)
+});
+
+test("a figure's Times texts within it take sqa-serif with its labels (old Higher Biology 2007 Q30's table read as a figure: \"42\" as \"39\")", () => {
+  const { q } = written("old_higher_2007_p1_q30", loadCourse("higher-biology"));
+  const runs = objects(q.pieces.stem as ExportFrame).flatMap((o) => (o.t === "text" ? (o.paras ?? []).flatMap((p) => p.runs) : []));
+  for (const s of ["39", "42", "380", "1480"]) assert.equal(runs.find((r) => r.s === s)?.font, "serif", s);
+  assert.equal(runs.find((r) => r.s?.startsWith("The time taken"))?.font, undefined);   // (the body keeps the house face)
+});

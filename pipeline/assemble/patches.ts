@@ -14,16 +14,19 @@
 // How (a found run: runs, w, set; a box: set, show, move, remove, table, add):
 //   runs: the run (or paragraph) found replaced by these, a formula's keeping its printed box; a text left with none
 //     goes. w: the text's width. The frame grows under the text (compact.js).
-//   set: run properties every run of the text found, or of each text in the box, takes ({"font": "serif"}).
+//   set: run properties every run of the text found, or of each text in the box, takes ({"font": "serif"}; null takes
+//     one off, {"font": null} the house face).
 //   show: what a slot in the box shows, or a text's letters, letter for letter (a misprinted label).
 //   move: [dx, dy] pt, what is in the box moved where re-setting set it; remove: what is in the box left out before.
 //   table: false, the rules in the box make no table (stage 3, structure/steps.ts' claimTables): a drawing ruled like
 //     one, a pedigree's boxes, left to the figure.
 //   add: true, the printed rules (level and upright lines) crossing the box drawn in it, cut to it, as line shapes of
-//     the piece whose region holds the box's centre (structure/steps.ts' addRules): a rule a reading drops.
+//     the piece whose region holds the box's centre (structure/steps.ts' addRules): a rule a reading drops; "upright" or
+//     "level", those only (a column's rule from a row's top rule, which the box would cut a piece of).
 // A patch that finds nothing fails its question's export (stale: the paper or the reading changed); one malformed
 // fails the course's.
-//   patchesOf(ctx) -> Patch[]; found(p) / boxed(p); asMove(p) -> Move; replacedFormulas(ctx) -> Set<"side|piece|tex">
+//   patchesOf(ctx) -> Patch[]; found(p) / boxed(p); withSet(run, set) -> Run; asMove(p) -> Move; replacedFormulas(ctx) ->
+//   Set<"side|piece|tex">
 
 import path from "node:path";
 import { readJsonOr } from "../core/json.ts";
@@ -35,7 +38,7 @@ export interface Patch {
   side: "paper" | "ms";
   piece?: string; text?: string; nth?: number;
   page?: number; box?: [number, number, number, number];
-  runs?: Run[]; w?: number; set?: Partial<Run>; show?: string; move?: [number, number]; remove?: true; table?: false; add?: true;
+  runs?: Run[]; w?: number; set?: Partial<Run>; show?: string; move?: [number, number]; remove?: true; table?: false; add?: true | "upright" | "level";
   why: string;
 }
 export type Found = Patch & { piece: string; text: string };
@@ -53,7 +56,7 @@ export function patchesOf(ctx: QuestionContext): Patch[] {
     if (found(p) === boxed(p) || (found(p) && p.text === undefined) || (boxed(p) && p.page === undefined)) bad("piece and text, or page and box");
     if (found(p) && (p.show !== undefined || p.move || p.remove || p.table !== undefined || p.add !== undefined)) bad("show, move, remove, table and add take a box");
     if (p.table !== undefined && p.table !== false) bad("table is false");
-    if (p.add !== undefined && p.add !== true) bad("add is true");
+    if (p.add !== undefined && p.add !== true && p.add !== "upright" && p.add !== "level") bad("add is true, upright or level");
     if (boxed(p) && (p.runs || p.w !== undefined)) bad("runs and w take a piece and text");
     if (p.move && p.remove) bad("move or remove");
     if (p.table !== undefined && p.add) bad("table or add");
@@ -62,6 +65,10 @@ export function patchesOf(ctx: QuestionContext): Patch[] {
   }
   return all;
 }
+
+/** a run with a patch's run properties set: one set to null taken off (`"font": null`, the house face) */
+export const withSet = (r: Run, set: Partial<Run>): Run =>
+  Object.fromEntries(Object.entries({ ...r, ...set }).filter(([, v]) => v !== null)) as Run;
 
 /** a box's move or removal as the ink is moved by (moves.ts) */
 export const asMove = (p: Boxed): Move => ({ side: p.side, page: p.page, box: p.box, dx: p.move?.[0] ?? 0, dy: p.move?.[1] ?? 0, ...(p.remove ? { drop: true as const } : {}), why: p.why });

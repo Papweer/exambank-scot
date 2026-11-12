@@ -203,12 +203,12 @@ The capture's channels are three grey planes (`compare/planes.ts`):
 | formulas | blue | `.maths` through `#lumB` |
 
 The printed planes replay the PDF's operations into a grey pixmap, each region in its band (`render/layers.ts`,
-`compare/original.ts`), hand moves applied:
+`compare/original.ts`), hand moves applied (and to the printed letters the words are judged against):
 
 | Printed plane | What it holds |
 |---|---|
 | text | The frame's text: texts', cells', options' and slots' glyphs, a ring with its digit |
-| lines | Its drawings, pictures and shadings in luminance; table, frame and shape rules running `RUN` down through; furniture pieces they run on into; a figure's drawn text and whites |
+| lines | Its drawings, pictures and shadings in luminance; table, frame and shape rules running `RUN` down through; the rules its line shapes draw, whoever read them (a patch's `add`); furniture pieces they run on into; a figure's drawn text and whites |
 | head | Horizontal rules in the `HEAD` above the frame: they only explain a rule drawn there |
 | a formula's ink | Its own glyphs and drawings (`printedInk`, `printedInks`) |
 
