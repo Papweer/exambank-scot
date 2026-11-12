@@ -78,7 +78,7 @@ function framed(pg: PageModel, b: Box, above: number): boolean {
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
 export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page: number; ids: number[]; value: number }[]) {
   const { doc, v, paper, labelish } = f, pg = doc.page(p), g = pg.glyphs, page = n.info[p]!, mark = new Uint8Array(g.n);
-  const headerRows: number[][] = [], later: number[][] = [], continued: Box[] = [], heads: Box[] = [];   // (continued: a scheme's
+  const headerRows: number[][] = [], later: number[][] = [], under: number[][] = [], continued: Box[] = [], heads: Box[] = [];   // (continued: a scheme's
                                     // "(continued)" rows; heads: the words of a paper's margin heading, "DO NOT WRITE IN THIS MARGIN")
   const set = (ids: readonly number[], why: FurnReason) => { for (const k of ids) mark[k] = why; };
   const inBody = (words: number, c: string) => (n.seenBody.get(c) ?? 0) >= (words >= SENTENCE ? 1 : REPEATS);   // (content
@@ -199,6 +199,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     sentence = ws.length >= SENTENCE ? b[3] : null;
     kept = ws.length >= SENTENCE ? { box: b, t } : null;
     if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
+    else if (!paper) under.push(row);          // (on a scheme, a line no title, if in a header right under its titles)
     for (const w of ws) {                      // header and margin words, word by word
       const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
       if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
@@ -245,7 +246,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   }
   const marginHead = heads.length ? { box: heads.reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]),
     line: Math.max(...heads.map((b) => b[3] - b[1])) } : null;   // (its words' box, and a word's height)
-  return { mark, headerRows, later, continued, marginHead };
+  return { mark, headerRows, later, under, continued, marginHead };
 }
 
 /** per font: a face the site has nothing like (a display face; a sans face but Trebuchet MS, sqa-font's design; a sans

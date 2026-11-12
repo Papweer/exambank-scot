@@ -148,15 +148,22 @@ export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Pla
   return shift ? { base: median(printed.filter((k) => v.lv(k) === shift).map((k) => v.y(k))), shift, formula: false } : null;
 }
 
-/** a chunk's own baseline, wherever its page line's is: its formulas' and full-size level glyphs' (a run of words raised
- *  off its line, no script for its words: Mechanics 2016 scheme Q7's "•³ and 4", 5 pt up; formulas alone, Higher
- *  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's), else lifted's; null with neither, or turned (its line's
- *  baseline is across its own direction, its glyphs' y the page's: N5 Chemistry 2026 P2 Q4's upside-down "H")
+/** a chunk's own baseline, wherever its page line's is: its formulas' and full-size glyphs' (a run of words raised off its
+ *  line, no script for its words: Mechanics 2016 scheme Q7's "•³ and 4", 5 pt up; formulas alone, Higher Mathematics
+ *  2019 scheme Q6's dy/dx=…, its line dx's), else lifted's; null with neither, or turned (its line's baseline is across
+ *  its own direction, its glyphs' y the page's: N5 Chemistry 2026 P2 Q4's upside-down "H"). Its line's level, at full
+ *  size against the body's (size; else its own glyphs' median), never its glyphs' sizes alone: a formula's baseline can
+ *  make its words a level off and a raised script the level one, Higher Mathematics 2019 scheme P2 Q8's "at •¹." (the
+ *  ¹ no full size, so lifted's, its words'); a line of scripts has a script's median size, Higher Engineering Science
+ *  2025 scheme Q11's "R_hinge²" all scripts but its R. Never two baselines' glyphs at full size: N5 Engineering Science
+ *  2018 Q9's 11 pt "A" beside its 14 pt "º", one a level off the other. Text set smaller than the body has none:
+ *  lifted's, or its line's
  */
-export function ownBase(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): number | null {
-  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), mid = glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0;
+export function ownBase(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = [], size = 0): number | null {
+  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k)));
   if (glyphs.some((k) => v.dir(k) !== 0)) return null;
-  const level = chunk.filter((k) => k < 0 || (!isSpace(v.ch(k)) && v.lv(k) === 0 && v.size(k) >= SCRIPT_SIZE * mid));
+  const full = SCRIPT_SIZE * (size || (glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0));
+  const level = chunk.filter((k) => k < 0 || (!isSpace(v.ch(k)) && v.lv(k) === 0 && v.size(k) >= full));
   return level.length ? median(level.map((k) => v.y(k))) : lifted(pg, chunk, ph)?.base ?? null;
 }
 /** a formula in a line: where it printed, and its run */

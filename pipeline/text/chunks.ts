@@ -20,7 +20,7 @@
 //   unpatternedEnds(ends, em) -> of the ends at a word or label, those of no pattern (PATTERN drawings within an em
 //     running the same way)
 // A justified line keeps its spaces: three or more alike (within UNIFORM, at most UNIFORM_MAX em), or a prose line's
-// spaces mostly alike (at most PROSE_MAX em). After a label ("•", "I", "(a)", "1.") a jump TAB em past a word space
+// spaces mostly alike (at most PROSE_MAX em); each cell of it its own, where a vertical rule parts the line. After a label ("•", "I", "(a)", "1.") a jump TAB em past a word space
 // cuts; so does an option's letter jumping past the line's spaces, and in a multiple-choice piece (ctx.starts) a jump
 // with no space glyph where the line's words have theirs, or one landing where an option's next line starts.
 
@@ -228,18 +228,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
   let spaces = 0;
   for (let i = 0; i < n; i++) spaces += sp[i] = isSpace(ch(ids[i]!)) ? 1 : 0;
   const gaps = spaceGaps(pg, ids, ctx.fonts, ph), med = gaps.length ? median(gaps) : null;
-  // (1) a justified line widens the cut
-  let widest = ctx.widest;
-  if (gaps.length >= 3) {
-    const most = Math.max(...gaps);
-    if (most - Math.min(...gaps) <= UNIFORM && most <= UNIFORM_MAX) widest = Math.max(widest, most + MISSING);
-    else if (isProse(pg, ids, ph)) {                 // (a justified line of words, its sentence ends a little wider; a row
-      let alike = 0;                             // of numbers, a scale's, is not prose)
-      for (const x of gaps) if (Math.abs(x - med!) <= UNIFORM) alike++;
-      if (alike >= 0.6 * gaps.length && most <= Math.min(2 * med! + UNIFORM, PROSE_MAX)) widest = Math.max(widest, most + MISSING);
-    }
-  }
-  // (2) the rules crossing the line (a graph page has thousands)
+  // (1) the rules crossing the line (a graph page has thousands)
   let vrules: Rules | null = null;
   if (ctx.vrules.length) {
     let lo = Infinity, hi = -Infinity;
@@ -247,6 +236,32 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     const crossing = ctx.vrules.filter((v) => v[1] <= hi && v[3] >= lo);
     if (crossing.length) vrules = new Rules(crossing);
   }
+  // (2) a justified line widens the cut, cell by cell: a rule between two glyphs parts the line's cells, each its own
+  // spaces (a justified cell beside its mark, its jump across the rule no word space: old AH Biology 2012 MS Q2
+  // (b)(i)'s 0.59 em spaces, the mark 2.47 em on; a step's mark and two words in a cell are not, Mechanics 2026 MS Q1's
+  // "•¹ use conservation of momentum", whatever the next cell's spaces)
+  const widest = new Float64Array(n).fill(ctx.widest), all = Array.from(ids);
+  const judge = (from: number, to: number) => {
+    const part = all.slice(from, to), gs = from === 0 && to === n ? gaps : spaceGaps(pg, part, ctx.fonts, ph);
+    if (gs.length < 3) return;
+    const most = Math.max(...gs), mid = median(gs);
+    let w = ctx.widest;
+    if (most - Math.min(...gs) <= UNIFORM && most <= UNIFORM_MAX) w = Math.max(w, most + MISSING);
+    else if (isProse(pg, part, ph)) {               // (a justified line of words, its sentence ends a little wider; a row
+      let alike = 0;                                // of numbers, a scale's, is not prose)
+      for (const x of gs) if (Math.abs(x - mid) <= UNIFORM) alike++;
+      if (alike >= 0.6 * gs.length && most <= Math.min(2 * mid + UNIFORM, PROSE_MAX)) w = Math.max(w, most + MISSING);
+    }
+    widest.fill(w, from, to);
+  };
+  let cell = 0, prev = -1;
+  if (vrules) for (let i = 0; i < n; i++) {
+    if (sp[i]) continue;
+    const k = ids[i]!, p = ids[prev]!;
+    if (prev >= 0 && v.dir(k) === 0 && v.dir(p) === 0 && vrules.between(v.a1(p), v.a0(k), v.y(k), v.size(k))) { judge(cell, i); cell = i; }
+    prev = i;
+  }
+  judge(cell, n);
   // (3) the cuts
   const space = ctx.space, out: number[][] = [];
   let cur: number[] = [], end = 0;               // (cur: indices into ids)
@@ -316,7 +331,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     if (sp[i]) { if (cur.length) cur.push(i); continue; }
     const k = ids[i]!, a = v.a0(k), e = v.a1(k), sz = v.size(k), jump = a - end;
     if (cur.length) {
-      let cut = jump > widest * sz, why = "chunks.gap";
+      let cut = jump > widest[i]! * sz, why = "chunks.gap";
       if (cut && k >= 0 && spacedCode(k)) cut = false;
       if (cut && jump <= 1.0 * sz && "•●".includes(ch(k)) && i + 1 < n && isDigit(ch(ids[i + 1]!))) cut = false;   // (a step named in a sentence, "lose •⁴ and")
       if (!cut && tabbed()) { cut = true; why = "chunks.tab"; }
@@ -372,7 +387,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
       }
       if (!cut && scale.has(i) && scale.has(wordAt)) { cut = true; why = "chunks.scale"; }   // (a scale's next word)
       if (cut) {
-        if (TRACING) trace(why, [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz, widest });
+        if (TRACING) trace(why, [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz, widest: widest[i]! });
         close();
       }
     }

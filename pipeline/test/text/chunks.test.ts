@@ -126,6 +126,19 @@ test("the jumps after a line's opening labels are no word spaces: a justified li
   assert.ok(!cut(line).includes("Where candidates"));
 });
 
+test("a jump across a cell's rule is no word space: a justified cell's line beside its mark stays one (old AH Biology 2012 MS Q2 (b)(i))", () => {
+  const line = spaced(["characteristic", "/", "highly", "repeatable", "/", "outside", "body", "/", "1"], [0.59, 0.59, 0.59, 0.59, 0.59, 0.59, 0.58, 2.47]);
+  const mark = line.find((s) => s.c === "1")!, rule: Box = [mark.x - 1.2 * SZ - 0.25, 80, mark.x - 1.2 * SZ + 0.25, 120];
+  assert.deepEqual(cut(line, { vrules: [rule] }), ["characteristic / highly repeatable / outside body /", "1"]);
+});
+
+test("a cell's spaces are its own: a wide jump in a cell of two spaces cuts though the next cell's line is justified (Mechanics 2026 MS Q1's \"•¹ use conservation of momentum\")", () => {
+  const first = spaced(["step", "use", "conservation"], [0.5, 0.3]), x = end(first) + 2.15 * SZ;
+  const line = [...first, sp(end(first)), ...spaced(["nine", "stated", "or", "as", "well"], [0.59, 0.59, 0.59, 0.59], x)];
+  const rule: Box = [x - 1.0 * SZ - 0.25, 80, x - 1.0 * SZ + 0.25, 120];
+  assert.deepEqual(cut(line, { vrules: [rule] }), ["step", "use conservation", "nine stated or as well"]);
+});
+
 test("a code face's space is no word space", () => {
   const ws = word("a", 100), b = word("b", end(ws) + 0.6 * SZ);
   for (const [font, gaps] of [[0, 1], [1, 0]] as const) {

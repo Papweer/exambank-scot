@@ -124,7 +124,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
       // (formulas alone, nothing of their line on its baseline: that is their own part's, their baseline theirs, Higher
       //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
       const alone = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
-      const at = alone ?? lifted(pg, c, ph)?.base ?? base, own = ownBase(pg, c, ph);
+      const at = alone ?? lifted(pg, c, ph)?.base ?? base, own = ownBase(pg, c, ph, ctx.style.size);
       recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: at, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
         dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell,
         ...(own !== null && Math.abs(own - at) >= BASELINE ? { own } : {}) });
@@ -335,9 +335,20 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     for (const p of out.paras) {                      // (justified: every line but the last at the edge)
       const n = p.runs.filter((r) => r.lb || r.br).length + 1, lns = sec.lines.slice(i, i + n);
       i += n;
-      const pe = lns.map((l) => l.x1), tail = pe[pe.length - 1]!;   // (its last line fitted too: at the edge, or level with its others)
-      const last = (right !== null && Math.abs(tail - right) <= EDGE_TOL) || (pe.length > 1 && Math.abs(tail - Math.max(...pe.slice(0, -1))) <= EDGE_TOL) ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;
-      const fitted = last ? pe : pe.slice(0, -1);
+      const pe = lns.map((l) => l.x1), tail = pe[pe.length - 1]!, top = Math.max(...pe.slice(0, -1));
+      const last = (right !== null && Math.abs(tail - right) <= EDGE_TOL) || (pe.length > 1 && Math.abs(tail - top) <= EDGE_TOL) ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;   // (its last
+                                      // line fitted too: at the edge, or level with its others)
+      // (a line a forced break ends short of the others is a block's last, as the paragraph's is: lines justified in
+      //  blocks, old AH Biology 2009 MS Q1's answers "Older trees … than in / North Creek OR …", each its own line on;
+      //  two lines left to judge at least, one line at the edge with spaces a hair wide no justified block, AH Biology
+      //  2023 MS Q13's "1. Diagram/description of / generalised structure of an / amino acid."; never a line its spaces
+      //  stretched, set to fill though a break ends it, Higher Business Management 2016 P1 Q1's "is   also   harnessing")
+      const forced: number[] = [];
+      p.runs.reduce((j, r) => (r.br && forced.push(j), r.lb || r.br ? j + 1 : j), 0);
+      let ends = new Set(forced.filter((j) => pe[j]! < top - EDGE_TOL && spacing(pg, lns[j]!, ctx) <= 0));
+      if (n - 1 - ends.size < 2) ends = new Set();
+      const body = lns.slice(0, -1).filter((_, j) => !ends.has(j));
+      const fitted = [...body.map((l) => l.x1), ...(last ? [tail] : [])];
       // (lines level, a lone one at the edge or level with another line of its text: one short line with wide spaces is
       //  no justified paragraph, N5 2023 Q11; level lines short of the edge are, set beside a figure, Higher 2017 Q12,
       //  or in a box, AH 2016 Q2's test case)
@@ -345,18 +356,19 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       edges.push(null);
       const atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
         || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
-        || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
+        || (fitted.length === body.length && body.every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
                                       // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
       const short = end - Math.min(...fitted);       // (lines all stretched may end a kerned pair short: old Higher Chemistry 2015 Q39's "of ", 1.1 pt)
-      const level = short <= EDGE_TOL || (short <= KERNED_END * style.size && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0));
-      if (fitted.length && atEdge && level && tail <= end + EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+      const level = short <= EDGE_TOL || (short <= KERNED_END * style.size && body.every((l) => spacing(pg, l, ctx) > 0));
+      if (fitted.length && atEdge && level && tail <= end + EDGE_TOL && (last || body.some((l) => spacing(pg, l, ctx)))) {
                                       // (its last line no longer than the others: N5 Physics 2019 Q12's label "1 mm thick / lead
                                       //  window", its first line's spaces wide, is set flush left)
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
         edges[edges.length - 1] = end;
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
-        p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
+        let j = 0;                                      // (a fitted line's forced break soft, a block's last's kept)
+        p.runs = p.runs.map((r) => { const at = j; if (r.lb || r.br) j++; return r.br && !ends.has(at) ? { lb: 1 } : r; });
       } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && wordGaps(pg, lns[0]!, ctx).length >= 3 && spacing(pg, lns[0]!, ctx) !== 0) {
         edges[edges.length - 1] = pe[0]!;
         p.align = "ja";                               // (a line alone, its spaces all set wider or tighter, to fit: a justified paragraph's first, a graph's axis printed as one row, AH Biology 2022 Q7's years;

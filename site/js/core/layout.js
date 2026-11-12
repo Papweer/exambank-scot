@@ -129,7 +129,8 @@ export function place(section, style, measure = runWidth) {
   let y = null;
   for (const para of section.paras) {
     const hang = para.hang || 0, base = style;
-    const lns = linesOf(para);
+    const lns = linesOf(para), forced = new Set();    // (forced: the lines a br ends, never fitted: a block's last)
+    para.runs.reduce((n, r) => (r.br && forced.add(n), r.lb || r.br ? n + 1 : n), 0);
     style = paraStyle(base, para);                    // (its runs' tracking where they have none; its kerning)
     lns.forEach((ln, n) => {
       y = y === null ? first(ln, style) : y + step(ln, style) + (n === 0 ? style.ps : 0);
@@ -140,7 +141,8 @@ export function place(section, style, measure = runWidth) {
       else if (para.align === "r") x = section.w - w;
       else if (para.align === "j" || para.align === "ja") {
         const count = ln.reduce((c, r) => c + spaces(r), 0);
-        if (para.align === "ja" || n < lns.length - 1) {        // fitted to w: every line but the last (all: ja)
+        if (!forced.has(n) && (para.align === "ja" || n < lns.length - 1)) {   // fitted to w: every line but the last
+                                                                               //  (all: ja), never one a br ends
           if (count) spacing = (section.w - x - w) / count;
           w = section.w - x;
         } else if (count && x + w > section.w) {                 // the last squeezed when it would run over

@@ -300,8 +300,8 @@ vertical rules, the upright strokes that end a line's room, and the drawn lines 
   gap of `APART`.
 - Each line is cut into chunks ([1_reading.md](1_reading.md#chunks)). Each chunk's runs make a **record**: glyphs, runs,
   baseline (a chunk with nothing on its line's baseline takes its own, `lifted`), `x0`, `x1`, top, bottom, direction,
-  and `own`: its own baseline where that lies `BASELINE` or more off it (`ownBase`: its formulas' and full-size level
-  glyphs' median, else its lowest level's; a turned chunk none). Lines are joined by `baseline`, then set on `own`: a
+  and `own`: its own baseline where that lies `BASELINE` or more off it (`ownBase`: its formulas' and level glyphs' median,
+  full size against the body's size, else its lowest level's; a turned chunk none). Lines are joined by `baseline`, then set on `own`: a
   run of words raised off its line, a text sharing a page line with a fraction's denominator.
 - **Alone:** its line has one chunk, or it is first and the others lie beyond a rule or are marks (`MARKLIKE`). Only
   alone records join others.
@@ -340,8 +340,10 @@ its first line's start, `y` its first baseline less the first-line offset, `w` t
 A paragraph is justified (`align: "j"`) when its lines but the last end level, its last is no longer, some line's spaces
 are stretched or squeezed (`spacing`), and the level lines stand at an edge: within 4 em of the column or cell edge,
 level with another line, or all stretched. Where its last line is level and stretched too, `ja`. A lone line of three
-spaces or more, all stretched, is `ja` too (`wordGaps`) when it is its text's only paragraph or ends at its width. Its
-breaks are all soft. Paragraphs justified to edges an em apart are separate texts (`measuresApart`).
+spaces or more, all stretched, is `ja` too (`wordGaps`) when it is its text's only paragraph or ends at its width. A line
+a forced break ends short of the others closes a block of lines as the last does, judged as it is and kept forced (the
+site fits no such line); its other breaks are made soft. Paragraphs justified to edges an em apart are separate texts
+(`measuresApart`).
 
 Then each paragraph's tracking and kerning: `track(lines, align)` without pairs of unknown kerning; the kerning read
 (`kerning`, `paraKern`, or `docKern`); `track` again. An unjustified paragraph then has its odd spaces set as printed

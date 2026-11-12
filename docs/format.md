@@ -239,7 +239,7 @@ A paragraph:
 | Field | What it is |
 |---|---|
 | `runs` | Its runs; lines end only at a `lb` run, a `br` run or the paragraph's end |
-| `align` | Absent: left. `c` centred, `r` right, `j` justified (the last line only when it would run over), `ja` every line justified, the last too. The converter writes `j` and `ja`; the editor also `c` and `r`. |
+| `align` | Absent: left. `c` centred, `r` right, `j` justified (the last line only when it would run over), `ja` every line justified, the last too; never a line a `br` ends. The converter writes `j` and `ja`; the editor also `c` and `r`. |
 | `hang` | A hanging indent (pt): lines after the first start there, and a `tab` run jumps to it |
 | `track` | Its tracking, InDesign's: thousandths of an em added after every character, negative to tighten |
 | `kern` | `0`: printed unkerned, set without kerning pairs |

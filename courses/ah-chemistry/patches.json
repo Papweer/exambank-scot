@@ -24,55 +24,6 @@
    "why": "(b)'s structures printed as atoms in Times with drawn bonds between them, read as lines of letters a space apart, so the atoms stood off their bonds: each atom at its printed place (S, C, H 18.8 and 20.3 pt apart, the CH3S ion's H over and under C; H, C, S, H 16.6, 18.75, 18.7 pt apart, its H over C), the hidden hyphen before S left out (the maintainer's review of 2026-11-06)"
   }
  ],
- "old_ah_2012_p2_q3": [
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "Wrong",
-   "runs": [
-    {
-     "s": "Wrong formula, flouride, fluride, wrong charges,"
-    }
-   ],
-   "w": 236.4,
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  },
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "formula,",
-   "runs": [],
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  },
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "flouride,",
-   "runs": [],
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  },
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "fluride,",
-   "runs": [],
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  },
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "wrong",
-   "runs": [],
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  },
-  {
-   "side": "ms",
-   "piece": "c",
-   "text": "charges,",
-   "runs": [],
-   "why": "(c)'s Unacceptable line printed justified across its cell, each word a text at its place, its last 5.5 pt past the cell when re-set: one line at its spaces (the maintainer's review of 2026-11-06)"
-  }
- ],
  "old_ah_2010_p2_q7": [
   {
    "side": "ms",

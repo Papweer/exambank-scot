@@ -67,7 +67,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, page = n.info[p]!, dmark = new Uint8Array(ds.n);
     const num = numbers.get(p);
-    const { mark, headerRows, later, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = Math.min(footerLine(pg, v), num ? num.top - 4 : Infinity)), found);
+    const { mark, headerRows, later, under, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = Math.min(footerLine(pg, v), num ? num.top - 4 : Infinity)), found);
     if (num) for (const k of num.ids) if (!mark[k]) mark[k] = Furn.FOOTER;
     hidden(doc, pg, mark, dmark);
     struckMarks(pg, mark);
@@ -89,6 +89,17 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     for (const row of later) {                     // (a title's second line, in a header band)
       const b = boxOf(g.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) for (const k of row) mark[k] = Furn.HEADER;
+    }
+    // (a scheme's header line no title, in a band over the rule closing it and right under a line of the header, a
+    //  line's gap at most: a title set over two lines, its second words no title, AH Classical Studies' "Source
+    //  evaluation | mark" under "Question type — | Max"; never the first row under that rule, N5 Chemistry 2014 MS
+    //  Q11's, the band grown over it, nor a line further down a band, AH Physics 2018 MS Q2's "NOT A STANDARD 'SHOW'")
+    const heads = [...headerRows, ...later].filter((r) => mark[r[0]!] === Furn.HEADER).map((r) => boxOf(g.box, r));
+    for (const row of [...under].sort((a, b) => g.box[4 * a[0]! + 1]! - g.box[4 * b[0]! + 1]!)) {
+      const b = boxOf(g.box, row);
+      if (!bands.some(([y0, , , , foot]) => y0 <= b[1] && b[3] <= foot + 0.5) || !heads.some((h) => h[3] <= b[1] + 0.5 && b[1] - h[3] <= b[3] - b[1])) continue;
+      for (const k of row) mark[k] = Furn.HEADER;
+      heads.push(b);
     }
     if (!paper) repeatedMarks(pg, mark, page.segs, continued);
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);

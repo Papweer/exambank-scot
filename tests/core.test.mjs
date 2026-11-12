@@ -179,6 +179,16 @@ test("rebreak: re-broken at its width every line fits, the forced break kept; ma
   assert.equal(place(o, STYLE).length, 2);
 });
 
+test("layout: a justified paragraph fits its lines to its width, never the last nor one a forced break ends (old AH Biology 2009 MS Q1's answers)", () => {
+  const o = { t: "text", w: 200, paras: [{ align: "j", runs: [{ s: "Older trees more in Zion" }, { lb: 1 }, { s: "North Creek" }, { br: 1 }, { s: "Younger trees much more in" }, { lb: 1 }, { s: "Zion" }] }] };
+  const widths = place(o, STYLE).map(l => Math.round(l.width * 100) / 100);
+  assert.equal(widths.length, 4);
+  assert.equal(widths[0], 200);
+  assert.ok(widths[1] < 200, `${widths}`);
+  assert.equal(widths[2], 200);
+  assert.ok(widths[3] < 200, `${widths}`);
+});
+
 test("speech: formulas said from their structure", () => {
   const said = [["6\\cdot02\\times10^{23}", "6.02 times 10 to the power 23"], ["\\dfrac{2\\cdot48}{0\\cdot775}", "2.48 over 0.775"],
     ["\\sqrt[3]{x}", "the cube root of x"], ["\\surd(41{·}5\\div5)", "root ( 41.5 divided by 5 )"], ["12\\cdot\\dot{3}", "12.3 recurring"],

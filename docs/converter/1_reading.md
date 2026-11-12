@@ -557,7 +557,7 @@ A gap runs from one printed glyph's end to the next's start. The cuts, in order 
 
 | Cut | Rule |
 |---|---|
-| `gap` | a gap wider than `widest`. A justified or prose line widens `widest` for itself from its own spaces (`UNIFORM`, `isProse`). Between code-face glyphs, a gap no wider than its printed spaces is no cut |
+| `gap` | a gap wider than `widest`. A justified or prose line widens `widest` for itself from its own spaces (`UNIFORM`, `isProse`), cell by cell where a vertical rule parts it (a justified cell beside its mark, a step's mark and its words in the next). Between code-face glyphs, a gap no wider than its printed spaces is no cut |
 | `tab` | a printed tab after the chunk's last glyph |
 | `operator` | no cut: a `BINARY` operator binds a gap up to 1 em after it |
 | `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump of `TAB` past the word space |
