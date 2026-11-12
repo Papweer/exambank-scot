@@ -127,3 +127,20 @@ test("sections: a text set at another of its document's line steps is one text a
   assert.ok(t && plain(t).includes("be present"));
   assert.equal(t!.section.lf, 1.1101);
 });
+
+test("formulas: none runs across a table cell's side (Higher Mathematics 2023 MS Q10's grid method, \"−10x²\" and \"+15x\" in two cells)", () => {
+  const texes = other("higher-mathematics", "modern_2023_p1_q10", "ms").flatMap((o) => o.section.paras.flatMap((p) => p.runs.flatMap((r) => (r.tex ? [r.tex] : []))));
+  assert.ok(texes.includes("-10x^{2}") && texes.includes("+15x") && !texes.some((x) => x.includes("10x^{2}+15x")), JSON.stringify(texes.filter((x) => x.includes("15x"))));
+});
+
+test("formulas: a line printed over its cell's rule runs on (N5 Chemistry 2022 MS Q3's \"× 100\", the × on the rule)", () => {
+  const texes = other("n5-chemistry", "modern_2022_p2_q3", "ms").flatMap((o) => o.section.paras.flatMap((p) => p.runs.flatMap((r) => (r.tex ? [r.tex] : []))));
+  assert.ok(texes.some((x) => x.includes("candidate") && x.endsWith("100")), JSON.stringify(texes.filter((x) => x.includes("candidate") || x === "100")));
+});
+
+test("formulas: what is maths is read on the printed line, its cells' rules cutting only formulas (AH Statistics 2017 MS Q2's heading \"x\" maths, AH Biology 2015 Q23's italic option letters text)", () => {
+  const runs = other("ah-statistics", "modern_2017_p1_q2", "ms").flatMap((o) => o.section.paras.flatMap((p) => p.runs));
+  assert.ok(runs.some((r) => r.tex === "x") && !runs.some((r) => r.s === "x"));
+  const letters = other("ah-biology", "old_ah_2015_p1_q23", "paper").flatMap((o) => o.section.paras.flatMap((p) => p.runs)).filter((r) => ["A", "B", "C", "D"].includes(r.s ?? r.tex ?? ""));
+  assert.ok(letters.length >= 4 && letters.every((r) => r.s !== undefined), JSON.stringify(letters));
+});

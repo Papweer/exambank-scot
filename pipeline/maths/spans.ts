@@ -1,6 +1,6 @@
 // Each formula's extent along its line (docs/converter/4_formulas.md, "The extent (`span`)"): grown right from its seed over
 // formula glyphs and what lies between them, back left over what is set against it, its brackets settled.
-//   formulasOn(ln, input) -> each formula's members, in order along
+//   formulasOn(ln, input, kinds?) -> each formula's members, in order along (kinds: its items', read on a longer line)
 
 import { isAlnum, isAlpha, isDigit, isLower, isUpper } from "../core/chars.ts";
 import { BIG_OPS } from "../text/rows.ts";
@@ -19,8 +19,8 @@ const ANGLE_LETTERS = 3;            // an angle's name, cos DEF, at most
 const growsOver = (k: Kind) => k === "seed" || k === "maths" || k === "object";
 
 /** the line's formulas, each its members: kinds, then each span */
-export function formulasOn(ln: readonly Item[], input: ReadInput): Item[][] {
-  const kinds = kindsOf(ln, input), out: Item[][] = [], text: Item[] = [];
+export function formulasOn(ln: readonly Item[], input: ReadInput, kinds: readonly Kind[] = kindsOf(ln, input)): Item[][] {
+  const out: Item[][] = [], text: Item[] = [];
   let i = 0;
   while (i < ln.length) {
     if (!growsOver(kinds[i]!)) { text.push(ln[i]!); i++; continue; }

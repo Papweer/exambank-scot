@@ -267,6 +267,14 @@ baseline's line. Then:
 - `operatorsJoined`: a big operator alone joins the line starting within `OP_NEAR` after it.
 - `bridged`: lines on one baseline where a construct leaves no gap of `APART`, or a line of brackets runs through the
   other, are one.
+- `acrossRules` (`formulas.ts`): a line is cut where a drawn table rule stands between one item's middle and the next
+  item's start, crossing the line (the region's tables are claimed first, their rules passed as `rules`). No formula
+  runs across a rule between its items; a cell side with no rule cuts nothing (Advanced Higher Mathematics of Mechanics 2016 Q12's
+  formula spans one), nor a rule through the middle half of an item on the line's own level: the line was printed over
+  it (N5 Chemistry 2022 scheme Q3's "× 100", the × on its cell's rule). From the middle, not the right, and a script
+  never holds the line: a superscript may run over its cell's rule. What is maths is read on the whole line first
+  (`kindsOf`): the rules cut only formulas (AH Statistics 2017 scheme Q2's heading "x" maths beside its neighbours). Higher Mathematics 2023
+  scheme Q10's grid method had read "−10x²" and "+15x" as one formula over two cells.
 
 ### Which glyphs are maths (`kindsOf`)
 

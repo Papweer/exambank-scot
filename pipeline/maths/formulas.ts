@@ -18,11 +18,13 @@ import { bodySize, type DocMeasures } from "../measures/document.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { TWINS } from "../pdf/symbols.ts";
+import { Rules } from "../text/chunks.ts";
 import { BIG_OPS } from "../text/rows.ts";
 import { stretchedGlyph } from "./brackets.ts";
 import { Builder, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { along, examinerMark, lvOf, pushTo, sp, touch } from "./items.ts";
+import { kindsOf } from "./kinds.ts";
 import { NUMBER } from "./latex.ts";
 import { homeless, linesOf } from "./lines.ts";
 import { bars } from "./rules.ts";
@@ -49,6 +51,7 @@ export interface ReadInput {
   number: number;                   // the house digits' share of the maths size (glyphs.json)
   dirs?: readonly number[];         // the document's glyph directions (DocModel.dirs): a mirrored bracket is read as its mirror
   hasChar(c: string): boolean;      // sqa-font has it (one it lacks, in Symbol, is maths)
+  rules?: readonly Box[];           // the region's tables' upright rules as drawn (page coordinates): no formula runs across one
 }
 
 /** what the reader needs of a region's document */
@@ -149,7 +152,37 @@ export function readFormulas(input: ReadInput): FormulaRead[] {
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));
   homeless(top, restGlyphs, ctx);
   const out: FormulaRead[] = [];
-  for (const line of linesOf(restGlyphs, top)) for (const members of formulasOn(line, input)) out.push(record(members, input));
+  for (const line of linesOf(restGlyphs, top)) {
+    const kinds = kindsOf(line, input);              // (what is maths read on the printed line: a table's rules cut only its formulas,
+    let at = 0;                                      //  its heading's lone italic letter maths beside its upright neighbours)
+    for (const part of acrossRules(line, input.rules ?? [])) {
+      for (const members of formulasOn(part, input, kinds.slice(at, at + part.length))) out.push(record(members, input));
+      at += part.length;
+    }
+  }
+  return out;
+}
+
+/** a line cut where a table's upright rule stands between two of its items, by the line: a formula never runs across
+ *  one (Higher Mathematics 2023 scheme Q10's grid method, "−10x²" and "+15x" one formula over two cells); a cell's side
+ *  with no rule by the line cuts nothing (AH Mathematics of Mechanics 2016 scheme Q12's cosine rule, run on under it),
+ *  nor does a rule through the middle half of an item on the line's own level: the line was printed over it (N5
+ *  Chemistry 2022 scheme Q3's "× 100", the × on its cell's rule). A script may run past its cell's rule, its base in
+ *  the cell (that "x²"'s 2) */
+function acrossRules(ln: Item[], rules: readonly Box[]): Item[][] {
+  if (!rules.length) return [ln];
+  const items = ln.filter((t) => !sp(t) && lvOf(t) === 0), through = (b: Box) => items.some((t) => {
+    const [a0, a1] = along(t), q = (a1 - a0) / 4, x = (b[0] + b[2]) / 2;
+    return a0 + q < x && x < a1 - q && b[1] <= t.y && b[3] >= t.y - 0.5 * t.size;
+  });
+  const r = new Rules(rules.filter((b) => !through(b))), out: Item[][] = [[]];
+  let end = -Infinity;
+  for (const t of ln) {
+    const [a0, a1] = along(t);
+    if (out[out.length - 1]!.length && !sp(t) && r.between(end, a0, t.y, t.size)) out.push([]);
+    out[out.length - 1]!.push(t);
+    if (!sp(t)) end = Math.max(end, (a0 + a1) / 2);   // (from its middle: "x²"'s 2 printed over its cell's rule)
+  }
   return out;
 }
 

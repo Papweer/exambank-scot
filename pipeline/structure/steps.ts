@@ -76,7 +76,8 @@ export function claimTables(cl: Claiming): void {
  *  drawings claimed for the text that will hold each */
 export function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & { style: MathsStyle }): void {
   const { s, pg, c, piece, rno, r } = cl, g = pg.glyphs, { style, ...reading } = maths;
-  const read = readFormulas({ pg, glyphs: unclaimed(cl, ItemKind.GLYPH, cl.glyphs), drawings: unclaimed(cl, ItemKind.DRAWING, cl.drawings), ...reading });
+  const read = readFormulas({ pg, glyphs: unclaimed(cl, ItemKind.GLYPH, cl.glyphs), drawings: unclaimed(cl, ItemKind.DRAWING, cl.drawings), rules: cl.out.flatMap((o) => (o.kind === "table" ? o.grid.rules.v.map(([e, a, b]) => [o.grid.xs[e]!, o.grid.ys[a]!, o.grid.xs[e]!, o.grid.ys[b]!] as Box) : [])), ...reading });   // (each
+                                                      //  upright run of a table's: its edge, from row to row)
   for (const f of read) {
     if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
     const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
