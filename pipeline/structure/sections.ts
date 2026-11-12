@@ -28,7 +28,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings, type Ends } from "../text/chunks.ts";
 import { APART, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, kerning, ownBase, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
@@ -119,10 +119,9 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
         return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
       const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3))), cell = cellOf(x0, top, x1, bottom);
-      // (formulas alone, nothing of their line on its baseline: that is their own part's, their baseline theirs, Higher
-      //  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's, the marks beside it all raised)
-      const own = printed.every((q) => q < 0) && !Array.from(l).some((q) => q >= 0 && !sp(q) && v.lv(q) === 0) ? median(printed.map(v.y)) : null;
-      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: own ?? lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
+      const own = ownBase(pg, c, ph);                // (its own off its line's, BASELINE or more; on it, the line's: a row's
+                                                     //  atoms one baseline, not each its own hundredths apart)
+      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: own !== null && Math.abs(own - base) >= BASELINE ? own : base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
         dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, x1, base, v.size(printed[0]!), cell), cell });
     });
   });

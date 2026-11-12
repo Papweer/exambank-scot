@@ -322,9 +322,12 @@ function cellsOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys
 function rulesOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys: readonly number[], width: (piece: number) => number, stroke: number): Grid["rules"] {
   const nr = ys.length - 1, nc = xs.length - 1, rules: Grid["rules"] = { h: [], v: [] };
   // a cell's side as drawn: null, or its width, the widest the pieces covering DIVIDES of it give (a 2 pt border printed
-  // over the thin grid round the cells to fill: Higher CS 2026 Q7's "highlighted boxes")
-  const side = (segs: readonly Seg[], at: number, lo: number, hi: number): number | null => {
-    const near = segs.filter((s) => Math.abs(s.at - at) <= TOUCH && s.to > lo && s.from < hi);
+  // over the thin grid round the cells to fill: Higher CS 2026 Q7's "highlighted boxes"); a piece draws the edge
+  // nearest it only (two columns' rules 1.3 pt apart, each in its own rows: Mechanics 2018 scheme Q12 (a)'s and its
+  // alternative's, drawn both through both)
+  const nearest = (places: readonly number[], at: number) => places.reduce((b, p) => (Math.abs(p - at) < Math.abs(b - at) ? p : b));
+  const side = (segs: readonly Seg[], places: readonly number[], at: number, lo: number, hi: number): number | null => {
+    const near = segs.filter((s) => Math.abs(s.at - at) <= TOUCH && s.to > lo && s.from < hi && nearest(places, s.at) === at);
     for (const w of [...new Set(near.map((s) => width(s.piece)))].sort((a, b) => b - a)) {
       if (covered(near.filter((s) => width(s.piece) >= w - WIDE), at, lo, hi) >= DIVIDES) return w;
     }
@@ -340,8 +343,8 @@ function rulesOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys
     }
     if (run !== null) flush(n);
   };
-  ys.forEach((y, e) => drawnRuns(nc, (c) => side(H, y, xs[c]!, xs[c + 1]!), (r) => rules.h.push([e, ...r])));
-  xs.forEach((x, e) => drawnRuns(nr, (r) => side(V, x, ys[r]!, ys[r + 1]!), (r) => rules.v.push([e, ...r])));
+  ys.forEach((y, e) => drawnRuns(nc, (c) => side(H, ys, y, xs[c]!, xs[c + 1]!), (r) => rules.h.push([e, ...r])));
+  xs.forEach((x, e) => drawnRuns(nr, (r) => side(V, xs, x, ys[r]!, ys[r + 1]!), (r) => rules.v.push([e, ...r])));
   return rules;
 }
 

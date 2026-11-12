@@ -175,3 +175,11 @@ test("tables: a heading row's column rule, drawn row by row and a sixth as tall 
   assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), ys.slice(1).flatMap((_y, r) => [[r, 0, 1, 1], [r, 1, 1, 1]]));
   assert.deepEqual(g!.rules.v, [[0, 0, 4], [1, 0, 4], [2, 0, 4]]);
 });
+
+test("tables: two columns' rules 1.3 pt apart, each in its own rows, each drawn in its own rows only (Mechanics 2018 scheme Q12 (a) and its alternative)", () => {
+  const pg = page([{ h: [100, 400, 100] }, { h: [100, 400, 200] }, { h: [100, 400, 300] }, { v: [100, 100, 300] }, { v: [400, 100, 300] },
+    { v: [250, 100, 200] }, { v: [248.7, 200, 300] }]);
+  const [g] = grids(pg, region, all, all, fill([100, 250, 400], [100, 200, 300]), false);
+  assert.deepEqual(g!.xs, [100, 248.7, 250, 400]);
+  assert.deepEqual(g!.rules.v, [[0, 0, 2], [1, 1, 2], [2, 0, 1], [3, 0, 2]]);
+});

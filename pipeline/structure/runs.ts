@@ -146,6 +146,18 @@ export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Pla
   const shift = levels.every((l) => l > 0) ? Math.min(...levels) : levels.every((l) => l < 0) ? Math.max(...levels) : 0;
   return shift ? { base: median(printed.filter((k) => v.lv(k) === shift).map((k) => v.y(k))), shift, formula: false } : null;
 }
+
+/** a chunk's own baseline, wherever its page line's is: its formulas' and full-size level glyphs' (a run of words raised
+ *  off its line, no script for its words: Mechanics 2016 scheme Q7's "•³ and 4", 5 pt up; formulas alone, Higher
+ *  Mathematics 2019 scheme Q6's dy/dx=…, its line dx's), else lifted's; null with neither, or turned (its line's
+ *  baseline is across its own direction, its glyphs' y the page's: N5 Chemistry 2026 P2 Q4's upside-down "H")
+ */
+export function ownBase(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): number | null {
+  const v = itemView(pg, ph), glyphs = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), mid = glyphs.length ? median(glyphs.map((k) => v.size(k))) : 0;
+  if (glyphs.some((k) => v.dir(k) !== 0)) return null;
+  const level = chunk.filter((k) => k < 0 || (!isSpace(v.ch(k)) && v.lv(k) === 0 && v.size(k) >= SCRIPT_SIZE * mid));
+  return level.length ? median(level.map((k) => v.y(k))) : lifted(pg, chunk, ph)?.base ?? null;
+}
 /** a formula in a line: where it printed, and its run */
 export interface FormulaItem extends Placeholder { run: Run }
 

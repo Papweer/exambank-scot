@@ -4,7 +4,7 @@ import { loadCourse } from "../../core/course.ts";
 import { metrics } from "../../core/site.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc, type FontInfo } from "../../pdf/page.ts";
-import { asPrinted, docKern, kerning, lifted, paraKern, runs, track, type RunCtx } from "../../structure/runs.ts";
+import { asPrinted, docKern, kerning, lifted, ownBase, paraKern, runs, track, type RunCtx } from "../../structure/runs.ts";
 import { page, width, type Spec } from "../text/glyphs.ts";
 
 const font: FontInfo = { name: "Trebuchet2010", family: "house", role: "text", encoding: null, bold: false, italic: false, mono: false, asc: 0.8 };
@@ -181,6 +181,14 @@ test("lifted: a chunk's level is its full-size glyphs', a step's number raised o
   const mol = Array.from({ length: cg.n }, (_, k) => k).filter((k) => Math.abs(cg.y[k]! - 229) < 4 && cg.x[k]! > 164 && cg.x[k]! < 199);
   assert.ok(mol.some((k) => cg.c[k] === "-" && cg.size[k]! > 14), JSON.stringify(mol.map((k) => cg.c[k])));
   assert.equal(lifted(cp, mol), null);
+});
+
+test("ownBase: a run of words raised off its line stands on its own baseline, its words no script (Mechanics 2016 scheme Q7's \"•³ and 4\", 5 pt up)", () => {
+  const course = loadCourse("ah-mathematics-of-mechanics"), pg = loadDoc(course, "modern_2016_ms", buildNames(course)).page(8), g = pg.glyphs, ln = pg.lines();
+  const words = Array.from({ length: g.n }, (_, k) => k).filter((k) => Math.abs(g.y[k]! - 419) < 1 && g.x[k]! > 255 && g.x[k]! < 282 && g.c[k]!.trim());
+  assert.equal(words.map((k) => g.c[k]).join(""), "3and4");
+  assert.ok(words.every((k) => ln.lv[k] === 0) && Math.abs(ln.baseline[ln.line[words[0]!]!]! - 424) < 0.1);   // (its line's level, its line's 424)
+  assert.ok(Math.abs(ownBase(pg, words)! - 419) < 0.1);
 });
 
 test("runs: a glyph of a face the site has nothing like, kept in a house line, keeps its printed advance as its own tracking (N5 Engineering Science 2025 Q14's Arial t in \"−t°\")", () => {

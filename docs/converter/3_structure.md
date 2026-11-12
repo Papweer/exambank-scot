@@ -223,7 +223,8 @@ its extensions; a group holding either is dropped. White heads do not count, so 
 - No table: rules running `BEYOND` past the grid; over `GRAPH` edges with few words (a graph's grid); one column under
   `NARROW`; no horizontal and under `ONE_LINE` tall; fewer than two cells with text.
 - Cells: a side divides only where `DIVIDES` of it is drawn, so spans come from undrawn sides.
-- `rules`: per edge, the runs of drawn cell sides, `{h: [[edge, c0, c1]], v: [[edge, r0, r1]]}`; `stroke`, the median
+- `rules`: per edge, the runs of drawn cell sides, each rule piece drawing only the edge nearest it (two columns'
+  rules a point apart, each in its own rows), `{h: [[edge, c0, c1]], v: [[edge, r0, r1]]}`; `stroke`, the median
   width, with a run more than `WIDE` off carrying its own width; `drawings`, its rule pieces.
 
 **A scheme's frame** (`frameOf`): borders across `BORDER` of the uprights' span and joints where three or more uprights
@@ -295,7 +296,9 @@ vertical rules, the upright strokes that end a line's room, and the drawn lines 
 - The page's lines through the mask. Each formula sits on its line; lines on one baseline join where a formula leaves no
   gap of `APART`.
 - Each line is cut into chunks ([1_reading.md](1_reading.md#chunks)). Each chunk's runs make a **record**: glyphs, runs,
-  baseline (a chunk with nothing on its line's baseline takes its own, `lifted`), `x0`, `x1`, top, bottom, direction.
+  baseline, `x0`, `x1`, top, bottom, direction. Its baseline is its own where that lies `BASELINE` or more off its page
+  line's (`ownBase`: its formulas' and full-size level glyphs' median, else its lowest level's, `lifted`; a turned chunk
+  none): a run of words raised off its line, a text sharing a page line with a fraction's denominator.
 - **Alone:** its line has one chunk, or it is first and the others lie beyond a rule or are marks (`MARKLIKE`). Only
   alone records join others.
 - **Its right edge:** in a cell (the smallest holding the line: a table in a cell is the cell's), the cell's right less
