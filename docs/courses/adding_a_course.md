@@ -262,7 +262,7 @@ the failures again. When a block is done, run every course and read each differe
 | Hand fix | File | When |
 |---|---|---|
 | A glyph's name | `shared/glyph_keys.json` | A glyph nothing names; `names.ts` proposes |
-| A one-off that looks wrong | `patches.json` | Words lost or misprinted, a misprinted label, a face, something out of place, print to leave out ([5_assembly.md](../converter/5_assembly.md#patches)) |
+| A one-off that looks wrong | `patches.json` | Words lost or misprinted, a misprinted label, a face, something out of place, print to leave out, a drawing read as a table, a rule not drawn ([5_assembly.md](../converter/5_assembly.md#patches)) |
 | Outline characters | `outlines.json` | The Outlines tab; `acceptreadings.ts C` accepts those read surely |
 
 What costs time:

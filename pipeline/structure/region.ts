@@ -17,6 +17,7 @@ import type { SourceName } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import type { Box } from "../core/geom.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
+import { boxed, patchesOf, type Boxed } from "../assemble/patches.ts";
 import { blanksAt, boxesAt, contentAt, indexOverrides } from "../index/overrides.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
 import { mathsContext, type FormulaRead, type MathsCtx } from "../maths/formulas.ts";
@@ -35,7 +36,7 @@ import type { Run } from "./runs.ts";
 import type { Section } from "./sections.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
-import { claimAnswers, claimFigures, claimFormulas, claimTables, claimTexts, claimUnderlines, coverStubs, placeInCells, schemeRules, serifLabels, type Claiming, type RegionText } from "./steps.ts";
+import { addRules, claimAnswers, claimFigures, claimFormulas, claimTables, claimTexts, claimUnderlines, coverStubs, placeInCells, schemeRules, serifLabels, type Claiming, type RegionText } from "./steps.ts";
 import { textContext } from "./style.ts";
 import type { Grid } from "./tables.ts";
 
@@ -76,6 +77,8 @@ export interface Side {
   ruled: boolean;                   // the course's papers rule their answer space
   boxes: { page: number; at: [number, number] }[];   // answer boxes given by hand, short of the edge (index_overrides.json's "box")
   blanks: number[];                 // pages whose foot's blank is answer space by hand (index_overrides.json's "blank")
+  byHand: { page: number; box: Box; noTable: boolean; add: boolean; hit: boolean }[];   // patches.json's boxes read at this stage:
+                                    // rules that make no table ("table": false), rules drawn ("add"); hit: one acted, else stale
   mcq: boolean;                     // a multiple-choice question's paper: no answer space, whatever is ruled on it
   formulas: SideFormula[];          // its formulas, in reading order (stage 3)
   next: number;                     // the next object id
@@ -110,6 +113,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   placeInCells(cl);
   coverStubs(cl);
   if (s.side === "ms") schemeRules(cl);
+  addRules(cl);
   return cl.out;
 }
 
@@ -179,6 +183,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", boxes: side === "paper" ? boxesAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
     blanks: side === "paper" ? blanksAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`) : [],
+    byHand: patchesOf(ctx).filter((p): p is Boxed => boxed(p) && p.side === side && (p.table === false || !!p.add)).map((p) => ({ page: p.page, box: p.box, noTable: p.table === false, add: !!p.add, hit: false })),
     mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq,
     ctx.course.config.unknown_faces === "drawn" ? unknownFaces(dm.fonts, m.profile.body.font ? stem(m.profile.body.font) : null) : undefined);

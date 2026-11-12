@@ -68,7 +68,7 @@ the scheme's header row.
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
 | `courses/<c>/outlines.json` | Characters printed as outlines or pictures, as accepted on the review page's Outlines tab | reading |
-| `courses/<c>/patches.json` | Hand fixes of what a question shows: words, labels, faces, places, print left out ([5_assembly.md](5_assembly.md#patches)) | assembly |
+| `courses/<c>/patches.json` | Hand fixes of what a question shows: words, labels, faces, places, print left out, a drawing that is no table, a rule dropped ([5_assembly.md](5_assembly.md#patches)) | structure, assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |
 | `courses/<c>/taxonomy.md`, `relationships.json`, `answer_space.json` | The course's vocabulary, its relationships as printed, a booklet course's answer spaces | the site export |
 | `shared/vocabulary.json` | The face table, labels, titles, phrases, footers, and the installed fonts the run checks at start (`references`) | everything |

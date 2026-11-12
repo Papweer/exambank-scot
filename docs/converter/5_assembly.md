@@ -175,7 +175,7 @@ edits it under its first part.
 
 **`courses/<c>/patches.json`** (`assemble/patches.ts`): every hand fix of what a question shows, one entry each (the
 user, 2026-11-12: in place of corrections.json, text_overrides.json and moves.json):
-`{id: [{side, piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, why}]}`.
+`{id: [{side, piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, table? | add?, why}]}`.
 
 What it changes, one of:
 - **`piece`, `text`**: the run of a text in that frame spelling `text` (a formula run's LaTeX, or a paragraph's runs
@@ -195,8 +195,15 @@ How:
   `shift`). The work file's selections carry them, so a move opens no review side.
 - **`remove`** (a box): what prints inside is left out before re-setting: objects, figure ink, and the ops from the
   selections. It is for print a hand-set text takes over.
+- **`table: false`** (a box): the rules inside make no table, so the figure takes them (stage 3's `claimTables`): a
+  drawing ruled like a table, such as revised Higher Human Biology 2014 Q5's pedigree, whose line between two boxes the
+  table lost.
+- **`add: true`** (a box): each level or upright rule printed across the box is drawn in it, cut to it, as a line shape of
+  the piece whose region holds the box's centre (stage 3's `addRules`). It is for a rule a reading drops: old AH
+  Mathematics 2011 and 2012 schemes' marks column, one drawing down two rows, drawn in the first only.
 
-Found runs, `set` and `show` apply to the frames as printed, before re-setting. A patch that finds nothing fails
+Found runs, `set` and `show` apply to the frames as printed, before re-setting. A patch that finds nothing (a `table`
+box no grid lies in, an `add` box no rule crosses) fails
 `export` (`correction`); one of the wrong form fails the course. Only a one-off with no good general handling goes here:
 never a pattern or converter weakness, and only where the page looks wrong.
 

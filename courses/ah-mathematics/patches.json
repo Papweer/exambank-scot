@@ -57,5 +57,64 @@
    ],
    "why": "The second determinant's closing bar, printed 2.65 pt before \"+ k\" on the line above: re-set in the house face 2.55 pt wider and moved 1.39 pt right with the \"4\" before it, it ran 1.29 pt into \"+ k\"; moved back clear of it (the determinant is printed as separate texts, a reader weakness)"
   }
+ ],
+ "old_ah_2011_p1_q15": [
+  {
+   "side": "ms",
+   "page": 10,
+   "box": [
+    372,
+    413.23,
+    386,
+    812.74
+   ],
+   "add": true,
+   "why": "the marks column's rule is one drawing down this row and the one before, the most of it the other's; this row's region runs on to the page's foot past the scheme's end, so the rule reaches less than half of it and is drawn in the other row only"
+  }
+ ],
+ "old_ah_2012_p1_q14": [
+  {
+   "side": "ms",
+   "page": 8,
+   "box": [
+    360,
+    442.53,
+    375,
+    812.74
+   ],
+   "add": true,
+   "why": "the marks column's rule is one drawing down this row and the one before, the most of it the other's; this row's region runs on to the page's foot past the scheme's end, so the rule reaches less than half of it and is drawn in the other row only"
+  }
+ ],
+ "old_ah_2012_p1_q16": [
+  {
+   "side": "ms",
+   "page": 10,
+   "box": [
+    360,
+    402.28,
+    375,
+    812.74
+   ],
+   "add": true,
+   "why": "the marks column's rule is one drawing down this row and the one before, the most of it the other's; this row's region runs on to the page's foot past the scheme's end, so the rule reaches less than half of it and is drawn in the other row only"
+  }
+ ],
+ "old_ah_2011_p1_q10": [
+  {
+   "side": "ms",
+   "page": 6,
+   "box": [
+    165,
+    676,
+    281,
+    694
+   ],
+   "move": [
+    5.22,
+    0
+   ],
+   "why": "\"|z − 1|²\" is drawn 5.2 pt wider than printed, and the \"= (x − 1)² + y² = 9.\" after it stands against its square; moved back to the printed gap"
+  }
  ]
 }

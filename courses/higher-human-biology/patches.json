@@ -2,29 +2,15 @@
  "revised_higher_2014_p2_q5": [
   {
    "side": "paper",
-   "piece": "stem",
-   "text": "1",
-   "runs": [
-    {
-     "s": "1",
-     "size": 12.1,
-     "font": "serif"
-    }
+   "page": 15,
+   "box": [
+    60,
+    100,
+    300,
+    280
    ],
-   "why": "the pedigree's boxes read as a table's cells (its lines drawn as one): this number, in a box, a cell's text in the house face, its neighbours the figure's labels in sqa-serif as printed in Times; set in sqa-serif with them"
-  },
-  {
-   "side": "paper",
-   "piece": "stem",
-   "text": "6",
-   "runs": [
-    {
-     "s": "6",
-     "size": 12.1,
-     "font": "serif"
-    }
-   ],
-   "why": "the pedigree's boxes read as a table's cells (its lines drawn as one): this number, in a box, a cell's text in the house face, its neighbours the figure's labels in sqa-serif as printed in Times; set in sqa-serif with them"
+   "table": false,
+   "why": "the pedigree's boxes, ruled like a table's cells, read as one: its 1–2 line lost and its numbers in the house face, its other labels sqa-serif"
   }
  ]
 }

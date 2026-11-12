@@ -1,5 +1,6 @@
-// The claim steps of one piece region, 4 to 11 of the claim order (docs/converter/3_structure.md, "The claim order"):
-// tables, formulas, underlines, answer space and notes, text, figures, what each table's cells hold, a scheme's own rules.
+// The claim steps of one piece region, 4 to 12 of the claim order (docs/converter/3_structure.md, "The claim order"):
+// tables, formulas, underlines, answer space and notes, text, figures, what each table's cells hold, a scheme's own rules,
+// the rules a patch adds.
 //   columnEdge(pg, rect) -> a two-column page's column's edge
 
 import { isSpace } from "../core/chars.ts";
@@ -42,7 +43,8 @@ const drawn = (pg: PageModel, d: number): Box => [pg.drawings.box[4 * d]!, pg.dr
 
 /** 4. tables: rules not yet claimed, or another table's (a border two rows share); on a scheme's side an upright
  *  running through the region from another's, down half its height or more (a column's rule down the page, its
- *  middle another part's; not a graph's axis reaching over the border) too; a scheme's own rules no table holds, its frame */
+ *  middle another part's; not a graph's axis reaching over the border) too, but no grid wholly in a box a patch says is
+ *  no table; a scheme's own rules no table holds, its frame */
 export function claimTables(cl: Claiming): void {
   const { s, pg, c, piece, r, inDrawing, out } = cl, ds = pg.drawings, g = pg.glyphs;
   const words: Box[] = [];                            // (the text printed there; a scheme's slots too: its number, labels
@@ -54,6 +56,10 @@ export function claimTables(cl: Claiming): void {
   const through = (d: number) => s.side === "ms" && ds.kind[d] === DrawKind.V && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE
     && r.rect[0] <= ds.box[4 * d]! && ds.box[4 * d + 2]! <= r.rect[2] && Math.min(ds.box[4 * d + 3]!, r.rect[3]) - Math.max(ds.box[4 * d + 1]!, r.rect[1]) >= Math.max(PAST, THROUGH * (r.rect[3] - r.rect[1]));
   const found = grids(pg, r.rect, (d) => (inDrawing(d) || through(d)) && free(d), inDrawing, words, s.side === "ms");
+  for (const grid of [...found]) {                    // (a grid wholly in a box ruled by hand as no table: its rules the figure's)
+    const no = s.byHand.find((n) => n.noTable && n.page === r.page && n.box[0] <= grid.xs[0]! && n.box[1] <= grid.ys[0]! && grid.xs[grid.xs.length - 1]! <= n.box[2] && grid.ys[grid.ys.length - 1]! <= n.box[3]);
+    if (no) { no.hit = true; found.splice(found.indexOf(grid), 1); }
+  }
   for (const grid of found) {
     const id = s.next++, why = grid.frame ? Why.FRAME : Why.TABLE;
     if (TRACING) trace(grid.frame ? "tables.frame" : "tables.grid", grid.drawings.map((d) => drawingSubject(pg, d)), { rows: grid.ys.length - 1, cols: grid.xs.length - 1 });
@@ -351,6 +357,25 @@ export function schemeRules(cl: Claiming): void {
     const cut: Box = h ? [Math.max(b[0], r.rect[0]), b[1], Math.min(b[2], r.rect[2]), b[3]] : [b[0], Math.max(b[1], r.rect[1]), b[2], Math.min(b[3], r.rect[3])];
     if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0) continue;
     out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, ...asLine(ds, d) });
+  }
+}
+
+/** 12. rules a patch adds (patches.ts' add): each level or upright rule printed across a box whose centre is in the region,
+ *  drawn in it cut to the box, as the scheme's own rules are; owned by whatever read it (a rule a reading drops: one
+ *  drawing down two scheme rows, drawn in the first only) */
+export function addRules(cl: Claiming): void {
+  const { s, pg, piece, r, out } = cl, ds = pg.drawings;
+  for (const a of s.byHand) {
+    const cx = (a.box[0] + a.box[2]) / 2, cy = (a.box[1] + a.box[3]) / 2;
+    if (!a.add || a.page !== r.page || cx < r.rect[0] || cx > r.rect[2] || cy < r.rect[1] || cy > r.rect[3]) continue;
+    for (let d = 0; d < ds.n; d++) {
+      if (ds.kind[d] !== DrawKind.H && ds.kind[d] !== DrawKind.V) continue;
+      const b = drawn(pg, d), h = ds.kind[d] === DrawKind.H;
+      const cut: Box = h ? [Math.max(b[0], a.box[0]), b[1], Math.min(b[2], a.box[2]), b[3]] : [b[0], Math.max(b[1], a.box[1]), b[2], Math.min(b[3], a.box[3])];
+      if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0 || (h ? b[1] < a.box[1] || b[3] > a.box[3] : b[0] < a.box[0] || b[2] > a.box[2])) continue;
+      out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, ...asLine(ds, d) });
+      a.hit = true;
+    }
   }
 }
 

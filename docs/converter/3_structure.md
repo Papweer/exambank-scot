@@ -94,7 +94,7 @@ Then `claimRegion` for each piece's regions, in order:
 
 | Step | Function | What it claims | Reason |
 |---|---|---|---|
-| 1 | `claimTables` | Table rules; on a scheme, its frame's rules and junctions | `TABLE`, `FRAME` |
+| 1 | `claimTables` | Table rules, but no grid wholly in a patch's no-table box; on a scheme, its frame's rules and junctions | `TABLE`, `FRAME` |
 | 2 | `claimFormulas` | Each formula's glyphs, drawings and inner spaces | `FORMULA` (`PENDING`) |
 | 3 | `claimUnderlines` | Underline rules | `UNDERLINE` (`PENDING`) |
 | 4 | `claimAnswers` | Answer lines and boxes (ruled courses); working notes | `ANSWER`, `NOTE` |
@@ -103,6 +103,9 @@ Then `claimRegion` for each piece's regions, in order:
 | | `serifLabels` | Nothing: a figure's labels printed in a serif face are set in sqa-serif; a run of signs alone keeps the house face's signs | |
 | 7 | `placeInCells` | Nothing: each cell takes the objects inside it | |
 | 8 | `schemeRules` | Nothing: on a scheme, frame rules no table draws become line shapes | |
+| 9 | `addRules` | Nothing: the rules a patch adds, cut to its box, become line shapes of the region holding its centre | |
+
+Two patches act here, not in assembly ([5_assembly.md](5_assembly.md#patches)): `"table": false` and `"add": true`.
 
 A figure's labels keep their printed Times because the house face, wider or narrower, runs them into the drawing's ink,
 off their places or out of line. Which texts are a figure's labels is told by where they stand (below), never by their

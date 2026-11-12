@@ -445,7 +445,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **`_ph`**: a formula run's printed box, `{w, h, d}` in pt: where the formula is placed, and drawn as a box marked
   missing, before or without a typeset. [format.md](format.md#formula-run)
 - **Patch**: a `patches.json` entry: a hand fix of what one question shows (words, a label, a face, a place, print
-  left out), naming a run of a piece or a box of a page; one that finds nothing fails the question's export.
+  left out, a drawing that is no table, a rule dropped), naming a run of a piece or a box of a page; one that finds nothing fails the question's export.
   [converter/5_assembly.md](converter/5_assembly.md#patches)
 - **Piece**: one part of a side as printed, made into one frame: on the paper the stem and each part with printed
   content; on the scheme each marking row (`q` for a question marked whole) and the header (`head`).

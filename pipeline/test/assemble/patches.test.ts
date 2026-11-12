@@ -20,6 +20,8 @@ test("patches: a found run or a box, each with only what it can take", () => {
   assert.deepEqual(ps.map((p) => [found(p), boxed(p)]), [[true, false], [false, true]]);
   assert.deepEqual(asMove(ps[1] as never), { side: "paper", page: 2, box: [1, 2, 3, 4], dx: 0, dy: -3, why: "out of place" });
   assert.deepEqual([...replacedFormulas(ctxOf([run, box]))], ["ms|a|\\dfrac{1}{x}"]);
+  const read: Patch[] = [{ side: "paper", page: 3, box: [1, 2, 3, 4], table: false, why: "a pedigree" }, { side: "ms", page: 3, box: [1, 2, 3, 4], add: true, why: "a rule dropped" }];
+  assert.equal(patchesOf(ctxOf(read)).length, 2);
 });
 
 test("patches: one of the wrong form fails, never applies", () => {
@@ -30,5 +32,9 @@ test("patches: one of the wrong form fails, never applies", () => {
     { side: "paper", page: 1, box: [0, 0, 1, 1], move: [1, 0], remove: true, why: "move or remove" },
     { side: "paper", page: 1, box: [0, 0, 1, 1], why: "nothing to do" },
     { side: "paper", page: 1, box: [0, 0, 1, 1], remove: true },
+    { side: "paper", piece: "a", text: "x", table: false, why: "no table needs a box" },
+    { side: "paper", page: 1, box: [0, 0, 1, 1], table: true, why: "a table is not made by hand" },
+    { side: "ms", piece: "a", text: "x", add: true, why: "add needs a box" },
+    { side: "ms", page: 1, box: [0, 0, 1, 1], table: false, add: true, why: "table or add" },
   ]) assert.throws(() => patchesOf(ctxOf([bad as Patch])), /patches\.json q1/);
 });

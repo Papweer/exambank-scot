@@ -743,7 +743,7 @@ Three files fix what no rule can, each entry pinned so it cannot reach another p
 |---|---|---|
 | `shared/glyph_keys.json` | glyph names by key, frozen, by place | `pdf/names.ts` |
 | `courses/<c>/outlines.json` | outline and picture characters accepted | `pdf/outlinereads.ts`, `loadDoc()` |
-| `courses/<c>/patches.json` | hand fixes of what a question shows | `assemble/patches.ts`, assembly |
+| `courses/<c>/patches.json` | hand fixes of what a question shows | `assemble/patches.ts`, structure and assembly |
 
 A patch that finds nothing fails its question's export (stale). Format and rules: [5_assembly.md](5_assembly.md#patches).
 

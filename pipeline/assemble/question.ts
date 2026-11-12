@@ -245,7 +245,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
                                                                                               //  printed places along: re-setting too)
   const patches = patchesOf(ctx), inBoxes = patches.filter(boxed);
   const shown = applyBoxPatches(inBoxes.filter((p) => p.show !== undefined || p.set), sided), set = applyFound(patches.filter(found), pieces, msFrames, pstyle, mstyle);
-  const fills = shown.fills, edited = new Set([...shown.edited, ...set.edited]), stale = [...shown.stale, ...set.stale];
+  const fills = shown.fills, edited = new Set([...shown.edited, ...set.edited]), stale = [...shown.stale, ...set.stale,
+    ...sides.flatMap((s) => s.byHand.filter((n) => !n.hit).map((n) => ({ side: s.side, what: `p${n.page} [${n.box.join(", ")}] ${n.noTable ? "no table" : "no rule"} there` })))];
   if (stale.length) work.corrections = { stale };
   const moves = inBoxes.filter((p) => p.move || p.remove).map(asMove);
   handMoves(ctx, moves.filter((m) => m.drop), sided, work);   // (before re-setting: nothing set round what is left out)

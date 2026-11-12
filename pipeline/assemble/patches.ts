@@ -4,19 +4,23 @@
 // converter weakness (the user, 2026-10-23), and only where the page looks wrong. One file of every kind of hand fix
 // (the user, 2026-11-12: in place of corrections.json, text_overrides.json and moves.json). Each entry names what it
 // changes, then how, then why:
-//   {question id: [{side: "paper" | "ms", piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, why}]}
+//   {question id: [{side: "paper" | "ms", piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, table?, add?, why}]}
 // What it changes:
 //   piece, text: the run of a text in the piece's frame spelling text (a formula run's LaTeX, or a paragraph's runs
 //     together), once in it; nth: the nth of several alike, in the frame's order, from 1. A piece is a paper piece's key
 //     ("stem", "a.i") or a scheme row's.
 //   page, box: what prints wholly inside the box on that page of the side's document (pages from 0, page coordinates):
 //     its objects, and a figure's ink.
-// How (a found run: runs, w, set; a box: set, show, move, remove):
+// How (a found run: runs, w, set; a box: set, show, move, remove, table, add):
 //   runs: the run (or paragraph) found replaced by these, a formula's keeping its printed box; a text left with none
 //     goes. w: the text's width. The frame grows under the text (compact.js).
 //   set: run properties every run of the text found, or of each text in the box, takes ({"font": "serif"}).
 //   show: what a slot in the box shows, or a text's letters, letter for letter (a misprinted label).
 //   move: [dx, dy] pt, what is in the box moved where re-setting set it; remove: what is in the box left out before.
+//   table: false, the rules in the box make no table (stage 3, structure/steps.ts' claimTables): a drawing ruled like
+//     one, a pedigree's boxes, left to the figure.
+//   add: true, the printed rules (level and upright lines) crossing the box drawn in it, cut to it, as line shapes of
+//     the piece whose region holds the box's centre (structure/steps.ts' addRules): a rule a reading drops.
 // A patch that finds nothing fails its question's export (stale: the paper or the reading changed); one malformed
 // fails the course's.
 //   patchesOf(ctx) -> Patch[]; found(p) / boxed(p); asMove(p) -> Move; replacedFormulas(ctx) -> Set<"side|piece|tex">
@@ -31,7 +35,7 @@ export interface Patch {
   side: "paper" | "ms";
   piece?: string; text?: string; nth?: number;
   page?: number; box?: [number, number, number, number];
-  runs?: Run[]; w?: number; set?: Partial<Run>; show?: string; move?: [number, number]; remove?: true;
+  runs?: Run[]; w?: number; set?: Partial<Run>; show?: string; move?: [number, number]; remove?: true; table?: false; add?: true;
   why: string;
 }
 export type Found = Patch & { piece: string; text: string };
@@ -47,10 +51,13 @@ export function patchesOf(ctx: QuestionContext): Patch[] {
     const bad = (why: string) => { throw new Error(`patches.json ${id}: ${why}: ${JSON.stringify(p)}`); };
     if (p.side !== "paper" && p.side !== "ms") bad("side is paper or ms");
     if (found(p) === boxed(p) || (found(p) && p.text === undefined) || (boxed(p) && p.page === undefined)) bad("piece and text, or page and box");
-    if (found(p) && (p.show !== undefined || p.move || p.remove)) bad("show, move and remove take a box");
+    if (found(p) && (p.show !== undefined || p.move || p.remove || p.table !== undefined || p.add !== undefined)) bad("show, move, remove, table and add take a box");
+    if (p.table !== undefined && p.table !== false) bad("table is false");
+    if (p.add !== undefined && p.add !== true) bad("add is true");
     if (boxed(p) && (p.runs || p.w !== undefined)) bad("runs and w take a piece and text");
     if (p.move && p.remove) bad("move or remove");
-    if (!p.runs && p.w === undefined && !p.set && p.show === undefined && !p.move && !p.remove) bad("nothing to do");
+    if (p.table !== undefined && p.add) bad("table or add");
+    if (!p.runs && p.w === undefined && !p.set && p.show === undefined && !p.move && !p.remove && p.table === undefined && !p.add) bad("nothing to do");
     if (!p.why) bad("no why");
   }
   return all;

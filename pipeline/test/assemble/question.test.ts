@@ -88,3 +88,15 @@ test("re-set: a text's room is its farthest line's, never a short first line's c
   const { work } = written("old_higher_2008_p2_q1", loadCourse("higher-mathematics"));
   assert.deepEqual(work.reset?.ms?.overlaps ?? [], []);
 });
+
+test("patches: a box ruled as no table leaves its rules to the figure (revised Higher Human Biology 2014 Q5's pedigree, its 1–2 line drawn)", () => {
+  const { q, work } = written("revised_higher_2014_p2_q5", loadCourse("higher-human-biology"));
+  assert.equal(work.corrections, undefined);
+  assert.ok(!objects(q.pieces.stem as ExportFrame).some((o) => o.t === "table"));
+});
+
+test("patches: a rule added is drawn in the row whose region holds the box (old AH Mathematics 2012 MS Q16 (b)'s marks column)", () => {
+  const { q, work } = written("old_ah_2012_p1_q16", loadCourse("ah-mathematics"));
+  assert.equal(work.corrections, undefined);
+  assert.ok(objects(q.ms!.b as ExportFrame).some((o) => o.t === "shape" && o.k === "line" && (o.h ?? 0) > 150));
+});
