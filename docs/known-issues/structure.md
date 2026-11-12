@@ -33,9 +33,8 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
   of pictures in N5 Modern Studies' charts (3), Higher Business Management and N5 Fashion and Textile Technology 2023 Q1.
 - AH Chemistry's structural formulas stay in several objects (old 2009 Q27's `CH₃ — CH — CH —`). Nothing shows.
 - A figure's serif texts take sqa-serif with its labels only where they lie wholly within it (labels' box included): a
-  caption reaching past it keeps the house face (old AH Biology 2013 P2 Q1's "Before exposure"). A run with a sign printed
-  in Symbol keeps the house face whole (old Higher Biology 2007 Q30's "1 × 10" before its serif "–8"). The labels where
-  this showed carry `set` font patches (15 questions of AH Biology, AH Chemistry, Higher Biology, Higher Human Biology and
+  caption reaching past it keeps the house face (old AH Biology 2013 P2 Q1's "Before exposure"). The labels where this
+  showed carry `set` font patches (15 questions of AH Biology, AH Chemistry, Higher Biology, Higher Human Biology and
   Higher Physics); a caption ("Figure 6C", "Graph 2") keeps the house face, as the body does.
 - Tables drawn with a rectangle border, or nested in a scheme's cell, become figures (old AH Biology 2008 Q3's): reading a
   rectangle's sides as rules wants the table finder to take shapes.
