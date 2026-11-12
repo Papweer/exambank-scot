@@ -6,6 +6,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { firefox } from "playwright";
 import fs from "node:fs";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,5 +45,9 @@ export async function serveBuild() {
   const server = spawn("python3", [path.resolve(HERE, "../site/serve.py"), "--port", String(port), "--bind", "127.0.0.1", "--dir", dir], { stdio: "ignore" });
   const base = `http://127.0.0.1:${port}/`;
   for (let k = 0; k < 100; k++) { try { await fetch(base); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
-  return { base, dir, out: OUT, close: () => { server.kill(); fs.rmSync(dir, { recursive: true, force: true }); } };
+  const close = () => { server.kill(); fs.rmSync(dir, { recursive: true, force: true }); };
+  // (a run stopped by a timeout or a signal leaves no server behind it: 28 were found 2026-11-12, orphans since the 10th)
+  process.once("exit", close);
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, () => { close(); process.exit(128 + os.constants.signals[sig]); });
+  return { base, dir, out: OUT, close };
 }
