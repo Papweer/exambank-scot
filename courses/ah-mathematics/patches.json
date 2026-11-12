@@ -56,6 +56,21 @@
     0
    ],
    "why": "The second determinant's closing bar, printed 2.65 pt before \"+ k\" on the line above: re-set in the house face 2.55 pt wider and moved 1.39 pt right with the \"4\" before it, it ran 1.29 pt into \"+ k\"; moved back clear of it (the determinant is printed as separate texts, a reader weakness)"
+  },
+  {
+   "side": "ms",
+   "page": 4,
+   "box": [
+    193.5,
+    78.5,
+    198,
+    125
+   ],
+   "move": [
+    -1.5,
+    0
+   ],
+   "why": "The first determinant's opening bar, a tall \"|\" printed 3.5 pt before the third row's \"−1\": the \"−1\" re-set in the house face ran its minus into it; moved back clear of it (the determinant is printed as separate texts, a reader weakness)"
   }
  ],
  "old_ah_2011_p1_q15": [
