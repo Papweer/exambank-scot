@@ -29,6 +29,8 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 ## Figures
 
 - A label can join a figure: N5 Applications 2016 P2 Q5's "Card 3: NY Town Pass".
+- A turned label's one printed space, 2.8 pt across the page, is read as two (N5 Computing Science 2024 Q20's "16th
+  October", patched); cause not traced.
 - Figures hold pieces they should not: Higher Fashion and Textile Technology 2019 Q2's scheme keeps 25 dots of 0.48 pt; pieces
   of pictures in N5 Modern Studies' charts (3), Higher Business Management and N5 Fashion and Textile Technology 2023 Q1.
 - AH Chemistry's structural formulas stay in several objects (old 2009 Q27's `CH₃ — CH — CH —`). Nothing shows.

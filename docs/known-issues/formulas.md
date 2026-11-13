@@ -73,6 +73,7 @@ review page's Checks filter lists malformed sides first. No check confirms what 
 
 - Bold formulas draw regular: AH 2023, old AH 2013 Q10, AH Mathematics 2013 Q6 and Q11. Revised AH Physics 2014 Q1 has bold
   formulas with regular digits.
+- Bold signs in Word's equation face read as formulas draw regular: N5 Applications 2017 MS Q7's "(°)", patched.
 - `dx` is sans bold italic where print is serif (old Higher 2008 P1 Q14, 2013 P1 Q7). AH Engineering Science 2025 Q10's
   letters are serif italic where print is sans.
 

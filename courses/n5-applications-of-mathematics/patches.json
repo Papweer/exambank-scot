@@ -23,5 +23,33 @@
    "remove": true,
    "why": "the picture of the empty box and ABC under the denominator the patch above replaces: left, it draws beside the 399"
   }
+ ],
+ "modern_2017_p2_q7": [
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "^{\\circ}",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": "°"
+    }
+   ],
+   "why": "(a)(i)'s bold answer \"19·5(°)\": its ° and \")\" printed bold in Word's equation face, read as two formulas and drawn not bold (the maintainer's review of 2026-11-13); set as the answer's bold text"
+  },
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": ")",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": ")"
+    }
+   ],
+   "why": "the \")\" closing that answer: the patch above's"
+  }
  ]
 }

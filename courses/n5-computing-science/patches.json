@@ -24,5 +24,20 @@
    "remove": true,
    "why": "(a)'s ∞ in Trebuchet MS at 23.52 pt: text_overrides.json sets it in its line"
   }
+ ],
+ "modern_2024_p1_q20": [
+  {
+   "side": "paper",
+   "piece": "c",
+   "text": "16th  October",
+   "runs": [
+    {
+     "b": 1,
+     "s": "16th October",
+     "size": 11.96
+    }
+   ],
+   "why": "(c)'s second browser picture: its turned label \"16th October\" printed with one space (2.8 pt apart across the page), read as two; set so, \"October\" stood a space right of its white cut-out in the picture (the maintainer's review of 2026-11-13)"
+  }
  ]
 }
