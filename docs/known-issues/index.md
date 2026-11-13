@@ -12,8 +12,6 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - Old AH Biology 2013 Q8's points (a)-(c) have no place in the part tree: each alternative is marked whole.
 - Worksheets keep "[Turn over" and "[END OF WORKSHEETS]": harmless in Practice, but the second can fall mid-booklet in a
   built paper.
-- 60 committed index files' question text differs from what the index code makes now (diagram labels in or out). The facts
-  match; index them again when an index change next lands.
 - Marking types: AH Classical Studies 2018 reads two of four and 2019 three; 2017 Q12's row gives none. Each row still
   prints its guidance.
 - Principles by type: N5 Geography links 193 of 200 questions, Higher 151 of 162. Old Higher Geography 2014-15's are not
