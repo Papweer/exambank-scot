@@ -61,8 +61,8 @@ NAME = "ExamBank Scot"                                           # the site's na
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
-LAUNCHED = False                                                 # until the maintainer launches it: every answer says noindex (X-Robots-Tag), so
-                                                                 #  search engines keep the first deploys out (the maintainer, 2026-10-26)
+LAUNCHED = True                                                  # launched 2026-11-13; before, every answer said noindex (X-Robots-Tag), so search
+                                                                 #  engines kept the first deploys out (the maintainer, 2026-10-26)
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
 # the site's own scripts runs whatever a page holds (inline styles, the themes' and the drawings', and data
 # and blob pictures are the site's own), no MIME sniffing, the address kept to the site, and HTTPS only for a year, www

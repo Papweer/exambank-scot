@@ -267,12 +267,9 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 ## Going live
 
-Set up: the Cloudflare account, the Worker, the domain and its forwarding, the self-certification. What is left is
-launch.
-
-1. **Launch.** Set `LAUNCHED = True` in `site/build.py` and publish: the noindex goes, and the build writes
-   `sitemap.xml` (each course's pages and every question at `DOMAIN`), named in `robots.txt`.
-2. **Publishing again.** `site/publish.py` after any change.
+Launched 2026-11-13 (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (each course's
+pages and every question at `DOMAIN`), named in `robots.txt`. `site/publish.py` after any change; a question taken down
+leaves the sitemap with it.
 
 The domain, should it ever move:
 
