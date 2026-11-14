@@ -42,14 +42,23 @@ web("one at a time: a written question takes the whole width; with its marking s
   assert.ok(await page.evaluate(() => { const q = $(".pr-one > .pr-spanel").getBoundingClientRect(), a = $(".pr-answer").getBoundingClientRect();
     return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }), "it fits the screen, in line");
 });
-web("multiple choice clicked where printed: one at a time marked as its letter is; as a paper picked, unmarked, and cleared by a click again; zoomed, a click still picks and a drag moves the question", { at: "higher-physics/practice" }, async page => {
+web("multiple choice clicked where printed: one at a time marked as its letter is; as a paper picked, unmarked, and cleared by a click again; zoomed, a click still picks (one at a time, its zoom kept) and a drag moves the question", { at: "higher-physics/practice" }, async page => {
   const mcq = es => es.filter(e => e.type === "mcq" && e.answer && !e.ticks).slice(0, 3);
   await run(page, mcq, { mode: "one", name: "Options" });
   await until(page, () => document.querySelector(".main .q-opt"));
   const opts = await page.evaluate(() => { const e = C.byId[PR.run.items[0].id]; return { n: $$(".q-opt").length, keys: optionKeys().length, wrong: optionKeys().find(k => k !== e.answer) }; });
   assert.equal(opts.n, opts.keys, "a button for each option");
-  await page.click(`.q-opt[data-v="${opts.wrong}"]`);
+  const zoomAt = v => page.evaluate(v => { const b = $(`.q-opt[data-i="0"][data-v="${v}"]`), mid = () => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    b.scrollIntoView({ block: "center" });
+    zmAt(zmPlace(b.closest(".desk > .sheet")), mid(), 2);
+    const p = mid(); return document.elementFromPoint(...p) === b ? p : null; }, v);
+  const zoom = () => page.evaluate(() => { const v = $(".desk > .sheet")._zm; return v && [v.k, ...v.t]; });
+  const before = await zoomAt(opts.wrong);
+  assert.ok(before, "zoomed, the option is under the pointer");
+  const shown = await zoom();
+  await page.mouse.click(...before);
   await until(page, () => document.querySelector(".main .answer-box.wrong"));
+  assert.deepEqual(await zoom(), shown, "one at a time, the question answered keeps its zoom");
   assert.ok(await page.evaluate(w => !$(".q-opt") && PR.run.chosen[PR.run.items[0].id] === w && !!$(`.answer-opt[data-v="${w}"][data-state="wrong"]`) && $$(".main .answer-box:not(.wrong)").length === 1, opts.wrong),
             "the answer boxed in green, the wrong one in red");
   await run(page, mcq, { mode: "paper", timer: "off", name: "Options" });
@@ -59,13 +68,9 @@ web("multiple choice clicked where printed: one at a time marked as its letter i
   assert.deepEqual(await picked(), { on: [opts.wrong], letter: [opts.wrong], chosen: [opts.wrong], boxed: 0 });
   await page.click(`.q-opt[data-i="0"][data-v="${opts.wrong}"]`);
   assert.deepEqual(await picked(), { on: [], letter: [], chosen: [], boxed: 0 });
-  const at = await page.evaluate(() => { const b = $('.q-opt[data-i="0"]'), mid = () => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    b.scrollIntoView({ block: "center" });
-    zmAt(zmPlace(b.closest(".desk > .sheet")), mid(), 2);
-    const p = mid(); return document.elementFromPoint(...p) === b ? p : null; });
+  const at = await zoomAt(opts.wrong);
   assert.ok(at, "zoomed, the option is under the pointer");
   await page.mouse.click(...at);
-  const zoom = () => page.evaluate(() => { const v = $(".desk > .sheet")._zm; return [v.k, ...v.t]; });
   const held = await zoom();
   assert.ok(held[0] === 2 && (await picked()).chosen.length === 1, "zoomed, a click picks");
   await page.mouse.move(...at); await page.mouse.down(); await page.mouse.move(at[0] - 40, at[1] - 20, { steps: 4 }); await page.mouse.up();

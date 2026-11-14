@@ -8,7 +8,7 @@
 // maintainer, 2026-10-29), the point under the pointer or the fingers staying where it is. The
 // content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and scale, which act
 // outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and vector figures, stay
-// sharp. A zoom goes with a redraw.
+// sharp. A zoom goes with a redraw, except Practice's question drawn again as it is answered (zmCarry).
 const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
 const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Back to its size"></button>`;
 
@@ -71,6 +71,20 @@ function zmTo(v, k, p, at) {                               // zoomed to k, the c
   zmWrite(v);
 }
 const zmAt = (v, at, k) => zmTo(v, k, zmUnder(v, at), at);   // zoomed to k about a point of the screen, which stays where it is
+// A desk's question drawn again (Practice's, its answer boxed once clicked) keeps its zoom and shift, and what scrolls
+// it stays put: taken before it is emptied, the returned function puts them on its new drawing
+function zmCarry(desk) {
+  const old = $(":scope > .sheet", desk)?._zm;
+  if (!old || old.k <= 1.001) return () => {};
+  const { k, t } = old, el = zmScroller(old.box), top = el.scrollTop;
+  return () => {
+    const s = $(":scope > .sheet", desk);
+    if (!s) return;
+    Object.assign(zmPlace(s), { k, t: [...t] });
+    zmWrite(s._zm);
+    el.scrollTop = top;
+  };
+}
 const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
 document.addEventListener("click", ev => {
   if (zmMoved) { zmMoved = false; ev.preventDefault(); ev.stopPropagation(); return; }   // (the end of a drag, not a click)

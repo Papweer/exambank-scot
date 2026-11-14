@@ -101,7 +101,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   its corner shows Back to its size. A drag and the wheel are one movement (`zmPan`): the question moves as far as its
   content goes, and the rest scrolls what holds it (`zmScroller`), so its foot is reached either way. A double click zooms in or back. At its size a finger scrolls the page and the
   mouse selects. The content keeps its own transform (`scaleBox`) and moves by CSS `translate` and `scale`, so nothing
-  is redrawn and it stays sharp. A Practice option is part of the question: a gesture may start on it.
+  is redrawn and it stays sharp. A Practice option is part of the question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
 - **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, one to five times; a large picture until a pixel
   is two CSS pixels (`docMax`). It scrolls across in `.sp-scroll`. During a gesture it is only stretched (`docLive`),
   and settles 200 ms after (`docSettle`). A page is the PDF's own vectors. Zoomed, a supplementary sheet or map

@@ -215,7 +215,7 @@ function drawDesk(desk) {
   const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
   desk.classList.add("drawn");
   whenLoaded(desk, id, q => {
-    const ps = it.parts, n = +desk.dataset.i + 1;
+    const ps = it.parts, n = +desk.dataset.i + 1, zoomed = zmCarry(desk);   // (drawn again: its zoom kept)
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
     const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
     const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
@@ -224,6 +224,7 @@ function drawDesk(desk) {
     else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong }));
     else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
     fit(desk);
+    zoomed();
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
   }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
