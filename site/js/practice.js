@@ -390,10 +390,11 @@ const schemeShown = () => { const id = PR.run.items[PR.run.i].id; return C.byId[
 const oneCols = () => schemeShown() ? " wide" : C.byId[PR.run.items[PR.run.i].id].type === "written" ? " solo" : "";
 function qHeadHtml() {                                     // where the question is from, Star, its marks; Show the marking scheme until it is
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id];
-  return `<h2 class="panel-title">${esc(longLabel(e))}</h2>${prStar(e.id)}<span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type === "written" && !schemeShown()
+  return `<div class="pr-qtitle"><h2 class="panel-title">${esc(longLabel(e))}</h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type === "written" && !schemeShown()
     ? btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-reveal"' }) : ""}`;
 }
-// a question starred while it is practised, as on Browse's cards (toggleStar), its button after its title
+// a question starred while it is practised, as on Browse's cards (toggleStar), its button after its title (.pr-qtitle: a
+// button's baseline is its icon's foot, so the two are centred together, the title's text keeping the head's baseline)
 const prStar = id => { const on = B.starred.has(id); return btn(on ? "Starred" : "Star", on ? "starfill" : "star", { kind: "ghost", sm: true, attrs: `data-act="pr-star" data-id="${id}" aria-pressed="${on}"` }); };
 function answered() { $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml(); }
 function setOneCols() { $(".pr-qhead").innerHTML = qHeadHtml(); const one = $(".pr-one"); one.className = `pr-one${oneCols()}`; }   // (the question moves over for the scheme, or back)
@@ -485,7 +486,7 @@ function renderPaper(main) {                               // one long page, a s
   const R = PR.run;
   const qHtml = (it, k) => {
     const e = C.byId[it.id];
-    return `<article class="pr-pq" id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span>${prStar(e.id)}</div>
+    return `<article class="pr-pq" id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="pr-qtitle"><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span>${prStar(e.id)}</span></div>
       <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
   };
   const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(sum(g.items, ([it]) => itemMarks(it)), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
