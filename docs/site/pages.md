@@ -255,7 +255,7 @@ Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<cours
 ### One at a time (`renderOne`)
 
 - **The question**, only the parts that match, with Show for the rest, and credits.
-- **Its head**: where it is from and its marks (`qHeadHtml`).
+- **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`) and its marks (`qHeadHtml`).
 - **The answer:**
   - multiple choice: a column of letters, and each option a button where printed (`optionBoxes`, `.q-opt`). A click or
     letter key marks it, and the answer is boxed in green, a wrong choice in red. An option whose box runs into
@@ -276,7 +276,7 @@ Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<cours
 
 ### As a paper (`renderPaper`, `renderMarking`)
 
-- **The paper.** One long page, section after section. A multiple-choice answer can be given on screen, marked at the
+- **The paper.** One long page, section after section, each question's head with Star. A multiple-choice answer can be given on screen, marked at the
   end. The clock counts down at the pace chosen, with Pause.
 - **Marking** (`/practice/mark`) sets out the scheme as the papers do. Section 1's answers are one table. Each written
   question has each part's mark bar beside its row (`placeGutter`, `rowOf`), with a button showing the part's question.
