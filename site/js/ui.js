@@ -83,11 +83,13 @@ function saveFile(name, data, type, fallback) {            // (a file to the dow
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-const scriptLoads = new Map();
-const loadScript = src => once(scriptLoads, src, () => new Promise((ok, fail) => {     // (a script of the site's, the first time it is needed)
-  const s = Object.assign(document.createElement("script"), { src, onload: ok, onerror: () => { s.remove(); fail(new Error(`${src} did not load`)); } });
-  document.head.appendChild(s);
-}));
+const fileLoads = new Map();                              // (a script or a stylesheet of the site's, the first time it is needed)
+const loadFile = (tag, props) => new Promise((ok, fail) => {
+  const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); fail(new Error(`${props.src || props.href} did not load`)); } });
+  document.head.appendChild(el);
+});
+const loadScript = src => once(fileLoads, src, () => loadFile("script", { src }));
+const loadStyle = href => once(fileLoads, href, () => loadFile("link", { rel: "stylesheet", href }));
 
 const ICONS = {
   browse: '<path d="M4 5h9M4 10h6M4 15h5"/><circle cx="15.5" cy="14.5" r="4"/><path d="m18.5 17.5 3 3"/>',

@@ -202,6 +202,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .sheet-inner { position: relative; box-sizing: border-box; }
 .qdraw { position: relative; }
 .maths.missing { background: rgba(255, 80, 80, .25); }
+/* an answer space's ruling, as the paper prints it (paper.js bdSpaceInk: the builder's pages and the editor's) */
+.bd-arule { position: absolute; height: 0; border-top: .5px solid #000; }             /* (a ruled space's lines) */
+.bd-abox { position: absolute; border: .5px solid #000; box-sizing: border-box; }       /* (a boxed space's box) */
 .answer-key { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 48px; background: var(--paper); color: #16181b;
               border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .answer-key span { font-size: .86em; font-weight: 600; color: #5b616b; }

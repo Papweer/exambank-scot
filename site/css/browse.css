@@ -9,6 +9,10 @@
 .btn-text { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .btn-text:hover { color: var(--accent); }
 .b-scrim { display: none; }
+/* the bar back to the paper while adding to it (paper.js bdAddingBar) */
+.b-adding { display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 7px 7px 7px 14px; border-radius: var(--r-panel); background: var(--mantle); }
+.b-adding > span { flex: 1; min-width: 0; }
+.b-adding > .icon { color: var(--subtext0); }
 
 /* ---------- the sidebar ---------- */
 .browse .filters { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column;

@@ -9,8 +9,8 @@ site/publish.py):
     build/sitemap.xml, build/sitemaps/     an index of a sitemap per course: its pages and every question, dated
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
-    build/edit.<v>.js                      the question editor's scripts (EDITOR), loaded when it is first opened
-    build/build.<v>.js                     the paper builder's (BUILDER: its page, booklets, covers and PDFs), likewise
+    build/edit.<v>.js, edit.<v>.css        the question editor's scripts (EDITOR) and styles, loaded when it is first opened
+    build/build.<v>.js, build.<v>.css      the paper builder's (BUILDER: its page, booklets, covers and PDFs), likewise
     build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
@@ -99,9 +99,9 @@ EDITOR = ["editor.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js",
                                                                  # (one scope: a file's top level may use only those before it;
                                                                  #  the builder's, build.js, and the editor's, edit.js, loaded
                                                                  #  after app.js when each is first opened: PARTS)
-PARTS = {"builder": ("build", BUILDER), "editor": ("edit", EDITOR)}   # (SITE.parts' name -> its file's name and scripts)
-STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
-          "home.css", "editor.css"]
+STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "library.css", "home.css"]
+PARTS = {"builder": ("build", BUILDER, ["builder.css", "cover.css"]),      # (SITE.parts' name -> its files' name, its scripts and
+         "editor": ("edit", EDITOR, ["editor.css"])}                       #  its stylesheets: each part's own classes, ed-, bd-, cv-)
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
            ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
@@ -113,7 +113,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "edit.*.js", "build.*.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.js", "edit.*", "build.*", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
               "faces"]
@@ -757,21 +757,25 @@ def write_licences(out):
 
 
 def write_app(courses, out):
-    """app.js, build.<v>.js and edit.<v>.js (the builder's and the editor's scripts: app.js loads each when it is first
-    opened), app.css and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
+    """app.js and app.css; build.<v>.js, .css and edit.<v>.js, .css (the builder's and the editor's scripts and styles:
+    app.js loads each part when it is first opened); and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns
+    the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
     faces, files = paper_fonts(out)
     parts = {}
-    for part, (stem, scripts) in PARTS.items():
-        data = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in scripts)).encode()
-        name = f"{stem}.{version(data)}.js"                              # (named by what it holds, as the data files are: a tab from
-        (out / name).write_bytes(data)                                     #  before a deploy finds it gone, app.js siteUpdated)
-        parts[part] = f"{name}?v={version(data)}"
+    for part, (stem, scripts, styles) in PARTS.items():
+        js = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in scripts)).encode()
+        css = "\n".join(css_without_comments((SITE / "css" / f).read_text()) for f in styles).encode()
+        parts[part] = {}
+        for kind, data in (("js", js), ("css", css)):                     # (named by what they hold, as the data files are: a tab
+            name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
+            (out / name).write_bytes(data)                                  #  siteUpdated)
+            parts[part][kind] = f"{name}?v={version(data)}"
     site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
-            "parts": parts,                                                                  # (the builder's and the editor's scripts)
+            "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)

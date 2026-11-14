@@ -279,12 +279,14 @@ function whenLoaded(el, id, draw, failed) {
   const course = C;
   need([id]).then(() => { if (el.isConnected && course === C && C.q[id]) draw(C.q[id]); }, failed);
 }
-// The builder's and the editor's scripts (build.js, edit.js: build.py PARTS), each loaded when its page is first
-// opened, in this script's scope (a failure from a deploy since: siteUpdated, at the address it was opened for)
+// The builder's and the editor's scripts and styles (build.js and .css, edit.js and .css: build.py PARTS), each loaded
+// when its page is first opened, the scripts in this script's scope, nothing drawn until both are in (a failure from a
+// deploy since: siteUpdated, at the address it was opened for)
 const PARTS = { build: ["builder", "The paper builder"], edit: ["editor", "The editor"] };   // (a page's part, and what it is)
 const partsIn = new Set();
-const loadPart = (name, at = arriving) => loadScript(SITE.parts[name]).then(() => { partsIn.add(name); },
-  err => fetch(SITE.parts[name]).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; }));
+const loadPart = (name, at = arriving) => { const { js, css } = SITE.parts[name];
+  return Promise.all([loadScript(js), loadStyle(css)]).then(() => { partsIn.add(name); },
+    err => fetch(js).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; })); };
 const loadEditor = at => loadPart("editor", at);
 const withEditor = (fn, at) => loadEditor(at).then(fn, () => { if (!reloading) toast("The editor could not load: check the connection and try again"); });
 
