@@ -259,6 +259,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--subtext0); font-weight: 500; }
 .crumb:hover { color: var(--text); }
 .crumb .icon { --icon: 15px; }
+.ph-trail ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; color: var(--subtext0); font-weight: 500; }
+.ph-trail li + li::before { content: "›"; content: "›" / ""; margin: 0 7px; opacity: .6; }   /* (the separator not read out, where a browser can say so) */
 /* touch: a small text control reaches 24 px at least each way (WCAG 2.5.8), past its box, so nothing moves: the way back
    here, Browse's Clear, the builder's links, the editor's piece names and its parts' fold and grip, Practice's Got it
    right and the results' parts (each stylesheet's own) */

@@ -209,7 +209,6 @@ document.addEventListener("click", ev => {
     const key = item.dataset.lbOpen, [kind, id] = key.split(":");
     if (LB.selecting === (kind === "paper" ? "paper" : "q")) return lbToggle(key, ev.shiftKey);
     if (kind === "paper") return bdOpenPaper(id);
-    state.back = "My library";
     return go("question", id);
   }
   if (t?.dataset.act === "bd-open") { if (t.closest(".pop")) closePop(); return bdOpenPaper(t.dataset.v); }   // (the builder's own handler is for its page)

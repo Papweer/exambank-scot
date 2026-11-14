@@ -528,7 +528,7 @@ function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
   const parts = leafParts(q), supps = qSides(e), tab = state.tab === "scheme" ? "scheme" : "question";
-  const list = state.back === "Browse" ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
+  const list = state.fromBrowse ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
   const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
   const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
@@ -543,7 +543,11 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
+  // where it sits, its title the last step (as pageHead's breadcrumbs for search engines): Home, the subjects (its link
+  // opens the picker: / is the course's own start page once one is chosen), the course, Browse
+  const trail = [["Home", BASE_PATH, 'data-act="course-menu" aria-haspopup="true" title="Choose a subject"'], [C.title, addressOf("home"), 'data-go="home"'],
+    ["Browse", addressOf("browse"), 'data-go="browse"']];
+  main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { trail })}
     <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
       <section class="qmain">
         <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>

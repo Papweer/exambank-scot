@@ -608,9 +608,13 @@ addEventListener("beforeprint", () => {
 });
 
 // ---------- page parts ----------
-function pagehead(title, sub, actions = "", { crumb = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]
+// crumb: the way back, [page, label] or [null, label, its attributes]; trail: where the page sits, [label, address,
+// attributes]…, one without an address its words alone
+function pagehead(title, sub, actions = "", { crumb = null, trail = null } = {}) {
   return `<header class="pagehead">
     ${crumb ? `<div class="ph-crumb"><a class="crumb" href="${crumb[0] ? addressOf(crumb[0]) : "#"}" ${crumb[2] || `data-go="${crumb[0]}"`}>${icon("left")}<span>${esc(crumb[1])}</span></a></div>` : ""}
+    ${trail ? `<nav class="ph-crumb ph-trail" aria-label="Breadcrumb"><ol>${trail.map(([label, at, attrs]) =>
+      `<li>${at ? `<a class="crumb" href="${at}" ${attrs}>${esc(label)}</a>` : `<span>${esc(label)}</span>`}</li>`).join("")}</ol></nav>` : ""}
     <div class="ph-text"><h1 class="ph-title">${esc(title)}</h1>${sub ? `<p class="ph-sub">${sub}</p>` : ""}</div>
     <div class="ph-actions">${actions}</div></header>`;
 }

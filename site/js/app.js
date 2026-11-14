@@ -579,7 +579,7 @@ const state = {
   starred: new Set(store.get("starred-courses", [])),
   cpLevel: null, cpStarEdit: false,
   popAnchor: null,
-  zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", back: null,   // back: where a question's page was opened from
+  zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", fromBrowse: false,   // fromBrowse: a question's page opened from Browse
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (builder.js)
 };
@@ -683,7 +683,7 @@ function pageHead() {
     : C && !state.arg && { home: [], browse: [["Browse", addressOf("browse")]], practice: [["Practice", addressOf("practice")]] }[state.page];
   let ld = $("#ld-crumbs");
   if (!trail) return ld?.remove();
-  const items = [[SITE.name, BASE_PATH], [C.title, addressOf("home")], ...trail].map(([name, at], i) => ({ "@type": "ListItem", position: i + 1, name, item: `https://${SITE.domain}${at}` }));
+  const items = [["Home", BASE_PATH], [C.title, addressOf("home")], ...trail].map(([name, at], i) => ({ "@type": "ListItem", position: i + 1, name, item: `https://${SITE.domain}${at}` }));
   (ld ||= document.head.appendChild(Object.assign(document.createElement("script"), { type: "application/ld+json", id: "ld-crumbs" })))
     .textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items });
 }
@@ -711,8 +711,7 @@ document.addEventListener("click", ev => {
                                                            //  opens elsewhere: its target, Ctrl or Cmd for a tab, Shift for a window)
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
-  if (d.go === "question" && state.page !== "question")  // (its back link returns to the page it was opened from)
-    state.back = BACK_NAMES[state.page] || (state.page === "practice" ? (state.arg === "results" ? "Results" : "Practice") : null);
+  if (d.go === "question" && state.page !== "question") state.fromBrowse = state.page === "browse";   // (opened from Browse: it steps through its results)
   if (d.go) return go(d.go, d.arg);
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {

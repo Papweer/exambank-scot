@@ -221,7 +221,9 @@ course only, unless a topic off it is chosen.
 Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 
 - **The head.** Its long label, other papers, Edit a copy, Add to paper. Opened from Browse, ‹ and › go through its
-  results. A link leads back (`state.back`).
+  results (`state.fromBrowse`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
+  `trail`, as its breadcrumbs for search engines say). Home is `/`, and opens the course picker: once a course is chosen, `/` is
+  that course's start page. The browser's Back returns to wherever it was opened from.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice).
 - **Supplementary sheets** beside the question, a tab each (`suppColHtml`); under it below 1100 px.
 - **The side panels:** Details; Parts; the relationships it uses.

@@ -14,6 +14,7 @@ site/publish.py):
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
+    build/og/<course>.png, og/start.png    the cards a shared link shows (og:image): a course's, and the start page's
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
     build/data/<course>/course.<v>.json    a course's index, taxonomy, typeset relationships (from the dataset:
                                            pipeline/tools/export-site.ts), its sheets and its questions' files
@@ -53,6 +54,7 @@ from pathlib import Path
 
 import numpy as np
 import pymupdf
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
 SITE = Path(__file__).parent
@@ -780,6 +782,134 @@ def write_icons(out):
         doc[0].get_pixmap(matrix=pymupdf.Matrix(px / 24, px / 24), alpha=bool(rx)).save(out / name)
 
 
+
+# ---------- the cards a shared link shows (og:image): each course's, and the start page's for every other address (a
+# question's too: what shows a link reads no script). Dark as the logo, the course's name, what it holds and its
+# figures on the left, a stack of papers on the right (the maintainer's choice of mock-ups, 2026-11-14), drawn as an SVG
+# with its words as outlines of IBM Plex Sans (the pages' first font), and made a PNG as the icons are
+CARD_W, CARD_H = 1200, 630
+CARD_FONT = ROOT / "node_modules" / "@fontsource" / "ibm-plex-sans" / "files"
+CARD_TEXT = {"brand": 32, "mark": 52, "name": 84, "long": [70, 58], "tag": 34, "fig": 48, "fig_word": 26, "gap": 60}   # px; a name "name" where it
+                                                                 #  fits one line, else the first "long" size setting it in two
+CARD_PAPER = 0.82                                                # the stack's scale: its front sheet 340 px wide at 1
+CARD_TAG = "Past paper questions by topic, with marking schemes"
+
+
+class CardFace:
+    """A weight of IBM Plex Sans as outlines: each line's width, and its words as SVG paths on a baseline."""
+    def __init__(self, weight):
+        font = TTFont(CARD_FONT / f"ibm-plex-sans-latin-{weight}-normal.woff2")
+        self.cmap, self.glyphs, self.em = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
+        self.ascent, self.descent, self.paths = font["hhea"].ascent / self.em, font["hhea"].descent / self.em, {}
+
+    def width(self, text, size, track=0):
+        return sum(self.glyphs[self.cmap[ord(ch)]].width for ch in text) * size / self.em + track * size * len(text)
+
+    def baseline(self, top, size, line):
+        """A line box's baseline as a browser sets it: the font's ascent and descent centred in the line's height"""
+        return top + (line - (self.ascent - self.descent) * size) / 2 + self.ascent * size
+
+    def draw(self, text, size, x, y, fill, track=0):
+        out, k = [], size / self.em
+        for ch in text:
+            name = self.cmap[ord(ch)]
+            if name not in self.paths:
+                pen = SVGPathPen(self.glyphs)
+                self.glyphs[name].draw(pen)
+                self.paths[name] = pen.getCommands()
+            if self.paths[name]:
+                out.append(f'<path transform="translate({x:.2f} {y:.2f}) scale({k:.5f} {-k:.5f})" d="{self.paths[name]}"/>')
+            x += self.glyphs[name].width * k + track * size
+        return f'<g fill="{fill}">{"".join(out)}</g>'
+
+    def wrap(self, text, size, room, track=0):
+        lines = []
+        for word in text.split():
+            if lines and self.width(f"{lines[-1]} {word}", size, track) <= room:
+                lines[-1] += f" {word}"
+            else:
+                lines.append(word)
+        return lines
+
+
+def card_svg(faces, name, figures):
+    """A card: the brand, the name and what it holds centred between it and the figures ([(figure, its word)…]), the
+    papers on the right"""
+    t, k = CARD_TEXT, CARD_PAPER
+    regular, medium, semi, bold = (faces[w] for w in (400, 500, 600, 700))
+    stack_w, stack_h = 340 * k, 437 * k
+    stack_x = CARD_W - (72 + 24 * k) - stack_w                    # (its right margin, and the fanned sheets' room on its left)
+    left, top, foot, room = 72, 64, CARD_H - 64, stack_x - 64 * k - 24 - 72
+    out = []
+    # the brand: the logo as the bar draws it (a ring round it) and the site's name beside it
+    mark, ring = t["mark"], 2 * 24 / t["mark"]
+    out.append(f'<g transform="translate({left} {top}) scale({mark / 24:.4f})"><rect x="{-ring}" y="{-ring}" width="{24 + 2 * ring}" height="{24 + 2 * ring}" rx="{5.28 + ring}" fill="#454649"/>'
+               f'<rect width="24" height="24" rx="5.28" fill="#16181b"/><g transform="translate(3 3) scale(.75)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+               f'<path d="{LOGO["sheet"]}" fill="#fff" stroke="#fff"/><path d="{LOGO["fold"]}" fill="none" stroke="#16181b"/><path d="{LOGO["e"]}" fill="#16181b"/></g></g>')
+    line = (semi.ascent - semi.descent) * t["brand"]
+    out.append(semi.draw(NAME, t["brand"], left + mark + mark / 3, semi.baseline(top + (mark - line) / 2, t["brand"], line), "#fff"))
+    # the figures along the foot, each its figure over its word
+    word_line = (medium.ascent - medium.descent) * t["fig_word"]
+    figs_top, x = foot - (t["fig"] + 8 + word_line), left
+    for figure, word in figures:
+        out.append(bold.draw(figure, t["fig"], x, bold.baseline(figs_top, t["fig"], t["fig"]), "#fff"))
+        out.append(medium.draw(word, t["fig_word"], x, medium.baseline(figs_top + t["fig"] + 8, t["fig_word"], word_line), "#8b9097"))
+        x += max(bold.width(figure, t["fig"]), medium.width(word, t["fig_word"])) + t["gap"]
+    # the name and the line under it, centred between the brand and the figures
+    track = -0.015
+    size = next((px for px, most in [(t["name"], 1)] + [(px, 2) for px in t["long"]] if len(bold.wrap(name, px, room, track)) <= most), t["long"][-1])
+    names, tags = bold.wrap(name, size, room, track), regular.wrap(CARD_TAG, t["tag"], room)
+    gap = t["tag"] * .55
+    y = top + mark + (figs_top - top - mark - (len(names) * size * 1.08 + gap + len(tags) * t["tag"] * 1.35)) / 2
+    if y < top + mark + 16:                                      # (a name of three lines even at its smallest: too tall)
+        raise SystemExit(f"{name}: its card's words reach its brand and figures (CARD_TEXT)")
+    for words in names:
+        out.append(bold.draw(words, size, left, bold.baseline(y, size, size * 1.08), "#fff", track))
+        y += size * 1.08
+    y += gap
+    for words in tags:
+        out.append(regular.draw(words, t["tag"], left, regular.baseline(y, t["tag"], t["tag"] * 1.35), "#c9ccd1"))
+        y += t["tag"] * 1.35
+    # the papers: two fanned behind the front sheet (solid, as the browser's group opacity over the ground gives them),
+    # the front's lines kept clear of its fold
+    def sheet(fill, shift=""):
+        return (f'<g {shift}><g transform="scale({340 / 14:.4f}) translate(-5 -3)"><path d="{LOGO["sheet"]}" fill="{fill}" stroke="{fill}" stroke-width=".5" stroke-linejoin="round"/>'
+                f'<path d="M14 2.6v5.4h5.4" fill="none" stroke="#16181b" stroke-width=".5" stroke-linejoin="round"/></g></g>')
+    bars, y = [], 0
+    for para in [[46], [62, 100, 94, 100, 70], [100, 88, 96, 52], [100, 94, 100, 60], [100, 80]]:
+        for width in para:
+            if y + 22 <= 357:
+                bars.append(f'<rect x="34" y="{46 + y + 13}" width="{272 * width / 100:.1f}" height="9" rx="4.5" fill="#d5d8dd"/>')
+            y += 22
+        y += 22 if para == [46] else 26
+    back, middle = sheet("#68696b", 'transform="translate(-46 18) rotate(-9 170 218.5)"'), sheet("#c3c3c4", 'transform="translate(-22 8) rotate(-4.5 170 218.5)"')
+    out.append(f'<g transform="translate({stack_x:.2f} {(CARD_H - stack_h) / 2:.2f}) scale({k})">{back}{middle}{sheet("#fff")}{"".join(bars)}</g>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{CARD_W}" height="{CARD_H}" viewBox="0 0 {CARD_W} {CARD_H}"><rect width="{CARD_W}" height="{CARD_H}" fill="#16181b"/>{"".join(out)}</svg>'
+
+
+def write_cards(out, built):
+    """og/<course>.png, and og/start.png for the start page and every address without a page of its own ->
+    {course or "": (its address with ?v=, what it says in words)}"""
+    faces, cards, total, spans = {w: CardFace(w) for w in (400, 500, 600, 700)}, {}, 0, []
+    (out / "og").mkdir()
+    def card(key, name, figures, alt):
+        doc = pymupdf.open(stream=card_svg(faces, name, figures).encode(), filetype="svg")
+        png = doc[0].get_pixmap(alpha=False).tobytes("png")
+        (out / "og" / f"{key}.png").write_bytes(png)
+        return f"https://{DOMAIN}/og/{key}.png?v={version(png)}", alt
+    for meta, info in built:
+        index, taxonomy = info["index"], info["taxonomy"]
+        years = sorted({year_of(e) for e in index})
+        topics = sum(1 for t in taxonomy["topics"] if t.split(".")[0] in taxonomy["units"] and t.split(".")[0] != "OFF")
+        span = f"{years[0]}–{years[-1]}"
+        cards[meta["id"]] = card(meta["id"], meta["title"], [(f"{len(index):,}", "questions"), (str(topics), "topics"), (span, "papers")],
+                                 f"{meta['title']}: {len(index):,} past paper questions in {topics} topics, {span}, with marking schemes")
+        total, spans = total + len(index), spans + years[:1] + years[-1:]
+    span = f"{min(spans)}–{max(spans)}"
+    cards[""] = card("start", "N5, Higher and Advanced Higher", [(f"{total:,}", "questions"), (str(len(built)), "courses"), (span, "papers")],
+                     f"{NAME}: {total:,} past paper questions for N5, Higher and Advanced Higher, {span}, with marking schemes")
+    return cards
+
 # ---------- the pages search engines read: each course's start page, Browse and Practice a file of its own
 # (<course>/<page>.html, which Workers serves at /<course>/<page>, as site/serve.py does), titled and described in the
 # words people search for ("higher physics question bank", "ah maths past papers", "n5 chemistry questions"), holding the
@@ -832,9 +962,10 @@ def scheme_grounds():
     return grounds
 
 
-def page_html(template, title, description, body, path=None, ld=""):
+def page_html(template, title, description, body, card, path=None, ld=""):
     canon = f'<link rel="canonical" href="https://{DOMAIN}/{path}">\n<meta property="og:url" content="https://{DOMAIN}/{path}">' if path is not None else ""
     return (template.replace("/*TITLE*/", html.escape(title)).replace("/*DESCRIPTION*/", html.escape(description))
+            .replace("/*CARD*/", html.escape(card[0])).replace("/*CARD_ALT*/", html.escape(card[1]))
             .replace("/*CANONICAL*/", canon).replace("/*LD*/", ld).replace("/*BODY*/", body))
 
 
@@ -851,12 +982,12 @@ def ld_json(data, id=None):
 def crumbs(trail):
     """A BreadcrumbList of [(name, path)…] from the site's start"""
     return ld_json({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": name, "item": f"https://{DOMAIN}/{path}"}
-                                                                   for i, (name, path) in enumerate([(NAME, ""), *trail], 1)]}, "ld-crumbs")
+                                                                   for i, (name, path) in enumerate([("Home", ""), *trail], 1)]}, "ld-crumbs")
 
 
-def write_pages(out, template, meta, info):
+def write_pages(out, template, meta, info, card):
     """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked) and
-    Practice."""
+    Practice, each showing the course's card where linked (write_cards)."""
     cid, ct, full, esc = meta["id"], meta["title"], meta["name"], html.escape
     named = full if full == ct else f"{full} ({ct})"           # (a Higher course's full name is its title: "Higher Physics" once)
     index, taxonomy = info["index"], info["taxonomy"]
@@ -888,10 +1019,10 @@ def write_pages(out, template, meta, info):
     }
     for page, (title, description, body) in pages.items():
         trail = [(ct, f"{cid}/home")] + ([] if page == "home" else [(page.capitalize(), f"{cid}/{page}")])   # (Browse, Practice: as the bar names them)
-        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/{page}", crumbs(trail)))
+        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', card, f"{cid}/{page}", crumbs(trail)))
 
 
-def start_page(template, courses):
+def start_page(template, courses, card):
     """index.html: the start, what every address without a page of its own is served: the courses by level, linked"""
     levels = {}
     for c in courses:
@@ -901,7 +1032,7 @@ def start_page(template, courses):
                 f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}/home">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
                 for level, cs in levels.items()) + "</div>")
     site = f"https://{DOMAIN}/"
-    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body,
+    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body, card,
                      ld=ld_json({"@graph": [{"@type": "WebSite", "@id": f"{site}#site", "name": NAME, "alternateName": DOMAIN, "url": site, "publisher": {"@id": f"{site}#org"}},
                                             {"@type": "Organization", "@id": f"{site}#org", "name": NAME, "url": site, "logo": f"{site}logo-512.png", "email": CONTACT}]}))
 
@@ -938,14 +1069,15 @@ def main(out=OUT):
     copy_scripts(out)
     v_js, v_css = write_app(courses, out)
     write_icons(out)
+    cards = write_cards(out, built)
     template, sha = page_template(v_js, v_css)
     write_headers(out, sha)
     if LAUNCHED:                                           # (every course's pages and questions, for search engines)
         write_sitemap(out, courses)
     for meta, info in built:
-        write_pages(out, template, meta, info)
+        write_pages(out, template, meta, info, cards[meta["id"]])
     check_limits(out)
-    (out / "index.html").write_text(start_page(template, courses))   # (the last file: tests/serve.mjs waits for it)
+    (out / "index.html").write_text(start_page(template, courses, cards[""]))   # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {next(out.glob('edit.*.js')).stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
 
 
