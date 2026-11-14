@@ -4,8 +4,9 @@ site/publish.py):
                                            host serves it at any address without a file
     build/_headers                         how long browsers keep the files (Cloudflare Workers reads it): a year for
                                            those fetched with ?v=, the rest checked again on every visit
-    build/robots.txt                       every address open to search engines (without it the host would answer
-                                           with the page)
+    build/robots.txt                       every address open to search engines but the app's own (APP_ONLY;
+                                           without it the host would answer with the page), and the sitemap
+    build/sitemap.xml, build/sitemaps/     an index of a sitemap per course: its pages and every question, dated
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
     build/edit.<v>.js                      the question editor's scripts (EDITOR), loaded when it is first opened
@@ -61,6 +62,9 @@ NAME = "ExamBank Scot"                                           # the site's na
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
+WORKERS_HOST = "scot.exambank.workers.dev"                       # its copy on workers.dev (wrangler.jsonc's workers_dev), for networks blocking the domain
+APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses search engines are kept off (robots.txt): the app's own, which show
+                                                                 #  nothing of a course (Practice's set, marking and results, About the same in every course)
 LAUNCHED = True                                                  # launched 2026-11-13; before, every answer said noindex (X-Robots-Tag), so search
                                                                  #  engines kept the first deploys out (the maintainer, 2026-10-26)
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
@@ -535,15 +539,40 @@ def check_limits(out):
                          + "".join(f"; {p.relative_to(out)} {p.stat().st_size / 2**20:.1f} MiB (at most 25)" for p in big))
 
 
+def question_dates():
+    """{(course, id): the date of the last commit that changed the question's files in the dataset}, from one git log
+    (publish.py publishes no uncommitted site/data, so these are what is live; a question not yet committed has none)"""
+    log = subprocess.run(["git", "log", "--format=%x00%cs", "--name-only", "--no-renames", "--", "site/data"],
+                         cwd=ROOT, capture_output=True, text=True).stdout
+    dates, day = {}, None
+    for line in log.splitlines():
+        if line.startswith("\0"):
+            day = line[1:]
+        elif (parts := line.split("/"))[3:4] == ["q"] and len(parts) > 4:   # (site/data/<course>/q/<id>.json, or <id>/ its drawings;
+            dates.setdefault((parts[2], parts[4].removesuffix(".json")), day)   #  the newest commit first)
+    return dates
+
+
 def write_sitemap(out, courses):
-    """sitemap.xml: each course's start page, Browse and Practice, and every question's page (hidden ones left out:
-    the built index), at the site's domain."""
-    urls = []
+    """sitemap.xml, an index of a sitemap per course (sitemaps/<course>.xml, so Search Console reports each course apart)
+    and one of the start page: each course's start page, Browse and Practice, and every question's page (hidden ones
+    left out: the built index), at the site's domain, each dated by its question's last change (a course's pages by its
+    newest question's)."""
+    def urlset(urls):
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "".join(f"  <url><loc>{html.escape(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in urls) + "</urlset>\n")
+    dates, site = question_dates(), f"https://{DOMAIN}"
+    (out / "sitemaps").mkdir()
+    maps = {"start": [(f"{site}/", None)]}
     for c in courses:
         idx = json.loads((out / "data" / c["id"] / f"course.{c['v']}.json").read_text())["index"]
-        urls += [f"https://{DOMAIN}/{c['id']}/{p}" for p in ("home", "browse", "practice")] + [f"https://{DOMAIN}/{c['id']}/question/{e['id']}" for e in idx]
-    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                     + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+        qs = [(f"{site}/{c['id']}/question/{e['id']}", dates.get((c["id"], e["id"]))) for e in idx]
+        newest = max((d for _, d in qs if d), default=None)
+        maps[c["id"]] = [(f"{site}/{c['id']}/{p}", newest) for p in ("home", "browse", "practice")] + qs
+    for name, urls in maps.items():
+        (out / "sitemaps" / f"{name}.xml").write_text(urlset(urls))
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"  <sitemap><loc>{site}/sitemaps/{name}.xml</loc></sitemap>\n" for name in maps) + "</sitemapindex>\n")
 
 
 def write_search(search, out):
@@ -738,14 +767,15 @@ def ui_fonts(out):
 
 def write_icons(out):
     """The logo, white on black: favicon.svg (the tab's icon, a rounded square), favicon-32.png for a browser that takes
-    no SVG, apple-touch-icon.png (a phone's home screen: square and opaque, the phone rounds its corners)"""
+    no SVG, apple-touch-icon.png (a phone's home screen: square and opaque, the phone rounds its corners), logo-512.png
+    (search engines': the start page's Organization)"""
     def icon(rx):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="{rx}" '
                 f'fill="#16181b"/><g transform="translate(3 3) scale(.75)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
                 f'<path d="{LOGO["sheet"]}" fill="#fff" stroke="#fff"/><path d="{LOGO["fold"]}" fill="none" stroke="#16181b"/>'
                 f'<path d="{LOGO["e"]}" fill="#16181b"/></g></svg>')
     (out / "favicon.svg").write_text(icon(6))
-    for name, rx, px in [("favicon-32.png", 6, 32), ("apple-touch-icon.png", 0, 180)]:
+    for name, rx, px in [("favicon-32.png", 6, 32), ("apple-touch-icon.png", 0, 180), ("logo-512.png", 0, 512)]:
         doc = pymupdf.open(stream=icon(rx).encode(), filetype="svg")
         doc[0].get_pixmap(matrix=pymupdf.Matrix(px / 24, px / 24), alpha=bool(rx)).save(out / name)
 
@@ -802,10 +832,26 @@ def scheme_grounds():
     return grounds
 
 
-def page_html(template, title, description, body, path=None):
+def page_html(template, title, description, body, path=None, ld=""):
     canon = f'<link rel="canonical" href="https://{DOMAIN}/{path}">\n<meta property="og:url" content="https://{DOMAIN}/{path}">' if path is not None else ""
     return (template.replace("/*TITLE*/", html.escape(title)).replace("/*DESCRIPTION*/", html.escape(description))
-            .replace("/*CANONICAL*/", canon).replace("/*BODY*/", body))
+            .replace("/*CANONICAL*/", canon).replace("/*LD*/", ld).replace("/*BODY*/", body))
+
+
+# What search engines read of the site as data (schema.org, as JSON-LD: a data block, which the browser never runs, so
+# the Content-Security-Policy has nothing to allow): the start page the site's name and logo (WebSite, Organization:
+# the name Google shows for it), a course's pages where they sit (BreadcrumbList, the site, the course, the page; app.js's
+# pageHead the same for a question's, "ld-crumbs", and takes it off a page without one)
+def ld_json(data, id=None):
+    named = f' id="{id}"' if id else ""
+    data = json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False, separators=(",", ":"))
+    return f'<script type="application/ld+json"{named}>{data.replace("</", "<\\/")}</script>'
+
+
+def crumbs(trail):
+    """A BreadcrumbList of [(name, path)…] from the site's start"""
+    return ld_json({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": name, "item": f"https://{DOMAIN}/{path}"}
+                                                                   for i, (name, path) in enumerate([(NAME, ""), *trail], 1)]}, "ld-crumbs")
 
 
 def write_pages(out, template, meta, info):
@@ -841,7 +887,8 @@ def write_pages(out, template, meta, info):
                      f'{head}<h1>Practise {esc(ct)} questions</h1><p>Choose topics and how many questions, answer them, then mark yourself against the marking schemes.</p>'),
     }
     for page, (title, description, body) in pages.items():
-        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/{page}"))
+        trail = [(ct, f"{cid}/home")] + ([] if page == "home" else [(page.capitalize(), f"{cid}/{page}")])   # (Browse, Practice: as the bar names them)
+        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/{page}", crumbs(trail)))
 
 
 def start_page(template, courses):
@@ -853,7 +900,10 @@ def start_page(template, courses):
             f"<p>{html.escape(DESCRIPTION)}</p>" + "".join(
                 f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}/home">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
                 for level, cs in levels.items()) + "</div>")
-    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body)
+    site = f"https://{DOMAIN}/"
+    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body,
+                     ld=ld_json({"@graph": [{"@type": "WebSite", "@id": f"{site}#site", "name": NAME, "alternateName": DOMAIN, "url": site, "publisher": {"@id": f"{site}#org"}},
+                                            {"@type": "Organization", "@id": f"{site}#org", "name": NAME, "url": site, "logo": f"{site}logo-512.png", "email": CONTACT}]}))
 
 
 def page_template(v_js, v_css):
@@ -870,8 +920,10 @@ def write_headers(out, sha):
     every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
              **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
-                                  + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
-    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
+                                  + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED)
+                                  + f"https://{WORKERS_HOST}/*\n  X-Robots-Tag: noindex\n")   # (the copy for networks blocking the domain: no search engine's)
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + "".join(f"Disallow: /*/{page}\n" for page in APP_ONLY)
+                                    + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
 
 
 def main(out=OUT):

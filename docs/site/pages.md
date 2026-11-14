@@ -45,7 +45,8 @@ A window in the middle of the page; on phones a sheet from the foot. From the to
   on every level (`CP_COLUMNS`). Every level's boxes are drawn and the others hidden, so nothing moves as the level
   changes.
 
-It lists `SITE.courses`, arranged by `CATALOGUE`. Picking a course loads it and stays on the same page (`pickCourse`); a
+It lists `SITE.courses`, arranged by `CATALOGUE`. Each course's pill is a link to its start page, so a search engine
+reading the landing page finds every course; a click loads it and stays on the same page (`pickCourse`); a
 question's page or the editor goes to Browse. A first visit opens a page holding only Choose a subject, the picker open
 over it, no course loaded (`landing`; [overview.md](overview.md#addresses-and-routing)).
 

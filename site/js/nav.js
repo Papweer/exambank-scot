@@ -148,8 +148,9 @@ const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses:
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
-  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
-}                                                          //  pill, its star on its corner, so nothing moves)
+  const data = courseWithData(lv, s), tag = data ? `a href="${addressOf("home", null, data.id)}"` : "button";   // (a course's link, so a search engine
+  return `<${tag} class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</${tag.split(" ")[0]}>`;
+}                                                          //  pill, its star on its corner, so nothing moves; reading the landing page finds every course)
 // every level's boxes drawn, one over another, the others hidden: the window as tall as the tallest level's, so it keeps
 // its size as the level changes
 function cpBody(lv) {

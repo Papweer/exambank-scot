@@ -43,3 +43,17 @@ const passes = (cmd, args) => new Promise(done => execFile(cmd, args, { cwd: new
   (err, out, errs) => done(err ? `${err.message}\n${out}${errs}`.trim() : "")));
 test("nothing of the papers' fonts is published (fontcheck.ts)", async () => assert.equal(await passes("node", ["pipeline/tools/fontcheck.ts"]), ""));
 test("what is taken off the site is gone from it (hide.test.py)", async () => assert.equal(await passes(".venv/bin/python", ["tests/hide.test.py"]), ""));
+
+test("the sitemap names a sitemap per course, holding its pages and every question the site has, each dated", () => {
+  const locs = (f, tag) => [...read(f).matchAll(new RegExp(`<${tag}><loc>https://exambank\\.scot/([^<]*)</loc>(?:<lastmod>([^<]*)</lastmod>)?`, "g"))];
+  const maps = locs("sitemap.xml", "sitemap").map(m => m[1]), wrong = [];
+  for (const id of fs.readdirSync(new URL("data/", BUILD))) {
+    const course = fs.readdirSync(new URL(`data/${id}/`, BUILD)).find(f => /^course\..*\.json$/.test(f));
+    if (!course) continue;
+    if (!maps.includes(`sitemaps/${id}.xml`)) { wrong.push(`${id}: no sitemap`); continue; }
+    const urls = new Map(locs(`sitemaps/${id}.xml`, "url").map(m => [m[1], m[2]]));
+    for (const at of [...["home", "browse", "practice"].map(p => `${id}/${p}`), ...JSON.parse(read(`data/${id}/${course}`)).index.map(e => `${id}/question/${e.id}`)])
+      if (!/^\d{4}-\d\d-\d\d$/.test(urls.get(at) ?? "")) wrong.push(`${at}: ${urls.has(at) ? "undated" : "missing"}`);
+  }
+  assert.deepEqual(wrong.slice(0, 10), []);
+});

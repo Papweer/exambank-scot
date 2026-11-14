@@ -678,6 +678,14 @@ function pageHead() {
   let link = $('link[rel="canonical"]');
   if (!canonical) link?.remove();
   else (link ||= document.head.appendChild(Object.assign(document.createElement("link"), { rel: "canonical" }))).href = canonical;
+  // where the page sits, as build.py's crumbs: a course's start page, Browse, Practice's setup and a question's page
+  const trail = e && !e.local ? [["Browse", addressOf("browse")], [titleOf(e), addressOf("question", e.id)]]
+    : C && !state.arg && { home: [], browse: [["Browse", addressOf("browse")]], practice: [["Practice", addressOf("practice")]] }[state.page];
+  let ld = $("#ld-crumbs");
+  if (!trail) return ld?.remove();
+  const items = [[SITE.name, BASE_PATH], [C.title, addressOf("home")], ...trail].map(([name, at], i) => ({ "@type": "ListItem", position: i + 1, name, item: `https://${SITE.domain}${at}` }));
+  (ld ||= document.head.appendChild(Object.assign(document.createElement("script"), { type: "application/ld+json", id: "ld-crumbs" })))
+    .textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items });
 }
 // A page's title in the words people search for, as the build titles the pages search engines read (build.py's
 // write_pages): "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality | ExamBank Scot"

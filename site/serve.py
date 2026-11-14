@@ -16,7 +16,8 @@ BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
 
 def headers_for(directory, path):
     """The build's _headers that match a path (Cloudflare's: a line naming a path, * any run of characters, then its
-    headers indented under it; every rule that matches adds its own), read afresh: a build rewrites it."""
+    headers indented under it; every rule that matches adds its own; a rule naming a host, the workers.dev copy's,
+    matches no path here), read afresh: a build rewrites it."""
     out, match = [], False
     try:
         lines = open(os.path.join(directory, "_headers"), encoding="utf-8").read().splitlines()

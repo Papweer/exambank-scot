@@ -45,17 +45,18 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 
 | Output | What it is | Made by |
 |---|---|---|
-| `index.html` | The page: `<base href="/">`, title and description, `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
-| `<course>/home.html`, `browse.html`, `practice.html` | The pages search engines read, each with its title, description, canonical address and words. A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
-| `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`. `HASHED` files kept a year; others checked each visit | `main` |
-| `robots.txt` | Every address open | `main` |
+| `index.html` | The page: `<base href="/">`, title and description, the site's `WebSite` and `Organization` (JSON-LD), `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
+| `<course>/home.html`, `browse.html`, `practice.html` | The pages search engines read, each with its title, description, canonical address, words and breadcrumbs (`crumbs`: a `BreadcrumbList`, `ld-crumbs`). A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address, breadcrumbs and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
+| `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`, and always on the workers.dev copy (`WORKERS_HOST`). `HASHED` files kept a year; others checked each visit | `write_headers` |
+| `robots.txt` | Every address open but the app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About), and the sitemap | `write_headers` |
+| `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
 | `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
 | `edit.<v>.js` | The editor's scripts in `EDITOR` order (`SITE.editor`) | `write_app` |
 | `app.css` | `@font-face` rules, then `STYLES` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)) | `write_app` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
 | `licences/` | Each library's and font's licence (`write_licences`), listed in About | `main` |
-| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo | `write_icons` |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png` | The logo; `logo-512.png` is the start page's `Organization` logo | `write_icons` |
 | `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question file's and search file's version | `build_course` |
 | `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
 | `data/<course>/q/<id>.<v>.json` | A question with drawings: `{q, figs}` | `write_questions` |
@@ -267,9 +268,10 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 ## Going live
 
-Launched 2026-11-13 (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (each course's
-pages and every question at `DOMAIN`), named in `robots.txt`. `site/publish.py` after any change; a question taken down
-leaves the sitemap with it.
+Launched 2026-11-13 (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (an index of a
+sitemap per course, each course's pages and every question at `DOMAIN`), named in `robots.txt`. `site/publish.py` after
+any change; a question taken down leaves the sitemap with it. Google Search Console has the sitemap index (`sitemap.xml`),
+and reads the courses' sitemaps from it.
 
 The domain, should it ever move:
 
