@@ -159,6 +159,22 @@ const bkRuns = runs => runs.reduce((out, r, k) => {
 const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects || []).flatMap(function words(o) {
   return o.t === "text" ? o.paras.map(p => bkRuns(p.runs)) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
 }).join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
+// the faces its page draws it in, read as build.py faces_of reads the site's, each with every character it draws in that
+// face (a face's files are fetched as those need: app.js faces)
+function bkFaces(q) {
+  const found = {}, add = (family, b, i, s = "") => { const k = `${family}${b ? " b" : ""}${i ? " i" : ""}`; found[k] = (found[k] || "") + s; };
+  (function walk(o) {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (!o || typeof o !== "object") return;
+    if (o.t === "slot") {                                    // (as fillSlots fills them: the number bold where not printed
+      if (o.k === "num") add(o.font || "font", o.b ?? 1, 0); //  otherwise, a label italic where printed so, marks bold)
+      else if (o.k === "label" || o.k === "key") add("font", 0, o.k === "label" && o.i);
+      else if (o.k === "marks") add("font", 1, 0);
+    }
+    for (const [k, v] of Object.entries(o)) if (k === "runs" && Array.isArray(v)) for (const r of v) add(r.font || "font", r.b, r.i, r.s || ""); else walk(v);
+  })(q.pieces || {});
+  return Object.fromEntries(Object.entries(found).map(([k, s]) => [k, [...new Set(s)].sort().join("")]));
+}
 function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs): what its pages need
   const m = q.meta || {}, created = new Date(q.created), bank = C?.byId[q.derived_from?.id], srcs = Object.keys(q.pieces || {}).filter(k => k.startsWith("source:"));
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
@@ -172,7 +188,7 @@ function bkEntry(q) {                                       // an index entry, a
            ...(m.material ? { material: m.material } : {}), ...(q.alternatives ? { alternatives: q.alternatives } : {}),
            ...(bank?.supp ? { supp: bank.supp } : {}),          // (a copy's supplementary sheets, its paper's: the bank question's)
            answer: q.answer ?? null, ...(q.ticks ? { ticks: true } : {}), parts,
-           sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)) };
+           sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)), faces: bkFaces(q) };
 }
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
   if (!C) return;

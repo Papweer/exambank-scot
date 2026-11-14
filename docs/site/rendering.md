@@ -93,8 +93,9 @@ two-width sign has its variant's advance under the character and selector.
 
 - **The frame** is `w − x0` wide, objects in a layer whose origin is x = 0 (`el.frame`), as tall as `frameHeight`.
 - **Text** (`renderText`): one absolute span per run, so the browser never wraps or shapes across runs. Its top is the
-  baseline less the browser's baseline offset for that face and size (`baselineOffset`, measured once by a probe, as
-  browsers round the ascent). Each sets family, weight, style, `white-space: pre`, kerning, no ligatures,
+  baseline less the browser's baseline offset for that size (`baselineOffset`, measured once by a probe, as browsers
+  round the ascent; in sqa-font's Regular, since every face of every family shares its ascent and descent, so a face
+  loading later moves nothing). Each sets family, weight, style, `white-space: pre`, kerning, no ligatures,
   `text-rendering: geometricPrecision` (else Chromium on Linux rounds advances), `letter-spacing`, `word-spacing`, a
   `scale(sx, sy)` about its baseline. A turned text rotates about its top-left.
 - **Formulas**: the cached SVG, its top at the baseline less its height (`.maths`, `data-h`). No entry: its printed box,

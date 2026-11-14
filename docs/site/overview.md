@@ -53,7 +53,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 | `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
 | `edit.<v>.js` | The editor's scripts in `EDITOR` order (`SITE.editor`) | `write_app` |
 | `app.css` | `@font-face` rules, then `STYLES` | `write_app` |
-| `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)) | `write_app` |
+| `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)), each face two files on their `unicode-range`: `FONT_CORE`'s characters (Latin, punctuation, the two-width signs and the commonest others) and `-more`, the rest, fetched only for text that draws one. No kerning pair may span the two (the build stops) | `paper_fonts`, `font_part` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
 | `licences/` | Each library's and font's licence (`write_licences`), listed in About | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png` | The logo; `logo-512.png` is the start page's `Organization` logo | `write_icons` |
@@ -113,7 +113,10 @@ An id is `<folder>_<year>_p<part>_q<n>`. The fragment is read once and removed.
 `app.js`:
 
 - `start()` applies the theme and fetches the course (named, else `qb-course`) beside your questions (`bkLoad`).
-  sqa-font's faces load when a page first draws a question (`faces`); a failed face stops nothing. A first visit loads
+  The faces a question's page draws load when a page first draws it, and it waits for them (`need`, `faces`): its index
+  entry's `faces` (`build.py faces_of`: family and style, with the characters it draws from a face's second file;
+  yours read off them, `bkFaces`, with every character they draw), sqa-font's Regular always. A scheme's faces load as it shows. A failed face stops
+  nothing. A first visit loads
   no course: `/` holds Choose a subject with the picker open (`landing`, `landingRoute`). The first pick replaces it in
   history. A course failing to load says so with Try again (`courseFailed`).
 - `route()` reads the address (`here()`) and draws (`render()`), rewriting it in place where it differs: an unknown page

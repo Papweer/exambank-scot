@@ -247,15 +247,30 @@ function loadQuestion(id) {
   return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadPrinciples(course)])
     .then(([{ q, figs, glyphs }]) => { addGlyphs(glyphs); pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
-const need = ids => Promise.all([faces(), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
-// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once;
-// fetched with app.js, they would hold it up as long as they save: the connection is the limit, measured 2026-11-14);
-// a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that fails
-// stops nothing: the questions are drawn, and measured, in the face the browser falls back to, and a toast says so once
-let facesIn = null, facesDone = false;
-const faces = () => facesIn ||= Promise.all(["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`))))
-  .catch(() => toast("The questions' font did not load, so they are drawn in another: reload the page to try again"))
-  .then(() => { facesDone = true; });
+const need = ids => Promise.all([faces(facesOf(ids)), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
+// The faces a page draws its questions in, fetched when it first draws one, not before (a page with none draws at once;
+// fetched with app.js, they would hold it up as long as they save: the connection is the limit, measured 2026-11-14):
+// each question's own (its index entry's faces, build.py faces_of: the faces its page draws, each with the characters
+// it draws from the face's second file; yours read off them, bank.js bkFaces), and sqa-font's Regular always (core/piece.js
+// measures baselines in it). A question is drawn once its are in (need, render), so nothing is drawn in a fallback and
+// again; a scheme's the browser fetches as it shows them. One that fails stops nothing: the question is drawn in the
+// face the browser falls back to, and a toast says so once
+const EVERY_FACE = { font: "", "font b": "", "font i": "", "font b i": "" };
+const facesOf = ids => {                                   // -> {"font": "", "serif i": "θ"…}
+  const all = { font: "" };
+  for (const id of ids) for (const [k, more] of Object.entries(C.byId[id]?.faces || EVERY_FACE)) all[k] = [...new Set((all[k] || "") + more)].sort().join("");
+  return all;
+};
+const facesIn = new Map(), facesHere = new Set();
+let facesSaid = false;
+const faces = want => Promise.all(Object.entries(want).map(([k, more]) => {
+  const key = `${k}|${more}`, [family, ...style] = k.split(" ");
+  if (!facesIn.has(key)) facesIn.set(key, document.fonts.load(`${style.includes("i") ? "italic" : "normal"} ${style.includes("b") ? "bold" : "normal"} 11px "sqa-${family}"`, ` ${more}`)
+    .catch(() => { if (!facesSaid) { facesSaid = true; toast("The questions' font did not load, so they are drawn in another: reload the page to try again"); } })
+    .then(() => { facesHere.add(key); }));
+  return facesIn.get(key);
+}));
+const facesReady = ids => Object.entries(facesOf(ids)).every(([k, more]) => facesHere.has(`${k}|${more}`));
 // draw(the question) once it is in, unless the page has moved on meanwhile: el gone, the course changed or the question
 // gone (yours deleted)
 function whenLoaded(el, id, draw, failed) {
@@ -642,9 +657,9 @@ const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [st
 let drawn = null;                                          // (the page last drawn: page|arg)
 function render() {
   const main = $("#main"), needs = pageNeeds(), missing = needs.filter(id => C.byId[id] && !C.q[id]);
-  if (missing.length || (needs.length && !facesDone)) {
+  if (missing.length || (needs.length && !facesReady(needs))) {
     main.innerHTML = `<p class="hint loading">Loading questions…</p>`;
-    need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
+    need(needs).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
     return;
   }
   if (state.page === "edit" && typeof renderEdit === "undefined") {

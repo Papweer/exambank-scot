@@ -46,6 +46,7 @@ use with it), a picture or a sheet's page as a grey box its size saying it was r
 import base64
 import hashlib
 import html
+import io
 import json
 import re
 import shutil
@@ -55,6 +56,7 @@ from pathlib import Path
 
 import numpy as np
 import pymupdf
+from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
@@ -109,7 +111,16 @@ UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.js", "edit.*.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
-              "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h"]
+              "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
+              "faces"]
+# The characters each face's first file holds, the one a page fetches with the face: Latin, punctuation and spaces, the
+# signs printed at two widths (each with its variation selectors: a sequence's two in one file) and the commonest others
+# (questions using them, 2026-11-14: → 2.8%, Ω 1.9%, ℓ 1.1%, ✓ 0.7%, μ 0.6%; Δ θ λ ∙ also for their kerning). The rest
+# (Greek, arrows, circled numbers…) is a second file the browser fetches only for a page that draws one of them
+# (unicode-range: paper_fonts), 9% of questions; such a question waits for it (faces_of). No kerning pair may span
+# the two files: a browser kerns within a file only (the build stops on one).
+FONT_CORE = {*range(0x20, 0x7F), *range(0xA0, 0x180), *range(0x2000, 0x2070), *range(0xFE00, 0xFE10),
+             0x2212, 0x2192, 0x2126, 0x03A9, 0x2113, 0x03BC, 0x0394, 0x03B8, 0x03BB, 0x2219, 0x2713, 0x2717}
 
 
 def bundle_core():
@@ -317,6 +328,37 @@ def glyphs_of(text, sheet, what):
     return {"glyphs": {i: sheet[i] for i in ids}} if ids else {}
 
 
+def faces_of(q):
+    """The faces a question's own page draws it in (its pieces' runs and slots, not its scheme's, whose faces a page
+    fetches as it shows them), each with the characters it draws in that face outside FONT_CORE: {"font": "",
+    "font b": "", "serif i": "θ"…}, keys a family (sqa-<family>) and b, i. A page waits for these before drawing it
+    (app.js faces), so nothing is drawn in a fallback and drawn again."""
+    found = {}
+    def add(family, b, i, text=""):
+        found.setdefault(f"{family}{' b' if b else ''}{' i' if i else ''}", set()).update(c for c in text if ord(c) not in FONT_CORE)
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("t") == "slot":                     # (as ui.js fillSlots fills them: the number bold where not
+                k = o.get("k")                           #  printed otherwise, a label italic where printed so, marks bold)
+                if k == "num":
+                    add(o.get("font", "font"), o.get("b", 1), 0)
+                elif k in ("label", "key"):
+                    add("font", 0, k == "label" and o.get("i"))
+                elif k == "marks":
+                    add("font", 1, 0)
+            for k, v in o.items():
+                if k == "runs" and isinstance(v, list):
+                    for r in v:
+                        add(r.get("font", "font"), r.get("b"), r.get("i"), r.get("s", ""))
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(q.get("pieces", {}))
+    return {k: "".join(sorted(v)) for k, v in sorted(found.items())}
+
+
 def write_questions(data, index, out, sheet, gone=(), missing=None):
     """One file per question, so a page fetches only the questions it draws: the question in full, its
     drawings and its formulas' glyphs ({q, figs: {src: drawing}, glyphs: {id: path}}, a picture in gone removed; of the
@@ -341,6 +383,7 @@ def write_questions(data, index, out, sheet, gone=(), missing=None):
             e["sources_h"] = round(sum(q["pieces"][f"source:{n}"].get("h", 0) for n in letters))   #  another, app.js)
         if q.get("ticks"):
             e["ticks"] = True
+        e["faces"] = faces_of(q)
         drawings_of(q, srcs)
         if missing is not None:
             unglyphed(q, missing)
@@ -739,20 +782,57 @@ def write_app(courses, out):
 
 def paper_fonts(out):
     """sqa-font, sqa-scheme, sqa-code and sqa-serif into build/fonts/ -> (their @font-face rules, each face's TTF for the
-    PDFs (pdf.js)). None is preloaded: a page fetches sqa-font when it first draws a question (app.js faces)."""
+    PDFs (pdf.js)). Each face is two WOFF2 files, FONT_CORE's characters and the rest, each on its unicode-range: a
+    browser fetches the second only for text that needs it. None is preloaded: a page fetches the faces a question
+    needs when it first draws one (app.js faces)."""
     (out / "fonts").mkdir()
     faces, files = [], {}
+    kerning = json.loads((SITE / "fonts" / "metrics.json").read_text())
     for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-scheme", "sqa-code", "sqa-serif") for s in
                                           [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
         font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
-        (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
-        faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
-                     f"font-weight: {weight}; font-style: {style}; }}")
+        cmap = TTFont(io.BytesIO(font))["cmap"]          # (its characters and the variation selectors of its two-width signs)
+        chars = set(cmap.getBestCmap()) | {sel for t in cmap.tables if t.format == 14 for sel in t.uvsDict}
+        pairs = kerning[{"sqa-font": "", "sqa-scheme": "Scheme", "sqa-code": "Code", "sqa-serif": "Serif"}[family] + face].get("kern", {})
+        if split := [p for p in pairs if len(p) == 2 and (ord(p[0]) in FONT_CORE) != (ord(p[1]) in FONT_CORE)]:
+            raise SystemExit(f"{family} {face}: kerning pairs span its two files ({' '.join(split[:5])}): add their characters to FONT_CORE")
+        for part, unicodes in (("", chars & FONT_CORE), ("-more", chars - FONT_CORE)):
+            if not unicodes:
+                continue
+            data = font_part(font, unicodes)
+            (out / "fonts" / f"{family}-{face}{part}.woff2").write_bytes(data)
+            faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}{part}.woff2?v={version(data)}") format("woff2"); '
+                         f"font-weight: {weight}; font-style: {style}; unicode-range: {unicode_range(unicodes)}; }}")
         ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
         (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
         files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
     return faces, files
+
+
+def font_part(woff2, unicodes):
+    """a WOFF2 font cut to unicodes (its kerning and variation sequences among them kept) -> WOFF2"""
+    font = TTFont(io.BytesIO(woff2))
+    opts = subset.Options()
+    opts.layout_features, opts.name_IDs, opts.name_languages, opts.notdef_outline = ["*"], ["*"], ["*"], True
+    sub = subset.Subsetter(opts)
+    sub.populate(unicodes=unicodes)
+    sub.subset(font)
+    buf = io.BytesIO()
+    font.flavor = "woff2"
+    font.save(buf)
+    return buf.getvalue()
+
+
+def unicode_range(unicodes):
+    """CSS's unicode-range of code points (U+20-7E, U+A0-17F, …)"""
+    runs, out = sorted(unicodes), []
+    for u in runs:
+        if out and u == out[-1][1] + 1:
+            out[-1][1] = u
+        else:
+            out.append([u, u])
+    return ", ".join(f"U+{a:X}" if a == b else f"U+{a:X}-{b:X}" for a, b in out)
 
 
 def ui_fonts(out):

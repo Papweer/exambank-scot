@@ -15,24 +15,25 @@ let speech = null;
 export function setSpeech(s) { speech = s; }
 
 // How far below a run's top the browser puts its baseline. Browsers round the font's ascent and descent to whole
-// pixels and snap the baseline, so it is measured (once per face and size) rather than taken from the metrics.
+// pixels and snap the baseline, so it is measured (once per size) rather than taken from the metrics. Every face of
+// every family has the same ascent and descent, and so the same baseline (16 faces, sizes 7 to 32 px, Chromium and
+// Firefox, 2026-11-14): it is measured in sqa-font's Regular, which a page loads before drawing, and a face loading
+// later moves nothing.
 const baselineCache = new Map();
 function setFace(st, run) {
   st.fontFamily = family(run);
   if (run.b) st.fontWeight = "bold";
   if (run.i) st.fontStyle = "italic";
 }
-export function baselineOffset(run, sz, lineHeight) {
-  run = { b: run.b, i: run.i };                            // (measured in sqa-font, loaded before anything is drawn:
-                                                           // sqa-code has its vertical metrics, and loads when used)
-  const key = `${face(run)}|${sz}|${lineHeight}`;           // (a scheme's line height differs from its paper's)
+export function baselineOffset(sz, lineHeight) {
+  const key = `${sz}|${lineHeight}`;                        // (a scheme's line height differs from its paper's)
   if (!baselineCache.has(key)) {
     const probe = document.createElement("span");
     Object.assign(probe.style, { position: "absolute", left: "0", top: "0", visibility: "hidden", whiteSpace: "pre",
                                  fontSize: `${sz}px`, lineHeight: String(lineHeight), textRendering: "geometricPrecision" });
                                                          // (as its runs are drawn: Chromium places the baseline
                                                          // otherwise, a point off at 11 pt)
-    setFace(probe.style, run);
+    setFace(probe.style, {});
     probe.textContent = "x";
     const mark = document.createElement("span");
     Object.assign(mark.style, { display: "inline-block", width: "0", height: "0", verticalAlign: "baseline" });
@@ -53,7 +54,7 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   el.textContent = run.s;
   const st = el.style;
   st.position = "absolute";
-  const base = baselineOffset(run, sz, a + d);
+  const base = baselineOffset(sz, a + d);
   el._low = a * sz - base;                               // (how far below the model's line box, the font's ascent and descent about
                                                          //  the baseline, the browser's box of the run lies: 1.3 px at 11 px in
                                                          //  Chromium, none in Firefox; the editor's boxes take the model's: edRect)

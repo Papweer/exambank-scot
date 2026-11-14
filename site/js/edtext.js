@@ -442,7 +442,7 @@ function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true);
 // ---------- the browser's own: an editable copy of the section's lines while it is typed in ----------
 function txBaselineIn(run, sz) {                            // (the browser's baseline in a run's box: the core measures it)
   const m = getMetrics()[txFace(run)];
-  return CORE.piece.baselineOffset(run, sz, (m.ascent - m.descent) / m.upem);
+  return CORE.piece.baselineOffset(sz, (m.ascent - m.descent) / m.upem);
 }
 function txCeMount() {
   const sf = edSurfaceOf(ET.ref), fr = sf?.frames.find(f => f.fk === ET.ref.fk), el = fr?.el.querySelector(`[data-id="${ET.ref.id}"]`);
