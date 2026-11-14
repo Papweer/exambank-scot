@@ -60,8 +60,9 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 | `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's name, its questions, topics and years, a stack of papers; the start's for every address without a page, a question's too (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`), `CARD_TEXT` and `CARD_PAPER` their sizes; a name too long for two lines stops the build | `write_cards` |
 | `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question file's and search file's version | `build_course` |
 | `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
-| `data/<course>/q/<id>.<v>.json` | A question with drawings: `{q, figs}` | `write_questions` |
-| `data/<course>/glyphs.svg`, `principles.json` | Copied from the dataset | `build_course` |
+| `data/<course>/q/<id>.<v>.json` | A question with its drawings and the glyphs its formulas draw, of the dataset's glyph sheet: `{q, figs, glyphs}` | `write_questions`, `glyphs_of` |
+| `data/<course>/glyphs.<v>.json` | The glyphs the relationships draw, of the dataset's sheet: `{id: path}` | `build_course`, `glyphs_of` |
+| `data/<course>/principles.json` | Copied from the dataset | `build_course` |
 | `data/<course>/res/*` | Sheet and supplementary pages, with text layers | `write_sheets`, `write_supps`, `copy_text` |
 | `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | From `node_modules/` | `copy_scripts`, `write_app` |
 
@@ -195,9 +196,9 @@ upright, spreads side by side.
 | What | When | Code |
 |---|---|---|
 | `app.js`, `app.css`, fonts | First load | `page.html`, `start` |
-| `course.json` | When chosen; kept | `readCourse` |
-| `q/<id>.<v>.json` | As pages need; SVGs become object URLs (`figUrls`, `pointAt`) | `loadQuestion`, `need` |
-| `glyphs.svg` | With the first question or relationship, before any formula | `loadGlyphs`, `relHtml` |
+| `course.json` | When chosen; kept. On a first load beside `app.js`: `page.html`'s first script preloads the address's course, or on `/` the last chosen (build.py writes each course's version into it) | `readCourse` |
+| `q/<id>.<v>.json` | As pages need; SVGs become object URLs (`figUrls`, `pointAt`), its glyphs go in the page (`addGlyphs`) | `loadQuestion`, `need` |
+| `glyphs.<v>.json` | The first relationship drawn (Browse's filters, a question's Formulas) | `loadGlyphs`, `relHtml`, `addGlyphs` |
 | `principles.json` | With the first question | `loadPrinciples`, `rulesOf` |
 | `res/*` | When a sheet is shown | `sheetPages` |
 | `edit.js` | The editor first opened | `loadEditor` |

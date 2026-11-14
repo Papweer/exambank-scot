@@ -118,8 +118,10 @@ Each question carries `maths: {key: {w, h, d, svg}}`, so the site draws without 
 - `addMaths(entries)` adds them; `mathsBox(run, size)` finds one. On the site a miss returns nothing; in the converter
   `onMathsMiss(fn)` typesets it.
 - **The glyph sheet.** The site's copy draws each glyph by `<use href="#g…">` from one hidden SVG per course
-  (`GlyphSheet`), ids by a hash of the path data, so equal outlines share an id. The page puts it in before any formula
-  (`useGlyphs`, a zero-size holder, not `display: none`, since `<use>` draws from it).
+  (`GlyphSheet`), ids by a hash of the path data, so equal outlines share an id. The build splits it: each question's
+  file carries the glyphs it draws (a few of the sheet's hundreds), the relationships' a sheet of their own
+  (`build.py glyphs_of`). The page puts them in before a formula draws (`useGlyphs`, a zero-size holder, not
+  `display: none`, since `<use>` draws from it; `addGlyphs` each id once).
 - **Formulas kept apart from the bank** draw their own glyphs: `inlineGlyphs(svg)`, when kept (`bkPortable`).
 
 ## MathJax tuned to MathType (mjtune.js)

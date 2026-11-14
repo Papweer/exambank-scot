@@ -210,9 +210,16 @@ const loadPrinciples = course => course.principles && once(course.loads, "princi
 // course, whose pages it held up (three quarters of its file); yours are in C.search already (bank.js)
 const loadSearch = (course = C) => !course.searchV ? Promise.resolve() : once(course.loads, "search", () =>
   getJson(`data/${course.id}/search.${course.searchV}.json?v=${course.searchV}`, `${course.title}'s search`).then(words => { Object.assign(course.search, words); }));
-const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () => fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
-  .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
-  .then(text => CORE.maths.useGlyphs(course.id, text)));                                    //  page before its formulas are drawn)
+// a question's formulas' glyphs, with it in its file (build.py glyphs_of: what of the course's glyph sheet it draws, a
+// few of its hundreds), put in the page before it is drawn, each once (an id is its outline, whichever question brought it)
+function addGlyphs(paths = {}) {
+  const fresh = Object.entries(paths).filter(([id]) => !document.getElementById(id));
+  if (fresh.length) CORE.maths.useGlyphs(fresh[0][0], `<svg xmlns="http://www.w3.org/2000/svg"><defs>${fresh.map(([id, d]) => `<path id="${id}" d="${d}"/>`).join("")}</defs></svg>`);
+}
+// its relationships' glyphs (build.py: a file of their own), fetched when one is first drawn (Browse's filters, a
+// question's Formulas), not with the course or its questions
+const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () =>
+  getJson(`data/${course.id}/glyphs.${course.glyphs}.json?v=${course.glyphs}`, `${course.title}'s formulas`).then(addGlyphs));
 // The site updated under an open tab. Its data files and the editor's scripts are named by what they hold (build.py),
 // so a tab opened before a deploy asks for files the host no longer has, and gets the page instead (replaced). Where
 // the file was asked for by a navigation (arriving: the address it goes to, until something is done on the page) and
@@ -237,14 +244,14 @@ function jsonOf(r, what, at) {
 const getJson = (url, what, at = arriving) => fetch(url).then(r => jsonOf(r, what, at));
 function loadQuestion(id) {
   const course = C, v = course.files[id];
-  return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadGlyphs(course), loadPrinciples(course)])
-    .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; }));
+  return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadPrinciples(course)])
+    .then(([{ q, figs, glyphs }]) => { addGlyphs(glyphs); pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
 const need = ids => Promise.all([faces(), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
-// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once);
-// a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that
-// fails stops nothing: the questions are drawn, and measured, in the face the browser falls back to, and a toast
-// says so once
+// sqa-font's four faces, fetched when a page first draws a question, not before (a page with none draws at once;
+// fetched with app.js, they would hold it up as long as they save: the connection is the limit, measured 2026-11-14);
+// a question is drawn once they are in (core/piece.js measures its baselines in them: need, render). One that fails
+// stops nothing: the questions are drawn, and measured, in the face the browser falls back to, and a toast says so once
 let facesIn = null, facesDone = false;
 const faces = () => facesIn ||= Promise.all(["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`))))
   .catch(() => toast("The questions' font did not load, so they are drawn in another: reload the page to try again"))

@@ -12,7 +12,7 @@
 
 // ---------- what each question can be filtered by: made for each course from its data ----------
 const relText = k => C.rels[k]?.text || k;
-const relHtml = k => C.rels[k]?.svg ? (loadGlyphs(C).catch(() => {}), `<span class="b-math">${C.rels[k].svg}</span>`) : esc(relText(k));   // (its glyphs the course's sheet's)
+const relHtml = k => C.rels[k]?.svg ? (loadGlyphs(C).catch(() => {}), `<span class="b-math">${C.rels[k].svg}</span>`) : esc(relText(k));   // (its glyphs the course's relationships' sheet's)
 const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", work: "Your paper and practice", saved: "Your questions" };
 let FILTERS = [], FILTER = {}, HAY = {};
 function browseFilters() {

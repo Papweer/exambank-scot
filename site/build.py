@@ -19,9 +19,10 @@ site/publish.py):
     build/data/<course>/course.<v>.json    a course's index, taxonomy, typeset relationships (from the dataset:
                                            pipeline/tools/export-site.ts), its sheets and its questions' files
     build/data/<course>/search.<v>.json    its questions' search text, fetched when Browse's search is first used
-    build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings
-    build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
-                                           before drawing one of its formulas, which <use> its glyphs
+    build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings and its formulas' glyphs (of the
+                                           dataset's glyph sheet, pipeline/tools/glyphsheet.ts: what its formulas <use>)
+    build/data/<course>/glyphs.<v>.json    its relationships' glyphs (of that sheet, {id: path}): the page holds them
+                                           before drawing one (Browse's filters, a question's Formulas)
     build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'):
                                            fetched with its first question
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
@@ -303,9 +304,23 @@ def unglyphed(obj, found):
             unglyphed(v, found)
 
 
-def write_questions(data, index, out, gone=(), missing=None):
-    """One file per question, so a page fetches only the questions it draws: the question in full and
-    its drawings ({q, figs: {src: drawing}}, a picture in gone removed). Each index entry gets its question's version
+GLYPH = re.compile(r'<path id="(g[0-9a-f]{12})" d="([^"]*)"/>')   # (a glyph sheet's: pipeline/tools/glyphsheet.ts text)
+USE = re.compile(r'<use href=\\?"#(g[0-9a-f]{12})')          # (a formula's glyph, in its SVG or that SVG in JSON)
+
+
+def glyphs_of(text, sheet, what):
+    """The glyphs the formulas in text (JSON) draw, of the course's sheet: {"glyphs": {id: path}}, or {} for none. Each
+    page fetches only what it draws (a question uses a few of the hundreds a course's sheet holds: app.js addGlyphs)."""
+    ids = sorted(set(USE.findall(text)))
+    if lost := [i for i in ids if i not in sheet]:
+        raise SystemExit(f"{what} draws glyphs its course's sheet lacks ({', '.join(lost[:3])}): export the course again")
+    return {"glyphs": {i: sheet[i] for i in ids}} if ids else {}
+
+
+def write_questions(data, index, out, sheet, gone=(), missing=None):
+    """One file per question, so a page fetches only the questions it draws: the question in full, its
+    drawings and its formulas' glyphs ({q, figs: {src: drawing}, glyphs: {id: path}}, a picture in gone removed; of the
+    course's glyph sheet, sheet, only what the question draws). Each index entry gets its question's version
     (v): a copy of it in someone's bank knows from it when the bank's question has changed, the letters of its sources
     (History's: its pieces "source:A" …), for the panel beside it before it loads, and whether its answer is ticked (a
     tick-box question's `ticks`), for the column beside it before it loads.
@@ -330,7 +345,7 @@ def write_questions(data, index, out, gone=(), missing=None):
         if missing is not None:
             unglyphed(q, missing)
         figs = {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
-        body = json.dumps({"q": q, "figs": figs}, ensure_ascii=False, separators=(",", ":")).encode()
+        body = json.dumps({"q": q, "figs": figs, **glyphs_of(raw.decode(), sheet, qid)}, ensure_ascii=False, separators=(",", ":")).encode()
         files[qid] = version(body)                       # (named by what it holds: a tab opened before a deploy never gets
         (out / f"{qid}.{files[qid]}.json").write_bytes(body)   #  the next build's file under its old name)
         sizes.append(len(body))
@@ -599,10 +614,12 @@ def build_course(course, out):
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = without_notes(json.loads((data / "profile.json").read_text()))
     missing = {}
-    files, size, largest = write_questions(data, index, out / "q", set(hidden.get("pictures", {})), missing)
-    glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
-    if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
-        (out / "glyphs.svg").write_bytes(glyphs)
+    sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
+    files, size, largest = write_questions(data, index, out / "q", sheet, set(hidden.get("pictures", {})), missing)
+    if rels := glyphs_of(json.dumps(taxonomy.get("relationships", {})), sheet, f"{cid}'s relationships"):
+        glyphs = json.dumps(rels["glyphs"], separators=(",", ":")).encode()   # (the relationships': a file of their own,
+        (out / f"glyphs.{version(glyphs)}.json").write_bytes(glyphs)          #  fetched when one is first drawn, not with
+                                                                              #  the course, whose every page it would hold up)
     rules = (data / "principles.json").read_bytes() if (data / "principles.json").exists() else None
     if rules:                                             # (its marking principles, a set a course revision: fetched with
         (out / "principles.json").write_bytes(rules)      #  its first question, app.js loadPrinciples)
@@ -617,7 +634,7 @@ def build_course(course, out):
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res", pages_off),
         "supps": write_supps(cid, data, out / "res", pages_off, uses(full) - uses(index)),   # (a map only a hidden question uses: gone with it)
         "files": files,
-        **({"glyphs": version(glyphs)} if glyphs else {}),
+        **({"glyphs": version(glyphs)} if rels else {}),
         "search": write_search(search, out),                # (its search text a file of its own: fetched when Browse's search is first used)
         **({"principles": version(rules)} if rules else {}),
     }
@@ -1037,12 +1054,15 @@ def start_page(template, courses, card):
                                             {"@type": "Organization", "@id": f"{site}#org", "name": NAME, "url": site, "logo": f"{site}logo-512.png", "email": CONTACT}]}))
 
 
-def page_template(v_js, v_css):
-    """page.html with the app's versions in, and its first script with its colours in and its comments and lines out ->
-    (the template, that script's hash: the Content-Security-Policy allows it by that)"""
+def page_template(v_js, v_css, courses):
+    """page.html with the app's versions in, and its first script with its colours and each course's file's version in
+    (what it fetches at once) and its comments and lines out -> (the template, that script's hash: the
+    Content-Security-Policy allows it by that)"""
     template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
     first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)
-    small = re.sub(r"\s*\n\s*", "", without_comments(first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))))
+    filled = (first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))
+              .replace("/*COURSES*/", json.dumps({c["id"]: c["v"] for c in courses}, separators=(",", ":"))))
+    small = re.sub(r"\s*\n\s*", "", without_comments(filled))
     return template.replace(first, small), base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
 
 
@@ -1070,7 +1090,7 @@ def main(out=OUT):
     v_js, v_css = write_app(courses, out)
     write_icons(out)
     cards = write_cards(out, built)
-    template, sha = page_template(v_js, v_css)
+    template, sha = page_template(v_js, v_css, courses)
     write_headers(out, sha)
     if LAUNCHED:                                           # (every course's pages and questions, for search engines)
         write_sitemap(out, courses)

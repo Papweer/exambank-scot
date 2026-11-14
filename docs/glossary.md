@@ -240,8 +240,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/1_reading.md](converter/1_reading.md#the-names-table)
 - **Glyph kind**: one distinct (font object, glyph id) of a document, outlined once.
   [converter/1_reading.md](converter/1_reading.md#the-raw-trace)
-- **Glyph sheet**: a course's `glyphs.svg`, every glyph its formulas draw, once; put in the page so formulas draw
-  their glyphs by `<use>`. [site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)
+- **Glyph sheet**: a course's `glyphs.svg`, every glyph its formulas draw, once; the site's build gives each question
+  the ones it draws, put in the page so formulas draw their glyphs by `<use>`. [site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)
 - **Golden placements**: `tests/layout_golden.json`, 531 texts whose placements the layout model must keep to
   0.001 pt. [site/rendering.md](site/rendering.md#tests)
 - **Grid move**: an old paper's label columns moved onto the newest paper's measured grid before re-setting.
