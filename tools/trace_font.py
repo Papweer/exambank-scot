@@ -56,8 +56,12 @@ OUT = os.path.join(SHARED_DIR, "fonts", "traced")
 EDITED = os.path.join(OUT, "edited.json")
 UPEM = 2048                     # every traced font's em
 PX_PER_UNIT = 2                 # the images' pixels a font unit (4096 px an em)
-MAX_ERR = 0.25                  # font units: a quadratic curve's furthest from potrace's cubic
-POTRACE = ["potrace", "-b", "svg", "--flat", "-u", "100", "-a", "1.0", "-O", "0.2", "-t", "2", "-o", "-", "-"]
+MAX_ERR = 1                     # font units: a quadratic curve's furthest from potrace's cubic
+POTRACE = ["potrace", "-b", "svg", "--flat", "-u", "100", "-a", "1.0", "-O", "1", "-t", "2", "-o", "-", "-"]
+# (-O, potrace's curve tolerance, in image pixels: half a font unit. At 0.2 and MAX_ERR 0.25 the outlines kept detail
+#  far below what any screen or print shows, 108 points a character, two fifths of them going at 1 and 1 with the
+#  traces as near their sources, by glyph_compare.py's measure, and the fonts a third smaller: the maintainer,
+#  2026-11-14, for the pages' first loads)
 KEEP = [(0x20, 0x7E), (0xA0, 0x2FF), (0x370, 0x3FF), (0x1E00, 0x1EFF), (0x2000, 0x2BFF), (0xFB00, 0xFB06)]
 
 

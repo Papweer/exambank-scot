@@ -79,7 +79,9 @@ family is traced for every character in `KEEP`'s blocks.
 ## Tracing
 
 `tools/trace_font.py`: FreeType renders each character unhinted at `PX_PER_UNIT`. Its ink goes to potrace, whose curves
-fontTools turns into TrueType's within `MAX_ERR`, on the source's advance. No outline data is read. Traces are
+fontTools turns into TrueType's within `MAX_ERR`, on the source's advance. No outline data is read. potrace's curve
+tolerance (`-O`, 1 pixel, half a font unit) and `MAX_ERR` (1 unit) keep the traces as near their sources as
+`glyph_compare.py` measures, with two fifths fewer points than at 0.2 and 0.25 (the fonts a third smaller). Traces are
 `shared/fonts/traced/<family>-<Style>.ttf`, in git.
 
 ```
