@@ -239,7 +239,7 @@ Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<cours
 
 ### The setup (`renderSetup`)
 
-- **Two columns.** What: the filters (`PR_MAIN`), with All filters; questions sent here take their place, with Back and
+- **Two columns.** What: unit and topic, type, difficulty, your practice and starred (`PR_MAIN`), with All filters; questions sent here take their place, with Back and
   "Choose with filters instead". How: the rest. A paper is practised with the parts it keeps (`BD.keep`, `prParts`).
 - **Mode:** One at a time, or As a paper.
 - **How many:** 5, 10 (default), 20, All N, or Custom, by each section's questions or marks (`prCustom`), with "A full

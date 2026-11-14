@@ -346,7 +346,7 @@ function srcHtml() {                                       // the questions sent
       ${S.match && matchText(S.match) ? `<p class="hint">Each question shows only its parts that match: ${esc(matchText(S.match))}.</p>` : ""}
       <div class="row">${back}${btn("Choose with filters instead", "sliders", { kind: "ghost", attrs: 'data-act="pr-unsrc"' })}</div></div></section>`;
 }
-const PR_MAIN = ["topic", "type", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
+const PR_MAIN = ["topic", "type", "hard", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
   const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR));
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
