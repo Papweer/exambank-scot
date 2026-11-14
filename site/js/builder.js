@@ -10,130 +10,14 @@
 // a part left out stated before the part using it. Add questions goes to Browse with a bar back to the paper. The
 // paper is saved when you choose (Ctrl+S); each course keeps its own papers and the one being built.
 
-// A new paper is a test: the exam's pages (covers, the answer grid and its instructions, blank pages to a booklet's
-// fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question (the maintainer,
-// 2026-11-03); Exam pages in Layout turns the exam's on at once
-const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false, edges: false, relabel: true, source: false,
-                    grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
+// A new paper is a test, its exam's pages off (BD_LAYOUT, paper.js); Exam pages in Layout turns them on at once
 const BD_EXAM = { cover: true, grid: true, gridHow: true, pad: true, edges: true, extra: 1 };   // (Exam pages on: the exam's, as printed)
-const BD = {
-  title: "Untitled paper",
-  zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
-  z: 1,                                // the zoom in use, px per pt
-  view: store.get("bdview") === "spread" ? "spread" : "column",
-  layOpen: false,                      // the layout column, where it opens on demand
-  sideOpen: false,                     // the contents, as a panel over the pages on a narrow screen
-  sel: null,                           // the question picked (in the contents or on the pages)
-  hov: null, hovTimer: 0,              // the question under the pointer
-  sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
-  inview: null,                        // the question being looked at on the pages
-  later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
-  eager: false,                        // every block drawn as the pages are made (a check: builder.test.mjs)
-  book: "1",                           // the booklet in view
-  breaks: new Set(),                   // questions that start a new page
-  pbreaks: new Set(),                  // "id|part": a new page after the part
-  msbreaks: new Set(),                 // questions whose marking starts a new page of the scheme
-  hist: { back: [], ahead: [], sig: null, snap: null, course: null },   // Ctrl+Z: the paper as it was, step by step (bdStep)
-  space: new Map(),                    // "id|part" → answer space set by hand, pt
-  backAt: new Map(),                   // "id|n" → the page the question's n-th line about graph paper names, as laid out (bdRepaged)
-  keep: new Map(),                     // id → the leaf parts kept (none: the whole question)
-  given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
-  choosing: null,                      // the question whose parts are being chosen (in the window)
-  scheme: false,                       // the marking instructions showing in place of the pages
-  answers: false,                      // the answer booklets showing in place of the papers (a course answered in them)
-  books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
-  docs: null, printing: null,          // the Print window: the documents as drawn for it (bdDocs), those ticked,
-  pdfFiles: "each", pdfJob: null,      // and its PDFs: a file for each document or one, the PDFs being made
-  savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
-                                       // an earlier visit), and when
-  current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
-  noClick: false,                      // (the click that ends a drag)
-  L: { ...BD_LAYOUT },
-};
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
-const BD_LINE = 21;                                        // a line of answer space, pt
-const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
 const bdLines = (pt, key = null) => {                     // (a ruled space: the lines it draws)
   const s = key && bdExamSpace(...key.split("|")).style;
   const n = s?.k === "lines" ? (pt - 1 >= s.first ? Math.floor((pt - 1 - s.first) / s.pitch) + 1 : 0) : Math.round(pt / BD_LINE * 2) / 2;
   return `${n} line${n === 1 ? "" : "s"}`;
 };
-
-// ---------- the paper's questions, from anywhere (Add on Browse, a question's page) ----------
-// A question goes in with the parts the page shows: Browse's left out by its filters or off the current course, a
-// question's page's off the course, those brought back with Show kept (elsewhere: all of it)
-function bdKeepShown(id) {
-  const e = C.byId[id], keep = withRevealed(id, state.page === "browse" ? browseKeep(e) : state.page === "question" ? partsShown(e, null, filterOnCourse()) : null);
-  if (keep) BD.keep.set(id, bdLeaves(id).map(p => p.label).filter(l => keep.includes(l))); else BD.keep.delete(id);
-}
-const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${plural(C.byId[id].marks, "mark")}` : "";
-function toggleBasket(id) {                               // (kept soon after: bdKeepSoon)
-  const had = state.basket.includes(id);
-  state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
-  if (had) BD.keep.delete(id); else bdKeepShown(id);
-  for (const b of $$(`[data-add="${id}"]`)) {
-    b.setAttribute("aria-pressed", String(!had));
-    b.title = had ? "Add to paper" : "In paper";
-    b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
-  }
-  setActiveNav();
-  bdAddingRefresh();
-  if (!had) pulseCount();
-  bdKeepSoon();
-  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper${bdAddedPart(id)}`, () => toggleBasket(id));
-}
-function addToPaper(ids) {                                 // (several: those not in it yet, after the others)
-  const add = ids.filter(id => !state.basket.includes(id));
-  add.forEach(bdKeepShown);
-  state.basket.push(...add); setActiveNav(); bdAddingRefresh(); pulseCount(); bdKeepSoon();
-  toast(`Added ${plural(add.length, "question")} to the paper`);
-}
-
-// ---------- each course's papers: a new course's paper put aside (its papers and the one being built), its own back;
-// the first time in a visit, as this browser kept them (bdKeepNow), else an empty paper ----------
-let bdPapers = null;                                       // the saved papers, {id, title, at, snap}
-const bdShelves = {};
-let bdShelfOf = null;
-onCourse(() => {
-  if (bdShelfOf) {
-    if (bdKeepTimer) bdKeepNow();                          // (the last change kept before the paper is put aside)
-    bdShelves[bdShelfOf] = { papers: bdPapers, snap: bdSnap(), current: BD.current, loadedAt: BD.loadedAt, savedSig: BD.savedSig, savedAt: BD.savedAt };
-  }
-  const shelf = bdShelves[C.id], kept = BK.papers.get(C.id);
-  bdShelfOf = C.id;
-  bdPapers = shelf?.papers || kept?.papers || null;
-  if (shelf) { bdLoad(shelf.snap, shelf.current, shelf.loadedAt); Object.assign(BD, { savedSig: shelf.savedSig, savedAt: shelf.savedAt }); }
-  else if (kept?.hand) bdLoad(kept.hand.snap, kept.hand.current, kept.hand.at, kept.hand.changed);
-  else bdLoad(bdBlank(), null, null);
-  bdKeptSig = bdSig();
-});
-
-// ---------- kept in this browser: each course's saved papers and its paper in hand, one record a course in bank.js's
-// database ("papers", read when the site starts), written soon after a change to the paper in hand, at once when the
-// saved papers change, when the page is hidden, and as it is left (bkLeave); the paper in hand kept with whether it has
-// changes not saved ----------
-let bdKeptSig = null, bdKeepTimer = 0;                    // (the paper in hand as last kept; a write to come)
-function bdKeepNow(leaving = false) {
-  clearTimeout(bdKeepTimer); bdKeepTimer = 0;
-  bdKeptSig = bdSig();
-  const rec = { course: bdShelfOf, papers: bdPaperList(), hand: { snap: bdSnap(), current: BD.current, at: BD.loadedAt, changed: !!BD.current && bdDirty() } };
-  BK.papers.set(rec.course, rec);
-  return leaving ? bkLeave("papers", rec.course, rec) : bkWrite("papers", s => s.put(rec), { key: rec.course });
-}
-// Another tab kept a course's papers (bank.js's channel): its saved papers here are the stored ones; the paper in hand
-// stays this tab's own
-function bdPapersHeard(course, rec) {
-  const list = course === bdShelfOf ? bdPaperList() : bdShelves[course]?.papers;
-  if (list) list.splice(0, list.length, ...(rec?.papers || []));
-  if (rec) BK.papers.set(course, course === bdShelfOf ? { ...rec, papers: list, hand: BK.papers.get(course)?.hand ?? null } : rec);
-  if (state.page === "build") redraw();
-}
-function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
-onRender(bdKeepSoon);
-document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
-addEventListener("pagehide", () => { if (bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig || BK.writing.has(`papers ${bdShelfOf}`))) bdKeepNow(true); });   // (before visibilitychange)
-unsavedChecks.push(() => state.page === "build" && state.basket.length && bdDirty());   // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
-const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
 
 // the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
 function bdFit() {
@@ -251,8 +135,6 @@ function bdActs(id) {
           ["bd-remove", "Remove from the paper", "trash", true, true, "Remove"]];
 }
 const bdActAttrs = (id, act) => act === "open" ? `data-go="question" data-arg="${id}"` : `data-act="${act}" data-id="${id}"`;
-const bdItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
-  `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
 
 // ---------- choosing parts, in a window: a list of the parts ----------
 function bdNeedHtml(id, p) {                               // a kept part using one left out: its result, stated before it
@@ -381,7 +263,6 @@ function bdBalance() {
     <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`;
 }
 
-// ---------- adding questions: Browse, with a bar at its top back to the paper ----------
 // the paper's marks as its cover counts them: of two sections a candidate chooses between, the larger, with both said
 // too (Computing Science's "55 marks (69 with both choices)")
 function bdSummaryMarks(ids) {
@@ -391,10 +272,7 @@ function bdSummaryMarks(ids) {
   const once = csTotal({ marks });
   return once < all ? `${plural(once, "mark")} (${all} with both choices)` : plural(all, "mark");
 }
-const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${plural(bdMarksOf(paperItems().all), "mark")}`;
-const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
-function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
-onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = false; });
+
 onRoute(to => { if (to.page !== "build") { BD.choosing = BD.pdfJob = null; if (CV.open) cvClose(false); } });   // (leaving the builder: its windows close)
 
 // ---------- the layout settings: one list, under the paper's summary, Export and ⋯ ----------
@@ -470,37 +348,12 @@ function bdLayout() {
       ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
 
-// ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the
-// recent papers opened from its name. Share says what it would download.
-const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], [...BD.msbreaks], BD.L, BD.title, cvSaved()]);
-const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], msbreaks: [...BD.msbreaks], L: structuredClone(BD.L), cover: cvSaved() });
-const bdPaperList = () => bdPapers ||= [];
-const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? partsMarks(C.byId[id], bdLeaves(id).filter(p => kept.includes(p.label))) : C.byId[id]?.marks || 0); }, 0);
-const bdWhen = dayWord;
-const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
-const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${bdWhen(t)}`; };
+// ---------- keeping the paper (paper.js): saved when you choose (Save, Ctrl+S; the panel says when changes are not
+// saved), the recent papers opened from its name. Share says what it would download ----------
+const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${dayWord(t)}`; };
 function bdSaveLine() {
   const dirty = bdDirty();
   return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : "Unsaved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
-}
-// A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
-// questions yet, its only way
-function bdRename(p = null) {
-  let name = p ? p.title : BD.title;
-  const done = () => bdRenameTo(p, name);
-  dialog("Rename the paper", `<label class="field wide"><span class="sr">The paper's name</span><input type="text" id="bd-rename" maxlength="200" value="${esc(name)}" autocomplete="off"></label>`,
-    [["Cancel", "", null], ["Rename", "primary", done]]);
-  const input = $("#bd-rename");
-  input.oninput = () => { name = input.value; };
-  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
-  input.focus(); input.select();
-}
-function bdRenameTo(p, raw) {
-  const title = raw.trim().slice(0, 200) || "Untitled paper", clean = p && p.id === BD.current && !bdDirty();
-  if (!p || p.id === BD.current) BD.title = title;
-  if (p) { p.title = title; p.snap.title = title; if (clean) BD.savedSig = bdSig(); }   // (a saved paper: renamed as saved)
-  bdKeepNow();
-  redraw();
 }
 function bdPaperPanel(summary) {                           // the paper's name (its recent papers), whether it is saved, its summary, Export and the rest
   return `<section class="panel bd-panel bd-paper"><div class="panel-body">
@@ -508,43 +361,8 @@ function bdPaperPanel(summary) {                           // the paper's name (
     <div class="bd-paperacts">${btn("Print…", "print", { kind: "primary", attrs: 'data-act="bd-printwin" aria-haspopup="true"' })}</div>
     <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Start a new paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
 }
-function bdSaveNow() {                                     // (into the saved papers: this one's entry, or a new one)
-  const list = bdPaperList();
-  let p = list.find(x => x.id === BD.current);
-  if (!p) { p = { id: `paper-${Date.now()}` }; list.push(p); BD.current = p.id; }
-  Object.assign(p, { title: BD.title, at: Date.now(), snap: bdSnap() });
-  BD.savedSig = bdSig();
-  BD.savedAt = p.at;
-  bdKeepNow();
-  bkKeep();                                                // (the browser asked to keep this site's storage)
-}
 function bdSave() { bdSaveNow(); redraw(); toast("Saved"); }
-function bdCopyOf(snap, title) {                           // a paper's copy, kept with the saved papers -> its title
-  const t = `${title} (copy)`;
-  bdPaperList().push({ id: `paper-${Date.now()}`, title: t, at: Date.now(), snap: { ...snap, title: t } });
-  bdKeepNow();
-  return t;
-}
 function bdCopy() { toast(`Saved a copy, “${bdCopyOf(bdSnap(), BD.title)}”`); }
-function bdAskToSave(then) {                               // (changes not saved: save them first, or leave them) -> whether it asks
-  if (!bdDirty() || !state.basket.length && BD.savedSig == null) { then(); return false; }
-  dialog("Save the changes first?", `<p>“${esc(BD.title)}” has changes not saved.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
-  return true;
-}
-// A paper into the builder: one of the saved papers (current, its id) as saved unless kept with changes not saved,
-// any other (new, shared) not saved yet; a question no longer on the site left out
-function bdLoad(sn, current, at, changed = false) {
-  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
-                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null });
-  state.basket = sn.basket.filter(id => C.byId[id]);
-  cvLoad(sn.cover);
-  Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
-  setActiveNav();
-}
-function bdOpenPaper(id) {
-  const p = bdPaperList().find(x => x.id === id);
-  if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); if (state.page === "build") redraw(); else go("build"); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
-}
 // Share: a paper of bank questions only goes as a link (and its QR code), or as a file; one with questions of the
 // user's own goes as a file, which carries them. The link holds the whole paper: its questions in order (share codes,
 // app.js), the parts kept, stated results as edited, answer space set by hand, page breaks, the layout and the title,
@@ -577,67 +395,7 @@ function bdOpenLink(payload) {                             // a shared paper: a 
     toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);
   } catch { toast("This link isn't a paper we can open"); }
 }
-// A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
-// in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
-// cleaned (cvFromFile) -> the paper, or null
-const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
-function bdCleanLayout(raw, base = BD_LAYOUT) {
-  const L = raw && typeof raw === "object" ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
-  return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
-           numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
-           sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
-           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
-           grid: bool("grid"), gridHow: bool("gridHow") };
-}
-function bdCleanSnap(raw, base = BD_LAYOUT) {
-  if (!raw || typeof raw !== "object") return null;
-  const list = v => Array.isArray(v) ? v : [], basket = [...new Set(list(raw.basket).filter(id => typeof id === "string" && BD_ID.test(id)))];
-  const key = k => { if (typeof k !== "string") return false; const [id, part, ...more] = k.split("|"); return !more.length && basket.includes(id) && BD_PART.test(part ?? ""); };
-  const pairs = (v, ok) => list(v).filter(p => Array.isArray(p) && p.length === 2 && ok(...p));
-  return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
-           keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
-           given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
-           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, Math.min(v, PAGE.h))]),
-           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key), msbreaks: list(raw.msbreaks).filter(id => basket.includes(id)),
-           L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
-}
 
-// ---------- paper files: a paper as kept (bdSnap) with the questions of your own it holds, to share or keep; My library's
-// Import puts one in its course's saved papers (docs/format.md, "What the browser keeps: the bank format": a paper file) ----------
-const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
-                                            questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
-const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
-// A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
-// (one list, so a question taken under a new id is renamed everywhere in a paper)
-const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
-function bdRenamed(snap, own) {
-  const key = k => { const i = k.indexOf("|"); return `${own(k.slice(0, i))}${k.slice(i)}`; }, one = { id: own, key };
-  return { ...snap, ...Object.fromEntries(Object.entries(BD_ID_FIELDS).map(([f, how]) => {
-    const [kind, pair] = how.split(" ");
-    return [f, (snap[f] || []).map(v => pair ? [one[kind](v[0]), v[1]] : one[kind](v))];
-  })) };
-}
-// a paper file's paper into its course's saved papers, with the questions of your own it holds (data.known: ids already
-// renamed, a backup's) -> {title, course, id, refused (its questions left out), same (one here already as it is)} or null
-// (not a paper of a course here)
-async function bdImportPaper(data) {
-  const course = SITE.courses.find(c => c.id === data?.course), raw = bdCleanSnap(data?.paper);
-  if (!course || !raw) return null;
-  const { map, refused } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? data.known?.get(id) ?? id;
-  const snap = bdRenamed(raw, own), here = course.id === bdShelfOf;
-  const rec = here ? null : BK.papers.get(course.id) || { course: course.id, papers: bdShelves[course.id]?.papers || [], hand: null };
-  const list = here ? bdPaperList() : rec.papers, same = list.find(p => JSON.stringify(p.snap) === JSON.stringify(snap));
-  if (same) return { title: snap.title, course, id: same.id, refused, same: true };
-  const entry = { id: `paper-${Date.now()}${list.length}`, title: snap.title, at: Date.now(), snap };
-  if (here) { list.push(entry); await bdKeepNow(); }
-  else {                                                   // (another course's: into its record, read when it is next shown)
-    if (bdShelves[course.id] && !bdShelves[course.id].papers) bdShelves[course.id].papers = rec.papers;
-    rec.papers.push(entry);
-    BK.papers.set(course.id, rec);
-    await bkWrite("papers", st => st.put(rec), { key: course.id });
-  }
-  return { title: snap.title, course, id: entry.id, refused };
-}
 function bdShareWindow() {
   const own = bdOwnQuestions(), link = own ? "" : bdLink();
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-shareclose" data-scrim="1"><div class="dialog bd-sharewin" role="dialog" aria-modal="true" aria-labelledby="bd-share-t">
@@ -648,14 +406,6 @@ function bdShareWindow() {
         <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
     <div class="dialog-actions">${btn("Close", "", { kind: own || !navigator.share ? "primary" : "", attrs: 'data-act="bd-shareclose"' })}${own || !navigator.share ? "" : btn("Share…", "share", { kind: "primary", attrs: 'data-act="bd-sheet"' })}</div></div></div>`;
   if (!own) qrInto("#bd-qr", link, 200);
-}
-function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
-  bdAskToSave(() => {
-    const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, saved: BD.savedSig, savedAt: BD.savedAt };
-    bdLoad({ ...bdBlank(), L: { ...BD.L } }, null, null);
-    if (state.page === "build") redraw(); else go("build");
-    toast("Started a new paper", () => { bdLoad(before.snap, before.current, before.at); Object.assign(BD, { savedSig: before.saved, savedAt: before.savedAt }); redraw(); });
-  });
 }
 
 // ---------- printing: a window to tick what prints (each booklet, the answer booklets, the marking instructions), and
@@ -1153,18 +903,6 @@ function bdMove(id, d) {                                   // (Alt with the arro
   redraw();
   $(`.bd-crow[data-id="${id}"]`)?.focus({ preventScroll: true });
 }
-function bdSwapQuestion(from, to) {                        // a question replaced by your copy of it: its parts, space and breaks kept
-  const k = state.basket.indexOf(from);
-  if (k < 0) return;
-  state.basket[k] = to;
-  const key = x => x === from ? to : x.startsWith(`${from}|`) ? `${to}${x.slice(from.length)}` : x;
-  BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
-  BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
-  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key)); BD.msbreaks = new Set([...BD.msbreaks].map(key));
-  for (const f of ["sel", "hov", "choosing", "inview"]) if (BD[f] === from) BD[f] = to;
-  setActiveNav();
-  bdKeepSoon();
-}
 function bdRemove(id) {
   const k = state.basket.indexOf(id);
   if (k < 0) return;
@@ -1356,12 +1094,12 @@ document.addEventListener("click", ev => {
     case "bd-printwin": BD.docs = BD.printing = null; return bdPrintWindow();
     case "bd-printclose": BD.docs = BD.pdfJob = null; return bdCloseLayer();
     case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
-    case "bd-printmenu": return openPop(t, `<div class="pop-list">${BD.docs.filter(x => BD.printing.has(x.key)).map(x => bdItem(`data-act="bd-printone" data-key="${x.key}"`, `Print ${bdPrintName(x)}`, "print")).join("")}</div>`);
+    case "bd-printmenu": return openPop(t, `<div class="pop-list">${BD.docs.filter(x => BD.printing.has(x.key)).map(x => popItem(`data-act="bd-printone" data-key="${x.key}"`, `Print ${bdPrintName(x)}`, "print")).join("")}</div>`);
     case "bd-printone": closePop(); return bdPrint([d.key]);  // (one document, the window open for the next: the maintainer's bug list)
     case "bd-pdffiles": BD.pdfFiles = d.v; return bdPrintWindow();
     case "bd-pdfgo": return bdDownloadPdf();
     case "bd-mappdf": return bdMaps()[+d.v] && bdMapPdf(bdMaps()[+d.v]);
-    case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
+    case "bd-more": return openPop(t, `<div class="pop-list">${popItem('data-act="pr-paper"', "Practise this paper", "practice")}${popItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();
     case "bd-shareclose": return bdCloseLayer();
@@ -1372,12 +1110,12 @@ document.addEventListener("click", ev => {
     case "bd-rename": return bdRename();
     case "bd-open": return bdOpenPaper(d.v);
     case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
-        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · ${bdWhen(p.at)}</small></span></button>`).join("")}
-        <div class="pop-sep">${bdItem('data-act="bd-rename"', "Rename", "edit")}${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
+        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · ${dayWord(p.at)}</small></span></button>`).join("")}
+        <div class="pop-sep">${popItem('data-act="bd-rename"', "Rename", "edit")}${popItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
-        .map(([v, l, ic]) => bdItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${bdItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
-    case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => bdItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}
-        ${$(`.bd-space[data-item="${d.id}"]`) ? bdItem(`data-act="bd-spaces" data-id="${d.id}"`, "Answer space…", "sliders") : ""}</div>`);
+        .map(([v, l, ic]) => popItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${popItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
+    case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => popItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}
+        ${$(`.bd-space[data-item="${d.id}"]`) ? popItem(`data-act="bd-spaces" data-id="${d.id}"`, "Answer space…", "sliders") : ""}</div>`);
     case "bd-spaces": return dialog(`Answer space, Q${bdNumbers()[d.id]}`, `<div class="bd-sprows" data-spaces="${d.id}">${bdSpacesHtml(d.id)}</div>`, [["Done", "primary", null]]);
     case "bd-arrange": return bdArrange(d.v);
     case "bd-clear": return dialog("Remove every question?", `<p>The paper keeps its title and layout.</p>`, [["Cancel", "", null], ["Remove them all", "danger", () => {

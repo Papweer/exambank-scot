@@ -2,12 +2,14 @@
 // (build.py: build/app.js) holds the site's name and list of courses (SITE), the rendering core (CORE) and these
 // scripts, in order and in one scope: ui.js (helpers, icons and buttons, drawing questions, page parts and overlays
 // that know nothing of the course), app.js (the course and its questions, sheets and thumbnails, the page parts that
-// know the course, share links, routing), profiles.js (what a course is beyond its data), bank.js (your own questions,
-// kept in this browser), nav.js (the bar and the course picker), themes.js (the colour schemes), browse.js (Browse and a
-// question's page), practice.js, booklet.js (a paper's pages as printed), builder.js (the paper builder), cover.js (the
-// covers and their editor), library.js (My library), home.js (the start page), and the question editor: editor.js,
-// edmaths.js, edtext.js, edtables.js, eddetails.js, edparts.js, edpage.js (its page). A course's data is fetched when
-// it is chosen (data/<course>/course.json), its questions a paper at a time.
+// know the course, share links, routing), zoom.js (zoom and full screen), edmaths.js (formulas typeset), profiles.js
+// (what a course is beyond its data), bank.js (your own questions, kept in this browser), nav.js (the bar and the course
+// picker), themes.js (the colour schemes), browse.js (Browse and a question's page), practice.js, paper.js (the paper in
+// hand and the saved papers), library.js (My library) and home.js (the start page). Two parts load when their page is
+// first opened, into the same scope (PARTS): the paper builder (build.js: booklet.js, a paper's pages as printed;
+// builder.js, its page; pdf.js; cover.js, the covers and their editor) and the question editor (edit.js: editor.js,
+// edtext.js, edtables.js, eddetails.js, edparts.js, edspace.js, edpage.js). A course's data is fetched when it is
+// chosen (data/<course>/course.json), its questions one at a time as pages draw them.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
@@ -277,9 +279,13 @@ function whenLoaded(el, id, draw, failed) {
   const course = C;
   need([id]).then(() => { if (el.isConnected && course === C && C.q[id]) draw(C.q[id]); }, failed);
 }
-// The editor's scripts (edit.js: build.py EDITOR), loaded when it is first opened, in this script's scope
-// (a failure from a deploy since: siteUpdated, at the address it was opened for)
-const loadEditor = (at = arriving) => loadScript(SITE.editor).catch(err => fetch(SITE.editor).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; }));
+// The builder's and the editor's scripts (build.js, edit.js: build.py PARTS), each loaded when its page is first
+// opened, in this script's scope (a failure from a deploy since: siteUpdated, at the address it was opened for)
+const PARTS = { build: ["builder", "The paper builder"], edit: ["editor", "The editor"] };   // (a page's part, and what it is)
+const partsIn = new Set();
+const loadPart = (name, at = arriving) => loadScript(SITE.parts[name]).then(() => { partsIn.add(name); },
+  err => fetch(SITE.parts[name]).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; }));
+const loadEditor = at => loadPart("editor", at);
 const withEditor = (fn, at) => loadEditor(at).then(fn, () => { if (!reloading) toast("The editor could not load: check the connection and try again"); });
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
@@ -603,7 +609,7 @@ const state = {
   popAnchor: null,
   zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", fromBrowse: false,   // fromBrowse: a question's page opened from Browse
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
-  basket: [],                                              // the paper's questions (builder.js)
+  basket: [],                                              // the paper's questions (paper.js)
 };
 store.watch("starred-courses", [], v => { state.starred = new Set(v); });   // (another tab's)
 function go(page, arg = null) {                           // (to a page of the course shown; the same address: drawn again)
@@ -657,21 +663,19 @@ const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [st
 let drawn = null;                                          // (the page last drawn: page|arg)
 function render() {
   const main = $("#main"), needs = pageNeeds(), missing = needs.filter(id => C.byId[id] && !C.q[id]);
-  if (missing.length || (needs.length && !facesReady(needs))) {
-    main.innerHTML = `<p class="hint loading">Loading questions…</p>`;
-    need(needs).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
-    return;
-  }
-  if (state.page === "edit" && typeof renderEdit === "undefined") {
-    main.innerHTML = `<p class="hint loading">Opening the editor…</p>`;
-    loadEditor().then(() => { if (state.page === "edit") render(); },
-                      () => { main.innerHTML = `<p class="hint">The editor could not load: check the connection, then reload the page.</p>`; });
+  const [part, partName] = PARTS[state.page] || [], opening = part && !partsIn.has(part);   // (its questions and its scripts fetched together)
+  if (missing.length || opening || (needs.length && !facesReady(needs))) {
+    main.innerHTML = `<p class="hint loading">${opening ? `Opening ${partName.toLowerCase()}…` : "Loading questions…"}</p>`;
+    const or = (load, words) => load.catch(err => { throw new Error(words(err)); });   // (what failed, said in the page)
+    Promise.all([or(need(needs), err => `Could not load the questions (${esc(err.message)}).`),
+                 opening && or(loadPart(part), () => `${partName} could not load: check the connection, then reload the page.`)])
+      .then(() => render(), err => { main.innerHTML = `<p class="hint">${err.message}</p>`; });
     return;
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   setBare(state.page === "edit" && state.mode !== "phone" && matchMedia("(pointer: coarse)").matches);   // (a phone's says it needs a bigger screen)
-  const draw = () => ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
+  const draw = () => ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice,
+     build: m => renderBuild(m), library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);   // (a part's: named once loaded)
   const same = drawn === `${state.page}|${state.arg}`;
   drawn = `${state.page}|${state.arg}`;
   if (same) keepingFocus(main, draw); else { draw(); focusHeading(main); }   // (the same page again: its control keeps the focus; a new one says so)

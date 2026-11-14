@@ -1,7 +1,10 @@
 // The paper builder: a new paper, Exam pages, its booklets drawn in view first, its tools, Undo and Redo, covers, views,
 // Print and its PDFs, a share link, saving and keeping, Rename, answer spaces, zoom and an iPad's pinch.
-import { web, go, until, frames, idle, centre, assert, openContext } from "./site.mjs";
+import { web as webOf, go, until, frames, idle, centre, assert, openContext } from "./site.mjs";
 import fs from "node:fs";
+
+// each test with the builder's scripts in as it opens a page: they are called before the builder is opened, which loads them
+const web = (name, options, fn) => typeof options === "function" ? webOf(name, { parts: ["builder"] }, options) : webOf(name, { parts: ["builder"], ...options }, fn);
 
 // a paper of 8 multiple-choice and 4 short written questions of the course open, as the exam has its sheets
 const paper = page => page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");

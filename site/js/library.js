@@ -24,7 +24,7 @@ function lbPaper(p) {
   const key = `paper:${p.id}`, sel = LB.selecting === "paper", picked = LB.picked.has(key);
   const here = p.id === BD.current ? `<span class="tag">In the builder</span>` : "";
   return `<div class="lb-item lb-row" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}<span class="lb-row-icon">${icon("build")}</span>
-    <div class="lb-row-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · changed ${bdWhen(p.at)}</span></div>
+    <div class="lb-row-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · changed ${dayWord(p.at)}</span></div>
     <div class="lb-row-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
 function lbQuestion(e) {
@@ -35,7 +35,7 @@ function lbQuestion(e) {
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>
       ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The bank's question has changed</span>` : ""}
       <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i><span class="oneline">${esc(shortTopic(e.topics[0]))}</span></span>
-      <span>${plural(e.marks, "mark")} · changed ${bdWhen(e.modified)}</span></div>
+      <span>${plural(e.marks, "mark")} · changed ${dayWord(e.modified)}</span></div>
     <div class="lb-acts">${sel ? "" : `${btn("Edit", "edit", { sm: true, attrs: `data-act="edit" data-id="${e.id}"` })}${lbMore(key)}`}</div></div>`;
 }
 
@@ -87,7 +87,7 @@ onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 
 // ---------- importing: Import picks files, or they are dropped anywhere on the page. Questions and banks of them come
 // into My questions (bank.js, checked first); a paper file into its course's saved papers, with the questions of the
-// file's own it holds (builder.js) ----------
+// file's own it holds (paper.js) ----------
 async function lbImported(files) {
   if (!files.length) return;
   const { added, refused: alone, papers, other, courses } = await bkImport(files), took = [];
@@ -227,12 +227,12 @@ document.addEventListener("click", ev => {
     }
     case "lb-menu": {
       const [kind, id] = d.v.split(":");
-      if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-rename" data-v="${id}"`, "Rename", "edit")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+      if (kind === "paper") return openPop(t, `<div class="pop-list">${popItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${popItem(`data-act="lb-rename" data-v="${id}"`, "Rename", "edit")}${popItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+        ${popItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${popItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const inPaper = state.basket.includes(id);
-      return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}${bdItem(`data-act="lb-qrename" data-v="${id}"`, "Rename", "text")}
-        ${bdItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+      return openPop(t, `<div class="pop-list">${popItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${popItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}${popItem(`data-act="lb-qrename" data-v="${id}"`, "Rename", "text")}
+        ${popItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${popItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+        ${popItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${popItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
     case "lb-add": return toggleBasket(d.v);
     case "lb-rename": return bdRename(bdPaperList().find(p => p.id === d.v));

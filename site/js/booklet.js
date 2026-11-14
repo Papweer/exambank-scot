@@ -1,5 +1,5 @@
 // A paper's pages as printed, from the paper the builder holds (its questions, state.basket; the rest of it in BD,
-// builder.js): its questions in their sections and booklets, each booklet made from its course's recipe (profiles.js):
+// paper.js): its questions in their sections and booklets, each booklet made from its course's recipe (profiles.js):
 // with two separate papers the question paper (cover, sheets, Section 1, its end) and the question and answer booklet
 // (cover, Section 1's instructions, the answer grid and its blank back, a page turning over to Section 2, Section 2, its
 // end, additional space), or all of it in one booklet, each filled with blank pages to a whole number of folded
@@ -15,18 +15,8 @@ const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - 
 // in it: the covers name it, and the Print window offers it as a document of its own (bdDocs)
 const sheetOn = id => !!BD.L.sheets[id] && !C.sheets.find(s => s.id === id)?.separate;
 
-// ---------- the paper's questions: their sections, numbers, parts kept and marks ----------
-// The paper's sections in the exam's order, those it has questions in: {k, ids, n (its number among them)} (Section 1
-// and 2: multiple choice and written; Mathematics' Paper 1 and 2: without and with a calculator)
-function paperItems() {
-  const ids = state.basket.filter(id => C.byId[id]);
-  const groups = courseSections().map(([k]) => ({ k, ids: ids.filter(id => sectionOf(C.byId[id]) === k) })).filter(g => g.ids.length)
-    .map((g, i) => ({ ...g, n: i + 1 }));
-  // (multiple choice as a section of its own: in a course whose exam has none, Higher Mathematics' old papers, it is
-  // answered on the question as any other; a tick box is answered there too, no grid)
-  const mcq = courseSections().some(([k]) => k === "mcq") ? ids.filter(id => C.byId[id].type === "mcq") : [];
-  return { groups, mcq, written: ids.filter(id => !mcq.includes(id)), grid: mcq.filter(id => !C.byId[id].ticks), all: groups.flatMap(g => g.ids) };
-}
+// ---------- the paper's questions: their numbers, sections' names and spaces (their sections, parts kept and marks:
+// paper.js) ----------
 function bdNumbers() {                                     // each question's number in the paper
   const out = {};
   let n = 0;
@@ -109,16 +99,6 @@ const BD_CUT_TOL = 2;
 const bdCutAt = (frame, c) => [bdCut(frame, -Infinity, c - BD_CUT_TOL), bdCut(frame, c, Infinity, BD_CUT_TOL)];
 const bdCutsOf = (frame, q, style) => [...new Set([...(frame.source || []).map(r => r.dy),
   ...(q.origin === "local" ? CORE.frame.frameCuts(frame, style) : [])])].filter(d => d > 0 && d < (frame.h || 0)).sort((a, b) => a - b);
-// a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
-// x origin in the block)
-function bdSpaceInk(style, h, dx = 0) {
-  if (!style || style.k === "blank" || !h) return "";
-  const at = `left:${style.x0 + dx}px;width:${style.x1 - style.x0}px`;
-  if (style.k === "box") return h - style.top - style.pad > 4 ? `<i class="bd-abox" style="${at};top:${style.top}px;height:${h - style.top - style.pad}px"></i>` : "";
-  let out = "";
-  for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
-  return out;
-}
 // A question's marks in the page's column, right-aligned as the print's: a paper's own column differs by year (489, 518, 547
 // pt), and a built paper mixes years under one MARKS. Up to BD_PULL pt left, what stands beside it having room; one further
 // out (a wider year's on a narrower page) stays
@@ -128,36 +108,15 @@ const bdInColumn = (piece, style, g) => ({ ...piece, objects: piece.objects.map(
   const dx = g.marks - g.x - o.x - CORE.layout.width([o._fill], style);
   return dx >= -BD_PULL ? { ...o, x: o.x + dx } : o;
 }) });
-const bdLeaves = id => leafParts(C.byId[id]);
 // ---------- what a paper's lines about other pages bring. A question's own graph paper ("Using the square-ruled paper on
 // page 43") comes straight after the question, as the papers print it. Additional graph paper ("(Additional graph paper, if
 // required, can be found on page 47.)") and a diagram the paper offers again (course's additional.json, by hand: its
 // `additional`) come at the back of its booklet, with Layout's switch. Only a built paper says where they are: the additional
-// graph paper's line is taken out of a question anywhere else (noMoreLines), and a diagram's line, which the bank's text does
-// not hold, is written here (bdLineOf). A question's answer pages ("Write your answer in the space below and on pages 26 and
-// 27", Biology's; its share of those after its paper's questions, Environmental Science's: answer_pages) come straight
-// after it too, blank as printed. Many of the papers' PDFs stop before these pages, so the graph paper is drawn here and a
+// graph paper's line is taken out of a question anywhere else (noMoreLines; the lines found by bdLinesOf, both paper.js),
+// and a diagram's line, which the bank's text does not hold, is written here (bdLineOf). A question's answer pages ("Write
+// your answer in the space below and on pages 26 and 27", Biology's; its share of those after its paper's questions,
+// Environmental Science's: answer_pages) come straight after it too, blank as printed. Many of the papers' PDFs stop before these pages, so the graph paper is drawn here and a
 // diagram copied from its question ----------
-const BD_NUM = "(?:(?:twenty|thirty|forty|fifty)[\\s-]+)?[\\w-]+";   // (a page's number in figures or words, "thirty-four" perhaps over two lines)
-const BD_PAGE_NO = `\\bpage\\s+(${BD_NUM})`;
-const BD_MORE_LINE = new RegExp(`\\(?\\s*additional\\s+graph\\b(?:\\s+paper)?[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
-const BD_OWN_LINE = new RegExp(`(?:square-ruled|graph)\\s+paper\\s+on\\s+${BD_PAGE_NO}`, "gi");
-const BD_ANSWERS_LINE = new RegExp(`\\bspace\\s+below\\s+and\\s+on\\s+pages?\\s+(${BD_NUM})(?:\\s+and\\s+(${BD_NUM}))?`, "gid");
-const bdParaWords = p => p.runs.map(r => (r.lb || r.br ? " " : r.s || "")).join("");
-// a piece's lines about those pages, one a page they name: [{key, id (the text), k (its para), from, to (the line's place in
-// the para's words), at (its page number's), was, kind (own: its graph paper; more: additional; answers: an answer page),
-// ref (which of the piece's lines of its kind)}]
-function bdLinesOf(key, piece) {
-  const out = [], count = { own: 0, more: 0, answers: 0 };
-  for (const [o] of CORE.frame.walk(piece.objects || [])) if (o.t === "text") o.paras.forEach((p, k) => {
-    const words = bdParaWords(p), line = (m, kind, g = 1) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length,
-      at: m.indices ? m.indices[g][0] : m.index + m[0].lastIndexOf(m[g]), was: m[g], kind, ref: `${kind[0]}${key}/${count[kind]++}` });
-    for (const m of words.matchAll(BD_MORE_LINE)) line(m, "more");
-    for (const m of words.matchAll(BD_OWN_LINE)) line(m, "own");
-    for (const m of words.matchAll(BD_ANSWERS_LINE)) { line(m, "answers"); if (m[2]) line(m, "answers", 2); }
-  });
-  return out;
-}
 const bdPageLines = q => orderedPieces(q).filter(([k]) => !k.startsWith("source:")).flatMap(([k, p]) => bdLinesOf(k, p));
 const bdPartOf = key => key === "stem" ? "q" : key;
 const bdBackKept = (id, part) => part === "q" || bdKeeps(id, part);
@@ -175,39 +134,6 @@ function bdBackOf(id) {                                    // what it brings to 
   const order = (q.parts || []).map(p => p.label), rank = x => order.indexOf(x.part);
   const copies = (q.additional || []).map((a, k) => ({ kind: "additional", id, part: a.part, from: a.from || a.part, object: a.object, what: a.kind || "diagram", n: `d${k}` }));
   return [...copies, ...bdPageLines(q).filter(l => l.kind === "more").map(l => bdGraphPage(id, l))].filter(x => bdBackKept(id, x.part)).sort((a, b) => rank(a) - rank(b));
-}
-// A line's words taken out of a para's runs: [from, to) of its words
-function bdCutWords(p, from, to) {
-  let at = 0;
-  p.runs = p.runs.flatMap(r => {
-    const n = (r.lb || r.br ? " " : r.s || "").length, a = at, b = at + n;
-    at = b;
-    if (b <= from || a >= to) return [r];
-    if (!("s" in r)) return [];
-    const s = r.s.slice(0, Math.max(0, from - a)) + r.s.slice(Math.min(n, to - a));
-    return s ? [{ ...r, s }] : [];
-  });
-  while (p.runs.at(-1) && (p.runs.at(-1).lb || p.runs.at(-1).br || p.runs.at(-1).s?.trim() === "")) p.runs.pop();
-}
-const bdShiftUnder = (out, not, foot, dy) => {             // what stands from foot down, moved by dy, the piece with it
-  for (const x of out.objects) if (x !== not && (x.y || 0) >= foot) x.y = round2(x.y + dy);
-  for (const s of out.spaces || []) if (s.y >= foot) s.y += dy;
-  out.h = Math.max(0, (out.h || 0) + dy);
-};
-// A piece without its lines about additional graph paper, what stood under them closed up
-function noMoreLines(piece, style) {
-  const lines = bdLinesOf("", piece).filter(l => l.kind === "more");
-  if (!lines.length) return piece;
-  const out = structuredClone(piece), objs = objectsIn(out.objects);
-  for (const l of lines.reverse()) {                       // (the last first: places in a para stay right)
-    const o = objs.find(x => x.id === l.id), was = CORE.layout.textBox(o, style);
-    bdCutWords(o.paras[l.k], l.from, l.to);
-    if (!bdParaWords(o.paras[l.k]).trim()) o.paras.splice(l.k, 1);
-    const now = o.paras.length ? CORE.layout.textBox(o, style) : 0;
-    if (!o.paras.length) out.objects = out.objects.filter(x => x !== o);
-    bdShiftUnder(out, o, (o.y || 0) + now - 1, now - was);
-  }
-  return out;
 }
 const bdLineHome = (q, a) => { const k = a.part === "q" ? "stem" : a.part; return q.pieces[k] ? k : a.from || "stem"; };   // (the piece a copy's line goes in)
 // A diagram's line, as the papers word it: under the question's words over the diagram, or where its entry says the paper prints
@@ -273,11 +199,7 @@ function bdAdditional(pg) {
   return el;
 }
 const BD_BACK = { top: 90, w: 460, h: 650 };                 // (a diagram's copy on its page, pt: its top, the room it has)
-const bdKept = new WeakMap();                              // (a keep list -> what it draws, keptParts: its lead-ins and what its marks cover)
-const bdKeeps = (id, label) => { const k = BD.keep.get(id); if (!k) return true; if (!bdKept.has(k)) bdKept.set(k, new Set(keptParts(C.byId[id], k))); return bdKept.get(k).has(label); };
 const bdTopic = id => { const k = BD.keep.get(id); return (k && bdLeaves(id).find(p => k.includes(p.label))?.topic) || C.byId[id].topics[0]; };   // (its first part kept's)
-const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
-const bdMarksOf = ids => sum(ids, bdMarks);
 const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
 function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out
   if (!BD.keep.has(id) || !BD.L.relabel) return null;

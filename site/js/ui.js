@@ -163,6 +163,9 @@ const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) => {
   return `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic === "right" ? l + i : i + l}</button>`;
 };
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
+// an item of a pop-up's list (a ⋯ menu): its icon and words, greyed where not allowed, red where it destroys
+const popItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
+  `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
 
 // a part's letter at its depth, as the papers number them: (a), (i), (A); partNamer(labels), as a question's parts letter
 // each level (its first label there: an either/or's A and B, Higher Philosophy's (i) at the top), the house's where it

@@ -1,0 +1,410 @@
+// The paper in hand, the builder's: its questions (state.basket) and the rest of it (BD), added from any page (Add on
+// Browse, a question's page, My library), with its covers' words (CV); each course's saved papers and its paper in hand,
+// kept in this browser; a paper's file, its import, a paper opened, renamed, copied or started afresh (My library's and
+// the builder's). Also what drawing any question needs of a paper's own rules: its lines about pages that only a built
+// paper has (noMoreLines), and a space's ruling (bdSpaceInk, the editor's too). The builder's page, its pages as
+// printed, the covers' editor and the PDFs load when the builder is first opened (build.js: booklet.js, builder.js,
+// cover.js, pdf.js).
+
+// A new paper is a test: the exam's pages (covers, the answer grid and its instructions, blank pages to a booklet's
+// fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question (the maintainer,
+// 2026-11-03); Exam pages in Layout turns the exam's on at once
+const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false, edges: false, relabel: true, source: false,
+                    grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
+const BD = {
+  title: "Untitled paper",
+  zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
+  z: 1,                                // the zoom in use, px per pt
+  view: store.get("bdview") === "spread" ? "spread" : "column",
+  layOpen: false,                      // the layout column, where it opens on demand
+  sideOpen: false,                     // the contents, as a panel over the pages on a narrow screen
+  sel: null,                           // the question picked (in the contents or on the pages)
+  hov: null, hovTimer: 0,              // the question under the pointer
+  sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
+  inview: null,                        // the question being looked at on the pages
+  later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
+  eager: false,                        // every block drawn as the pages are made (a check: builder.test.mjs)
+  book: "1",                           // the booklet in view
+  breaks: new Set(),                   // questions that start a new page
+  pbreaks: new Set(),                  // "id|part": a new page after the part
+  msbreaks: new Set(),                 // questions whose marking starts a new page of the scheme
+  hist: { back: [], ahead: [], sig: null, snap: null, course: null },   // Ctrl+Z: the paper as it was, step by step (bdStep)
+  space: new Map(),                    // "id|part" → answer space set by hand, pt
+  backAt: new Map(),                   // "id|n" → the page the question's n-th line about graph paper names, as laid out (bdRepaged)
+  keep: new Map(),                     // id → the leaf parts kept (none: the whole question)
+  given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
+  choosing: null,                      // the question whose parts are being chosen (in the window)
+  scheme: false,                       // the marking instructions showing in place of the pages
+  answers: false,                      // the answer booklets showing in place of the papers (a course answered in them)
+  books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
+  docs: null, printing: null,          // the Print window: the documents as drawn for it (bdDocs), those ticked,
+  pdfFiles: "each", pdfJob: null,      // and its PDFs: a file for each document or one, the PDFs being made
+  savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
+                                       // an earlier visit), and when
+  current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
+  noClick: false,                      // (the click that ends a drag)
+  L: { ...BD_LAYOUT },
+};
+const BD_LINE = 21;                                        // a line of answer space, pt
+const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
+// a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
+// x origin in the block)
+function bdSpaceInk(style, h, dx = 0) {
+  if (!style || style.k === "blank" || !h) return "";
+  const at = `left:${style.x0 + dx}px;width:${style.x1 - style.x0}px`;
+  if (style.k === "box") return h - style.top - style.pad > 4 ? `<i class="bd-abox" style="${at};top:${style.top}px;height:${h - style.top - style.pad}px"></i>` : "";
+  let out = "";
+  for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
+  return out;
+}
+
+// ---------- the covers' words and layout, kept with the paper (cover.js draws them and edits them) ----------
+const CV_WORDS = { mast: "", date: "", time: "" };       // (the line beside the level is the school's: a prelim, a class test)
+const CV = {
+  words: { ...CV_WORDS },               // the covers' words, the same on both (the title is the paper's name, BD.title)
+  names: {},                            // a booklet's name where it is not the format's
+  off: {},                              // the parts left out, "<booklet>|<part>" (and "answers|official")
+  fieldOrder: null,                     // every detail in its order, on or off (null: the format's, then the rest of CV_FIELDS)
+  fieldOn: null,                        // the details on the cover (null: the format's)
+  own: [],                              // the details of the teacher's own naming, {key, label}
+  partOrder: {},                        // a cover's paragraphs in their order (none: the format's), with the teacher's own
+  texts: {},                            // the teacher's own paragraphs, key ("text-…") -> its words
+  edits: {},                            // a paragraph's words where they are not the format's, "<booklet>|<part>" -> HTML (bold, italic, line breaks)
+  labels: {},                           // a detail's label where it is not CV_FIELDS'
+  widths: {},                           // a detail's box's least width (pt) where it is not CV_FIELDS' (or a custom one's CV_CUSTOM_W)
+  open: false,                          // the editor open
+  adding: false,                        // its field of the teacher's own being named
+  tab: null,                            // the list's tab
+  book: null,                           // the cover shown where they show one at a time (a phone: cvSize)
+  editing: null,                        // the list's row whose words are being changed: "fields:<detail>" or "<booklet>:<part>"
+};
+const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels", "widths"];
+const cvSaved = () => JSON.parse(JSON.stringify(Object.fromEntries(CV_KEPT.map(k => [k, CV[k]]))));   // (kept with a paper)
+function cvLoad(saved = {}) {
+  Object.assign(CV, { words: { ...CV_WORDS, ...saved.words }, names: { ...saved.names }, off: { ...saved.off }, fieldOrder: saved.fieldOrder || null,
+                      fieldOn: saved.fieldOn || null, own: saved.own || [], partOrder: { ...saved.partOrder }, texts: { ...saved.texts },
+                      edits: { ...saved.edits }, labels: { ...saved.labels }, widths: { ...saved.widths }, open: false, editing: null });
+}
+// A cover as kept, from a file or a link (anyone's: nothing in it may run): its parts' keys plain, its words text, a
+// changed paragraph's HTML cleaned as the editor cleans it (bold, italic, line breaks), read inert (DOMParser)
+function cvFromFile(raw) {
+  const KEY = /^[\w|:.@+-]{1,80}$/, o = raw && typeof raw === "object" ? raw : {};
+  const map = (v, val) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {})
+    .filter(([k]) => KEY.test(k)).map(([k, x]) => [k, val(x)]).filter(([, x]) => x != null));
+  const text = x => typeof x === "string" ? x.slice(0, 2000) : null, list = v => Array.isArray(v) ? v.filter(k => typeof k === "string" && KEY.test(k)) : null;
+  return { words: map(o.words, text), names: map(o.names, text), off: map(o.off, x => x === true || null), fieldOrder: list(o.fieldOrder), fieldOn: list(o.fieldOn),
+           own: Array.isArray(o.own) ? o.own.filter(f => KEY.test(f?.key ?? "") && typeof f.label === "string").map(f => ({ key: f.key, label: f.label.slice(0, 200) })) : [],
+           partOrder: map(o.partOrder, list), texts: map(o.texts, text), labels: map(o.labels, text), widths: map(o.widths, x => Number.isFinite(x) ? x : null),
+           edits: map(o.edits, x => typeof x === "string" ? cvClean(new DOMParser().parseFromString(x, "text/html").body) : null) };
+}
+function cvClean(node) {                                   // (changed words as HTML: bold, italic and line breaks kept, nothing else)
+  let out = "";
+  for (const n of node.childNodes) {
+    if (n.nodeType === Node.TEXT_NODE) { out += esc(n.textContent); continue; }
+    if (n.nodeType !== Node.ELEMENT_NODE) continue;
+    const inner = cvClean(n), st = n.style || {};
+    if (n.tagName === "BR") out += "<br>";
+    else if (n.tagName === "B" || n.tagName === "STRONG" || st.fontWeight === "bold" || +st.fontWeight >= 600) out += inner && `<b>${inner}</b>`;
+    else if (n.tagName === "I" || n.tagName === "EM" || st.fontStyle === "italic") out += inner && `<i>${inner}</i>`;
+    else if (n.tagName === "DIV" || n.tagName === "P") out += (out && !out.endsWith("<br>") ? "<br>" : "") + inner;
+    else out += inner;
+  }
+  return out.replace(/(<br>)+$/, "");
+}
+
+// ---------- the paper's questions, from anywhere (Add on Browse, a question's page) ----------
+// A question goes in with the parts the page shows: Browse's left out by its filters or off the current course, a
+// question's page's off the course, those brought back with Show kept (elsewhere: all of it)
+function bdKeepShown(id) {
+  const e = C.byId[id], keep = withRevealed(id, state.page === "browse" ? browseKeep(e) : state.page === "question" ? partsShown(e, null, filterOnCourse()) : null);
+  if (keep) BD.keep.set(id, bdLeaves(id).map(p => p.label).filter(l => keep.includes(l))); else BD.keep.delete(id);
+}
+const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${plural(C.byId[id].marks, "mark")}` : "";
+function toggleBasket(id) {                               // (kept soon after: bdKeepSoon)
+  const had = state.basket.includes(id);
+  state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
+  if (had) BD.keep.delete(id); else bdKeepShown(id);
+  for (const b of $$(`[data-add="${id}"]`)) {
+    b.setAttribute("aria-pressed", String(!had));
+    b.title = had ? "Add to paper" : "In paper";
+    b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
+  }
+  setActiveNav();
+  bdAddingRefresh();
+  if (!had) pulseCount();
+  bdKeepSoon();
+  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper${bdAddedPart(id)}`, () => toggleBasket(id));
+}
+function addToPaper(ids) {                                 // (several: those not in it yet, after the others)
+  const add = ids.filter(id => !state.basket.includes(id));
+  add.forEach(bdKeepShown);
+  state.basket.push(...add); setActiveNav(); bdAddingRefresh(); pulseCount(); bdKeepSoon();
+  toast(`Added ${plural(add.length, "question")} to the paper`);
+}
+
+// ---------- the paper's questions: their sections, the parts kept and their marks ----------
+// The paper's sections in the exam's order, those it has questions in: {k, ids, n (its number among them)} (Section 1
+// and 2: multiple choice and written; Mathematics' Paper 1 and 2: without and with a calculator)
+function paperItems() {
+  const ids = state.basket.filter(id => C.byId[id]);
+  const groups = courseSections().map(([k]) => ({ k, ids: ids.filter(id => sectionOf(C.byId[id]) === k) })).filter(g => g.ids.length)
+    .map((g, i) => ({ ...g, n: i + 1 }));
+  // (multiple choice as a section of its own: in a course whose exam has none, Higher Mathematics' old papers, it is
+  // answered on the question as any other; a tick box is answered there too, no grid)
+  const mcq = courseSections().some(([k]) => k === "mcq") ? ids.filter(id => C.byId[id].type === "mcq") : [];
+  return { groups, mcq, written: ids.filter(id => !mcq.includes(id)), grid: mcq.filter(id => !C.byId[id].ticks), all: groups.flatMap(g => g.ids) };
+}
+const bdLeaves = id => leafParts(C.byId[id]);
+const bdKept = new WeakMap();                              // (a keep list -> what it draws, keptParts: its lead-ins and what its marks cover)
+const bdKeeps = (id, label) => { const k = BD.keep.get(id); if (!k) return true; if (!bdKept.has(k)) bdKept.set(k, new Set(keptParts(C.byId[id], k))); return bdKept.get(k).has(label); };
+const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
+const bdMarksOf = ids => sum(ids, bdMarks);
+
+// ---------- each course's papers: a new course's paper put aside (its papers and the one being built), its own back;
+// the first time in a visit, as this browser kept them (bdKeepNow), else an empty paper ----------
+let bdPapers = null;                                       // the saved papers, {id, title, at, snap}
+const bdShelves = {};
+let bdShelfOf = null;
+onCourse(() => {
+  if (bdShelfOf) {
+    if (bdKeepTimer) bdKeepNow();                          // (the last change kept before the paper is put aside)
+    bdShelves[bdShelfOf] = { papers: bdPapers, snap: bdSnap(), current: BD.current, loadedAt: BD.loadedAt, savedSig: BD.savedSig, savedAt: BD.savedAt };
+  }
+  const shelf = bdShelves[C.id], kept = BK.papers.get(C.id);
+  bdShelfOf = C.id;
+  bdPapers = shelf?.papers || kept?.papers || null;
+  if (shelf) { bdLoad(shelf.snap, shelf.current, shelf.loadedAt); Object.assign(BD, { savedSig: shelf.savedSig, savedAt: shelf.savedAt }); }
+  else if (kept?.hand) bdLoad(kept.hand.snap, kept.hand.current, kept.hand.at, kept.hand.changed);
+  else bdLoad(bdBlank(), null, null);
+  bdKeptSig = bdSig();
+});
+
+// ---------- kept in this browser: each course's saved papers and its paper in hand, one record a course in bank.js's
+// database ("papers", read when the site starts), written soon after a change to the paper in hand, at once when the
+// saved papers change, when the page is hidden, and as it is left (bkLeave); the paper in hand kept with whether it has
+// changes not saved ----------
+let bdKeptSig = null, bdKeepTimer = 0;                    // (the paper in hand as last kept; a write to come)
+function bdKeepNow(leaving = false) {
+  clearTimeout(bdKeepTimer); bdKeepTimer = 0;
+  bdKeptSig = bdSig();
+  const rec = { course: bdShelfOf, papers: bdPaperList(), hand: { snap: bdSnap(), current: BD.current, at: BD.loadedAt, changed: !!BD.current && bdDirty() } };
+  BK.papers.set(rec.course, rec);
+  return leaving ? bkLeave("papers", rec.course, rec) : bkWrite("papers", s => s.put(rec), { key: rec.course });
+}
+// Another tab kept a course's papers (bank.js's channel): its saved papers here are the stored ones; the paper in hand
+// stays this tab's own
+function bdPapersHeard(course, rec) {
+  const list = course === bdShelfOf ? bdPaperList() : bdShelves[course]?.papers;
+  if (list) list.splice(0, list.length, ...(rec?.papers || []));
+  if (rec) BK.papers.set(course, course === bdShelfOf ? { ...rec, papers: list, hand: BK.papers.get(course)?.hand ?? null } : rec);
+  if (state.page === "build") redraw();
+}
+function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
+onRender(bdKeepSoon);
+document.addEventListener("visibilitychange", () => { if (document.hidden && bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig)) bdKeepNow(); });
+addEventListener("pagehide", () => { if (bdShelfOf && (bdKeepTimer || bdSig() !== bdKeptSig || BK.writing.has(`papers ${bdShelfOf}`))) bdKeepNow(true); });   // (before visibilitychange)
+unsavedChecks.push(() => state.page === "build" && state.basket.length && bdDirty());   // (the builder left, reloaded or closed with a paper of questions not saved: the browser asks)
+const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], msbreaks: [], L: { ...BD_LAYOUT } });
+
+// ---------- adding questions: Browse, with a bar at its top back to the paper ----------
+const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${plural(bdMarksOf(paperItems().all), "mark")}`;
+const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
+function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
+onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = false; });
+
+// ---------- keeping the paper: saved when you choose (the builder's Save, Ctrl+S), opened, renamed, copied, a new one ----------
+const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], [...BD.msbreaks], BD.L, BD.title, cvSaved()]);
+const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], msbreaks: [...BD.msbreaks], L: structuredClone(BD.L), cover: cvSaved() });
+const bdPaperList = () => bdPapers ||= [];
+const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? partsMarks(C.byId[id], bdLeaves(id).filter(p => kept.includes(p.label))) : C.byId[id]?.marks || 0); }, 0);
+const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
+// A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
+// questions yet, its only way
+function bdRename(p = null) {
+  let name = p ? p.title : BD.title;
+  const done = () => bdRenameTo(p, name);
+  dialog("Rename the paper", `<label class="field wide"><span class="sr">The paper's name</span><input type="text" id="bd-rename" maxlength="200" value="${esc(name)}" autocomplete="off"></label>`,
+    [["Cancel", "", null], ["Rename", "primary", done]]);
+  const input = $("#bd-rename");
+  input.oninput = () => { name = input.value; };
+  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
+  input.focus(); input.select();
+}
+function bdRenameTo(p, raw) {
+  const title = raw.trim().slice(0, 200) || "Untitled paper", clean = p && p.id === BD.current && !bdDirty();
+  if (!p || p.id === BD.current) BD.title = title;
+  if (p) { p.title = title; p.snap.title = title; if (clean) BD.savedSig = bdSig(); }   // (a saved paper: renamed as saved)
+  bdKeepNow();
+  redraw();
+}
+function bdSaveNow() {                                     // (into the saved papers: this one's entry, or a new one)
+  const list = bdPaperList();
+  let p = list.find(x => x.id === BD.current);
+  if (!p) { p = { id: `paper-${Date.now()}` }; list.push(p); BD.current = p.id; }
+  Object.assign(p, { title: BD.title, at: Date.now(), snap: bdSnap() });
+  BD.savedSig = bdSig();
+  BD.savedAt = p.at;
+  bdKeepNow();
+  bkKeep();                                                // (the browser asked to keep this site's storage)
+}
+function bdCopyOf(snap, title) {                           // a paper's copy, kept with the saved papers -> its title
+  const t = `${title} (copy)`;
+  bdPaperList().push({ id: `paper-${Date.now()}`, title: t, at: Date.now(), snap: { ...snap, title: t } });
+  bdKeepNow();
+  return t;
+}
+function bdAskToSave(then) {                               // (changes not saved: save them first, or leave them) -> whether it asks
+  if (!bdDirty() || !state.basket.length && BD.savedSig == null) { then(); return false; }
+  dialog("Save the changes first?", `<p>“${esc(BD.title)}” has changes not saved.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
+  return true;
+}
+// A paper into the builder: one of the saved papers (current, its id) as saved unless kept with changes not saved,
+// any other (new, shared) not saved yet; a question no longer on the site left out
+function bdLoad(sn, current, at, changed = false) {
+  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
+                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null });
+  state.basket = sn.basket.filter(id => C.byId[id]);
+  cvLoad(sn.cover);
+  Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
+  setActiveNav();
+}
+function bdOpenPaper(id) {
+  const p = bdPaperList().find(x => x.id === id);
+  if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); if (state.page === "build") redraw(); else go("build"); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
+}
+function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
+  bdAskToSave(() => {
+    const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, saved: BD.savedSig, savedAt: BD.savedAt };
+    bdLoad({ ...bdBlank(), L: { ...BD.L } }, null, null);
+    if (state.page === "build") redraw(); else go("build");
+    toast("Started a new paper", () => { bdLoad(before.snap, before.current, before.at); Object.assign(BD, { savedSig: before.saved, savedAt: before.savedAt }); redraw(); });
+  });
+}
+function bdSwapQuestion(from, to) {                        // a question replaced by your copy of it: its parts, space and breaks kept
+  const k = state.basket.indexOf(from);
+  if (k < 0) return;
+  state.basket[k] = to;
+  const key = x => x === from ? to : x.startsWith(`${from}|`) ? `${to}${x.slice(from.length)}` : x;
+  BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
+  BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
+  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key)); BD.msbreaks = new Set([...BD.msbreaks].map(key));
+  for (const f of ["sel", "hov", "choosing", "inview"]) if (BD[f] === from) BD[f] = to;
+  setActiveNav();
+  bdKeepSoon();
+}
+// A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
+// in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
+// cleaned (cvFromFile) -> the paper, or null
+const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
+function bdCleanLayout(raw, base = BD_LAYOUT) {
+  const L = raw && typeof raw === "object" ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
+  return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
+           numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
+           sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
+           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
+           grid: bool("grid"), gridHow: bool("gridHow") };
+}
+function bdCleanSnap(raw, base = BD_LAYOUT) {
+  if (!raw || typeof raw !== "object") return null;
+  const list = v => Array.isArray(v) ? v : [], basket = [...new Set(list(raw.basket).filter(id => typeof id === "string" && BD_ID.test(id)))];
+  const key = k => { if (typeof k !== "string") return false; const [id, part, ...more] = k.split("|"); return !more.length && basket.includes(id) && BD_PART.test(part ?? ""); };
+  const pairs = (v, ok) => list(v).filter(p => Array.isArray(p) && p.length === 2 && ok(...p));
+  return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
+           keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
+           given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
+           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, Math.min(v, PAGE.h))]),
+           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key), msbreaks: list(raw.msbreaks).filter(id => basket.includes(id)),
+           L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
+}
+
+// ---------- paper files: a paper as kept (bdSnap) with the questions of your own it holds, to share or keep; My library's
+// Import puts one in its course's saved papers (docs/format.md, "What the browser keeps: the bank format": a paper file) ----------
+const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
+                                            questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
+const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
+// A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
+// (one list, so a question taken under a new id is renamed everywhere in a paper)
+const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
+function bdRenamed(snap, own) {
+  const key = k => { const i = k.indexOf("|"); return `${own(k.slice(0, i))}${k.slice(i)}`; }, one = { id: own, key };
+  return { ...snap, ...Object.fromEntries(Object.entries(BD_ID_FIELDS).map(([f, how]) => {
+    const [kind, pair] = how.split(" ");
+    return [f, (snap[f] || []).map(v => pair ? [one[kind](v[0]), v[1]] : one[kind](v))];
+  })) };
+}
+// a paper file's paper into its course's saved papers, with the questions of your own it holds (data.known: ids already
+// renamed, a backup's) -> {title, course, id, refused (its questions left out), same (one here already as it is)} or null
+// (not a paper of a course here)
+async function bdImportPaper(data) {
+  const course = SITE.courses.find(c => c.id === data?.course), raw = bdCleanSnap(data?.paper);
+  if (!course || !raw) return null;
+  const { map, refused } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? data.known?.get(id) ?? id;
+  const snap = bdRenamed(raw, own), here = course.id === bdShelfOf;
+  const rec = here ? null : BK.papers.get(course.id) || { course: course.id, papers: bdShelves[course.id]?.papers || [], hand: null };
+  const list = here ? bdPaperList() : rec.papers, same = list.find(p => JSON.stringify(p.snap) === JSON.stringify(snap));
+  if (same) return { title: snap.title, course, id: same.id, refused, same: true };
+  const entry = { id: `paper-${Date.now()}${list.length}`, title: snap.title, at: Date.now(), snap };
+  if (here) { list.push(entry); await bdKeepNow(); }
+  else {                                                   // (another course's: into its record, read when it is next shown)
+    if (bdShelves[course.id] && !bdShelves[course.id].papers) bdShelves[course.id].papers = rec.papers;
+    rec.papers.push(entry);
+    BK.papers.set(course.id, rec);
+    await bkWrite("papers", st => st.put(rec), { key: course.id });
+  }
+  return { title: snap.title, course, id: entry.id, refused };
+}
+
+// ---------- a question's lines about pages of its paper (booklet.js: what a built paper does with them) ----------
+const BD_NUM = "(?:(?:twenty|thirty|forty|fifty)[\\s-]+)?[\\w-]+";   // (a page's number in figures or words, "thirty-four" perhaps over two lines)
+const BD_PAGE_NO = `\\bpage\\s+(${BD_NUM})`;
+const BD_MORE_LINE = new RegExp(`\\(?\\s*additional\\s+graph\\b(?:\\s+paper)?[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
+const BD_OWN_LINE = new RegExp(`(?:square-ruled|graph)\\s+paper\\s+on\\s+${BD_PAGE_NO}`, "gi");
+const BD_ANSWERS_LINE = new RegExp(`\\bspace\\s+below\\s+and\\s+on\\s+pages?\\s+(${BD_NUM})(?:\\s+and\\s+(${BD_NUM}))?`, "gid");
+const bdParaWords = p => p.runs.map(r => (r.lb || r.br ? " " : r.s || "")).join("");
+// a piece's lines about those pages, one a page they name: [{key, id (the text), k (its para), from, to (the line's place in
+// the para's words), at (its page number's), was, kind (own: its graph paper; more: additional; answers: an answer page),
+// ref (which of the piece's lines of its kind)}]
+function bdLinesOf(key, piece) {
+  const out = [], count = { own: 0, more: 0, answers: 0 };
+  for (const [o] of CORE.frame.walk(piece.objects || [])) if (o.t === "text") o.paras.forEach((p, k) => {
+    const words = bdParaWords(p), line = (m, kind, g = 1) => out.push({ key, id: o.id, k, from: m.index, to: m.index + m[0].length,
+      at: m.indices ? m.indices[g][0] : m.index + m[0].lastIndexOf(m[g]), was: m[g], kind, ref: `${kind[0]}${key}/${count[kind]++}` });
+    for (const m of words.matchAll(BD_MORE_LINE)) line(m, "more");
+    for (const m of words.matchAll(BD_OWN_LINE)) line(m, "own");
+    for (const m of words.matchAll(BD_ANSWERS_LINE)) { line(m, "answers"); if (m[2]) line(m, "answers", 2); }
+  });
+  return out;
+}
+// A line's words taken out of a para's runs: [from, to) of its words
+function bdCutWords(p, from, to) {
+  let at = 0;
+  p.runs = p.runs.flatMap(r => {
+    const n = (r.lb || r.br ? " " : r.s || "").length, a = at, b = at + n;
+    at = b;
+    if (b <= from || a >= to) return [r];
+    if (!("s" in r)) return [];
+    const s = r.s.slice(0, Math.max(0, from - a)) + r.s.slice(Math.min(n, to - a));
+    return s ? [{ ...r, s }] : [];
+  });
+  while (p.runs.at(-1) && (p.runs.at(-1).lb || p.runs.at(-1).br || p.runs.at(-1).s?.trim() === "")) p.runs.pop();
+}
+const bdShiftUnder = (out, not, foot, dy) => {             // what stands from foot down, moved by dy, the piece with it
+  for (const x of out.objects) if (x !== not && (x.y || 0) >= foot) x.y = round2(x.y + dy);
+  for (const s of out.spaces || []) if (s.y >= foot) s.y += dy;
+  out.h = Math.max(0, (out.h || 0) + dy);
+};
+// A piece without its lines about additional graph paper, what stood under them closed up
+function noMoreLines(piece, style) {
+  const lines = bdLinesOf("", piece).filter(l => l.kind === "more");
+  if (!lines.length) return piece;
+  const out = structuredClone(piece), objs = objectsIn(out.objects);
+  for (const l of lines.reverse()) {                       // (the last first: places in a para stay right)
+    const o = objs.find(x => x.id === l.id), was = CORE.layout.textBox(o, style);
+    bdCutWords(o.paras[l.k], l.from, l.to);
+    if (!bdParaWords(o.paras[l.k]).trim()) o.paras.splice(l.k, 1);
+    const now = o.paras.length ? CORE.layout.textBox(o, style) : 0;
+    if (!o.paras.length) out.objects = out.objects.filter(x => x !== o);
+    bdShiftUnder(out, o, (o.y || 0) + now - 1, now - was);
+  }
+  return out;
+}

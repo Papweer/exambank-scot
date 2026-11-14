@@ -549,7 +549,7 @@ marks set its row's max mark (`dtSetMarks`).
 | `site/css/editor.css` | Classes `ed-`, `ea-`, `dt-` |
 
 The scripts are plain scripts in the shared scope, bundled as `edit.js` (`EDITOR` in build.py) and loaded on first open
-(`loadEditor`). They use the core through `CORE` and the pages' helpers. localStorage: `ed-snap`, `ed-parts`,
+(`loadEditor`, `loadPart`). They use the core through `CORE` and the pages' helpers. localStorage: `ed-snap`, `ed-parts`,
 `ed-layout`, `ed-fxtab`, `ed-hidems`, `ed-trimsp`.
 
 ## Tests

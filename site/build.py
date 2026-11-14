@@ -10,6 +10,7 @@ site/publish.py):
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
     build/edit.<v>.js                      the question editor's scripts (EDITOR), loaded when it is first opened
+    build/build.<v>.js                     the paper builder's (BUILDER: its page, booklets, covers and PDFs), likewise
     build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
@@ -92,10 +93,13 @@ LOGO = {"sheet": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}, pages: {name: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme", "speech"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "zoom.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js",
-           "booklet.js", "builder.js", "pdf.js", "cover.js", "library.js", "home.js"]
+           "paper.js", "library.js", "home.js"]
+BUILDER = ["booklet.js", "builder.js", "pdf.js", "cover.js"]
 EDITOR = ["editor.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it;
-                                                                 #  the editor's, edit.js, loaded after app.js when it is first opened)
+                                                                 #  the builder's, build.js, and the editor's, edit.js, loaded
+                                                                 #  after app.js when each is first opened: PARTS)
+PARTS = {"builder": ("build", BUILDER), "editor": ("edit", EDITOR)}   # (SITE.parts' name -> its file's name and scripts)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
           "home.css", "editor.css"]
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
@@ -109,7 +113,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "edit.*.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.js", "edit.*.js", "build.*.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
               "faces"]
@@ -181,7 +185,7 @@ def css_without_comments(src):
 
 def minified(src):
     """A script minified by esbuild (package.json's): its spaces out, its syntax shortened and its functions' own names
-    shortened; its top level's names kept, since the site's scripts share one scope (app.js and edit.js) and the tests
+    shortened; its top level's names kept, since the site's scripts share one scope (app.js, build.js and edit.js) and the tests
     call them (the core's modules are function scopes, so theirs go short too). About 10% fewer bytes sent (Lighthouse,
     2026-11-04)."""
     return subprocess.run([str(ROOT / "node_modules" / ".bin" / "esbuild"), "--loader=js", "--minify", "--legal-comments=none"],
@@ -753,18 +757,21 @@ def write_licences(out):
 
 
 def write_app(courses, out):
-    """app.js, edit.<v>.js (the editor's scripts: app.js loads it when the editor is first opened), app.css and
-    the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
+    """app.js, build.<v>.js and edit.<v>.js (the builder's and the editor's scripts: app.js loads each when it is first
+    opened), app.css and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
     faces, files = paper_fonts(out)
-    editor = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR)).encode()
-    edit = f"edit.{version(editor)}.js"                                  # (named by what it holds, as the data files are: a tab from
-    (out / edit).write_bytes(editor)                                       #  before a deploy finds it gone, app.js siteUpdated)
+    parts = {}
+    for part, (stem, scripts) in PARTS.items():
+        data = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in scripts)).encode()
+        name = f"{stem}.{version(data)}.js"                              # (named by what it holds, as the data files are: a tab from
+        (out / name).write_bytes(data)                                     #  before a deploy finds it gone, app.js siteUpdated)
+        parts[part] = f"{name}?v={version(data)}"
     site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
-            "editor": f"{edit}?v={version(editor)}",
+            "parts": parts,                                                                  # (the builder's and the editor's scripts)
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)
@@ -1178,7 +1185,7 @@ def main(out=OUT):
         write_pages(out, template, meta, info, cards[meta["id"]])
     check_limits(out)
     (out / "index.html").write_text(start_page(template, courses, cards[""]))   # (the last file: tests/serve.mjs waits for it)
-    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {next(out.glob('edit.*.js')).stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
+    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, build.js {next(out.glob('build.*.js')).stat().st_size / 1e6:.2f} MB, edit.js {next(out.glob('edit.*.js')).stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
 
 
 if __name__ == "__main__":

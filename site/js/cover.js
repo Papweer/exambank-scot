@@ -11,44 +11,6 @@
 // tab (the details' boxes to Details, a cover's paragraphs to its own): only the open tab's part is worked on there,
 // and any other lights up on hover with "Click to edit" over it, a click opening its tab. Classes start cv-.
 
-const CV_WORDS = { mast: "", date: "", time: "" };       // (the line beside the level is the school's: a prelim, a class test)
-const CV = {
-  words: { ...CV_WORDS },               // the covers' words, the same on both (the title is the paper's name, BD.title)
-  names: {},                            // a booklet's name where it is not the format's
-  off: {},                              // the parts left out, "<booklet>|<part>" (and "answers|official")
-  fieldOrder: null,                     // every detail in its order, on or off (null: the format's, then the rest of CV_FIELDS)
-  fieldOn: null,                        // the details on the cover (null: the format's)
-  own: [],                              // the details of the teacher's own naming, {key, label}
-  partOrder: {},                        // a cover's paragraphs in their order (none: the format's), with the teacher's own
-  texts: {},                            // the teacher's own paragraphs, key ("text-…") -> its words
-  edits: {},                            // a paragraph's words where they are not the format's, "<booklet>|<part>" -> HTML (bold, italic, line breaks)
-  labels: {},                           // a detail's label where it is not CV_FIELDS'
-  widths: {},                           // a detail's box's least width (pt) where it is not CV_FIELDS' (or a custom one's CV_CUSTOM_W)
-  open: false,                          // the editor open
-  adding: false,                        // its field of the teacher's own being named
-  tab: null,                            // the list's tab
-  book: null,                           // the cover shown where they show one at a time (a phone: cvSize)
-  editing: null,                        // the list's row whose words are being changed: "fields:<detail>" or "<booklet>:<part>"
-};
-const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels", "widths"];
-const cvSaved = () => JSON.parse(JSON.stringify(Object.fromEntries(CV_KEPT.map(k => [k, CV[k]]))));   // (kept with a paper)
-function cvLoad(saved = {}) {
-  Object.assign(CV, { words: { ...CV_WORDS, ...saved.words }, names: { ...saved.names }, off: { ...saved.off }, fieldOrder: saved.fieldOrder || null,
-                      fieldOn: saved.fieldOn || null, own: saved.own || [], partOrder: { ...saved.partOrder }, texts: { ...saved.texts },
-                      edits: { ...saved.edits }, labels: { ...saved.labels }, widths: { ...saved.widths }, open: false, editing: null });
-}
-// A cover as kept, from a file or a link (anyone's: nothing in it may run): its parts' keys plain, its words text, a
-// changed paragraph's HTML cleaned as the editor cleans it (bold, italic, line breaks), read inert (DOMParser)
-function cvFromFile(raw) {
-  const KEY = /^[\w|:.@+-]{1,80}$/, o = raw && typeof raw === "object" ? raw : {};
-  const map = (v, val) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {})
-    .filter(([k]) => KEY.test(k)).map(([k, x]) => [k, val(x)]).filter(([, x]) => x != null));
-  const text = x => typeof x === "string" ? x.slice(0, 2000) : null, list = v => Array.isArray(v) ? v.filter(k => typeof k === "string" && KEY.test(k)) : null;
-  return { words: map(o.words, text), names: map(o.names, text), off: map(o.off, x => x === true || null), fieldOrder: list(o.fieldOrder), fieldOn: list(o.fieldOn),
-           own: Array.isArray(o.own) ? o.own.filter(f => KEY.test(f?.key ?? "") && typeof f.label === "string").map(f => ({ key: f.key, label: f.label.slice(0, 200) })) : [],
-           partOrder: map(o.partOrder, list), texts: map(o.texts, text), labels: map(o.labels, text), widths: map(o.widths, x => Number.isFinite(x) ? x : null),
-           edits: map(o.edits, x => typeof x === "string" ? cvClean(new DOMParser().parseFromString(x, "text/html").body) : null) };
-}
 // Every detail has a place in the order, on or off, so turning one on puts it there (not at the end): by default the
 // format's in their order, each of the others after the one before it in CV_FIELDS
 function cvFieldOrder() {
@@ -207,20 +169,6 @@ function cvEditor(ed) {
   const made = cvMade(where, key);
   return `<div class="cv-edit"><div class="cv-edtext" data-cved="${esc(ed)}" contenteditable="true" spellcheck="true">${cvWords(where, key)}</div>${bar(CV.edits[`${where}|${key}`] != null, true)}
     ${/\d/.test(made) ? `<p class="hint cv-ednote">Once changed, its marks and page numbers no longer follow the paper.</p>` : ""}</div>`;
-}
-function cvClean(node) {                                   // (changed words as HTML: bold, italic and line breaks kept, nothing else)
-  let out = "";
-  for (const n of node.childNodes) {
-    if (n.nodeType === Node.TEXT_NODE) { out += esc(n.textContent); continue; }
-    if (n.nodeType !== Node.ELEMENT_NODE) continue;
-    const inner = cvClean(n), st = n.style || {};
-    if (n.tagName === "BR") out += "<br>";
-    else if (n.tagName === "B" || n.tagName === "STRONG" || st.fontWeight === "bold" || +st.fontWeight >= 600) out += inner && `<b>${inner}</b>`;
-    else if (n.tagName === "I" || n.tagName === "EM" || st.fontStyle === "italic") out += inner && `<i>${inner}</i>`;
-    else if (n.tagName === "DIV" || n.tagName === "P") out += (out && !out.endsWith("<br>") ? "<br>" : "") + inner;
-    else out += inner;
-  }
-  return out.replace(/(<br>)+$/, "");
 }
 function cvOpen() {
   CV.open = true;

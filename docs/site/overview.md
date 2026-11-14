@@ -51,7 +51,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 | `robots.txt` | Every address open but the app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About), and the sitemap | `write_headers` |
 | `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
 | `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
-| `edit.<v>.js` | The editor's scripts in `EDITOR` order (`SITE.editor`) | `write_app` |
+| `build.<v>.js`, `edit.<v>.js` | The builder's scripts in `BUILDER` order and the editor's in `EDITOR` order (`PARTS`, `SITE.parts`) | `write_app` |
 | `app.css` | `@font-face` rules, then `STYLES` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)), each face two files on their `unicode-range`: `FONT_CORE`'s characters (Latin, punctuation, the two-width signs and the commonest others) and `-more`, the rest, fetched only for text that draws one. No kerning pair may span the two (the build stops) | `paper_fonts`, `font_part` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
@@ -68,7 +68,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 
 On the way:
 
-- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course and question files and `edit.<v>.js` are
+- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course and question files, `build.<v>.js` and `edit.<v>.js` are
   named by it, so a tab from before a deploy asks for a file the host lacks and gets the page (`replaced`,
   `siteUpdated`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
   the page) and nothing is unsaved (`unsavedChecks`), that address loads anew in the new version; otherwise a toast
@@ -133,9 +133,12 @@ An id is `<folder>_<year>_p<part>_q<n>`. The fragment is read once and removed.
 
 ## How the code is put together
 
-Plain scripts in one scope, in `SCRIPTS` then `EDITOR` order. A file's top level may use only what comes before.
-`edit.js` loads when the editor first opens (`loadEditor`, `withEditor`): nothing may call into it before, and what My
-library shares with it is in `bank.js`. The core (`site/js/core/`) is ES modules, bundled as `CORE`.
+Plain scripts in one scope, in `SCRIPTS` order, then `BUILDER` and `EDITOR` as they load. A file's top level may use
+only what comes before. Two parts load when their page first opens (`PARTS`, `loadPart`; `render` fetches a page's part
+beside its questions): `build.js`, the builder, and `edit.js`, the editor (`loadEditor`, `withEditor`). Nothing may call
+into a part before it loads: what other pages share with the builder (the paper in hand, saved papers, paper files) is in
+`paper.js`, and what My library shares with the editor is in `bank.js`. The core (`site/js/core/`) is ES modules,
+bundled as `CORE`.
 
 | Script | What it holds |
 |---|---|
@@ -148,8 +151,10 @@ library shares with it is in `bank.js`. The core (`site/js/core/`) is ES modules
 | `nav.js` | The bar, pop-ups, settings, picker |
 | `themes.js` | Schemes, theme menu, font |
 | `browse.js` | Browse, a question's page, the filters, `partsShown` |
-| `practice.js`, `booklet.js`, `builder.js`, `cover.js`, `library.js`, `home.js` | Their pages |
-| `editor.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edspace.js`, `edpage.js` | The editor |
+| `practice.js`, `library.js`, `home.js` | Their pages |
+| `paper.js` | The paper in hand (`BD`, `CV`, `state.basket`), Add to paper, each course's saved papers kept, paper files; a question's lines about its paper's pages (`noMoreLines`) |
+| `booklet.js`, `builder.js`, `pdf.js`, `cover.js` (`build.js`) | The builder's pages as printed, its page, Download PDF, the covers |
+| `editor.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edspace.js`, `edpage.js` (`edit.js`) | The editor |
 
 Stylesheets are in `STYLES`; `structure.css` holds shared components and each palette entry's role.
 
@@ -204,7 +209,7 @@ upright, spreads side by side.
 | `glyphs.<v>.json` | The first relationship drawn (Browse's filters, a question's Formulas) | `loadGlyphs`, `relHtml`, `addGlyphs` |
 | `principles.json` | With the first question | `loadPrinciples`, `rulesOf` |
 | `res/*` | When a sheet is shown | `sheetPages` |
-| `edit.js` | The editor first opened | `loadEditor` |
+| `build.js`, `edit.js` | The builder, the editor first opened | `loadPart` |
 | `mathjax/…`, `mathlive/…` | The first formula opened | `edmaths.js` |
 | `qrcode/qrcode.js` | The first QR code | `qrInto`, `loadScript` |
 | `pdf-lib/…`, the sqa TTFs (`SITE.faces`) | Download PDF | `pdfLoad`, `pdfFont` |

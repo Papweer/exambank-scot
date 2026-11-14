@@ -155,7 +155,7 @@ function edPageHtml() {
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
 // ⋯: what the bar keeps out of sight (Discard changes: only with some)
-const edMoreHtml = () => `<div class="pop-list">${ED.isNew ? "" : bdItem('data-ed="orig"', ED.showOrig ? "Back to your copy" : "Show the original", "eye")}${bdItem('data-ed="leave"', "Discard changes", "trash", { ok: edDirty(), danger: true })}</div>`;
+const edMoreHtml = () => `<div class="pop-list">${ED.isNew ? "" : popItem('data-ed="orig"', ED.showOrig ? "Back to your copy" : "Show the original", "eye")}${popItem('data-ed="leave"', "Discard changes", "trash", { ok: edDirty(), danger: true })}</div>`;
 function edDrawer(which) {                                  // (narrower screens: the panel over the page)
   ED.drawer = which;
   $(".ea-side")?.classList.toggle("open", which === "item");

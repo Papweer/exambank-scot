@@ -153,7 +153,7 @@ web("an either/or question is worth one alternative's marks; marking one greys t
   for (const [l, m] of second) await page.click(`.pr-nums[data-part="${l}"] .pr-num[data-v="${m}"]`);
   assert.equal(await greyed(), but(1), "both marked: the lower greyed");
   assert.deepEqual(await page.evaluate(() => [prScore(PR.run.items[0]), prOf(PR.run.items[0])]), [e.marks, e.marks]);
-  const total = await page.evaluate(id => { state.basket = [id]; const t = bdTally().total; state.basket = []; return t; }, e.id);
+  const total = await page.evaluate(async id => { await loadPart("builder"); state.basket = [id]; const t = bdTally().total; state.basket = []; return t; }, e.id);
   assert.ok(Math.abs(total - e.marks) < 1e-9, `the builder's breakdown: ${total}`);
 });
 

@@ -339,8 +339,8 @@ Decisions: no list of its own, no spaced repetition, marks optional.
 
 ## The paper builder
 
-Code: `builder.js`, `booklet.js`, `cover.js`, `builder.css`. Address: `/<course>/build`. State `BD` (with
-`state.basket`), per course. No heading: the title is the cover's.
+Code: `builder.js`, `booklet.js`, `cover.js`, `pdf.js` (loaded with the page: `build.js`), `paper.js` (the paper in hand,
+its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (with `state.basket`), per course. No heading: the title is the cover's.
 
 ### The frame (`renderBuild`)
 
@@ -553,7 +553,7 @@ supplementary sheet whose acknowledgements its pages do not print. Only kept par
 ## Covers and the cover editor
 
 Code: `cover.js` (`cvCover`, `cvOpen`, `cvSections`, `cvFit`), `cover.css`. State `CV`, saved with the paper
-(`cvSaved`).
+(`cvSaved`, `paper.js`).
 
 ### The covers
 

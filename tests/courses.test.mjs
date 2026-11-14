@@ -2,8 +2,11 @@
 // two papers with and without a calculator, a choice of sections, the mathematics family's papers and old Higher's
 // multiple choice, sciences of two papers, data booklets and worksheets, History's and Geography's marking instructions,
 // and the four families' booklets.
-import { web, visit, go, until, idle, assert } from "./site.mjs";
+import { web as webOf, visit, go, until, idle, assert } from "./site.mjs";
 import fs from "node:fs";
+
+// each test with the builder's scripts in as it opens a page: they are called before the builder is opened, which loads them
+const web = (name, options, fn) => typeof options === "function" ? webOf(name, { parts: ["builder"] }, options) : webOf(name, { parts: ["builder"], ...options }, fn);
 
 // each booklet built of the paper in hand: its key, name, kinds of pages, sections' heads and cover's words
 const booklets = (page, answers = false) => page.evaluate(answers => {

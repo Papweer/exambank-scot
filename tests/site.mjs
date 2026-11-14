@@ -74,12 +74,15 @@ export async function openContext({ viewport = { width: 1400, height: 900 }, tou
 
 const slug = s => s.replace(/[^a-z0-9]+/gi, "-").slice(0, 80);
 
-// A browser test: fn(page, {ctx, base, newPage}) with a fresh page (at `at`, an address under the site, when given)
+// A browser test: fn(page, {ctx, base, newPage}) with a fresh page (at `at`, an address under the site, when given;
+// `parts`: the parts loaded as each address is visited, for a test calling into them before their page loads them,
+// app.js PARTS)
 export function web(name, options, fn) {
   if (typeof options === "function") [options, fn] = [{}, options];
-  const { at, timeout = 90000, ...rest } = options;
+  const { at, timeout = 90000, parts = [], ...rest } = options;
   test(name, { timeout }, async () => {
     const s = await openContext(rest);
+    s.page.parts = parts;
     try {
       if (at) await visit(s.page, at);
       await fn(s.page, s);
@@ -121,6 +124,7 @@ export async function visit(page, at) {
   const [course, pg] = at.split("/");
   if (!course || course === "about") await until(page, () => typeof SITE !== "undefined" && document.querySelector("#main > *"), null, "the page");
   else await until(page, ([c, p]) => typeof C !== "undefined" && C?.id === c && (!p || state.page === p) && document.querySelector("#main > *"), [course, pg], `${at} drawn`);
+  if (page.parts?.length) await page.evaluate(parts => Promise.all(parts.map(p => loadPart(p))), page.parts);
   await idle(page);
 }
 // the app's own move to a page (`go`), what the page holds kept

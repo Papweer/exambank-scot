@@ -1,4 +1,4 @@
-// Your own questions, kept in this browser (IndexedDB, with the builder's papers: builder.js): copies of the bank's
+// Your own questions, kept in this browser (IndexedDB, with the builder's papers: paper.js): copies of the bank's
 // questions and questions made from scratch, each course's its own (docs/site/editor.md). One of yours is a question in the bank's format
 // (origin "local", created and modified; a copy's derived_from: the bank question's id and version), its drawings
 // and pictures inside it as data URLs, so it stays as it is whatever happens to the bank's; with it, its last 10
@@ -12,7 +12,7 @@
 
 const BK_DB = "question-bank", BK_VERSIONS = 10;
 const BK = { db: null, recs: new Map(), drafts: new Map(), papers: new Map(), toData: new Map(), toUrl: new Map(), writing: new Map() };   // recs: id -> {q, versions};
-                                                           // papers: course -> {course, papers, hand} (builder.js); writing: "store key" -> writes not ended
+                                                           // papers: course -> {course, papers, hand} (paper.js); writing: "store key" -> writes not ended
 
 // ---------- the database ----------
 const bkReq = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
@@ -359,7 +359,7 @@ const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...
                             (course === bdShelfOf ? bdPaperList() : BK.papers.get(course)?.papers || []).map(p => ({ course, title: p.title, snap: p.snap }))),
                           assets: {} });
 const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
-async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other, courses}
+async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: paper.js), other, courses}
   let added = 0, refused = 0, other = 0;
   const papers = [], courses = {};                         // (courses: how many went to each course)
   for (const f of files) {

@@ -767,10 +767,10 @@ function ptActsHtml(k, page) {                               // a part's tools, 
   }).join("") + iconbtn("more", `${label(k)}: duplicate, delete…`, `data-pt="rowmenu" data-k="${k}" aria-haspopup="true"`);
 }
 function ptRowMenu(key) {                                    // a row's menu (⋯, a right click, a long press), each item naming what it makes
-  const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return bdItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
+  const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return popItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
   return `<div class="pop-list">${item(PT_OPS.addAfter(key), "after", "plus", `Add a part after ${label(key)}`)}${ptDepth(key) < PT_MAX ? item(PT_OPS.addSub(key), "sub", "subadd", `Add a sub-part of ${label(key)}`) : ""}
     <div class="pop-sep">${item(PT_OPS.move(key, -1), "up", "up", "Move up")}${item(PT_OPS.move(key, 1), "down", "down", "Move down")}${item(PT_OPS.indent(key), "indent", "right", "In a level")}${item(PT_OPS.outdent(key), "outdent", "left", "Out a level")}</div>
-    <div class="pop-sep">${item(PT_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${(ED.q.parts || []).length === 1 ? bdItem(`data-pt="op" data-op="whole" data-k="${key}"`, "Make it the question itself", "group") : ""}${item(null, "remove", "trash", `Delete ${label(key)}${ptLead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
+    <div class="pop-sep">${item(PT_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${(ED.q.parts || []).length === 1 ? popItem(`data-pt="op" data-op="whole" data-k="${key}"`, "Make it the question itself", "group") : ""}${item(null, "remove", "trash", `Delete ${label(key)}${ptLead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
 }
 
 // ---------- where a new part can go: at each place between two parts, a part at each level that place is at (after
