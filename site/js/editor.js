@@ -327,13 +327,17 @@ function edRestore(snap) {
   if (ET) { const o = txObj(); if (o) { ET.a = txClamp(o, ET.a); ET.f = txClamp(o, ET.f); } else ET = null; }   // (the text typed in shorter, or gone)
   edRefresh();
 }
-function edUndo() { if (!ED.undo.length) return; const was = edSnap(); ED.redo.push(was); ED.lastMerge = null; const to = ED.undo.pop(); edRestore(to); edShowChange(was, to); }
+function edStep(from, to) {                                // (undo: from the undo list onto redo's; redo the other way)
+  if (!from.length) return;
+  const was = edSnap(), now = from.pop();
+  to.push(was); ED.lastMerge = null; edRestore(now); edShowChange(was, now);
+}
+const edUndo = () => edStep(ED.undo, ED.redo), edRedo = () => edStep(ED.redo, ED.undo);
 // a toast's Undo: the step it names, only while that step is still the last
 function edUndoThis() {
   const top = ED.undo.at(-1);
   return () => ED.undo.at(-1) === top ? edUndo() : toast("Something was changed after it: undo from the bar");
 }
-function edRedo() { if (!ED.redo.length) return; const was = edSnap(); ED.undo.push(was); ED.lastMerge = null; const to = ED.redo.pop(); edRestore(to); edShowChange(was, to); }
 // An undo or redo off the screen: the page scrolled to what it changed, the topmost of it in the first sheet it changed
 // (what compacting moved under it is further down). A thing it took away: where that stood.
 function edShowChange(was, to) {
