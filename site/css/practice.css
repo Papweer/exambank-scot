@@ -41,6 +41,7 @@
 .pr-left { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface0); color: var(--subtext0); font-weight: 600; white-space: nowrap; --icon: 14px; }
 .pr-left[data-done="true"] { color: var(--ok-ink); }
 .pr-src .chips { gap: 4px; }
+.pr-what .pr-similar { margin: -4px var(--pad) 0; }   /* (under What: where its choices came from) */
 
 /* ---------- one at a time: the answer beside the question (a written one the whole width until its scheme shows) ---------- */
 .pr-desk:empty { min-height: 160px; }                     /* (until it is drawn) */

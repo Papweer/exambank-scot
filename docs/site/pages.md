@@ -287,7 +287,7 @@ Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<cours
 
 - **With marks:** Your marks and Marks lost, with Practise similar questions; By topic, most lost first; each question,
   with Similar. A partly marked question is grey.
-- **Similar** (`similarTo`): same topics, not in the set, untried first, shuffled, at most 10.
+- **Similar** (`pr-similar`): the setup with its own filters set: the topics marks were lost on, and Not tried (so none of the set). A line under What says so while any filter is on, and Back to results is in the head, until a set starts (`PR.similar`).
 - **Without marks:** "Set done".
 - **Actions:** Do them again, New set.
 

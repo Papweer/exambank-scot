@@ -217,3 +217,15 @@ web("material that sets the scene stays closed in Practice, its button the tab; 
   await until(page, () => state.arg === "results" && document.querySelector(".main .pagehead"));
   assert.ok(await page.evaluate(() => !PR.sheet && !$("#pr-sheets")));
 });
+web("Practise similar questions sets the setup's own filters: the topics marks were lost on, not tried, so none of the set; as many as asked for", { at: "higher-physics/practice" }, async page => {
+  await run(page, es => es.filter(e => e.type === "written").slice(0, 3), { mode: "one", name: "Lost" });
+  await until(page, () => document.querySelector(".main .sheet"));
+  await page.evaluate(() => { const R = PR.run; for (const it of R.items) { R.done[it.id] = true; const m = R.pgot[it.id] = {}; for (const p of markParts(it)) m[p.label] = 0; noteScore(it); } R.finished = true; go("practice", "results"); });
+  await until(page, () => document.querySelector(".pr-stats"));
+  const lost = await page.evaluate(() => $('.pr-stats [data-act="pr-similar"]').dataset.topics.split(" ").sort());
+  await page.click('.pr-stats [data-act="pr-similar"]');
+  await until(page, () => document.querySelector(".pr-what .pr-similar"));
+  await page.click('[data-act="pr-count"][data-v="20"]');
+  assert.deepEqual(await page.evaluate(() => ({ topics: [...PR.sel.topic].sort(), inSet: prPool().filter(e => PR.run.items.some(it => it.id === e.id)).length, n: prChosen().length })),
+                   { topics: lost, inSet: 0, n: 20 });
+});

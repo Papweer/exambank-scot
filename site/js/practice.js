@@ -12,6 +12,7 @@
 // ---------- the setup ----------
 const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse, parts}; null: the filters below
+  similar: false,                                          // the filters set by the results' Practise similar (until a set starts)
   sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
@@ -21,7 +22,7 @@ const PR = {
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
   marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
 };
-perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
+perCourse(PR, () => ({ src: null, similar: false, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
 // A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
 // section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
 function prCustom() {
@@ -120,10 +121,10 @@ function startRun(list, { match = null, parts = e => prParts(e, match), mode = P
              chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
   R.limit = Math.round(sum(items, it => itemMarks(it) * pace(sectionOf(C.byId[it.id]))) * PR_FACTOR[R.timer]);
-  PR.showQ = null;
+  PR.showQ = null; PR.similar = false;
   go("practice", "do");
 }
-function practiseFrom(src) {                               // questions sent from Browse, the paper or results: to the setup
+function practiseFrom(src) {                               // questions sent from Browse or the paper: to the setup
   prSource(src);
   go("practice");
 }
@@ -299,7 +300,8 @@ function renderSetup(main) {
   const going = R && !R.finished;
   const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Carry on with your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
       ${btn("Carry on", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
-  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont)}
+  const back = PR.similar && R?.finished ? btn("Back to results", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="results"' }) : "";
+  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont + back)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
       <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;   // (the set going: beside the heading; Start under How)
 }
@@ -350,6 +352,7 @@ const PR_MAIN = ["topic", "type", "hard", "practice", "starred"];   // (the filt
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
   const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR));
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
+    ${PR.similar && clearable(PR) ? `<p class="hint pr-similar">Chosen from your results: the topics you lost marks on, not tried yet.</p>` : ""}
     <div class="panel-body">${allFiltersBtn(others.length)}
       ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
       ${othersInUse(others, PR)}</div></section>`;
@@ -628,11 +631,6 @@ function renderResults(main) {
   main.innerHTML = `${head}<div class="pr-results">${stats}${byTopic}${list}</div>`;
   if (PR.resultsY) { const y = PR.resultsY; PR.resultsY = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }   // (back from a question: where you were)
 }
-function similarTo(topics) {                               // questions on these topics, not in this set: untried first, then lost before
-  const inSet = new Set(PR.run.items.map(it => it.id)), want = new Set(topics), rank = { new: 0, lost: 1, unmarked: 2, full: 3 };
-  const pool = C.entries.filter(e => !inSet.has(e.id) && e.in_spec !== "no" && [...allTopics(e)].some(t => want.has(t)));
-  return prShuffled(pool, Date.now()).sort((a, b) => rank[recState(a.id)] - rank[recState(b.id)]).slice(0, 10).map(e => e.id);
-}
 
 // ---------- the sheets beside the questions ----------
 function renderSheets() {
@@ -809,11 +807,9 @@ document.addEventListener("click", ev => {
     case "pr-again": { const was = new Map(R.items.map(it => [it.id, it.parts]));   // (the same parts again)
       return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, parts: e => was.get(e.id), mode: R.mode, timer: R.timer, name: R.name }); }
     case "pr-new": PR.src = null; return go("practice");
-    case "pr-similar": {
-      const topics = d.topics.split(" "), ids = similarTo(topics);
-      if (!ids.length) return toast("No similar questions left to practise");
-      return practiseFrom({ from: "similar", ids, name: `Similar questions: ${topics.map(shortTopic).join(", ")}`, match: { topics } });
-    }
+    case "pr-similar":                                     // (the setup's own filters: the topics marks were lost on, not tried; as many as asked for)
+      Object.assign(PR, { src: null, similar: true, sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), count: "10", order: "shuffle", mcFirst: false, seed: newSeed() });
+      return go("practice");
     case "pr-sheet":
       if (d.all != null) { if (!PR.sheet) return setSheet(d.v); if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (a phone's Sheets: open or shut)
       if (d.supp != null && isSide(PR.sheet)) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
