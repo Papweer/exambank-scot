@@ -87,7 +87,7 @@ const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 // A flipped scheme: every Mantle background but the bar takes Surface 0, what takes Surface 0 in it Base (a chosen tab
 // there Surface 0), and what is pointed at there Mantle.
 const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
-  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course`;
+  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit`;
 function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
   // (--hover-on-mantle: what is filled Surface 0, pointed at, where that has turned Base: Mantle. --tab-on-mantle:

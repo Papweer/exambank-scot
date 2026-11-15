@@ -34,12 +34,35 @@ def headers_for(directory, path):
     return out
 
 
+def redirect_for(directory, path):
+    """Where the build's _redirects sends a path (Cloudflare's: a line of the old path, the new and the status; a :name
+    in the old path one part of it, put where the new names it), read afresh -> (status, location) or None"""
+    try:
+        lines = open(os.path.join(directory, "_redirects"), encoding="utf-8").read().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        old, new, *code = line.split()
+        if m := re.fullmatch(re.sub(r":(\w+)", r"(?P<\1>[^/]+)", old), path):
+            return int(code[0]) if code else 302, re.sub(r":(\w+)", lambda k: m.group(k.group(1)), new)
+    return None
+
+
 class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         self.asked = urlsplit(self.path).path
-        if not os.path.exists(self.translate_path(self.path)):   # (an address with a page of its own, x.html, as Workers serves
-            page = urlsplit(self.path).path.rstrip("/") + ".html"  #  it: build.py's write_pages; any other address: the page, 200)
-            self.path = page if page != ".html" and os.path.isfile(self.translate_path(page)) else "/index.html"
+        if moved := redirect_for(self.directory, self.asked):
+            self.send_response(moved[0])
+            self.send_header("Location", moved[1])
+            self.end_headers()
+            return None
+        page = self.asked.rstrip("/") + ".html"            # (an address with a page of its own, x.html, as Workers serves it:
+        if page != ".html" and os.path.isfile(self.translate_path(page)):   #  build.py's write_pages, even beside a folder x/;
+            self.path = page                               #  any other address without a file: the page, 200)
+        elif not os.path.exists(self.translate_path(self.path)):
+            self.path = "/index.html"
         return super().send_head()
 
     def end_headers(self):

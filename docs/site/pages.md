@@ -118,12 +118,18 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 ## The start page
 
-Code: `home.js`, `home.css`. Address: `/<course>/home`.
+Code: `home.js`, `home.css`. Address: `/<course>`. Every gap is `--gap`.
 
 - **The course**: its name with Change course, and figures: questions, papers, years, each section's questions
   (`hmCourse`), as words, since a tile looks like a button.
-- **Four cards, one per page**, in the bar's order (`HM_PAGES`), two to a row; in one row where two would run past the
-  foot (`hmFit`), one to a row below 560 px. The foot has its own line (`SITE_WORDS`).
+- **Three cards** in the bar's order (`HM_PAGES`): Browse, Practice and the Paper builder, all alike, since teachers come
+  for papers as students come to practise. One column below 720 px. **My library** is a line under them.
+- **The topics** (`hmTopics`): a card per unit on the course, its head tinted with the unit's colour, packed in columns
+  (`columns`, so a short unit leaves no hole). Each topic with a question on the course, as its short name, with how many,
+  links to Browse with that topic alone (`?topic=`): what it lists is the count.
+- The foot has its own line (`SITE_WORDS`).
+
+The cards and units take a card's ground in every scheme (`TH_FLIPPED`, structure.css's `--surface0` list).
 
 ## About
 

@@ -4,6 +4,7 @@ site/publish.py):
                                            host serves it at any address without a file
     build/_headers                         how long browsers keep the files (Cloudflare Workers reads it): a year for
                                            those fetched with ?v=, the rest checked again on every visit
+    build/_redirects                       the addresses moved (Workers reads it): a course's start page's old one
     build/robots.txt                       every address open to search engines but the app's own (APP_ONLY;
                                            without it the host would answer with the page), and the sitemap
     build/sitemap.xml, build/sitemaps/     an index of a sitemap per course: its pages and every question, dated
@@ -632,7 +633,7 @@ def write_sitemap(out, courses):
         idx = json.loads((out / "data" / c["id"] / f"course.{c['v']}.json").read_text())["index"]
         qs = [(f"{site}/{c['id']}/question/{e['id']}", dates.get((c["id"], e["id"]))) for e in idx]
         newest = max((d for _, d in qs if d), default=None)
-        maps[c["id"]] = [(f"{site}/{c['id']}/{p}", newest) for p in ("home", "browse", "practice")] + qs
+        maps[c["id"]] = [(f"{site}/{c['id']}{p}", newest) for p in ("", "/browse", "/practice")] + qs
     for name, urls in maps.items():
         (out / "sitemaps" / f"{name}.xml").write_text(urlset(urls))
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1102,7 +1103,7 @@ def write_pages(out, template, meta, info, card):
     years = sorted({year_of(e) for e in index})
     span = f"{years[0]}–{years[-1]}" if years else ""
     units = taxonomy["units"]
-    head = f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}/home">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
+    head = f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
     by_topic = {}
     for e in index:
         for t in e["topics"][:1]:
@@ -1126,8 +1127,9 @@ def write_pages(out, template, meta, info, card):
                      f'{head}<h1>Practise {esc(ct)} questions</h1><p>Choose topics and how many questions, answer them, then mark yourself against the marking schemes.</p>'),
     }
     for page, (title, description, body) in pages.items():
-        trail = [(ct, f"{cid}/home")] + ([] if page == "home" else [(page.capitalize(), f"{cid}/{page}")])   # (Browse, Practice: as the bar names them)
-        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', card, f"{cid}/{page}", crumbs(trail)))
+        trail = [(ct, cid)] + ([] if page == "home" else [(page.capitalize(), f"{cid}/{page}")])   # (Browse, Practice: as the bar names them)
+        at = cid if page == "home" else f"{cid}/{page}"    # (the start page at /<course>: <course>.html, beside its folder)
+        (out / f"{at}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', card, at, crumbs(trail)))
 
 
 def start_page(template, courses, card):
@@ -1137,7 +1139,7 @@ def start_page(template, courses, card):
         levels.setdefault(c["level"], []).append(c)
     body = (f'<div class="pre"><h1>{html.escape(NAME)}: past paper questions for National 5, Higher and Advanced Higher</h1>'
             f"<p>{html.escape(DESCRIPTION)}</p>" + "".join(
-                f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}/home">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
+                f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
                 for level, cs in levels.items()) + "</div>")
     site = f"https://{DOMAIN}/"
     return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body, card,
@@ -1157,13 +1159,19 @@ def page_template(v_js, v_css, courses):
     return template.replace(first, small), base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
 
 
+# The addresses moved since the launch (_redirects, as Workers reads it: a :name one part of a path), sent on for good
+REDIRECTS = [("/:course/home", "/:course")]               # (a course's start page's old address)
+
+
 def write_headers(out, sha):
-    """_headers and robots.txt: what every answer carries, how long the hashed files are kept, search engines' welcome"""
+    """_headers, _redirects and robots.txt: what every answer carries, how long the hashed files are kept, the addresses
+    moved, search engines' welcome"""
     every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
              **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED)
                                   + f"https://{WORKERS_HOST}/*\n  X-Robots-Tag: noindex\n")   # (the copy for networks blocking the domain: no search engine's)
+    (out / "_redirects").write_text("".join(f"{old} {new} 301\n" for old, new in REDIRECTS))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + "".join(f"Disallow: /*/{page}\n" for page in APP_ONLY)
                                     + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
 

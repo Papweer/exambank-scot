@@ -1,7 +1,8 @@
-// The start page (/<course>/home, and the address / opens it; the logo leads to it): the course shown (its questions,
-// papers and years in figures) with Change course, then the site's pages in the bar's order, each said in a line or two
-// with the way in, all alike, two to a row (one row where they would not fit the screen's height and it is wide enough:
-// hmFit). Classes start hm-.
+// A course's start page (/<course>; the logo leads to the site's own, /): the course shown (its questions, papers and
+// years in figures) with Change course; three of the site's pages in the bar's order, each said in a line or two with
+// the way in, all alike, in a row (Browse, Practice and the builder: teachers come for papers as students come to
+// practise, so none is put first); My library a line under them; then the course's topics, a card for each unit, each
+// topic a link to Browse showing its questions. Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
     text: "Search across all questions, filter by topic, type and difficulty, and open any one with its marking scheme." },
@@ -9,8 +10,6 @@ const HM_PAGES = [                                         // (in the bar's orde
     text: "Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end." },
   { page: "build", icon: "build", name: "Make a paper", pageName: "Paper builder", act: "Build a paper",
     text: "Put questions together into a custom test or a prelim, laid out in the exam's format, and export it as a PDF." },
-  { page: "library", icon: "library", name: "Your papers and questions", pageName: "My library", act: "Open My library",
-    text: "The papers you have saved and the questions you have edited, stored in this browser." },
 ];
 function hmCourse() {                                      // the course shown, in figures
   const on = C.entries.filter(e => e.in_spec !== "no"), papers = new Set(C.entries.map(e => e.source.paper)).size;
@@ -21,22 +20,25 @@ function hmCourse() {                                      // the course shown, 
       ${btn("Change course", "", { kind: "ghost", sm: true, attrs: 'data-act="course-menu" aria-haspopup="true"' })}</div>
     <dl class="hm-figures">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></section>`;
 }
+// The topics: the units on the course in their order, each a card of its topics with the questions on the course each
+// has (what its link lists: Browse with that topic alone), packed in columns
+function hmTopics() {
+  const count = {};
+  for (const e of C.entries) if (e.in_spec !== "no") for (const t of new Set(e.topics)) count[t] = (count[t] || 0) + 1;
+  const topic = t => `<li><a href="${addressOf("browse")}?topic=${t}" data-go="browse"${topicName(t) !== shortTopic(t) ? ` title="${esc(topicName(t))}"` : ""}><span>${esc(shortTopic(t))}</span><span class="hm-n">${count[t]}</span></a></li>`;
+  const unit = u => { const ts = topicsOfUnit(u.id).filter(t => count[t]);
+    return ts.length ? `<section class="hm-unit" data-unit="${u.id}"><h3><i class="dot"></i><span>${esc(u.name)}</span></h3><ul>${ts.map(topic).join("")}</ul></section>` : ""; };
+  return `<section class="hm-topics" aria-labelledby="hm-topics"><h2 id="hm-topics">Topics</h2><div class="hm-units">${C.units.filter(u => !u.off).map(unit).join("")}</div></section>`;
+}
 function renderHome(main) {
   const card = p => `<section class="hm-card"><div class="hm-head"><span class="hm-icon">${icon(p.icon)}</span>
       <div><h2 class="hm-name">${p.name}</h2><span class="hm-page">${p.pageName}</span></div></div>
       <p class="hm-text">${p.text}</p>${btn(p.act, "right", { kind: "primary", attrs: `data-go="${p.page}"` })}</section>`;
   main.innerHTML = `<div class="hm">${hmCourse()}
-    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div></div>`;   // (About: the foot's link)
-  hmFit();
-  document.fonts?.ready.then(hmFit);
+    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div>
+    <a class="hm-lib" href="${addressOf("library")}" data-go="library">${icon("library")}<span><b>My library</b> · your saved papers and edited questions</span>${icon("right")}</a>
+    ${hmTopics()}</div>`;   // (About: the foot's link)
 }
-function hmFit() {                                         // the pages in one row where two rows run past the screen's foot
-  const cards = $(".hm-cards");
-  if (!cards) return;
-  cards.classList.remove("hm-row");
-  cards.classList.toggle("hm-row", cards.getBoundingClientRect().bottom + scrollY > innerHeight);
-}
-addEventListener("resize", () => { if (state.page === "home") hmFit(); });
 
 // ---------- About (/<course>/about; the foot and Settings lead to it): what the site is, where its
 // questions come from, the contact for mistakes and takedowns, what the browser keeps (docs/site/overview.md, "What the

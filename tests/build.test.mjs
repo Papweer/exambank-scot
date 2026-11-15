@@ -52,7 +52,7 @@ test("the sitemap names a sitemap per course, holding its pages and every questi
     if (!course) continue;
     if (!maps.includes(`sitemaps/${id}.xml`)) { wrong.push(`${id}: no sitemap`); continue; }
     const urls = new Map(locs(`sitemaps/${id}.xml`, "url").map(m => [m[1], m[2]]));
-    for (const at of [...["home", "browse", "practice"].map(p => `${id}/${p}`), ...JSON.parse(read(`data/${id}/${course}`)).index.map(e => `${id}/question/${e.id}`)])
+    for (const at of [...["", "/browse", "/practice"].map(p => `${id}${p}`), ...JSON.parse(read(`data/${id}/${course}`)).index.map(e => `${id}/question/${e.id}`)])
       if (!/^\d{4}-\d\d-\d\d$/.test(urls.get(at) ?? "")) wrong.push(`${at}: ${urls.has(at) ? "undated" : "missing"}`);
   }
   assert.deepEqual(wrong.slice(0, 10), []);

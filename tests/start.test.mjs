@@ -27,7 +27,7 @@ web("an address naming no page says so and shows the start page; an unknown ques
   await page.goto(`${base}higher-physics/nopage`);
   await until(page, () => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));
   assert.match(await page.textContent("#toasts"), /no page at that address/);
-  assert.equal(await page.evaluate(() => location.pathname), "/higher-physics/home");
+  assert.equal(await page.evaluate(() => location.pathname), "/higher-physics");
   await go(page, ["browse"], () => document.querySelector(".card"));
   const id = await page.evaluate(() => C.entries[0].id);
   await go(page, ["question", id], () => document.querySelector(".main .sheet"));
@@ -40,6 +40,17 @@ web("an address naming no page says so and shows the start page; an unknown ques
   await until(page, () => state.page === "browse" && document.querySelector(".card"), null, "Browse again");
   await page.goForward();
   await until(page, id => state.arg === id && document.querySelector(".main .sheet"), id, "the question, forward");
+});
+
+web("a course's start page is at /<course>, its old address sent on there; each topic counts what its link lists in Browse", async (page, { base }) => {
+  const answer = await page.goto(`${base}n5-history/home`);
+  assert.deepEqual([answer.request().redirectedFrom()?.url(), new URL(answer.url()).pathname], [`${base}n5-history/home`, "/n5-history"]);
+  await until(page, () => typeof C !== "undefined" && C?.id === "n5-history" && document.querySelector(".hm-unit a"));
+  assert.deepEqual(await page.evaluate(() => $$(".hm-unit a").map(a => {
+    const t = new URL(a.href).searchParams.get("topic"), shown = +a.querySelector(".hm-n").textContent;
+    B.sel = { topic: new Set([t]) }; const listed = results().length; B.sel = {};
+    return [t, shown, listed];
+  }).filter(([, shown, listed]) => shown !== listed)), []);
 });
 
 web("a scheme chosen is kept; before app.js has run the page is in its scheme's colours (a first visit's as the device's), the words for search engines hidden", { allow: ABORTED }, async (page, { ctx, base, newPage }) => {
@@ -57,10 +68,10 @@ web("a scheme chosen is kept; before app.js has run the page is in its scheme's 
       pre.getAnimations().forEach(a => a.finish());
       return [getComputedStyle(document.documentElement).backgroundColor, before, getComputedStyle(pre).visibility]; });
   };
-  const kept = await first(await newPage(), `${base}higher-physics/home`);
+  const kept = await first(await newPage(), `${base}higher-physics`);
   const device = await ctx.browser().newContext({ colorScheme: "dark" });
   const dark = await first(await device.newPage(), base), ran = await device.newPage();
-  await visit(ran, "higher-physics/home");
+  await visit(ran, "higher-physics");
   const darkWant = await ran.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await device.close();
   const want = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, !document.documentElement.style.background]);

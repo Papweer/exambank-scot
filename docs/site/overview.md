@@ -34,8 +34,9 @@ Contents:
 
 Questions change only when the dataset does: `cli.ts export-site --course C`, then a build.
 
-`site/serve.py` behaves as Workers does: a file where one exists, an address's own page, else the site's page
-(`Handler.send_head`), and it sends the build's `_headers` (`headers_for`), so tests run under the same policy. `python3
+`site/serve.py` behaves as Workers does: the build's `_redirects` (`redirect_for`), an address's own page (`x.html`, even
+beside a folder `x/`), a file where one exists, else the site's page (`Handler.send_head`), and it sends the build's
+`_headers` (`headers_for`), so tests run under the same policy. `python3
 -m http.server` does neither. Restart it after changing it.
 
 ## The build
@@ -46,8 +47,9 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 | Output | What it is | Made by |
 |---|---|---|
 | `index.html` | The page: `<base href="/">`, title and description, its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
-| `<course>/home.html`, `browse.html`, `practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`). A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address, breadcrumbs and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
+| `<course>.html`, `<course>/browse.html`, `<course>/practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`). A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address, breadcrumbs and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`, and always on the workers.dev copy (`WORKERS_HOST`). `HASHED` files kept a year; others checked each visit | `write_headers` |
+| `_redirects` | The addresses moved since the launch, sent on for good (`REDIRECTS`): `/<course>/home` to `/<course>` | `write_headers` |
 | `robots.txt` | Every address open but the app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About), and the sitemap | `write_headers` |
 | `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
 | `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
@@ -97,7 +99,7 @@ Pitfalls:
 
 | Address | Page |
 |---|---|
-| `/<course>/home` | The start page |
+| `/<course>` | The course's start page (`/<course>/home` sent on there) |
 | `/<course>/browse` | Browse |
 | `/<course>/browse?topic=<id>,…` | Browse, those topics chosen |
 | `/<course>/question/<id>` | A question's page |

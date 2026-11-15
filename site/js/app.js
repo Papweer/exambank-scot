@@ -584,14 +584,15 @@ const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3
 
 // ---------- routing and actions ----------
 // An address is <base><course>/<page>[/<arg>]: /higher-physics/browse, /higher-physics/question/<id>,
-// /higher-physics/practice/results. The base is where the site is served (the page's <base href>, its root "/").
+// /higher-physics/practice/results; a course's start page <base><course> (its old /home put right in place, as the
+// host's _redirects sends it on). The base is where the site is served (the page's <base href>, its root "/").
 // A shared set or paper rides in the fragment (/higher-physics/practice#s-…,
 // /higher-physics/build#p-…), which never goes to the server. Moving between pages changes the address in place
 // (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"], ["library", "My library", "Library"]];
 const ROUTES = ["home", "browse", "question", "practice", "build", "library", "edit", "about"];
 const BASE_PATH = new URL(document.baseURI).pathname;
-const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}/${page}${arg ? `/${encodeURIComponent(arg)}` : ""}`;
+const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}${page === "home" ? "" : `/${page}`}${arg ? `/${encodeURIComponent(arg)}` : ""}`;   // (the start page: /<course>)
 const decoded = s => { try { return decodeURIComponent(s); } catch { return s; } };   // (a malformed escape: as it is)
 function here() {                                          // what the address names: {course, page, arg}
   const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decoded);
