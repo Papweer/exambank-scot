@@ -41,37 +41,37 @@ Paper 2 with one (60 marks in 2008–15). Their content, as those papers test it
 ### ALG — Algebra and functions
 - `ALG.polynomials` — Polynomials (factorising a cubic or quartic, the factor theorem and synthetic division, solving a cubic or quartic, the intersection of a line and a curve or of two curves, a polynomial's equation from its graph)
 - `ALG.logarithms` — Logarithms and exponents (the laws of logarithms and exponents, logarithmic and exponential equations, y = axᵇ and y = abˣ from a straight-line graph)
-- `ALG.exponential_models` — Modelling with exponential and logarithmic functions (growth, decay, half-life, a formula's constants found from data)
-- `ALG.related_functions` — Identifying and sketching related functions (kf(x), f(kx), f(x) + k, f(x + k); y = f′(x) from y = f(x); the inverse of a logarithmic or exponential function)
-- `ALG.completing_square` — Completing the square with a non-unitary x² coefficient
+- `ALG.exponential_models` — Exponential models (Modelling with exponential and logarithmic functions (growth, decay, half-life, a formula's constants found from data))
+- `ALG.related_functions` — Related functions (Identifying and sketching related functions (kf(x), f(kx), f(x) + k, f(x + k); y = f′(x) from y = f(x); the inverse of a logarithmic or exponential function))
+- `ALG.completing_square` — Completing the square (Completing the square with a non-unitary x² coefficient)
 - `ALG.composite_inverse` — Composite and inverse functions (domain and range, f(g(x)), f⁻¹(x))
 - `ALG.quadratics` — Quadratics (the discriminant to find an unknown from the nature of the roots, quadratic inequalities)
 - `ALG.sequences` — Sequences (a recurrence relation from given information, a required term, the limit of a sequence and what it means)
 
 ### TRIG — Trigonometry
-- `TRIG.formulae` — The addition and double angle formulae and identities (expanding, exact values, proving an identity)
+- `TRIG.formulae` — Addition and double angle formulae (The addition and double angle formulae and identities (expanding, exact values, proving an identity))
 - `TRIG.wave` — The wave function (a cos x + b sin x as k cos(x ± α) or k sin(x ± α), its maximum and minimum, an equation solved with it)
-- `TRIG.equations` — Trigonometric equations in degrees or radians in a given interval, those with a double angle, a formula or an identity included
+- `TRIG.equations` — Trigonometric equations (Trigonometric equations in degrees or radians in a given interval, those with a double angle, a formula or an identity included)
 
 ### GEO — Geometry
-- `GEO.straight_line` — The straight line in rectilinear shapes (parallel and perpendicular lines, m = tan θ, medians, altitudes and perpendicular bisectors, the intersection of lines, whether two lines are perpendicular)
+- `GEO.straight_line` — The straight line (The straight line in rectilinear shapes (parallel and perpendicular lines, m = tan θ, medians, altitudes and perpendicular bisectors, the intersection of lines, whether two lines are perpendicular))
 - `GEO.circles` — Circles (the equation of a circle, tangency, the intersection of circles or of a line and a circle)
 - `GEO.vector_connections` — Vector connections (the resultant of vector pathways in three dimensions, collinearity, the internal division of a line)
 - `GEO.scalar_product` — The scalar product (evaluating it, the angle between two vectors, its properties, perpendicular vectors, unit vectors, i, j, k as a basis)
 
 ### CALC — Calculus
 - `CALC.differentiation` — Differentiating (powers of x after simplifying, k sin x and k cos x, a composite function by the chain rule)
-- `CALC.diff_properties` — The nature and properties of functions by differentiation (the equation of a tangent, where a function is strictly increasing or decreasing, stationary points and their nature, the graph of an algebraic function)
+- `CALC.diff_properties` — Properties of functions (The nature and properties of functions by differentiation (the equation of a tangent, where a function is strictly increasing or decreasing, stationary points and their nature, the graph of an algebraic function))
 - `CALC.diff_applications` — Applying differential calculus (an optimal solution, the greatest and least values on a closed interval, a rate of change)
 - `CALC.integration` — Integrating (powers of x after simplifying, (px + q)ⁿ, p cos(qx + r) and p sin(qx + r))
 - `CALC.definite` — Definite integrals (limits that are integers, radians, surds or fractions)
 - `CALC.areas` — Areas by integration (between a curve and the x-axis, between a line and a curve or two curves)
-- `CALC.diff_equations` — A function from its rate of change and initial conditions (dy/dx = f(x))
+- `CALC.diff_equations` — Differential equations (A function from its rate of change and initial conditions (dy/dx = f(x)))
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real situation or an unfamiliar figure whose steps the question does not lay out)
-- `SKILLS.explain` — Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: why a limit exists, what a limit means, whether a claim holds, a justification)
+- `SKILLS.strategy` — Choosing a strategy (Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real situation or an unfamiliar figure whose steps the question does not lay out))
+- `SKILLS.explain` — Explaining a solution (Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: why a limit exists, what a limit means, whether a claim holds, a justification))
 
 ### OFF — Old course topics
 Not on the current course: content the old Higher or the CfE Higher had and the current course dropped.

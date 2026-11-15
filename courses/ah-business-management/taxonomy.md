@@ -11,7 +11,7 @@ them. The course has no skills codes, so a part's skills are always empty.
 
 ### GLOBAL — Global business
 - `GLOBAL.globalisation` — Globalisation (its effects on business, reasons for the growth of multinationals)
-- `GLOBAL.investment` — Foreign direct investment and joint ventures
+- `GLOBAL.investment` — Foreign investment and joint ventures (Foreign direct investment and joint ventures)
 - `GLOBAL.multinationals` — Multinational corporations (transfer pricing, exploitation of local resources, foreign influence on the economy, effects on host and home countries)
 - `GLOBAL.blocs` — Trading blocs and China (the EU, ASEAN, the economy of China)
 
@@ -31,9 +31,9 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `PEOPLE.diversity` — Diversity (improving it, the UK Equality Act, its benefits and challenges)
 
 ### INFO — Evaluating business information
-- `INFO.research` — Research techniques, referencing, bibliography and footnotes
+- `INFO.research` — Research and referencing (Research techniques, referencing, bibliography and footnotes)
 - `INFO.analytical` — Analytical techniques (force field diagram, critical path, Gantt chart, their use in decision making)
-- `INFO.financial` — Evaluating financial and other information (financial information, performance measures, annual reports, government statistics, market data, customer surveys)
+- `INFO.financial` — Financial and other information (Evaluating financial and other information (financial information, performance measures, annual reports, government statistics, market data, customer surveys))
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

@@ -34,7 +34,7 @@ almost all in these topics.
 - `ELEC.charge` — Electrical charge carriers (current as the charge passing per second, Q = It, a.c. and d.c., an oscilloscope trace or data-logger image read as a.c. or d.c.)
 - `ELEC.fields` — Electric fields and potential difference (the force on a charge in an electric field, the paths of charged particles between charged plates and near charged points, a supply's p.d. as the energy given to the charges)
 - `ELEC.ohms_law` — Ohm's law (V = IR, resistance from the gradient of a V–I graph, potential dividers, temperature and a conductor's resistance, verifying Ohm's law)
-- `ELEC.circuits` — Practical electrical and electronic circuits (meters and how they are connected; the symbols, functions and uses of components: LED, LDR, thermistor, diode, capacitor, relay, motor, microphone, loudspeaker, photovoltaic cell, fuse; transistor switching circuits with an npn transistor or an n-channel MOSFET; current and p.d. in series and parallel circuits; the total resistance of series, parallel and combination circuits)
+- `ELEC.circuits` — Practical circuits (Practical electrical and electronic circuits (meters and how they are connected; the symbols, functions and uses of components: LED, LDR, thermistor, diode, capacitor, relay, motor, microphone, loudspeaker, photovoltaic cell, fuse; transistor switching circuits with an npn transistor or an n-channel MOSFET; current and p.d. in series and parallel circuits; the total resistance of series, parallel and combination circuits))
 - `ELEC.power` — Electrical power (P = E/t, P = IV, P = I²R, P = V²/R, the effect of p.d. and resistance on current and power, a fuse's rating)
 
 ### MATTER — Properties of matter

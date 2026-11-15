@@ -12,27 +12,27 @@ issues. A part's topic is the content its marks test; a part whose marks reach a
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### HUMAN — Human society
-- `HUMAN.approaches` — Common-sense and sociological approaches, and the differences between them
-- `HUMAN.perspectives` — Structural and action perspectives, consensus and conflict theories (features, strengths, weaknesses, the differences between them)
-- `HUMAN.theories` — Feminism, functionalism, Marxism, symbolic interactionism and Weberism (features, strengths, weaknesses, similarities and differences)
-- `HUMAN.process` — The research process (theory, hypothesis, operationalisation, fieldwork, presentation of results)
-- `HUMAN.quantitative` — Methods that tend to generate quantitative data (surveys, questionnaires, structured interviews, official statistics: strengths and weaknesses, a method's choice in a context)
-- `HUMAN.qualitative` — Methods that tend to generate qualitative data (unstructured interviews, participant and non-participant observation, case studies, focus groups: strengths and weaknesses, a method's choice in a context)
+- `HUMAN.approaches` — Sociological approaches (Common-sense and sociological approaches, and the differences between them)
+- `HUMAN.perspectives` — Sociological perspectives (Structural and action perspectives, consensus and conflict theories (features, strengths, weaknesses, the differences between them))
+- `HUMAN.theories` — Sociological theories (Feminism, functionalism, Marxism, symbolic interactionism and Weberism (features, strengths, weaknesses, similarities and differences))
+- `HUMAN.process` — Research process (The research process (theory, hypothesis, operationalisation, fieldwork, presentation of results))
+- `HUMAN.quantitative` — Quantitative methods (Methods that tend to generate quantitative data (surveys, questionnaires, structured interviews, official statistics: strengths and weaknesses, a method's choice in a context))
+- `HUMAN.qualitative` — Qualitative methods (Methods that tend to generate qualitative data (unstructured interviews, participant and non-participant observation, case studies, focus groups: strengths and weaknesses, a method's choice in a context))
 
 ### CULTURE — Culture and identity
-- `CULTURE.concepts` — The course's concepts (primary and secondary socialisation, identity, culture, subculture, diversity, prejudice and discrimination, with examples)
-- `CULTURE.socialisation` — The impact of socialisation on the formation of identity
-- `CULTURE.power` — The significance of power and status in relationships, in a culture and subculture
+- `CULTURE.concepts` — Key concepts (The course's concepts (primary and secondary socialisation, identity, culture, subculture, diversity, prejudice and discrimination, with examples))
+- `CULTURE.socialisation` — Socialisation and identity (The impact of socialisation on the formation of identity)
+- `CULTURE.power` — Power and status (The significance of power and status in relationships, in a culture and subculture)
 - `CULTURE.identity` — Aspects of identity (age and gender)
 - `CULTURE.culture` — Aspects of culture (high culture and popular culture)
-- `CULTURE.cohen` — Cohen (1972) Folk Devils and Moral Panics: findings, conclusions, evaluation
-- `CULTURE.studies` — Another research study on culture and identity, of the candidate's choice, evaluated by practical, ethical and theoretical criteria
+- `CULTURE.cohen` — Cohen's Folk Devils (Cohen (1972) Folk Devils and Moral Panics: findings, conclusions, evaluation)
+- `CULTURE.studies` — Another culture and identity study (Another research study on culture and identity, of the candidate's choice, evaluated by practical, ethical and theoretical criteria)
 
 ### ISSUES — Social issues
-- `ISSUES.mobility` — Social mobility, by the course's perspectives and theories
-- `ISSUES.goldthorpe` — Goldthorpe (1972) Oxford Mobility Studies: findings, conclusions, evaluation
-- `ISSUES.blanden` — Blanden and Machin (2008) Up and Down the Generational Income Ladder: findings, conclusions, evaluation
-- `ISSUES.other` — A social issue other than social mobility, with two research studies relating to it
+- `ISSUES.mobility` — Social mobility (Social mobility, by the course's perspectives and theories)
+- `ISSUES.goldthorpe` — Goldthorpe's mobility studies (Goldthorpe (1972) Oxford Mobility Studies: findings, conclusions, evaluation)
+- `ISSUES.blanden` — Blanden and Machin's study (Blanden and Machin (2008) Up and Down the Generational Income Ladder: findings, conclusions, evaluation)
+- `ISSUES.other` — Another social issue (A social issue other than social mobility, with two research studies relating to it)
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

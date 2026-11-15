@@ -136,7 +136,7 @@ question is therefore marked holistically"), the rest one mark a valid point.
 
 ### EVO — Product evolution
 - `EVO.changes` — Changes and their reasons (a commercial product's origins; the key changes and turning points in its evolution, when they occurred and why: materials, manufacturing, technology, society, external factors, designers, safety, economics and ergonomics; the changes to its aesthetics, function, performance, safety, economics and ergonomics; how changes in society or named factors influenced its evolution)
-- `EVO.designers` — Influential designers, companies and products (the work of a designer or a company, a key product and the key features of their work, how they contributed to a product's evolution and influenced other products)
+- `EVO.designers` — Influential designers (Influential designers, companies and products (the work of a designer or a company, a key product and the key features of their work, how they contributed to a product's evolution and influenced other products))
 - `EVO.success` — Successes and failures (why changes to a product, or the product itself, succeeded or failed)
 - `EVO.impact` — Impact of the product (the impact a product researched has had on society, the economy and the environment)
 - `EVO.future` — Future evolution (possible future developments in a product, the future developments in materials and technologies that may influence it, and why they are likely)

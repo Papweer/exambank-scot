@@ -41,15 +41,15 @@ run from 2016: 60 marks to 2019, 75 from 2021, the same content. Worksheets are 
 - `POWER.conversion` — AC–DC and DC–AC conversion (rectifiers, inverters, the sub-systems needed)
 
 ### DRIVE — Drive systems
-- `DRIVE.forces` — Forces and torque in drive systems (spur gears, belts and pulleys, power transmitted, duty of a drive)
+- `DRIVE.forces` — Forces and torque (Forces and torque in drive systems (spur gears, belts and pulleys, power transmitted, duty of a drive))
 
 ### STRUCT — Structures and forces
 - `STRUCT.equilibrium` — Equations of equilibrium (free-body diagrams of a beam under gear or pulley forces, simply supported and cantilever beams, forces in three dimensions resolved into two orthogonal planes, bearing reactions)
-- `STRUCT.diagrams` — Shear force and bending moment diagrams
+- `STRUCT.diagrams` — Shear force and bending moment (Shear force and bending moment diagrams)
 
 ### MAT — Materials
 - `MAT.second_moment` — Second moment of area (common sections, standard sections from the booklet's tables, hollow sections)
-- `MAT.bending` — The general bending equation (bending stress, selecting a section)
+- `MAT.bending` — Bending equation (The general bending equation (bending stress, selecting a section))
 - `MAT.deflection` — Deflection of beams (maximum deflection of cantilever, simply supported and built-in beams under a point load or a uniformly distributed load)
 
 ### OFF — Old course topics

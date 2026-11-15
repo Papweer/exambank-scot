@@ -20,23 +20,23 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 
 ### NORTH — Northern Britain: from the Iron Age to 1034
 - `NORTH.iron_age` — Iron Age society
-- `NORTH.romans` — Roman invasions and their effects on the native peoples
-- `NORTH.beliefs` — Changing beliefs: conversion, Columban monasticism, the Vikings' conversion
-- `NORTH.post_roman` — Post-Roman societies: Picts, Britons, Angles, Scots, the Vikings
-- `NORTH.alba` — The Kingdom of Alba and the emergence of the Scottish nation
+- `NORTH.romans` — Roman invasions (Roman invasions and their effects on the native peoples)
+- `NORTH.beliefs` — Changing beliefs (conversion, Columban monasticism, the Vikings' conversion)
+- `NORTH.post_roman` — Post-Roman societies (Picts, Britons, Angles, Scots, the Vikings)
+- `NORTH.alba` — Kingdom of Alba (The Kingdom of Alba and the emergence of the Scottish nation)
 
 ### INDEP — Scotland: independence and kingship, 1249–1334
-- `INDEP.background` — Background to the conflict: Alexander III, Scotland and England, the succession crisis
-- `INDEP.edward` — Edward I and Scotland: the Guardianship, the Great Cause, King John, 1296
-- `INDEP.resistance` — Edward I and Scottish resistance: Wallace, continued resistance to 1304
-- `INDEP.bruce` — King Robert, civil war and the war against England
-- `INDEP.kingship` — King Robert in power: royal authority, his kingship justified, the dynasty
+- `INDEP.background` — Background to the conflict (Alexander III, Scotland and England, the succession crisis)
+- `INDEP.edward` — Edward I and Scotland, to 1296 (Edward I and Scotland: the Guardianship, the Great Cause, King John, 1296)
+- `INDEP.resistance` — Wallace and resistance, to 1304 (Edward I and Scottish resistance: Wallace, continued resistance to 1304)
+- `INDEP.bruce` — King Robert's wars (King Robert, civil war and the war against England)
+- `INDEP.kingship` — King Robert in power (royal authority, his kingship justified, the dynasty)
 
 ### ENLIGHT — Scotland: from the Treaty of Union to the Enlightenment, 1707–1815
-- `ENLIGHT.highlands` — The assimilation of the Highlands: Jacobitism, the Clearances
-- `ENLIGHT.wealth` — Growing wealth: agriculture, trade, industry
+- `ENLIGHT.highlands` — Assimilating the Highlands (The assimilation of the Highlands: Jacobitism, the Clearances)
+- `ENLIGHT.wealth` — Growing wealth (agriculture, trade, industry)
 - `ENLIGHT.stability` — Political stability
-- `ENLIGHT.enlightenment` — The cultural achievements of the Enlightenment
+- `ENLIGHT.enlightenment` — Achievements of the Enlightenment (The cultural achievements of the Enlightenment)
 
 ### DIVIDED — USA: a house divided, 1850–1865
 - `DIVIDED.society` — American society on the eve of war
@@ -54,11 +54,11 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 - `GERMANY.creation` — The creation of the Weimar Republic
 - `GERMANY.stability` — A period of relative stability
 - `GERMANY.collapse` — The collapse of the Weimar Republic
-- `GERMANY.transformation` — The transformation of post-Weimar society
+- `GERMANY.transformation` — Post-Weimar society (The transformation of post-Weimar society)
 
 ### AFRICA — South Africa: race and power, 1902–1984
 - `AFRICA.formation` — The formation of South Africa, 1902–1910
-- `AFRICA.politics` — Political developments, 1910 to the 1948 election
+- `AFRICA.politics` — Politics, 1910–1948 (Political developments, 1910 to the 1948 election)
 - `AFRICA.nationalist` — Nationalist rule and apartheid
 - `AFRICA.pressures` — International pressures
 
@@ -69,10 +69,10 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 - `RUSSIA.authority` — The spread of Stalinist authority
 
 ### SPAIN — The Spanish Civil War: causes, conflict and consequences, 1923–1945
-- `SPAIN.problems` — Long-term political, economic and social problems in Spain
+- `SPAIN.problems` — Spain's long-term problems (Long-term political, economic and social problems in Spain)
 - `SPAIN.dictadura` — The Dictadura
 - `SPAIN.republic` — The Second Republic and Azaña's reforms
-- `SPAIN.war` — The transition from rebellion to civil war, and the war
+- `SPAIN.war` — Rebellion and civil war (The transition from rebellion to civil war, and the war)
 
 ### BRITAIN — Britain: at war and peace, 1938–1951
 - `BRITAIN.eve` — Britain on the eve of war

@@ -28,28 +28,28 @@ for a course of the same content; their questions are on the course. A formulae 
 paper.
 
 ### FEM — Forces, energy and momentum
-- `FEM.momentum` — Impulse, change in momentum and conservation of momentum
+- `FEM.momentum` — Impulse and momentum (Impulse, change in momentum and conservation of momentum)
 - `FEM.work` — Work and power (work done by a constant or a variable force, in one or two dimensions; power as the rate of doing work)
 - `FEM.energy` — Kinetic and potential energy (gravitational, elastic and in Newton's inverse square law; the work-energy principle; conservation of energy)
-- `FEM.moments` — The turning effect of a force (moments, equilibrium, a rod on the point of tipping or turning)
-- `FEM.centre_of_mass` — The centre of mass (particles on a line or in a plane, standard uniform laminas, a lamina bounded by a curve by integration)
-- `FEM.equilibrium` — Equilibrium by Newton's first and third laws (resolving forces, connected particles, the resultant, Hooke's law)
-- `FEM.friction` — Static and limiting friction on bodies in equilibrium (F ≤ μR, μ = tan λ)
+- `FEM.moments` — Moments (The turning effect of a force (moments, equilibrium, a rod on the point of tipping or turning))
+- `FEM.centre_of_mass` — Centre of mass (The centre of mass (particles on a line or in a plane, standard uniform laminas, a lamina bounded by a curve by integration))
+- `FEM.equilibrium` — Equilibrium (Equilibrium by Newton's first and third laws (resolving forces, connected particles, the resultant, Hooke's law))
+- `FEM.friction` — Friction (Static and limiting friction on bodies in equilibrium (F ≤ μR, μ = tan λ))
 
 ### MOT — Straight line, periodic and parabolic motion
 - `MOT.linear` — Motion in one dimension (displacement, velocity and acceleration graphs; calculus; the equations of motion and deriving them)
-- `MOT.vectors` — Displacement, velocity and acceleration vectors (resultant and relative motion, navigation, winds and currents, collision, nearest approach)
+- `MOT.vectors` — Motion with vectors (Displacement, velocity and acceleration vectors (resultant and relative motion, navigation, winds and currents, collision, nearest approach))
 - `MOT.newton` — Newton's second law (equations of motion for practical problems, acceleration as a function of time or displacement, smooth and rough inclined planes)
 - `MOT.projectiles` — Projectiles (time of flight, greatest height, range and their derivation, the trajectory, the maximum range, projection from a different level)
-- `MOT.circular` — Motion in horizontal and vertical circles (uniform angular velocity, skidding and banking, Newton's inverse square law for satellites and moons, conservation of energy in a vertical circle)
+- `MOT.circular` — Circular motion (Motion in horizontal and vertical circles (uniform angular velocity, skidding and banking, Newton's inverse square law for satellites and moons, conservation of energy in a vertical circle))
 - `MOT.shm` — Simple harmonic motion (showing a motion is SHM; the equations for speed, period, amplitude and position; starting away from the centre; Hooke's law with strings and springs)
 
 ### TECH — Mathematical techniques for mechanics
 - `TECH.partial_fractions` — Partial fractions (distinct linear, irreducible quadratic and repeated linear factors, improper functions)
 - `TECH.differentiation` — Differentiating (eˣ, ln x, tan x, cot x, sec x, cosec x, the chain, product and quotient rules and their combinations)
-- `TECH.implicit` — Implicit and parametric differentiation and related rates (first and second derivatives, dy/dx = 1/(dx/dy), practical related rates)
+- `TECH.implicit` — Implicit and parametric differentiation (Implicit and parametric differentiation and related rates (first and second derivatives, dy/dx = 1/(dx/dy), practical related rates))
 - `TECH.integration` — Integrating by standard results (eˣ, 1/x, sec²x, g(f(x))f′(x), f′(x)/f(x), partial fractions)
-- `TECH.substitution` — Integrating with a given substitution, and by parts
+- `TECH.substitution` — Integration by substitution and parts (Integrating with a given substitution, and by parts)
 - `TECH.applications` — Applications of integration (areas and volumes of revolution)
 - `TECH.diff_equations` — Differential equations (first-order separable, and first- or second-order linear as the course sets them, with initial conditions)
 

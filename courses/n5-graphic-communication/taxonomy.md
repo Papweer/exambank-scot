@@ -105,9 +105,9 @@ course; only the test print they once asked about is not (`OFF`).
 ### DRAW — Drawing standards and conventions
 - `DRAW.lines` — Line types (outline, projection, dimension, centre, hidden detail, cutting plane and fold lines: named from a drawing or their uses stated)
 - `DRAW.dimensioning` — Dimensioning (linear, chain, parallel, radial, diameter, angular, square, across flats and across corners: a method named from a drawing, a symbol's meaning (A/F, the square symbol), dimensions added to British Standard conventions)
-- `DRAW.conventions` — Conventions, symbols and title blocks (the third-angle projection symbol and its purpose, the information in a title block, centre marks; the other conventions of the specification's appendix)
+- `DRAW.conventions` — Conventions and symbols (Conventions, symbols and title blocks (the third-angle projection symbol and its purpose, the information in a title block, centre marks; the other conventions of the specification's appendix))
 - `DRAW.hatching` — Sectioning and hatching (how hatching varies to tell parts apart, the components and features not hatched in a section)
-- `DRAW.checking` — Drawings checked against the British Standards (the errors in a given orthographic or assembly drawing found and described: leader lines touching views, missing centre lines and centre marks, repeated or missing dimensions, a diameter for a radius, intersecting leader lines, units on dimensions, views not in third-angle positions, missing labels and titles; why drawings shared with others follow the standards)
+- `DRAW.checking` — Checking against British Standards (Drawings checked against the British Standards (the errors in a given orthographic or assembly drawing found and described: leader lines touching views, missing centre lines and centre marks, repeated or missing dimensions, a diameter for a radius, intersecting leader lines, units on dimensions, views not in third-angle positions, missing labels and titles; why drawings shared with others follow the standards))
 
 ### BUILD — Building drawings
 - `BUILD.plans` — Location, site and floor plans (the type of plan named, a scale commonly used for it, real distances calculated from its scale, directions read from the north point, contours and other features named and their purpose, what a plan shows)
@@ -121,11 +121,11 @@ course; only the test print they once asked about is not (`OFF`).
 - `DTP.planning` — Thumbnails and annotation (why thumbnails are produced when planning a layout, what annotation adds to them)
 
 ### TYPES — Graphic types
-- `TYPES.purpose` — Preliminary, production and promotional graphics (a graphic's type identified and its purpose: preliminary sketches to generate, develop and share ideas, production drawings to manufacture, how orthographic drawings are used in manufacturing, promotional graphics to advertise)
+- `TYPES.purpose` — Types of graphics (Preliminary, production and promotional graphics (a graphic's type identified and its purpose: preliminary sketches to generate, develop and share ideas, production drawings to manufacture, how orthographic drawings are used in manufacturing, promotional graphics to advertise))
 - `TYPES.informational` — Informational graphics (pie, bar and line graphs and charts: the type named, the most suitable type for given data and why; how a graphic communicates information or a sequence: icons, colour and shape coding, numbering, size and proportion, drop shadows on the largest values; what makes instructions easy to follow)
 
 ### TECH — Manual and electronic methods
-- `TECH.methods` — Manual and electronic methods compared (digital sketching and electronic thumbnails against manual ones, their advantages and disadvantages; digital techniques' drawbacks; modern printed graphics against hand painting)
+- `TECH.methods` — Manual and electronic methods (Manual and electronic methods compared (digital sketching and electronic thumbnails against manual ones, their advantages and disadvantages; digital techniques' drawbacks; modern printed graphics against hand painting))
 - `TECH.devices` — Digital input devices and files (scanners, cameras, tablets and digital pens to make a digital file of manual work; output devices; digital elements stored, shared and reused)
 
 ### SOC — Society and the environment
@@ -133,7 +133,7 @@ course; only the test print they once asked about is not (`OFF`).
 - `SOC.digital` — Digital and online media (websites, apps, online portfolios, electronic boards, slide presentations and online instructions against printed ones: their advantages to a company, a designer or a consumer, and the features only digital media can have: video, animation, sound, links, interactivity; the paperless office; DTP in marketing and promotion; touchscreen devices)
 - `SOC.working` — Remote working (its advantages to a company, a team or a designer working from home, other than environmental ones)
 - `SOC.printing` — 3D printing (its advantages and uses in developing and producing products: prototypes tested, strong and light parts, low cost per print, accuracy, little waste; "cheap" or "quick" alone are not answers)
-- `SOC.international` — Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers)
+- `SOC.international` — International communication (Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers))
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) tested that the current

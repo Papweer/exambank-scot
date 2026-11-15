@@ -13,9 +13,9 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `MARKET.problem` — The economic problem (scarcity, choice, opportunity cost, economic and free goods)
 - `MARKET.ppd` — Production possibility diagrams (how they are constructed, what they show, technical and economic efficiency)
 - `MARKET.demand` — Theory of demand (individual and market demand, utility, income and substitution effects, movements along the curve)
-- `MARKET.demandshift` — Determinants of demand and shifts of the demand curve
+- `MARKET.demandshift` — Shifts in demand (Determinants of demand and shifts of the demand curve)
 - `MARKET.ped` — Price elasticity of demand (effects on total revenue, factors influencing it)
-- `MARKET.supply` — Theory of supply and its determinants, shifts of the supply curve
+- `MARKET.supply` — Theory of supply (Theory of supply and its determinants, shifts of the supply curve)
 - `MARKET.markets` — Markets (how they allocate resources, equilibrium, the effects of changes in demand and supply)
 - `MARKET.production` — Production (specialisation, division of labour, productivity, returns to factors)
 - `MARKET.costs` — Costs (fixed, variable, total, average, marginal; the law of diminishing returns; economies and diseconomies of scale; costs, revenue and profit; shut-down decisions)
@@ -29,14 +29,14 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `UK.growth` — Growth (total output, standards of living, means of increasing output, trends)
 - `UK.policy` — Government policies (fiscal, monetary, supply-side)
 - `UK.income` — National income (the circular flow, injections and withdrawals, real and nominal GDP and GNP, the multiplier)
-- `UK.scotland` — The place of Scotland in the UK economy (UK policies' impact, devolution powers)
+- `UK.scotland` — Scotland in the UK economy (The place of Scotland in the UK economy (UK policies' impact, devolution powers))
 
 ### GLOBAL — Global economic activity
 - `GLOBAL.trade` — Global trade (UK imports and exports, globalisation, specialisation, free trade, trading blocs, trade barriers)
 - `GLOBAL.multinationals` — Multinationals (location factors, effects on home and host country)
 - `GLOBAL.exchange` — Exchange rates (causes and effects of changes)
-- `GLOBAL.balance` — The balance of payments (the current account, surpluses and deficits, the capital and financial account)
-- `GLOBAL.economies` — Developing, emerging and developed economies, and the global institutions (WTO, World Bank, IMF)
+- `GLOBAL.balance` — Balance of payments (The balance of payments (the current account, surpluses and deficits, the capital and financial account))
+- `GLOBAL.economies` — Economies and global institutions (Developing, emerging and developed economies, and the global institutions (WTO, World Bank, IMF))
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

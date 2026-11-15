@@ -10,7 +10,7 @@ The units are the course specification's five areas of study. Section 1's questi
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### UB — Understanding business
-- `UB.society` — The role of business in society (sectors of industry and of the economy)
+- `UB.society` — Business in society (The role of business in society (sectors of industry and of the economy))
 - `UB.types` — Types of organisations (public-sector organisations, private and public limited companies, franchising, multinationals, third-sector organisations)
 - `UB.objectives` — Objectives (profit maximisation, a quality or free service, social responsibility, growth, satisficing, managerial objectives, working within a budget)
 - `UB.growth` — Methods of growth (internal; external: acquisitions, horizontal, vertical, lateral, conglomerate; outsourcing; franchising)
@@ -28,29 +28,29 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `MKT.place` — Place (channels of distribution, wholesalers and retailers, types of retailers)
 - `MKT.promotion` — Promotion (into and out of the pipeline, public relations)
 - `MKT.service` — People, process and physical evidence (those delivering customer satisfaction, after-sales service, systems of delivery, the physical environment)
-- `MKT.technology` — The role of technology in marketing
+- `MKT.technology` — Technology in marketing (The role of technology in marketing)
 
 ### OPS — Management of operations
 - `OPS.inventory` — Inventory management (control systems: maximum, minimum and re-order levels, re-order quantity, buffer inventory, lead time; just-in-time; storage and warehousing)
 - `OPS.production` — Methods of production (capital- and labour-intensive)
 - `OPS.quality` — Quality (quality control and assurance, quality management, standards and symbols, benchmarking, quality circles, mystery shopping)
 - `OPS.ethical` — Ethical and environmental (ethical operations, environmental responsibility, fair trade)
-- `OPS.technology` — The role of technology in operations
+- `OPS.technology` — Technology in operations (The role of technology in operations)
 
 ### PPL — Management of people
 - `PPL.planning` — Workforce planning (its elements, the costs and benefits of recruitment and selection)
 - `PPL.training` — Training and development (staff development, training schemes, work-based qualifications, appraisal)
 - `PPL.motivation` — Motivation and leadership (reasons for motivation, theories and practices, leadership styles)
 - `PPL.relations` — Employee relations (institutions, processes)
-- `PPL.legislation` — The impact of current employment legislation
-- `PPL.technology` — The role of technology in human resources
+- `PPL.legislation` — Employment legislation (The impact of current employment legislation)
+- `PPL.technology` — Technology in human resources (The role of technology in human resources)
 
 ### FIN — Management of finance
-- `FIN.sources` — Sources of finance for larger organisations
+- `FIN.sources` — Sources of finance (Sources of finance for larger organisations)
 - `FIN.cash` — Cash budgeting (analysis, cash flow issues and solutions)
 - `FIN.statements` — Financial statements (interpreting Income Statements and Statements of Financial Position)
 - `FIN.ratios` — Ratios (profitability, liquidity, efficiency)
-- `FIN.technology` — The role of technology in finance
+- `FIN.technology` — Technology in finance (The role of technology in finance)
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

@@ -93,16 +93,16 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 - `CAD.assembly` — Assembly (3D constraints mate, align, centre axis, orientate, offset, angle and tangent: the constraints and faces that fully assemble components, at a stated angle or position, described or annotated; components, sub-assemblies and stock components)
 - `CAD.concepts` — Modelling concepts (top-down and bottom-up modelling described, and their advantages for given components; the modelling tree or hierarchy: a feature edited through it, an error fixed by reordering it, why editing it is efficient; the terms component, sub-assembly, work plane, axis, feature, profile, sketch, face, edge, datum and suppress; the modelling plan)
 - `CAD.libraries` — CAD libraries and stock models (their use and benefits in construction drawings, floor plans, assemblies and component libraries)
-- `CAD.uses` — CAD in design, manufacture and promotion (3D CAD models used to aid production, testing, CAD/CAM, advertising and discussions with clients; the advantages and limitations of CAD; software that turns scanned plans into rendered 3D models)
+- `CAD.uses` — Uses of CAD (CAD in design, manufacture and promotion (3D CAD models used to aid production, testing, CAD/CAM, advertising and discussions with clients; the advantages and limitations of CAD; software that turns scanned plans into rendered 3D models))
 
 ### ILL — Illustration and rendering
-- `ILL.techniques` — 3D rendering and illustration techniques (light source, materials, textures and decals, reflections, shade and shadow, tone: named and described from an illustration, applied to make a model realistic)
+- `ILL.techniques` — Rendering techniques (3D rendering and illustration techniques (light source, materials, textures and decals, reflections, shade and shadow, tone: named and described from an illustration, applied to make a model realistic))
 - `ILL.sited` — Sited environments (a 3D model placed in a relevant scene: the purpose of a sited environment, how one would improve an illustration, its use when presenting work to clients)
 - `ILL.uses` — Rendered illustrations in use (rendered 3D CAD illustrations and pictorials used to show a design to clients, a community or a target market, and their benefits over line drawings)
 
 ### VIEWS — Views and spatial awareness
 - `VIEWS.orthographic` — Orthographic and detail views (third-angle views of components and assemblies read and interpreted; enlarged detail views and their purpose)
-- `VIEWS.true_shapes` — Auxiliary views, true shapes and true lengths (the correct auxiliary view in a stated direction identified, measured with a ruler, compasses or trammel; the views in which a length is true)
+- `VIEWS.true_shapes` — Auxiliary views and true shapes (Auxiliary views, true shapes and true lengths (the correct auxiliary view in a stated direction identified, measured with a ruler, compasses or trammel; the views in which a length is true))
 - `VIEWS.developments` — Surface developments (the positions of faces and features on a development shown from the outside, a development identified)
 - `VIEWS.sections` — Sectional views (full, half, part, revolved, removed and stepped sections and cut-aways: the type named, other types named, why one was used)
 - `VIEWS.pictorial` — Pictorial views (oblique, isometric and planometric views: their role and benefits)
@@ -116,7 +116,7 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 - `DRAW.tolerances` — Tolerances (common, asymmetrical and symmetrical methods named and applied to British Standard conventions; functional and non-functional tolerances; maximum and minimum sizes, and the assembled sizes they allow, calculated)
 - `DRAW.conventions` — Conventions and symbols (internal and external screw threads, their diameter, length and size such as M5 or M15; straight and diamond knurling; flats on shafts; springs; PCD and equally spaced features; the third-angle projection symbol, its purpose, and title blocks; British Standard symbols on technical drawings named and why useful)
 - `DRAW.hatching` — Hatching (hatching applied to an assembly section to British Standards: each part at its own angle or spacing, adjacent parts opposed, bolts, shafts, nuts and pins left unhatched; why cross-hatching helps a sectional construction drawing)
-- `DRAW.checking` — Drawings checked against the British Standards (the errors in a given drawing found and described: units, precision, missing centre lines and symbols, dimensions, labels and title block entries)
+- `DRAW.checking` — Checking against British Standards (Drawings checked against the British Standards (the errors in a given drawing found and described: units, precision, missing centre lines and symbols, dimensions, labels and title block entries))
 
 ### BUILD — Building drawings
 - `BUILD.plans` — Location, site and floor plans (the features a British Standards location plan shows, what a site plan communicates to a local community or customers, floor plans; the scales used for each and the factors that decide them; features read from a plan: trees counted, removed or kept, boundaries, contours, areas relocated; a plan made suitable for electronic devices)
@@ -131,7 +131,7 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 - `DTP.prepress` — Pre-press (proofs, registration marks, crop marks, colour bars and bleed beyond the crop marks: named, and their purpose to the designer and the print house)
 
 ### TYPES — Graphic types
-- `TYPES.purpose` — Preliminary, production and promotional graphics (the role of each in the design, manufacture and marketing of a product, a building or an event: a figure's type, purpose and intended user)
+- `TYPES.purpose` — Types of graphics (Preliminary, production and promotional graphics (the role of each in the design, manufacture and marketing of a product, a building or an event: a figure's type, purpose and intended user))
 
 ### TECH — Digital technology
 - `TECH.methods` — Digital and manual methods (digital sketching on a tablet, digital thumbnails and online design tools against manual sketching: their advantages)
@@ -142,8 +142,8 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 
 ### SOC — Society and the environment
 - `SOC.environment` — Environmental impact (edits to layouts and printing that reduce environmental impact, a company's carbon footprint, the environment considered in planning a site, the environmental benefits of digital media)
-- `SOC.digital` — Digital publication and the paperless office (online and digital publications against hardcopy: their advantages to consumers, advertisers and companies, the disadvantages of digital distribution; digital screens against printed timetables; live links and social media; the paperless office's advantages other than environmental ones; DTP in marketing and promotion)
-- `SOC.international` — Communication across international boundaries (publications offered in several languages, graphics understood without a common language)
+- `SOC.digital` — Paperless office (Digital publication and the paperless office (online and digital publications against hardcopy: their advantages to consumers, advertisers and companies, the disadvantages of digital distribution; digital screens against printed timetables; live links and social media; the paperless office's advantages other than environmental ones; DTP in marketing and promotion))
+- `SOC.international` — International communication (Communication across international boundaries (publications offered in several languages, graphics understood without a common language))
 - `SOC.working` — Remote working (its advantages to companies and designers)
 
 ### OFF — Old course topics

@@ -36,50 +36,50 @@ content. The 2020 papers were never sat, and the 2021 papers are the year's asse
 
 ### NUM — Numerical skills
 - `NUM.surds` — Working with surds (simplifying, rationalising a denominator)
-- `NUM.indices` — Laws of indices and scientific notation (multiplication and division with positive, negative and fractional indices; calculations in scientific notation)
-- `NUM.rounding` — Rounding to a given number of significant figures (where the part's mark is for the rounding)
-- `NUM.percentages` — Percentages: reverse percentages for an original quantity, appreciation including compound interest, depreciation
+- `NUM.indices` — Indices and scientific notation (Laws of indices and scientific notation (multiplication and division with positive, negative and fractional indices; calculations in scientific notation))
+- `NUM.rounding` — Significant figures (Rounding to a given number of significant figures (where the part's mark is for the rounding))
+- `NUM.percentages` — Percentages (reverse percentages for an original quantity, appreciation including compound interest, depreciation)
 - `NUM.fractions` — Fractions and mixed numbers (the four operations and their combinations)
 
 ### ALG — Algebraic skills
 - `ALG.expanding` — Expanding brackets and simplifying (a(bx + c) + d(ex + f), ax(bx + c), (ax + b)(cx + d), (ax + b)(cx² + dx + e))
 - `ALG.factorising` — Factorising (a common factor, a difference of squares, trinomials with unitary and non-unitary x² coefficient, combinations of these)
-- `ALG.completing_square` — Completing the square in x² + bx + c
+- `ALG.completing_square` — Completing the square (Completing the square in x² + bx + c)
 - `ALG.fractions` — Algebraic fractions (reducing to simplest form; the four operations)
-- `ALG.straight_line` — The equation of a straight line (y − b = m(x − a) from two points or a point and gradient; gradient and intercept from an equation or a graph)
+- `ALG.straight_line` — Equation of a straight line (The equation of a straight line (y − b = m(x − a) from two points or a point and gradient; gradient and intercept from an equation or a graph))
 - `ALG.functions` — Functional notation (evaluating f(a), solving f(x) = k for a linear or quadratic function)
 - `ALG.linear_equations` — Linear equations and inequations
 - `ALG.simultaneous` — Simultaneous linear equations (constructed from text, solved graphically or algebraically)
-- `ALG.change_subject` — Changing the subject of a formula (linear; involving a simple square or square root)
+- `ALG.change_subject` — Changing the subject (Changing the subject of a formula (linear; involving a simple square or square root))
 - `ALG.quadratic_graphs` — Quadratic functions and graphs (the equation from a graph, y = kx² or y = k(x + p)² + q; sketching; the nature and coordinates of the turning point; the axis of symmetry)
-- `ALG.quadratic_equations` — Solving a quadratic equation (from factorised form, by factorising first, graphically, by the quadratic formula)
+- `ALG.quadratic_equations` — Quadratic equations (Solving a quadratic equation (from factorised form, by factorising first, graphically, by the quadratic formula))
 - `ALG.discriminant` — The discriminant (its value; the number and nature of the roots in the course's wording)
 
 ### GEO — Geometric skills
-- `GEO.gradient` — The gradient of a straight line from two points, m = (y₂ − y₁)/(x₂ − x₁)
-- `GEO.arcs_sectors` — Circle geometry: the length of an arc, the area of a sector (and a segment worked from a sector and a triangle)
-- `GEO.volume` — The volume of a sphere, cone or pyramid, and of solids made of them
-- `GEO.pythagoras` — Pythagoras' theorem in complex situations (a converse, three dimensions, a chord and a radius)
-- `GEO.angles` — The properties of shapes to find an angle in two or more steps (quadrilaterals, triangles, polygons, circles; a tangent, a chord and its perpendicular bisector)
-- `GEO.similarity` — Similarity: the interrelationship of scale in length, area and volume
+- `GEO.gradient` — Gradient (The gradient of a straight line from two points, m = (y₂ − y₁)/(x₂ − x₁))
+- `GEO.arcs_sectors` — Arcs and sectors (Circle geometry: the length of an arc, the area of a sector (and a segment worked from a sector and a triangle))
+- `GEO.volume` — Volume of solids (The volume of a sphere, cone or pyramid, and of solids made of them)
+- `GEO.pythagoras` — Pythagoras' theorem (Pythagoras' theorem in complex situations (a converse, three dimensions, a chord and a radius))
+- `GEO.angles` — Angles in shapes (The properties of shapes to find an angle in two or more steps (quadrilaterals, triangles, polygons, circles; a tangent, a chord and its perpendicular bisector))
+- `GEO.similarity` — Similarity (the interrelationship of scale in length, area and volume)
 - `GEO.vectors` — Vectors (adding or subtracting two-dimensional vectors by directed line segments; three-dimensional coordinates from a diagram; components in two and three dimensions; magnitude)
 
 ### TRIG — Trigonometric skills
-- `TRIG.graphs` — The graphs of trigonometric functions (basic graphs, amplitude, vertical translation, multiple angle, phase angle; a, b and c read from a graph)
-- `TRIG.equations` — Trigonometric relationships in degrees (sin, cos and tan of angles 0–360°, period, related angles, solving basic equations)
-- `TRIG.identities` — The identities cos²x + sin²x = 1 and tan x = sin x / cos x
-- `TRIG.area` — The area of a triangle, A = ½ab sin C
-- `TRIG.sine_cosine_rules` — The sine and cosine rules for a side or an angle
-- `TRIG.bearings` — Bearings with trigonometry, to find a distance or direction
+- `TRIG.graphs` — Trigonometric graphs (The graphs of trigonometric functions (basic graphs, amplitude, vertical translation, multiple angle, phase angle; a, b and c read from a graph))
+- `TRIG.equations` — Trigonometric equations (Trigonometric relationships in degrees (sin, cos and tan of angles 0–360°, period, related angles, solving basic equations))
+- `TRIG.identities` — Trigonometric identities (The identities cos²x + sin²x = 1 and tan x = sin x / cos x)
+- `TRIG.area` — Area of a triangle (The area of a triangle, A = ½ab sin C)
+- `TRIG.sine_cosine_rules` — Sine and cosine rules (The sine and cosine rules for a side or an angle)
+- `TRIG.bearings` — Bearings (Bearings with trigonometry, to find a distance or direction)
 
 ### STAT — Statistical skills
-- `STAT.comparing` — Comparing data sets by calculated statistics (the median, interquartile range, mean and standard deviation; a comparison in words)
-- `STAT.best_fit` — A linear model from data (the equation of a best-fitting line on a scattergraph, and an estimate of y from x)
+- `STAT.comparing` — Comparing data sets (Comparing data sets by calculated statistics (the median, interquartile range, mean and standard deviation; a comparison in words))
+- `STAT.best_fit` — Line of best fit (A linear model from data (the equation of a best-fitting line on a scattergraph, and an estimate of y from x))
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real-life problem whose steps the question does not lay out, the marks for choosing the method or forming the calculation)
-- `SKILLS.explain` — Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: whether a claim holds, a comparison stated in context, "Justify your answer", "Explain why", "Give a reason")
+- `SKILLS.strategy` — Choosing a strategy (Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real-life problem whose steps the question does not lay out, the marks for choosing the method or forming the calculation))
+- `SKILLS.explain` — Explaining a solution (Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: whether a claim holds, a comparison stated in context, "Justify your answer", "Explain why", "Give a reason"))
 
 ### OFF — Old course topics
 Not on the current course: content the 2014–2021 papers had and the current course dropped.

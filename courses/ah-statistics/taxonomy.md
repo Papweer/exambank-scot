@@ -31,18 +31,18 @@ calculators allowed) were set for a course of the same content; their questions 
 Statistics paper is in the bank.
 
 ### DATA — Data analysis and modelling
-- `DATA.eda` — Exploratory data analysis of univariate data (tables, dot plots, stem-and-leaf diagrams, box plots, data types and methods of collection, outliers and what to do about them)
-- `DATA.probability` — Theoretical and experimental probability (set notation, the addition and multiplication laws, events not mutually exclusive, simulation)
+- `DATA.eda` — Exploratory data analysis (Exploratory data analysis of univariate data (tables, dot plots, stem-and-leaf diagrams, box plots, data types and methods of collection, outliers and what to do about them))
+- `DATA.probability` — Probability (Theoretical and experimental probability (set notation, the addition and multiplication laws, events not mutually exclusive, simulation))
 - `DATA.conditional` — Conditional probability (simple conditional probabilities, Bayes' theorem)
 - `DATA.random_variables` — Discrete random variables (a probability distribution constructed, its mean and standard deviation, simulation)
-- `DATA.expectation` — The laws of expectation and variance (E(aX + b), E(X ± Y), V(aX + b), V(X ± Y) for independent variables, SD(aX + bY))
+- `DATA.expectation` — Expectation and variance (The laws of expectation and variance (E(aX + b), E(X ± Y), V(aX + b), V(X ± Y) for independent variables, SD(aX + bY)))
 - `DATA.discrete` — Discrete distributions (uniform, binomial and Poisson probabilities, their means and variances, simulation)
 - `DATA.continuous` — Continuous distributions (rectangular probabilities, normal probabilities, the sum or difference of two independent normal variables)
-- `DATA.normal_approx` — The normal approximation to a binomial or Poisson distribution (its conditions and parameters, the continuity correction)
+- `DATA.normal_approx` — Normal approximations (The normal approximation to a binomial or Poisson distribution (its conditions and parameters, the continuity correction))
 
 ### INF — Statistical inference
 - `INF.sampling` — Random sampling methods (a simple random sample; systematic, stratified, cluster; quota and convenience sampling and bias)
-- `INF.sampling_distribution` — The distribution of sample means and proportions (normal populations, the central limit theorem, standard errors, the sample mean and variance as estimates)
+- `INF.sampling_distribution` — Sampling distributions (The distribution of sample means and proportions (normal populations, the central limit theorem, standard errors, the sample mean and variance as estimates))
 - `INF.confidence` — Confidence intervals (a z-interval, the need for Student's t, the approximate interval for a proportion, a required sample size)
 - `INF.control_charts` — Control charts (Shewhart charts for a mean or a proportion, the Western Electric rules, common and special causes, parameters estimated from a sample)
 - `INF.regression` — Fitting a linear model (a scatter plot judged, the least squares lines of y on x and x on y, the difference between them)
@@ -50,7 +50,7 @@ Statistics paper is in the bank.
 - `INF.prediction` — Estimating with bivariate data (reliability, interpolation and extrapolation, a prediction interval, a confidence interval for a mean response)
 
 ### TEST — Hypothesis testing
-- `TEST.one_sample` — One-sample tests for a mean or a proportion (z-tests, a t-test, the choice and its assumptions)
+- `TEST.one_sample` — One-sample tests (One-sample tests for a mean or a proportion (z-tests, a t-test, the choice and its assumptions))
 - `TEST.two_sample` — Two-sample tests (a paired t-test, z- and t-tests for two means, a z-test for two proportions, the choice and its assumptions)
 - `TEST.nonparametric` — Tests for medians (the Wilcoxon signed-rank test, the Mann-Whitney test, a normal approximation, the choice and its assumptions)
 - `TEST.chi_squared` — Chi-squared tests (goodness of fit to a discrete distribution, association in a contingency table, small expected frequencies)

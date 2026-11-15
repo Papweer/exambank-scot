@@ -14,11 +14,11 @@ marks to 2018, 110 from 2019, the same content. A program may be printed twice, 
 answering in either.
 
 ### SYS — The systems approach
-- `SYS.diagrams` — System, sub-system and control diagrams (complex systems, the sub-systems of a control system and their functions)
+- `SYS.diagrams` — System diagrams (System, sub-system and control diagrams (complex systems, the sub-systems of a control system and their functions))
 - `SYS.control` — Feedback and control (negative feedback, closed-loop, two-state and proportional control, error detection in a closed-loop system)
 
 ### ENERGY — Energy and efficiency
-- `ENERGY.forms` — Forms of energy and their calculations (work done, kinetic, potential, electrical and heat energy, power)
+- `ENERGY.forms` — Forms of energy (Forms of energy and their calculations (work done, kinetic, potential, electrical and heat energy, power))
 - `ENERGY.efficiency` — Efficiency and energy audits (inputs, outputs and losses, overall efficiency of a system of stages)
 
 ### ROLE — Engineering roles and impacts
@@ -38,8 +38,8 @@ answering in either.
 - `DIGITAL.pwm` — Pulse-width modulation (controlling a motor, duty cycle)
 
 ### DRIVE — Drive systems
-- `DRIVE.systems` — Selecting and calculating drive systems (simple and compound gear trains, belt and chain drives, rack and pinion, worm and wheel, worm and nut, their diagrams)
-- `DRIVE.components` — Couplings, bearings, brakes and clutches (purpose of rigid and flexible couplings, radial and thrust bearings, friction in brakes and clutches)
+- `DRIVE.systems` — Drive systems (Selecting and calculating drive systems (simple and compound gear trains, belt and chain drives, rack and pinion, worm and wheel, worm and nut, their diagrams))
+- `DRIVE.components` — Drive components (Couplings, bearings, brakes and clutches (purpose of rigid and flexible couplings, radial and thrust bearings, friction in brakes and clutches))
 - `DRIVE.torque` — Torque and power (torque, power in a drive system)
 
 ### PNEU — Pneumatics

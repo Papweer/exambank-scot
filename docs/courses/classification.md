@@ -83,6 +83,12 @@ The model is given all of these; each run records a hash (`prompt`).
 
 - `## Topics`: `### CODE — Name` units, ``- `UNIT.topic` — Name`` topics; `OFF` for content no longer on the course
   (with `OFF.other`), `SKILLS` for skills beside content.
+  - A topic's name is what the site shows (everything before the first bracket): about 30 characters at most, no
+    opening "The" or "A" where it reads as well without, and unique in its course, as a chip shows it without its
+    unit ("Wartime politics", not "Domestic impact of war: politics"). Before a colon or semicolon is the short name
+    on cards and chips, the whole name in the filters ("Motion: equations and graphs"), so what is before one stands
+    alone too.
+  - The specification's wording goes in the bracket after the name, which the model reads and the site does not.
 - `## Relationships`: ``Group name: `code`, `code` …``, continued on lines starting with a backtick. A group's name has
   no digits.
 - `## Routine or non-routine`: standard tasks and the steps beyond, with the reports' evidence.

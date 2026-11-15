@@ -27,10 +27,10 @@ theme. Paper 1's question 1 is an essay and is not in the bank.
 - `GPOWER.legal` — The Athenian legal system (law courts, the structure of a trial, jurors and their pay, its strengths and weaknesses)
 - `GPOWER.enslaved` — Enslaved people in classical Athens (attitudes, how a person became enslaved, jobs, public and private ownership, treatment, freeing, impact)
 - `GPOWER.women` — Women in classical Athens (attitudes, education, jobs, status, the household, marriage, childbirth and divorce, their contribution)
-- `GPOWER.empire` — The Delian League and Athenian empire (its purpose, the move to empire, revolts, advantages and disadvantages for Athens and the allies)
+- `GPOWER.empire` — Delian League and empire (The Delian League and Athenian empire (its purpose, the move to empire, revolts, advantages and disadvantages for Athens and the allies))
 
 ### GRELIG — Life in classical Greece: religion and belief
-- `GRELIG.state` — State religion (the nature of religion and the gods, rituals of worship, the Parthenon, priests, divination, oracles, festivals, its importance)
+- `GRELIG.state` — Greek state religion (State religion (the nature of religion and the gods, rituals of worship, the Parthenon, priests, divination, oracles, festivals, its importance))
 - `GRELIG.cults` — Cults and mystery religions (Asclepius at Epidaurus, Dionysus, the Eleusinian mysteries, their attraction, attitudes towards them)
 - `GRELIG.women` — Women within religious worship (priestesses, midwives and preparing the dead, festivals, their impact)
 - `GRELIG.death` — Death and the afterlife (burial customs, beliefs, remembrance, Orphism and Pythagoreanism, attitudes towards the dead)
@@ -44,8 +44,8 @@ theme. Paper 1's question 1 is an essay and is not in the bank.
 - `RPOWER.revolts` — Revolts in the empire (Boudicca and others: causes, course and results)
 
 ### RRELIG — Life in the Roman world: religion and belief
-- `RRELIG.state` — State religion (the gods, rituals, priests and priestesses, Vestal Virgins, divination, festivals, emperor worship)
+- `RRELIG.state` — Roman state religion (State religion (the gods, rituals, priests and priestesses, Vestal Virgins, divination, festivals, emperor worship))
 - `RRELIG.domestic` — Domestic religion (household gods, the paterfamilias, rites of the family)
 - `RRELIG.mystery` — Mystery religions (Isis, Mithras, Bacchus, their attraction, attitudes towards them)
-- `RRELIG.tolerance` — Religious tolerance in the Roman world (Judaism, Christianity, Druidism, how the Romans treated them)
-- `RRELIG.philosophy` — Philosophical attitudes towards religious beliefs
+- `RRELIG.tolerance` — Religious tolerance (Religious tolerance in the Roman world (Judaism, Christianity, Druidism, how the Romans treated them))
+- `RRELIG.philosophy` — Philosophy and religion (Philosophical attitudes towards religious beliefs)

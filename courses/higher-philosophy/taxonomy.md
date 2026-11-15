@@ -12,39 +12,39 @@ passage printed in the question is the setting. The papers filed from 2019 are P
 of the papers to 2018, are left out. The course has no skills codes, so a part's skills are always empty.
 
 ### ARGUMENTS — Arguments in action
-- `ARGUMENTS.components` — Statements against questions, commands and exclamations; arguments against descriptions, explanations and summaries; premises, conclusions, inference indicators
-- `ARGUMENTS.acceptability` — What makes premises acceptable, relevant and sufficient
-- `ARGUMENTS.form` — Standard form; diagrams of linked, convergent and serial arguments
-- `ARGUMENTS.reasoning` — Inductive and deductive reasoning; deductive validity; inductive and conductive strength
-- `ARGUMENTS.methods` — Analogical arguments and analogical explanations; counter-examples
+- `ARGUMENTS.components` — Statements and arguments (Statements against questions, commands and exclamations; arguments against descriptions, explanations and summaries; premises, conclusions, inference indicators)
+- `ARGUMENTS.acceptability` — Acceptability of premises (What makes premises acceptable, relevant and sufficient)
+- `ARGUMENTS.form` — Standard form and diagrams (Standard form; diagrams of linked, convergent and serial arguments)
+- `ARGUMENTS.reasoning` — Inductive and deductive reasoning (Inductive and deductive reasoning; deductive validity; inductive and conductive strength)
+- `ARGUMENTS.methods` — Analogies and counter-examples (Analogical arguments and analogical explanations; counter-examples)
 - `ARGUMENTS.ambiguity` — Lexical ambiguity (equivocation) and syntactic ambiguity (amphiboly)
-- `ARGUMENTS.authority` — Appeals to authority, appropriate and fallacious
-- `ARGUMENTS.slope` — Slippery slopes: admissible and fallacious
+- `ARGUMENTS.authority` — Appeals to authority (Appeals to authority, appropriate and fallacious)
+- `ARGUMENTS.slope` — Slippery slopes (admissible and fallacious)
 - `ARGUMENTS.bias` — Confirmation bias
-- `ARGUMENTS.hominem` — Ad hominems: abusive, circumstantial, tu quoque; when an attack on the person is not fallacious
-- `ARGUMENTS.emotion` — Appeals to emotion, legitimate and fallacious
+- `ARGUMENTS.hominem` — Ad hominems (abusive, circumstantial, tu quoque; when an attack on the person is not fallacious)
+- `ARGUMENTS.emotion` — Appeals to emotion (Appeals to emotion, legitimate and fallacious)
 - `ARGUMENTS.analogy` — Poor analogies
 - `ARGUMENTS.causal` — Post hoc ergo propter hoc
-- `ARGUMENTS.formal` — Formal fallacies: denying the antecedent, affirming the consequent; formal against informal fallacies
+- `ARGUMENTS.formal` — Formal fallacies (denying the antecedent, affirming the consequent; formal against informal fallacies)
 
 ### KNOWLEDGE — Knowledge and doubt
-- `KNOWLEDGE.doubt` — Descartes, Meditation 1: the method of doubt, the senses, the dream argument, the deceiving God, the malicious demon
-- `KNOWLEDGE.cogito` — Descartes, Meditation 2: the Cogito
-- `KNOWLEDGE.clear` — Descartes, Meditation 3: clear and distinct perception, the general rule
-- `KNOWLEDGE.god` — Descartes: the Trademark argument, the causal adequacy principle, God as no deceiver
-- `KNOWLEDGE.ideas` — Hume, Section II: impressions and ideas, simple and complex ideas, the copy principle, the missing shade of blue
-- `KNOWLEDGE.forks` — Hume, Section IV: relations of ideas and matters of fact, the a priori and cause and effect, the foundation of conclusions from experience, induction
-- `KNOWLEDGE.criticisms` — Strengths and weaknesses of Descartes' rationalism and Hume's empiricism, where the question sets them across the texts
+- `KNOWLEDGE.doubt` — Descartes' method of doubt (Descartes, Meditation 1: the method of doubt, the senses, the dream argument, the deceiving God, the malicious demon)
+- `KNOWLEDGE.cogito` — Descartes' Cogito (Descartes, Meditation 2: the Cogito)
+- `KNOWLEDGE.clear` — Clear and distinct perception (Descartes, Meditation 3: clear and distinct perception, the general rule)
+- `KNOWLEDGE.god` — Trademark argument (Descartes: the Trademark argument, the causal adequacy principle, God as no deceiver)
+- `KNOWLEDGE.ideas` — Hume on impressions and ideas (Hume, Section II: impressions and ideas, simple and complex ideas, the copy principle, the missing shade of blue)
+- `KNOWLEDGE.forks` — Hume's fork and induction (Hume, Section IV: relations of ideas and matters of fact, the a priori and cause and effect, the foundation of conclusions from experience, induction)
+- `KNOWLEDGE.criticisms` — Evaluating Descartes and Hume (Strengths and weaknesses of Descartes' rationalism and Hume's empiricism, where the question sets them across the texts)
 
 ### MORAL — Moral philosophy
-- `MORAL.principle` — Classical utilitarianism as a consequentialist theory: the greatest happiness principle
-- `MORAL.calculus` — Bentham's hedonic calculus and its component parts
-- `MORAL.pleasures` — Mill's higher and lower pleasures, his competent judges
+- `MORAL.principle` — Greatest happiness principle (Classical utilitarianism as a consequentialist theory: the greatest happiness principle)
+- `MORAL.calculus` — Hedonic calculus (Bentham's hedonic calculus and its component parts)
+- `MORAL.pleasures` — Higher and lower pleasures (Mill's higher and lower pleasures, his competent judges)
 - `MORAL.acts` — Act and rule utilitarianism
-- `MORAL.adequacy` — The adequacy of classical utilitarianism as a moral theory
-- `MORAL.duty` — Kant as a deontological theory: the sovereignty of reason, the good will, duty versus inclination
-- `MORAL.imperative` — The categorical imperative: universalisability, human beings as ends, contradiction in conception and in the will, perfect and imperfect duties
-- `MORAL.kant` — The adequacy of Kantian ethics as a moral theory
+- `MORAL.adequacy` — Adequacy of utilitarianism (The adequacy of classical utilitarianism as a moral theory)
+- `MORAL.duty` — Kant's good will and duty (Kant as a deontological theory: the sovereignty of reason, the good will, duty versus inclination)
+- `MORAL.imperative` — Categorical imperative (The categorical imperative: universalisability, human beings as ends, contradiction in conception and in the will, perfect and imperfect duties)
+- `MORAL.kant` — Adequacy of Kantian ethics (The adequacy of Kantian ethics as a moral theory)
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

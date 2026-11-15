@@ -15,29 +15,29 @@ part's skills are always empty: the skills a question tests (analysing, evaluati
 
 ### HIST — History and historiography
 - `HIST.evidence` — Attitudes to evidence (Herodotus, Thucydides, Polybius, Livy, Tacitus: how they weigh and use sources)
-- `HIST.selection` — Selection and arrangement of material, including set speeches
-- `HIST.myth` — The relationship of myth and legend to history
+- `HIST.selection` — Selection and arrangement (Selection and arrangement of material, including set speeches)
+- `HIST.myth` — Myth, legend and history (The relationship of myth and legend to history)
 - `HIST.uses` — Uses of history (as a moral example, as a political argument; the purpose and value of studying history)
 - `HIST.bias` — Historical bias and causation (and their consequences)
 
 ### INDIV — Individual and community
-- `INDIV.organisation` — The organisation of the community and the place of the individual within it
-- `INDIV.power` — The relationship of the weak and the powerful
-- `INDIV.obligations` — The moral obligations of the individual in society (justice, conduct in war, duty)
-- `INDIV.necessity` — The necessity for social organisation
+- `INDIV.organisation` — Community and the individual (The organisation of the community and the place of the individual within it)
+- `INDIV.power` — The weak and the powerful (The relationship of the weak and the powerful)
+- `INDIV.obligations` — Moral obligations in society (The moral obligations of the individual in society (justice, conduct in war, duty))
+- `INDIV.necessity` — Need for social organisation (The necessity for social organisation)
 
 ### HEROES — Heroes and heroism
 - `HEROES.morality` — Morality and the hero
-- `HEROES.changing` — The changing nature of heroism
+- `HEROES.changing` — Changing nature of heroism (The changing nature of heroism)
 - `HEROES.views` — Greek and Roman views of heroism
 - `HEROES.model` — The hero as role model
 - `HEROES.women` — The hero and women (and women's suffering)
 - `HEROES.anti` — Heroes and anti-heroes
 
 ### COMEDY — Comedy, satire and society
-- `COMEDY.conventions` — Literary conventions of comedy and satire
+- `COMEDY.conventions` — Conventions of comedy and satire (Literary conventions of comedy and satire)
 - `COMEDY.politics` — Politics and war
-- `COMEDY.ambition` — Social and political ambition and the corruption of relationships
+- `COMEDY.ambition` — Ambition and corruption (Social and political ambition and the corruption of relationships)
 - `COMEDY.luxury` — Plain living versus luxury
-- `COMEDY.sexes` — Relationships and changing values between the sexes
-- `COMEDY.peace` — The quest for peace of mind
+- `COMEDY.sexes` — Relations between the sexes (Relationships and changing values between the sexes)
+- `COMEDY.peace` — Quest for peace of mind (The quest for peace of mind)

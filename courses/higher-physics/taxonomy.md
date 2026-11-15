@@ -30,15 +30,15 @@ and its topic too only when it has no content of its own. A question's unit is t
 
 ### ELEC — Electricity
 - `ELEC.ac` — Monitoring and measuring a.c. (peak/r.m.s., oscilloscope traces, frequency)
-- `ELEC.circuits` — Current, potential difference, power and resistance (Ohm's law, series/parallel resistance, potential dividers, power)
-- `ELEC.emf` — Electrical sources and internal resistance (e.m.f., t.p.d., lost volts, short circuit current, graphs of V vs I)
+- `ELEC.circuits` — Circuits (Current, potential difference, power and resistance (Ohm's law, series/parallel resistance, potential dividers, power))
+- `ELEC.emf` — Internal resistance (Electrical sources and internal resistance (e.m.f., t.p.d., lost volts, short circuit current, graphs of V vs I))
 - `ELEC.capacitors` — Capacitors (C=Q/V, energy stored, charging/discharging graphs, time constant behaviour qualitatively)
-- `ELEC.semiconductors` — Conductors, semiconductors and insulators; p-n junctions (band theory, doping, LEDs, photodiodes/solar cells)
+- `ELEC.semiconductors` — Semiconductors and p-n junctions (Conductors, semiconductors and insulators; p-n junctions (band theory, doping, LEDs, photodiodes/solar cells))
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
-- `SKILLS.experimental` — Experimental design / evaluation / data analysis / graph-drawing
+- `SKILLS.experimental` — Experimental skills (Experimental design / evaluation / data analysis / graph-drawing)
 
 ### OFF — Old course topics
 Not on the current course: its earlier courses' content.

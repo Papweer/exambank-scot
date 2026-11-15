@@ -19,31 +19,31 @@ whose marks reach across two key issues takes the one with most of them. The cou
 skills are always empty: the skills a question tests (evaluating a source, comparing, judging) are its kind.
 
 ### WARS — The Wars of Independence, 1249–1328
-- `WARS.succession` — Alexander III and the succession problem, 1286–1292: the Guardians, the Maid of Norway, Norham, the Great Cause
+- `WARS.succession` — Succession problem, 1286–1292 (Alexander III and the succession problem, 1286–1292: the Guardians, the Maid of Norway, Norham, the Great Cause)
 - `WARS.balliol` — John Balliol and Edward I, 1292–1296
 - `WARS.wallace` — William Wallace and Scottish resistance
-- `WARS.bruce` — The rise and triumph of Robert Bruce
+- `WARS.bruce` — Robert Bruce (The rise and triumph of Robert Bruce)
 
 ### REFORM — The age of the Reformation, 1542–1603
 - `REFORM.reformation` — The Reformation of 1560
 - `REFORM.mary` — The reign of Mary, 1561–1567
-- `REFORM.kirk` — James VI and the relationship between monarch and Kirk
-- `REFORM.impact` — The impact of the Reformation on Scotland, to 1603
+- `REFORM.kirk` — James VI and the Kirk (James VI and the relationship between monarch and Kirk)
+- `REFORM.impact` — Impact of the Reformation, to 1603 (The impact of the Reformation on Scotland, to 1603)
 
 ### UNION — The Treaty of Union, 1689–1740
 - `UNION.relations` — Worsening relations with England
-- `UNION.arguments` — Arguments for and against Union with England
+- `UNION.arguments` — Arguments for and against Union (Arguments for and against Union with England)
 - `UNION.passing` — Passing of the Act of Union
 - `UNION.effects` — Effects of the Union, to 1740
 
 ### MIGR — Migration and empire, 1830–1939
 - `MIGR.migration` — The migration of Scots
 - `MIGR.immigrants` — The experience of immigrants in Scotland
-- `MIGR.emigrants` — The impact of Scots emigrants on the Empire
-- `MIGR.effects` — The effects of migration and empire on Scotland, to 1939
+- `MIGR.emigrants` — Scots' impact on the Empire (The impact of Scots emigrants on the Empire)
+- `MIGR.effects` — Effects on Scotland, to 1939 (The effects of migration and empire on Scotland, to 1939)
 
 ### GWAR — The impact of the Great War, 1914–1928
 - `GWAR.front` — Scots on the Western Front
-- `GWAR.society` — Domestic impact of war: society and culture
-- `GWAR.economy` — Domestic impact of war: industry and economy
-- `GWAR.politics` — Domestic impact of war: politics
+- `GWAR.society` — Wartime society and culture (Domestic impact of war: society and culture)
+- `GWAR.economy` — Wartime economy (Domestic impact of war: industry and economy)
+- `GWAR.politics` — Wartime politics (Domestic impact of war: politics)

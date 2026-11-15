@@ -16,7 +16,7 @@ B. The papers run from 2014 (a smaller paper, 80 marks) and from 2018 in today's
 removed. The 2027 exam is 90 marks; the content is the same.
 
 ### LIVING — Living environment
-- `LIVING.investigating` — Investigating ecosystems and biodiversity (definitions, biodiversity in an aquatic and a terrestrial ecosystem, quantitative techniques for sampling plants and animals, measuring abiotic factors, their limitations and sources of error, abiotic factors and the distribution of organisms, paired-statement keys)
+- `LIVING.investigating` — Investigating ecosystems (Investigating ecosystems and biodiversity (definitions, biodiversity in an aquatic and a terrestrial ecosystem, quantitative techniques for sampling plants and animals, measuring abiotic factors, their limitations and sources of error, abiotic factors and the distribution of organisms, paired-statement keys))
 - `LIVING.interdependence` — Interdependence (food webs, plants and animals, energy flow and energy lost through movement, heat and undigested material, what affects a food web: predation, disease, competition, natural and human factors; the carbon and nitrogen cycles)
 - `LIVING.human` — Human influences on biodiversity (human activities' positive and negative effects, a named indicator species, a named invasive non-native species, conflicts between land and water-based activities, relevant national organisations)
 

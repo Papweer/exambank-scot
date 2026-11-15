@@ -16,7 +16,7 @@ sets structured questions then two extended responses, each a choice of A or B; 
 The 2027 exam's Paper 2 is 80 marks; the content is the same.
 
 ### LIVING — Living environment
-- `LIVING.investigating` — Investigating ecosystems and biodiversity (assessing biodiversity, species and genetic diversity, sampling plants and animals, random and systematic methods, measuring abiotic factors, biotic indices, keys, the apparatus and techniques of the course)
+- `LIVING.investigating` — Investigating ecosystems (Investigating ecosystems and biodiversity (assessing biodiversity, species and genetic diversity, sampling plants and animals, random and systematic methods, measuring abiotic factors, biotic indices, keys, the apparatus and techniques of the course))
 - `LIVING.interdependence` — Interdependence (succession and climax communities; energy conversion, transfer and loss in food chains and webs, productivity, trophic levels; population dynamics: density-dependent factors, predator-prey cycles, competition, exponential and logistic growth, carrying capacity, population oscillations, overshoot)
 - `LIVING.human` — Human influences on biodiversity (species reduction or increase through human activities, invasive non-native species, habitat fragmentation and destruction, rewilding, conservation practices, national organisations, biodiversity's value)
 
@@ -33,7 +33,7 @@ The 2027 exam's Paper 2 is 80 marks; the content is the same.
 - `SUSTAIN.energy` — Energy (shale gas, hydrogen power, nuclear energy, their siting, advantages and disadvantages, energy policy)
 - `SUSTAIN.waste` — Waste management (life cycle analysis, waste generation, the waste hierarchy, the impact of waste on the environment, a linear or circular economy, recycling models, anaerobic digestion, landfill)
 - `SUSTAIN.climate` — Anthropogenic climate change (anthropogenic greenhouse gases and their sources, the impacts of global warming and climate change, minimising them: adaptation, mitigation, carbon sequestration and credits)
-- `SUSTAIN.assessment` — Environmental assessment and monitoring (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims)
+- `SUSTAIN.assessment` — Environmental assessment (Environmental assessment and monitoring (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims))
 
 ### SKILLS — Skills
 - `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, sampling design, reliability, validity, sources of error, improvements)

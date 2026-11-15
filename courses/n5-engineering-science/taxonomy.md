@@ -17,7 +17,7 @@ part is judged by itself. The course's papers run from 2014: 90 marks to 2017, 1
 - `SYS.control` — Open-loop and closed-loop control (what each is, feedback loops, how a sensor's feedback controls an output, why a system uses it)
 
 ### ENERGY — Energy and efficiency
-- `ENERGY.forms` — Forms of energy and their calculations (conservation of energy, kinetic, potential, electrical and heat energy, work done, power)
+- `ENERGY.forms` — Forms of energy (Forms of energy and their calculations (conservation of energy, kinetic, potential, electrical and heat energy, work done, power))
 - `ENERGY.efficiency` — Efficiency and energy audits (energy transfers, losses and transformations in a system, overall efficiency, an energy audit)
 
 ### ROLE — Engineering roles and impacts
@@ -38,7 +38,7 @@ part is judged by itself. The course's papers run from 2014: 90 marks to 2017, 1
 ### DRIVE — Drive systems
 - `DRIVE.motion` — Motion (rotary, linear, reciprocating and oscillating; mechanisms that change one to another)
 - `DRIVE.gears` — Gear trains (simple and compound gear trains, idler gears, direction of rotation, velocity ratio, torque, British Standards symbols for them)
-- `DRIVE.friction` — Friction and wear in drive systems (its effects, reducing it)
+- `DRIVE.friction` — Friction and wear (Friction and wear in drive systems (its effects, reducing it))
 
 ### PNEU — Pneumatics
 - `PNEU.components` — Pneumatic components and symbols (restrictor, uni-directional restrictor, reservoir, 5/2 valve, diaphragm and solenoid actuators, single-acting and double-acting cylinders)

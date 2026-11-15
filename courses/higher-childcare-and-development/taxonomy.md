@@ -16,10 +16,10 @@ since gone or changed: not for a scheme's example, a named Act or initiative giv
 figure in a case study.
 
 ### DEVELOP — Child development
-- `DEVELOP.aspects` — Aspects of development in children and young people: cognitive, emotional, linguistic, physical, social; their interrelationship; holistic development
-- `DEVELOP.milestones` — Normative development and developmental milestones relevant to the child's or young person's age
-- `DEVELOP.assessing` — Methods for assessing development: developmental checklists, diagnostic tests, diaries, logbooks, health checks, naturalistic observations, questionnaires and records; observation methods (time-sampling, event-sampling, structured descriptions)
-- `DEVELOP.influences` — Influences on development: cultural, economic, environmental, familial, genetic, political, social, technological or other relevant influences
+- `DEVELOP.aspects` — Aspects of development (Aspects of development in children and young people: cognitive, emotional, linguistic, physical, social; their interrelationship; holistic development)
+- `DEVELOP.milestones` — Developmental milestones (Normative development and developmental milestones relevant to the child's or young person's age)
+- `DEVELOP.assessing` — Assessing development (Methods for assessing development: developmental checklists, diagnostic tests, diaries, logbooks, health checks, naturalistic observations, questionnaires and records; observation methods (time-sampling, event-sampling, structured descriptions))
+- `DEVELOP.influences` — Influences on development (cultural, economic, environmental, familial, genetic, political, social, technological or other relevant influences)
 
 ### THEORY — Child development theory
 - `THEORY.social` — Theories of social development (Bandura, Bronfenbrenner, Rogoff, Erikson)
@@ -28,14 +28,14 @@ figure in a case study.
 - `THEORY.cognitive` — Theories of cognitive development (Piaget, Vygotsky, Bruner, Hughes, Fischer, Gardner, Dweck)
 - `THEORY.physical` — Theories of physical development (Shonkoff and others on neuroscience, maturation)
 - `THEORY.play` — Theories of play (Bruce, Sylva, Moyles)
-- `THEORY.applied` — How a theory is applied in working with children and young people, where the question names no aspect; evaluating a theory
+- `THEORY.applied` — Applying a theory (How a theory is applied in working with children and young people, where the question names no aspect; evaluating a theory)
 
 ### SERVICES — Services for children and young people
-- `SERVICES.initiatives` — Initiatives and strategies that impact on working with children and young people: local, national or international, relevant in Scotland
-- `SERVICES.services` — Current services that support children and young people: the statutory, private and third sectors
-- `SERVICES.role` — The role of professionals and others working with children and young people: codes of practice, registration and training, safeguarding
+- `SERVICES.initiatives` — Initiatives and strategies (Initiatives and strategies that impact on working with children and young people: local, national or international, relevant in Scotland)
+- `SERVICES.services` — Current services (Current services that support children and young people: the statutory, private and third sectors)
+- `SERVICES.role` — Role of professionals (The role of professionals and others working with children and young people: codes of practice, registration and training, safeguarding)
 - `SERVICES.partnership` — Working in partnership with others
-- `SERVICES.legislation` — Legislation current and relevant to working with children and young people in Scotland
+- `SERVICES.legislation` — Legislation (Legislation current and relevant to working with children and young people in Scotland)
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has

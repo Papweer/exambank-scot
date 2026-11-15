@@ -29,51 +29,51 @@ marks, 1 hour 40 minutes), and the same two papers in 2014–2017 under the name
 papers were longer, 45 and 65 marks. The 2021 papers are the year's assessment resources.
 
 ### NUM — Numeracy
-- `NUM.calculation` — Selecting and carrying out calculations (the four operations with decimals, rounding, units, simple formulae used)
+- `NUM.calculation` — Choosing calculations (Selecting and carrying out calculations (the four operations with decimals, rounding, units, simple formulae used))
 - `NUM.fractions` — Fractions, decimals and percentages (mixed numbers, simple fractions added and subtracted, equivalences, a fraction of a quantity)
 - `NUM.percentages` — Percentages (of a quantity, one quantity as a percentage of another, compound percentage increase and decrease, percentage profit)
 - `NUM.ratio` — Ratio and scale (ratio, dimensions from a scale drawing)
 - `NUM.proportion` — Direct and inverse proportion
 - `NUM.speed` — Speed, time and distance
-- `NUM.area_volume` — Perimeter, circumference, area and volume of simple shapes (triangles, cylinders, triangular prisms)
-- `NUM.reading_scales` — Recording a measurement from a scale on an instrument
+- `NUM.area_volume` — Perimeter, area and volume (Perimeter, circumference, area and volume of simple shapes (triangles, cylinders, triangular prisms))
+- `NUM.reading_scales` — Reading scales (Recording a measurement from a scale on an instrument)
 
 ### FIN — Financial skills
 - `FIN.budget` — Budgets (planning for personal use or an event, incomings and outgoings)
 - `FIN.income` — Income and deductions (basic, gross and net pay, overtime, bonus and commission, benefits and allowances, National Insurance, income tax, pension contributions)
-- `FIN.best_deal` — Determining the best deal (at least three products on three pieces of information)
-- `FIN.currency` — Converting between currencies (either direction, in a multi-stage task)
-- `FIN.interest` — Interest on savings and borrowing (loans, savings, credit and store cards, credit agreements, payment plans)
+- `FIN.best_deal` — Best deal (Determining the best deal (at least three products on three pieces of information))
+- `FIN.currency` — Currency conversion (Converting between currencies (either direction, in a multi-stage task))
+- `FIN.interest` — Interest on savings and loans (Interest on savings and borrowing (loans, savings, credit and store cards, credit agreements, payment plans))
 
 ### STAT — Statistical skills
 - `STAT.risk` — Probability and risk (the link between simple probability and expected frequency, the impact of a risk on life)
-- `STAT.diagrams` — Constructing, interpreting and comparing boxplots, scattergraphs and pie charts
-- `STAT.statistics` — Calculating and comparing the mean, median, mode, range, interquartile range and standard deviation
-- `STAT.best_fit` — A line of best fit drawn from data and an estimate from it
+- `STAT.diagrams` — Statistical diagrams (Constructing, interpreting and comparing boxplots, scattergraphs and pie charts)
+- `STAT.statistics` — Averages and spread (Calculating and comparing the mean, median, mode, range, interquartile range and standard deviation)
+- `STAT.best_fit` — Line of best fit (A line of best fit drawn from data and an estimate from it)
 
 ### MEAS — Measurement skills
-- `MEAS.scale_drawing` — Scale drawings, a scale chosen, lines and angles drawn
-- `MEAS.navigation` — Planning a navigation course (bearings and lengths on a map or plan)
-- `MEAS.packing` — Efficient container packing
-- `MEAS.precedence` — Precedence tables and planning tasks (a diagram, the critical path, the least time)
+- `MEAS.scale_drawing` — Scale drawings (Scale drawings, a scale chosen, lines and angles drawn)
+- `MEAS.navigation` — Navigation (Planning a navigation course (bearings and lengths on a map or plan))
+- `MEAS.packing` — Container packing (Efficient container packing)
+- `MEAS.precedence` — Precedence tables (Precedence tables and planning tasks (a diagram, the critical path, the least time))
 - `MEAS.time` — Time management (timing activities, time zones)
 - `MEAS.tolerance` — Tolerance (limits from a tolerance; whether two parts fit)
-- `MEAS.quantity` — Calculating a quantity from two related pieces of information (materials, a rate of work, a dosage)
+- `MEAS.quantity` — Related quantities (Calculating a quantity from two related pieces of information (materials, a rate of work, a dosage))
 
 ### GEO — Geometric skills
 - `GEO.gradient` — Gradient (vertical and horizontal distances, coordinates; whether a slope meets a limit)
-- `GEO.composite` — A composite shape, which may include part of a circle (its area or perimeter)
-- `GEO.composite_solid` — The volume of a composite solid, simple fractional parts of solids included
-- `GEO.pythagoras` — Pythagoras' theorem within a two-stage calculation
+- `GEO.composite` — Composite shapes (A composite shape, which may include part of a circle (its area or perimeter))
+- `GEO.composite_solid` — Composite solids (The volume of a composite solid, simple fractional parts of solids included)
+- `GEO.pythagoras` — Pythagoras' theorem (Pythagoras' theorem within a two-stage calculation)
 
 ### DATA — Graphical data and probability
-- `DATA.interpreting` — Extracting and interpreting data from tables, charts, graphs and diagrams (compound bar charts, conversion graphs, stem and leaf, scatter diagrams, maps)
+- `DATA.interpreting` — Interpreting data (Extracting and interpreting data from tables, charts, graphs and diagrams (compound bar charts, conversion graphs, stem and leaf, scatter diagrams, maps))
 - `DATA.decisions` — Decisions from data (patterns, trends and relationships; the effects of bias and sample size)
 - `DATA.probability` — Decisions on probability (combined events, probability as percentages, decimals, fractions and ratio)
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Interpreting a real-life situation and identifying a strategy (the mathematics to use is the candidate's to find, the question laying out no steps)
+- `SKILLS.strategy` — Choosing a strategy (Interpreting a real-life situation and identifying a strategy (the mathematics to use is the candidate's to find, the question laying out no steps))
 - `SKILLS.justify` — Justifying a decision from results (a choice or comparison in words that the part's marks are for: "Give a reason for your answer", "Use your answer to justify", two statements comparing data sets)
 
 ### OFF — Old course topics

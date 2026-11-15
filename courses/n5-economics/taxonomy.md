@@ -13,17 +13,17 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `MARKET.personal` — Personal economics (to spend, save or borrow, types of savings and interest rates, personal borrowing, budgeting)
 - `MARKET.problem` — The basic economic problem (needs and wants, scarcity, choice, opportunity cost, factors of production)
 - `MARKET.demand` — Theory of demand (effective demand, demand schedules and curves, movements along the curve, utility)
-- `MARKET.demandshift` — Determinants of demand and shifts of the demand curve
+- `MARKET.demandshift` — Shifts in demand (Determinants of demand and shifts of the demand curve)
 - `MARKET.costs` — Costs, revenue and profit
 - `MARKET.supply` — Theory of supply (supply schedules and curves, movements along the curve)
-- `MARKET.supplyshift` — Determinants of supply and shifts of the supply curve
+- `MARKET.supplyshift` — Shifts in supply (Determinants of supply and shifts of the supply curve)
 - `MARKET.markets` — Markets (types, prices set by market forces, equilibrium price and quantity, the effects of changes in demand and supply)
 
 ### UK — UK economic activity
 - `UK.finance` — Government finance (direct and indirect taxation, current and capital spending, transfer payments, reasons for spending, the circular flow of income)
 - `UK.inflation` — Inflation (definition, measurement, real and money terms, causes, effects)
 - `UK.employment` — Unemployment (definition, measurement, causes, effects)
-- `UK.growth` — Economic growth and standards of living (definition, means of increasing output)
+- `UK.growth` — Growth and living standards (Economic growth and standards of living (definition, means of increasing output))
 - `UK.scotland` — Scotland's place in the UK economy (types of industry, specialism, Scottish entrepreneurs)
 
 ### GLOBAL — Global economic activity

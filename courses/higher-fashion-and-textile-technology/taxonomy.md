@@ -11,25 +11,25 @@ one with most of them. A brief or a picture is the setting. The course has no sk
 empty.
 
 ### TEXTILES — Textiles and their properties
-- `TEXTILES.fibres` — Fibres and their characteristics and properties: natural, regenerated and synthetic fibres; analysing their use for different purposes
-- `TEXTILES.blending` — Blending and mixing of textiles to modify or adapt their properties
-- `TEXTILES.construction` — Types of fabric construction: woven, knitted, felted, bonded
-- `TEXTILES.technical` — Technical textiles: smart fabrics, performance fabrics
-- `TEXTILES.finishes` — Physical and chemical fabric finishes: brushing or raising, calendering, stone-washing; crease resistance, flame resistance, shrink resistance, water repellence or waterproofing, colour fastness
-- `TEXTILES.labelling` — Mandatory labelling requirements of fashion and textile items: fibre content, flammability
+- `TEXTILES.fibres` — Fibres and their properties (Fibres and their characteristics and properties: natural, regenerated and synthetic fibres; analysing their use for different purposes)
+- `TEXTILES.blending` — Blending and mixing (Blending and mixing of textiles to modify or adapt their properties)
+- `TEXTILES.construction` — Fabric construction (Types of fabric construction: woven, knitted, felted, bonded)
+- `TEXTILES.technical` — Technical textiles (smart fabrics, performance fabrics)
+- `TEXTILES.finishes` — Fabric finishes (Physical and chemical fabric finishes: brushing or raising, calendering, stone-washing; crease resistance, flame resistance, shrink resistance, water repellence or waterproofing, colour fastness)
+- `TEXTILES.labelling` — Labelling requirements (Mandatory labelling requirements of fashion and textile items: fibre content, flammability)
 
 ### TECHNIQUES — Construction and development
-- `TECHNIQUES.construction` — Construction techniques and their suitability for purpose; techniques in bespoke items and in mass production
+- `TECHNIQUES.construction` — Construction techniques (Construction techniques and their suitability for purpose; techniques in bespoke items and in mass production)
 - `TECHNIQUES.decoration` — Surface decoration techniques
-- `TECHNIQUES.patterns` — Information used in complex paper patterns and its application
-- `TECHNIQUES.development` — Fashion and textile development: stages in the development process; principles of design: function, aesthetics, safety, hygiene, quality, durability
-- `TECHNIQUES.planning` — Work plans with a timed and logical work sequence; requisitions for textiles and components; quality of a made item
+- `TECHNIQUES.patterns` — Paper patterns (Information used in complex paper patterns and its application)
+- `TECHNIQUES.development` — Development process (Fashion and textile development: stages in the development process; principles of design: function, aesthetics, safety, hygiene, quality, durability)
+- `TECHNIQUES.planning` — Work plans (Work plans with a timed and logical work sequence; requisitions for textiles and components; quality of a made item)
 
 ### FASHION — Fashion and the industry
-- `FASHION.trends` — The origin of fashion trends; influences on fashion design; trends in the development of fashion and textile items
-- `FASHION.designers` — The work of fashion designers in the fashion and textile industry
-- `FASHION.issues` — Issues affecting the industry and consumers' choices: environmental and ethical issues, cultural issues, celebrity and role models, the media and social media
-- `FASHION.briefs` — Investigating given briefs; developing, presenting and justifying solutions to a brief
+- `FASHION.trends` — Fashion trends (The origin of fashion trends; influences on fashion design; trends in the development of fashion and textile items)
+- `FASHION.designers` — Fashion designers (The work of fashion designers in the fashion and textile industry)
+- `FASHION.issues` — Industry and consumer issues (Issues affecting the industry and consumers' choices: environmental and ethical issues, cultural issues, celebrity and role models, the media and social media)
+- `FASHION.briefs` — Working to a brief (Investigating given briefs; developing, presenting and justifying solutions to a brief)
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has
