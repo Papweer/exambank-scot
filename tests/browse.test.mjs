@@ -44,6 +44,27 @@ web("the address carries the choices on the questions, the search and the order,
   assert.equal(await page.evaluate(() => location.search), "", "none chosen: none in the address");
 });
 
+web("a range's two handles at one value move either way, by the pointer and by the keyboard", { at: "higher-physics/browse" }, async page => {
+  await until(page, () => document.querySelector(".card"));
+  const thumb = ".b-mw .range2[data-range='year'] .range2-thumb[data-end='hi']", years = () => page.evaluate(() => [B.sel.year.lo, B.sel.year.hi]);
+  await page.evaluate(() => { B.more = true; setRange("year", 2018, 2018); });
+  await until(page, sel => document.querySelector(sel), thumb);
+  const box = sel => page.$eval(sel, el => el.getBoundingClientRect().toJSON());
+  const t = await box(thumb), track = await box(".b-mw .range2[data-range='year'] .range2-track");
+  await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);    // (the handle on top: the highest)
+  await page.mouse.down();
+  await page.mouse.move(t.x + t.width / 2 - track.width / 4, t.y + t.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const [lo, hi] = await years();
+  assert.ok(lo < 2018 && hi === 2018, `dragged left: ${lo}–${hi}`);
+  await page.evaluate(() => setRange("year", 2018, 2018));
+  await page.focus(thumb);
+  await page.keyboard.press("ArrowLeft");
+  assert.deepEqual(await years(), [2017, 2018], "the highest's handle, one to the left: the lowest");
+  await page.keyboard.press("ArrowLeft");
+  assert.deepEqual(await years(), [2016, 2018], "the focus with the value moved");
+});
+
 web("the question words are fetched only as the search is first used", { at: "higher-physics/browse" }, async page => {
   await until(page, () => document.querySelector(".card"));
   assert.ok(await page.evaluate(() => !C.searchIn), "not fetched before a search");

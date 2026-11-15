@@ -858,15 +858,17 @@ document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.id === "b-sort") { B.sort = t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
 });
-document.addEventListener("pointerdown", ev => {           // a range's handles: drag one (or press the bar: the nearer end moves there)
+// A range's handles: drag one (or press the bar: the nearer end moves there). A handle passes the other, the two ends
+// changing places, so two at one value move either way (the one on top was the highest, held by the lowest)
+document.addEventListener("pointerdown", ev => {
   const track = ev.target.closest(".range2-track");
   if (!track || ev.button > 0) return;
   const box = track.closest(".range2"), f = FILTER[box.dataset.range], st = fxOf(box), s = selOf(f.id, st);
   const valueAt = x => { const r = track.getBoundingClientRect(); return Math.round(f.lo + Math.min(1, Math.max(0, (x - r.left) / r.width)) * (f.hi - f.lo)); };
   const v0 = valueAt(ev.clientX);
-  const end = ev.target.closest(".range2-thumb")?.dataset.end || (s.lo === s.hi ? (v0 < s.lo ? "lo" : "hi") : Math.abs(v0 - s.lo) <= Math.abs(v0 - s.hi) ? "lo" : "hi");
-  const drag = { lo: s.lo, hi: s.hi };
-  const move = x => { const v = valueAt(x); if (end === "lo") drag.lo = Math.min(v, drag.hi); else drag.hi = Math.max(v, drag.lo); paintRange(box, f, drag.lo, drag.hi); };
+  const end = ev.target.closest(".range2-thumb")?.dataset.end || (Math.abs(v0 - s.lo) <= Math.abs(v0 - s.hi) ? "lo" : "hi");
+  const other = end === "lo" ? s.hi : s.lo, drag = { lo: s.lo, hi: s.hi };
+  const move = x => { const v = valueAt(x); drag.lo = Math.min(v, other); drag.hi = Math.max(v, other); paintRange(box, f, drag.lo, drag.hi); };
   ev.preventDefault();
   track.setPointerCapture(ev.pointerId);
   box.classList.add("dragging");
@@ -886,8 +888,9 @@ document.addEventListener("keydown", ev => {
     if (v == null) return;
     ev.preventDefault();
     v = Math.max(f.lo, Math.min(f.hi, v));
-    setRange(f.id, end === "lo" ? Math.min(v, s.hi) : s.lo, end === "hi" ? Math.max(v, s.lo) : s.hi, st);
-    $(`.range2[data-range=${f.id}] .range2-thumb[data-end=${end}]`)?.focus();
+    const other = end === "lo" ? s.hi : s.lo;
+    setRange(f.id, v, other, st);                         // (past the other: the ends change places, the focus with the value)
+    $(`.range2[data-range=${f.id}] .range2-thumb[data-end=${v < other ? "lo" : v > other ? "hi" : end}]`)?.focus();
     return;
   }
   if (state.page === "browse" && B.selecting && !B.preview && !B.more && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "a"
