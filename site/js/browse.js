@@ -45,6 +45,7 @@ function browseFilters() {
   ];
   for (const f of FILTERS) f.ctl ||= "chips";
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
+  relCodes();
   HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
 }
 const hayOf = e => `${haystack(e)} ${searchNorm(e.formulas.map(relText).join(" "))}`;
@@ -433,25 +434,81 @@ function renderModal() {
 }
 
 // ---------- the page ----------
-// Browse's topics in its address (/higher-physics/browse?topic=ODU.motion,ODU.forces), so a link or a reload shows
-// them: topics an address names that differ from those chosen are chosen in their place, with nothing else (a start
-// page's topic's link: that topic's questions); an address naming none keeps what was chosen. As they change the
-// address follows, in place (no step in history)
-function topicsFromAddress() {
-  const asked = new URLSearchParams(location.search).get("topic");
-  if (asked === null) return;
-  const ts = asked.split(",").filter(t => C.tax.topics[t]);
-  if (ts.sort().join() === [...(B.sel.topic || [])].sort().join()) return;
-  Object.assign(B, { sel: { topic: new Set(ts) }, pageNo: 0, preview: null });
-  clearSearch();
-  for (const t of ts) B.units.add(unitOfTopic(t));        // (their units open in the sidebar)
+// Browse's choices in its address (/higher-physics/browse?topic=ODU.motion,ODU.forces&marks=4-8&q=projectile), so a
+// link or a reload shows them: the filters on the questions themselves (not those on what this browser keeps: your
+// paper, your practice, stars, your own questions), the search and the order. An address asking for other choices
+// than those made has them in their place, nothing else chosen (a start page's topic's link: that topic's questions);
+// an address asking none keeps what was chosen (the bar's Browse). As they change the address follows, in place (no
+// step in history). Its names and values are kept as they are: links people have shared use them
+const ADDRESS_KEY = { demand: "routine", series: "version" };
+const keyOf = f => ADDRESS_KEY[f.id] || f.id;
+const SORTS = ["new", "old", "marks", "fewest", "topic", "shuffle", "match"];
+// a relationship by a code made from it, letters and digits as they are (Ek=½mv²: Ek-half-mv2, dsinθ=mλ:
+// dsintheta-mlambda, ΔG°: DeltaGo; a code already of them as it is), one in a course another's would be: -2 after it
+const LETTERS = { "°": "o", ...Object.fromEntries("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma sigma tau upsilon phi chi psi omega"
+  .split(" ").flatMap((n, i) => [[String.fromCharCode(0x3b1 + i), n], [String.fromCharCode(0x391 + i), n[0].toUpperCase() + n.slice(1)]])) };
+const SIGNS = { "½": "half", "√": "sqrt", "∫": "int", "∑": "Sigma", "±": "pm", "∞": "inf", "%": "pc" };
+let REL_CODE = {}, REL_OF = {};
+function relCodes() {
+  REL_CODE = {}; REL_OF = {};
+  for (const k of [...new Set(Object.values(C.tax.formulas || {}).flat())].sort()) {
+    const base = [...[...k].map(ch => SIGNS[ch] ? `-${SIGNS[ch]}-` : ch).join("").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")]
+      .map(ch => LETTERS[ch] || ch).join("").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "rel";
+    let code = base;
+    for (let n = 2; REL_OF[code]; n++) code = `${base}-${n}`;
+    REL_CODE[k] = code; REL_OF[code] = k;
+  }
 }
-function topicsToAddress() {
-  const ts = [...(B.sel.topic || [])], search = ts.length ? `?topic=${ts.join(",")}` : "";
-  if (location.search !== search) history.replaceState(null, "", location.pathname + search);
+function choicesAddress(st = B) {                          // (choices as the address writes them: "?…", or "" for none)
+  const out = [];
+  for (const f of FILTERS) if (!f.dynamic && isOn(f, st)) {
+    const s = st.sel[f.id];
+    out.push([keyOf(f), f.ctl === "range" ? `${s.lo}-${s.hi}` : [...s].map(v => f.ctl === "rels" ? REL_CODE[v] : v).join(",")]);
+  }
+  if (st.q.trim()) out.push(["q", st.q.trim()]);
+  if (st.sort !== "new") out.push(["sort", st.sort]);
+  const query = new URLSearchParams(out).toString().replace(/%2C/g, ",");   // (its commas as they are)
+  return query && `?${query}`;
+}
+function choicesOf(query) {                               // (an address's choices: {sel, q, sort}, what this course has not left out)
+  const p = new URLSearchParams(query), sel = {};
+  for (const f of FILTERS) {
+    const v = p.get(keyOf(f));
+    if (f.dynamic || v === null) continue;
+    if (f.ctl === "range") {
+      const [lo, hi] = v.split("-").map(Number).map(n => Math.min(f.hi, Math.max(f.lo, n)));
+      if (lo <= hi) sel[f.id] = { lo, hi };
+      continue;
+    }
+    const has = f.ctl === "topics" ? x => C.tax.topics[x] : f.ctl === "rels" ? x => REL_OF[x] : x => f.opts.some(o => o[0] === x);
+    sel[f.id] = new Set(v.split(",").filter(has).map(x => f.ctl === "rels" ? REL_OF[x] : x));
+  }
+  const q = p.get("q") || "", sort = p.get("sort");
+  return { sel, q, sort: SORTS.includes(sort) && (sort !== "match" || q.trim()) ? sort : "new" };
+}
+function choicesFromAddress() {
+  if (!location.search) return;
+  const asked = choicesOf(location.search);
+  if (choicesAddress(asked) === choicesAddress()) return;
+  Object.assign(B, asked, { pageNo: 0, preview: null });
+  for (const t of B.sel.topic || []) B.units.add(unitOfTopic(t));   // (their units open in the sidebar)
+}
+// (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast, a range's handle held with a key.
+// Past 90, the address catches up once that many are older than that)
+const written = [];
+let catchUp = 0;
+function choicesToAddress() {
+  clearTimeout(catchUp);
+  const now = Date.now();
+  while (written.length && now - written[0] > 30000) written.shift();
+  if (written.length >= 90) { catchUp = setTimeout(choicesToAddress, 30000 - (now - written[0])); return; }
+  const search = choicesAddress();
+  if (state.page !== "browse" || location.search === search) return;
+  written.push(now);
+  try { history.replaceState(null, "", location.pathname + search); } catch { /* (a browser's limit all the same: the next change writes it) */ }
 }
 function renderBrowse(main) {                             // (no heading shown: the search box says how many questions)
-  topicsFromAddress();
+  choicesFromAddress();
   main.innerHTML = `${bdAddingBar()}<h1 class="sr">Browse questions</h1>
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
       <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
@@ -481,7 +538,7 @@ function updateResults(head = false) {                     // the results (and t
   for (const r of $$(".b-tagrow", res)) tagRows.observe(r);
   fillDesks(res);
   renderModal();
-  topicsToAddress();
+  choicesToAddress();
 }
 function updateFilters() {                                  // the sidebar again, keeping its scroll and the focused field
   const slot = $("#b-filters");

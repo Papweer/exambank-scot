@@ -103,7 +103,7 @@ Pitfalls:
 | `/` | The site's start page, the course picker as the page |
 | `/<course>` | The course's start page (`/<course>/home` sent on there) |
 | `/<course>/browse` | Browse |
-| `/<course>/browse?topic=<id>,…` | Browse, those topics chosen |
+| `/<course>/browse?topic=<id>,…&marks=4-8&q=…` | Browse, those choices made ([pages.md](pages.md#browse)) |
 | `/<course>/question/<id>` | A question's page |
 | `/<course>/practice` | Practice's setup |
 | `/<course>/practice/do`, `/practice/mark`, `/practice/results` | The set, marking, results |

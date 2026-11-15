@@ -153,9 +153,18 @@ fetched from another site); fonts with licences.
 ## Browse
 
 Code: `browse.js`, `browse.css`. Address: `/<course>/browse`. State `B`, per course. No heading: the search box says how
-many. The topics chosen are in the address too (`?topic=ODU.motion,ODU.forces`, kept in place as they change:
-`topicsToAddress`), so a link or a reload shows them. An address naming other topics chooses those alone, the other
-filters and the search cleared (`topicsFromAddress`): a start page's topic links there.
+many. The choices are in the address too, so a link or a reload shows them (`choicesAddress`):
+
+- each filter on the questions themselves by its id (`demand` as `routine`, `series` as `version`), a list
+  comma-separated (`topic=ODU.motion,ODU.forces`), a range as `lo-hi` (`marks=4-8`), a relationship by a code made
+  from it (`relCodes`: `Ek=½mv²` as `Ek-half-mv2`); then the search (`q`) and the order (`sort`, not the newest);
+- not the filters on what the browser keeps (Your paper, Your practice, Starred, Your own questions: `dynamic`), as a
+  link means the same to everyone.
+
+An address asking for choices other than those made has them in their place, the rest cleared
+(`choicesFromAddress`): a start page's topic links there. One asking none keeps what was chosen (the bar's Browse).
+As they change the address follows in place (`choicesToAddress`); past 90 changes in 30 seconds it waits (Safari
+refuses more than 100). Its names and values are kept: shared links use them.
 
 ### Filters
 

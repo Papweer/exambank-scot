@@ -20,17 +20,27 @@ web("Browse counts its results; a star puts Starred first in the filters, which 
   assert.deepEqual(await page.evaluate(() => [...B.starred]), [id], "kept over a reload");
 });
 
-web("a topic the address names is chosen alone; the topics chosen are kept in the address, a reload showing them", { at: "higher-physics/browse?topic=ODU.motion" }, async page => {
+web("the address carries the choices on the questions, the search and the order, and a link or a reload shows them; not those on what this browser keeps", { at: "higher-physics/browse?topic=ODU.motion" }, async page => {
   await until(page, () => document.querySelector(".card"));
-  const listed = () => page.evaluate(() => results().map(e => e.id).sort().join());
-  assert.equal(await listed(), await page.evaluate(() => C.entries.filter(e => e.in_spec !== "no" && e.topics.includes("ODU.motion")).map(e => e.id).sort().join()));
-  await page.evaluate(() => { selOf("topic").add("ODU.forces"); update(); });
-  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces");
-  const both = await listed();
+  const listed = () => page.evaluate(() => results().map(e => e.id).join());
+  assert.equal(await page.evaluate(() => results().map(e => e.id).sort().join()),
+    await page.evaluate(() => C.entries.filter(e => e.in_spec !== "no" && e.topics.includes("ODU.motion")).map(e => e.id).sort().join()), "a topic named: chosen alone");
+  await page.evaluate(() => {
+    selOf("topic").add("ODU.forces"); Object.assign(selOf("marks"), { lo: 2, hi: 6 }); selOf("rel").add("Ek=½mv²"); selOf("starred").add("yes");
+    B.q = "energy"; B.sort = "marks"; update();
+  });
+  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "Starred left out");
+  await page.evaluate(() => { B.sel.starred.clear(); update(); });
+  const chosen = await listed();
   await page.reload();
   await until(page, () => C && document.querySelector(".card"));
-  assert.equal(await listed(), both, "the same after a reload");
-  await page.evaluate(() => { B.sel = {}; update(); });
+  assert.equal(await listed(), chosen, "the same after a reload");
+  assert.equal(await page.$eval("#b-q", el => el.value), "energy");
+  await page.click(".nb-link[data-go='practice']");
+  await page.click(".nb-link[data-go='browse']");
+  await until(page, () => document.querySelector(".card"));
+  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "the bar's Browse, from another page: the choices kept");
+  await page.evaluate(() => { B.sel = {}; B.q = ""; B.sort = "new"; update(); });
   assert.equal(await page.evaluate(() => location.search), "", "none chosen: none in the address");
 });
 
