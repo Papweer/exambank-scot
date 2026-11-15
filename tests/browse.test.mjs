@@ -40,7 +40,13 @@ web("the address carries the choices on the questions, the search and the order,
   await page.click(".nb-link[data-go='browse']");
   await until(page, () => document.querySelector(".card"));
   assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "the bar's Browse, from another page: the choices kept");
-  await page.evaluate(() => { B.sel = {}; B.q = ""; B.sort = "new"; update(); });
+  await page.evaluate(() => { B.sel = {}; B.q = ""; B.sort = "new"; toggleTopics(topicsOfUnit("ELEC"), true); setRange("year", 2018, FILTER.year.hi); });
+  assert.equal(await page.evaluate(() => location.search), "?topic=ELEC&year=2018-", "a whole unit by its id, a range to the newest open");
+  await page.goto(await page.evaluate(() => location.href));
+  await until(page, () => C && document.querySelector(".card"));
+  assert.deepEqual(await page.evaluate(() => [[...B.sel.topic].sort().join(), B.sel.year.lo, B.sel.year.hi]),
+    await page.evaluate(() => [topicsOfUnit("ELEC").sort().join(), 2018, FILTER.year.hi]), "the unit's topics, 2018 to the newest");
+  await page.evaluate(() => { B.sel = {}; update(); });
   assert.equal(await page.evaluate(() => location.search), "", "none chosen: none in the address");
 });
 

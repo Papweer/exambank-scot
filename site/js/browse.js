@@ -463,25 +463,29 @@ function choicesAddress(st = B) {                          // (choices as the ad
   const out = [];
   for (const f of FILTERS) if (!f.dynamic && isOn(f, st)) {
     const s = st.sel[f.id];
-    out.push([keyOf(f), f.ctl === "range" ? `${s.lo}-${s.hi}` : [...s].map(v => f.ctl === "rels" ? REL_CODE[v] : v).join(",")]);
+    out.push([keyOf(f), f.ctl === "range" ? `${s.lo}-${s.hi < f.hi ? s.hi : ""}` : f.ctl === "topics" ? topicsAddress(s).join(",")
+      : [...s].map(v => f.ctl === "rels" ? REL_CODE[v] : v).join(",")]);
   }
   if (st.q.trim()) out.push(["q", st.q.trim()]);
   if (st.sort !== "new") out.push(["sort", st.sort]);
   const query = new URLSearchParams(out).toString().replace(/%2C/g, ",");   // (its commas as they are)
   return query && `?${query}`;
 }
+// (a unit whose every topic is chosen by its own id, ODU, and a range to the course's highest open at that end,
+// year=2018-: a link keeps meaning that unit, those years on, as topics and papers come)
+const topicsAddress = s => [...new Set([...s].map(t => topicsOfUnit(unitOfTopic(t)).every(x => s.has(x)) ? unitOfTopic(t) : t))];
 function choicesOf(query) {                               // (an address's choices: {sel, q, sort}, what this course has not left out)
   const p = new URLSearchParams(query), sel = {};
   for (const f of FILTERS) {
     const v = p.get(keyOf(f));
     if (f.dynamic || v === null) continue;
     if (f.ctl === "range") {
-      const [lo, hi] = v.split("-").map(Number).map(n => Math.min(f.hi, Math.max(f.lo, n)));
+      const [lo, hi] = v.split("-").map((n, i) => n === "" ? [f.lo, f.hi][i] : Number(n)).map(n => Math.min(f.hi, Math.max(f.lo, n)));
       if (lo <= hi) sel[f.id] = { lo, hi };
       continue;
     }
-    const has = f.ctl === "topics" ? x => C.tax.topics[x] : f.ctl === "rels" ? x => REL_OF[x] : x => f.opts.some(o => o[0] === x);
-    sel[f.id] = new Set(v.split(",").filter(has).map(x => f.ctl === "rels" ? REL_OF[x] : x));
+    const has = f.ctl === "topics" ? x => C.tax.topics[x] || C.tax.units[x] : f.ctl === "rels" ? x => REL_OF[x] : x => f.opts.some(o => o[0] === x);
+    sel[f.id] = new Set(v.split(",").filter(has).flatMap(x => f.ctl === "rels" ? [REL_OF[x]] : C.tax.units[x] ? topicsOfUnit(x) : [x]));
   }
   const q = p.get("q") || "", sort = p.get("sort");
   return { sel, q, sort: SORTS.includes(sort) && (sort !== "match" || q.trim()) ? sort : "new" };

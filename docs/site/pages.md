@@ -156,8 +156,10 @@ Code: `browse.js`, `browse.css`. Address: `/<course>/browse`. State `B`, per cou
 many. The choices are in the address too, so a link or a reload shows them (`choicesAddress`):
 
 - each filter on the questions themselves by its id (`demand` as `routine`, `series` as `version`), a list
-  comma-separated (`topic=ODU.motion,ODU.forces`), a range as `lo-hi` (`marks=4-8`), a relationship by a code made
-  from it (`relCodes`: `Ek=½mv²` as `Ek-half-mv2`); then the search (`q`) and the order (`sort`, not the newest);
+  comma-separated (`topic=ODU.motion,ODU.forces`), a unit whose every topic is chosen by its id (`topic=ODU`), a
+  range as `lo-hi` (`marks=4-8`), open where it reaches the course's highest (`year=2018-`), a relationship by a code
+  made from it (`relCodes`: `Ek=½mv²` as `Ek-half-mv2`); then the search (`q`) and the order (`sort`, not the
+  newest). A unit and an open end keep a link's meaning as topics and papers are added;
 - not the filters on what the browser keeps (Your paper, Your practice, Starred, Your own questions: `dynamic`), as a
   link means the same to everyone.
 
