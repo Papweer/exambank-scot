@@ -58,5 +58,8 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "unit_names": {
+  "CONSUMER": "Consumer food choice"
+ }
 }

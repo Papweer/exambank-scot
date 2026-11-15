@@ -68,5 +68,9 @@
   "CONTENT": "Media content",
   "TEXT": "Media text",
   "OFF": "Old course topics"
+ },
+ "unit_names": {
+  "CONTENT": "Media content",
+  "TEXT": "Media text"
  }
 }

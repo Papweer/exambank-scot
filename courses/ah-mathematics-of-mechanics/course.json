@@ -16,6 +16,7 @@
  "vocabulary": {"fixed": [{"text": "Note that g m s", "where": "start", "until": "."},
                          {"text": "Candidates should observe that g m s", "where": "start", "until": "."}]},
  "units_short": {"FEM": "Forces & energy", "MOT": "Motion", "TECH": "Techniques", "SKILLS": "Skills", "OFF": "Old course topics"},
+ "unit_names": {"MOT": "Linear, periodic and parabolic motion"},
  "share_codes": ["modern"],
  "sheets": [
   {"id": "formulae", "title": "Formulae list", "pages": [2]}

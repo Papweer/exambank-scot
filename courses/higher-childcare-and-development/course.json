@@ -63,5 +63,8 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "unit_names": {
+  "SERVICES": "Services for children"
+ }
 }

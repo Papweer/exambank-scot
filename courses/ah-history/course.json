@@ -26,5 +26,26 @@
  "vocabulary": {"fixed": [{"text": "(#) @", "where": "start"}, {"text": "(#) “", "where": "start"},
                           {"text": "Part #", "where": "whole"},
                           {"text": "Study the sources below and answer the", "where": "start", "until": "follow."}]},
- "exam": {"sources": {"name": "Historical sources", "short": "Sources", "marks": 40, "minutes": 80}}
+ "exam": {"sources": {"name": "Historical sources", "short": "Sources", "marks": 40, "minutes": 80}},
+ "unit_names": {
+  "NORTH": "Northern Britain, to 1034",
+  "INDEP": "Scotland: independence, 1249–1334",
+  "ENLIGHT": "Union and Enlightenment, 1707–1815",
+  "JAPAN": "Japan: modernisation, 1840–1920",
+  "GERMANY": "Weimar and Nazi Germany, 1918–1939",
+  "RUSSIA": "Russia: Tsarism to Stalinism, 1914–1945",
+  "SPAIN": "The Spanish Civil War, 1923–1945"
+ },
+ "units_short": {
+  "NORTH": "Northern Britain",
+  "INDEP": "Scottish independence",
+  "ENLIGHT": "Union and Enlightenment",
+  "DIVIDED": "A house divided",
+  "JAPAN": "Modernising Japan",
+  "GERMANY": "Weimar and Nazi Germany",
+  "AFRICA": "South Africa",
+  "RUSSIA": "Tsarism to Stalinism",
+  "SPAIN": "Spanish Civil War",
+  "BRITAIN": "Britain at war and peace"
+ }
 }

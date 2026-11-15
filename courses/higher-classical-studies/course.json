@@ -72,5 +72,11 @@
   "GRELIG": "Greece: religion and belief",
   "RPOWER": "Rome: power and freedom",
   "RRELIG": "Rome: religion and belief"
+ },
+ "unit_names": {
+  "GPOWER": "Greece: power and freedom",
+  "GRELIG": "Greece: religion and belief",
+  "RPOWER": "Rome: power and freedom",
+  "RRELIG": "Rome: religion and belief"
  }
 }

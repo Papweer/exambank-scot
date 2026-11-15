@@ -89,6 +89,9 @@ The model is given all of these; each run records a hash (`prompt`).
     on cards and chips, the whole name in the filters ("Motion: equations and graphs"), so what is before one stands
     alone too.
   - The specification's wording goes in the bracket after the name, which the model reads and the site does not.
+  - A unit keeps the specification's name here: `context_unit` matches it against a paper's part titles. The site's
+    names for it are `course.json`'s `unit_names` (the filters, the start page) and `units_short` (cards, the builder),
+    as short as a topic's ("The Russian Revolution, 1894–1921", on a card "Russian Revolution").
 - `## Relationships`: ``Group name: `code`, `code` …``, continued on lines starting with a backtick. A group's name has
   no digits.
 - `## Routine or non-routine`: standard tasks and the steps beyond, with the reports' evidence.

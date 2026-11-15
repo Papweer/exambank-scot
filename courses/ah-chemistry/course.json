@@ -19,6 +19,7 @@
  "options": "ABCD",
  "units_short": {"INORG": "Inorganic", "PHYS": "Physical", "ORG": "Organic & instrumental", "SKILLS": "Researching chemistry",
                  "OFF": "Old course topics"},
+ "unit_names": {"ORG": "Organic chemistry and analysis"},
  "sheets": [
   {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "pages": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "separate": true, "edition": "June 2021",
    "older": {"to": 2020}}

@@ -22,5 +22,37 @@
  "share_codes": ["modern"],
  "exam": {"scottish": {"name": "Scottish contexts", "short": "Scottish", "marks": 29, "minutes": 51},
           "british": {"name": "British contexts", "short": "British", "marks": 25, "minutes": 44},
-          "european": {"name": "European and world contexts", "short": "European and world", "marks": 26, "minutes": 45}}
+          "european": {"name": "European and world contexts", "short": "European and world", "marks": 26, "minutes": 45}},
+ "unit_names": {
+  "MARY": "Mary Queen of Scots, 1542–1587",
+  "SLAVE": "The Trade in Enslaved African People, 1770–1807",
+  "MEDI": "The Medieval Kingdoms, 1066–1406",
+  "CRUS": "The Crusades, 1071–1192",
+  "AMER": "The American Revolution, 1774–1783",
+  "RUSS": "The Russian Revolution, 1894–1921",
+  "CIVIL": "Civil Rights in the USA, 1918–1968",
+  "APPEASE": "The Road to War, 1918–1939"
+ },
+ "units_short": {
+  "WARS": "Wars of Independence",
+  "MARY": "Mary Queen of Scots",
+  "UNION": "Treaty of Union",
+  "MIGR": "Migration and Empire",
+  "GWAR": "The Great War",
+  "MEDI": "Medieval Kingdoms",
+  "THREE": "Three Kingdoms",
+  "SLAVE": "Trade in enslaved Africans",
+  "CHANGE": "Changing Britain",
+  "MODERN": "Modern Britain",
+  "CRUS": "The Crusades",
+  "AMER": "American Revolution",
+  "USA": "USA, 1850–1880",
+  "NAZI": "Nazi Germany",
+  "RUSS": "Russian Revolution",
+  "ITALY": "Fascist Italy",
+  "CIVIL": "Civil rights in the USA",
+  "APPEASE": "Road to war",
+  "WORLD": "World War II",
+  "COLD": "The Cold War"
+ }
 }

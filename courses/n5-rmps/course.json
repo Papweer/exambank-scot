@@ -154,5 +154,22 @@
   "EVIL": "Suffering and evil",
   "MIRACLES": "Miracles",
   "OFF": "Old course topics"
+ },
+ "unit_names": {
+  "BUDDHISM": "Buddhism",
+  "CHRISTIANITY": "Christianity",
+  "HINDUISM": "Hinduism",
+  "ISLAM": "Islam",
+  "JUDAISM": "Judaism",
+  "SIKHISM": "Sikhism",
+  "JUSTICE": "Morality and justice",
+  "RELATIONS": "Morality and relationships",
+  "ENVIRONMENT": "Environment and global issues",
+  "MEDICINE": "Medicine and the human body",
+  "CONFLICT": "Morality and conflict",
+  "ORIGINS": "Origins",
+  "GOD": "The existence of God",
+  "EVIL": "Suffering and evil",
+  "MIRACLES": "Miracles"
  }
 }

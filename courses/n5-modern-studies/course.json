@@ -104,9 +104,9 @@
   "CRIME": "Crime and the law",
   "POWERS": "World powers",
   "WORLD": "World issues",
-  "SRCDEM": "Sources: democracy",
-  "SRCSOC": "Sources: social issues",
-  "SRCINT": "Sources: international",
+  "SRCDEM": "Democracy sources",
+  "SRCSOC": "Social issues sources",
+  "SRCINT": "International sources",
   "OFF": "Old course topics"
  },
  "vocabulary": {
@@ -125,5 +125,10 @@
     "until": "]"
    }
   ]
+ },
+ "unit_names": {
+  "SRCDEM": "Democracy sources",
+  "SRCSOC": "Social issues sources",
+  "SRCINT": "International sources"
  }
 }

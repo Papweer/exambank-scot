@@ -22,5 +22,12 @@
  ],
  "share_codes": ["modern", "old_higher"],
  "vocabulary": {"fixed": [{"text": "SPECIAL TOPIC #:", "where": "start"}]},
- "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}}
+ "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}},
+ "units_short": {
+  "WARS": "Wars of Independence",
+  "REFORM": "The Reformation",
+  "UNION": "Treaty of Union",
+  "MIGR": "Migration and empire",
+  "GWAR": "The Great War"
+ }
 }
