@@ -433,7 +433,25 @@ function renderModal() {
 }
 
 // ---------- the page ----------
+// Browse's topics in its address (/higher-physics/browse?topic=ODU.motion,ODU.forces), so a link or a reload shows
+// them: topics an address names that differ from those chosen are chosen in their place, with nothing else (a start
+// page's topic's link: that topic's questions); an address naming none keeps what was chosen. As they change the
+// address follows, in place (no step in history)
+function topicsFromAddress() {
+  const asked = new URLSearchParams(location.search).get("topic");
+  if (asked === null) return;
+  const ts = asked.split(",").filter(t => C.tax.topics[t]);
+  if (ts.sort().join() === [...(B.sel.topic || [])].sort().join()) return;
+  Object.assign(B, { sel: { topic: new Set(ts) }, pageNo: 0, preview: null });
+  clearSearch();
+  for (const t of ts) B.units.add(unitOfTopic(t));        // (their units open in the sidebar)
+}
+function topicsToAddress() {
+  const ts = [...(B.sel.topic || [])], search = ts.length ? `?topic=${ts.join(",")}` : "";
+  if (location.search !== search) history.replaceState(null, "", location.pathname + search);
+}
 function renderBrowse(main) {                             // (no heading shown: the search box says how many questions)
+  topicsFromAddress();
   main.innerHTML = `${bdAddingBar()}<h1 class="sr">Browse questions</h1>
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
       <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
@@ -463,6 +481,7 @@ function updateResults(head = false) {                     // the results (and t
   for (const r of $$(".b-tagrow", res)) tagRows.observe(r);
   fillDesks(res);
   renderModal();
+  topicsToAddress();
 }
 function updateFilters() {                                  // the sidebar again, keeping its scroll and the focused field
   const slot = $("#b-filters");

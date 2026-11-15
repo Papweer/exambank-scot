@@ -20,6 +20,20 @@ web("Browse counts its results; a star puts Starred first in the filters, which 
   assert.deepEqual(await page.evaluate(() => [...B.starred]), [id], "kept over a reload");
 });
 
+web("a topic the address names is chosen alone; the topics chosen are kept in the address, a reload showing them", { at: "higher-physics/browse?topic=ODU.motion" }, async page => {
+  await until(page, () => document.querySelector(".card"));
+  const listed = () => page.evaluate(() => results().map(e => e.id).sort().join());
+  assert.equal(await listed(), await page.evaluate(() => C.entries.filter(e => e.in_spec !== "no" && e.topics.includes("ODU.motion")).map(e => e.id).sort().join()));
+  await page.evaluate(() => { selOf("topic").add("ODU.forces"); update(); });
+  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces");
+  const both = await listed();
+  await page.reload();
+  await until(page, () => C && document.querySelector(".card"));
+  assert.equal(await listed(), both, "the same after a reload");
+  await page.evaluate(() => { B.sel = {}; update(); });
+  assert.equal(await page.evaluate(() => location.search), "", "none chosen: none in the address");
+});
+
 web("the question words are fetched only as the search is first used", { at: "higher-physics/browse" }, async page => {
   await until(page, () => document.querySelector(".card"));
   assert.ok(await page.evaluate(() => !C.searchIn), "not fetched before a search");

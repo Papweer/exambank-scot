@@ -121,7 +121,7 @@ export async function idle(page) {
 // An address of the site opened afresh, its course loaded and its page drawn ("higher-physics/browse", "", "about")
 export async function visit(page, at) {
   await page.goto(`${await base()}${at}`);
-  const [course, pg] = at.split("/");
+  const [course, pg] = at.split("?")[0].split("/");   // (a query its page's own)
   if (!course || course === "about") await until(page, () => typeof SITE !== "undefined" && document.querySelector("#main > *"), null, "the page");
   else await until(page, ([c, p]) => typeof C !== "undefined" && C?.id === c && (!p || state.page === p) && document.querySelector("#main > *"), [course, pg], `${at} drawn`);
   if (page.parts?.length) await page.evaluate(parts => Promise.all(parts.map(p => loadPart(p))), page.parts);

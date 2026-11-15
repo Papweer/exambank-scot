@@ -614,10 +614,10 @@ const state = {
   basket: [],                                              // the paper's questions (paper.js)
 };
 store.watch("starred-courses", [], v => { state.starred = new Set(v); });   // (another tab's)
-function go(page, arg = null) {                           // (to a page of the course shown; the same address: drawn again)
-  const url = addressOf(page, arg);
-  if (url === location.pathname) return route();
-  history.pushState(null, "", url);
+function go(page, arg = null, search = "") {              // (to a page of the course shown, with its query if any; the same
+  const url = addressOf(page, arg);                        //  address: drawn again)
+  if (url === location.pathname && (!search || search === location.search)) return route();
+  history.pushState(null, "", url + search);
   moved();
 }
 function moved() {                                         // (the address changed: by go, Back or Forward)
@@ -740,7 +740,7 @@ document.addEventListener("click", ev => {
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
   if (d.go === "question" && state.page !== "question") state.fromBrowse = state.page === "browse";   // (opened from Browse: it steps through its results)
-  if (d.go) return go(d.go, d.arg);
+  if (d.go) return go(d.go, d.arg, real ? new URL(t.href).search : "");
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
     case "skip": return $("#main").focus();

@@ -134,7 +134,9 @@ fetched from another site); fonts with licences.
 ## Browse
 
 Code: `browse.js`, `browse.css`. Address: `/<course>/browse`. State `B`, per course. No heading: the search box says how
-many.
+many. The topics chosen are in the address too (`?topic=ODU.motion,ODU.forces`, kept in place as they change:
+`topicsToAddress`), so a link or a reload shows them. An address naming other topics chooses those alone, the other
+filters and the search cleared (`topicsFromAddress`): a start page's topic links there.
 
 ### Filters
 

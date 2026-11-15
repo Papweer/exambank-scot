@@ -99,6 +99,7 @@ Pitfalls:
 |---|---|
 | `/<course>/home` | The start page |
 | `/<course>/browse` | Browse |
+| `/<course>/browse?topic=<id>,…` | Browse, those topics chosen |
 | `/<course>/question/<id>` | A question's page |
 | `/<course>/practice` | Practice's setup |
 | `/<course>/practice/do`, `/practice/mark`, `/practice/results` | The set, marking, results |
@@ -124,11 +125,12 @@ An id is `<folder>_<year>_p<part>_q<n>`. The fragment is read once and removed.
   place with a toast (`redirect`): an unknown question to Browse, in the editor to My library; Practice's `do`, `mark`
   or `results` with no set to the setup.
 - An address naming another course loads it first.
-- `go(page, arg)` pushes state and calls `moved()`, as does `popstate`. `moved()` runs `onRoute` hooks, closes pop-ups
+- `go(page, arg, search)` pushes state and calls `moved()`, as does `popstate`. `moved()` runs `onRoute` hooks, closes pop-ups
   and `#layer` windows, and redraws.
 - `render()` loads what the page needs (`pageNeeds`), calls its render function, marks the bar, fits questions and sets
   the title (`pageTitle`).
-- Clicks are delegated: `data-go`, `data-act`, `data-add`. A `data-go` link keeps its `href`, so Ctrl-click opens a tab.
+- Clicks are delegated: `data-go`, `data-act`, `data-add`. A `data-go` link keeps its `href`, so Ctrl-click opens a tab; its
+  query goes with it.
 - Each page keeps state per course (`perCourse`); course-derived data is rebuilt by `onCourse` hooks.
 
 ## How the code is put together
