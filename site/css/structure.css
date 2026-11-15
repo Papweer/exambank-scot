@@ -187,7 +187,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 :where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-views, .bd-hpanels, .bd-hpaper, .bd-corner, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
        .pr-sheets, .pr-mnav) { --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); }
 :where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
-       .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
+       .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
        --hover-btn: var(--hover-on-mantle); }
 
 /* the selection and the text cursor */

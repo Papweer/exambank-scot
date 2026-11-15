@@ -25,7 +25,7 @@ Contents:
 
 `navbar()` draws the bar, always in view. Left to right:
 
-- **The logo and site name**, leading to the start page. `LOGO` from build.py, in the scheme's accent.
+- **The logo and site name**, leading to the site's start page (`/`). `LOGO` from build.py, in the scheme's accent.
 - **The course, as one menu.** The full name, or the short form ("H Physics") where it would be cut (`fitCourse`).
 - **The page links:** Browse and Practice, then Paper builder (with a badge counting the paper's questions) and My
   library. The current one is solid. A question's page counts as Browse.
@@ -37,7 +37,8 @@ page floats there (`FOOT_BARS`, `toastsClear`).
 
 ### The course picker (`coursePop`, `cpBody`)
 
-A window in the middle of the page; on phones a sheet from the foot. From the top:
+A window in the middle of the page (`coursePop`); on phones a sheet from the foot. The site's start page draws the same
+picker as the page (`cpPicker`). Each keeps its own level. From the top:
 
 - **Level cards:** N5, H and AH, with counts.
 - **Starred courses.** Choose starred turns each subject's pill into a star toggle.
@@ -46,9 +47,9 @@ A window in the middle of the page; on phones a sheet from the foot. From the to
   changes.
 
 It lists `SITE.courses`, arranged by `CATALOGUE`. Each course's pill is a link to its start page, so a search engine
-reading the landing page finds every course; a click loads it and stays on the same page (`pickCourse`); a
-question's page or the editor goes to Browse. A first visit opens a page holding only Choose a subject, the picker open
-over it, no course loaded (`landing`; [overview.md](overview.md#addresses-and-routing)).
+reading the site's start page finds every course; a click loads it and stays on the same page (`pickCourse`); a
+question's page or the editor goes to Browse; the site's start page goes to the course's. Ctrl, Cmd or Shift opens the
+link as the browser does.
 
 ### Settings (`settingsPop`)
 
@@ -115,6 +116,18 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **The browser's own pinch** is kept off a question and a sheet (`touch-action: pan-x pan-y`).
 - **Full screen.** One button on each view of questions fills the screen with the question and its sheets (`.full` on
   the root), with the browser's full screen where it has one. It ends with the button, Esc, or leaving the page.
+
+## The site's start page
+
+Code: `renderRoot` in home.js, `home.css` (classes `rt-`). Address: `/`, what a first visit opens, no course loaded
+([overview.md](overview.md#addresses-and-routing)).
+
+- **A heading, a line and three figures**: questions, courses and years (`SITE.start`, and each course's `questions`
+  and `years`). build.py's page for search engines says the same (`start_page`).
+- **The course picker as the page**: no window, no Choose a course. The level cards and the starred courses share a
+  card (Starred, its pills and Choose starred on one line; two below 720 px), then each area is a card, in a card's
+  colours (`.cp-page` in `TH_FLIPPED`). It opens on the level of the course last shown.
+- Nothing below it: the foot comes within 10 px, and stays at the screen's foot on a tall screen.
 
 ## The start page
 

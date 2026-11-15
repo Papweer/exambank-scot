@@ -2,11 +2,12 @@
 // history, and the colour schemes from the first frame.
 import { web, visit, go, until, assert, ABORTED } from "./site.mjs";
 
-web("a first visit: only a button to choose a subject, the picker over it listing every course level by level, nothing loaded or kept", async page => {
+web("a first visit: the site's start page, the picker as the page listing every course level by level, nothing loaded or kept", async page => {
   const fonts = [];
   page.on("request", r => { if (/\/fonts\/sqa-/.test(r.url())) fonts.push(r.url()); });
   await visit(page, "");
-  await until(page, () => document.querySelector(".landing [data-act='course-menu']") && document.querySelector(".pop.cp"));
+  await until(page, () => document.querySelector(".rt .cp-page .cp-boxes.on"));
+  assert.equal(await page.evaluate(() => !!document.querySelector(".pop")), false, "no window over it");
   assert.deepEqual(await page.evaluate(() => {
     const links = [...document.querySelectorAll("#navbar .nb-link")];
     return { course: C, at: location.pathname, linked: !!document.querySelector("#navbar [data-go].nb-link"), greyed: links.length > 0 && links.every(l => l.classList.contains("nb-off")),
@@ -16,6 +17,16 @@ web("a first visit: only a button to choose a subject, the picker over it listin
   assert.deepEqual(await page.$eval("#sitefoot", el => ({ shown: !el.hidden, words: el.textContent.startsWith(SITE_WORDS), about: el.querySelector(".sf-about").getAttribute("href") })),
                    { shown: true, words: true, about: "/about" }, "the start page's foot");
   assert.deepEqual(fonts, [], "the questions' fonts fetched by a page drawing no question");
+});
+
+web("the logo leads to the site's start page, the course kept; a course picked there opens its start page, Back returning", { at: "higher-physics/browse" }, async page => {
+  await page.click("#navbar .brand");
+  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-pill[aria-current='true']"));
+  assert.equal(await page.evaluate(() => [C.id, document.querySelector(".rt .cp-pill[aria-current='true']").href].join(" ")), `higher-physics ${new URL("/higher-physics", page.url()).href}`);
+  await page.click(".rt .cp-pill[aria-current='true']");
+  await until(page, () => location.pathname === "/higher-physics" && document.querySelector(".hm-units"));
+  await page.goBack();
+  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-boxes.on"), null, "the start page again");
 });
 
 web("a page showing no question carries no wording in its foot", { at: "higher-physics/practice" }, async page => {

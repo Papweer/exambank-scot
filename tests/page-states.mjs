@@ -56,8 +56,8 @@ const blocks = page => until(page, () => document.querySelector(".bd-block"));
 
 const { ctx, page } = await fresh({ width: 1400, height: 900 });
 await page.goto(base);
-await until(page, () => document.querySelector(".landing"));
-await state(page, "landing");
+await until(page, () => document.querySelector(".rt"));
+await state(page, "root");
 for (const [course, s] of [["n5-physics", "n5p"], ["higher-mathematics", "hm"], ["ah-mathematics", "ahm"], ["higher-history", "hh"], ["higher-graphic-communication", "hgc"], ["n5-geography", "n5g"], ["higher-chemistry", "hc"]]) {
   await page.goto(`${base}${course}`);
   await page.waitForFunction(c => typeof C !== "undefined" && C?.id === c, course, { timeout: 20000 });

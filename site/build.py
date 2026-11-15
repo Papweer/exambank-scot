@@ -83,6 +83,8 @@ SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; s
                                        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
             "Strict-Transport-Security": "max-age=31536000; includeSubDomains"}
+ROOT_HEADING = "Past paper questions for N5, Higher and Advanced Higher"   # the site's start page's words: the app's (SITE.start)
+ROOT_TEXT = "Sorted by topic, each with its marking scheme. Find them, practise them, or build your own papers."   # and start_page's
 DESCRIPTION = ("Past paper exam questions for Scottish National 5 (N5), Higher (H) and Advanced Higher (AH) courses. "
                "Find questions by topic, practise and build custom papers from them.")   # (the site's description, for search results and shared links: the maintainer's words)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
@@ -692,7 +694,9 @@ def build_course(course, out):
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
           + ("; no glyph in its face (drawn in a fallback): " + ", ".join(f"{ch} U+{ord(ch):04X} ×{n} ({face})" for (face, ch), n in sorted(missing.items(), key=lambda x: -x[1])) if missing else ""))
-    meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
+    years = [year_of(e) for e in index]
+    meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text),
+            "questions": len(index), "years": [min(years), max(years)]}   # (the site's start page's figures: renderRoot, start_page)
     return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 
 
@@ -775,7 +779,7 @@ def write_app(courses, out):
             name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
             (out / name).write_bytes(data)                                  #  siteUpdated)
             parts[part][kind] = f"{name}?v={version(data)}"
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
@@ -1133,12 +1137,14 @@ def write_pages(out, template, meta, info, card):
 
 
 def start_page(template, courses, card):
-    """index.html: the start, what every address without a page of its own is served: the courses by level, linked"""
+    """index.html: the start, what every address without a page of its own is served: what the app's start page says
+    (home.js renderRoot: its heading, its line and its figures), and the courses by level, linked"""
     levels = {}
     for c in courses:
         levels.setdefault(c["level"], []).append(c)
-    body = (f'<div class="pre"><h1>{html.escape(NAME)}: past paper questions for National 5, Higher and Advanced Higher</h1>'
-            f"<p>{html.escape(DESCRIPTION)}</p>" + "".join(
+    figures = (f"{sum(c['questions'] for c in courses):,} past paper questions · {len(courses)} courses · "
+               f"{min(c['years'][0] for c in courses)}–{max(c['years'][1] for c in courses)}")
+    body = (f'<div class="pre"><h1>{html.escape(ROOT_HEADING)}</h1><p>{html.escape(ROOT_TEXT)}</p><p>{figures}</p>' + "".join(
                 f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
                 for level, cs in levels.items()) + "</div>")
     site = f"https://{DOMAIN}/"

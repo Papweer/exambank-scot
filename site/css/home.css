@@ -45,7 +45,36 @@
 .ab-sec h2 { margin: 0 0 6px; font-size: 1.1em; font-weight: 600; }
 .ab-sec p { margin: 0 0 10px; line-height: 1.55; }
 .ab-sec a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
-/* the landing page, a first visit's (no course yet: app.js landing): only the course picker's button, centred */
-.main:has(> .landing) { display: grid; }                 /* (the main column, down to the foot: the button in its middle) */
-.landing { display: grid; place-items: center; }
-.landing-btn { height: 44px; padding: 0 26px; font-size: 1.08em; }
+/* the site's start page (/, home.js renderRoot): a heading with a line under it and the site's figures beside it, then
+   the course picker as the page: the level cards and the starred courses one card, each area a card, in a card's
+   colours (.cp-page is in TH_FLIPPED); the foot close under it. Classes start rt- */
+.main:has(> .rt) { padding-bottom: 10px; }
+.rt { display: flex; flex-direction: column; gap: var(--gap); max-width: 1100px; margin: 0 auto; }
+.rt-hero { display: flex; align-items: center; justify-content: space-between; gap: 10px 40px; flex-wrap: wrap; padding: 18px 4px 2px; }
+.rt-hero > div { flex: 1 1 420px; min-width: 0; }
+.rt-hero h1 { margin: 0 0 5px; font-size: 2.1em; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+.rt-hero p { max-width: 76ch; margin: 0; color: var(--subtext0); font-size: 1.05em; line-height: 1.5; }
+.rt-figs { display: flex; flex: none; flex-wrap: wrap; gap: 12px 30px; }
+.cp-page { display: flex; flex-direction: column; margin-top: 6px; }
+.cp-page .cp-body { overflow: visible; padding-bottom: 0; }
+.cp-page .cp-cards { padding: 8px; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--mantle); }
+.cp-page .cp-short { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 0 10px 8px; border: 0; border-radius: 0 0 var(--r-panel) var(--r-panel); background: var(--mantle); }
+.cp-page .cp-short-head { display: contents; }
+.cp-page .cp-short-head .btn { order: 3; margin-left: auto; }
+.cp-page .cp-short .cp-pills { order: 2; }
+.cp-page .cp-short .cp-pill:not([aria-current="true"]) { background: var(--base); }
+.cp-page .cp-box { background: var(--mantle); }
+.cp-page .cp-sub { background: var(--base); }
+.cp-page .cp-pill:not([aria-current="true"]) { background: var(--mantle); }
+.cp-page .cp-pill:not([aria-current="true"]):hover { background: var(--hover-btn); }
+@container app (max-width: 719px) {
+  .rt-hero h1 { font-size: 1.68em; }
+  .rt-figs { gap: 8px 22px; }
+  .rt-figs dd { font-size: 1.1em; }
+  .cp-page .cp-cards { gap: 6px; }
+  .cp-page .cp-card { grid-template-columns: 1fr; padding: 8px; }   /* (as the window's on a phone, a sheet) */
+  .cp-page .cp-card b { grid-row: auto; font-size: 1.3em; }
+  .cp-page .cp-card span { display: none; }
+  .cp-page .cp-short { display: block; }
+  .cp-page .cp-short-head { display: flex; }
+}

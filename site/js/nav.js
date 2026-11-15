@@ -3,7 +3,7 @@
 // current page solid, a line under the bar, which stays in view; on the right a theme menu and a settings gear; short
 // labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH),
 // starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
-// course loads when picked.
+// course loads when picked. The site's start page (/) is the same picker, drawn as the page (home.js renderRoot).
 
 // ---------- the subjects the site takes (docs/courses/subjects.md: only questions practised one at a time): curriculum
 // areas, each with groups of subjects; a level lists those it has a course of (SITE.courses) ----------
@@ -40,9 +40,9 @@ const NAV_PAGES = ["browse", "practice", "build", "library"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const logo = () => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="logo-sheet" d="${SITE.logo.sheet}"/><path class="logo-fold" d="${SITE.logo.fold}"/><path class="logo-e" d="${SITE.logo.e}"/></svg>`;   // (build.py's LOGO)
-const brand = (nameShown = true) => `<a class="brand" href="${C ? addressOf("home") : BASE_PATH}" ${C ? 'data-go="home"' : 'data-act="landing-home"'} aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
+const brand = (nameShown = true) => `<a class="brand" href="${BASE_PATH}" data-act="root" aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
-  if (!C) return `<span class="nb-link nb-off" aria-disabled="true" title="${l}: choose a subject first">${icon(p)}<span class="lbl">${short ? s : l}</span></span>`;   // (the landing page: greyed)
+  if (!C) return `<span class="nb-link nb-off" aria-disabled="true" title="${l}: choose a subject first">${icon(p)}<span class="lbl">${short ? s : l}</span></span>`;   // (no course yet: greyed)
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}"${short && s !== l ? ` title="${l}"` : ""}>${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   ${link("library")}`;
@@ -64,7 +64,7 @@ function navbar() {
   head.className = `navbar mode-${state.mode}`;
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
-    <div class="nb-right"><span class="nb-tools" id="nb-tools"></span>${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (the landing page: the pages and settings greyed, there being no course yet)
+    <div class="nb-right"><span class="nb-tools" id="nb-tools"></span>${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (no course yet: the pages and settings greyed)
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
@@ -124,7 +124,7 @@ function closePop() {
   $(".pop-layer")?.remove();
   state.popAnchor?.setAttribute("aria-expanded", "false");
   state.popAnchor = null;
-  state.cpLevel = null; state.cpStarEdit = false;
+  if (state.cpStarEdit) { state.cpStarEdit = false; refillCourse(); }   // (the start page's picker too)
   for (const fn of popHooks) fn();
 }
 function settingsPop() {                                  // (Larger greyed where the screen is too narrow to draw a question larger)
@@ -135,12 +135,12 @@ function settingsPop() {                                  // (Larger greyed wher
       <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
-// ---------- the course picker: a window as big as what is in it; level cards, starred courses, nested boxes (areas,
-// groups) in three columns ----------
-function coursePop() {
-  const lv = state.cpLevel || state.course.level;
-  return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
-    <div class="cp-cards" role="tablist" aria-label="Level">${LEVELS.map(([id, name, short]) =>
+// ---------- the course picker: level cards, starred courses, nested boxes (areas, groups) in three columns; in a window
+// as big as what is in it (coursePop), or as the site's start page (renderRoot). Each picker keeps its level
+// (.cp-body's data-level) ----------
+const coursePop = () => `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>${cpPicker(state.course.level)}`;
+function cpPicker(lv) {
+  return `<div class="cp-cards" role="tablist" aria-label="Level">${LEVELS.map(([id, name, short]) =>
       `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${plural(SITE.courses.filter(c => c.level === name).length, "course")}</small></button>`).join("")}</div>
     <div class="cp-body" data-level="${lv}">${cpBody(lv)}</div>`;
 }
@@ -150,7 +150,7 @@ function cpPill(s, lv, short = false) {                    // a subject: a compa
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
   const data = courseWithData(lv, s), tag = data ? `a href="${addressOf("home", null, data.id)}"` : "button";   // (a course's link, so a search engine
   return `<${tag} class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</${tag.split(" ")[0]}>`;
-}                                                          //  pill, its star on its corner, so nothing moves; reading the landing page finds every course)
+}                                                          //  pill, its star on its corner, so nothing moves; reading the site's start page finds every course)
 // every level's boxes drawn, one over another, the others hidden: the window as tall as the tallest level's, so it keeps
 // its size as the level changes
 function cpBody(lv) {
@@ -170,22 +170,22 @@ function cpStarred(lv) {                                   // starred courses fi
       ${btn(state.cpStarEdit ? "Done" : "Choose starred", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
     ${cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star courses to place them here.</p>`}</div>`;   // (the same while choosing: nothing moves)
 }
-function refillCourse() {
-  const b = $(".cp-body");
-  if (b) { b.innerHTML = cpBody(b.dataset.level); setActiveNav(); }
+function refillCourse() {                                  // (every picker shown: the start page's and the window's)
+  for (const b of $$(".cp-body")) b.innerHTML = cpBody(b.dataset.level);
+  setActiveNav();
 }
 async function pickCourse(level, subject) {                // (only a course with questions can be picked)
   closePop();
-  const data = courseWithData(level, subject), first = !store.get("course");   // (a first visit's first choice: in place of
-  if (!data) return;                                                           //  its stand-in, Back not returning to it)
-  if (data.id === C?.id) return store.set("course", C.id);
+  const data = courseWithData(level, subject);
+  if (!data) return;
+  if (data.id === C?.id && state.page) return store.set("course", C.id);
   const page = !state.page ? "home" : ["question", "edit"].includes(state.page) ? "browse" : state.page;   // (the same page of the course now shown; a question's
-  const url = addressOf(page, page === state.page ? state.arg : null, data.id);                            //  page or the editor: Browse; from the landing page: the start page)
+  const url = addressOf(page, page === state.page ? state.arg : null, data.id);                            //  page or the editor: Browse; from the site's start page: the course's)
   $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
   arriving = url;                                           // (the site updated since: loaded anew there, app.js siteUpdated)
   try { await loadCourse(data.id); } catch (err) { if (!reloading) toast(`Could not load ${data.name} (${err.message})`); return render(); }
   state.course = { level, subject };
-  history[first ? "replaceState" : "pushState"](null, "", url);
+  history.pushState(null, "", url);
   navbar();
   moved();
 }
@@ -198,11 +198,13 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "course-menu": return openPop(t, coursePop(), "cp screen-pop");
     case "close-pop": return closePop();
-    case "cp-level":
-      state.cpLevel = d.v;
+    case "cp-level": {
       for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
-      $(".cp-body").dataset.level = d.v;
-      return refillCourse();
+      const body = t.parentElement.parentElement.querySelector(".cp-body");
+      body.dataset.level = d.v;
+      body.innerHTML = cpBody(d.v);
+      return setActiveNav();
+    }
     case "cp-star": {
       const k = courseKey(d.level, d.subject);
       const v = store.change("starred-courses", [], list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else list.push(k); });   // (as stored)
@@ -210,7 +212,7 @@ document.addEventListener("click", ev => {
       return refillCourse();
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
-    case "cp-pick": return pickCourse(d.level, d.subject);
+    case "cp-pick": if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) pickCourse(d.level, d.subject); return;   // (a course's link: Ctrl, Cmd or Shift the browser's own, a tab or a window)
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "clear-record": closePop(); return clearRecord();
     case "theme-menu": return openPop(t, themePop(), "theme-pop");

@@ -46,7 +46,7 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 
 | Output | What it is | Made by |
 |---|---|---|
-| `index.html` | The page: `<base href="/">`, title and description, its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.css?v=`, `app.js?v=`, a no-JavaScript line, the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
+| `index.html` | The page: `<base href="/">`, title and description, its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.css?v=`, `app.js?v=`, a no-JavaScript line, the start page's heading, line and figures (`ROOT_HEADING`, `ROOT_TEXT`), the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
 | `<course>.html`, `<course>/browse.html`, `<course>/practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`). A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address, breadcrumbs and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`, and always on the workers.dev copy (`WORKERS_HOST`). `HASHED` files kept a year; others checked each visit | `write_headers` |
 | `_redirects` | The addresses moved since the launch, sent on for good (`REDIRECTS`): `/<course>/home` to `/<course>` | `write_headers` |
@@ -82,8 +82,9 @@ On the way:
   sheet share one width. A spread keeps its edge at the fold. A printed heading is `head`. A picture over a MiB gets a
   2,048 px view (`view_copy`), and `px`; a map `size` and `map`.
 - **Hidden things** are left out or replaced.
-- **`SITE`** holds `name` (`NAME`), `contact` (`CONTACT`), `logo`, `courses`, `fonts`, `software`, sqa-font's `metrics`
-  and the MathJax tuning.
+- **`SITE`** holds `name` (`NAME`), `contact` (`CONTACT`), `logo`, `courses` (each with its questions and years, the
+  site's start page's figures), `start` (that page's words, `ROOT_HEADING` and `ROOT_TEXT`), `fonts`, `software`,
+  sqa-font's `metrics` and the MathJax tuning.
 
 Pitfalls:
 
@@ -99,6 +100,7 @@ Pitfalls:
 
 | Address | Page |
 |---|---|
+| `/` | The site's start page, the course picker as the page |
 | `/<course>` | The course's start page (`/<course>/home` sent on there) |
 | `/<course>/browse` | Browse |
 | `/<course>/browse?topic=<id>,…` | Browse, those topics chosen |
@@ -120,8 +122,8 @@ An id is `<folder>_<year>_p<part>_q<n>`. The fragment is read once and removed.
   entry's `faces` (`build.py faces_of`: family and style, with the characters it draws from a face's second file;
   yours read off them, `bkFaces`, with every character they draw), sqa-font's Regular always. A scheme's faces load as it shows. A failed face stops
   nothing. A first visit loads
-  no course: `/` holds Choose a subject with the picker open (`landing`, `landingRoute`). The first pick replaces it in
-  history. A course failing to load says so with Try again (`courseFailed`).
+  no course. `/` is the site's start page (`rootRoute`), with the course last shown, if any, in the bar; with no course
+  yet, `/about` is About from its foot. A course failing to load says so with Try again (`courseFailed`).
 - `route()` reads the address (`here()`) and draws (`render()`), rewriting it in place where it differs: an unknown page
   becomes the start page, an unknown course the one shown. A page that cannot draw what its address names redirects in
   place with a toast (`redirect`): an unknown question to Browse, in the editor to My library; Practice's `do`, `mark`

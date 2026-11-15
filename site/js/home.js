@@ -30,6 +30,16 @@ function hmTopics() {
     return ts.length ? `<section class="hm-unit" data-unit="${u.id}"><h3><i class="dot"></i><span>${esc(u.name)}</span></h3><ul>${ts.map(topic).join("")}</ul></section>` : ""; };
   return `<section class="hm-topics" aria-labelledby="hm-topics"><h2 id="hm-topics">Topics</h2><div class="hm-units">${C.units.filter(u => !u.off).map(unit).join("")}</div></section>`;
 }
+// The site's start page (/; the logo leads to it): what the site has, in a line and three figures, then the course
+// picker drawn as the page (nav.js cpPicker), on the level of the course last shown. Its words are build.py's
+// (SITE.start), which its page for search engines says too. Classes start rt-
+function renderRoot(main) {
+  const cs = SITE.courses, figures = [[sum(cs, c => c.questions).toLocaleString("en-GB"), "past paper questions"], [cs.length, "courses"],
+    [`${Math.min(...cs.map(c => c.years[0]))}–${Math.max(...cs.map(c => c.years[1]))}`, "years"]];
+  main.innerHTML = `<div class="rt"><header class="rt-hero"><div><h1>${esc(SITE.start.heading)}</h1><p>${esc(SITE.start.text)}</p></div>
+      <dl class="hm-figures rt-figs">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></header>
+    <section class="cp cp-page" aria-label="Choose a course">${cpPicker(state.course.level)}</section></div>`;
+}
 function renderHome(main) {
   const card = p => `<section class="hm-card"><div class="hm-head"><span class="hm-icon">${icon(p.icon)}</span>
       <div><h2 class="hm-name">${p.name}</h2><span class="hm-page">${p.pageName}</span></div></div>

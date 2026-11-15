@@ -503,7 +503,7 @@ const modeObs = new ResizeObserver(([en]) => {
 // results, so the filters' column runs to the page's end and nothing pushes them up (browse.js)
 const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
 const makerLink = ([who, at]) => `<a class="sf-maker" href="${esc(at)}" target="_blank" rel="noopener">${esc(who)}</a>`;
-const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${C ? addressOf("about") : `${BASE_PATH}about`}" ${C ? 'data-go="about"' : 'data-act="landing-about"'}>About and privacy</a>${SITE.contact ? `&nbsp;· <span class="sf-item">Contact: ${contactLink()}</span>` : ""}${SITE.maker ? `&nbsp;· <span class="sf-item">Made by ${makerLink(SITE.maker)}</span>` : ""}</p></div>`;   // (no course yet: About at /about, landingRoute; each item kept on one line, a dot with the one before it)
+const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${C ? addressOf("about") : `${BASE_PATH}about`}" ${C ? 'data-go="about"' : 'data-act="root-about"'}>About and privacy</a>${SITE.contact ? `&nbsp;· <span class="sf-item">Contact: ${contactLink()}</span>` : ""}${SITE.maker ? `&nbsp;· <span class="sf-item">Made by ${makerLink(SITE.maker)}</span>` : ""}</p></div>`;   // (no course yet: About at /about, rootRoute; each item kept on one line, a dot with the one before it)
 function pageFoot() {                                      // the page's wording: QS_WORDS, SITE_WORDS, "" (none) or null (no foot)
   switch (state.page) {
     case "home": return SITE_WORDS;
@@ -608,7 +608,7 @@ const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course shown ({level, subject})
   starred: new Set(store.get("starred-courses", [])),
-  cpLevel: null, cpStarEdit: false,
+  cpStarEdit: false,                                       // (the course pickers' Choose starred)
   popAnchor: null,
   zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", fromBrowse: false,   // fromBrowse: a question's page opened from Browse
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
@@ -636,9 +636,9 @@ function redirect(page, why) {                             // (a page that canno
 }
 const NOT_HERE = "This question isn't on the site: it may have been taken down, or it was someone's own question kept in their browser.";
 function route() {
-  if (!C) return landingRoute();                           // (no course yet: the landing page, or About from it)
   const at = here();
-  if (at.course === "about" && !at.page) Object.assign(at, { course: C.id, page: "about" });   // (/about, the landing's: the course's About)
+  if (!C || !at.course) return rootRoute();               // (the site's start page; with no course yet, About from its foot too)
+  if (at.course === "about" && !at.page) Object.assign(at, { course: C.id, page: "about" });   // (/about, the site's start page's: the course's About)
   if (at.course !== C.id && hasData(at.course)) {          // (another course's address: Back or Forward over a change of course)
     $("#main").innerHTML = `<p class="hint loading">Loading…</p>`;
     loadCourse(at.course).then(() => { state.course = { level: C.levelId, subject: C.subject }; navbar(); route(); }, () => courseFailed(at.course, route));
@@ -720,7 +720,7 @@ function pageHead() {
 // write_pages): "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality | ExamBank Scot"
 const titleOf = e => { const s = seriesOf(e); return `${year(e)}${partOf(e, true)} Question ${e.source.q}${s.tag ? ` (${s.long || s.tag})` : ""}`; };   // (build.py's question_name)
 function pageTitle() {
-  if (!C) return `${SITE.name} – SQA Past Paper Questions for N5, Higher and Advanced Higher`;   // (the landing page: build.py's start_page)
+  if (!C || !state.page) return `${SITE.name} – SQA Past Paper Questions for N5, Higher and Advanced Higher`;   // (the site's start page: build.py's start_page)
   const e = C.byId[state.arg], t = C.title;
   const own = { home: `${t} Question Bank – Past Paper Questions by Topic`, browse: `${t} Past Paper Questions by Topic`,
                 practice: `${t} Practice Questions with Marking Schemes`, about: "About",
@@ -745,8 +745,9 @@ document.addEventListener("click", ev => {
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
     case "skip": return $("#main").focus();
-    case "landing-about": case "landing-home":            // (no course yet: About and the landing page by their addresses)
-      history.pushState(null, "", d.act === "landing-about" ? `${BASE_PATH}about` : BASE_PATH); closePop(); landingRoute(); return scrollTo(0, 0);
+    case "root": case "root-about":                       // (the site's start page; with no course yet, About by its address)
+      if (location.pathname !== BASE_PATH || d.act === "root-about") history.pushState(null, "", d.act === "root" ? BASE_PATH : `${BASE_PATH}about`);
+      return moved();
     case "back": return history.back();
     case "tab": state.tab = d.v; return render();
     case "zoom": {
@@ -769,8 +770,8 @@ document.addEventListener("keydown", ev => {
   else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
 });
 
-// ---------- start: the course the address names (or the one last chosen), then its page; on a first visit (no course
-// named or chosen before) no course, the landing page with the course picker open over it ----------
+// ---------- start: the course the address names (or the one last chosen), then the address's page; on a first visit (no
+// course named or chosen before) no course, the site's start page ----------
 async function start() {
   applyTheme();                                            // (at once: page.html's first script has coloured the page until now)
   setMetrics(SITE.metrics);
@@ -789,24 +790,28 @@ async function start() {
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
   addEventListener("popstate", moved);
-  if (named) route(); else landing();
+  if (here().course && !hasData(here().course) && here().course !== "about" && !named) toast("There is no course at that address: choose one");
+  route();
 }
-// A first visit (no course named or chosen before): a page holding only a button for the course picker, which opens
-// over it; the bar its logo, the same button and the theme (nothing of a course yet). Choosing a course loads it,
-// at its start page's address in place of this one (pickCourse). The maintainer, 2026-10-27.
-function landing() {
-  if (here().course && here().course !== "about") toast("There is no course at that address: choose one");
-  landingRoute(true);
-}
-function landingRoute(first = false) {                     // the landing page, or About from its foot (/about), as the address says;
-  const about = here().course === "about" && !here().page, main = $("#main"), foot = $("#sitefoot");   //  the start page's foot
-  document.title = about ? `About | ${SITE.name}` : pageTitle();
+// The site's start page (/): the course picker as the page (home.js renderRoot), the bar its logo, the course last shown
+// (or Choose a subject, its pages greyed) and the theme; with no course yet, About from its foot (/about). Picking a
+// course goes to its start page (pickCourse)
+function rootRoute() {
+  const about = !C && here().course === "about" && !here().page, main = $("#main"), foot = $("#sitefoot");
   if (!about && location.pathname !== BASE_PATH) history.replaceState(null, "", BASE_PATH);
-  if (about) renderAbout(main);
-  else main.innerHTML = `<section class="landing"><button class="btn primary landing-btn" data-act="course-menu" aria-haspopup="true"><span class="lbl">Choose a subject</span></button></section>`;
+  const changed = state.page !== null || drawn !== (about ? "about" : "root");
+  state.page = state.arg = null;
+  drawn = about ? "about" : "root";
+  main.classList.remove("ea-main-page");
+  setBare(false);
+  if (about) renderAbout(main); else renderRoot(main);
+  focusHeading(main);
+  setActiveNav();
   foot.hidden = false;
   foot.innerHTML = footHtml(about ? "" : SITE_WORDS);
-  if (first && !about) openPop($(".nb-course"), coursePop(), "cp screen-pop");
+  document.title = about ? `About | ${SITE.name}` : pageTitle();
+  pageHead();
+  if (changed) window.scrollTo(0, 0);
 }
 document.addEventListener("DOMContentLoaded", () => start().catch(err => {   // (never a blank page)
   console.error(err);

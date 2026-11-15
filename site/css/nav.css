@@ -110,9 +110,9 @@
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding-bottom: 12px; }
 
 .cp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; padding-bottom: 12px; }
-.cp-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 10px; padding: 8px 12px; border: 1.5px solid transparent;
+.cp-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 10px; padding: 5px 12px; border: 1.5px solid transparent;
            border-radius: var(--r-panel); background: var(--base); color: var(--text); text-align: left; cursor: pointer; }
-.cp-card b { grid-row: span 2; font-size: 1.7em; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.cp-card b { grid-row: span 2; font-size: 1.5em; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
 .cp-card span { font-weight: 600; }
 .cp-card small { color: var(--subtext0); }
 .cp-card:hover { border-color: var(--surface1); }
@@ -137,14 +137,14 @@
 .cp-levels { display: grid; }
 .cp-levels > .cp-boxes { grid-area: 1 / 1; }
 .cp-levels > .cp-boxes:not(.on) { visibility: hidden; }
-.cp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 10px; }
-.cp-col { display: grid; align-content: start; gap: 10px; min-width: 0; }
-.cp-box { display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--r-panel); background: var(--base); }
-.cp-box-h { margin: 0 3px 9px; font-size: .95em; font-weight: 700; }   /* (even with the box's padding above) */
-.cp-subs { display: grid; align-content: start; gap: 5px; }
-.cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--mantle); }
-.cp-sub .cp-sub-h { margin: 0 1px 5px; }
-.cp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; }
+.cp-col { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.cp-box { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: var(--r-panel); background: var(--base); }
+.cp-box-h { margin: 0 3px 6px; font-size: .95em; font-weight: 700; }
+.cp-subs { display: grid; align-content: start; gap: 4px; }
+.cp-sub { padding: 5px 7px 6px; border-radius: var(--r-input); background: var(--mantle); }
+.cp-sub .cp-sub-h { margin: 0 1px 4px; }
+.cp-pills { display: flex; flex-wrap: wrap; gap: 5px; }
 .cp-pill { position: relative; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0);
            color: var(--text); font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:hover { background: var(--hover-btn, var(--surface1)); }
