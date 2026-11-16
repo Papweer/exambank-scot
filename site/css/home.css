@@ -24,11 +24,12 @@
 .hm-lib span { flex: 1; color: var(--subtext0); }
 .hm-lib b { color: var(--text); font-weight: 600; }
 
-/* the topics: a card per unit, its head tinted with the unit's colour, packed in columns (no holes) */
+/* the topics: a card per unit, its head tinted with the unit's colour, packed in columns (no holes); each a
+   block, since inline-blocks are lines, which Chrome breaks between only two at a time (orphans, widows) */
 .hm-topics { margin-top: 14px; }
 .hm-topics h2 { margin: 0 0 10px; font-size: 1.15em; font-weight: 600; }
 .hm-units { columns: 3 250px; column-gap: var(--gap); }
-.hm-unit { display: inline-block; width: 100%; margin-bottom: var(--gap); overflow: hidden; break-inside: avoid; border-radius: var(--r-panel); background: var(--mantle); }
+.hm-unit { display: block; margin-bottom: var(--gap); overflow: hidden; break-inside: avoid; border-radius: var(--r-panel); background: var(--mantle); }
 .hm-unit h3 { display: flex; align-items: baseline; gap: 7px; margin: 0; padding: 10px 14px; font-size: 1em; font-weight: 600; line-height: 1.3;
               background: color-mix(in srgb, var(--unit) 16%, var(--mantle)); }
 .hm-unit h3 .dot { flex: none; translate: 0 -1px; }
