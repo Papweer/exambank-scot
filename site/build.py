@@ -629,11 +629,14 @@ def question_dates():
     return dates
 
 
+QUESTION_PAGES_SINCE = "2026-11-16"   # (the day a question's address first served its own page, not the start page's)
+
+
 def write_sitemap(out, courses):
     """sitemap.xml, an index of a sitemap per course (sitemaps/<course>.xml, so Search Console reports each course apart)
     and one of the start page: each course's start page, Browse and Practice, and every question's page (hidden ones
-    left out: the built index), at the site's domain, each dated by its question's last change (a course's pages by its
-    newest question's)."""
+    left out: the built index), at the site's domain, each dated by its question's last change, none before its page was
+    its own (a course's pages by its newest question's)."""
     def urlset(urls):
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url><loc>{html.escape(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in urls) + "</urlset>\n")
@@ -642,7 +645,7 @@ def write_sitemap(out, courses):
     maps = {"start": [(f"{site}/", None)]}
     for c in courses:
         idx = json.loads((out / "data" / c["id"] / f"course.{c['v']}.json").read_text())["index"]
-        qs = [(f"{site}/{c['id']}/question/{e['id']}", dates.get((c["id"], e["id"]))) for e in idx]
+        qs = [(f"{site}/{c['id']}/question/{e['id']}", max(d, QUESTION_PAGES_SINCE) if (d := dates.get((c["id"], e["id"]))) else None) for e in idx]
         newest = max((d for _, d in qs if d), default=None)
         maps[c["id"]] = [(f"{site}/{c['id']}{p}", newest) for p in ("", "/browse", "/practice")] + qs
     for name, urls in maps.items():
