@@ -46,23 +46,24 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 
 | Output | What it is | Made by |
 |---|---|---|
-| `index.html` | The page: `<base href="/">`, title and description, its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.css?v=`, `app.js?v=`, a no-JavaScript line, the start page's heading, line and figures (`ROOT_HEADING`, `ROOT_TEXT`), the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over. Written last: the tests' `serve.mjs` waits for it | `start_page` |
-| `<course>.html`, `<course>/browse.html`, `<course>/practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`). A question's address has no page (some 15,500 files more, past the free plan): the app titles it (`titleOf`), with description, canonical address, breadcrumbs and its scheme's words in a closed panel (`pageHead`, `schemeWords`) | `write_pages` |
+| `index.html` | The page: `<base href="/">`, title and description, its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.<v>.css`, `app.<v>.js`, a no-JavaScript line, the start page's heading, line and figures (`ROOT_HEADING`, `ROOT_TEXT`), the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over; its second preloads the course's file. Both are allowed by their hashes (`page_template`). Written last: the tests' `serve.mjs` waits for it | `start_page` |
+| `<course>.html`, `<course>/browse.html`, `<course>/practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`) | `write_pages` |
+| `<course>/question/<id>.html` | A question's page, which is also its data file: the title, description, canonical address and breadcrumbs the app gives it (`titleOf`, `pageTitle`, `pageHead`; `question_name`, `words_of` and `powers` are the same in Python), its words and its scheme's, and `{q, figs, glyphs}` in a `q-data` block (`data-v`, its version: of the data alone). It loads `app.js`, `app.css` and `<course>/course.json` by their fixed names, and names its card without `?v=`, so it changes only when its question, its course's names or the colour schemes do: a deploy uploads only those pages | `question_page`, `write_questions`, `glyphs_of` |
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`, and always on the workers.dev copy (`WORKERS_HOST`). `HASHED` files kept a year; others checked each visit | `write_headers` |
 | `_redirects` | The addresses moved since the launch, sent on for good (`REDIRECTS`): `/<course>/home` to `/<course>` | `write_headers` |
 | `robots.txt` | Every address open but the app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About), and the sitemap | `write_headers` |
 | `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
-| `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed | `write_app`, `bundle_core`, `without_comments` |
+| `app.<v>.js`, `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed. The same file twice: `app.js`, checked each visit, for question pages | `write_app`, `bundle_core`, `without_comments` |
 | `build.<v>.js`, `.css`; `edit.<v>.js`, `.css` | The builder's scripts in `BUILDER` order and the editor's in `EDITOR` order, each with its stylesheets (`builder.css` and `cover.css`; `editor.css`): `PARTS`, `SITE.parts` | `write_app` |
-| `app.css` | `@font-face` rules, then `STYLES` | `write_app` |
+| `app.<v>.css`, `app.css` | `@font-face` rules, then `STYLES`; twice, as `app.js` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)), each face two files on their `unicode-range`: `FONT_CORE`'s characters (Latin, punctuation, the two-width signs and the commonest others) and `-more`, the rest, fetched only for text that draws one. No kerning pair may span the two (the build stops) | `paper_fonts`, `font_part` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
 | `licences/` | Each library's and font's licence (`write_licences`), listed in About | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png` | The logo; `logo-512.png` is the start page's `Organization` logo | `write_icons` |
-| `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's name, its questions, topics and years, a stack of papers; the start's for every address without a page, a question's too (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`), `CARD_TEXT` and `CARD_PAPER` their sizes; a name too long for two lines stops the build | `write_cards` |
-| `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question file's and search file's version | `build_course` |
+| `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's name, its questions, topics and years, a stack of papers: the course's for its pages and its questions', the start's for every address without a page (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`), `CARD_TEXT` and `CARD_PAPER` their sizes; a name too long for two lines stops the build | `write_cards` |
+| `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question's and the search file's version | `build_course` |
+| `<course>/course.json` | The same by a fixed name, checked each visit (`data/*` is kept a year): what a question page preloads | `build_course` |
 | `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
-| `data/<course>/q/<id>.<v>.json` | A question with its drawings and the glyphs its formulas draw, of the dataset's glyph sheet: `{q, figs, glyphs}` | `write_questions`, `glyphs_of` |
 | `data/<course>/glyphs.<v>.json` | The glyphs the relationships draw, of the dataset's sheet: `{id: path}` | `build_course`, `glyphs_of` |
 | `data/<course>/principles.json` | Copied from the dataset | `build_course` |
 | `data/<course>/res/*` | Sheet and supplementary pages, with text layers | `write_sheets`, `write_supps`, `copy_text` |
@@ -70,13 +71,15 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 
 On the way:
 
-- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course and question files and the parts' (`build.<v>.js`, `edit.<v>.css`…) are
-  named by it, so a tab from before a deploy asks for a file the host lacks and gets the page (`replaced`,
-  `siteUpdated`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
+- **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course files, `app.<v>.js` and the parts'
+  (`build.<v>.js`, `edit.<v>.css`…) are named by it, so a tab from before a deploy asks for a file the host lacks and
+  gets the page (`replaced`, `siteUpdated`). A question is fetched by its page with `?v=` and `cache: "force-cache"`,
+  so a browser that has that version never asks again; a page of another version, or the start page (the question
+  taken down), is asked once more without the cache, then is the site updated (`questionData`, `dataOf`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
   the page) and nothing is unsaved (`unsavedChecks`), that address loads anew in the new version; otherwise a toast
   says the site was updated, with Reload. It reloads at most once a minute (`qb-reloaded` in sessionStorage), so a
   build missing a file cannot loop. MathJax, MathLive and the QR maker load without `?v=`.
-- **The index.** Entries keep `INDEX_KEYS`, and get `v`, the question file's hash (a copy compares it), and `sources`.
+- **The index.** Entries keep `INDEX_KEYS`, and get `v`, the question's hash (a copy compares it), and `sources`.
 - **Drawings.** An SVG as text; a PNG as a data URI (`drawing()`).
 - **Sheets.** Each page gets a crop: its ink box plus 2.5 % (`ink_box`, cached in `cache/site/ink.json`). All pages of a
   sheet share one width. A spread keeps its edge at the fold. A printed heading is `head`. A picture over a MiB gets a
@@ -210,8 +213,8 @@ upright, spreads side by side.
 | What | When | Code |
 |---|---|---|
 | `app.js`, `app.css`, fonts | First load | `page.html`, `start` |
-| `course.json` | When chosen; kept. On a first load beside `app.js`: `page.html`'s first script preloads the address's course, or on `/` the last chosen (build.py writes each course's version into it) | `readCourse` |
-| `q/<id>.<v>.json` | As pages need; SVGs become object URLs (`figUrls`, `pointAt`), its glyphs go in the page (`addGlyphs`) | `loadQuestion`, `need` |
+| `course.json` | When chosen; kept. On a first load beside `app.js`: `page.html`'s second script preloads the address's course, or on `/` the last chosen (build.py writes each course's version into it); a question's page links `<course>/course.json` | `readCourse` |
+| `<course>/question/<id>?v=` | As pages need; the page opened at a question reads its own block. SVGs become object URLs (`figUrls`, `pointAt`), its glyphs go in the page (`addGlyphs`) | `loadQuestion`, `questionData`, `need` |
 | `glyphs.<v>.json` | The first relationship drawn (Browse's filters, a question's Formulas) | `loadGlyphs`, `relHtml`, `addGlyphs` |
 | `principles.json` | With the first question | `loadPrinciples`, `rulesOf` |
 | `res/*` | When a sheet is shown | `sheetPages` |

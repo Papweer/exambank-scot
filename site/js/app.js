@@ -44,8 +44,9 @@ async function loadCourse(id, keep = true) {               // (keep: as the cour
   for (const fn of courseHooks) fn();
 }
 const hasData = id => SITE.courses.some(c => c.id === id);
-async function readCourse(meta) {
-  const data = await getJson(`data/${meta.id}/course.${meta.v}.json?v=${meta.v}`, meta.id);
+async function readCourse(meta) {                         // (a question's page preloads its course's file by a fixed name: build.py)
+  const fixed = $(`link[rel="preload"][href="${meta.id}/course.json"]`)?.getAttribute("href");
+  const data = await getJson(fixed || `data/${meta.id}/course.${meta.v}.json?v=${meta.v}`, meta.id);
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
@@ -223,7 +224,8 @@ function addGlyphs(paths = {}) {
 const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.loads, "glyphs", () =>
   getJson(`data/${course.id}/glyphs.${course.glyphs}.json?v=${course.glyphs}`, `${course.title}'s formulas`).then(addGlyphs));
 // The site updated under an open tab. Its data files and the editor's scripts are named by what they hold (build.py),
-// so a tab opened before a deploy asks for files the host no longer has, and gets the page instead (replaced). Where
+// so a tab opened before a deploy asks for files the host no longer has, and gets the page instead (replaced); a
+// question's page is another version's, or the start page (questionData). Where
 // the file was asked for by a navigation (arriving: the address it goes to, until something is done on the page) and
 // nothing would be lost, that address loads anew, in the new version: the navigation just works (the maintainer's bug
 // list). Otherwise it is said once, with Reload. Never twice in a minute (sessionStorage), so a build missing a file
@@ -244,9 +246,29 @@ function jsonOf(r, what, at) {
   throw new Error(`${what}: the site has been updated`);
 }
 const getJson = (url, what, at = arriving) => fetch(url).then(r => jsonOf(r, what, at));
+// A question in full ({q, figs, glyphs}): the data block of its page (/<course>/question/<id>, build.py write_questions),
+// of the version the course's file names: the page's own where this is that question's page, else its page fetched by
+// that version (?v=), the browser's copy taken without asking the host again (force-cache: a version's data is never
+// another's). A page of another version, or none (a question taken down: the host serves the start page), is asked of
+// the host again, so a copy kept from an earlier visit is never taken for it, and is then the site updated since
+const dataOf = (text, v) => {                              // (the block as build.py question_page writes it)
+  const open = `<script type="application/json" id="q-data" data-v="${v}">`, at = text.indexOf(open);
+  return at < 0 ? null : JSON.parse(text.slice(at + open.length, text.indexOf("</script>", at)));
+};
+function questionData(course, id, v, at) {
+  const own = $("#q-data");
+  if (own?.dataset.v === v) { own.remove(); return Promise.resolve(JSON.parse(own.textContent)); }
+  const get = cache => fetch(`${course.id}/question/${encodeURIComponent(id)}?v=${v}`, { cache })
+    .then(r => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.text(); }).then(text => dataOf(text, v));
+  return get("force-cache").then(data => data || get("no-cache")).then(data => {
+    if (data) return data;
+    siteUpdated(at);
+    throw new Error(`${id}: the site has been updated`);
+  });
+}
 function loadQuestion(id) {
-  const course = C, v = course.files[id];
-  return once(course.loads, id, () => Promise.all([getJson(`data/${course.id}/q/${id}.${v}.json?v=${v}`, id), loadPrinciples(course)])
+  const course = C, v = course.files[id], at = arriving;
+  return once(course.loads, id, () => Promise.all([questionData(course, id, v, at), loadPrinciples(course)])
     .then(([{ q, figs, glyphs }]) => { addGlyphs(glyphs); pointAt(q, figUrls(figs)); course.q[id] = q; }));
 }
 const need = ids => Promise.all([faces(facesOf(ids)), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
@@ -689,10 +711,10 @@ function render() {
   pageHead();
   for (const fn of renderHooks) fn();
 }
-// What a search engine reads of the page beside its title (Google runs the app; a question's address is served the
-// start page, build.py): a question's page its own description, its title and opening words, and its own canonical
-// address; any other page the description of the page it was opened at, and its canonical only where it is that page,
-// so none ever names another page
+// What a search engine reads of the page beside its title, kept as the page the app is drawn on has it, and as the
+// build writes them (build.py write_pages, question_page): a question's page its own description, its title and
+// opening words, and its own canonical address; any other page the description of the page it was opened at, and its
+// canonical only where it is that page, so none ever names another page
 const HEAD = { at: location.pathname, description: $('meta[name="description"]')?.content, canonical: $('link[rel="canonical"]')?.href ?? null };
 function pageHead() {
   const e = state.page === "question" && C?.byId[state.arg];

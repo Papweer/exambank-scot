@@ -8,11 +8,18 @@ site/publish.py):
     build/robots.txt                       every address open to search engines but the app's own (APP_ONLY;
                                            without it the host would answer with the page), and the sitemap
     build/sitemap.xml, build/sitemaps/     an index of a sitemap per course: its pages and every question, dated
-    build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
-                                           the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
+    build/<course>/question/<id>.html      a question's page (Workers serves it at /<course>/question/<id>, as
+                                           site/serve.py does): its title, words and marking scheme for search
+                                           engines, and the question in full, which the app reads of it wherever it
+                                           draws the question: its drawings and its formulas' glyphs (of the dataset's
+                                           glyph sheet, pipeline/tools/glyphsheet.ts: what its formulas <use>)
+    build/<course>/course.json             the course's file (below) by a fixed name, which a question's page preloads
+    build/app.<v>.js                       the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
+                                           the rendering core (js/core/, as CORE) and the app's scripts (js/, in order);
+                                           app.js the same by a fixed name, which a question's page loads
     build/edit.<v>.js, edit.<v>.css        the question editor's scripts (EDITOR) and styles, loaded when it is first opened
     build/build.<v>.js, build.<v>.css      the paper builder's (BUILDER: its page, booklets, covers and PDFs), likewise
-    build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
+    build/app.<v>.css, app.css, fonts/     the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
@@ -21,8 +28,6 @@ site/publish.py):
     build/data/<course>/course.<v>.json    a course's index, taxonomy, typeset relationships (from the dataset:
                                            pipeline/tools/export-site.ts), its sheets and its questions' files
     build/data/<course>/search.<v>.json    its questions' search text, fetched when Browse's search is first used
-    build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings and its formulas' glyphs (of the
-                                           dataset's glyph sheet, pipeline/tools/glyphsheet.ts: what its formulas <use>)
     build/data/<course>/glyphs.<v>.json    its relationships' glyphs (of that sheet, {id: path}): the page holds them
                                            before drawing one (Browse's filters, a question's Formulas)
     build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'):
@@ -35,9 +40,11 @@ site/publish.py):
                                            time a share window shows a QR code
     build/pdf-lib/                         pdf-lib and its fontkit, from node_modules: loaded the first time the paper
                                            builder downloads a PDF (pdf.js)
-Every file the page fetches carries a hash of its contents (?v=), so a browser never mixes a new build with files it
-kept from an old one; MathJax, MathLive, the QR code maker and pdf-lib (loaded by MathJax's loader, the editor, the
-share windows and Download PDF) do not, and are checked again.
+Every file the page fetches carries a hash of its contents (in its name or ?v=), so a browser never mixes a new build
+with files it kept from an old one; MathJax, MathLive, the QR code maker and pdf-lib (loaded by MathJax's loader, the
+editor, the share windows and Download PDF) do not, and are checked again. A question's page (some 15,500 of them, a
+gigabyte) names none, so a deploy uploads only those whose question changed: it loads app.js, app.css and its course's
+file by their fixed names, checked again on every visit.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
@@ -116,7 +123,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "edit.*", "build.*", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.*.js", "edit.*", "build.*", "app.*.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches by its hash: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
               "faces"]
@@ -366,14 +373,15 @@ def faces_of(q):
     return {k: "".join(sorted(v)) for k, v in sorted(found.items())}
 
 
-def write_questions(data, index, out, sheet, gone=(), missing=None):
-    """One file per question, so a page fetches only the questions it draws: the question in full, its
-    drawings and its formulas' glyphs ({q, figs: {src: drawing}, glyphs: {id: path}}, a picture in gone removed; of the
-    course's glyph sheet, sheet, only what the question draws). Each index entry gets its question's version
-    (v): a copy of it in someone's bank knows from it when the bank's question has changed, the letters of its sources
+def write_questions(data, index, out, sheet, page, gone=(), missing=None):
+    """A page per question (<id>.html, as page writes it: question_page), so a page fetches only the questions it
+    draws: the question in full, its drawings and its formulas' glyphs ({q, figs: {src: drawing}, glyphs: {id: path}},
+    a picture in gone removed; of the course's glyph sheet, sheet, only what the question draws), versioned by that
+    data alone, so a change to the page's words leaves a copy a browser kept as good. Each index entry gets its
+    question's version (v): a copy of it in someone's bank knows from it when the bank's question has changed, the letters of its sources
     (History's: its pieces "source:A" …), for the panel beside it before it loads, and whether its answer is ticked (a
     tick-box question's `ticks`), for the column beside it before it loads.
-    Returns ({id: file's version}, the files' total size, the largest's)."""
+    Returns ({id: data's version}, the pages' total size, the largest's)."""
     out.mkdir(parents=True)
     files, sizes = {}, []
     extra = additional(data.name, index, data)
@@ -395,10 +403,11 @@ def write_questions(data, index, out, sheet, gone=(), missing=None):
         if missing is not None:
             unglyphed(q, missing)
         figs = {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
-        body = json.dumps({"q": q, "figs": figs, **glyphs_of(raw.decode(), sheet, qid)}, ensure_ascii=False, separators=(",", ":")).encode()
-        files[qid] = version(body)                       # (named by what it holds: a tab opened before a deploy never gets
-        (out / f"{qid}.{files[qid]}.json").write_bytes(body)   #  the next build's file under its old name)
-        sizes.append(len(body))
+        body = json.dumps({"q": q, "figs": figs, **glyphs_of(raw.decode(), sheet, qid)}, ensure_ascii=False, separators=(",", ":"))
+        files[qid] = version(body.encode())              # (what the app asks for it by, and finds in it: a tab opened before
+        text = page(e, q, body, files[qid]).encode()     #  a deploy never takes the next build's question for its own)
+        (out / f"{qid}.html").write_bytes(text)
+        sizes.append(len(text))
     return files, sum(sizes), max(sizes, default=0)
 
 
@@ -651,10 +660,12 @@ def write_search(search, out):
     return version(text)
 
 
-def build_course(course, out):
-    """A course's data folder (in out/data/); returns what the page lists of it."""
-    cid, data = course["id"], SITE / "data" / course["id"]
+def build_course(course, out, template):
+    """A course's data folder (in out/data/), its file by a fixed name too (<course>/course.json) and its questions'
+    pages (in out/<course>/question/, of template: page_template's for a question); returns what the page lists of it."""
+    cid, data, root = course["id"], SITE / "data" / course["id"], out
     out = out / "data" / cid
+    out.mkdir(parents=True)
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
     off, pages_off = set(hidden.get("questions", {})), set(hidden.get("pages", {}))
     full = json.loads((data / "index.json").read_text())
@@ -665,7 +676,8 @@ def build_course(course, out):
     profile = without_notes(json.loads((data / "profile.json").read_text()))
     missing = {}
     sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
-    files, size, largest = write_questions(data, index, out / "q", sheet, set(hidden.get("pictures", {})), missing)
+    page = question_page(template, course, taxonomy, profile.get("series") or [])
+    files, size, largest = write_questions(data, index, root / cid / "question", sheet, page, set(hidden.get("pictures", {})), missing)
     if rels := glyphs_of(json.dumps(taxonomy.get("relationships", {})), sheet, f"{cid}'s relationships"):
         glyphs = json.dumps(rels["glyphs"], separators=(",", ":")).encode()   # (the relationships': a file of their own,
         (out / f"glyphs.{version(glyphs)}.json").write_bytes(glyphs)          #  fetched when one is first drawn, not with
@@ -690,6 +702,7 @@ def build_course(course, out):
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / f"course.{version(text)}.json").write_bytes(text)
+    (root / cid / "course.json").write_bytes(text)
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
@@ -762,9 +775,9 @@ def write_licences(out):
 
 
 def write_app(courses, out):
-    """app.js and app.css; build.<v>.js, .css and edit.<v>.js, .css (the builder's and the editor's scripts and styles:
-    app.js loads each part when it is first opened); and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns
-    the versions of app.js and app.css."""
+    """app.<v>.js and app.<v>.css, and the same as app.js and app.css (a question's page's: page_template); build.<v>.js,
+    .css and edit.<v>.js, .css (the builder's and the editor's scripts and styles: app.js loads each part when it is first
+    opened); and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the names of app.<v>.js and app.<v>.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
@@ -791,9 +804,12 @@ def write_app(courses, out):
     js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
                               *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)])).encode()
     css = "\n".join([*faces, *ui_faces, *(css_without_comments((SITE / "css" / f).read_text()) for f in STYLES)]).encode()
-    (out / "app.js").write_bytes(js)
-    (out / "app.css").write_bytes(css)
-    return version(js), version(css)
+    names = []
+    for kind, data in (("js", js), ("css", css)):
+        names.append(f"app.{version(data)}.{kind}")
+        (out / names[-1]).write_bytes(data)
+        (out / f"app.{kind}").write_bytes(data)
+    return names
 
 
 def paper_fonts(out):
@@ -1024,11 +1040,11 @@ def write_cards(out, built):
     return cards
 
 # ---------- the pages search engines read: each course's start page, Browse and Practice a file of its own
-# (<course>/<page>.html, which Workers serves at /<course>/<page>, as site/serve.py does), titled and described in the
-# words people search for ("higher physics question bank", "ah maths past papers", "n5 chemistry questions"), holding the
-# page's words, which the app takes over as it starts (the maintainer, 2026-10-27: none for each question, files for
-# little). index.html, also what every other address is served, is the start's: the courses by level, and no canonical
-# address.
+# (<course>/<page>.html, which Workers serves at /<course>/<page>, as site/serve.py does), and each question's (the file
+# the app fetches it from: write_questions), titled and described in the words people search for ("higher physics
+# question bank", "ah maths past papers", "n5 chemistry questions"), holding the page's words, which the app takes over
+# as it starts. index.html, also what every other address is served, is the start's: the courses by level, and no
+# canonical address.
 TITLE_LEVEL = {"National 5": "N5", "Higher": "Higher", "Advanced Higher": "AH"}   # (as searched for)
 TITLE_SUBJECT = {"Mathematics": "Maths"}
 
@@ -1058,6 +1074,38 @@ def short_topic(taxonomy, t):
     return re.split(r"[:;]", taxonomy["topics"].get(t, t))[0] if t else ""
 
 
+def run_words(runs):
+    """A paragraph's words, as app.js's bkRuns reads them: a run holds its own spaces, so only a line's end or a tab adds
+    one; a number raised on a number is a power ("^")"""
+    out = ""
+    for k, r in enumerate(runs):
+        if r.get("lb") or r.get("br") or r.get("tab"):
+            out += " "
+            continue
+        before = runs[k - 1] if k else {}
+        power = r.get("sup") and not before.get("sup") and not before.get("sub") and out[-1:].isdecimal() and re.match(r"[\d+\-−–]", r.get("s") or "")
+        out += ("^" if power else "") + (r.get("s") or "")
+    return out
+
+
+def words_of(pieces):
+    """The words of a question's pieces (or its scheme's), as app.js's bkWords reads them"""
+    def words(o):
+        if o.get("t") == "text":
+            return [run_words(p["runs"]) for p in o["paras"]]
+        kids = o["children"] if o.get("children") is not None else [c for cell in o.get("cells") or [] for c in cell.get("children") or []]
+        return [w for c in kids for w in words(c)]
+    text = " ".join(w for p in pieces.values() for o in p.get("objects") or [] for w in words(o))
+    return re.sub(r"\s+", " ", re.sub("[\ufe00-\ufe0f]", "", text)).strip()
+
+
+SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def powers(text):                                          # (a power as printed, not search's "^": app.js pageHead's)
+    return re.sub(r"\^(-?[0-9]+)", lambda m: m.group(1).translate(SUPERSCRIPT), text)
+
+
 def excerpt(text, n=150):                                  # (its first words, cut at a word)
     text = " ".join(text.split())
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
@@ -1075,11 +1123,11 @@ def scheme_grounds():
     return grounds
 
 
-def page_html(template, title, description, body, card, path=None, ld=""):
+def page_html(template, title, description, body, card, path=None, ld="", data=""):
     canon = f'<link rel="canonical" href="https://{DOMAIN}/{path}">\n<meta property="og:url" content="https://{DOMAIN}/{path}">' if path is not None else ""
     return (template.replace("/*TITLE*/", html.escape(title)).replace("/*DESCRIPTION*/", html.escape(description))
             .replace("/*CARD*/", html.escape(card[0])).replace("/*CARD_ALT*/", html.escape(card[1]))
-            .replace("/*CANONICAL*/", canon).replace("/*LD*/", ld).replace("/*BODY*/", body))
+            .replace("/*CANONICAL*/", canon).replace("/*LD*/", ld).replace("/*BODY*/", body).replace("/*DATA*/", data))
 
 
 # What search engines read of the site as data (schema.org, as JSON-LD: a data block, which the browser never runs, so
@@ -1098,6 +1146,38 @@ def crumbs(trail):
                                                                    for i, (name, path) in enumerate([("Home", ""), *trail], 1)]}, "ld-crumbs")
 
 
+def site_line(cid, ct):
+    """The line over a page's words: the site, the course's start page and its Browse"""
+    esc = html.escape
+    return f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
+
+
+def question_page(template, course, taxonomy, series):
+    """-> page(e, q, data, v): a question's page (write_questions), titled, described and placed as the app has it
+    (app.js pageTitle, pageHead), holding its words and its marking scheme's (a multiple-choice question's answer) and
+    its data (of version v) as a block the browser never runs (q-data, as app.js dataOf finds it). Nothing in it changes
+    with another question: its course's file preloaded by its fixed name, its card without its version, said without
+    its figures."""
+    cid, ct, esc = course["id"], course_title(course), html.escape
+    template = template.replace("/*PRELOAD*/", f'<link rel="preload" as="fetch" crossorigin href="{cid}/course.json">')
+    card = (f"https://{DOMAIN}/og/{cid}.png", f"{ct}: past paper questions by topic, with marking schemes")
+    def page(e, q, data, v):
+        name, topic = question_name(e, series), short_topic(taxonomy, (e["topics"] or [None])[0])
+        words, lead = powers(words_of(q.get("pieces") or {})), f"{ct} {name}: "
+        room, mcq, m = 158 - len(lead), e["type"] == "mcq", e["marks"]
+        marks = f"{f'{int(m) or ""}½' if m % 1 else int(m)} mark{'' if m == 1 else 's'}"
+        answer = (f"The answer is {e['answer']}." if e.get("answer") else "") if mcq else powers(words_of(q.get("ms") or {}))
+        body = (f'<div class="pre">{site_line(cid, ct)}<h1>{esc(ct)} {esc(name)}</h1><p>{marks}{f" · {esc(topic)}" if topic else ""}</p>'
+                f'<p>{esc(words)}</p><h2>{"Answer" if mcq else "Marking scheme"}</h2><p>{esc(answer)}</p></div>')
+        data = data.replace("</", "<\\/").replace("<!--", "<\\u0021--")   # (nothing in it ends the block, or opens a comment)
+        at = f"{cid}/question/{e['id']}"
+        return page_html(template, f"{ct} {name}{f' – {topic}' if topic else ''} | {NAME}",
+                         lead + (f"{words[:words.rfind(' ', 0, room)]}…" if len(words) > room else words), body, card, at,
+                         crumbs([(ct, cid), ("Browse", f"{cid}/browse"), (name, at)]),
+                         f'<script type="application/json" id="q-data" data-v="{v}">{data}</script>')
+    return page
+
+
 def write_pages(out, template, meta, info, card):
     """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked) and
     Practice, each showing the course's card where linked (write_cards)."""
@@ -1107,7 +1187,7 @@ def write_pages(out, template, meta, info, card):
     years = sorted({year_of(e) for e in index})
     span = f"{years[0]}–{years[-1]}" if years else ""
     units = taxonomy["units"]
-    head = f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
+    head = site_line(cid, ct)
     by_topic = {}
     for e in index:
         for t in e["topics"][:1]:
@@ -1153,26 +1233,34 @@ def start_page(template, courses, card):
                                             {"@type": "Organization", "@id": f"{site}#org", "name": NAME, "url": site, "logo": f"{site}logo-512.png", "email": CONTACT}]}))
 
 
-def page_template(v_js, v_css, courses):
-    """page.html with the app's versions in, and its first script with its colours and each course's file's version in
-    (what it fetches at once) and its comments and lines out -> (the template, that script's hash: the
-    Content-Security-Policy allows it by that)"""
-    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)
-    filled = (first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))
-              .replace("/*COURSES*/", json.dumps({c["id"]: c["v"] for c in courses}, separators=(",", ":"))))
-    small = re.sub(r"\s*\n\s*", "", without_comments(filled))
-    return template.replace(first, small), base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
+def page_template(app=None, courses=()):
+    """page.html with its name in, and its two first scripts with their comments and lines out: the colours, each
+    scheme's in (what it colours the page with), and the course's file fetched at once, each course's version in. Any
+    page but a question's loads app.<v>.js and app.<v>.css (app: their names); a question's (app None) loads app.js and
+    app.css, and has the second script's place for a link to its course's file (/*PRELOAD*/: question_page), so that it
+    changes with its question alone -> (the template, its scripts' hashes: the Content-Security-Policy allows them by
+    those)"""
+    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME)
+    colours, preload = re.findall(r"<script>(.*?)</script>", template, re.S)
+    small = lambda src: re.sub(r"\s*\n\s*", "", without_comments(src))
+    colours_in = small(colours.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":"))))
+    preload_in = small(preload.replace("/*COURSES*/", json.dumps({c["id"]: c["v"] for c in courses}, separators=(",", ":"))))
+    js, css = app or ("app.js", "app.css")
+    template = (template.replace("/*JS*/", js).replace("/*CSS*/", css).replace(colours, colours_in)
+                .replace(f"<script>{preload}</script>", f"<script>{preload_in}</script>" if app else "/*PRELOAD*/"))
+    sha = lambda src: base64.b64encode(hashlib.sha256(src.encode()).digest()).decode()
+    return template, [sha(colours_in), *([sha(preload_in)] if app else [])]
 
 
 # The addresses moved since the launch (_redirects, as Workers reads it: a :name one part of a path), sent on for good
 REDIRECTS = [("/:course/home", "/:course")]               # (a course's start page's old address)
 
 
-def write_headers(out, sha):
-    """_headers, _redirects and robots.txt: what every answer carries, how long the hashed files are kept, the addresses
-    moved, search engines' welcome"""
-    every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
+def write_headers(out, hashes):
+    """_headers, _redirects and robots.txt: what every answer carries (the pages' scripts allowed by their hashes), how
+    long the hashed files are kept, the addresses moved, search engines' welcome"""
+    allowed = " ".join(f"'sha256-{h}'" for h in sorted(set(hashes)))
+    every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' {allowed}"),
              **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED)
@@ -1187,16 +1275,17 @@ def main(out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     for old in out.iterdir():                              # (nothing kept from an earlier build)
         shutil.rmtree(old) if old.is_dir() else old.unlink()
-    built = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
+    question_template, question_hashes = page_template()
+    built = [build_course(c, out, question_template) for c in json.loads((SITE / "data" / "courses.json").read_text())
              if (SITE / "data" / c["id"] / "index.json").exists()]
     save_inks()
     courses = [meta for meta, _ in built]
     copy_scripts(out)
-    v_js, v_css = write_app(courses, out)
+    app = write_app(courses, out)
     write_icons(out)
     cards = write_cards(out, built)
-    template, sha = page_template(v_js, v_css, courses)
-    write_headers(out, sha)
+    template, hashes = page_template(app, courses)
+    write_headers(out, question_hashes + hashes)
     if LAUNCHED:                                           # (every course's pages and questions, for search engines)
         write_sitemap(out, courses)
     for meta, info in built:

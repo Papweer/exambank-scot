@@ -71,21 +71,21 @@ web("a scheme chosen is kept; before app.js has run the page is in its scheme's 
   await page.reload();
   await until(page, () => document.documentElement.dataset.scheme === "nord" && C);
   // (page.html's first script, allowed by the CSP, colours the page and hides the words, shown after 5 s if the app has
-  //  not started; once it has, the scheme's own)
+  //  not started; once it has, the scheme's own); a question's page the same, its template its own (build.py page_template)
   const first = async (p, url) => {
-    await p.route(/\/app\.js/, r => r.abort());
+    await p.route(/\/app\.(\w+\.)?js/, r => r.abort());
     await p.goto(url);
     return p.evaluate(() => { const pre = document.querySelector(".pre"), before = getComputedStyle(pre).visibility;
       pre.getAnimations().forEach(a => a.finish());
       return [getComputedStyle(document.documentElement).backgroundColor, before, getComputedStyle(pre).visibility]; });
   };
-  const kept = await first(await newPage(), `${base}higher-physics`);
+  const kept = await first(await newPage(), `${base}higher-physics`), question = await first(await newPage(), `${base}higher-physics/question/modern_2019_p1_q20`);
   const device = await ctx.browser().newContext({ colorScheme: "dark" });
   const dark = await first(await device.newPage(), base), ran = await device.newPage();
   await visit(ran, "higher-physics");
   const darkWant = await ran.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await device.close();
   const want = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, !document.documentElement.style.background]);
-  assert.deepEqual([kept, dark[0], want[1]], [[want[0], "hidden", "visible"], darkWant, true]);
+  assert.deepEqual([kept, question, dark[0], want[1]], [[want[0], "hidden", "visible"], [want[0], "hidden", "visible"], darkWant, true]);
 });
 

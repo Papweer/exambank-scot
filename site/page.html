@@ -27,13 +27,16 @@
   const mode = s.mode === "dark" || (s.mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light", [page, text] = ground[s[mode]] || ground[mode];
   d.classList.add("js");
   Object.assign(d.style, { background: page, color: text, colorScheme: mode });
-  const courses = /*COURSES*/;                            // the course's file fetched beside app.js, not after it (app.js
-  let id = location.pathname.split("/")[1];               //  readCourse, the same address): the address's course, or on /
-  if (!Object.hasOwn(courses, id)) try { id = JSON.parse(localStorage.getItem("qb-course")); } catch {}   //  the one last chosen
-  if (Object.hasOwn(courses, id)) document.head.appendChild(Object.assign(document.createElement("link"),
-    { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `data/${id}/course.${courses[id]}.json?v=${courses[id]}` }));
 })();</script>
-<link rel="stylesheet" href="app.css?v=/*CSS*/">
+<script>(() => {                                          // the course's file fetched beside app.js, not after it (app.js
+  const courses = /*COURSES*/;                            //  readCourse, the same address): the address's course, or on /
+  let id = location.pathname.split("/")[1];               //  the one last chosen (a question's page: a link to its course's
+  if (!Object.hasOwn(courses, id)) try { id = JSON.parse(localStorage.getItem("qb-course")); } catch {}   //  file in
+  if (Object.hasOwn(courses, id)) document.head.appendChild(Object.assign(document.createElement("link"),  //  its place,
+    { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `data/${id}/course.${courses[id]}.json?v=${courses[id]}` }));   // build.py)
+})();</script>
+<link rel="stylesheet" href="/*CSS*/">
 <div class="app" id="app">/*BODY*/
 <noscript><p style="padding:2rem;font:15px system-ui,sans-serif">/*NAME*/ needs JavaScript to show its questions. Turn it on for this site, then reload the page.</p></noscript></div>
-<script src="app.js?v=/*JS*/"></script>
+<script src="/*JS*/"></script>
+/*DATA*/

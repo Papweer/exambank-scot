@@ -8,7 +8,9 @@
 //     and properties, <text> elements, a font face or font file, a face's name anywhere but in an embedded picture's data;
 //     a sheet's page (res/) MuPDF's glyph ids too ("font_1_83": sheets.ts renames them; the maintainer, 2026-10-28: no
 //     word of a font in them);
-//   - question data: every string but its text runs and LaTeX, which are content (a question about fonts, CSS);
+//   - question data: every string but its text runs and LaTeX, which are content (a question about fonts, CSS); a
+//     question's page (build/<course>/question/) its data block so, the rest of it its words, which are content too,
+//     and the page every page is (index.html's checked);
 //   - font files: only the site's own (sqa-*), and no name record of theirs naming one (site/fonts/*.ttf, which the
 //     build's .woff2 are made from).
 // Third-party libraries published as their authors made them (build/mathjax, mathlive, qrcode, pdf-lib, and ui-fonts:
@@ -97,10 +99,11 @@ export function fontcheck(dirs: readonly string[]): string[] {
       continue;
     }
     if (![".json", ".js", ".css", ".html", ".svg"].includes(ext) || /^search(\.[0-9a-f]+)?\.json$/.test(path.basename(f))) continue;   // (search: the questions' words; the build's versioned, search.<v>.json)
-    const text = fs.readFileSync(f, "utf8");
-    if (ext === ".json") {
-      if (!/font-family|font\s*:/.test(text) || !faces.test(text)) continue;   // (a name only in a font declaration: most files hold none)
-      for (const [at, s] of strings(JSON.parse(text))) for (const n of fontNames(s, "svg", faces).concat(fontNames(s, "css", faces))) found.push(`${rel(f)} ${at}: ${n}`);
+    const text = fs.readFileSync(f, "utf8"), block = ext === ".html" && /<script type="application\/json" id="q-data"[^>]*>(.*?)<\/script>/s.exec(text);
+    if (ext === ".json" || block) {
+      const json = block ? block[1]! : text;
+      if (!/font-family|font\s*:/.test(json) || !faces.test(json)) continue;   // (a name only in a font declaration: most files hold none)
+      for (const [at, s] of strings(JSON.parse(json))) for (const n of fontNames(s, "svg", faces).concat(fontNames(s, "css", faces))) found.push(`${rel(f)} ${at}: ${n}`);
       continue;
     }
     for (const n of fontNames(text, ext === ".js" ? "js" : ext === ".svg" ? "svg" : "css", faces)) found.push(`${rel(f)}: ${n}`);
