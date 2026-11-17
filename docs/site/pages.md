@@ -76,8 +76,10 @@ How the palettes are made (`thPalette`):
 - **Text in a faint or status colour** (`thInks`) is mixed towards the text until 4.5:1. Fills, borders and icons keep
   the colours.
 - **Every dark scheme is flipped** (`flip`, `TH_FLIPPED`): on each Mantle background but the bar, Mantle and Surface 0
-  trade places.
-- **In a light scheme**, Surface 0 is Mantle on Base and Base on Mantle.
+  trade places. The rule is only as strong as the scheme's attribute, so a page's own rule wins where a ground changes
+  with the width (Browse's filters, a sheet on Base below 1024 px).
+- **In a light scheme**, Surface 0 is Mantle on Base and Base on Mantle. An element's list (structure.css's two) follows
+  its background: one that changes it at some width sets the page's or Mantle's values itself there.
 
 The menu offers Light, Dark or Match this device (default), the schemes side by side, the font (IBM Plex Sans by
 default, Noto Sans, Red Hat Text, Literata, served with the site; questions keep sqa-font), and corners: Rounded or

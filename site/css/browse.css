@@ -205,7 +205,8 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 @container app (max-width: 1023px) {
   .browse { grid-template-columns: minmax(0, 1fr); }
   .browse .filters { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 60; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
-                     background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
+                     background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1);
+                     --mantle: var(--mantle-page); --hover-row: var(--surface0-page); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
   .browse .filters.open { transform: none; visibility: visible; }
   .browse .filters.scrolls { border-bottom: 0; }
   .browse .filters.scrolls > .panel-body { padding-bottom: var(--pad); }

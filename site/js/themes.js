@@ -85,8 +85,9 @@ function thColours([mode, , , page, ink, accent, onAccent, more = {}]) {
 }
 const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 // A flipped scheme: every Mantle background but the bar takes Surface 0, what takes Surface 0 in it Base (a chosen tab
-// there Surface 0), and what is pointed at there Mantle.
-const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
+// there Surface 0), and what is pointed at there Mantle. The list is in :where(), so the rule is only as strong as the
+// scheme's attribute: a page's own rule for a ground that changes with the width wins (Browse's filters, a sheet on Base).
+const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .lb-kept, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
   .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page`;
 function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
@@ -103,7 +104,7 @@ function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};
   --shadow-pop: ${light ? `0 4px 12px ${a(sh, 14)}, 0 16px 40px ${a(sh, 18)}` : `0 16px 40px ${a(sh, 70)}`}; }${more.flip ? `
-${on} :is(${TH_FLIPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);
+${on} :where(${TH_FLIPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);
   --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page); --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }` : ""}`;
 }
 // (in print every scheme is the default light one: black on white paper, structure.css's print)
