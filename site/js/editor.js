@@ -1379,10 +1379,10 @@ function edMenu(sf, at, cx, cy) {
     const G = tbGeom(sf, P.ref), cell = G && tbCellAt(G, at.x, at.y), s = ED.tbSel;
     if (cell && !(s && edSame(s, P.ref) && cell.r0 >= s.r0 && cell.r1 <= s.r1 && cell.c0 >= s.c0 && cell.c1 <= s.c1)) tbPickRange(P.ref, cell, cell);
   }
-  const n = ED.sels.length, one = edSelObj();
+  const n = ED.sels.length, one = edSelObj(), noGroup = n > 1 && edNoGroup();
   ED.menuAt = { x: cx, y: cy };
   edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste")}${item("dup", "dup", "Duplicate", "", !n)}
-    <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group") : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
+    <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group", noGroup ? `title="${esc(noGroup)}"` : "", !!noGroup) : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
 
@@ -1570,15 +1570,20 @@ function edDuplicate() {                                    // (a copy beside it
   edChange(q => edListOf(edObjects(fk, q), refs[0].id).push(...structuredClone(objs)));
   edSelect(objs.map(o => ({ fk, id: o.id })), { keepInside: true });
 }
+// Why the things picked cannot be grouped, or "" when they can: Group's tooltip while greyed, and said when pressed anyway
+function edNoGroup() {
+  if (ED.sels.length < 2) return "Pick two things or more to group them (Shift-click, or draw a rectangle round them)";
+  const fk = ED.sels[0].fk, list = edListOf(edObjects(fk), ED.sels[0].id);
+  return ED.sels.some(r => r.fk !== fk || !list?.some(o => o.id === r.id))   // (a marking row's columns: each its own list)
+    ? "Only things in the same place can be grouped: in a marking row, in the same column" : "";
+}
 function edGroup() {
-  if (ED.sels.length < 2) return toast("Pick two things or more to group them (Shift-click, or draw a rectangle round them)");
+  const no = edNoGroup();
+  if (no) return toast(no);
   const sf = edSurfaceOf(ED.sels[0]), bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean), s = sf.s;
   const u = edUnion(bs), ox = bs[0].ox, oy = bs[0].oy;
   const gx = round2((u.x - ox) / s), gy = round2((u.y - oy) / s);
   const fk = ED.sels[0].fk, ids = bs.map(b => b.id), next = { n: edMaxId() + 1 }, gid = `o${next.n}`;
-  const list0 = edListOf(edObjects(fk), ids[0]);
-  if (ED.sels.some(r => r.fk !== fk) || !ids.every(id => list0?.some(o => o.id === id)))   // (a marking row's columns: each its own list)
-    return toast("Only things in the same place can be grouped: in a marking row, in the same column");
   edChange(q => {
     const list = edListOf(edObjects(fk, q), ids[0]), at = Math.min(...ids.map(id => list.findIndex(o => o.id === id)));
     const kids = list.filter(o => ids.includes(o.id)).map(o => ({ ...o, x: round2(o.x - gx), y: round2(o.y - gy) }));
@@ -1850,7 +1855,7 @@ function edPropsHtml() {
     return `<div class="ed-props"><div class="ed-phead"><b>${n} things</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
       <div class="ed-fld"><span>Line them up</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres, across"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Middles"], ["b", "alignb", "Bottoms"]]
         .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}
-      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: 'data-ed="group"' })}${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
+      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: `data-ed="group" ${edNoGroup() ? `disabled title="${esc(edNoGroup())}"` : ""}` })}${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
   }
   const o = edSelObj(), ref = edOne();
   if (!o) return "";
@@ -1925,9 +1930,10 @@ function edRefreshChrome() {
   edDraftSoon();                                            // (what is not saved, kept as a draft: edpage.js)
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
-  const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n && !ED.spaces.length, leave: !edDirty() };   // (Discard changes: only with some)
+  const n = ED.sels.length, one = edSelObj(), noGroup = edNoGroup();
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: !!noGroup, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n && !ED.spaces.length, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
+  for (const el of $$('[data-ed="group"]:not(.pop-item)')) el.title = ED.showOrig ? "" : noGroup;   // (why it is greyed)
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
   for (const el of $$('[data-ed="marking"]')) {              // (shown or hidden; hidden too while a part is placed, said so: the maintainer)

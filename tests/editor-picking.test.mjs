@@ -32,6 +32,14 @@ web("picking: a first click picks the figure, its label outlined under the point
   assert.deepEqual(await page.evaluate(() => ({ n: ED.sels.length, t: edSelObj()?.t, kids: edSelObj()?.children?.length })), { n: 1, t: "group", kids: t.options.length });
   await page.keyboard.press("Control+z");
   assert.equal(await page.evaluate(() => edObjects("q:stem").filter(o => o.role === "option").length), t.options.length, "undo ungroups them");
+  const group = () => page.evaluate(() => { const b = document.querySelector('.ed-props [data-ed="group"]'); return { off: b.disabled, why: b.title, n: ED.sels.length }; });
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:stem", id }))), t.options.slice(0, 2));
+  assert.deepEqual(await group(), { off: false, why: "", n: 2 }, "two options: Group open");
+  await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:stem", id }))), [t.options[0], label]);   // (the label in the figure: a list apart)
+  const g = await group();
+  assert.ok(g.off && /same place/.test(g.why), "an option and the figure's label: Group greyed, saying why");
+  await page.keyboard.press("Control+g");
+  assert.equal(await picked(page), [t.options[0], label].join(), "Ctrl+G groups nothing");
 });
 
 web("resizing: a corner scales a figure and its text; a text made narrower is broken again to its width, its words as they were, Undo putting its lines back", { at, clock }, async page => {
