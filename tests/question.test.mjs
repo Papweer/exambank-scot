@@ -153,9 +153,16 @@ web("Geography: a question marked as a whole prints its mark beside its printed 
   assert.ok(small[0] && big > small[1] * 2, JSON.stringify([small, big]));
 });
 
-web("a question's credits are under it on its page, a part's with its label", { at: "n5-computing-science/question/modern_2019_p1_q15" }, async page => {
+web("a question's credits are under it on its page, a line for each part or sheet they name, each credit once", { at: "higher-graphic-communication/question/modern_2024_p1_q1" }, async page => {
   await until(page, () => document.querySelector(".q-credits"));
-  assert.match(await page.$eval(".q-credits", el => el.textContent), /^Acknowledgement of copyright\(b\)\(ii\) – Image is taken from /);
+  const got = await page.evaluate(() => {
+    const q = C.q[location.pathname.split("/").pop()], cs = creditsOf(q), refs = [...new Set(cs.map(c => creditRef(c)))];
+    const lines = $$(".q-credits p");
+    return { lines: lines.length, refs: refs.length, credits: $$(".q-credits p > span").length, all: cs.length,
+             named: lines.every((p, i) => (p.querySelector("i")?.textContent || "") === (refs[i] ? `${refs[i]}:` : "")) };
+  });
+  assert.ok(got.refs > 1 && got.all > got.refs, JSON.stringify(got));
+  assert.deepEqual(got, { ...got, lines: got.refs, credits: got.all, named: true });
 });
 
 web("History: a question's short sources beside it one after another, not in its drawing, printed under it; its scheme's principles folded over it, Show drawing them", { at: "higher-history/browse" }, async page => {

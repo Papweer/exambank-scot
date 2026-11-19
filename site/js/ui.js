@@ -32,7 +32,15 @@ const NOTE_ROOM = 20;                                      // pt: the sheet's ma
 const CREDITS_HEAD = "Acknowledgement of copyright";
 const creditsOf = (q, drawn = null) => (q?.credits || []).filter(c => !c.parts?.length || !drawn || c.parts.some(p => drawn.some(k => k === p || k.startsWith(`${p}.`))));
 const creditRef = (c, labelOf = label) => [(c.parts || []).map(labelOf).join(" and "), c.what].filter(Boolean).join(" ");   // "(b) Fig 4A"
-const creditsHtml = cs => `<div class="q-credits"><b>${CREDITS_HEAD}</b>${cs.map(c => `<p>${esc([creditRef(c), c.text].filter(Boolean).join(" – "))}</p>`).join("")}</div>`;
+// A line for each reference ("(b) Fig 4A", "Supplementary sheet"), named once, its credits running on after it; one
+// this short kept on a line of its own, a longer one wrapping as words do (structure.css)
+const CREDIT_WHOLE = 48;                                   // characters
+function creditsHtml(cs) {
+  const byRef = new Map();
+  for (const c of cs) { const r = creditRef(c); if (!byRef.has(r)) byRef.set(r, []); byRef.get(r).push(c.text); }
+  const one = t => `<span${t.length <= CREDIT_WHOLE ? ' class="whole"' : ""}>${esc(t)}</span>`;
+  return `<div class="q-credits"><b>${CREDITS_HEAD}</b>${[...byRef].map(([r, ts]) => `<p>${r ? `<i>${esc(r)}:</i> ` : ""}${ts.map(one).join(" ")}</p>`).join("")}</div>`;
+}
 const store = {                                            // the browser's storage; a write it refuses (full, blocked) said once a visit
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) {                                        // -> whether it was kept

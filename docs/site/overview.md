@@ -318,8 +318,8 @@ Pages showing no question do not carry it. The start page has its own line (`SIT
 A copy is marked as modified (`ADAPTED`, `isAdapted`); a built paper lists them instead (`bdAdaptedLine`).
 
 Credits: the index carries each to its question (`pipeline/index/credits.ts`), leaving out the setter's note. Wherever a
-question is drawn in full, the credits of parts drawn are under its sheet (`creditsOf`, `sheetInto`); thumbnails leave
-them out. A built paper prints them on each booklet's last pages (`bdCreditPages`).
+question is drawn in full, the credits of parts drawn are under its sheet (`creditsOf`, `sheetInto`): a line for each
+part or sheet they name, named once, its credits running on after it (`creditsHtml`). Thumbnails leave them out. A built paper prints them on each booklet's last pages (`bdCreditPages`).
 
 ## Taking something down
 
