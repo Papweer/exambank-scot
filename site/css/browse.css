@@ -204,6 +204,13 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
 .b-pv-sheets { display: flex; flex-direction: column; gap: 10px; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
+/* a phone: the window fills the screen between the bars, its question as wide as the screen allows */
+@container app (max-width: 719px) {
+  .scrim-layer.b-modal { padding: 0; }
+  .b-modal-box, .b-modal-box.with-sheets { width: 100%; height: 100%; max-height: none; padding: 10px 8px; border-radius: 0; }
+  .b-modal-box .desk { padding: 8px 0; }
+}
+@container app (max-width: 719px) { .qmain > #desk { margin-inline: calc(var(--gutter) * -1); padding-inline: 8px; border-radius: 0; } }   /* (a question's page: its desk the screen's width) */
 @container app (max-width: 599px) { .b-pv-acts .btn { width: var(--ctl); padding: 0; } .b-pv-acts .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (a phone: their icons, named on hover) */
 
 /* ---------- narrower sites: the sidebar becomes a sheet from the bottom ---------- */

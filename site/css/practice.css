@@ -293,3 +293,10 @@
 @container app (max-width: 1023px) { .full .pr-onepage { height: auto; } }   /* (one column: the page scrolls) */
 .full .pr-onebar :is(#pr-progress, [data-act="pr-share"], [data-act="pr-end"]:not(.primary)) { display: none; }
 .full .pr-onebar .pr-onetools { margin-left: auto; }
+/* a phone: the question's panel the screen's width, its question as wide as the screen allows */
+@container app (max-width: 719px) {
+  .pr-one .pr-spanel { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+  .pr-spanel .pr-scroll { padding-inline: 0; }
+  .pr-spanel .pr-qs { padding-inline: var(--pad); }
+  .pr-desk { padding-inline: 8px; }
+}
