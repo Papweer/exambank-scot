@@ -68,9 +68,10 @@ async function readCourse(meta) {                         // (a question's page 
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
 // how lists are ordered: a paper's questions, the newest paper first (a year's papers one after another, not question by
-// question), shuffled by a seed
-const inPaper = (a, b) => a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
+// question), shuffled by a seed. A paper's sections by their numbers (p2 before p10: N5 History 2014 has twenty parts)
+const inPaper = (a, b) => a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "", "en", { numeric: true }) || a.source.q - b.source.q;
 const newestFirst = (a, b) => year(b) - year(a) || inPaper(a, b);
+const oldestFirst = (a, b) => year(a) - year(b) || inPaper(a, b);   // (build.py's oldest_first)
 const shuffledBy = seed => (a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`);
 // the other papers an identical question was printed in (the index's also_in, each a source: the copy kept is the one
 // shown), as entries enough for year, seriesOf and the labels

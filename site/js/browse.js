@@ -120,7 +120,7 @@ function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, sum(ws, w => hay(e).split(w).length - 1));   // (how often the words come)
   const tOrder = Object.keys(C.tax.topics);
-  const by = { new: newestFirst, old: (a, b) => year(a) - year(b) || inPaper(a, b), marks: (a, b) => b.marks - a.marks || newestFirst(a, b),
+  const by = { new: newestFirst, old: oldestFirst, marks: (a, b) => b.marks - a.marks || newestFirst(a, b),
                fewest: (a, b) => a.marks - b.marks || newestFirst(a, b),
                topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newestFirst(a, b),
                match: (a, b) => scores.get(b.id) - scores.get(a.id) || newestFirst(a, b),
@@ -611,7 +611,7 @@ function renderQuestion(main, id) {
   const list = state.fromBrowse ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
   const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
-  const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
+  const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${e.local ? "" : paperSteps(e)}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
@@ -643,6 +643,18 @@ function renderQuestion(main, id) {
   if (tab === "question") sheetInto(desk, drawQuestion(q, cutsOf(id, base)));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else schemeInto(desk, q, base, { pad: 14, cls: "scheme-sheet" });
+}
+
+// The question before and after it in the papers, oldest paper first (Browse's Oldest first): its own paper's, then
+// the paper's before and after it. Links, so search engines go from question to question (build.py question_page's
+// words for them link the same two). In the head, beside the results' arrows: "‹ Q1", "Q3 ›", a question in another
+// part or paper by its short label ("CfE 2015 S2 Q1"); none at the first or last
+const paperOrder = () => C.inOrder ||= C.entries.filter(x => !x.local).sort(oldestFirst);
+function paperSteps(e) {
+  const order = paperOrder(), at = order.indexOf(e);
+  const step = (x, d, name) => x && `<a class="btn ghost sm q-pstep" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" title="${name}">${d < 0 ? icon("left") : ""}<span class="lbl">${
+      esc(x.source.paper === e.source.paper && x.source.section === e.source.section ? `Q${x.source.q}` : shortLabel(x))}</span>${d > 0 ? icon("right") : ""}</a>`;
+  return at < 0 ? "" : `<nav class="q-psteps" aria-label="Questions in paper order">${step(order[at - 1], -1, "Previous question") || ""}${step(order[at + 1], 1, "Next question") || ""}</nav>`;
 }
 
 // The marking scheme's words, while the question is shown: what the Marking scheme tab draws, in words, kept closed

@@ -46,6 +46,9 @@
 .chip:has(.b-math) { max-width: 100%; }
 .tag.b-rel { padding-block: 3px; max-width: 100%; }   /* (a relationship on a question's page, typeset) */
 .q-steps { display: inline-flex; gap: 2px; }   /* (a question opened from Browse: the results' previous and next) */
+.q-psteps { display: inline-flex; gap: 2px; }   /* (the questions before and after it in the papers: quiet, in the head) */
+.q-pstep { gap: 3px; padding-inline: 6px; white-space: nowrap; }
+.q-pstep .icon { --icon: 15px; }
 .b-math { display: inline-flex; align-items: center; min-width: 0; }
 .b-math svg { display: block; overflow: visible; max-width: 100%; height: auto; }   /* (smaller only where it would not fit: a phone, the sidebar) */
 .b-tree { display: flex; flex-direction: column; gap: 2px; }

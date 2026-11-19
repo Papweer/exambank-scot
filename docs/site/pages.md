@@ -141,7 +141,8 @@ Code: `home.js`, `home.css`. Address: `/<course>`. Every gap is `--gap`.
   for papers as students come to practise. One column below 720 px. **My library** is a line under them.
 - **The topics** (`hmTopics`): a card per unit on the course, its head tinted with the unit's colour, packed in columns
   (`columns`, so a short unit leaves no hole). Each topic with a question on the course, as its short name, with how many,
-  links to Browse with that topic alone (`?topic=`): what it lists is the count.
+  links to Browse with that topic alone (`?topic=`): what it lists is the count. The link names it as Browse's address
+  does (`topicsAddress`), so a unit's only topic is the unit (`?topic=SCIENCE`) and Browse keeps the address it was sent.
 - The foot has its own line (`SITE_WORDS`).
 
 The cards and units take a card's ground in every scheme (`TH_FLIPPED`, structure.css's `--surface0` list).
@@ -255,7 +256,10 @@ course only, unless a topic off it is chosen.
 Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 
 - **The head.** Its long label, other papers, Edit a copy, Add to paper. Opened from Browse, ‹ and › go through its
-  results (`state.fromBrowse`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
+  results (`state.fromBrowse`). Beside them, "‹ Q1" and "Q3 ›" go to the question before and after it in the papers,
+  oldest paper first (`paperSteps`, Browse's Oldest first: `oldestFirst`), through its paper, then into the next. A
+  question in another part or paper is named by its short label ("CfE 2015 S2 Q1"). The page's words for search
+  engines link the same two (`build.py question_page`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
   `trail`, as its breadcrumbs for search engines say). Home is `/`, and opens the course picker: once a course is chosen, `/` is
   that course's start page. The browser's Back returns to wherever it was opened from.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice).

@@ -18,6 +18,19 @@ web("a question's page draws it, its address opens it again on a reload, its tab
   assert.ok(got.s.length > 20, "its scheme's words");
 });
 
+web("a question's page links the questions before and after it in the papers, oldest first, a paper's parts by their numbers, as its words for search engines do", { at: "n5-history/browse" }, async (page, { base }) => {
+  assert.deepEqual(await page.evaluate(() => paperOrder().filter((e, i, o) => i && o[i - 1].source.paper === e.source.paper
+    && +o[i - 1].source.section.slice(1) > +e.source.section.slice(1)).map(e => e.id)), [], "each paper's parts in order");
+  const [id, want] = await page.evaluate(() => {                      // (the last question of a part: its next is the next part's first)
+    const o = paperOrder(), i = o.findIndex((e, i) => o[i + 1]?.source.paper === e.source.paper && o[i + 1].source.section !== e.source.section);
+    return [o[i].id, [o[i - 1], o[i + 1]].map(e => addressOf("question", e.id))];
+  });
+  await go(page, ["question", id], () => document.querySelector(".q-psteps"));
+  assert.deepEqual(await page.evaluate(() => $$(".q-psteps a").map(a => new URL(a.href).pathname)), want, "the head's");
+  const raw = await (await fetch(`${base}n5-history/question/${id}`)).text();
+  assert.deepEqual([...raw.matchAll(/<p><a href="([^"]+)">/g)].map(m => m[1]), want, "the page's words'");
+});
+
 web("printed, a question's page is its title and its sheet at its printed size, nothing of the app's, black on white in a dark scheme too", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
   const printed = () => page.evaluate(() => {

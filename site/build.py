@@ -681,7 +681,7 @@ def build_course(course, out, template):
     profile = without_notes(json.loads((data / "profile.json").read_text()))
     missing = {}
     sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
-    page = question_page(template, course, taxonomy, profile.get("series") or [])
+    page = question_page(template, course, taxonomy, profile.get("series") or [], index)
     files, size, largest = write_questions(data, index, root / cid / "question", sheet, page, set(hidden.get("pictures", {})), missing)
     if rels := glyphs_of(json.dumps(taxonomy.get("relationships", {})), sheet, f"{cid}'s relationships"):
         glyphs = json.dumps(rels["glyphs"], separators=(",", ":")).encode()   # (the relationships': a file of their own,
@@ -1063,6 +1063,14 @@ def year_of(e):
     return int(re.search(r"\d{4}", e["source"]["paper"]).group())
 
 
+def oldest_first(e):
+    """The papers' order, oldest first (app.js oldestFirst): the year, the paper, its section by number (p2 before p10),
+    the question"""
+    src = e["source"]
+    section = [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", src.get("section") or "")]
+    return year_of(e), src["paper"], section, src["q"]
+
+
 def question_name(e, series):
     """"2026 Paper 2 Question 7", "2010 Question 4 (Old Higher)": a question as its title names it (app.js's titleOf)"""
     y = year_of(e)
@@ -1157,13 +1165,16 @@ def site_line(cid, ct):
     return f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
 
 
-def question_page(template, course, taxonomy, series):
+def question_page(template, course, taxonomy, series, index):
     """-> page(e, q, data, v): a question's page (write_questions), titled, described and placed as the app has it
     (app.js pageTitle, pageHead), holding its words and its marking scheme's (a multiple-choice question's answer) and
     its data (of version v) as a block the browser never runs (q-data, as app.js dataOf finds it). Nothing in it changes
     with another question: its course's file preloaded by its fixed name, its card without its version, said without
-    its figures."""
+    its figures. It links the question before and after it in the papers (browse.js paperSteps), so a page changes also
+    when a question beside it is added or taken down."""
     cid, ct, esc = course["id"], course_title(course), html.escape
+    order = sorted(index, key=oldest_first)
+    near = {e["id"]: (order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None) for i, e in enumerate(order)}
     template = template.replace("/*PRELOAD*/", f'<link rel="preload" as="fetch" crossorigin href="{cid}/course.json">')
     card = (f"https://{DOMAIN}/og/{cid}.png", f"{ct}: past paper questions by topic, with marking schemes")
     def page(e, q, data, v):
@@ -1173,7 +1184,9 @@ def question_page(template, course, taxonomy, series):
         marks = f"{f'{int(m) or ""}½' if m % 1 else int(m)} mark{'' if m == 1 else 's'}"
         answer = (f"The answer is {e['answer']}." if e.get("answer") else "") if mcq else powers(words_of(q.get("ms") or {}))
         body = (f'<div class="pre">{site_line(cid, ct)}<h1>{esc(ct)} {esc(name)}</h1><p>{marks}{f" · {esc(topic)}" if topic else ""}</p>'
-                f'<p>{esc(words)}</p><h2>{"Answer" if mcq else "Marking scheme"}</h2><p>{esc(answer)}</p></div>')
+                f'<p>{esc(words)}</p><h2>{"Answer" if mcq else "Marking scheme"}</h2><p>{esc(answer)}</p>'
+                + "".join(f'<p><a href="/{cid}/question/{x["id"]}">{word} question: {esc(ct)} {esc(question_name(x, series))}</a></p>'
+                          for x, word in zip(near[e["id"]], ("Previous", "Next")) if x) + '</div>')
         data = data.replace("</", "<\\/").replace("<!--", "<\\u0021--")   # (nothing in it ends the block, or opens a comment)
         at = f"{cid}/question/{e['id']}"
         return page_html(template, f"{ct} {name}{f' – {topic}' if topic else ''} | {NAME}",
