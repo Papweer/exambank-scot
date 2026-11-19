@@ -1269,7 +1269,7 @@ def write_headers(out, hashes):
              **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED)
-                                  + "".join(f"{path}\n  X-Robots-Tag: noindex\n" for path in [f"/*/{page}*" for page in APP_ONLY] + ["/about"])   # (/about: the start page's About)
+                                  + "".join(f"{path}\n  X-Robots-Tag: noindex\n" for path in [f"/:course/{page}{'*' if page.endswith('/') else ''}" for page in APP_ONLY] + ["/about"])   # (Cloudflare takes one * a rule, and :course one part; /about: the start page's About)
                                   + f"https://{WORKERS_HOST}/*\n  X-Robots-Tag: noindex\n")   # (the copy for networks blocking the domain: no search engine's)
     (out / "_redirects").write_text("".join(f"{old} {new} 301\n" for old, new in REDIRECTS))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n"

@@ -15,7 +15,8 @@ BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
 
 
 def headers_for(directory, path):
-    """The build's _headers that match a path (Cloudflare's: a line naming a path, * any run of characters, then its
+    """The build's _headers that match a path (Cloudflare's: a line naming a path, * any run of characters (one a rule:
+    Cloudflare ignores a rule with two, so this does too), :name one part of it, then its
     headers indented under it; every rule that matches adds its own; a rule naming a host, the workers.dev copy's,
     matches no path here), read afresh: a build rewrites it."""
     out, match = [], False
@@ -27,7 +28,8 @@ def headers_for(directory, path):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if not line[0].isspace():
-            match = re.fullmatch(re.escape(line.strip()).replace(r"\*", ".*"), path) is not None
+            rule = line.strip()
+            match = rule.count("*") < 2 and re.fullmatch(re.sub(r":\w+", "[^/]+", re.escape(rule).replace(r"\*", ".*")), path) is not None
         elif match and ":" in line:
             name, value = line.strip().split(":", 1)
             out.append((name.strip(), value.strip()))
