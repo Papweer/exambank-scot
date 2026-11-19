@@ -76,29 +76,37 @@ web("N5 Physics: a question taller than a page breaks between its parts, each sp
   assert.deepEqual(grid, { noHow: [true, 0], noGrid: [0, 0, false] });
 });
 
-web("a marking row printed over two pages is cut where its page broke, no page of headings only; a printed page taller than the builder's opens its page as far as it needs, then is drawn smaller", { at: "n5-physics/browse" }, async page => {
+web("a marking row printed over two pages is cut where its page broke, no page of headings only; a printed page taller than the builder's opens its page as far as it needs, then is drawn smaller; a section's heading never alone on its page", { at: "n5-physics/browse" }, async page => {
   await build(page, null, ["modern_2022_p2_q9"], { exam: true });
   const ms = await page.evaluate(() => bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-item]").length > 0, "over" in a4.dataset]));
   assert.ok(ms.length >= 2 && ms.every(([some, over]) => some && !over), JSON.stringify(ms));
   // (2023 P2 Q7's stem made taller than the page: its page opened only as far as it needs, its foot first, at most to the
   //  room the papers printed in, without crop marks, its margin moved up; still too tall, drawn smaller)
-  await page.evaluate(() => need(["modern_2023_p2_q7"]));
-  const opened = await page.evaluate(() => {
+  //  (after another question, as a section's first it opens under its heading)
+  const before = await page.evaluate(() => C.entries.find(e => e.type === "written" && e.id !== "modern_2023_p2_q7" && e.marks <= 3).id);
+  await page.evaluate(ids => need(ids), ["modern_2023_p2_q7", before]);
+  const opened = await page.evaluate(before => {
     const id = "modern_2023_p2_q7", was = C.q[id], G = bdFormat().page.answers;
-    const at = h => {
+    const at = (h, first = false) => {
       C.q[id] = structuredClone(was);
       C.q[id].pieces.stem.h = h;
-      state.basket = [id]; BD.keep.clear();
-      const books = bdBooklets(), book = books.find(b => b.pages.some(p => p.blocks?.some(x => x.part === "stem")));
-      const pg = book.pages.find(p => p.blocks?.some(x => x.part === "stem")), bl = pg.blocks.find(x => x.part === "stem"), a4 = bdPage(pg, 0, false, book);
-      return { top: pg.g.top, bottom: pg.g.bottom, over: !!pg.over, scale: bl.scale || 1, crops: a4.querySelectorAll(".bd-crop").length, lift: parseFloat(a4.style.getPropertyValue("--lift")) || 0 };
+      state.basket = first ? [id] : [before, id]; BD.keep.clear();
+      const its = x => x.item === id && x.part === "stem", books = bdBooklets(), book = books.find(b => b.pages.some(p => p.blocks?.some(its)));
+      const pg = book.pages.find(p => p.blocks?.some(its)), bl = pg.blocks.find(its), a4 = bdPage(pg, 0, false, book);
+      return { top: pg.g.top, bottom: pg.g.bottom, over: !!pg.over, scale: bl.scale || 1, crops: a4.querySelectorAll(".bd-crop").length, lift: parseFloat(a4.style.getPropertyValue("--lift")) || 0,
+               headed: pg.blocks.some(x => x.head === "section") };
     };
-    try { return { G, foot: BD_TALL.foot, fits: at(G.bottom - G.top - 30), little: at(G.bottom - G.top + 20), much: at(G.bottom - G.top + 200) }; } finally { C.q[id] = was; }
-  });
-  const { G, foot, fits, little, much } = opened;
-  assert.deepEqual(fits, { top: G.top, bottom: G.bottom, over: false, scale: 1, crops: 4, lift: 0 }, "a page that fits");
+    try { return { G, foot: BD_TALL.foot, fits: at(G.bottom - G.top - 30), little: at(G.bottom - G.top + 20), much: at(G.bottom - G.top + 200),
+                   under: [-30, 20, 200].map(d => at(G.bottom - G.top + d, true)) }; } finally { C.q[id] = was; }
+  }, before);
+  const { G, foot, fits, little, much, under } = opened;
+  assert.deepEqual(fits, { top: G.top, bottom: G.bottom, over: false, scale: 1, crops: 4, lift: 0, headed: false }, "a page that fits");
   assert.ok(little.top === G.top && Math.abs(little.bottom - G.bottom - 20) < 1.5 && little.scale === 1 && !little.over && little.crops === 0, `opened at its foot: ${JSON.stringify(little)}`);
   assert.ok(much.top < G.top && much.bottom === foot && much.lift > 0 && much.scale < 1 && !much.over, `opened to the room, then smaller: ${JSON.stringify(much)}`);
+  // (the same, first in its section: under its heading, the page opened as far as that needs, still too tall drawn smaller)
+  const [a, b, c] = under;
+  assert.ok(under.every(u => u.headed && !u.over), `under its heading: ${JSON.stringify(under)}`);
+  assert.ok(a.top === G.top && a.bottom > G.bottom && a.scale === 1 && b.top < G.top && b.scale === 1 && c.bottom === foot && c.scale < much.scale, JSON.stringify(under));
 });
 
 web("graph paper: additional paper at the booklet's back with the question printing its page, a question's own straight after it; additional pages off, the line goes and what was under it closes up", { at: "n5-physics/browse" }, async page => {

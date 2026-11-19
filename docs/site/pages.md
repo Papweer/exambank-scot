@@ -554,6 +554,9 @@ Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 p
 - **What even an opened page is too short for** is drawn just smaller (`bdShrunk`). Anything else past its foot is
   marked on screen (`pg.over`, `bdDocOver`). `pages.test.mjs` builds a whole exam and fails on anything past a
   foot.
+- **A section's heading is never alone on its page.** Where its first question is too tall for what the heading
+  leaves, the page opens as a taller page does (`bdTall`), the heading and what prints over the text moving up with
+  it, when that holds the question whole or, failing that, its first block.
 - **Breaks set by hand** (`BD.breaks`, `BD.pbreaks`) are followed.
 - **Numbers.** Each is the paper's, keeping the printed one's right edge (`fillSlots`).
 - **Page furniture:** "page NN" at each foot; "[Turn over" on a right-hand page that goes on, "[Turn over for next
