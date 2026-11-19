@@ -13,7 +13,7 @@
 const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse, parts}; null: the filters below
   similar: false,                                          // the filters set by the results' Practise similar (until a set starts)
-  sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
+  units: new Set(), relQ: "", more: false,           // the units opened, the relationships' find box, All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
   mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
@@ -22,7 +22,10 @@ const PR = {
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
   marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
 };
-perCourse(PR, () => ({ src: null, similar: false, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
+// The filters' choices are Browse's (browse.js: B.sel, kept for each course there), so a filter chosen on either page is
+// chosen on both; Browse's search and order stay its own
+Object.defineProperty(PR, "sel", { get: () => B.sel, set: v => { B.sel = v; }, enumerable: true });
+perCourse(PR, () => ({ src: null, similar: false, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
 // A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
 // section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
 function prCustom() {

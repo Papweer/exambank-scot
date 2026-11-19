@@ -245,7 +245,7 @@ fetched from another site, and the tests fail if so.
 | | `left` | Drafts and papers kept as a page was left, till IndexedDB has them (`bkLeave`) |
 | sessionStorage | `qb-reloaded` | When the tab last loaded itself anew after a deploy ([The build](#the-build)) |
 
-Filters are kept for the visit, in memory.
+Filters are kept for the visit, in memory, the same for Browse and Practice.
 
 `store` says nothing when storage is refused. A shared value is changed where it stands (`store.change`), and tabs hear
 each other (`store.watch`), so two never wipe each other's. Without IndexedDB your questions last the visit and the

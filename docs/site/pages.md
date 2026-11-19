@@ -173,7 +173,7 @@ refuses more than 100). Its names and values are kept: shared links use them.
 
 ### Filters
 
-`browseFilters()` builds them per course. Practice uses the same with its own choices (`PR`). Each chip's count is what
+`browseFilters()` builds them per course. Practice uses the same, and the same choices: one chosen on either page is chosen on both (`PR.sel` is `B.sel`); Browse's search and order are its own. Each chip's count is what
 it would give with the other filters as they are (`counts`).
 
 | Filter | Control | Group | Shown when |
@@ -664,7 +664,7 @@ course's own.
   (`.q-adapted`): "Modified from an original question © Qualifications Scotland. This version is not the original." A
   built paper lists them at its end instead.
 - **Built papers are fit for a prelim.**
-- **Each page keeps its own state for each course.**
+- **Each page keeps its own state for each course**, but for the filters' choices, which Browse and Practice share.
 - **The cover list is one column in tabs.** Side by side, menus over each cover, and editing on the covers alone were
   turned down.
 

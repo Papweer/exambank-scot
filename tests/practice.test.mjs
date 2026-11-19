@@ -5,14 +5,20 @@ import { web, visit, go, until, idle, assert, openContext } from "./site.mjs";
 
 const run = (page, pick, opts) => page.evaluate(([pick, opts]) => startRun(eval(pick)(C.entries), opts), [String(pick), opts]);
 
-web("the setup: its filters are Practice's own, not Browse's; Shuffled mixes the papers as a true shuffle does; Newest paper first, multiple choice first keeping the questions chosen", { at: "higher-physics/practice" }, async page => {
+web("the setup: its filters are Browse's, chosen on either page, Browse's search its own; Shuffled mixes the papers as a true shuffle does; Newest paper first, multiple choice first keeping the questions chosen", { at: "higher-physics/practice" }, async page => {
   await until(page, () => document.querySelector(".pr-sum"));
   const before = await page.evaluate(() => prPool().length);
   await page.click('.pr-what [data-act="f-more"]');
   await page.click('.b-mw .b-f[data-f="hard"] .chip[data-v="yes"]');
   await page.click('.b-mw-foot [data-act="f-more-close"]');
-  assert.deepEqual(await page.evaluate(n => ({ fewer: prPool().length < n, own: PR.sel.hard?.has("yes") && !B.sel.hard?.size }), before), { fewer: true, own: true });
-  await page.evaluate(() => { PR.sel = {}; });
+  assert.deepEqual(await page.evaluate(n => ({ fewer: prPool().length < n, shared: PR.sel.hard?.has("yes") && B.sel.hard?.has("yes") }), before), { fewer: true, shared: true });
+  await page.evaluate(() => { B.q = "speed"; });
+  await go(page, "browse", () => document.querySelector("#b-count"));
+  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get("hard")), "yes", "Browse has it, its address too");
+  await page.click('#b-applied [data-act="f-remove"][data-f="hard"]');
+  await go(page, "practice", () => document.querySelector(".pr-sum"));
+  assert.deepEqual(await page.evaluate(n => ({ all: prPool().length === n, q: B.q }), before), { all: true, q: "speed" });
+  await page.evaluate(() => { PR.sel = {}; B.q = ""; });
   // (the papers in 10 questions, on average over 50 shuffles, against a true shuffle's from the pool's questions per paper)
   const [got, ideal] = await page.evaluate(() => {
     const pool = prPool(), by = {}, k = 10;
