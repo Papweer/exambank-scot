@@ -21,11 +21,12 @@ function hmCourse() {                                      // the course shown, 
     <dl class="hm-figures">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></section>`;
 }
 // The topics: the units on the course in their order, each a card of its topics with the questions on the course each
-// has (what its link lists: Browse with that topic alone), packed in columns
+// has (what its link lists: Browse with that topic alone, named as Browse's address names it: a unit's only topic by
+// the unit, so Browse keeps the address it was sent), packed in columns
 function hmTopics() {
   const count = {};
   for (const e of C.entries) if (e.in_spec !== "no") for (const t of new Set(e.topics)) count[t] = (count[t] || 0) + 1;
-  const topic = t => `<li><a href="${addressOf("browse")}?topic=${t}" data-go="browse"${topicName(t) !== shortTopic(t) ? ` title="${esc(topicName(t))}"` : ""}><span>${esc(shortTopic(t))}</span><span class="hm-n">${count[t]}</span></a></li>`;
+  const topic = t => `<li><a href="${addressOf("browse")}?topic=${topicsAddress(new Set([t]))[0]}" data-go="browse"${topicName(t) !== shortTopic(t) ? ` title="${esc(topicName(t))}"` : ""}><span>${esc(shortTopic(t))}</span><span class="hm-n">${count[t]}</span></a></li>`;
   const unit = u => { const ts = topicsOfUnit(u.id).filter(t => count[t]);
     return ts.length ? `<section class="hm-unit" data-unit="${u.id}"><h3><i class="dot"></i><span>${esc(u.name)}</span></h3><ul>${ts.map(topic).join("")}</ul></section>` : ""; };
   return `<section class="hm-topics" aria-labelledby="hm-topics"><h2 id="hm-topics">Topics</h2><div class="hm-units">${C.units.filter(u => !u.off).map(unit).join("")}</div></section>`;

@@ -72,6 +72,12 @@ web("a course's start page is at /<course>, its old address sent on there; each 
   }).filter(([, shown, listed]) => shown !== listed)), []);
 });
 
+web("a start page's topic links are as Browse writes its address, so Browse keeps the address sent (a unit's only topic by the unit)", async (page, { base }) => {
+  await page.goto(`${base}ah-health-and-food-technology`);
+  await until(page, () => typeof C !== "undefined" && C?.id === "ah-health-and-food-technology" && document.querySelector(".hm-unit a"));
+  assert.deepEqual(await page.evaluate(() => $$(".hm-unit a").map(a => new URL(a.href).search).filter(q => choicesAddress(choicesOf(q)) !== q)), []);
+});
+
 web("a scheme chosen is kept; before app.js has run the page is in its scheme's colours (a first visit's as the device's), the words for search engines hidden", { allow: ABORTED }, async (page, { ctx, base, newPage }) => {
   await visit(page, "higher-physics/browse");
   await page.click('[data-act="theme-menu"]');
