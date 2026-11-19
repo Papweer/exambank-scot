@@ -258,7 +258,7 @@ function bdBalance() {
   return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${fig(units[u].marks)} mark${units[u].marks === 1 ? "" : "s"}"></i>`).join("")}</div>
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(esc(unitShort(u)), units[u].marks, "bd-brow", '<i class="dot"></i>')}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
-    <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
+    <h3 class="fgroup-title">Type</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
     ${labelled("routine") ? `<h3 class="fgroup-title">Routine or non-routine</h3>
     <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`;
 }

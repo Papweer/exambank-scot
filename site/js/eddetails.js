@@ -60,7 +60,7 @@ function dtTopicOpts(cur) {
   for (const [t, n] of Object.entries(C.tax.topics)) (by[unitOfTopic(t)] ||= []).push([t, n]);
   return `<option value="">No topic</option>${Object.entries(by).map(([u, ts]) => `<optgroup label="${esc(C.tax.units[u] || u)}">${ts.map(([t, n]) => `<option value="${t}" ${t === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}`;
 }
-const dtKindOpts = cur => `<option value="">No kind</option>${(C.tax.kinds || []).map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(kindName(k))}</option>`).join("")}`;
+const dtKindOpts = cur => `<option value="">No type</option>${(C.tax.kinds || []).map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(kindName(k))}</option>`).join("")}`;
 const dtSelect = (f, key, opts, aria) => `<span class="field select"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
 const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
 const dtWhose = key => key === "q" ? "the question" : label(key);
@@ -119,7 +119,7 @@ function dtFieldsHtml(key, panel = false) {
                key !== "q" && dtPart(q, key).depends_on?.length && "Depends on"].filter(Boolean);
   return `${panel || (key === "q" && !ptWhole(q) && !dtMarkedWhole(q)) ? "" : fld("Marks", dtMarksHtml(key))}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
-    ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
+    ${fld("Type", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Type of ${dtWhose(key)}`))}
     ${labelled("routine") || labelled("challenging") ? dtFlagsHtml(key) : ""}
     ${!rare ? "" : panel ? `<details class="ed-fold dt-rare" data-ed-fold="dtmore" ${store.get("ed-dtmore") ? "open" : ""}><summary>More${icon("down", "caret")}<span class="dim">${esc(set.join(" · "))}</span></summary>
       <div class="dt-fields">${rare}</div></details>` : rare}`;
@@ -167,7 +167,7 @@ function dtEveryHtml() {                                    // every part's deta
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
   return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${27 + free / 2}%"><col style="width: ${22 + free / 2}%">${demand ? '<col style="width: 10%">' : ""}${hard ? '<col style="width: 10%">' : ""}<col style="width: 5%"></colgroup>
-    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th>${demand ? "<th>Non-routine</th>" : ""}${hard ? `<th title="${DT_HARD}">Challenging</th>` : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Type</th>${demand ? "<th>Non-routine</th>" : ""}${hard ? `<th title="${DT_HARD}">Challenging</th>` : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // The details' window over the editor, not opened in place over the question (where it pushed the question down: the
 // maintainer, 2026-10-26), wide enough for every part's table; drawn again with the panels (edPanels), closed by its ✕,

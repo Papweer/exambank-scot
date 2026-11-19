@@ -22,9 +22,9 @@ function browseFilters() {
   const kindsUsed = new Set(C.entries.flatMap(e => markedParts(e).map(p => p.kind || e.kind)));   // (and the kinds they are)
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    ...(sectioned() ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
+    ...(sectioned() ? [{ id: "type", name: sectionHead(), group: "question", main: true,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn)
+    { id: "kind", name: "Question type", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn)
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates got it right"], ["no", "Normal", "Most candidates got it right"]],   // (an estimate where a year has no report)
       info: "How well candidates performed on a part. If more than 50% lost marks, it is marked as challenging.", infoSub: "Difficulties for questions without a course report are estimated and may be inaccurate." }] : []),
@@ -617,7 +617,7 @@ function renderQuestion(main, id) {
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       ${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}
-      <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
+      <div><dt>Type</dt><dd>${esc(kindName(e.kind))}</dd></div>
       ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
       ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>

@@ -97,7 +97,7 @@ const shortTopic = t => topicName(t).split(/[:;]/)[0];
 const unitOfTopic = t => t?.split(".")[0] ?? null;   // (a question of your own may have no topic yet)
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
 const unitShort = u => C.unit[u]?.short || u;
-const kindName = k => !k ? "No kind yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
+const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 // The exam's section a question is from (the index's `section`, a key of the course's exam): multiple choice or written
@@ -120,7 +120,7 @@ const courseSections = () => {                              // the sections of t
 const sectionKeys = () => courseSections().map(([k]) => k);
 const sectioned = () => courseSections().length > 1;           // (an exam of one section, as Advanced Higher Physics': no type said anywhere, no "SECTION 1" printed)
 const namedSections = () => courseSections().some(([k]) => !SECTION_NAMES[k] || C.profile.exam?.[k]?.name);
-const sectionHead = long => calcCourse() ? "Calculator" : paperCourse() ? "Paper" : namedSections() ? "Section" : long ? "Question type" : "Type";
+const sectionHead = () => calcCourse() ? "Calculator" : paperCourse() ? "Paper" : "Section";
 // A full exam's sections: each of the course's, one of each choice (the first; the other with `pick`): [key]
 const examSections = (pick = null) => sectionKeys().filter(k => {
   const alt = C.profile.exam?.[k]?.or;
