@@ -5,8 +5,9 @@ site/publish.py):
     build/_headers                         how long browsers keep the files (Cloudflare Workers reads it): a year for
                                            those fetched with ?v=, the rest checked again on every visit
     build/_redirects                       the addresses moved (Workers reads it): a course's start page's old one
-    build/robots.txt                       every address open to search engines but the app's own (APP_ONLY;
-                                           without it the host would answer with the page), and the sitemap
+    build/robots.txt                       every address open to search engines (the app's own, APP_ONLY, kept
+                                           out of the results by _headers' noindex, which they must crawl to see),
+                                           and the sitemap
     build/sitemap.xml, build/sitemaps/     an index of a sitemap per course: its pages and every question, dated
     build/<course>/question/<id>.html      a question's page (Workers serves it at /<course>/question/<id>, as
                                            site/serve.py does): its title, words and marking scheme for search
@@ -77,8 +78,9 @@ CONTACT = "contact@exambank.scot"                                # its contact a
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 WORKERS_HOST = "scot.exambank.workers.dev"                       # its copy on workers.dev (wrangler.jsonc's workers_dev), for networks blocking the domain
-APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses search engines are kept off (robots.txt): the app's own, which show
-                                                                 #  nothing of a course (Practice's set, marking and results, About the same in every course)
+APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses kept out of search results (noindex in _headers): the app's own, which show
+                                                                 #  nothing of a course (Practice's set, marking and results, About the same in every course).
+                                                                 #  Not robots.txt: a blocked page already found stays in the results, its noindex unread
 LAUNCHED = True                                                  # launched 2026-11-13; before, every answer said noindex (X-Robots-Tag), so search
                                                                  #  engines kept the first deploys out (the maintainer, 2026-10-26)
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
@@ -1267,10 +1269,10 @@ def write_headers(out, hashes):
              **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED)
+                                  + "".join(f"{path}\n  X-Robots-Tag: noindex\n" for path in [f"/*/{page}*" for page in APP_ONLY] + ["/about"])   # (/about: the start page's About)
                                   + f"https://{WORKERS_HOST}/*\n  X-Robots-Tag: noindex\n")   # (the copy for networks blocking the domain: no search engine's)
     (out / "_redirects").write_text("".join(f"{old} {new} 301\n" for old, new in REDIRECTS))
-    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + "".join(f"Disallow: /*/{page}\n" for page in APP_ONLY)
-                                    + "Disallow: /about\n"   # (the start page's About: /*/about needs a course before it)
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n"
                                     + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
 
 
