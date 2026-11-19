@@ -309,7 +309,7 @@ web("the time allowed: back at the marks' time it is the marks' again, and time 
     $('[data-act="bd-time"][data-d="5"]').click(); out.push(note()); $('[data-act="bd-time"][data-d="-5"]').click(); out.push(note(), BD.L.time);
     CV.words.time = "2 hours"; redraw(); out.push(note(), $('[data-act="bd-time"][data-d="5"]').disabled);
     $('.bd-lay .bd-link[data-act="bd-time"]').click(); out.push(note(), CV.words.time); return out; });
-  assert.deepEqual(rows.map(x => x ?? ""), ["", "Set by hand · Use the marks", "", "", "Set by hand on the cover · Use the marks", true, "", ""]);
+  assert.deepEqual(rows.map(x => x ?? ""), ["", "Set manually · Use the marks", "", "", "Set manually on the cover · Use the marks", true, "", ""]);
   const ph = await page.evaluate(() => { const c = html(`<div>${cvCover({ cover: bdRecipes(false)[0].key }, true)}</div>`); return [$('[data-cv="mast"]', c)?.dataset.ph, $('[data-cv="title"]', c)?.dataset.ph]; });
   assert.ok(/^National\nQualifications\n\d{4}$/.test(ph[0]), JSON.stringify(ph));
 });

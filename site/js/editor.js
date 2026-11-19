@@ -132,7 +132,7 @@ function edChange(fn, { merge = null, keepRedo = false } = {}) {   // merge: a k
     Object.assign(ED.q, was);
     edRestore(before);
     console.error(err);
-    return toast("That could not be done: your question is as it was");
+    return toast("Something went wrong. Your question was not changed.");
   }
   if (edSnap() === before) return;
   const now = Date.now();
@@ -336,7 +336,7 @@ const edUndo = () => edStep(ED.undo, ED.redo), edRedo = () => edStep(ED.redo, ED
 // a toast's Undo: the step it names, only while that step is still the last
 function edUndoThis() {
   const top = ED.undo.at(-1);
-  return () => ED.undo.at(-1) === top ? edUndo() : toast("Something was changed after it: undo from the bar");
+  return () => ED.undo.at(-1) === top ? edUndo() : toast("Later changes were made. Use Undo in the bar.");
 }
 // An undo or redo off the screen: the page scrolled to what it changed, the topmost of it in the first sheet it changed
 // (what compacting moved under it is further down). A thing it took away: where that stood.
@@ -404,7 +404,7 @@ function edKind(o) {
   if (o.t === "group") return o.role === "option" ? `Option ${o.key || ""}`.trim() : o.role === "figure" ? "Figure" : "Group";
   if (o.t === "text") {
     const runs = o.paras.flatMap(p => p.runs).filter(r => "s" in r || "tex" in r);
-    return runs.length === 1 && "tex" in runs[0] ? "Formula" : o.rot ? "Turned text" : "Text";
+    return runs.length === 1 && "tex" in runs[0] ? "Formula" : o.rot ? "Rotated text" : "Text";
   }
   if (o.t === "img") return /\.(png|jpe?g)$|^data:image\/(png|jpe?g)/.test(BK.toData.get(o.src) || o.src) ? "Picture" : "Drawing";   // (by its file: bank.js)
   return o.t === "table" ? "Table" : o.t;
@@ -486,7 +486,7 @@ function edSchemeSheet(q, keys, s, first) {
   return sheet;
 }
 function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
-  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map((l, i) =>
+  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The correct answer">${edLetters(q).map((l, i) =>
     `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${edLetterName(q, l, i)}</button>`).join("")}</div></div>`).firstChild;
 }
 const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a card) under the bar naming it
@@ -552,7 +552,7 @@ function edCanvas(box) {
       places(order[order.indexOf(b) - 1] || null, b);
     }
     if (q.type !== "mcq" && !ED.showOrig) for (const a of ptCarried(key)) {   // (a lead-in with no text of its own: a line to add one, ptAddLead)
-      const h = `<button class="ed-addstem" data-pt="leadtext" data-k="${a}" style="width: ${Math.round(qW * s)}px" title="Text for ${esc(label(a))}, over the parts under it; left empty, it is not printed">${icon("plus")}<span>Text for ${esc(label(a))}</span><small>none: its label is on ${esc(label(key))}</small></button>`;
+      const h = `<button class="ed-addstem" data-pt="leadtext" data-k="${a}" style="width: ${Math.round(qW * s)}px">${icon("plus")}<span>Text for ${esc(label(a))}</span><small>none: its label is on ${esc(label(key))}</small></button>`;
       blocks.push({ id: `addlead:${a}`, sig: [h], make: () => html(h).firstChild });
     }
     const name = edPieceLabel(key), piece = q.pieces[key];
@@ -568,11 +568,11 @@ function edCanvas(box) {
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
   if (ptWhole(q) && !ED.showOrig) {                         // (a question of no parts: (a) and (b) at a click, one alone being no parts)
-    const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Parts (a) and (b), the question's text over them">${icon("plus")}<span>Add parts</span></button>`;
+    const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Add parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`;
     blocks.push({ id: "addparts", sig: [h], make: () => html(h).firstChild });
   }
   if (!q.pieces.stem && q.type !== "mcq" && order.length && !ED.showOrig) {   // (no text of its own: a line to add one, ptAddStem)
-    const h = `<button class="ed-addstem" data-pt="stem" style="width: ${Math.round(qW * s)}px" title="The question's own text, over its parts; left empty, it is not printed">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
+    const h = `<button class="ed-addstem" data-pt="stem" style="width: ${Math.round(qW * s)}px">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
     blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
   }
   for (const b of blocks) b.sig = JSON.stringify(b.sig);
@@ -728,7 +728,7 @@ function edOverlay() {
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
-      <span class="ed-tag">${esc(one ? edKind(one.o) : `${bs.length} things`)}</span>
+      <span class="ed-tag">${esc(one ? edKind(one.o) : `${bs.length} items`)}</span>
       ${(one ? edHandles(one) : []).map(k => `<i class="ed-h ${k}" data-h="${k}"></i>`).join("")}</div>`).firstChild;
     sf.over.appendChild(box);
     tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
@@ -797,7 +797,7 @@ function edOpenObj(b, at, how = "point") {                  // a double click or
   }
   if (b.o.t === "group") return edEnter(b, at);
   if (b.o.t === "text") return edKind(b.o) === "Formula" ? txFormula({ ref: { fk: b.fk, id: b.id } }) : txBegin({ fk: b.fk, id: b.id }, at, how);
-  if (b.o.t === "slot") return toast("Filled in when the question goes into a paper; can be moved");
+  if (b.o.t === "slot") return toast("Filled in when the question is added to a paper. It can be moved, not edited.");
 }
 
 // ---------- snapping: guides for a moving box ----------
@@ -892,7 +892,7 @@ function edGuides(sf, G, m) {                               // the guides a snap
   const U = { x: G.u.x + m.dx, y: G.u.y + m.dy, w: G.u.w, h: G.u.h };
   const ox = m.gx?.t.orig, oy = m.gy?.t.orig, P = G.orig && { x: G.u.x + G.orig.dx, y: G.u.y + G.orig.dy, w: G.u.w, h: G.u.h };   // (P: the printed place)
   const parts = [];
-  if (ox || oy) parts.push(`<div class="ed-ghost${ox && oy ? " both" : ""}" style="${edPx(P, 3)}"><span>${ox && oy ? "As printed" : "In line with where it was printed"}</span></div>`);
+  if (ox || oy) parts.push(`<div class="ed-ghost${ox && oy ? " both" : ""}" style="${edPx(P, 3)}"><span>${ox && oy ? "As printed" : "Aligned with the printed position"}</span></div>`);
   const other = t => t.orig ? P : t.b;                      // (what a guide runs to: the printed place, or the thing snapped to)
   if (m.gx) {
     const t = m.gx.t, o = other(t), y0 = t.col ? 0 : Math.min(U.y, o.y), y1 = t.col ? sf.over.offsetHeight : Math.max(U.y + U.h, o.y + o.h);
@@ -1372,7 +1372,7 @@ function edMenu(sf, at, cx, cy) {
   const pick = edPick(sf, at);                              // (what the click would pick is picked first)
   if (pick && !edPicked(pick)) { ED.inside = pick.parent ? { fk: pick.fk, id: pick.parent } : null; edSelect({ fk: pick.fk, id: pick.id }, { keepInside: true }); }
   const item = (act, ic, l, extra = "", dis = false) => `<button class="pop-item" data-ed="${act}" ${extra} ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
-  const here = cands.length > 1 ? `<div class="ed-menuh">What is here</div>${cands.map(c => `<button class="pop-item ed-hereitem" data-ed="pickref" data-fk="${c.fk}" data-id="${c.id}" aria-current="${edPicked(c)}">
+  const here = cands.length > 1 ? `<div class="ed-menuh">Items here</div>${cands.map(c => `<button class="pop-item ed-hereitem" data-ed="pickref" data-fk="${c.fk}" data-id="${c.id}" aria-current="${edPicked(c)}">
       <span class="pi-main"><b>${esc(edKind(c.o))}</b>${edSnippet(c.o) ? `<small>${esc(edSnippet(c.o))}</small>` : ""}</span>${c.parent ? `<span class="dim ed-depth">in ${esc(edKind(edBoxes(sf).find(x => x.id === c.parent && x.fk === c.fk)?.o || {}))}</span>` : ""}</button>`).join("")}<div class="pop-sep"></div>` : "";
   const P = tbPicked();                                     // (a table: the cell under the pointer picked, its rows' and columns' actions)
   if (P) {
@@ -1382,7 +1382,7 @@ function edMenu(sf, at, cx, cy) {
   const n = ED.sels.length, one = edSelObj(), noGroup = n > 1 && edNoGroup();
   ED.menuAt = { x: cx, y: cy };
   edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste")}${item("dup", "dup", "Duplicate", "", !n)}
-    <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group", noGroup ? `title="${esc(noGroup)}"` : "", !!noGroup) : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
+    <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group", noGroup ? `title="${esc(noGroup)}"` : "", !!noGroup) : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Select inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
 
@@ -1473,7 +1473,7 @@ function edDelete() {
   if (!ED.sels.length && ED.spaces.length) return spDelete();
   if (!ED.sels.length && ptCellPicked()) return ptDeleteCell();
   const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), objs = refs.map(edObj);   // (the paper's slots picked with them: left)
-  if (!objs.length) return ED.spaces.length ? spDelete() : ED.sels.length && toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
+  if (!objs.length) return ED.spaces.length ? spDelete() : ED.sels.length && toast("Question numbers, letters, marks and labels cannot be deleted.");
   const spaces = ED.spaces.slice(), ms = new Set(refs.filter(r => edSplit(r.fk)[0] === "ms").map(r => edSplit(r.fk)[1]));
   const heads = [...ms].map(k => [k, ptHeadedSections(ED.q, k, refs.filter(r => r.fk === `ms:${k}`).map(r => r.id))]);   // (a marking's sections whose headings go)
   ED.sels = []; ED.spaces = [];
@@ -1482,7 +1482,7 @@ function edDelete() {
     spTakeAll(spaces, q);
     for (const [k, secs] of heads) ptFoldSections(q, k, secs);
   });
-  toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
+  toast(objs.length > 1 ? `${objs.length} items deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
 const edTakeAway = (q, refs) => refs.map(r => { const list = edListOf(edObjects(r.fk, q), r.id); return list.splice(list.findIndex(o => o.id === r.id), 1)[0]; });   // (things taken out -> them)
 // ---------- copy and paste (docs/site/editor.md, "Copy and paste") ----------
@@ -1500,17 +1500,17 @@ function edClipOut(dt = null) {                             // (dt: a copy event
 const edClipFor = dt => !dt ? ED.clip : ED.clip && dt.getData("text/html").includes(`data-ed-clip="${ED.clip.id}"`) ? ED.clip : null;
 function edCopy() {                                        // (the paper's slots picked with them: left out)
   const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), objs = refs.map(edObj);
-  if (!objs.length) { if (ED.sels.length) toast("The paper fills in the number, labels, marks and letters: copy what is around them"); return ED.spaces.length ? spCopy() : false; }
+  if (!objs.length) return ED.spaces.length ? spCopy() : false;
   const texts = [], walk = list => { for (const o of list) if (o.t === "text") texts.push(o); else walk(edKids(o) || []); };
   walk(objs.slice().sort((a, b) => (a.y || 0) - (b.y || 0)));
   ED.clip = edClipWords(texts.flatMap(o => txRich(o)), structuredClone(objs), refs[0].fk);
-  toast(objs.length > 1 ? `${objs.length} things copied` : `${edKind(objs[0])} copied`);
+  toast(objs.length > 1 ? `${objs.length} items copied` : `${edKind(objs[0])} copied`);
   return true;
 }
 const edCut = () => edCopy() && (edDelete(), true);
 // A paste (dt: its clipboard; none, Copy's), where it goes (point: the menu's, on the screen)
 function edPasteFrom(dt, point = null) {
-  if (ED.showOrig) return toast("Back to your copy first");
+  if (ED.showOrig) return toast("Return to your copy to paste.");
   const own = edClipFor(dt), file = !own && [...(dt?.files || [])].find(f => /^image\/(png|jpeg|svg\+xml)$/.test(f.type)), text = !own && !file && dt?.getData("text/plain");
   if (!own && !file && !text) return toast("Nothing copied yet");
   const at = edPasteAt(point);
@@ -1560,7 +1560,7 @@ async function edPasteMenu() {                              // the menu's: where
   try { for (const item of await navigator.clipboard.read()) for (const type of item.types) {
     if (type === "text/plain") text = await (await item.getType(type)).text();
     else if (type.startsWith("image/")) files.push(new File([await item.getType(type)], "pasted", { type }));
-  } } catch { return toast("Nothing copied yet: Ctrl+V pastes what was copied elsewhere"); }
+  } } catch { return toast("Nothing to paste. To paste from elsewhere, use Ctrl+V."); }
   edPasteFrom({ files, getData: t => t === "text/plain" ? text : "" }, ED.menuAt);
 }
 function edDuplicate() {                                    // (a copy beside it, at its level; the clipboard as it was)
@@ -1572,10 +1572,10 @@ function edDuplicate() {                                    // (a copy beside it
 }
 // Why the things picked cannot be grouped, or "" when they can: Group's tooltip while greyed, and said when pressed anyway
 function edNoGroup() {
-  if (ED.sels.length < 2) return "Pick two things or more to group them (Shift-click, or draw a rectangle round them)";
+  if (ED.sels.length < 2) return "Select two or more items to group.";
   const fk = ED.sels[0].fk, list = edListOf(edObjects(fk), ED.sels[0].id);
   return ED.sels.some(r => r.fk !== fk || !list?.some(o => o.id === r.id))   // (a marking row's columns: each its own list)
-    ? "Only things in the same place can be grouped: in a marking row, in the same column" : "";
+    ? "Only items in the same section can be grouped." : "";
 }
 function edGroup() {
   const no = edNoGroup();
@@ -1594,8 +1594,8 @@ function edGroup() {
 }
 function edUngroup() {
   const one = edOne(), g = edSelObj();
-  if (!g || g.t !== "group") return toast("Pick a group to ungroup it");
-  if (g.role === "option") return toast("An option stays a group: its letter goes with what it holds");
+  if (!g || g.t !== "group") return toast("Select a group to ungroup.");
+  if (g.role === "option") return toast("Options cannot be ungrouped. The letter stays with its content.");
   const ids = g.children.map(c => c.id);
   edChange(q => {
     const list = edListOf(edObjects(one.fk, q), g.id), i = list.findIndex(o => o.id === g.id), grp = list[i];
@@ -1619,7 +1619,7 @@ function edAlign(how) {                                     // several picked th
 const ED_ADD = { text: "Text", maths: "Formula", picture: "Picture", table: "Table", space: "Answer space" };
 const ED_GAP = 8;                                           // pt above an added thing, at most (a smaller gap there: that one)
 function edAdd(kind, at = null) {                           // at: where it goes (edAddAt); none, the next click or tap on the page
-  if (ED.showOrig) return toast("Back to your copy first");
+  if (ED.showOrig) return toast("Return to your copy to add to it.");
   if (!at) return edArm(ED.arming === kind ? null : kind);
   edArm(null);
   if (kind === "maths") return txFormula({ fresh: true, at });
@@ -1794,12 +1794,12 @@ function edPlaced(fk, ids) {                                // what was placed p
 function edResetObj() {
   const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
   if (!ref) return;
-  if (!theirs) return toast(ED.isNew ? "Your question was made new: it has no original to go back to" : "This was added in your copy: the original has nothing to go back to");
+  if (!theirs) return toast(ED.isNew ? "This question has no original to reset to." : "This was added in your copy, so it has no original to reset to.");
   edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, structuredClone(theirs)); });
 }
 const edChanged = ref => { const a = edObj(ref), b = ref && edFind(edObjects(ref.fk, ED.orig), ref.id); return !!a && (!b || JSON.stringify(a) !== JSON.stringify(b)); };
 function edResetAll() {
-  dialog("Reset the whole question?", `<p>Every change in your copy goes, and it is as the bank has it again. Undo brings your changes back.</p>`,
+  dialog("Reset the whole question?", `<p>Your changes will be discarded and the question reverted to the original.</p>`,
     [["Keep my changes", "", null], ["Reset the question", "danger", () => edGoBackTo("bank")]]);
 }
 // A text's size as its field shows it: its formula's where it is one, else its own. Set, every size its runs carry is
@@ -1852,8 +1852,8 @@ function edPath() {                                         // where the picked 
 function edPropsHtml() {
   if (ED.sels.length > 1) {
     const n = ED.sels.length;
-    return `<div class="ed-props"><div class="ed-phead"><b>${n} things</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
-      <div class="ed-fld"><span>Line them up</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres, across"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Middles"], ["b", "alignb", "Bottoms"]]
+    return `<div class="ed-props"><div class="ed-phead"><b>${n} items</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
+      <div class="ed-fld"><span>Align</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres (horizontal)"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Centres (vertical)"], ["b", "alignb", "Bottoms"]]
         .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}
       <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: `data-ed="group" ${edNoGroup() ? `disabled title="${esc(edNoGroup())}"` : ""}` })}${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
   }
@@ -1863,25 +1863,25 @@ function edPropsHtml() {
   // or folded as last left: ed-layout)
   let body = "", layout = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
-    body += `<p class="hint">Filled in when the question goes into a paper; can be moved.</p>`;
+    body += `<p class="hint">Filled in when the question is added to a paper. It can be moved, not edited.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
     body += `<div class="ed-grid2">${edField("Size", "size", edNum(edTextSize(o, st)))}</div>
       <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>`;   // (typed in, or its formula opened, by a double click or Enter: no button)
-    layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
+    layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>
       <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
   } else if (o.t === "img") {
     layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
-      <div class="ed-grid2">${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
-      ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep its proportions")}`;
+      <div class="ed-grid2">${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>
+      ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep proportions")}`;
   } else if (o.t === "group") {
     const kids = o.children || [];
-    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>`;   // (gone into by a double click, Enter or its menu)
-    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>${o.role === "option" ? "" : `<div class="ed-grid2">${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>`}`;
+    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and content.` : `${plural(kids.length, "item")} in it.`}</p>`;   // (gone into by a double click, Enter or its menu)
+    layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>${o.role === "option" ? "" : `<div class="ed-grid2">${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>`}`;
     if (o.role === "option" && ED.q.type === "mcq") {
-      body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
+      body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The correct answer");
       const others = optGroups().map(g => g.key).filter(k => k && k !== o.key);   // (its contents and another's swapped, the letters as printed)
-      if (others.length) body += `<div class="ed-fld"><span>Swap what it holds with</span><div class="ed-btnrow">${others.map(k => `<button class="btn sm ed-swap" data-ed="swap" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>`;
+      if (others.length) body += `<div class="ed-fld"><span>Swap content with</span><div class="ed-btnrow">${others.map(k => `<button class="btn sm ed-swap" data-ed="swap" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>`;
     }
   } else if (o.t === "table") {
     body += tbPanelHtml(o);
@@ -1906,7 +1906,7 @@ function edPanelHtml(kind) {
   const k = cur && edHasDetails(cur) ? cur : ED.part || (ED.lastPart?.id === ED.id && ED.lastPart.course === ED.course ? ED.lastPart.k : null);
   if (k && k !== "q" && edHasDetails(k)) return dtPartHtml(k);
   if (k === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts: its own details)
-  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>${ptMcq() ? "Its details are in This question, over this panel." : "Pick a part, on the page or in Parts, for its details."}</p></div>`;
+  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>${ptMcq() ? "Its details are in This question, above this panel." : "Select a part on the page or in Parts to see its details."}</p></div>`;
 }
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.edFold) store.set(`ed-${ev.target.dataset.edFold}`, ev.target.open); }, true);   // (a fold left open or folded)
 let edPanelsBusy = false, edPanelsAgain = false;

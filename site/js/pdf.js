@@ -26,7 +26,7 @@ async function pdfOf(docs, title, step) {
     }
   } finally { view.remove(); }
   await Promise.all(P.pending);                            // (the streams compressed meanwhile)
-  if (P.missing.size) console.warn(`The PDF leaves out: ${[...P.missing].join("; ")}`);
+  if (P.missing.size) console.warn(`Some parts could not be added to the PDF: ${[...P.missing].join("; ")}`);
   return { bytes: await doc.save(), missing: [...P.missing] };
 }
 

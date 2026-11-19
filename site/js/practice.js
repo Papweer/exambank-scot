@@ -179,7 +179,7 @@ const timeWords = left => left < 0 ? `Time's up · +${clock(left)}` : `${clock(l
 function timerHtml() {
   const R = PR.run, left = timeLeft();
   return `<span class="${timeCls(left)}">${icon("clock")}<b>${timeWords(left)}</b></span>
-    ${iconbtn(R.pausedAt ? "play" : "pause", R.pausedAt ? "Carry on" : "Pause", 'data-act="pr-pause"', "pr-pausebtn")}`;
+    ${iconbtn(R.pausedAt ? "play" : "pause", R.pausedAt ? "Continue" : "Pause", 'data-act="pr-pause"', "pr-pausebtn")}`;
 }
 // Each second only the clock's words change: Pause keeps its place and its focus; pressed, it is
 // changed where it is. Time's up is said once, in a toast (a live region)
@@ -187,11 +187,11 @@ let prTick = 0;
 function tick() {
   const el = $("#pr-timer"), R = PR.run;
   if (!el || !R || R.finished) { clearInterval(prTick); prTick = 0; return; }
-  const left = timeLeft(), time = $(".pr-time", el), b = $(".pr-pausebtn", el), name = R.pausedAt ? "Carry on" : "Pause";
+  const left = timeLeft(), time = $(".pr-time", el), b = $(".pr-pausebtn", el), name = R.pausedAt ? "Continue" : "Pause";
   time.className = timeCls(left);
   time.querySelector("b").textContent = timeWords(left);
   if (b.getAttribute("aria-label") !== name) { b.innerHTML = icon(R.pausedAt ? "play" : "pause"); b.setAttribute("aria-label", name); b.title = name; }
-  if (left < 0 && !R.saidUp) { R.saidUp = true; toast("Time's up: carry on, or finish and mark"); }
+  if (left < 0 && !R.saidUp) { R.saidUp = true; toast("Time's up. Continue, or finish and mark."); }
 }
 
 // ---------- drawing: a question with the parts shown, its scheme, one part's question ----------
@@ -228,7 +228,7 @@ function drawDesk(desk) {
     zoomed();
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
-  }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
+  }, () => { desk.innerHTML = `<p class="hint">This question failed to load.</p>`; });
 }
 // Each part's mark and Question button beside the row of the scheme that draws it, resolved as the scheme
 // resolves it: its own row, or the row it is printed in (`same`), else a part's over it, else one under it, else the
@@ -298,8 +298,8 @@ function suppFollow() {                                   // (open only on a set
 function renderSetup(main) {
   const list = prChosen(), match = prMatch(), R = PR.run;
   const going = R && !R.finished;
-  const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Carry on with your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
-      ${btn("Carry on", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
+  const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Continue your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
+      ${btn("Continue", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
   const back = PR.similar && R?.finished ? btn("Back to results", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="results"' }) : "";
   main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont + back)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
@@ -335,7 +335,7 @@ function howHtml() {
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}
       ${PR.opts ? `<div class="fgroup"><h3 class="fgroup-title b-ftitle">Order${infoTip("The order in which questions are shown.")}</h3>
-        ${tabs([...(PR.src ? [["listed", "As sent"]] : []), ["shuffle", "Shuffled"], ["paper", "Newest paper first"]], PR.order, "pr-order", "choice")}
+        ${tabs([...(PR.src ? [["listed", "As shared"]] : []), ["shuffle", "Shuffled"], ["paper", "Newest paper first"]], PR.order, "pr-order", "choice")}
         ${prMcOffered() ? checkbox(`data-pr-mcfirst ${PR.mcFirst ? "checked" : ""}`, "Multiple choice first", "", "pr-mcfirst") : ""}</div>` : ""}
       ${btn(PR.opts ? "Fewer options" : "More options", PR.opts ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-opts" aria-expanded="${PR.opts}"` })}
     </div></section>`;   // (the order behind More options: fewer choices before Start)
@@ -345,14 +345,14 @@ function srcHtml() {                                       // the questions sent
   const back = { browse: btn("Back to Browse", "left", { attrs: 'data-go="browse"' }), paper: btn("Back to your paper", "left", { attrs: 'data-go="build"' }) }[S.from] || "";
   return `<section class="panel pr-src"><div class="panel-head"><h2 class="panel-title">${esc(S.name)}</h2><span class="dim">${plural(ids.length, "question")}</span></div><div class="panel-body">
       <div class="chips">${shown.map(id => `<span class="tag">${esc(shortLabel(C.byId[id]))}</span>`).join("")}${ids.length > shown.length ? `<span class="dim">and ${ids.length - shown.length} more</span>` : ""}</div>
-      ${S.match && matchText(S.match) ? `<p class="hint">Each question shows only its parts that match: ${esc(matchText(S.match))}.</p>` : ""}
+      ${S.match && matchText(S.match) ? `<p class="hint">Only parts matching ${esc(matchText(S.match))} are shown.</p>` : ""}
       <div class="row">${back}${btn("Choose with filters instead", "sliders", { kind: "ghost", attrs: 'data-act="pr-unsrc"' })}</div></div></section>`;
 }
 const PR_MAIN = ["topic", "type", "hard", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
   const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR));
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
-    ${PR.similar && clearable(PR) ? `<p class="hint pr-similar">Chosen from your results: the topics you lost marks on, not tried yet.</p>` : ""}
+    ${PR.similar && clearable(PR) ? `<p class="hint pr-similar">Questions you haven't tried, from topics you lost marks on.</p>` : ""}
     <div class="panel-body">${allFiltersBtn(others.length)}
       ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
       ${othersInUse(others, PR)}</div></section>`;
@@ -427,17 +427,17 @@ function answerHtml() {                                    // the answer column'
         const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
         return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
       }).join("")}</div>`}
-      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Not quite: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The right box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div>`);
+      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Incorrect: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The correct box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div>`);
   }
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
   return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
-          btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme (your marks are kept)"' }))
+          btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme"' }))
     + box(`Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(R.i)}</span>`,   // the marks stay in view under it;
           `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, `pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}`,                    //  a phone's one line, its total and Full
           btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }) + marksFold());                  //  marks, until opened)
 }
 const marksSum = i => { const it = PR.run.items[i], got = prScore(it); return `${got == null ? "–" : markStr(got)} / ${itemMarks(it)}`; };
-const marksFold = () => iconbtn(PR.marksOpen ? "down" : "up", PR.marksOpen ? "Fold the marks" : "Show the marks", `data-act="pr-mfold" aria-expanded="${PR.marksOpen}"`, "pr-mfold");
+const marksFold = () => iconbtn(PR.marksOpen ? "down" : "up", PR.marksOpen ? "Hide the marks" : "Show the marks", `data-act="pr-mfold" aria-expanded="${PR.marksOpen}"`, "pr-mfold");
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
 // mark, in its colour (green full marks, amber some, red none), a thin light line between the marks; in halves where
 // its scheme gives half marks (0, ½, 1, 1½…)
@@ -445,7 +445,7 @@ const markSteps = (i, marks) => { const h = halves(C.byId[PR.run.items[i].id]) ?
 function numsHtml(i, part, marks) {
   const it = PR.run.items[i], got = PR.run.pgot[it.id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad", steps = markSteps(i, marks);
   const alt = altOf(C.byId[it.id], part), off = !!alt && !!prAlt(it) && alt !== prAlt(it);   // (an either/or's alternative not counted)
-  return `<div class="pr-nums${steps.length > marks + 1 ? " halves" : ""}" data-i="${i}" data-part="${part}" data-tone="${tone}"${off ? ` data-off="true" title="Not counted: the question takes the alternative with more marks"` : ""} role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}${off ? " (not counted)" : ""}">${steps.map(k =>
+  return `<div class="pr-nums${steps.length > marks + 1 ? " halves" : ""}" data-i="${i}" data-part="${part}" data-tone="${tone}"${off ? ` data-off="true" title="Not counted. Only the alternative with more marks counts."` : ""} role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}${off ? " (not counted)" : ""}">${steps.map(k =>
     `<button class="pr-num" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${markStr(k)} mark${k === 1 ? "" : "s"}"${got === k ? ' title="Press again to clear"' : ""}>${markStr(k)}</button>`).join("")}</div>`;
 }
 function totalHtml(i) {
@@ -574,8 +574,8 @@ function leftHtml() {                                      // how many parts (an
 const updateLeft = () => { for (const el of $$(".pr-left")) el.outerHTML = leftHtml(); updateNav(); };
 function markedState(it) {                                 // a multiple-choice row's mark: from the answer given on screen, or ticked
   const R = PR.run, e = C.byId[it.id], chosen = R.chosen[it.id];
-  if (chosen) return `<span class="pr-auto" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}${e.ticks ? `You ticked the ${chosen === e.answer ? "right" : "wrong"} box` : `You put ${esc(chosen)}`}</span>`;
-  return checkbox(`data-pr-ok="${R.items.indexOf(it)}" ${R.mcOk[it.id] ? "checked" : ""}`, "Got it right", "", "pr-tick");
+  if (chosen) return `<span class="pr-auto" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}${e.ticks ? `You ticked the ${chosen === e.answer ? "right" : "wrong"} box` : `You answered ${esc(chosen)}`}</span>`;
+  return checkbox(`data-pr-ok="${R.items.indexOf(it)}" ${R.mcOk[it.id] ? "checked" : ""}`, "Correct", "", "pr-tick");
 }
 function shownQHtml() {                                    // the question of the part asked for
   const { i, part } = PR.showQ, it = PR.run.items[i], e = C.byId[it.id];
@@ -604,7 +604,7 @@ function renderResults(main) {
   const lostTopics = list => [...new Set(list.filter(x => x.got < x.of).map(x => x.topic))].join(" ");
   const head = pagehead("Results", `${esc(R.name)} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
     `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
-     ${btn("Do them again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
+     ${btn("Try again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
     const open = r.got == null ? 0 : prOpen(r.it), tops = lostTopics(bits.filter(x => x.r === r));
     return `<tr><td class="num">${r.i + 1}</td><td><a href="${addressOf("question", r.e.id)}" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
@@ -612,7 +612,7 @@ function renderResults(main) {
       <td class="pr-tact">${tops ? btn("Similar", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${tops}"` }) : ""}</td></tr>`;
   }).join("")}</tbody></table></div></section>`;
   if (!marked.length) {
-    main.innerHTML = `${head}<div class="empty pr-nomarks"><span class="empty-icon">${icon("check")}</span><h2>Set done</h2>
+    main.innerHTML = `${head}<div class="empty pr-nomarks"><span class="empty-icon">${icon("check")}</span><h2>Set complete</h2>
         <p>No marks entered. Enter them to see where you lost marks.</p>
         ${R.mode === "paper" ? btn("Mark the paper", "edit", { kind: "primary", attrs: 'data-go="practice" data-arg="mark"' }) : ""}</div><div class="pr-results">${list}</div>`;
     return;
@@ -687,7 +687,7 @@ function shareLink(ids, match, mode) {
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
   const named = unpackIds(codes), list = named.filter(id => C.byId[id]), lost = named.length - list.length;
-  if (!list.length) return toast("This link has no questions we know");
+  if (!list.length) return toast("No questions in this link were found.");
   if (lost) toast(`${lost} of the set's questions ${lost === 1 ? "is" : "are"} not on the site`);   // (a link cut short, or a question taken down)
   const values = (k, s = "") => {
     const w = placeWidth(keys[k]), out = [];
@@ -700,10 +700,10 @@ function openLink(arg) {                                   // a shared set: its 
 }
 function share(all, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
   const ids = all.filter(id => !C.byId[id]?.local), own = all.length - ids.length;   // (yours are in your browser only: said)
-  if (!ids.length) return toast("Your own questions cannot go in a link: they are kept in your browser only");
+  if (!ids.length) return toast("Custom questions cannot be shared by link, as they are only stored in your browser.");
   const link = shareLink(ids, match, mode);
   dialog("Share this set", `<p>Anyone with the link gets the same ${plural(ids.length, "question")} in Practice${mode === "paper" ? ", as a paper" : ""}. Their answers and marks stay in their own browser.</p>
-    ${own ? `<p class="hint">${own === 1 ? "Your own question is" : `Your ${own} own questions are`} not in the link: ${own === 1 ? "it is" : "they are"} kept in your browser only.</p>` : ""}
+    ${own ? `<p class="hint">${own === 1 ? "Your custom question is" : `Your ${own} custom questions are`} not in the link, as ${own === 1 ? "it is" : "they are"} only stored in your browser.</p>` : ""}
     <div class="pr-qr" id="pr-qr"><span class="hint">Creating the QR code…</span></div>${linkRowHtml(link)}`,
     navigator.share ? [["Close", "", null], ["Share…", "primary", () => shareSheet(`${C.name}: ${plural(ids.length, "question")} to practise`, link)]] : [["Close", "primary", null]]);
   $(".share-link input")?.select();

@@ -140,7 +140,7 @@ const bdActAttrs = (id, act) => act === "open" ? `data-go="question" data-arg="$
 function bdNeedHtml(id, p) {                               // a kept part using one left out: its result, stated before it
   const missing = bdMissing(id, p);
   const names = missing.map(label).join(" and ");
-  return missing.length ? `<div class="bd-pneed">${label(p.label)} uses the answer to ${names}, which ${missing.length > 1 ? "are" : "is"} left out. Printed before ${label(p.label)} instead:
+  return missing.length ? `<div class="bd-pneed">${label(p.label)} uses the answer to ${names}, which ${missing.length > 1 ? "are" : "is"} not in this paper. Print this before ${label(p.label)} instead:
     <textarea data-bd-given="${id}|${p.label}" rows="2" placeholder="${givenHint()}">${esc(bdGivenText(id, p))}</textarea>
     <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${missing.join(",")}">Keep ${missing.map(label).join(" and ")}</button></div>` : "";
 }
@@ -167,7 +167,7 @@ function bdPartsWindow() {                                 // (redrawn as parts 
 function bdSetPart(id, part, on) {
   const all = bdLeaves(id).map(p => p.label), kept = new Set(BD.keep.get(id) || all);
   if (on) kept.add(part); else kept.delete(part);
-  if (!kept.size) { toast("A question keeps at least one part"); return redraw(); }
+  if (!kept.size) { toast("A question must have at least one part."); return redraw(); }
   if (kept.size === all.length) BD.keep.delete(id); else BD.keep.set(id, all.filter(l => kept.has(l)));
   redraw();
 }
@@ -186,7 +186,7 @@ function bdRefs(id) {
 function bdRow(id, num) {
   const e = C.byId[id], kept = BD.keep.get(id), refs = bdRefs(id);
   const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${refs.length
-    ? `<span class="bd-cflag bd-crefs" title="It mentions ${esc(refs.join(", "))} as printed: check them against this paper, or edit a copy">${icon("info")}</span>` : ""}`;
+    ? `<span class="bd-cflag bd-crefs" title="Mentions ${esc(refs.join(", "))} from the original paper. Check they match this paper, or edit a copy.">${icon("info")}</span>` : ""}`;
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
     <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
@@ -282,7 +282,7 @@ function bdApply(changes, resetSpaces = false) {
   const spaces = resetSpaces || ("space" in changes && changes.space !== BD.L.space);
   const apply = () => { if (spaces) BD.space.clear(); Object.assign(BD.L, changes); redraw(); };
   if (BD.space.size && spaces)
-    return dialog("Reset the answer space you changed?", `<p>${plural(BD.space.size, "part")} ${BD.space.size === 1 ? "has" : "have"} answer space set by hand.</p>`,
+    return dialog("Reset the answer space you changed?", `<p>${plural(BD.space.size, "part")} ${BD.space.size === 1 ? "has" : "have"} answer space set manually.</p>`,
                   [["Keep them", "", redraw], ["Reset", "primary", apply]]);   // (Keep: the controls back as they were)
   apply();
 }
@@ -298,7 +298,7 @@ function bdExamPieces() {
   return [{ k: "cover", on: L.cover, l: "Covers", after: cvEditLink() },
           ...grid ? [{ k: "grid", on: L.grid, l: "Multiple choice answer grid" }] : [], ...grid && L.grid ? [{ k: "gridHow", on: L.gridHow, l: "Answer grid instructions" }] : [],
           { k: "pad", on: L.pad, l: `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>` },
-          ...bdHasEdges() ? [{ k: "edges", on: L.edges, l: `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>` }] : [],
+          ...bdHasEdges() ? [{ k: "edges", on: L.edges, l: `Grey edges<small class="bd-setsub">Grey edges on the answer booklet, as in the exam</small>` }] : [],
           ...L.space ? [{ k: "extra", on: L.extra > 0, l: "Extra answer pages" }] : []];   // (made only with answer space)
 }
 function bdExamHtml() {
@@ -306,7 +306,7 @@ function bdExamHtml() {
   const piece = p => p.k === "extra" ? `${checkbox(`data-bd-extra ${p.on ? "checked" : ""}`, p.l)}${p.on ? `<div class="bd-examcount">${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 1], ["More", L.extra < 6])}</div>` : ""}`
     : `<div class="bd-setrow">${checkbox(`data-bd-set="${p.k}" ${p.on ? "checked" : ""}`, p.l)}${p.after || ""}</div>`;
   return `<div class="bd-group bd-exam"><div class="bd-setrow">${checkbox(`data-bd-exam aria-label="All the exam's pages" ${n === ps.length ? "checked" : ""} data-mixed="${n && n < ps.length ? 1 : 0}"`, "", "", "bd-examall")}
-      <button class="bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Fold them" : "Each of them"}"><b>Exam pages</b><span class="bd-link">${n} of ${ps.length}${icon(open ? "up" : "down")}</span></button></div>
+      <button class="bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Collapse" : "Show all"}"><b>Exam pages</b><span class="bd-link">${n} of ${ps.length}${icon(open ? "up" : "down")}</span></button></div>
     <div class="bd-exampieces"${open ? "" : " hidden"}>${ps.map(piece).join("")}</div></div>`;
 }
 const bdExamOpen = () => { const kept = store.get("bdexam"); return kept ? kept === "open" : BD.examFit?.open ?? true; };
@@ -324,7 +324,7 @@ function bdExamShow(main, open) {
   if (!fold) return;
   $(".bd-exampieces", main).hidden = !open;
   fold.setAttribute("aria-expanded", open);
-  fold.title = open ? "Fold them" : "Each of them";
+  fold.title = open ? "Collapse" : "Show all";
   $(".bd-link", fold).lastElementChild.replaceWith(html(icon(open ? "up" : "down")).firstChild);
 }
 function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
@@ -336,11 +336,11 @@ function bdLayout() {
   const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
     ${group("", `${row("Time allowed", bdStepper("bd-time", typed ? "–" : minutes(time * 60), 5, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed]),
-                      L.time == null && !typed ? "" : `${typed ? "Set by hand on the cover" : "Set by hand"} · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
-      ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
+                      L.time == null && !typed ? "" : `${typed ? "Set manually on the cover" : "Set manually"} · <button class="bd-link" data-act="bd-time" data-d="0" title="Work out the time from the marks, at the exam's pace">Use the marks</button>`)}
+      ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
-            L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
+            L.space && hand ? `${plural(hand, "part")} set manually · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${bdExamHtml()}
     ${inPaper.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${inPaper.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
       ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}`) : ""}
@@ -393,14 +393,14 @@ function bdOpenLink(payload) {                             // a shared paper: a 
     bdLoad(snap, null, null);
     const lost = ids.length - snap.basket.length;          // (questions the site no longer has: said)
     toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);
-  } catch { toast("This link isn't a paper we can open"); }
+  } catch { toast("This paper link is invalid."); }
 }
 
 function bdShareWindow() {
   const own = bdOwnQuestions(), link = own ? "" : bdLink();
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-shareclose" data-scrim="1"><div class="dialog bd-sharewin" role="dialog" aria-modal="true" aria-labelledby="bd-share-t">
     <h2 class="dialog-title" id="bd-share-t">Share “${esc(BD.title)}”</h2>
-    ${own ? `<p>It has questions of your own, so it goes as a file with them inside.</p><div class="row">${btn("Download the paper file", "download", { kind: "primary", attrs: 'data-act="bd-sharefile"' })}</div>`
+    ${own ? `<p>This paper contains custom questions, so it is shared as a file.</p><div class="row">${btn("Download the paper file", "download", { kind: "primary", attrs: 'data-act="bd-sharefile"' })}</div>`
       : `<p>The link opens a copy of this paper in the builder.</p><div class="bd-qr" id="bd-qr"><span class="hint">Creating the QR code…</span></div>
         ${linkRowHtml(link)}
         <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
@@ -439,7 +439,6 @@ function bdPrintWindow() {
     <h2 class="dialog-title" id="bd-print-t">Print</h2>
     <div class="bd-printlist">${docs.map(row).join("")}</div>${bdMapsHtml()}
     <div class="bd-field"><h3 class="fgroup-title">Download as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
-    <p class="hint">Print on A4 at its actual size (100%), without the browser's headers and footers.</p>
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: BD.pdfFiles === "each"
       ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div></div></div>`;   // (a PDF for each: a menu of the documents, each its own print job)
 }
@@ -456,7 +455,7 @@ function bdMapsHtml() {
 async function bdMapPdf(x) {
   const name = `${BD.title} – ${x.s.title}.pdf`;
   try { pdfSave(name, await pdfMap(x.s, name)); toast(`Downloaded “${name}”`); }
-  catch (err) { console.error(err); toast("The PDF could not be made"); }
+  catch (err) { console.error(err); toast("Failed to create the PDF"); }
 }
 const bdPrintName = d => { const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme")
 const bdDrawn = view => Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);   // (fonts and pictures in)
@@ -479,7 +478,7 @@ function bdPrintView(docs, raw = false) {                  // (off screen: only 
   return view;
 }
 async function bdPrint(keys, docs = BD.docs.filter(d => keys.includes(d.key))) {   // (its pictures and fonts in before the browser's print)
-  if (!docs.length) return toast("Nothing ticked to print");
+  if (!docs.length) return toast("Nothing selected to print");
   const view = bdPrintView(docs);
   await bdDrawn(view);
   await bdFlatten(view);
@@ -504,7 +503,7 @@ async function bdFlatten(view) {
 // the document's. The window shows how far it has got; closing it stops it
 async function bdDownloadPdf() {
   const docs = BD.docs.filter(d => BD.printing.has(d.key)), files = BD.pdfFiles === "one" ? [docs] : docs.map(d => [d]);
-  if (!docs.length) return toast("Nothing ticked to download");
+  if (!docs.length) return toast("Nothing selected to download");
   const job = BD.pdfJob = {}, all = sum(docs, bdDocCount), names = [];
   let done = 0;
   bdPrintWindow();
@@ -519,7 +518,7 @@ async function bdDownloadPdf() {
       names.push(name);
     }
     toast(names.length > 1 ? `Downloaded ${names.length} PDFs` : `Downloaded “${names[0]}”`);
-  } catch (err) { console.error(err); toast("The PDF could not be made"); }
+  } catch (err) { console.error(err); toast("Failed to create the PDF"); }
   finally { if (BD.pdfJob === job) { BD.pdfJob = BD.docs = null; bdCloseLayer(); } }
 }
 addEventListener("afterprint", () => { const v = $("#printview"); for (const url of v?._urls || []) URL.revokeObjectURL(url); v?.remove(); });
@@ -562,9 +561,9 @@ function bdSpaceHtml(key) {
   const first = $(`.bd-block[data-item="${id}"][data-first]`), page = el?.parentElement;
   const canBreak = !BD.breaks.has(id) && first?.parentElement === page && $$(".bd-block[data-item]", page).some(b => b.dataset.item !== id && parseFloat(b.style.top) < parseFloat(first.style.top));
   const whose = part === "q" ? `question ${bdNumbers()[id]}` : bdShown(id, part.split("@")[0]), inner = part.includes("@");
-  return `<div class="bd-shandle" data-key="${key}" title="Drag to change the space; double-click for the exam's size" role="separator" aria-label="${inner ? "Working space" : "Answer space"} for ${whose}"><i></i><span class="bd-shsize"></span></div>
-    <div class="bd-spill">${iconbtn("minus", "A line less", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>${iconbtn("plus", "A line more", `data-act="bd-sp" data-key="${key}" data-d="1" ${room >= 1 ? "" : "disabled"}`)}
-      ${iconbtn("undo", "The exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}
+  return `<div class="bd-shandle" data-key="${key}" title="Drag to resize. Double-click to reset to the exam's size." role="separator" aria-label="${inner ? "Working space" : "Answer space"} for ${whose}"><i></i><span class="bd-shsize"></span></div>
+    <div class="bd-spill">${iconbtn("minus", "Remove a line", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>${iconbtn("plus", "Add a line", `data-act="bd-sp" data-key="${key}" data-d="1" ${room >= 1 ? "" : "disabled"}`)}
+      ${iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}
       ${inner ? "" : iconbtn("pagebreak", BD.pbreaks.has(key) ? "Remove the page break after this part" : "Start a new page after this part", `data-act="bd-pbreak" data-key="${key}" aria-pressed="${BD.pbreaks.has(key)}"`)}</div>
     <div class="bd-sfull">The page is full${canBreak ? `<button data-act="bd-break" data-id="${id}">Start Q${bdNumbers()[id]} on a new page</button>` : ""}</div>`;
 }
@@ -659,9 +658,9 @@ function bdSpacesHtml(id) {
   return keys.map(key => {
     const part = key.split("|")[1], pt = parseFloat(bdSpaceEl(key)?.style.height) || 0, inner = part.includes("@");
     return `<div class="bd-sprow"><span>${part === "q" ? "The question" : esc(bdShown(id, part.split("@")[0]))}${inner ? " (working space)" : ""}</span><span class="stepper">
-      ${iconbtn("minus", "A line less", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>
-      ${iconbtn("plus", "A line more", `data-act="bd-sp" data-key="${key}" data-d="1" ${bdSpaceRoom(key) >= 1 ? "" : "disabled"}`)}
-      ${iconbtn("undo", "The exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}</span></div>`;
+      ${iconbtn("minus", "Remove a line", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>
+      ${iconbtn("plus", "Add a line", `data-act="bd-sp" data-key="${key}" data-d="1" ${bdSpaceRoom(key) >= 1 ? "" : "disabled"}`)}
+      ${iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}</span></div>`;
   }).join("");
 }
 function bdSpacesAgain(t) {                                // (the window's rows as the pages now draw them, the button pressed focused again)
@@ -824,11 +823,11 @@ function renderBuild(main) {
   const add = `<button class="btn narrow-only" data-act="bd-addq" title="Add questions">${icon("plus")}<span class="lbl">Add<span class="bd-addmore"> questions</span></span></button>`;
   const head = `<div class="bd-head"><div class="bd-hpanels">${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side" title="Contents"' })}${add}</div>
       ${all.length ? `<div class="bd-views">${tabs(bdShows(), bdViewOn(), "bd-jump", "choice bd-jump")}</div>` : ""}
-      <div class="bd-hpaper">${btn("Paper", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}" title="The paper: saving, printing, sharing and its layout"` })}</div></div>`;
+      <div class="bd-hpaper">${btn("Paper", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}"` })}</div></div>`;
   const corner = all.length ? `<div class="bd-corner" role="toolbar" aria-label="Zoom and pages across">
-      <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit the pages to the space">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
+      <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit to window">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
       ${tabs([["column", "One page", "page1", "One page across"], ["spread", "Two pages", "page2", "Two pages across"]], BD.view, "bd-view", "choice icons-only")}</div>` : "";
-  const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Add questions and they appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
+  const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Questions you add appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
   const contentsActs = `${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
   main.innerHTML = `<h1 class="sr">Paper builder: ${esc(BD.title)}</h1><div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
     <div class="bd-body">
@@ -1075,7 +1074,7 @@ document.addEventListener("click", ev => {
       return bdApply({ [d.k]: v });
     }
     case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
-    case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space back to the exam's", () => { BD.space = before; redraw(); }); }
+    case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space reset to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = Math.max(1, Math.min(6, BD.L.extra + +d.d)); return redraw();   // (none: its tick box)
     case "bd-examfold": store.set("bdexam", bdExamOpen() ? "folded" : "open"); return redraw();
     case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)

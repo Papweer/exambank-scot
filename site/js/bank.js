@@ -52,7 +52,7 @@ function bkWrite(store, fn, { key = null, quiet = false } = {}) {
       if (over) return;
       over = true;
       if (key != null) ended();
-      if (!quiet && !bkWarned) { bkWarned = true; toast("This browser could not keep it: its storage may be full. Download a backup from My library."); }
+      if (!quiet && !bkWarned) { bkWarned = true; toast("Saving failed. The browser's storage may be full. Download a backup from My library before you close the tab to keep your changes."); }
       ok(false);
     };
     try {
@@ -89,7 +89,7 @@ if (bkChannel) bkChannel.onmessage = async ({ data }) => {
   const { store, key } = data || {};
   if (!BK.db || !["questions", "papers"].includes(store)) return;
   const rec = await bkReq(BK.db.transaction(store).objectStore(store).get(key)).catch(() => undefined);
-  if (store === "questions" && !rec && state.page === "edit" && typeof ED !== "undefined" && ED.id === key) return toast("This question was deleted in another tab: Save keeps it", null, "", true);   // (the one being edited here stays; ED: edit.js, once loaded)
+  if (store === "questions" && !rec && state.page === "edit" && typeof ED !== "undefined" && ED.id === key) return toast("This question was deleted in another tab. Save to keep it.", null, "", true);   // (the one being edited here stays; ED: edit.js, once loaded)
   if (store === "questions") { if (rec) BK.recs.set(key, rec); else BK.recs.delete(key); bkSync(key); }
   else bdPapersHeard(key, rec);
   if (state.page === "library") redraw();
@@ -243,7 +243,7 @@ const dtHolds = list => list.some(o => (o.t === "text" && o.paras?.some(p => p.r
                                        o.t === "table" && o.cells.some(c => dtHolds(c.children || [])));
 function dtWarnings(q = ED.q) {
   const out = [];
-  if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
+  if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No correct answer selected" }); return out; }
   if (!(q.parts || []).length || dtMarkedWhole(q)) {        // (a question of no parts, or marked as a whole: its own marks and marking)
     if (!q.marks) out.push({ key: "q", text: "The question has no marks" });
     if (!(dtMarkedWhole(q) ? Object.values(q.ms || {}) : [q.ms?.q]).some(r => r && dtHolds(r.objects || []))) out.push({ key: "q", text: "The question's marking is empty" });   // (marked whole: any of its rows)

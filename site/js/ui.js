@@ -37,7 +37,7 @@ const store = {                                            // the browser's stor
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) {                                        // -> whether it was kept
     try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); return true; }
-    catch { if (!this.said && $("#toasts")) { this.said = true; toast("This browser is not keeping your practice and settings: its storage is full or blocked", null, "", true); } return false; }
+    catch { if (!this.said && $("#toasts")) { this.said = true; toast("This browser is not saving your practice and settings: its storage is full or blocked", null, "", true); } return false; }
   },
   // A value every tab of the site shares, changed where it stands now, not as this tab last read it (another tab may
   // have written since); `into`, this tab's copy, made the stored value. -> the value stored
@@ -85,7 +85,7 @@ function saveFile(name, data, type, fallback) {            // (a file to the dow
 }
 const fileLoads = new Map();                              // (a script or a stylesheet of the site's, the first time it is needed)
 const loadFile = (tag, props) => new Promise((ok, fail) => {
-  const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); fail(new Error(`${props.src || props.href} did not load`)); } });
+  const el = Object.assign(document.createElement(tag), props, { onload: ok, onerror: () => { el.remove(); fail(new Error(`${props.src || props.href} failed to load`)); } });
   document.head.appendChild(el);
 });
 const loadScript = src => once(fileLoads, src, () => loadFile("script", { src }));
@@ -711,6 +711,6 @@ document.addEventListener("keydown", ev => {
   (ev.shiftKey ? stops.at(-1) : stops[0]).focus();
 });
 function copyText(text) {                                  // a link to the clipboard (or a word on copying it by hand)
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast("Link copied"), () => toast("Copy it from the box"));
-  else toast("Copy it from the box");
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast("Link copied"), () => toast("Copying failed. Copy the link from the box."));
+  else toast("Copying failed. Copy the link from the box.");
 }

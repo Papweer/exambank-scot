@@ -233,16 +233,16 @@ function tbOverlay(sf) {                                    // (edOverlay, after
   const cover = tbCover(G.t);
   g.H.forEach((row, e) => row.forEach((on, c) => {                                  // (a line inside a merged cell is not one)
     if (e > 0 && e < g.H.length - 1 && cover[e - 1][c] >= 0 && cover[e - 1][c] === cover[e][c]) return;
-    parts.push(`<div class="ed-tbl h ${on ? "on" : "off"}" data-axis="h" data-e="${e}" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[e]}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${on ? "Take this line away" : "Draw this line"} (drag: a row's height)"></div>`);
+    parts.push(`<div class="ed-tbl h ${on ? "on" : "off"}" data-axis="h" data-e="${e}" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[e]}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${on ? "Remove this line" : "Draw this line"} (drag to resize the row)"></div>`);
   }));
   g.V.forEach((col, e) => col.forEach((on, r) => {
     if (e > 0 && e < g.V.length - 1 && cover[r][e - 1] >= 0 && cover[r][e - 1] === cover[r][e]) return;
-    parts.push(`<div class="ed-tbl v ${on ? "on" : "off"}" data-axis="v" data-e="${e}" data-k="${r}" style="left:${G.cx[e]}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${on ? "Take this line away" : "Draw this line"} (drag: a column's width)"></div>`);
+    parts.push(`<div class="ed-tbl v ${on ? "on" : "off"}" data-axis="v" data-e="${e}" data-k="${r}" style="left:${G.cx[e]}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${on ? "Remove this line" : "Draw this line"} (drag to resize the column)"></div>`);
   }));
   // (bars along its top and left: a tap picks the column or the row, and on it picked, opens its menu)
   const whole = (a, k) => sel && (a === "c" ? sel.c0 === k && sel.c1 === k && sel.r0 === 0 && sel.r1 === G.t.rows.length - 1 : sel.r0 === k && sel.r1 === k && sel.c0 === 0 && sel.c1 === G.t.cols.length - 1);
-  G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${whole("c", c) ? "The column's menu" : "Pick this column"} (drag to move it)">${whole("c", c) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
-  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Pick this row"} (drag to move it)">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
+  G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${whole("c", c) ? "The column's menu" : "Select this column"} (drag to move)">${whole("c", c) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
+  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Select this row"} (drag to move)">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
   parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
   const right = G.cx[G.cx.length - 1], bottom = G.cy[G.cy.length - 1];   // (along its right side and its bottom: a column or a row added at the end)
   parts.push(`<button class="ed-tbadd col" data-tb="addcol" style="left:${right + 6}px;top:${G.cy[0]}px;height:${bottom - G.cy[0]}px" title="Add a column" aria-label="Add a column">${icon("plus")}</button>`,
@@ -331,7 +331,7 @@ const tbLine = (t, axis, k) => axis === "c" ? { r0: 0, r1: t.rows.length - 1, c0
 function tbMoveStart(p) {                                  // a bar dragged: its column or row picked, and moved if it can be
   const t = edObj(p.ref), col = p.axis === "c";
   if (t[col ? "cols" : "rows"].length < 2) return;
-  if (!tbMovable(t, p.axis, p.k)) return toast(`A merged cell runs across this ${col ? "column" : "row"}: split it first to move it`);
+  if (!tbMovable(t, p.axis, p.k)) return toast(`A merged cell spans this ${col ? "column" : "row"}. Split it first to move it.`);
   const one = tbLine(t, p.axis, p.k), r = p.sf.el.getBoundingClientRect();
   tbPickRange(p.ref, one, one);
   p.mv = { to: null, off: (col ? p.x - r.left : p.y - r.top) - (col ? p.G.cx : p.G.cy)[p.k] };   // (where in it it was taken)
@@ -426,12 +426,12 @@ function tbAction(v) {
   }
   if (v === "delrow" || v === "delcol") {
     const axis = v === "delrow" ? "r" : "c", [a, b] = s ? (axis === "r" ? [s.r0, s.r1] : [s.c0, s.c1]) : [0, -1];
-    if (!s) return toast(`Pick a cell in the ${axis === "r" ? "row" : "column"} first`);
-    if ((axis === "r" ? P.t.rows.length : P.t.cols.length) - (b - a + 1) < 1) return toast(`A table keeps one ${axis === "r" ? "row" : "column"} at least: delete the table instead`);
+    if (!s) return toast(`Select a cell in the ${axis === "r" ? "row" : "column"} first`);
+    if ((axis === "r" ? P.t.rows.length : P.t.cols.length) - (b - a + 1) < 1) return toast(`A table must have at least one ${axis === "r" ? "row" : "column"}. Delete the table instead.`);
     ED.tbSel = null;
     return edChange(q => { for (let k = b; k >= a; k--) tbDelete(T(q), axis, k); });
   }
-  if (v === "merge") { if (!s || (s.r0 === s.r1 && s.c0 === s.c1)) return toast("Pick two cells or more to merge them (a drag across them, or Shift-click)"); edChange(q => tbMerge(T(q), s)); return tbPickRange(ref, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }); }
+  if (v === "merge") { if (!s || (s.r0 === s.r1 && s.c0 === s.c1)) return toast("Select two or more cells to merge."); edChange(q => tbMerge(T(q), s)); return tbPickRange(ref, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }); }
   if (v === "split") return edChange(q => tbSplit(T(q), s || tbWhole(P.t)));
   if (v.startsWith("lines-")) return edChange(q => tbLines(T(q), s, v.slice(6)));
   if (v === "evencols" || v === "evenrows") return edChange(q => tbEven(T(q), v === "evencols" ? "c" : "r", s));
@@ -440,8 +440,8 @@ function tbMenu(r, axis) {                                  // a bar's menu (r: 
   if (!tbPicked()) return;
   const item = (v, ic, l) => `<button class="pop-item" data-tb="${v}">${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
   edPop({ getBoundingClientRect: () => r }, axis === "c"
-    ? `<div class="pop-list">${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}${item("evencols", "sliders", "Same widths")}<div class="pop-sep"></div>${item("delcol", "trash", "Delete the column")}</div>`
-    : `<div class="pop-list">${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("evenrows", "sliders", "Same heights")}<div class="pop-sep"></div>${item("delrow", "trash", "Delete the row")}</div>`);
+    ? `<div class="pop-list">${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}${item("evencols", "sliders", "Equal widths")}<div class="pop-sep"></div>${item("delcol", "trash", "Delete the column")}</div>`
+    : `<div class="pop-list">${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("evenrows", "sliders", "Equal heights")}<div class="pop-sep"></div>${item("delrow", "trash", "Delete the row")}</div>`);
 }
 function tbMenuItems() {                                    // the right-click menu's, for a picked table
   const P = tbPicked();
@@ -455,9 +455,9 @@ function tbMenuItems() {                                    // the right-click m
 // open while they are changed (tbWallsSync)
 const tbWhat = s => s.r0 === s.r1 && s.c0 === s.c1 ? `the cell in row ${s.r0 + 1}, column ${s.c0 + 1}` : `${(s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)} cells`;
 function tbWallsHtml(o, s) {
-  return `<div class="ed-fld"><span>Walls of ${tbWhat(s)}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
+  return `<div class="ed-fld"><span>Borders of ${tbWhat(s)}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
     const w = tbWallOf(o, s, side);
-    return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} wall's thickness"><i>pt</i></span></div>`;
+    return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} border thickness"><i>pt</i></span></div>`;
   }).join("")}</div></div>`;
 }
 function tbWallsSync(skip) {                                // the open menu's checks and thicknesses as the table now has them
@@ -477,13 +477,13 @@ function tbPanelHtml(o) {                                   // the panel for a p
   const lines = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
   const field = (lbl, axis, k, v) => `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-tbsize="${axis}" data-k="${k}" value="${edNum(v)}"><i>pt</i></span></label>`;
   const sizes = s ? `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>` : "";
-  const walls = s ? `<button class="btn sm ed-wallsbtn" data-tb="walls" aria-haspopup="true">Walls${icon("down", "caret")}</button>` : "";   // (its four in a menu: tbWallsHtml)
-  return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Picked: ${what}.` : "Click it again to pick a cell, drag across cells for several."} Tap a line on it to draw it or take it away; drag a line to resize.</p>
+  const walls = s ? `<button class="btn sm ed-wallsbtn" data-tb="walls" aria-haspopup="true">Borders${icon("down", "caret")}</button>` : "";   // (its four in a menu: tbWallsHtml)
+  return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Selected: ${what}.` : "Click again to select a cell, or drag across cells to select several."} Tap a line to add or remove it, or drag it to resize.</p>
     ${sizes}
     <div class="ed-fld"><span>Lines</span><div class="ed-btnrow">${lines}</div></div>
     ${walls}
     <div class="ed-fld"><span>Cells</span><div class="ed-btnrow">${btn("Merge", "group", { sm: true, attrs: `data-tb="merge" ${s && !(s.r0 === s.r1 && s.c0 === s.c1) ? "" : "disabled"}` })}${btn("Split", "ungroup", { sm: true, attrs: `data-tb="split" ${merged ? "" : "disabled"}` })}
-      ${btn("Same widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
+      ${btn("Equal widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-tb]");

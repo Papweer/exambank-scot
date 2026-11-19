@@ -26,8 +26,8 @@ function browseFilters() {
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn)
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
-      opts: [["yes", "Challenging", "One that most candidates find hard"], ["no", "Normal", "One that most candidates manage"]],   // (an estimate where a year has no report)
-      info: "How candidates do on a part: from Qualifications Scotland's statistics and course reports where they say, else the site's estimate. Challenging: most find it hard. Normal: most manage it." }] : []),
+      opts: [["yes", "Challenging", "Fewer than half of candidates got it right"], ["no", "Normal", "Most candidates got it right"]],   // (an estimate where a year has no report)
+      info: "How well candidates performed on a part. If more than 50% lost marks, it is marked as challenging.", infoSub: "Difficulties for questions without a course report are estimated and may be inaccurate." }] : []),
     ...(labelled("routine") ? [{ id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
              ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
@@ -38,7 +38,7 @@ function browseFilters() {
     ...(commandsUsed.length ? [{ id: "cmd", name: "Command words", group: "content", opts: commandsUsed, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
     { id: "inpaper", name: "Your paper", group: "work", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
-    { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
+    { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, not marked"]],
       get: e => recState(e.id) },
     { id: "starred", name: "Starred", group: "saved", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
     { id: "mine", name: "Your own questions", group: "saved", dynamic: true, opts: [["yes", "Your own questions"]], get: e => e.local ? "yes" : "no" },
@@ -98,7 +98,7 @@ function searchReady() {
     if (state.page === "browse" && B.q.trim()) { updateFilters(); updateResults(); renderMore(); }
   }, err => {
     course.searchIn = false;
-    if (!course.searchSaid) { course.searchSaid = true; toast(`Could not load ${course.title}'s question words for the search (${err.message})`); }
+    if (!course.searchSaid) { course.searchSaid = true; toast(`Search for ${course.title} failed to load (${err.message})`); }
   });
 }
 document.addEventListener("focusin", ev => { if (ev.target.id === "b-q") searchReady(); });
@@ -140,7 +140,7 @@ function counts(f, st = B) {                                // choice -> how man
 const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l, tip]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="f-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
 function yearChips(f, s) {                                 // the newest course version, the two newest, all the years
   const firsts = C.series.slice(0, 2).map(sr => Math.min(...C.entries.filter(e => seriesOf(e) === sr).map(year))).filter(Number.isFinite);
-  const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} on)` : `${y} on`]), [f.lo, "All years"]]
+  const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} onwards)` : `${y} onwards`]), [f.lo, "All years"]]
     .filter(([y], i, all) => all.findIndex(x => x[0] === y) === i);
   return `<div class="chips b-quick">${chips.map(([lo, l]) => `<button class="chip" data-act="f-years" data-v="${lo}" aria-pressed="${s.lo === lo && s.hi === f.hi}">${l}</button>`).join("")}</div>`;
 }
@@ -179,8 +179,8 @@ function relsHtml(c, s, st = B) {
       || `<p class="hint">No relationship matches.</p>`}</div>`;
 }
 // a filter's heading, with its explanation (info: an icon showing it on hover, or on a tap)
-const infoTip = text => `<button type="button" class="b-info" aria-label="${esc(text)}" data-tip="${esc(text)}">${icon("info")}</button>`;
-const filterSection = (f, st = B) => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info) : ""}${isOn(f, st) ? `<button class="b-reset" data-act="f-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f, st)}</div></section>`;
+const infoTip = (text, sub = "") => `<button type="button" class="b-info" aria-label="${esc(sub ? `${text} ${sub}` : text)}">${icon("info")}<span class="b-tip">${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+const filterSection = (f, st = B) => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info, f.infoSub) : ""}${isOn(f, st) ? `<button class="b-reset" data-act="f-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f, st)}</div></section>`;
 const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
 function chipsOf(list, st = B) {                           // the choices in use, each a chip that removes it (a unit's every topic: the unit)
   const out = [];
@@ -340,11 +340,11 @@ function countText(n) {
   const found = e => words().every(w => hay(e).includes(w));
   if (words().length && FILTERS.some(f => isOn(f))) {     // (matches the filters hide)
     const all = pool().filter(e => found(e) && passes(e, null, { sel: {} })).length - n;
-    if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
+    if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more hidden by filters. Search all</button>`;
   }
   if (words().length && !offChosen()) {                    // (and those in questions off the course: shown when its unit is chosen)
     const off = pool().filter(e => e.in_spec === "no" && found(e) && passes(e, null, B, true)).length;
-    if (off) out += ` · <button class="btn-text" data-act="b-search-off">${off} in questions not on the current course: show them</button>`;
+    if (off) out += ` · <button class="btn-text" data-act="b-search-off">${off} more not on the current course. Show them</button>`;
   }
   return out;
 }
@@ -363,7 +363,7 @@ function bulkHtml(items) {                                 // the selection's ba
   if (!B.selecting) return "";
   const n = B.picked.size;
   return `<div class="b-bulk${n ? " has" : ""}" role="region" aria-label="Selection"><span><b>${n}</b> selected${n ? ` · ${plural(marksOf([...B.picked]), "mark")}` : ""}</span>
-    ${btn("Select this page", "", { kind: "ghost", sm: true, attrs: `data-act="b-all" data-ids="${items.map(e => e.id).join(" ")}" title="Select this page (Ctrl+A: every result)"` })}
+    ${btn("Select this page", "", { kind: "ghost", sm: true, attrs: `data-act="b-all" data-ids="${items.map(e => e.id).join(" ")}" title="Select this page (Ctrl+A for all results)"` })}
     ${n ? btn("Clear", "", { kind: "ghost", sm: true, attrs: 'data-act="b-none"' }) : ""}<span class="grow"></span>
     ${btn("Practise these", "practice", { sm: true, kind: state.adding ? "" : "primary", attrs: `data-act="b-bulk-practise" ${n ? "" : "disabled"}` })}${state.adding ? btn(`Add ${n || ""} to the paper`, "plus", { kind: "primary", sm: true, attrs: `data-act="b-bulk-add" ${n ? "" : "disabled"}` }) : ""}</div>`;
 }
@@ -534,7 +534,7 @@ function updateResults(head = false) {                     // the results (and t
   else $("#b-count").innerHTML = countText(items.length);
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
-      <p>Remove a filter, or search for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="f-clear"' }) : ""}</div>`;
+      <p>Try removing a filter or searching for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="f-clear"' }) : ""}</div>`;
   $("#b-pager").innerHTML = pagerHtml(items.length);
   $("#b-bulkslot").innerHTML = bulkHtml(shown);
   observeThumbs(res);
@@ -583,7 +583,7 @@ function fillDesks(root) {                                 // question and schem
       else if (scheme) schemeInto(desk, q, base, { pad: 14 });
       else sheetInto(desk, drawQuestion(q, cutsOf(id, base)), { pad: 20 });
       fit(desk.parentElement);
-    }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
+    }, () => { desk.innerHTML = `<p class="hint">This question failed to load.</p>`; });
   }
 }
 // a question's Edit: yours, Edit; the bank's, Edit a copy (or, when you have one, Edit your copy and another)
@@ -830,7 +830,7 @@ document.addEventListener("click", ev => {
     case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); refreshPicks(); return picksDone();
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": return addPicked();
-    case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: filterMatch(), onCourse: filterOnCourse() }); }
+    case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you selected in Browse`, match: filterMatch(), onCourse: filterOnCourse() }); }
     case "b-open": if (t.tagName === "A" && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (the browser's: a tab or a window)
       ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
     case "b-close": B.preview = null; return updateResults();

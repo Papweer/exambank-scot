@@ -66,7 +66,7 @@ const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Un
 const dtWhose = key => key === "q" ? "the question" : label(key);
 function dtMarksHtml(key) {                                 // (the number alone: what it counts is named beside it, the
   const p = key === "q" ? ED.q : dtPart(ED.q, key), n = p.marks || 0;   //  maintainer's bug list, 2026-11-10)
-  return `<span class="stepper">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${n ? "" : "disabled"}`)}<output aria-label="${plural(n, "mark")}">${n}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
+  return `<span class="stepper">${iconbtn("minus", "Remove a mark", `data-dt-act="marks" data-k="${key}" data-d="-1" ${n ? "" : "disabled"}`)}<output aria-label="${plural(n, "mark")}">${n}</output>${iconbtn("plus", "Add a mark", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
 }
 // the skills it tests besides its topic: those chosen, and Add or Change for a menu of the course's, as Relationships
 // (the maintainer, 2026-11-06: AH Chemistry's ten as chips ran long)
@@ -103,7 +103,7 @@ function dtDepsHtml(key) {                                  // the earlier parts
   const p = dtPart(ED.q, key), earlier = dtEarlier(ED.q, key), on = p.depends_on || [], named = esc(on.map(label).join(" and "));
   if (!earlier.length) return `<p class="hint">The first part depends on no other.</p>`;
   return `<div class="chips dt-deps">${earlier.map(l => `<button class="chip" data-dt-act="dep" data-k="${key}" data-v="${l}" aria-pressed="${on.includes(l)}">${esc(label(l))}</button>`).join("")}</div>
-    ${on.length ? `<label class="ed-fld dt-given"><span>When ${named} ${on.length > 1 ? "are" : "is"} removed, the info that is put in ${on.length > 1 ? "their" : "its"} place:</span>
+    ${on.length ? `<label class="ed-fld dt-given"><span>If ${named} ${on.length > 1 ? "are" : "is"} removed, this is printed in ${on.length > 1 ? "their" : "its"} place:</span>
       <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The result from ${named}">${esc(runsText(p.given))}</textarea>
       ${p.given?.length ? `<span class="dt-givenp" data-k="${key}"></span>` : ""}</label>` : ""}`;
 }
@@ -140,13 +140,13 @@ function dtLine(q = ED.q) {                                 // the question in a
           q.type === "mcq" ? (q.answer ? (q.ticks ? "answer chosen" : `answer ${q.answer}`) : "no answer chosen") : "", warn.length ? `${plural(warn.length, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ");
 }
 function dtTopHtml() {                                    // the line over the question, opening its details' window
-  return `<button class="dt-topline" data-dt-act="top" aria-haspopup="dialog" aria-expanded="${DT.top}" title="The question's details, and every part's">${icon("sliders")}<b>This question</b><span>${dtLine()}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
+  return `<button class="dt-topline" data-dt-act="top" aria-haspopup="dialog" aria-expanded="${DT.top}" title="Question details">${icon("sliders")}<b>This question</b><span>${dtLine()}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
 }
 function dtCardHtml() {                                   // the window's: the question's facts in its title line, then every part's
   const q = ED.q;                                           //  (the maintainer's layout, 2026-11-04: no summary box; Show the original in ⋯)
   const mcq = q.type === "mcq", m = q.meta || {};
   const facts = [sectioned() ? sectionName(C.byId[q.id] || q) : "", plural(q.marks || 0, "mark"), C.tax.units[m.unit] || ""].filter(Boolean).map(esc).join(" · ");
-  const answer = mcq ? `<div class="ed-fld"><span>The right answer</span><div class="answer-opts">${edLetters(q).map((l, i) => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${edLetterName(q, l, i)}</button>`).join("")}</div></div>` : "";
+  const answer = mcq ? `<div class="ed-fld"><span>The correct answer</span><div class="answer-opts">${edLetters(q).map((l, i) => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${edLetterName(q, l, i)}</button>`).join("")}</div></div>` : "";
   const reset = !ED.isNew && (edDirty() || ED.undo.length) ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : "";
   const own = mcq || ptWhole(q) || dtMarkedWhole(q), warn = dtWarnHtml(q);
   return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${facts}</span><span class="grow"></span>${reset}${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
@@ -202,7 +202,7 @@ function dtPartHtml(key) {
   if (!p) return "";
   const kids = q.parts.filter(x => x.parent === key), total = sum(q.parts.filter(x => x.label.startsWith(`${key}.`) && x.marks != null), x => x.marks);
   const head = `<div class="ed-phead"><b>Part ${esc(label(key))}</b>${kids.length ? `<span class="dim">a lead-in · ${plural(total, "mark")}</span>` : dtMarksHtml(key)}</div>`;
-  if (kids.length) return `<div class="ed-details">${head}<p class="hint">A lead-in: its sub-parts carry the marks.</p><div class="dt-kids">${kids.map(k => `<button class="dt-kid" data-pt="pick" data-k="${k.label}"><b>${esc(label(k.label))}</b><span class="dim">${esc(dtSummaryLine(k.label) || "lead-in")}</span>${icon("right")}</button>`).join("")}</div></div>`;
+  if (kids.length) return `<div class="ed-details">${head}<p class="hint">A lead-in. Its sub-parts have the marks.</p><div class="dt-kids">${kids.map(k => `<button class="dt-kid" data-pt="pick" data-k="${k.label}"><b>${esc(label(k.label))}</b><span class="dim">${esc(dtSummaryLine(k.label) || "lead-in")}</span>${icon("right")}</button>`).join("")}</div></div>`;
   return `<div class="ed-details">${head}<div class="dt-fields">${dtFieldsHtml(key, true)}</div></div>`;
 }
 const dtDepth = key => key.split(".").length - 1;
@@ -213,7 +213,7 @@ const dtDepth = key => key.split(".").length - 1;
 function dtMarksAt(rect, key) {
   const now = () => (key === "q" ? ED.q : dtPart(ED.q, key))?.marks || 0;
   edBegin();
-  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${iconbtn("minus", "One mark less", 'data-mk="-1"')}<output aria-live="polite"></output>${iconbtn("plus", "One mark more", 'data-mk="1"')}</span>`, "dt-markpop ed-ownkeys");
+  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${iconbtn("minus", "Remove a mark", 'data-mk="-1"')}<output aria-live="polite"></output>${iconbtn("plus", "Add a mark", 'data-mk="1"')}</span>`, "dt-markpop ed-ownkeys");
   const out = $("output", pop), less = $('[data-mk="-1"]', pop);
   const show = () => { out.textContent = plural(now(), "mark"); less.disabled = !now(); };
   const step = d => { if (d < 0 && !now()) return; dtSetMarks(ED.q, key, d); edFitRows(); edRefresh(); show(); };

@@ -10,7 +10,7 @@
 // outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and vector figures, stay
 // sharp. A zoom goes with a redraw, except Practice's question drawn again as it is answered (zmCarry).
 const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
-const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Back to its size"></button>`;
+const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Reset zoom"></button>`;
 
 // An item's view: its box, the content moved in it (its first child), the zoom k (1 to 6) and the shift t (px) about c,
 // the content's transform-origin in the box. Points are the screen's (the box moves as it widens), the box's own only

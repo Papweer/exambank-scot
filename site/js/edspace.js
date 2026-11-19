@@ -155,15 +155,15 @@ function spPropsHtml() {
   const one = spOne(), sp = spGet(one);
   if (!one) {                                               // (several picked, spaces among them: how many, and Delete)
     const n = ED.spaces.length + ED.sels.length;
-    return `<div class="ed-props"><div class="ed-phead"><b>${n} things</b><span class="dim">${plural(ED.spaces.length, "answer space")} among them</span></div>
+    return `<div class="ed-props"><div class="ed-phead"><b>${n} items</b><span class="dim">${plural(ED.spaces.length, "answer space")} among them</span></div>
       <div class="ed-pacts">${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
   }
   if (!sp) return "";
   const where = one.key === "stem" ? "the question" : label(one.key), book = sp.own && spBooklet();
   return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
-    ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="How it is ruled">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
+    ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="Ruling">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
-    <span class="ed-spstep">${iconbtn("minus", "A line less", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spSize(sp.h, sp.st))}</b>${iconbtn("plus", "A line more", 'data-ed="spstep" data-d="1"')}</span>
+    <span class="ed-spstep">${iconbtn("minus", "Remove a line", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spSize(sp.h, sp.st))}</b>${iconbtn("plus", "Add a line", 'data-ed="spstep" data-d="1"')}</span>
     <div class="ed-pacts">${book ? "" : btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
 }
 
@@ -176,7 +176,7 @@ function spSheet(el, q, key, left, s) {
   el._sp = { key, s, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };
   if (!ED.showOrig) {
     const one = (i, top, h) => `<div class="ed-sp${h ? "" : " ed-spzero"}" data-i="${i}" style="left:${el._sp.x * s}px;width:${el._sp.w * s}px;top:${top * s}px;height:${h * s}px">
-      <span class="ed-tag">Answer space</span><span class="ed-spgrip" title="Drag to make it taller or shorter"><i></i><b></b></span></div>`;
+      <span class="ed-tag">Answer space</span><span class="ed-spgrip" title="Drag to resize"><i></i><b></b></span></div>`;
     el.insertAdjacentHTML("beforeend", `<div class="ed-spaces">${inner.map((sp, i) => one(i, ED_PAD + sp.y, sp.h)).join("")}${holder ? one("own", el._sp.top, holder.space || 0) : ""}</div>`);
   }
   if (holder) spPaint(el, holder.space || 0, holder.space_style || null);
@@ -203,7 +203,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
   if (!keep && !spLong(h)) return f?.remove();             //  middle of one shown whole, a click trimming it again)
   if (!f) { f = document.createElement("button"); f.className = "ed-spunfold"; e.appendChild(f); }
   Object.assign(f.dataset, { ed: keep ? "spunfold" : "spfold" });
-  f.title = keep ? "Show this answer space whole" : "Trim this answer space";
+  f.title = keep ? "Show full answer space" : "Trim this answer space";
   Object.assign(f.style, { top: `${(keep ? keep[0] : (vh - SP_FOLD) / 2) * L.s}px`, height: `${SP_FOLD * L.s}px` });
   f.innerHTML = `<span>Answer space · ${esc(spSize(h, st))}</span>`;
 }
@@ -265,9 +265,9 @@ const spNearest = (places, line) => places.reduce((a, p) => Math.abs(p.line - li
 // Add › Answer space: where the click put it (edAddAt's place), three ruled lines, picked
 function spAdd(at) {
   const [kind, key] = edSplit(at.fk), holder = spHolder(key), book = spBooklet();
-  if (kind !== "q" || ED.q.type === "mcq") return toast(kind !== "q" ? "An answer space goes in the question, not its marking" : "A multiple-choice question is answered in the grid");
-  if (book && !holder) return toast("This course is answered in a booklet: a part's space there is the one under it");
-  if (book && holder.space > 0) return toast("This course is answered in a booklet: this part has its space there");
+  if (kind !== "q" || ED.q.type === "mcq") return toast(kind !== "q" ? "Answer spaces can only be added to the question, not the marking." : "Multiple-choice questions are answered in the grid.");
+  if (book && !holder) return toast("In this course, answers go in a booklet: each part has one answer space.");
+  if (book && holder.space > 0) return toast("In this course, answers go in a booklet: this part already has its answer space.");
   const sf = edSurfaceOf({ fk: at.fk }), place = spNearest(spPlacesIn(sf, key, null, !!holder && !(holder.space > 0)), at.line);
   const st = book ? null : spRuling("lines", key, ED.q), h = st ? round2(2 * SP.first + 2 * SP.pitch) : 3 * BD_LINE;
   let ref = null;
@@ -341,14 +341,14 @@ function spPutAll(key, place, spaces) {
 }
 function spPaste(spaces, at) {
   const [kind, key] = edSplit(at.fk);
-  if (kind !== "q" || !spPiece(key)) return toast(kind !== "q" ? "An answer space goes in the question, not its marking" : "A multiple-choice question is answered in the grid");
+  if (kind !== "q" || !spPiece(key)) return toast(kind !== "q" ? "Answer spaces can only be added to the question, not the marking." : "Multiple-choice questions are answered in the grid.");
   const holder = spHolder(key), own = !!holder && !(holder.space > 0);
-  if (spBooklet() && !own) return toast("This course is answered in a booklet: a part's space there is the one under it");
+  if (spBooklet() && !own) return toast("In this course, answers go in a booklet: each part has one answer space.");
   spPutAll(key, spNearest(spPlacesIn(edSurfaceOf({ fk: at.fk }), key, null, own), at.line), spBooklet() ? spaces.slice(-1) : spaces);
 }
 function spDuplicate() {                                    // (each under itself, the last picked's piece: one inside, under it)
   const ref = ED.spaces.at(-1), sp = spGet(ref);
-  if (!sp || spBooklet()) return spBooklet() && toast("This course is answered in a booklet: a part has one space there");
+  if (!sp || spBooklet()) return spBooklet() && toast("In this course, answers go in a booklet: each part has one answer space.");
   const sf = edSurfaceOf({ fk: `q:${ref.key}` });
   spPutAll(ref.key, sp.own ? { y: spPlacesIn(sf, ref.key, null, false).at(-1).y } : { y: round2(sp.o.y + sp.o.h) }, ED.spaces.filter(r => r.key === ref.key).map(spCopyOf));
 }

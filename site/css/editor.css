@@ -559,8 +559,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-ohead { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 4px 2px; }
 .ed-otitle { font-weight: 600; }
 .ed-ototal { color: var(--subtext0); font-size: .86em; font-variant-numeric: tabular-nums; }
-.ed-ohelp { display: inline-flex; color: var(--overlay1); cursor: help; }
-.ed-ohelp .icon { width: 16px; height: 16px; }
 .ed-orows { position: relative; display: flex; flex-direction: column; }
 .ed-orow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 4px 2px calc(8px + var(--d, 0) * 16px); border-radius: 8px;
            outline: none; cursor: pointer; transition: transform .14s ease; }

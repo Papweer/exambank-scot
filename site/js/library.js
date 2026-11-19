@@ -33,7 +33,7 @@ function lbQuestion(e) {
   return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div>${badge}</div>
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>
-      ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The bank's question has changed</span>` : ""}
+      ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The original question has changed</span>` : ""}
       <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i><span class="oneline">${esc(shortTopic(e.topics[0]))}</span></span>
       <span>${plural(e.marks, "mark")} · changed ${dayWord(e.modified)}</span></div>
     <div class="lb-acts">${sel ? "" : `${btn("Edit", "edit", { sm: true, attrs: `data-act="edit" data-id="${e.id}"` })}${lbMore(key)}`}</div></div>`;
@@ -47,9 +47,9 @@ function lbFind() {
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
 // (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor)
-const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "This browser is not keeping your questions (its site data may be blocked, or this is a private window): download them before you leave."
-  : lbSafari() ? "Your questions are stored on this device, and Safari deletes them after 7 days without a visit: download a backup to keep them, or to import them on another device."
-  : "Your questions are stored on this device. To move them to another, download a backup and import it there."}</span>
+const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them."
+  : lbSafari() ? "Your questions are stored on this device, and Safari will delete them after 7 days of inactivity. Download a backup to preserve them, or to import them on another device."
+  : "Your questions are stored on this device. To transfer them to another device, download a backup and import it there."}</span>
   ${btn("Download backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
@@ -61,7 +61,7 @@ function lbSection(kind) {
   let body;
   if (!all.length) body = isPaper
     ? panel("", `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No saved papers yet</h2><p>Papers you save in the builder appear here.</p>${btn("Start a paper", "plus", { kind: "primary", attrs: 'data-act="lb-new"' })}</div>`)
-    : panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2><p>Edit a question in the bank and your copy is kept here, or start a new one.</p>
+    : panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2><p>Questions you edit or create appear here.</p>
         <div class="row">${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}${btn("New question", "plus", { attrs: 'data-act="new-question"' })}</div></div>`);
   else if (isPaper) body = panel("", items.map(lbPaper).join(""), { cls: `list${sel ? " lb-selecting" : ""}`, flush: true });
   else body = `${lbFind()}${items.length ? `<div class="lb-cards${sel ? " lb-selecting" : ""}">${items.map(lbQuestion).join("")}</div>` : `<p class="hint lb-none">None of your questions match.</p>`}`;
@@ -95,10 +95,10 @@ async function lbImported(files) {
   const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too)
   const fresh = took.filter(t => t && !t.same), here = fresh.filter(t => t.course.id === C.id), there = fresh.filter(t => t.course.id !== C.id), bad = took.filter(t => !t).length + other;
   const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);
-  const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} this site cannot read left out` : "",
+  const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} could not be read and ${refused === 1 ? "was" : "were"} skipped` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
     bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
-  toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
+  toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "These questions are already in your library.", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
   if (added || took.some(Boolean)) redraw();
 }
 const shortName = c => `${LEVELS.find(l => l[1] === c.level)?.[2] || c.level} ${subjectName(c.subject)}`;   // ("H Physics": another course)
@@ -135,7 +135,7 @@ function lbDelete(keys) {                                  // (papers and questi
   const uses = basket => basket.some(id => ids.includes(id)), saved = lbPapers().filter(p => p.id !== BD.current && uses(p.snap.basket));
   const using = [...(uses(state.basket) ? [`“${BD.title}”, being built`] : []), ...saved.map(p => `“${p.title}”`)];
   if (using.length) return dialog(ids.length === 1 ? "Delete a question a paper uses?" : "Delete questions papers use?",
-    `<p>${esc(using.join(", "))} ${using.length === 1 ? "uses" : "use"} ${ids.length === 1 ? "it" : "some of them"}: deleting takes ${ids.length === 1 ? "it" : "them"} out of ${using.length === 1 ? "that paper" : "those papers"} too.</p>`,
+    `<p>${esc(using.join(", "))} ${using.length === 1 ? "uses" : "use"} ${ids.length === 1 ? "it" : "some of them"}. Deleting also removes ${ids.length === 1 ? "it" : "them"} from ${using.length === 1 ? "that paper" : "those papers"}.</p>`,
     [["Keep", "", null], ["Delete", "danger", () => lbDeleteNow(keys)]]);
   if (keys.length > 1) return dialog(`Delete ${plural(keys.length, keys.every(k => k.startsWith("paper:")) ? "paper" : keys.every(k => k.startsWith("q:")) ? "question" : "item")}?`, "",   // (several: asked first)
     [["Keep", "", null], ["Delete", "danger", () => lbDeleteNow(keys)]]);
@@ -179,7 +179,7 @@ function lbRenameQuestion(id) {
     redraw();
   };
   dialog("Rename the question", `<label class="field wide"><span class="sr">The question's name</span><input type="text" id="lb-qrename" maxlength="120" value="${esc(name)}" autocomplete="off"></label>
-    <p class="hint">Left empty, it is called as it was made: ${esc(bkDefaultLabel(e, true))}.</p>`, [["Cancel", "", null], ["Rename", "primary", done]]);
+    <p class="hint">If left empty, its original name is used: ${esc(bkDefaultLabel(e, true))}.</p>`, [["Cancel", "", null], ["Rename", "primary", done]]);
   const input = $("#lb-qrename");
   input.oninput = () => { name = input.value; };
   input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
@@ -231,7 +231,7 @@ document.addEventListener("click", ev => {
         ${popItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${popItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const inPaper = state.basket.includes(id);
       return openPop(t, `<div class="pop-list">${popItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${popItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}${popItem(`data-act="lb-qrename" data-v="${id}"`, "Rename", "text")}
-        ${popItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${popItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+        ${popItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Remove from the paper" : "Add to the paper", inPaper ? "check" : "plus")}${popItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
         ${popItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${popItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
     case "lb-add": return toggleBasket(d.v);

@@ -19,7 +19,7 @@ const edLinked = new Set();                                 // (the bank questio
 let edNoStoreSaid = false;
 function editQuestion(id) {                                  // (the same question as before: where it was left, its undo too)
   if (!C.byId[id]) return;
-  if (!BK.db && !edNoStoreSaid) { edNoStoreSaid = true; toast("This browser is not keeping your questions: what you save lasts this visit only. Download them from My library before you leave.", null, "", true); }
+  if (!BK.db && !edNoStoreSaid) { edNoStoreSaid = true; toast("Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them.", null, "", true); }
   ED.back = { page: state.page, arg: state.arg, name: BACK_NAMES[state.page] || (state.page === "question" ? "The question" : state.page === "practice" ? "Practice" : "Back") };
   go("edit", id);
 }
@@ -42,7 +42,7 @@ function renderEdit(main, id) {
   if (!e) { LB.toMine = true; return redirect("library", NOT_HERE); }
   if (state.mode === "phone") {
     main.innerHTML = `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>Editing needs a bigger screen</h2>
-      <p>Questions are edited on a tablet, a laptop or a desktop. On a phone they can be viewed and practised.</p>${btn("Back", "left", { attrs: 'data-act="back"' })}</div>`;
+      <p>Questions can be edited on a tablet, a laptop or a desktop.</p>${btn("Back", "left", { attrs: 'data-act="back"' })}</div>`;
     return;
   }
   if (ED.id !== id || ED.course !== C.id || !ED.q) {       // (another question, or another course's of its id: the one open kept as a
@@ -67,7 +67,7 @@ function renderEdit(main, id) {
   if (ED.draftAt) {                                         // (a draft put back: said, with a way to throw it away)
     const at = ED.draftAt;
     ED.draftAt = null;
-    toast(`Your changes not saved, from ${edWhen(at)}, are back`, () => { edRestore(ED.saved); bkDropDraft(ED.id, ED.course); }, "Discard them");
+    toast(`Restored your unsaved changes from ${edWhen(at)}`, () => { edRestore(ED.saved); bkDropDraft(ED.id, ED.course); }, "Discard them");
   }
   if (ED.typeFirst) {
     ED.typeFirst = false;
@@ -114,7 +114,7 @@ const edInsBtn = (k, ico, name, title) => `<button class="btn ghost ed-tb ed-ins
 const edTextTools = () => `${txStyleBtns("data-tx")}
   ${txCoded() ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="${TX_CODE_TITLE}"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
   ${edInsBtn("maths", icon("maths"), "Inline formula", "Inline formula (Ctrl+M)")}${edInsBtn("sym", `<span class="ed-omega">Ω</span>`, "Symbols", "Symbols")}${edSep()}
-  <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Size and colour" title="Size and colour: of the words highlighted, and where a paragraph's lines after the first start">Aa</button>
+  <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Text style" title="Text style">Aa</button>
   <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
 const txAlignHtml = () => `<div class="pop-pad"><div class="tabs ed-talign" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, t]) =>
   `<button role="radio" data-tx="align" data-v="${v}" aria-selected="${(txToolsState()?.align || "l") === v}" title="${t}" aria-label="${t}">${icon(ic)}</button>`).join("")}</div></div>`;
@@ -129,26 +129,26 @@ function edPageHtml() {
         <span class="grow"></span>
         ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-ed="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-ed="redo"')}
         ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"', "ea-txonly")}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"', "ea-txonly")}${edSep()}
-        ${iconbtn("clock", "Versions: earlier versions, and the bank's question", 'data-ed="versions" aria-haspopup="true"')}${iconbtn("more", "More: show the original, discard changes", 'data-ed="more" aria-haspopup="true"')}
+        ${iconbtn("clock", "Versions", 'data-ed="versions" aria-haspopup="true"')}${iconbtn("more", "More", 'data-ed="more" aria-haspopup="true"')}
         <span class="ed-status" data-ed-status></span>${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}
         <span class="ea-drawers"><button class="btn ea-propsbtn" data-ed="drawer" data-v="item" aria-pressed="false">${icon("sliders")}<span class="lbl">Details</span></button></span></div>
       <div class="ea-row ea-tools" role="toolbar" aria-label="Tools">
-        <div class="ea-group ed-addgroup">${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"], ["space", "Answer space"]].filter(([k]) => k !== "space" || ED.q.type !== "mcq").map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}" title="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
-          <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button></div>
+        <div class="ea-group ed-addgroup">${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"], ["space", "Answer space"]].filter(([k]) => k !== "space" || ED.q.type !== "mcq").map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}" title="Add ${/^[aeiou]/i.test(l) ? "an" : "a"} ${l.toLowerCase()}"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
+          <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button></div>
         <span class="grow"></span>
-        <div class="ea-group ea-objs">${edTool("select", "Several", "Pick several: each tap or click adds one or takes it away (as Shift-click)", 'data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false"', "ed-severalbtn")}${edTool("group", "Group", "Group (Ctrl+G)", 'data-ed="group"')}${edTool("ungroup", "Ungroup", "Ungroup (Ctrl+Shift+G)", 'data-ed="ungroup"')}${edTool("dup", "Duplicate", "Duplicate (Ctrl+D)", 'data-ed="dup"')}${edTool("trash", "Delete", "Delete", 'data-ed="delete"')}</div>
+        <div class="ea-group ea-objs">${edTool("select", "Several", "Select multiple (as Shift-click)", 'data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false"', "ed-severalbtn")}${edTool("group", "Group", "Group (Ctrl+G)", 'data-ed="group"')}${edTool("ungroup", "Ungroup", "Ungroup (Ctrl+Shift+G)", 'data-ed="ungroup"')}${edTool("dup", "Duplicate", "Duplicate (Ctrl+D)", 'data-ed="dup"')}${edTool("trash", "Delete", "Delete", 'data-ed="delete"')}</div>
         ${edSep()}${edTool("magnet", "Snap", "Snap to edges, centres, baselines and the printed place (hold Alt to move freely)", 'data-ed="snap" aria-pressed="true"', "ed-snapbtn")}
-        <span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span></div>
-      <div class="ea-row ea-props"><div class="ea-pick" data-ed-panel="props" aria-label="What is picked"></div>
+        <span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to window" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span></div>
+      <div class="ea-row ea-props"><div class="ea-pick" data-ed-panel="props" aria-label="Selection"></div>
         <div class="ea-group ea-text" role="group" aria-label="The text's tools">${edTextTools()}</div><span class="ed-tnote" data-ed-tnote></span>
-        <span class="grow"></span><span class="ea-typehint">A click away or Esc ends typing</span></div></div>
+        <span class="grow"></span><span class="ea-typehint">Click away or press Esc to stop typing</span></div></div>
     <div class="ea-body">
       <div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
-        <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes, between the parts on the page · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
-        <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
+        <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click between parts to place the part · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
+        <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click items to select or deselect them · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
         <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div>
-        ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim Answer Space" title="Trim Answer Space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
+        ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim answer space" title="Trim answer space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
       <aside class="ea-side" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <section class="panel ea-dpanel"><div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></section>
         <section class="panel ea-ppanel"><div class="ed-outline" data-ed-panel="parts" aria-label="Parts"></div></section></aside></div>
@@ -169,7 +169,7 @@ function edPageChrome() {                                   // (the title; typin
   const arm = $(".ed-armstrip");
   for (const b of $$('.ed-addgroup [data-ed="add"]')) b.setAttribute("aria-pressed", String(ED.arming === b.dataset.v));
   arm.hidden = !ED.arming;
-  if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap where the ${ED_ADD[ED.arming].toLowerCase()} goes: before or after what is there · Esc to cancel`;
+  if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap to place the ${ED_ADD[ED.arming].toLowerCase()} · Esc to cancel`;
   $(".ed-placestrip").hidden = !ED.placing;
   const tn = $("[data-ed-title] .ea-tname");               // (not while it is renamed: its field in its place)
   if (tn && tn.textContent !== edTitleText()) tn.textContent = edTitleText();
@@ -190,7 +190,7 @@ function edPageChrome() {                                   // (the title; typin
   document.documentElement.style.setProperty("--ea-top-h", `${$(".ea-props", bar).offsetTop}px`);   // (the panel's top, beside the third row)
   strip.hidden = !ED.mods.add;
   const c = $("[data-ed-count]", strip);
-  if (c) c.textContent = ED.sels.length ? `${plural(ED.sels.length, "thing")} picked` : "nothing picked yet";
+  if (c) c.textContent = ED.sels.length ? `${plural(ED.sels.length, "item")} selected` : "nothing selected";
 }
 function edViewport(on) {                                   // (iOS zooms into a text typed in smaller than 16 px: not while editing)
   const m = $('meta[name="viewport"]');
@@ -272,7 +272,7 @@ function edDraftBack() {                                    // (edOpen: a draft 
   ED.draftAt = d.at;
 }
 async function edSave() {                                   // Save (Ctrl+S): your copy made the first time; a version kept each time
-  if (ED.showOrig) return toast("Back to your copy first");
+  if (ED.showOrig) return toast("Return to your copy to save.");
   if (ET) txEnd({ quiet: true });
   if (ED.saving || !ED.q) return;
   const field = document.activeElement;                     // (a panel's field typed in and not yet let go: kept first)
@@ -286,7 +286,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   edRefreshChrome();
   let res = null;
   try { res = await bkSave(ED.q, from); } catch {} finally { ED.saving = false; }   // (a throw: not saved, Save works again)
-  if (!res) { edRefreshChrome(); return toast("Not saved: something went wrong. Your changes are still here; try Save again."); }
+  if (!res) { edRefreshChrome(); return toast("Saving failed, something went wrong. Try again."); }
   const { id, ok } = res;
   if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written)
   if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
@@ -302,15 +302,15 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   edRefreshChrome();
   edPanels();
   const w = dtWarnings();
-  if (!ok) return toast(BK.db ? "Not saved: this browser could not keep it (its storage may be full). Your changes are still here; download a backup from My library."
-    : "Kept for this visit only: this browser is not keeping your questions. Download them from My library before you leave.");
+  if (!ok) return toast(BK.db ? "Saving failed. The browser could not save the question (its storage may be full). Download the question from My library before you close the tab to save changes."
+    : "Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them.");
   toast(`${first ? "Saved in My questions" : "Saved"}${w.length ? ` · ${w.length === 1 ? "one thing" : `${w.length} things`} to finish` : ""}`);
   if (first && state.basket.includes(from)) edIntoPaper(from, id);
 }
 function edIntoPaper(from, id) {                            // (the paper being built has the original: your copy in its place)
-  if (ED.back?.page === "build") { bdSwapQuestion(from, id); return toast("Your copy is in the paper, in the original's place"); }
-  dialog("Use your copy in your paper?", `<p>The paper you are building has the original, ${esc(longLabel(C.byId[from]))}. Your copy can take its place, with the same parts, space and page breaks.</p>`,
-    [["Keep the original", "", null], ["Use my copy", "primary", () => { bdSwapQuestion(from, id); toast("Your copy is in the paper, in the original's place"); }]]);
+  if (ED.back?.page === "build") { bdSwapQuestion(from, id); return toast("Your copy has replaced the original in the paper."); }
+  dialog("Use your copy in your paper?", `<p>The paper you are building has the original, ${esc(longLabel(C.byId[from]))}. Your copy can replace it.</p>`,
+    [["Keep the original", "", null], ["Use my copy", "primary", () => { bdSwapQuestion(from, id); toast("Your copy has replaced the original in the paper."); }]]);
 }
 function edBack() {                                         // the way back: as every other link, what is not saved kept as a draft
   const back = ED.back || { page: "browse" };
@@ -328,7 +328,7 @@ function edLeave() {                                        // Discard changes: 
   };
   if (ET) txEnd({ quiet: true });
   if (!ED.q || !edDirty()) return go_();
-  dialog("Discard your changes?", `<p>The changes you have not saved will go${C.byId[ED.id].local ? "" : ", and no copy is made"}.</p>`,
+  dialog("Discard your changes?", `<p>Your unsaved changes will be discarded${C.byId[ED.id].local ? "" : ", and no copy will be made"}.</p>`,
     [["Keep editing", "", null], ["Discard changes", "danger", go_]]);
 }
 
@@ -341,13 +341,13 @@ function edVersionsHtml() {
   const vs = BK.recs.get(ED.id)?.versions || [], e = C.byId[ED.id];
   const row = (title, sub, acts = "", cls = "") => `<div class="ed-v ${cls}"><div class="ed-vt"><b>${esc(title)}</b>${sub ? `<span class="dim">${esc(sub)}</span>` : ""}</div>${acts ? `<div class="ed-vacts">${acts}</div>` : ""}</div>`;
   const acts = i => `${btn("Show", "eye", { sm: true, kind: "ghost", attrs: `data-ed="vshow" data-v="${i}"` })}${btn("Go back to it", "reset", { sm: true, kind: "ghost", attrs: `data-ed="vback" data-v="${i}"` })}`;
-  const now = row("Now", edDirty() ? "with changes not saved yet" : e.local ? "as saved" : "nothing saved yet", "", "cur");
-  const bank = ED.isNew ? "" : row("The bank's question", bkBankChanged(e) ? "as the bank has it now (it changed after you copied it)" : "what your copy started from", acts("bank"), "bank");
+  const now = row("Now", edDirty() ? "with unsaved changes" : e.local ? "as saved" : "nothing saved yet", "", "cur");
+  const bank = ED.isNew ? "" : row("The original question", bkBankChanged(e) ? "as the bank has it now (it changed after you copied it)" : "what your copy started from", acts("bank"), "bank");
   return `<div class="ed-versions"><b class="ed-poph">Versions</b>${now}${vs.map((v, i) => row(edVersionName(v), "", acts(i))).join("")}
-    ${vs.length ? "" : `<p class="hint ed-vnone">Each save keeps a version: the last ${BK_VERSIONS}.</p>`}${bank}</div>`;
+    ${vs.length ? "" : `<p class="hint ed-vnone">Each save creates a version. The last ${BK_VERSIONS} are kept.</p>`}${bank}</div>`;
 }
 function edVersion(i) {                                     // {name, snap} of a version (its pictures on the page), or the bank's question
-  if (i === "bank") return { name: "The bank's question", snap: edSnap(ED.orig) };
+  if (i === "bank") return { name: "The original question", snap: edSnap(ED.orig) };
   const v = BK.recs.get(ED.id)?.versions?.[+i];
   return v && { name: edVersionName(v), snap: bkSnapOf(bkShort(JSON.parse(v.snap))) };
 }
@@ -369,24 +369,24 @@ function edGoBackTo(i) {                                    // a version (or the
   if (!v) return;
   edShowOrig(false);
   edChange(q => { Object.assign(q, JSON.parse(v.snap)); if (q.answer === null) delete q.answer; });
-  toast(i === "bank" ? "Back to the bank's question" : `Back to the version ${v.name.toLowerCase()}`, edUndoThis());
+  toast(i === "bank" ? "Back to the original question" : `Back to the version ${v.name.toLowerCase()}`, edUndoThis());
 }
 // A question the site shows as printed is edited as a program read it from the paper (ui.js printed): said each time the
 // editor opens one (or a copy of one), with the way to the original, Show original
 function edViewNote() {                                     // over the sheets while a version or the bank's question is shown
   const v = ED.view;
-  return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : "as the bank has it"}. Nothing here can be changed.</span>
+  return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : "as the bank has it"}. This cannot be edited.</span>
     ${v ? btn("Go back to this version", "reset", { sm: true, attrs: `data-ed="vback" data-v="${v.i}"` }) : ""}${btn(ED.isNew ? "Back to your question" : "Back to your copy", "", { sm: true, kind: v ? "primary" : "", attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }
 function edViewPanel() {                                    // (the original: only what its note over it does not say)
   const v = ED.view;
   if (!v) return edDirty() || ED.undo.length ? `<div class="ed-details">${btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
-  return `<div class="ed-details"><div class="ed-phead"><b>${esc(v.name)}</b></div><p class="hint">An earlier version of your copy: go back to it, or back to your copy as it is now.</p>
+  return `<div class="ed-details"><div class="ed-phead"><b>${esc(v.name)}</b></div><p class="hint">This is an earlier version of your copy.</p>
     ${btn("Go back to this version", "reset", { attrs: `data-ed="vback" data-v="${v.i}"` })}${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}</div>`;
 }
 function edChangedNote() {                                  // your copy, when the bank's question has changed since it was made
   const e = C.byId[ED.id];
   if (!bkBankChanged(e)) return null;
-  return html(`<div class="ed-note ed-changed">${icon("info")}<span><b>The bank's question has changed</b> since you copied it. Your copy stays as it is.</span>
-    ${btn("Show the bank's question", "eye", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
+  return html(`<div class="ed-note ed-changed">${icon("info")}<span><b>The original question has changed</b> since you copied it. Your copy is unchanged.</span>
+    ${btn("Show the original question", "eye", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }

@@ -673,7 +673,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
       a4.appendChild(wrap);
     }
     if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));
-    if (pg.over) a4.appendChild(html(`<div class="bd-overmark" title="Something on this page runs past its foot">Runs past the page</div>`));
+    if (pg.over) a4.appendChild(html(`<div class="bd-overmark" title="Content goes past the bottom of the page">Runs past the page</div>`));
     const lastB = pg.blocks[pg.blocks.length - 1];
     foot = lastB ? lastB.y + lastB.h : g.top;
   } else {
@@ -875,7 +875,7 @@ function bdSchemePages() {
     }
     if (pg.items.some(it => it.y + it.h > pg.g.bottom + 0.5)) {   // (what runs past the foot: builder.js bdDocOver)
       a4.dataset.over = "";
-      a4.appendChild(html(`<div class="bd-overmark" title="Something on this page runs past its foot">Runs past the page</div>`));
+      a4.appendChild(html(`<div class="bd-overmark" title="Content goes past the bottom of the page">Runs past the page</div>`));
     }
     if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
     if (k === last && !pg.cover) a4.appendChild(bdEndnote(bdAdaptedLine(paperItems().all)));   // (the cover has the wording too)

@@ -182,9 +182,9 @@ function noteTry(id, got, of) {                            // got: the mark ente
 }
 function clearRecord() {                                   // (Settings: this course's record forgotten, Undo bringing it back)
   const was = record[C.id];
-  if (!was || !Object.keys(was).length) return toast("Nothing to clear: no practice kept for this course");
+  if (!was || !Object.keys(was).length) return toast("No practice record to clear for this course.");
   store.change("record", {}, r => { delete r[C.id]; }, record); redraw();
-  toast(`Your practice record for ${C.name} is cleared`, () => { store.change("record", {}, r => { r[C.id] = { ...was, ...r[C.id] }; }, record); redraw(); });
+  toast(`Your practice record for ${C.name} has been cleared.`, () => { store.change("record", {}, r => { r[C.id] = { ...was, ...r[C.id] }; }, record); redraw(); });
 }
 const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
@@ -237,7 +237,7 @@ const reloadedLately = () => { try { const last = +sessionStorage.getItem("qb-re
 function siteUpdated(at) {
   if (reloading) return;
   if (at && !unsaved() && !reloadedLately()) { reloading = true; return location.assign(at); }
-  if (!saidUpdated) { saidUpdated = true; toast("The site has been updated since this page was opened: reload it to carry on", () => location.reload(), "Reload", true); }
+  if (!saidUpdated) { saidUpdated = true; toast("The site has been updated. Reload to continue.", () => location.reload(), "Reload", true); }
 }
 function jsonOf(r, what, at) {
   if (!r.ok) throw new Error(`${what}: ${r.status}`);
@@ -290,7 +290,7 @@ let facesSaid = false;
 const faces = want => Promise.all(Object.entries(want).map(([k, more]) => {
   const key = `${k}|${more}`, [family, ...style] = k.split(" ");
   if (!facesIn.has(key)) facesIn.set(key, document.fonts.load(`${style.includes("i") ? "italic" : "normal"} ${style.includes("b") ? "bold" : "normal"} 11px "sqa-${family}"`, ` ${more}`)
-    .catch(() => { if (!facesSaid) { facesSaid = true; toast("The questions' font did not load, so they are drawn in another: reload the page to try again"); } })
+    .catch(() => { if (!facesSaid) { facesSaid = true; toast("The question's font failed to load. Reload to try again."); } })
     .then(() => { facesHere.add(key); }));
   return facesIn.get(key);
 }));
@@ -310,7 +310,7 @@ const loadPart = (name, at = arriving) => { const { js, css } = SITE.parts[name]
   return Promise.all([loadScript(js), loadStyle(css)]).then(() => { partsIn.add(name); },
     err => fetch(js).then(r => { if (replaced(r)) siteUpdated(at); throw err; }, () => { throw err; })); };
 const loadEditor = at => loadPart("editor", at);
-const withEditor = (fn, at) => loadEditor(at).then(fn, () => { if (!reloading) toast("The editor could not load: check the connection and try again"); });
+const withEditor = (fn, at) => loadEditor(at).then(fn, () => { if (!reloading) toast("The editor failed to load. Check your connection and try again."); });
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
 // the question paper, "for use with question 2 (a)"): those of its paper it uses, [{n, title, for, spread, pages}], each
@@ -411,7 +411,7 @@ function fillSource(desk) {
     for (const k of keys) sheetInto(desk, drawSource(q, k), { pad: 16 });   // (one after another: SRC_STACK)
     fit(desk);
     srcObs.observe(desk);
-  }, () => { desk.innerHTML = `<p class="hint">Could not load this source.</p>`; });
+  }, () => { desk.innerHTML = `<p class="hint">This source failed to load.</p>`; });
 }
 // A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
 // that changes (textFit): a zoom step moves 17 boxes, not the data booklet's 4,109 words laid out again (at 2 frames a
@@ -446,7 +446,7 @@ const sheetPage = s => (pg, k) => {
 // is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be (the maintainer).
 // Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
 // ("Source B" and its photograph's licence)
-const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-frame"><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>
+const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-frame"><button class="zm-reset" data-zm="docreset" hidden title="Reset zoom"></button>
   <div class="sp-scroll"><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
   s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`;
 
@@ -498,7 +498,7 @@ const thumbObserver = new IntersectionObserver(entries => {
       box.appendChild(s);
       keepThumb(key, s);
       fitThumb(box);
-    }, () => { box.textContent = "Could not load"; });
+    }, () => { box.textContent = "Failed to load"; });
   }
 }, { rootMargin: "400px" });
 function fitThumb(box) {
@@ -542,7 +542,7 @@ function setFoot() {
   foot.innerHTML = words === null ? "" : footHtml(words);
 }
 function shell() {
-  $("#app").innerHTML = `<a class="skip" href="#main" data-act="skip">Skip to the page</a><header class="navbar" id="navbar"></header><main class="main" id="main" tabindex="-1"></main><footer class="site-foot" id="sitefoot"></footer>
+  $("#app").innerHTML = `<a class="skip" href="#main" data-act="skip">Skip to content</a><header class="navbar" id="navbar"></header><main class="main" id="main" tabindex="-1"></main><footer class="site-foot" id="sitefoot"></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
   layerObs.observe($("#layer"), { childList: true });       // (a window closed: focus back where it was, ui.js)
@@ -576,7 +576,7 @@ function qrInto(sel, link, size) {
     const box = $(sel);
     if (!box) return;
     try { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag(Math.max(2, Math.floor(size / qr.getModuleCount())), 3); }
-    catch { box.innerHTML = `<span class="hint">Too large for a QR code: share the link.</span>`; }
+    catch { box.innerHTML = `<span class="hint">Too long for a QR code. Share the link instead.</span>`; }
   }, () => { const box = $(sel); if (box) box.innerHTML = `<span class="hint">The QR code failed to load.</span>`; });
 }
 // A share window's link: in a box, with a button beside it to copy it; and the device's own share sheet where it has
@@ -656,7 +656,7 @@ function redirect(page, why) {                             // (a page that canno
   toast(why);
   route();
 }
-const NOT_HERE = "This question isn't on the site: it may have been taken down, or it was someone's own question kept in their browser.";
+const NOT_HERE = "Question not found.";
 function route() {
   const at = here();
   if (!C || !at.course) return rootRoute();               // (the site's start page; with no course yet, About from its foot too)
@@ -667,8 +667,8 @@ function route() {
     return;
   }
   const page = ROUTES.includes(at.page) ? at.page : "home", arg = page === at.page ? at.arg : null;
-  if (at.course && !hasData(at.course)) toast(`There is no course at that address: here is ${C.name}`);   // (said, not a silent move)
-  else if (at.page && page !== at.page) toast("There is no page at that address: here is the start page");
+  if (at.course && !hasData(at.course)) toast(`Course not found. Showing ${C.name} instead.`);   // (said, not a silent move)
+  else if (at.page && page !== at.page) toast("Page not found. Showing the start page instead.");
   const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course the current one's, an unknown page or none the start page)
   if (url !== location.pathname) history.replaceState(null, "", url + location.hash);
   const changed = page !== state.page || arg !== state.arg;
@@ -679,8 +679,8 @@ function route() {
 }
 let retry = null;
 function courseFailed(id, again) {                         // (a course's data not fetched: said in the page, with Try again)
-  $("#main").innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>Could not load ${esc(SITE.courses.find(c => c.id === id).name)}</h2>
-    <p>Check your connection, then try again.</p>${btn("Try again", "", { kind: "primary", attrs: 'data-act="retry"' })}</div>`;
+  $("#main").innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>${esc(SITE.courses.find(c => c.id === id).name)} failed to load</h2>
+    <p>Check your connection and try again.</p>${btn("Try again", "", { kind: "primary", attrs: 'data-act="retry"' })}</div>`;
   retry = again;
 }
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
@@ -692,8 +692,8 @@ function render() {
   if (missing.length || opening || (needs.length && !facesReady(needs))) {
     main.innerHTML = `<p class="hint loading">${opening ? `Opening ${partName.toLowerCase()}…` : "Loading questions…"}</p>`;
     const or = (load, words) => load.catch(err => { throw new Error(words(err)); });   // (what failed, said in the page)
-    Promise.all([or(need(needs), err => `Could not load the questions (${esc(err.message)}).`),
-                 opening && or(loadPart(part), () => `${partName} could not load: check the connection, then reload the page.`)])
+    Promise.all([or(need(needs), err => `The questions failed to load (${esc(err.message)}).`),
+                 opening && or(loadPart(part), () => `${partName} failed to load. Check your connection and reload.`)])
       .then(() => render(), err => { main.innerHTML = `<p class="hint">${err.message}</p>`; });
     return;
   }
@@ -812,7 +812,7 @@ async function start() {
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
   addEventListener("popstate", moved);
-  if (here().course && !hasData(here().course) && here().course !== "about" && !named) toast("There is no course at that address: choose one");
+  if (here().course && !hasData(here().course) && here().course !== "about" && !named) toast("Course not found. Choose a course.");
   route();
 }
 // The site's start page (/): the course picker as the page (home.js renderRoot), the bar its logo, the course last shown
@@ -837,6 +837,6 @@ function rootRoute() {
 }
 document.addEventListener("DOMContentLoaded", () => start().catch(err => {   // (never a blank page)
   console.error(err);
-  ($("#main") || document.body).innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>The site could not start</h2>
-    <p>Check your connection, then reload the page.</p></div>`;
+  ($("#main") || document.body).innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>The site failed to load</h2>
+    <p>Check your connection and reload.</p></div>`;
 }));

@@ -21,7 +21,7 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   await until(page, () => bkDraft(ED.id, ED.course), null, "the draft written");
   await page.reload();
   await opened(page);
-  check(await answer(page) === x && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("are back"), "the draft is back after a reload", await status(page));
+  check(await answer(page) === x && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("Restored your unsaved changes"), "the draft is back after a reload", await status(page));
   await page.keyboard.press("Control+s");
   await until(page, () => C.mine.length === 1 && location.pathname.includes("/edit/local-"), null, "your copy saved");
   assert.equal(await status(page), "Saved", "Save makes your copy, the address naming it");
@@ -123,7 +123,7 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   await page.click(`.ed-answer [data-v="${x}"]`);
   await page.evaluate(() => { BK.db.transaction = () => { throw new Error("blocked"); }; });
   await page.click('[data-ed="save"]');
-  await until(page, () => /Not saved/.test(document.querySelector("#toasts").textContent), null, "Not saved said");
+  await until(page, () => /Saving failed/.test(document.querySelector("#toasts").textContent), null, "Not saved said");
   check((await status(page)).includes("Unsaved") && await page.evaluate(() => !ED.saving && location.pathname.endsWith("/edit/modern_2026_p1_q1")), "a failed write is not saved, the changes still to save, the address the bank question's", await status(page));
   await page.evaluate(() => { delete BK.db.transaction; });
   await save(page);
@@ -163,7 +163,7 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   await page.evaluate(() => { window._db = BK.db; BK.db = null; });
   await page.click(`.ed-answer [data-v="${x}"]`);
   await page.click('[data-ed="save"]');
-  await until(page, () => /this visit only/.test(document.querySelector("#toasts").textContent), null, "a save for this visit only said");
+  await until(page, () => /not being saved/.test(document.querySelector("#toasts").textContent), null, "a save for this visit only said");
   assert.ok(!(await status(page)).includes("Unsaved"), "with none, a save lasts the visit and says so");
   await page.evaluate(() => { BK.db = window._db; });
   await page.evaluate(async () => { await bkDuplicate(C.mine[0].id); go("library"); });

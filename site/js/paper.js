@@ -255,7 +255,7 @@ function bdCopyOf(snap, title) {                           // a paper's copy, ke
 }
 function bdAskToSave(then) {                               // (changes not saved: save them first, or leave them) -> whether it asks
   if (!bdDirty() || !state.basket.length && BD.savedSig == null) { then(); return false; }
-  dialog("Save the changes first?", `<p>“${esc(BD.title)}” has changes not saved.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
+  dialog("Save the changes first?", `<p>“${esc(BD.title)}” has unsaved changes.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
   return true;
 }
 // A paper into the builder: one of the saved papers (current, its id) as saved unless kept with changes not saved,

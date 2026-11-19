@@ -37,7 +37,7 @@ web("picking: a first click picks the figure, its label outlined under the point
   assert.deepEqual(await group(), { off: false, why: "", n: 2 }, "two options: Group open");
   await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:stem", id }))), [t.options[0], label]);   // (the label in the figure: a list apart)
   const g = await group();
-  assert.ok(g.off && /same place/.test(g.why), "an option and the figure's label: Group greyed, saying why");
+  assert.ok(g.off && /same section/.test(g.why), "an option and the figure's label: Group greyed, saying why");
   await page.keyboard.press("Control+g");
   assert.equal(await picked(page), [t.options[0], label].join(), "Ctrl+G groups nothing");
 });

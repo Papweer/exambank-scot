@@ -131,7 +131,7 @@ function settingsPop() {                                  // (Larger greyed wher
   const k = ZOOMS.indexOf(state.zoom), room = state.zoom < zoomRoom() - 0.005, larger = k < ZOOMS.length - 1 && room;
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", `data-act="zoom" data-d="-1" ${k > 0 ? "" : "disabled"}`)}${iconbtn("plus", room ? "Larger" : "Larger: the screen is too narrow", `data-act="zoom" data-d="1" ${larger ? "" : "disabled"}`)}</span></div></div>
-    <div class="pop-list pop-sep"><button class="pop-item" data-act="clear-record">${icon("trash")}<span class="pi-main"><b>Clear my practice record</b><small>What you tried in ${esc(C.name)}, and your marks</small></span></button>
+    <div class="pop-list pop-sep"><button class="pop-item" data-act="clear-record">${icon("trash")}<span class="pi-main"><b>Clear my practice record</b><small>Your attempts and marks in ${esc(C.name)}</small></span></button>
       <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
@@ -168,7 +168,7 @@ function cpStarred(lv) {                                   // starred courses fi
   const cs = [...state.starred].map(k => k.split("|"));
   return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${state.cpStarEdit ? `<span class="cp-edithint" title="Tap subjects below to star or unstar them at ${esc(levelOf(lv)[1])}; change the level above for others">Tap a subject to star it at ${esc(levelOf(lv)[1])}</span>` : ""}
       ${btn(state.cpStarEdit ? "Done" : "Choose starred", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
-    ${cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star courses to place them here.</p>`}</div>`;   // (the same while choosing: nothing moves)
+    ${cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Starred courses appear here.</p>`}</div>`;   // (the same while choosing: nothing moves)
 }
 function refillCourse() {                                  // (every picker shown: the start page's and the window's)
   for (const b of $$(".cp-body")) b.innerHTML = cpBody(b.dataset.level);
@@ -183,7 +183,7 @@ async function pickCourse(level, subject) {                // (only a course wit
   const url = addressOf(page, page === state.page ? state.arg : null, data.id);                            //  page or the editor: Browse; from the site's start page: the course's)
   $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
   arriving = url;                                           // (the site updated since: loaded anew there, app.js siteUpdated)
-  try { await loadCourse(data.id); } catch (err) { if (!reloading) toast(`Could not load ${data.name} (${err.message})`); return render(); }
+  try { await loadCourse(data.id); } catch (err) { if (!reloading) toast(`${data.name} failed to load (${err.message})`); return render(); }
   state.course = { level, subject };
   history.pushState(null, "", url);
   navbar();

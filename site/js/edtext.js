@@ -149,7 +149,7 @@ function txAid(o, c) {                                      // the typing aids (
     const { sup, sub, ...rest } = st;
     ET.style = { ...rest, ...(c === "^" ? { sup: 1 } : { sub: 1 }) };
     ET.aidScript = true;
-    ET.hint = c === "^" ? "Superscript (a space ends it; ^ again for the character)" : "Subscript (a space ends it; _ again for the character)";
+    ET.hint = c === "^" ? "Superscript (Space to end it, or ^ again to type ^)" : "Subscript (Space to end it, or _ again to type _)";
     txDraw();
     return true;
   }
@@ -672,8 +672,7 @@ function txCharPop(anchor) {                                // (its values: the 
   edPop(anchor, `<div class="pop-pad">
     <div class="ed-grid3">${fld("Size", "size", edNum(st.size ?? own.size), "pt")}${fld("Scale", "scale", edNum(Math.round((st.sx ?? 1) * 1000) / 10), "%")}
       <label class="ed-fld"><span>Colour</span><input type="color" data-txset="color" value="${/^#[0-9a-f]{6}$/i.test(st.color || "") ? st.color : "#000000"}"></label></div>
-    ${fld("Lines after the first start at", "hang", edNum(para.hang || 0), "pt")}
-    <p class="hint">On the words highlighted, or what you type next; the start, on the paragraphs they are in.</p></div>`, "ed-charpop");
+    ${fld("Hanging indent", "hang", edNum(para.hang || 0), "pt")}</div>`, "ed-charpop");
 }
 document.addEventListener("change", ev => { const k = ev.target.dataset?.txset; if (k && ET) txSetChar(k, ev.target.value); });
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
@@ -712,7 +711,7 @@ document.addEventListener("click", ev => {
 const txStyleBtns = attr => [["b", "Bold", "Ctrl+B", "<b>B</b>"], ["i", "Italic", "Ctrl+I", "<i>I</i>"], ["u", "Underline", "Ctrl+U", "<u>U</u>"], ["sup", "Superscript", "Ctrl+.", "<span>x<sup>2</sup></span>"], ["sub", "Subscript", "Ctrl+,", "<span>x<sub>2</sub></span>"]]
   .map(([k, name, keys, l]) => `<button class="iconbtn ed-tb" ${attr}="${k}" aria-pressed="false" aria-label="${name}" title="${name} (${keys})">${l}</button>`).join("");
 const txCoded = () => C.profile.family === "computing";
-const TX_CODE_TITLE = "Set as code, in the code font (as the papers print programs)";
+const TX_CODE_TITLE = "Code";
 // words highlighted: a compact bar of the text tools by them (above with a mouse; below on a touch screen, where the
 // system's own menu is above); its keys act on the press, so the highlight stays
 function txSelBar() {
@@ -722,7 +721,7 @@ function txSelBar() {
   const r = on && sel.getRangeAt(0).getBoundingClientRect();
   if (!on || (!r.width && !r.height)) { bar?.remove(); return; }
   if (!bar) {
-    bar = html(`<div class="ed-selbar ed-float" role="toolbar" aria-label="The words highlighted">
+    bar = html(`<div class="ed-selbar ed-float" role="toolbar" aria-label="Selected text">
       ${txStyleBtns("data-txq")}${txCoded() ? `<button class="iconbtn ed-tb" data-txq="font" aria-pressed="false" aria-label="Code" title="${TX_CODE_TITLE}"><span class="ed-code">{ }</span></button>` : ""}</div>`).firstChild;
     $("#app").appendChild(bar);
   }
@@ -840,7 +839,7 @@ function txFormula(target) {                                // target: null (a n
     mf.addEventListener("selection-change", () => txFxOwn());
     mf.focus();
     txFxPreview();
-  }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor could not load: change the LaTeX below.</span>`; $(".ed-fxlatex", pop).open = true; });
+  }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor failed to load. Edit the LaTeX below instead.</span>`; $(".ed-fxlatex", pop).open = true; });
   txFxKeys(pop);
 }
 // Where the formula editor stands (the maintainer, 2026-11-03). With a mouse: clear of the formula, under
@@ -901,7 +900,7 @@ function txFxPreview() {                                    // what the formula 
         const svg = pre.firstElementChild, k = 1.6;
         svg.setAttribute("width", `${r.w * k}px`); svg.setAttribute("height", `${(r.h + r.d) * k}px`); svg.style.overflow = "visible";
         err.hidden = true;
-      } else { err.hidden = false; err.textContent = "Not finished yet: the formula has a gap or a mistake"; }
+      } else { err.hidden = false; err.textContent = "The formula is incomplete or has an error"; }
     } catch (e) { err.hidden = false; err.textContent = e.message; }
   }, 100);
 }
@@ -958,11 +957,11 @@ async function txFxDone() {
   let r;
   try { r = await edTypeset(tex, FX.size, own, fxParams(own)); }
   catch (err) {                                            // (MathJax not loaded: said, and Done tries again next time)
-    if (FX) { const box = $(".ed-fxerr", FX.pop); box.hidden = false; box.textContent = `The formula could not be drawn (${err?.message || "MathJax did not load"}): check the connection and press Done again`; }
+    if (FX) { const box = $(".ed-fxerr", FX.pop); box.hidden = false; box.textContent = `The formula failed to display (${err?.message || "MathJax failed to load"}). Check your connection and press Done again.`; }
     return;
   }
   if (!FX) return;
-  if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
+  if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula is incomplete or has an error. Fix it, or press Cancel."; return; }
   txFxApply(tex, own, r);
   txFxEnd(true);
 }
@@ -993,8 +992,8 @@ function txFxOwn() {                                        // the formula's own
     if (at.k === "num") {
       const full = FX.own.num != null;
       return `<div class="ed-fxset"><span class="ed-fxlbl">Numbers</span><div class="tabs ed-seg" role="radiogroup" aria-label="The numbers' size">
-        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than its letters, as the papers set them (11 pt in 12 pt)">Smaller</button>
-        <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="As big as its letters">Full size</button></div></div>`;
+        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than the letters, as in the papers (11 pt in 12 pt)">Smaller</button>
+        <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="Same size as the letters">Full size</button></div></div>`;
     }
     const S = FX_STEP[at.k], v = FX.own[at.k] ?? S.std(at.c), mine = FX.own[at.k] != null;
     return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.every)}">${esc(S.label(at.c))}</span><span class="stepper">${iconbtn("minus", at.k === "arrow" ? "Shorter" : "Less space", `data-fx="own" data-k="${at.k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)} em</output>${iconbtn("plus", at.k === "arrow" ? "Longer" : "More space", `data-fx="own" data-k="${at.k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="own" data-k="${at.k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
@@ -1016,10 +1015,10 @@ function txFxOwnSet(d) {                                    // a setting changed
 // its second-level scripts' (ss² unless its own), its fractions' parts' (ss unless its own), its height (squashed or
 // stretched as printed), its digits' face and its upright letters'. One set back to what the style gives is not stored.
 const FX_ALL = {
-  ss: { step: 0.02, min: 0.4, max: 1, std: () => SITE.mathjax.style.script, label: "Scripts", title: "A script's share of the formula's size" },
-  ss2: { step: 0.02, min: 0.16, max: 1, std: () => (FX.own.ss ?? SITE.mathjax.style.script) ** 2, label: "Scripts on scripts", title: "A script's script: its share of the formula's size" },
-  fs: { step: 0.02, min: 0.4, max: 1, std: () => FX.own.ss ?? SITE.mathjax.style.script, label: "Fractions", title: "A fraction set in the line: its parts' share of the formula's size" },
-  sy: { step: 0.05, min: 0.5, max: 2, std: () => 1, label: "Height", title: "Drawn squashed or stretched to this share of its height, at its width" },
+  ss: { step: 0.02, min: 0.4, max: 1, std: () => SITE.mathjax.style.script, label: "Scripts", title: "Size of scripts" },
+  ss2: { step: 0.02, min: 0.16, max: 1, std: () => (FX.own.ss ?? SITE.mathjax.style.script) ** 2, label: "Nested scripts", title: "Size of scripts within scripts" },
+  fs: { step: 0.02, min: 0.4, max: 1, std: () => FX.own.ss ?? SITE.mathjax.style.script, label: "Fractions", title: "Size of inline fractions" },
+  sy: { step: 0.05, min: 0.5, max: 2, std: () => 1, label: "Height", title: "Height scale, keeping its width" },
 };
 function txFxAll() {
   const box = FX && $(".ed-fxall", FX.pop);
@@ -1033,7 +1032,7 @@ function txFxAll() {
       return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.title)}">${S.label}</span><span class="stepper">${iconbtn("minus", "Smaller", `data-fx="all" data-k="${k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)}</output>${iconbtn("plus", "Larger", `data-fx="all" data-k="${k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="all" data-k="${k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
     }),
     seg("digits", "Digits", [["", "House", "The house font's digits"], ["serif", "Serif", "Serif digits, as a paper printed them"]]),
-    seg("letters", "Upright letters", [["", "Serif", "Serif upright letters"], ["sans", "House", "The house font's, as a paper printed them in a sans face"]]),
+    seg("letters", "Upright letters", [["", "Serif", "Serif upright letters"], ["sans", "House", "The house font's, as sans-serif papers printed them"]]),
   ].join("");
 }
 function txFxAllSet(d) {

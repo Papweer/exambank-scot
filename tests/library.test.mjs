@@ -59,7 +59,7 @@ web("a write the browser's full storage refuses is said, once", { at: "higher-ph
     $("#toasts").innerHTML = "";
     const kept = [store.set("zoom", 1), store.set("zoom", 1)];
     Storage.prototype.setItem = set;
-    return { kept, said: $$("#toasts .toast").filter(t => /not keeping/.test(t.textContent)).length };
+    return { kept, said: $$("#toasts .toast").filter(t => /not saving/.test(t.textContent)).length };
   });
   assert.deepEqual(refused, { kept: [false, false], said: 1 });
 });

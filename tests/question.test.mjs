@@ -37,7 +37,7 @@ web("a face of the questions' font failing to load stops nothing: the question d
   await page.route(/sqa-font-Bold\.woff2/, r => r.abort());
   const id = "modern_2024_p2_q7";
   await visit(page, `higher-physics/question/${id}`);
-  await until(page, () => document.querySelector(".main .sheet") && /font did not load/.test(document.querySelector("#toasts").textContent), null, "the sheet and the toast");
+  await until(page, () => document.querySelector(".main .sheet") && /font failed to load/.test(document.querySelector("#toasts").textContent), null, "the sheet and the toast");
 });
 
 web("a screen reader is told a formula as an image named in words, and a figure as a figure", { at: "ah-physics/browse" }, async page => {

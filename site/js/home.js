@@ -5,7 +5,7 @@
 // topic a link to Browse showing its questions. Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
-    text: "Search across all questions, filter by topic, type and difficulty, and open any one with its marking scheme." },
+    text: "Search across all questions, filter by topic, type and difficulty, and view any question along with its marking scheme." },
   { page: "practice", icon: "practice", name: "Practise questions", pageName: "Practice", act: "Start practising",
     text: "Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end." },
   { page: "build", icon: "build", name: "Make a paper", pageName: "Paper builder", act: "Build a paper",
@@ -57,27 +57,23 @@ function renderAbout(main) {
   const fonts = SITE.fonts.map(([family, licence]) => `${esc(family)} (<a href="${licence}" target="_blank" rel="noopener">licence</a>)`);
   main.innerHTML = `<div class="ab">${pagehead(`About ${SITE.name}`, "")}
     <section class="ab-sec"><h2>What it is</h2>
-      <p>${esc(SITE.name)} is a bank of past exam questions for National 5, Higher and Advanced Higher courses. Each question is shown as it was printed, with its
-        marking scheme, and labelled by topic and difficulty, so you can find questions, practise them and build papers from them. It is run independently
-        of Qualifications Scotland.</p></section>
+      <p>${esc(SITE.name)} is a bank of past paper exam questions for National 5, Higher and Advanced Higher courses. Questions are labelled by
+        topic and difficulty, so they can be filtered, practised and used to build custom papers. It is run independently of Qualifications Scotland.</p></section>
     <section class="ab-sec"><h2>Where the questions come from</h2>
-      <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish
-        Qualifications Authority). ${esc(QS_WORDS)}</p>
-      <p>Photographs, extracts and other material the papers credit to others are credited under each question, and at the end of a paper you build, as the
-        papers credit them.</p>
-      <p>Which questions are labelled challenging draws on Qualifications Scotland's grade statistics and course reports, where a year has them (how many
-        candidates gained the marks, and what the markers saw). Where a year has none, the label is the site's own estimate.</p>
+      <p>The questions and marking instructions are sourced from Qualifications Scotland's (previously the SQA) past papers. ${esc(QS_WORDS)}</p>
+      <p>Photographs, extracts and other material with copyright attributions are credited under each question, or at the end of a custom paper.</p>
+      <p>The challenging labels on the questions are based on Qualifications Scotland's grade statistics and course reports for years that have had them
+        published. For other years, the labels are estimated based on similar questions with a report available.</p>
 </section>
     ${SITE.contact ? `<section class="ab-sec"><h2>Contact</h2><p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p></section>` : ""}
     <section class="ab-sec"><h2>Privacy</h2>
-      <p>There are no accounts on this site. It sets no cookies and has no adverts or tracking.</p>
-      <p>What you make here stays in this browser, on this device: your own questions and saved papers, and your practice record, starred questions and
-        courses, the set you are practising, the course you last chose and your settings. None of it is sent anywhere, and no other browser or device sees it.
-        To clear it, delete your questions and papers in My library, or clear this site's data in your browser's settings, which deletes all of it.</p>
-      <p>The site is hosted by Cloudflare, which receives your browser's requests, as any website's host does, to send the pages. Everything the pages use,
-        their fonts included, comes from this site: no other site is contacted.</p></section>
+      <p>This website has no accounts, cookies, adverts or tracking.</p>
+      <p>Your practice record, starred questions, custom questions, saved papers and all other data is stored on this device and never sent anywhere. To
+        clear your data, delete your questions and papers in My library, or clear this site's data in your browser's settings.</p>
+      <p>This site is hosted on Cloudflare, which receives your browser's requests. Everything the site uses, including fonts, is hosted here, and no
+        other sites are contacted.</p></section>
     <section class="ab-sec"><h2>Fonts</h2>
-      <p>The pages use ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, each under the SIL Open Font License.</p></section>
+      <p>This site uses the fonts ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, ${fonts.length > 2 ? "all" : "both"} under the SIL Open Font License.</p></section>
     <section class="ab-sec"><h2>Software</h2>
-      <p>The site draws formulas, edits them and makes PDFs and QR codes with: ${SITE.software.map(([what, licence, file]) => `${esc(what)} (<a href="${file}" target="_blank" rel="noopener">${esc(licence)}</a>)`).join("; ")}.</p></section></div>`;
+      <p>Formulas, PDFs and QR codes are made using ${SITE.software.map(([what, licence, file]) => `${esc(what)} (<a href="${file}" target="_blank" rel="noopener">${esc(licence)}</a>)`).join("; ")}.</p></section></div>`;
 }

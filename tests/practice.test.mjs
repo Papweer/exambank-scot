@@ -187,7 +187,7 @@ web("a tick-box question: no letters, its line in their place, its options butto
   const wrong = await page.evaluate(id => optionKeys().find(k => k !== C.byId[id].answer), id);
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await until(page, () => document.querySelector(".answer-box"));
-  assert.deepEqual(await page.evaluate(() => ({ boxes: $$(".answer-box").length, wrong: $$(".answer-box.wrong").length, ticked: $$(".q-tick.on").length, said: /right box/.test($("#pr-answer").textContent), key: !!$(".answer-key") })),
+  assert.deepEqual(await page.evaluate(() => ({ boxes: $$(".answer-box").length, wrong: $$(".answer-box.wrong").length, ticked: $$(".q-tick.on").length, said: /correct box/.test($("#pr-answer").textContent), key: !!$(".answer-key") })),
                    { boxes: 2, wrong: 1, ticked: 1, said: true, key: false });
   await page.evaluate(id => startRun([C.byId[id]], { mode: "paper", timer: "off", name: "Ticks" }), id);
   await until(page, () => document.querySelector(".q-opt"));

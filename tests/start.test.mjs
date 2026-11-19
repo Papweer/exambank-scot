@@ -37,14 +37,14 @@ web("a page showing no question carries no wording in its foot", { at: "higher-p
 web("an address naming no page says so and shows the start page; an unknown question's, Browse; Back and Forward go through them", async (page, { base }) => {
   await page.goto(`${base}higher-physics/nopage`);
   await until(page, () => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));
-  assert.match(await page.textContent("#toasts"), /no page at that address/);
+  assert.match(await page.textContent("#toasts"), /Page not found/);
   assert.equal(await page.evaluate(() => location.pathname), "/higher-physics");
   await go(page, ["browse"], () => document.querySelector(".card"));
   const id = await page.evaluate(() => C.entries[0].id);
   await go(page, ["question", id], () => document.querySelector(".main .sheet"));
   await page.evaluate(() => { $("#toasts").innerHTML = ""; go("question", "no_such_id"); });
   await until(page, () => state.page === "browse" && document.querySelector("#toasts .toast"));
-  assert.match(await page.textContent("#toasts"), /isn't on the site/);
+  assert.match(await page.textContent("#toasts"), /Question not found/);
   await page.goBack();
   await until(page, id => state.page === "question" && state.arg === id && document.querySelector(".main .sheet"), id, "the question again");
   await page.goBack();

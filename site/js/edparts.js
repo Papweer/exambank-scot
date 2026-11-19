@@ -154,8 +154,7 @@ function ptSectionLines(q, k, named) {                       // the dashed lines
   const t = ptRowTable(q, k), kinds = C.profile.sections || [];   //  order they go in (named: the part's name on them, a sheet of several rows)
   if (!t || !kinds.length || q.type === "mcq") return "";
   const has = ptSections(t).map(s => s.kind), of = k === "q" ? "the question" : label(k);
-  return kinds.filter(x => !has.includes(x)).map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}"
-    title="${x.name} under the marking of ${esc(of)}, headed as the course prints it; left empty, it is not printed">${icon("plus")}<span>${x.name}</span>${named ? `<small>${esc(of)}</small>` : ""}</button>`).join("");
+  return kinds.filter(x => !has.includes(x)).map(x => `<button class="ed-addstem" data-pt="section" data-k="${k}" data-sec="${x.key}">${icon("plus")}<span>${x.name}</span>${named ? `<small>${esc(of)}</small>` : ""}</button>`).join("");
 }
 async function ptSectionModel(kind) {                        // a scheme printing the section as now headed: this question's, else the course's newest
   const find = q => { for (const k of Object.keys(q?.ms || {})) { const t = ptRowTable(q, k), s = t && ptSections(t).find(x => x.kind === kind && x.head.size && kind.now.test(x.title)); if (s) return { t, s }; } return null; };
@@ -201,7 +200,7 @@ async function ptAddSection(k, key) {
   if (ET) txEnd({ quiet: true });
   const m = await ptSectionModel(kind);
   if (ED.id !== id || !ED.q || ED.showOrig) return;
-  if (!m) return toast(`No scheme of this course prints ${kind.name} to set it from`);
+  if (!m) return toast(`No marking scheme in this course has a ${kind.name} section to copy from.`);
   const t = ptRowTable(ED.q, k);
   if (!t || ptSections(t).some(s => s.kind === kind)) return;
   let text = null;
@@ -268,8 +267,8 @@ function ptCellPropsHtml() {
   const { t, cell } = ptCellPicked(), r = cell.r;
   const mv = (ic, text, dr, dc, ok) => iconbtn(ic, text, `data-ed="cellmove" data-dr="${dr}" data-dc="${dc}" ${ok ? "" : "disabled"}`);
   return `<div class="ed-props"><div class="ed-phead"><b>Cell</b><span class="dim">${esc(edSecName(ED.q, t, cell))}</span></div>
-    <div class="ed-pacts">${mv("up", "Its row up", -1, 0, ptRowMoves(t, r, -1))}${mv("down", "Its row down", 1, 0, ptRowMoves(t, r, 1))}${mv("left", "Swap with the cell on its left", 0, -1, r > 0 && ptBeside(t, cell, -1))}${mv("right", "Swap with the cell on its right", 0, 1, r > 0 && ptBeside(t, cell, 1))}
-    ${btn("Type in it", "edit", { sm: true, attrs: 'data-ed="celltype"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="delete" ${r > 0 ? "" : "disabled"}` })}</div></div>`;
+    <div class="ed-pacts">${mv("up", "Move row up", -1, 0, ptRowMoves(t, r, -1))}${mv("down", "Move row down", 1, 0, ptRowMoves(t, r, 1))}${mv("left", "Swap with the cell on its left", 0, -1, r > 0 && ptBeside(t, cell, -1))}${mv("right", "Swap with the cell on its right", 0, 1, r > 0 && ptBeside(t, cell, 1))}
+    ${btn("Edit text", "edit", { sm: true, attrs: 'data-ed="celltype"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="delete" ${r > 0 ? "" : "disabled"}` })}</div></div>`;
 }
 function ptTypeInCell() {
   const p = ptCellPicked();
@@ -282,8 +281,8 @@ function ptDeleteCell() {
   const p = ptCellPicked();
   if (!p) return;
   const { r, c } = p.cell, alone = (p.cell.cs || 1) === p.t.cols.length, nb = !alone && (ptBeside(p.t, p.cell, -1) || ptBeside(p.t, p.cell, 1));
-  if (!r) return toast("A part's main row stays: its cells are typed in, not taken out");
-  if (!alone && !nb) return toast("No cell beside it as tall to take its place");
+  if (!r) return toast("A part's main row cannot be deleted. Edit its cells instead.");
+  if (!alone && !nb) return toast("No cell of the same height beside it to swap with.");
   ED.cellSel = null;
   edChange(q => {
     const t = ptRowTable(q, p.k), cell = t.cells.find(x => x.r === r && x.c === c);
@@ -482,7 +481,7 @@ const ptDropSlots = (list, drop) => list.filter(o => !(o.t === "slot" && drop(o)
   : o.cells ? { ...o, cells: o.cells.map(c => ({ ...c, children: ptDropSlots(c.children || [], drop) })) } : o);   // (in groups and table cells too)
 const ptNoSlots = (list, kinds) => list.filter(o => !(o.t === "slot" && kinds.includes(o.k))).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: ptNoSlots(c.children || [], kinds) })) } : o);   // (in a table's cells too)
 const PT_OPS = {
-  whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question's one part can be the question itself",
+  whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question with one part can be made the question itself.",
   addEnd: () => (q, roots) => { const p = ptFresh(q), n = { p, kids: [] }; roots.push(n); return n; },
   addParts: () => (q, roots) => { const a = ptFresh(q), b = ptFresh(q, a._next), n = { p: a, kids: [] }; roots.push(n, { p: b, kids: [] }); return n; },   // (a question of none: one part alone would be no parts)
   addAfter: key => ptAddBeside(key, 1),
@@ -499,7 +498,7 @@ const PT_OPS = {
   },
   indent: key => (q, roots) => {                             // in a level: a sub-part of the part before it
     const at = ptFind(roots, key), i = at.list.indexOf(at.n);
-    if (i === 0) return "It needs a part before it to go under";
+    if (i === 0) return "There is no part before it to go under.";
     if (ptDepth(key) + 1 + ptHeight(at.n) > PT_MAX) return "Three levels at most: (a), (i), (A)";
     const prev = at.list[i - 1];
     at.list.splice(i, 1);
@@ -511,7 +510,7 @@ const PT_OPS = {
   },
   outdent: key => (q, roots) => {                            // out a level: after the part it was under (those after it stay there)
     const at = ptFind(roots, key);
-    if (!at.parent) return "It is a part of its own already";
+    if (!at.parent) return "It is already at the top level.";
     const up = ptFind(roots, at.parent.p.label);
     at.list.splice(at.list.indexOf(at.n), 1);
     up.list.splice(up.list.indexOf(up.n) + 1, 0, at.n);
@@ -520,7 +519,7 @@ const PT_OPS = {
   },
   move: (key, d) => (q, roots) => {                          // up or down among its own level
     const at = ptFind(roots, key), i = at.list.indexOf(at.n);
-    if (i + d < 0 || i + d >= at.list.length) return d < 0 ? "It is the first at its level" : "It is the last at its level";
+    if (i + d < 0 || i + d >= at.list.length) return d < 0 ? "It is already first at its level." : "It is already last at its level.";
     [at.list[i], at.list[i + d]] = [at.list[i + d], at.list[i]];
     return at.n;
   },
@@ -597,8 +596,8 @@ const ptCarried = key => {                                   // (the lead-ins wi
 // a piece's name over it, a click on it picking the part (a lead-in whose label it prints, before it)
 function ptCaption(key) {
   const part = ED.q.parts?.find(p => p.label === key), name = key === "stem" ? (ptMcq() ? "Question" : "Question text") : label(key);
-  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part && ED.q.parts.length === 1 && !ptMcq() && !ED.showOrig   // (one part alone: making it the question itself, PT_OPS.whole)
-    ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}" title="Its text under the question's, its marks and marking the question's">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part && !ED.showOrig ? `<span class="ed-oacts" data-k="${key}">${ptActsHtml(key, true)}</span>` : ""}`;   // (a part's: its row's
+  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in. Its label is printed here.">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part && ED.q.parts.length === 1 && !ptMcq() && !ED.showOrig   // (one part alone: making it the question itself, PT_OPS.whole)
+    ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part && !ED.showOrig ? `<span class="ed-oacts" data-k="${key}">${ptActsHtml(key, true)}</span>` : ""}`;   // (a part's: its row's
 }                                                            //  tools, always in view: the maintainer's bug list, 2026-11-10)
 function ptMark() {                                          // the part worked on: lit on the page and in the sidebar
   if (!ED.q) return;
@@ -725,7 +724,7 @@ function ptToWhole(q, roots, part) {
   m.topics = [pm.topic, ...(pm.skills || [])].filter(Boolean);
   for (const f of ["kind", "formulas", "routine", "challenging"]) if (pm[f] != null) m[f] = pm[f]; else if (part) delete m[f];
   roots.length = 0;
-  return { whole: part ? `${label(part.label)} is the question itself now: no parts` : "The last part deleted: the question has no parts now, its text the whole question" };
+  return { whole: part ? `${label(part.label)} is now the question itself, with no parts.` : "The question has no parts now." };
 }
 function ptToParts(q, roots) {                               // the first part of a question of none: its marks, marking, space and details
   const p = roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r]; })[0]?.p, m = q.meta || {};
@@ -742,14 +741,13 @@ function ptToParts(q, roots) {                               // the first part o
 function ptSideHtml() {
   const q = ED.q;
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? partsMarks(q, marked) : q.marks || 0;   // (no parts: its own; either/or: one alternative's)
-  const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
-    <span class="ed-ohelp" title="A row's ↑ ↓ move it; ⋯ for the rest (its level, a part after it, a sub-part, duplicate, delete). Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span></div>`;
+  const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}</div>`;
   const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">${ptMcq() ? "The question" : "Question text"}</span><span class="ed-omarks">${ptMcq() ? "1 mark" : ptWhole(q) ? plural(q.marks || 0, "mark") : ""}</span></div>`;
   if (ptMcq()) return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}</div>`;
   const cur = ptCur(), parts = q.parts || [];
   return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${parts.map(p => ptRowHtml(p, cur)).join("")}</div>
     ${ptWhole(q) ? `<button class="ed-oaddrow" data-pt="op" data-op="parts" title="Parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`
-      : `<button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`}`;
+      : `<button class="ed-oaddrow" data-pt="op" data-op="end" title="Add a part at the end">${icon("plus")}<span>Add a part at the end</span></button>`}`;
 }
 function ptRowHtml(p, cur) {                                 // its name whole, under its lead-in; its tools, whole as it is drawn (none
   const k = p.label, lead = ptLead(k), d = ptDepth(k), m = lead ? ptSum(k) : p.marks;   //  made again under a pointer: a click lands where aimed)
@@ -769,7 +767,7 @@ function ptActsHtml(k, page) {                               // a part's tools, 
 function ptRowMenu(key) {                                    // a row's menu (⋯, a right click, a long press), each item naming what it makes
   const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return popItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
   return `<div class="pop-list">${item(PT_OPS.addAfter(key), "after", "plus", `Add a part after ${label(key)}`)}${ptDepth(key) < PT_MAX ? item(PT_OPS.addSub(key), "sub", "subadd", `Add a sub-part of ${label(key)}`) : ""}
-    <div class="pop-sep">${item(PT_OPS.move(key, -1), "up", "up", "Move up")}${item(PT_OPS.move(key, 1), "down", "down", "Move down")}${item(PT_OPS.indent(key), "indent", "right", "In a level")}${item(PT_OPS.outdent(key), "outdent", "left", "Out a level")}</div>
+    <div class="pop-sep">${item(PT_OPS.move(key, -1), "up", "up", "Move up")}${item(PT_OPS.move(key, 1), "down", "down", "Move down")}${item(PT_OPS.indent(key), "indent", "right", "Indent")}${item(PT_OPS.outdent(key), "outdent", "left", "Unindent")}</div>
     <div class="pop-sep">${item(PT_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${(ED.q.parts || []).length === 1 ? popItem(`data-pt="op" data-op="whole" data-k="${key}"`, "Make it the question itself", "group") : ""}${item(null, "remove", "trash", `Delete ${label(key)}${ptLead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
 }
 
@@ -791,7 +789,7 @@ function ptPlacesAt(after, before) {
 }
 const ptSlotsHtml = (after, before, cls = "") => {
   const ps = ptPlacesAt(after, before);
-  return ps.length ? `<div class="ed-slots ${cls}">${ps.map(x => `<button class="ed-slot" data-pt="place" data-op="${x.d}" data-k="${x.k}" data-lv="${Math.min(x.depth, PT_MAX)}" style="--d: ${x.depth}" title="A new part ${esc(label(x.label))} here">${icon("plus")}<b>${esc(label(x.label))}</b><span>${esc(x.why)}</span></button>`).join("")}</div>` : "";
+  return ps.length ? `<div class="ed-slots ${cls}">${ps.map(x => `<button class="ed-slot" data-pt="place" data-op="${x.d}" data-k="${x.k}" data-lv="${Math.min(x.depth, PT_MAX)}" style="--d: ${x.depth}" title="Add a part ${esc(label(x.label))} here">${icon("plus")}<b>${esc(label(x.label))}</b><span>${esc(x.why)}</span></button>`).join("")}</div>` : "";
 };
 function ptPlacing(on) {                                     // Part: the places shown, or not (the part in view kept where it is on the screen)
   const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 4;
@@ -854,10 +852,10 @@ const PT_OPNAMES = { whole: k => PT_OPS.whole(k), end: () => PT_OPS.addEnd(), pa
   indent: k => PT_OPS.indent(k), outdent: k => PT_OPS.outdent(k), duplicate: k => PT_OPS.duplicate(k), remove: k => PT_OPS.remove(k) };
 const ptAdded = l => `${label(l)} added: type what it asks`;
 const PT_SAY = { end: ptAdded, parts: () => "Parts (a) and (b) added", after: ptAdded, before: ptAdded, sub: ptAdded, up: l => `Moved: it is ${label(l)} now`, down: l => `Moved: it is ${label(l)} now`,
-  indent: l => `In a level: it is ${label(l)} now`, outdent: l => `Out a level: it is ${label(l)} now`, duplicate: l => `Copied: the copy is ${label(l)}` };
+  indent: l => `Indented. It is now ${label(l)}`, outdent: l => `Unindented. It is now ${label(l)}`, duplicate: l => `Copied: the copy is ${label(l)}` };
 function ptDo(op, key) {
   if (op === "after" && !key) op = "end";
-  const was = key && label(key), res = ptOp(PT_OPNAMES[op](key), { say: op === "remove" ? () => `${was} deleted, its marking with it` : PT_SAY[op] });
+  const was = key && label(key), res = ptOp(PT_OPNAMES[op](key), { say: op === "remove" ? () => `${was} and its marking deleted` : PT_SAY[op] });
   if (res && ["end", "parts", "after", "before", "sub"].includes(op)) {   // (a new part: typed in at once)
     const t = ED.q.pieces[res]?.objects.find(o => o.t === "text");
     if (t) txBegin({ fk: `q:${res}`, id: t.id }, null);
