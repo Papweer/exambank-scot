@@ -212,10 +212,11 @@ function bdLabels(id) {                                    // relabelled in orde
   return map;
 }
 const bdShown = (id, l) => label((bdLabels(id) || {})[l] || l);   // a part's label as the paper shows it
+const bdRelabelled = id => Object.entries(bdLabels(id) || {}).some(([k, v]) => k !== v);   // (a part left out is then named "the original (a)")
 // the result of a part left out, stated before the part using it: the bank's words (runs) or as edited (ui.js's way:
 // "^" superscript, "_" subscript, "$…$" a formula)
-const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? runsText(p.given);
-const bdGivenRuns = (id, p) => BD.given.has(`${id}|${p.label}`) ? textRuns(BD.given.get(`${id}|${p.label}`)) : p.given;
+const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? runsText(p.given || []);
+const bdGivenRuns = (id, p) => BD.given.has(`${id}|${p.label}`) ? textRuns(BD.given.get(`${id}|${p.label}`)) : p.given || [];   // (none in the bank: empty, to be typed)
 // The time allowed: as set, or from the marks at the exam's pace (practice.js), in 5 minutes; of: the sections a
 // booklet holds (Mathematics' papers each have their own); of two sections the candidate chooses between (Computing
 // Science's Database or Web), the longer
