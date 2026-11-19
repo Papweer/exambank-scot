@@ -33,7 +33,6 @@ const BD = {
   backAt: new Map(),                   // "id|n" → the page the question's n-th line about graph paper names, as laid out (bdRepaged)
   keep: new Map(),                     // id → the leaf parts kept (none: the whole question)
   given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
-  choosing: null,                      // the question whose parts are being chosen (in the window)
   scheme: false,                       // the marking instructions showing in place of the pages
   answers: false,                      // the answer booklets showing in place of the papers (a course answered in them)
   books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
@@ -262,7 +261,7 @@ function bdAskToSave(then) {                               // (changes not saved
 // any other (new, shared) not saved yet; a question no longer on the site left out
 function bdLoad(sn, current, at, changed = false) {
   Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
-                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null });
+                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, zoom: null });
   state.basket = sn.basket.filter(id => C.byId[id]);
   cvLoad(sn.cover);
   Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
@@ -288,7 +287,7 @@ function bdSwapQuestion(from, to) {                        // a question replace
   BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
   BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
   BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key)); BD.msbreaks = new Set([...BD.msbreaks].map(key));
-  for (const f of ["sel", "hov", "choosing", "inview"]) if (BD[f] === from) BD[f] = to;
+  for (const f of ["sel", "hov", "inview"]) if (BD[f] === from) BD[f] = to;
   setActiveNav();
   bdKeepSoon();
 }

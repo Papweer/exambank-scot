@@ -243,31 +243,32 @@ web("a question's marks go in the page's column, right-aligned; one printed far 
   assert.deepEqual(got, { two: true, ten: true, far: true });
 });
 
-web("a part's × takes it out where it stands, with Undo; the parts window shows the question pointed at beside it, that part outlined; Ctrl+Z brings back a part and a question taken out", { at: "n5-physics/browse" }, async page => {
+web("parts on the pages: a picked question's tick box takes a part out where it stands, with Undo; the parts left out marked where they were, on the screen only, Add back bringing them in; the last part kept stays; Ctrl+Z brings back a part and a question taken out", { at: "n5-physics/browse" }, async page => {
   const id = "modern_2023_p2_q7";
   await build(page, null, ["modern_2023_p2_q5", "modern_2023_p2_q6", id, "modern_2023_p2_q8"]);
-  const at = await page.evaluate(id => { const b = bdPartBlock(id, "a.ii"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [r.x + 60, r.y + 6]; }, id);
-  await page.mouse.move(...at); await page.mouse.move(at[0] + 3, at[1] + 1);
-  await until(page, () => !document.querySelector(".bd-pdrop").hidden);
-  await page.click(".bd-pdrop");
+  const leaves = await page.evaluate(id => leafParts(C.byId[id]).map(p => p.label), id);
+  assert.ok(leaves.length >= 3 && leaves.includes("a.ii"), JSON.stringify(leaves));
+  const marks = () => page.evaluate(id => $$(`.bd-leftout[data-item="${id}"] [data-act="bd-pkeep"]`).map(b => b.dataset.v), id);
+  await page.evaluate(id => bdPick(id), id);
+  await until(page, () => document.querySelector('.bd-ptick[data-part="a.ii"]'));
+  await page.click('.bd-ptick[data-part="a.ii"]');
   await until(page, () => document.querySelector(".toast"));
-  const kept = await page.evaluate(id => [BD.keep.get(id)?.join(), $(".toast").textContent], id);
-  const all = await page.evaluate(id => leafParts(C.byId[id]).map(p => p.label).filter(l => l !== "a.ii").join(), id);
-  assert.ok(kept[0] === all && /\(a\)\(ii\) removed/.test(kept[1]), JSON.stringify(kept));
+  assert.deepEqual([await page.evaluate(id => BD.keep.get(id), id), await marks()], [leaves.filter(l => l !== "a.ii"), ["a.ii"]], "out, and marked where it was");
   await page.evaluate(() => $(".toast .btn").click());
-  assert.ok(await page.evaluate(id => !BD.keep.has(id), id), "Undo puts it back");
-  await page.evaluate(id => { BD.choosing = id; bdPartsWindow(); }, id);
-  const row = await page.evaluate(() => { const r = $$(".bd-pwin .bd-prow")[1].getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; });
-  await page.mouse.move(...row); await page.mouse.move(row[0] + 2, row[1] + 1);
-  const pv = await page.evaluate(() => { const b = $("#bd-rowpv"), w = $(".bd-pwin").getBoundingClientRect(), r = b?.getBoundingClientRect();
-    const part = $("input", $$(".bd-pwin .bd-prow")[1]).dataset.bdPart.split("|")[1], on = b?.querySelector(".bd-pvon")?.dataset.key;   // (its piece, or its lead-in's it is printed in)
-    return { shown: !!r?.width, clear: !!r && (r.left >= w.right || r.right <= w.left), over: !!b?.classList.contains("over"), part: !!on && (part === on || part.startsWith(`${on}.`)) }; });
-  await page.evaluate(() => { BD.choosing = null; bdPartsWindow(); });
-  assert.deepEqual({ ...pv, gone: !(await page.$("#bd-rowpv")) }, { shown: true, clear: true, over: true, part: true, gone: true });
-  await page.evaluate(id => { BD.keep.set(id, ["a.i", "b"]); redraw(); }, id);
+  assert.deepEqual([await page.evaluate(id => BD.keep.has(id), id), await marks()], [false, []], "Undo puts it back");
+  // (one kept: the part before it marked, and those after it at the question's end; its tick box not to be unticked)
+  await page.evaluate(([id, l]) => { BD.keep.set(id, [l]); redraw(); bdPick(id, false); }, [id, leaves[1]]);
+  assert.deepEqual(await marks(), [leaves[0], leaves.slice(2).join(",")]);
+  assert.deepEqual(await page.evaluate(() => $$(".bd-ptick").map(t => t.disabled)), [true], "the last part kept");
+  const printed = await page.evaluate(() => { const v = bdPrintView(bdDocs()), n = $$(".bd-leftout, .bd-givenedit", v).filter(e => e.getClientRects().length).length; v.remove(); return n; });
+  assert.equal(printed, 0, "never printed");
+  await page.evaluate(id => $$(`.bd-leftout[data-item="${id}"] [data-act="bd-pkeep"]`).at(-1).scrollIntoView({ block: "center" }), id);
+  await page.evaluate(id => $$(`.bd-leftout[data-item="${id}"] [data-act="bd-pkeep"]`).at(-1).click(), id);
+  assert.deepEqual(await page.evaluate(id => BD.keep.get(id), id), leaves.slice(1), "Add back");
+  await page.evaluate(id => { BD.keep.set(id, BD.keep.get(id).slice(0, 1)); redraw(); }, id);
   await page.evaluate(() => document.body.focus());
   await page.keyboard.press("Control+z");
-  await until(page, id => !BD.keep.has(id), id, "the part back");
+  await until(page, id => BD.keep.get(id)?.length > 1, id, "the parts back");
   await page.evaluate(id => bdRemove(id), id);
   await page.keyboard.press("Control+z");
   await until(page, id => state.basket.includes(id), id, "the question back");

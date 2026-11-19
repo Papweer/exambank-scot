@@ -413,8 +413,9 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
 
 ### Working on the pages (`bdTools`, `bdSpaceHtml`)
 
-A part pointed at has an × (`bdPartHover`), taking it out with Undo (`bdDropPart`). A question's last part has none.
-Where a kept part used it, Choose parts opens.
+A question picked has a tick box in the margin beside each part kept (`bdTicksHtml`): unticked, the part goes, with Undo
+(`bdDropPart`), the message saying where a kept part that used it has its result stated instead. A question's last part
+cannot be unticked.
 
 **Undo.** Ctrl+Z and Ctrl+Y (`bdStep`, `bdUndo`), a step for each redraw, up to 100; also in the bar on tablet and
 desktop (`bdBarTools`).
@@ -457,11 +458,14 @@ they are open where the panel then needs no scrolling (`bdExamFit`).
 
 - **Adding.** Add questions goes to Browse with a bar back. A new question goes at its section's end, with the parts the
   page showed (`bdKeepShown`).
-- **Choosing parts.** A list in a window (`bdPartsWindow`), with new labels where relabelling. At least one part stays.
-  A row pointed at shows the question small, that part outlined (`bdRowPreview`).
-- **Stated results.** A kept part using one left out gets its result stated: the bank's `given`, editable in the window
-  or on the page (`bdGivenPop`). Typed the typing aids' way, drawn by `givenFrame`, formulas typeset when the paper is
-  drawn (`edTypesetRuns`). "Keep (a)" brings the part back.
+- **Choosing parts, on the pages.** Choose parts (a row's ⋯, a question's tools) picks the question, so its parts' tick
+  boxes show (above). The parts left out are marked where they were, on the screen only: a dashed line naming them as
+  the paper labels them ("Original (a)(i)" where relabelling has changed the labels kept), their marks, and Add back
+  (`bdLeftOut`, from `place`'s runs; `bdKeepParts`). At least one part stays.
+- **Stated results.** A kept part using one left out gets its result stated: the bank's `given`, or an empty one to type
+  where the bank has none. Marked on the screen with Edit, which opens it where it is printed (`bdGivenPop`), with Add
+  back for the part it stands for. Typed the typing aids' way, drawn by `givenFrame`, formulas typeset when the paper
+  is drawn (`edTypesetRuns`).
 
 ### The marking scheme view
 

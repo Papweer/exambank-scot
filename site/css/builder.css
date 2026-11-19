@@ -164,11 +164,14 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
              background: var(--accent); color: var(--base); font-size: 11.5px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 body.bd-resizing .bd-shsize { display: block; }
 body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select: none; }
-.bd-pdrop { position: absolute; z-index: 7; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--surface1); border-radius: 50%; background: var(--base); color: var(--subtext0); cursor: pointer; box-shadow: var(--shadow-pop); }
-.bd-pdrop[hidden] { display: none; }
-.bd-pdrop:hover { border-color: var(--bad); color: var(--bad-ink); }
-.bd-pdrop .icon { --icon: 12px; }   /* (a part's ×, beside it as it is pointed at: bdPartHover) */
-body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
+/* the question picked: a tick box in the margin beside each part kept (builder.js's bdTicksHtml), unticked to take it out */
+.bd-ptick { position: absolute; z-index: 7; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--accent); border-radius: 5px;
+            background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: var(--shadow-pop); }
+.bd-ptick .icon { --icon: 14px; }
+.bd-ptick:hover:not(:disabled) { background: var(--base); color: var(--bad-ink); border-color: var(--bad); }
+.bd-ptick:disabled { opacity: .55; cursor: default; }   /* (the last part kept) */
+@media (pointer: coarse) { .bd-ptick::before { content: ""; position: absolute; inset: -8px; } }   /* (its reach on touch) */
+body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
 
 /* the view tools: over the pages, what they show as one switch, the panels' buttons at its sides where those are closed
    (bdShows); at the pages' foot, in the right corner, the zoom and pages across (with few pages, at the canvas's foot) */
@@ -265,29 +268,29 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
   .bd-views .tabs { font-size: .9em; }
 }
 
-/* ---------- choosing parts, in a window ---------- */
-.bd-pwin { width: min(560px, 100%); }
-.bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60dvh; overflow-y: auto; overscroll-behavior-y: none; }
-.bd-prow { padding: 6px 4px; border-radius: 6px; }
-.bd-prow:hover { background: var(--hover-row, var(--surface0)); }
-.bd-prow .check-label b { font-weight: 600; }
-.bd-pnew { margin-left: 6px; color: var(--subtext0); font-size: .9em; }
-.bd-pneed { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px 32px; padding: 8px 10px; border-radius: var(--r-input); background: var(--surface0); font-size: .9em; }
-.bd-pneed textarea, .bd-givenpop textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--surface0); border-radius: var(--r-input); background: var(--base); color: var(--text); font: inherit; resize: vertical; }
-.bd-ptotal { margin-right: auto; color: var(--subtext0); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* ---------- a stated result edited where it is printed (bdGivenPop) ---------- */
+.bd-givenpop textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--surface0); border-radius: var(--r-input); background: var(--base); color: var(--text); font: inherit; resize: vertical; }
 .bd-ctext small { color: var(--subtext0); font-weight: 500; }
-.bd-givenpop { width: 330px; max-width: 100%; }
+.bd-givenpop { width: 360px; max-width: 100%; }
+.bd-givenpop .row { flex-wrap: wrap; }
 .bd-givenpop .dim { font-size: .88em; }
 
 /* a row's preview, beside the contents (as wide as the question drawn) */
 .bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62dvh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
             background: var(--mantle); box-shadow: var(--shadow-pop); pointer-events: none; }
-.bd-rowpv.over { z-index: 96; }                       /* (beside the parts window, over its scrim) */
-.bd-rowpv .bd-pvon { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 /* a stated result, marked on screen (printed plain) */
 .bd-givenblock .bd-given .text { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
 .bd-givenblock::before { content: "stated"; position: absolute; left: -32px; top: 2px; color: #a06a00; font: 600 7px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+.bd-givenedit { position: absolute; left: -32px; top: 12px; padding: 1px 4px; border: 1px solid #d9b45a; border-radius: 3px; background: #fff; color: #a06a00; font: 600 7px/1.2 var(--font); cursor: pointer; }
+.bd-givenedit:hover { background: #fff6dc; }
+
+/* the parts of a question left out, marked where they were, on the screen only (booklet.js's bdLeftOut) */
+.bd-leftout { position: absolute; z-index: 3; height: 0; border-top: 1px dashed #9aa0a8; display: flex; justify-content: center; align-items: flex-start; }
+.bd-leftout > span { display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; transform: translateY(calc(-100% - 1px)); border-radius: 5px;
+                     background: #eef0f3; color: #3f4550; font: 500 8px/10px var(--font); white-space: nowrap; }   /* (in the gap above where they were) */
+.bd-leftout .bd-link { color: #2f6fed; font-weight: 600; text-decoration: none; }
+.bd-leftout .bd-link:hover { text-decoration: underline; }
 
 /* the paper's summary, Export and ⋯, above the layout settings */
 .bd-paper .panel-body { display: flex; flex-direction: column; gap: 10px; }
@@ -376,7 +379,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-pdrop) { visibility: hid
 .pv-sheet > .bd-page { transform: scale(calc(4 / 3)); transform-origin: 0 0; box-shadow: none; filter: none; }
 #printview.pv-raw .pv-sheet { width: auto; height: auto; }   /* (for the PDF, pdf.js: a point a pixel) */
 #printview.pv-raw .pv-sheet > .bd-page { transform: none; }
-#printview :is(.bd-coveredit, .bd-brkmark, .bd-overmark) { display: none; }
+#printview :is(.bd-coveredit, .bd-brkmark, .bd-overmark, .bd-leftout, .bd-givenedit) { display: none; }
 #printview .bd-space { outline: none; }
 #printview .bd-givenblock::before, #printview .bd-page[data-kind="cover"]::after { content: none; }
 #printview .bd-givenblock .bd-given .text { background: none; box-shadow: none; }

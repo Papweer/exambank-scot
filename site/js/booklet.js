@@ -350,6 +350,14 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const pieces = [...srcs.filter(([, p]) => !rest.some(([k]) => k === p.part)),          // (its sources above it, one a part
                     ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
     const on = new Set(rest.map(([k]) => k));
+    // The parts left out, where they were: each run of them before the piece kept after it (gone), or at the question's
+    // end (trail), marked on the pages on the screen only (bdLeftOut)
+    const gone = {}, leaves = new Set(bdLeaves(id).map(p => p.label));
+    let run = [];
+    if (BD.keep.has(id)) for (const [k] of orderedPieces(q)) {
+      if (on.has(k)) { if (run.length) gone[k] = run; run = []; } else if (leaves.has(k) && !bdKeeps(id, k)) run.push(k);
+    }
+    const trail = run;
     const frames = BD.keep.has(id) ? carrySlots(q.pieces, orderedPieces(q).map(([k]) => k).filter(k => !k.startsWith("source:")), k => on.has(k),
                                                 keptParts(C.byId[id], BD.keep.get(id))) : q.pieces;   // (a label or the number printed in a part left out)
     const units = [];
@@ -380,6 +388,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         if (note) cur.push({ el: null, h: bdFrameH(note, q.style), frame: note, top: false, draw: p => draw(p, false), item: id, part: key });
         if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space });
       });
+      if (gone[key] && cur[own]) cur[own].out = gone[key];   // (the parts left out before it: marked where its first block goes)
       const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
       if (meta?.marks == null && !whole) return;
       const label = whole ? "q" : key, shared = bdSharedSpace(id);
@@ -397,7 +406,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     // carried on; a single page of a paper taller than this one (one that cannot be cut, or cut no lower than its first
     // printed page) on a page opened for it (bdTall), drawn smaller where even that is too short
     const putBlock = b => {
-      const g = page.g, h = b.h - (b.gap || 0), at = () => { page.blocks.push({ ...bdShrunk(b, g.bottom - y), y }); y += page.blocks.at(-1).h; };
+      const g = page.g, h = b.h - (b.gap || 0), mark = () => { if (b.out) (page.out ||= []).push({ y, id, parts: b.out }); };
+      const at = () => { mark(); page.blocks.push({ ...bdShrunk(b, g.bottom - y), y }); y += page.blocks.at(-1).h; };
       if (y + h <= g.bottom + 0.5) return at();
       const cuts = b.frame ? bdCutsOf(b.frame, q, q.style) : [];
       let cut = cuts.filter(c => y + c <= g.bottom + 0.5).at(-1);
@@ -408,9 +418,10 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         cut = cuts[0];
       }
       const [top, rest] = bdCutAt(b.frame, cut);
+      mark();
       page.blocks.push({ ...bdShrunk({ ...b, el: null, frame: top, top: true, h: bdFrameH(top, q.style), gap: 0 }, g.bottom - y), y });
       newPage(isWritten);
-      putBlock({ ...b, el: null, frame: rest, top: false, h: bdFrameH(rest, q.style) + (b.gap || 0), first: false });
+      putBlock({ ...b, el: null, frame: rest, top: false, h: bdFrameH(rest, q.style) + (b.gap || 0), first: false, out: null });
     };
     // A section's first question, too tall for what its heading leaves of the page: the page opened (bdTall: its foot
     // down, then its top up, the heading and what is printed over the text moving up with it) where that holds the
@@ -442,6 +453,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       }
       if (u.brk && i < units.length - 1) breakPage(isWritten);
     });
+    if (trail.length) (page.out ||= []).push({ y, id, parts: trail });
     if (!isWritten || !book.def.answers) y += 14;
   };
   // A section's heading: its number and marks where its booklet holds more than one (Mathematics: whether a calculator
@@ -665,6 +677,15 @@ const BD_END = { gap: 34, near: 8, h: 13.5, foot: 17.5 };   // (the end mark, pt
 const BD_AB = { x0: 59.8, x1: 564.3, num: 63, head: 76.6 };   // (an answer booklet's spaces: from its margin's left rule
                                                               // to the right one's, the numbers in the margin, the first
                                                               // under its heading; the SQA's AH Mathematics booklets, pt)
+// The parts of a question left out (place's gone and trail), marked where they were, on the screen only: their labels
+// as printed, their marks, and Add back (builder.js's bd-pkeep)
+const bdPartsName = parts => parts.length === 1 ? label(parts[0]) : parts.length === 2 ? `${label(parts[0])} and ${label(parts[1])}` : `${label(parts[0])}–${label(parts.at(-1))}`;   // ("(b)", "(a) and (b)", "(a)(i)–(b)")
+function bdLeftOut({ y, id, parts }, g, answers) {
+  const name = `${bdRelabelled(id) ? "Original " : ""}${bdPartsName(parts)}`;   // (the parts kept relabelled: these are the paper's labels)
+  const marks = sum(bdLeaves(id).filter(p => parts.includes(p.label)), p => p.marks || 0);
+  return `<div class="bd-leftout" data-item="${id}" style="top:${y}px;left:${g.x}px;width:${(answers ? 532 : 540) - g.x}px"><span>${esc(name)} left out · ${plural(marks, "mark")}
+    <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${parts.join(",")}">Add back</button></span></div>`;
+}
 function bdPage(pg, k, last, book, later = null) {          // (later: its question blocks' drawings left to the caller, [block's box, block])
   const a4 = document.createElement("div"), g = pg.g, answers = book?.def.answers, n = k + 1;
   a4.className = `bd-page${answers ? " bd-ab" : ""}`;
@@ -686,12 +707,14 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
       if (el) wrap.appendChild(el);
       else if (drawn) later.push([wrap, b]);
       else if (b.style && !pg.spaces) wrap.insertAdjacentHTML("beforeend", bdSpaceInk(b.style, b.h, b.dx));   // (ruled, boxed)
+      if (b.given) wrap.insertAdjacentHTML("beforeend", `<button class="bd-givenedit" title="Edit the stated result">Edit</button>`);   // (on the screen only: its click is the block's, bdGivenPop)
       if (b.style) wrap.dataset.dx = b.dx || 0;
       if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum" style="top:${Math.max(6, BD_AB.head - b.y)}px">${esc(b.num)}</b>`);
       a4.appendChild(wrap);
     }
     if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));
     if (pg.over) a4.appendChild(html(`<div class="bd-overmark" title="Content goes past the bottom of the page">Runs past the page</div>`));
+    for (const o of pg.out || []) a4.appendChild(html(bdLeftOut(o, g, answers)));
     const lastB = pg.blocks[pg.blocks.length - 1];
     foot = lastB ? lastB.y + lastB.h : g.top;
   } else {
