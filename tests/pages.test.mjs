@@ -97,16 +97,17 @@ web("a marking row printed over two pages is cut where its page broke, no page o
                headed: pg.blocks.some(x => x.head === "section") };
     };
     try { return { G, foot: BD_TALL.foot, fits: at(G.bottom - G.top - 30), little: at(G.bottom - G.top + 20), much: at(G.bottom - G.top + 200),
-                   under: [-30, 20, 200].map(d => at(G.bottom - G.top + d, true)) }; } finally { C.q[id] = was; }
+                   under: [-30, 20, 60, 200].map(d => at(G.bottom - G.top + d, true)) }; } finally { C.q[id] = was; }
   }, before);
   const { G, foot, fits, little, much, under } = opened;
   assert.deepEqual(fits, { top: G.top, bottom: G.bottom, over: false, scale: 1, crops: 4, lift: 0, headed: false }, "a page that fits");
   assert.ok(little.top === G.top && Math.abs(little.bottom - G.bottom - 20) < 1.5 && little.scale === 1 && !little.over && little.crops === 0, `opened at its foot: ${JSON.stringify(little)}`);
   assert.ok(much.top < G.top && much.bottom === foot && much.lift > 0 && much.scale < 1 && !much.over, `opened to the room, then smaller: ${JSON.stringify(much)}`);
-  // (the same, first in its section: under its heading, the page opened as far as that needs, still too tall drawn smaller)
-  const [a, b, c] = under;
+  // (the same, first in its section: under its heading, the page opened as far as that needs; too tall for that, but not
+  //  for a page of its own, drawn smaller under it all the same)
+  const [a, b, d, c] = under;
   assert.ok(under.every(u => u.headed && !u.over), `under its heading: ${JSON.stringify(under)}`);
-  assert.ok(a.top === G.top && a.bottom > G.bottom && a.scale === 1 && b.top < G.top && b.scale === 1 && c.bottom === foot && c.scale < much.scale, JSON.stringify(under));
+  assert.ok(a.top === G.top && a.bottom > G.bottom && a.scale === 1 && b.top < G.top && b.scale === 1 && d.bottom === foot && d.scale < 1 && c.bottom === foot && c.scale < much.scale, JSON.stringify(under));
 });
 
 web("graph paper: additional paper at the booklet's back with the question printing its page, a question's own straight after it; additional pages off, the line goes and what was under it closes up", { at: "n5-physics/browse" }, async page => {

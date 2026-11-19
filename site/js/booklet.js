@@ -413,8 +413,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     };
     // A section's first question, too tall for what its heading leaves of the page: the page opened (bdTall: its foot
     // down, then its top up, the heading and what is printed over the text moving up with it) where that holds the
-    // question whole, else its first block, so the heading is not left alone on a page. A first block drawn smaller on
-    // any page (taller than a page opened as far as it goes) is drawn under the heading, smaller still (page.hold)
+    // question whole, else its first block, so the heading is never left alone on a page. A first block (or its piece
+    // to its first cut) that even the page opened as far as it goes cannot hold under the heading is drawn there, just
+    // smaller (page.hold: bdShrunk)
     if (page.g === G && page.blocks.length && page.blocks.every(b => b.head === "section")) {
       const first = units[0]?.blocks[0], fh = first ? first.h - (first.gap || 0) : 0, cuts = first?.frame ? bdCutsOf(first.frame, q, q.style) : [];
       const room = h => y + h - page.g.bottom, all = tall(units.flatMap(u => u.blocks)), over = page.written ? BD_OVER[book.def.answers ? "margin" : "marks"] : null;
@@ -425,7 +426,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         if (need <= 0.5) { done = true; break; }
         if (need <= reach) { opened(bdTall(G, need, over)); done = true; break; }
       }
-      if (!done && !cuts.length && fh > most.bottom - most.top) { opened(most); page.hold = first; }
+      if (!done) { opened(most); page.hold = first; }
     }
     const brk = units.findIndex(u => u.brk), head = brk < 0 ? units : units.slice(0, brk + 1);   // (kept whole to a new page
     if (BD.breaks.has(id) && placed()) breakPage(isWritten);                                      //  chosen after a part)
