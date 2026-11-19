@@ -524,7 +524,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 
 | Family (`profiles.js`) | Booklets |
 |---|---|
-| `BASE` (sciences) | Two: question paper, question and answer booklet. One: all together. A supplementary sheets booklet when used (`SUPPS_BOOK`) |
+| `BASE` (sciences) | Two: Section 1 — Questions, and Section 1 — Answer grid and Section 2 (Section 2 without the grid), the builder calling them so (`named`, `bdBookName`). One: all together. A supplementary sheets booklet when used (`SUPPS_BOOK`) |
 | `SCIENCE_PAPERS` (`paper1` in its exam) | Paper 1 and Paper 2, each a question and answer booklet, or one |
 | `technologies` | One booklet, numbered throughout, sections by number (`sectionNames: false`) |
 | `technologies.bookletAnswers` | A question paper without space and an answer booklet. A worksheet prints in that booklet in place of its parts' spaces, the cover naming them (`bdWorksheets`, `bdOnPage`); with no space, as supplementary sheets |

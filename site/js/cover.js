@@ -37,7 +37,7 @@ function cvPartLabel(book, part) {                         // (a format's part b
   return text ? `“${text.slice(0, 40)}${text.length > 40 ? "…" : ""}”` : "Custom text";
 }
 const CV_PH = { title: "The paper's title", mast: "National\nQualifications\n2027", date: "Date", time: "Time", name: "The booklet's name" };
-const cvTabName = id => id === "fields" ? "Details" : cvDef(id)?.tab || "Cover";
+const cvTabName = id => id === "fields" ? "Details" : cvDef(id)?.named ? bdBookName(cvDef(id)) : cvDef(id)?.tab || "Cover";
 
 // ---------- a cover, as it prints ----------
 // A detail's box starts at its width and grows with the others in its line to fill it, in proportion to their widths;

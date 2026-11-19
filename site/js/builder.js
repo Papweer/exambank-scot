@@ -195,10 +195,11 @@ function bdContents() {                                   // Add questions first
   const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo();
   const add = btn("Add questions", "plus", { kind: "primary bd-addtop", attrs: 'data-act="bd-addq"' });
   if (!all.length) return add;                             // (the empty paper says so in the middle)
-  // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in; Mathematics' "Paper 1 ·
+  // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in (not one named by its
+  // sections: "Section 1"); Mathematics' "Paper 1 ·
   // Non-calculator"; Computing Science's "Section 2 · Database design and development"
   const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : paperCourse() ? nameOfSection(g.k) : namedSections() ? [bdSecName(g), ownNameOf(g.k)].filter(Boolean).join(" · ")
-    : `${two && bdBookOf(g.k) ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
+    : `${two && bdBookOf(g.k) && !bdBookOf(g.k).named ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
   return add + groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
     <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
 }
@@ -457,7 +458,7 @@ async function bdMapPdf(x) {
   try { pdfSave(name, await pdfMap(x.s, name)); toast(`Downloaded “${name}”`); }
   catch (err) { console.error(err); toast("Failed to create the PDF"); }
 }
-const bdPrintName = d => { const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme")
+const bdPrintName = d => { if (/\d/.test(d.name)) return d.name; const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme"; "Paper 1", "Section 1 — Questions" as named)
 const bdDrawn = view => Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);   // (fonts and pictures in)
 function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
   const old = $("#printview");

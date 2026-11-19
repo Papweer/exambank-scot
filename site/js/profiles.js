@@ -90,11 +90,12 @@ const BASE = {
     // booklet holds: `of`, or all), spaces (an answer booklet's: each part's space under its number), end:<marker>,
     // extra (additional space), marker (the marker's grid), pad (blank pages to a whole number of folded sheets, the
     // booklet's questions' acknowledgements of copyright on the last); tab and title, what the cover editor calls it;
-    // name, a function of the course for some
+    // name, a function of the course for some; named, the builder calls it by its name (the sections it holds) and
+    // not its tab
     two: [
-      { key: "questions", name: "Section 1 — Questions", answers: false, tab: "Question paper", title: "The question paper's cover",
+      { key: "questions", name: "Section 1 — Questions", named: true, answers: false, tab: "Question paper", title: "The question paper's cover",
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
-      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", plain: "Section 2", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", plain: "Section 2", named: true, answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
         pages: ["cover", "mcqHow", "grid", "gridBack", "startEven", "section:written", "end:answers", "extra", "pad"] },
       SUPPS_BOOK,
     ],

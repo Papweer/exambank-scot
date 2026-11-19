@@ -94,7 +94,7 @@ web("views: two pages across both in view; one switch over the pages for each bo
     return Math.abs(ra.top - rb.top) < 1 && rb.left > ra.right && rb.right <= c.right; }), "side by side, in view");
   await page.click('[data-act="bd-view"][data-v="column"]');
   await until(page, () => document.querySelector('.bd-sheets[data-view="column"]'));
-  assert.deepEqual(await page.evaluate(() => $$(".bd-head .bd-jump button").map(b => b.textContent)), ["Question paper", "Answer booklet", "Marking scheme"]);
+  assert.deepEqual(await page.evaluate(() => $$(".bd-head .bd-jump button").map(b => b.dataset.v)), ["1", "2", "ms"], "a booklet each, and the marking scheme");
   await page.click('.bd-jump [data-v="ms"]');
   await until(page, () => document.querySelectorAll(".bd-mspage").length > 1);
   assert.ok(await page.evaluate(() => /Qualifications Scotland/.test($(".bd-msnote").textContent)), "the marking scheme's note");

@@ -31,7 +31,7 @@ const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a cours
 // what a section is called: "Section 1"; in Mathematics, "Paper 1" in two booklets (each a paper), a section of one
 // a booklet's name, its recipe's ("Question paper", "Answer booklet", "Supplementary sheets"; Mathematics' "Paper 1"),
 // one with no name of its own but its cover's by what it is; the booklet a section is printed in
-const bdBookName = def => def.tab === "Cover" ? def.name.replace(/\n/g, " ") : def.tab;
+const bdBookName = def => def.named ? bdNameOf(def).replace(/\n/g, " ") : def.tab === "Cover" ? def.name.replace(/\n/g, " ") : def.tab;   // (named: as its cover)
 // the name a booklet's cover prints: with no answer grid in it (no answer space, or no multiple choice), its `plain`
 // name where its recipe has one
 const bdNameOf = def => def.plain && !(paperItems().grid.length && BD.L.space && BD.L.grid) ? def.plain : typeof def.name === "function" ? def.name() : def.name;   // (a function of the course for some)
