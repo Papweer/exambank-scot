@@ -875,10 +875,11 @@ def unicode_range(unicodes):
 def ui_fonts(out):
     """The pages' own fonts (UI_FONTS) from their @fontsource packages, as published, into build/ui-fonts/: each face's
     WOFF2 files for UI_SUBSETS, with an @font-face for each on the package's unicode-range (a browser fetches a file only
-    for text that uses it), and each family's licence. Returns [[family, its licence's address]] and the @font-face
-    rules."""
+    for text that uses it) and the default's text box (ui_line), and each family's licence. Returns [[family, its
+    licence's address]] and the @font-face rules."""
     faces, fonts = [], []
     (out / "ui-fonts").mkdir()
+    line = ui_line(next(iter(UI_FONTS.values())))
     for family, pkg in UI_FONTS.items():
         src = package(f"@fontsource/{pkg}")
         licence = (src / "LICENSE").read_bytes()
@@ -895,10 +896,20 @@ def ui_fonts(out):
                 font = (src / "files" / name).read_bytes()
                 (out / "ui-fonts" / name).write_bytes(font)
                 faces.append(f'@font-face {{ font-family: "{family}"; src: url("ui-fonts/{name}?v={version(font)}") format("woff2"); font-weight: {weight}; '
-                             f"font-style: {style}; font-display: swap; unicode-range: {ranges}; }}")
+                             f"font-style: {style}; font-display: swap; unicode-range: {ranges}; {line} }}")
             if not any(subset in UI_SUBSETS for subset, *_ in rules):
                 raise SystemExit(f"{family} {face}: no {' or '.join(UI_SUBSETS)} face in {src.relative_to(ROOT)}/{face}.css")
     return fonts, faces
+
+
+def ui_line(pkg):
+    """The default font's text box as each family's @font-face overrides it to: its ascent, descent and line gap, as a
+    browser reads them (hhea's, or OS/2's typo metrics where the font says to use them), so every font's line of text is
+    as tall and sits as the default's does. Its glyphs keep their own size and width."""
+    f = TTFont(package(f"@fontsource/{pkg}") / "files" / f"{pkg}-latin-400-normal.woff2")
+    em, os2, hhea = f["head"].unitsPerEm, f["OS/2"], f["hhea"]
+    asc, desc, gap = (os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap) if os2.fsSelection & (1 << 7) else (hhea.ascent, -hhea.descent, hhea.lineGap)
+    return f"ascent-override: {asc / em:.2%}; descent-override: {desc / em:.2%}; line-gap-override: {gap / em:.2%};"
 
 
 def write_icons(out):

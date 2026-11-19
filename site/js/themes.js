@@ -145,7 +145,7 @@ function setScheme(id) {                                   // (the scheme for it
   applyTheme();
   thRefill();
 }
-// ---------- the site's font (the theme menu): IBM Plex Sans, or one of the three others the user kept (2026-10-19),
+// ---------- the site's font (the theme menu): IBM Plex Sans, or one of the others the user kept (2026-10-19, 2026-10-27),
 // served with the site (build.py's UI_FONTS, as SITE.fonts: app.css's @font-face, each face fetched the first time text
 // uses it); the questions keep sqa-font ----------
 const TH_FONTS = SITE.fonts.map(([family]) => family);
