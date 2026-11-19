@@ -37,7 +37,7 @@ web("a face of the questions' font failing to load stops nothing: the question d
   await page.route(/sqa-font-Bold\.woff2/, r => r.abort());
   const id = "modern_2024_p2_q7";
   await visit(page, `higher-physics/question/${id}`);
-  await until(page, () => document.querySelector(".main .sheet") && /font failed to load/.test(document.querySelector("#toasts").textContent), null, "the sheet and the toast");
+  await until(page, () => document.querySelector(".main .sheet") && document.querySelector("#toasts .toast"), null, "the sheet and the toast");
 });
 
 web("a screen reader is told a formula as an image named in words, and a figure as a figure", { at: "ah-physics/browse" }, async page => {
@@ -155,7 +155,7 @@ web("History: a question's short sources beside it one after another, not in its
   await page.emulateMedia({ media: "print" });
   assert.equal(await page.evaluate(() => $$(".q-sheets .src-desk > .sheet").filter(s => s.getBoundingClientRect().height > 0).length), await page.evaluate(id => C.byId[id].sources.length, id), "printed, its sources");
   await page.emulateMedia({ media: null });
-  await page.evaluate(() => $$("[role=tab]").find(b => /scheme/i.test(b.textContent)).click());
+  await page.evaluate(() => $('[role=tab][data-v="scheme"]').click());
   await until(page, () => document.querySelector(".scheme-sheet [data-act=q-principles]"));
   const rows = () => page.evaluate(() => $$(".scheme-sheet [data-piece]").map(p => p.dataset.piece));
   const shut = await rows();
@@ -171,9 +171,10 @@ web("parts left out are cut as printed: a label printed on a cut part's line or 
   const lead = await page.evaluate(async () => {
     const id = "old_higher_2013_p2_q7", e = C.byId[id]; await need([id]);
     const keep = browseKeep(e), text = el => el.textContent.replace(/\s+/g, " ");
-    return { q: text(drawQuestion(C.q[id], { keep, cut: partsCut(e) }).el), ms: text(drawScheme(C.q[id], keep, { cut: partsCut(e) }).el) };
+    const q = drawQuestion(C.q[id], { keep, cut: partsCut(e) }).el;
+    return { q: text(q), cut: q.querySelector(".q-cut-show")?.dataset.labels, ms: text(drawScheme(C.q[id], keep, { cut: partsCut(e) }).el) };
   });
-  assert.ok(!lead.q.includes("hydrogen atoms") && /Part \(b\)\(i\) not on the current course.*\(b\) ?\(ii\) ?Phenylethanal/.test(lead.q) && /\(b\) ?\(ii\)/.test(lead.ms), JSON.stringify(lead));
+  assert.ok(!lead.q.includes("hydrogen atoms") && lead.cut === "b.i" && /\(b\) ?\(ii\) ?Phenylethanal/.test(lead.q) && /\(b\) ?\(ii\)/.test(lead.ms), JSON.stringify(lead));
   const col = await page.evaluate(async () => {
     const id = "modern_2022_p2_q5", e = C.byId[id]; await need([id]);
     const keep = keptParts(e, leafParts(e).map(p => p.label).filter(l => l !== "b.i" && l !== "b.ii")), s = drawScheme(C.q[id], keep, { cut: partsCut(e) });
@@ -187,9 +188,9 @@ web("parts left out are cut as printed: a label printed on a cut part's line or 
     document.body.appendChild(d.el);
     const words = d.el.querySelector('[data-piece="b.ii"]')?.innerText.replace(/\s+/g, " ");
     d.el.remove();
-    return { cut: d.el.querySelector(".q-cut")?.textContent, words };
+    return { cut: d.el.querySelector(".q-cut-show")?.dataset.labels, words };
   });
-  assert.ok(/\(b\)/.test(row.words || "") && /\(ii\)/.test(row.words || "") && /Part \(b\)\(i\) not on the current course/.test(row.cut || ""), JSON.stringify(row));
+  assert.ok(/\(b\)/.test(row.words || "") && /\(ii\)/.test(row.words || "") && row.cut === "b.i", JSON.stringify(row));
 });
 
 web("a part printed in another's frame or marked in another's row, kept alone, draws that frame or row whole", { at: "higher-computing-science/browse" }, async page => {

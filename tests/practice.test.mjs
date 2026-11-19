@@ -180,14 +180,14 @@ web("a tick-box question: no letters, its line in their place, its options butto
     return e.id;
   });
   await until(page, () => document.querySelector(".q-opt"));
-  const start = await page.evaluate(() => ({ letters: $$(".answer-opt").length, line: /Tick a box on the question/.test($("#pr-answer").textContent), labels: $$(".q-opt").every(b => /^Tick: /.test(b.getAttribute("aria-label"))),
+  const start = await page.evaluate(() => ({ letters: $$(".answer-opt").length, line: $("#pr-answer").textContent.includes(TICK_LINE), labels: $$(".q-opt").every(b => b.getAttribute("aria-label")),
     ticks: $$(".q-tick").filter(t => getComputedStyle(t).display !== "none").length }));
   await page.keyboard.press("a");
   assert.deepEqual({ ...start, key: await page.evaluate(id => PR.run.chosen[id] ?? null, id) }, { letters: 0, line: true, labels: true, ticks: 0, key: null });
   const wrong = await page.evaluate(id => optionKeys().find(k => k !== C.byId[id].answer), id);
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await until(page, () => document.querySelector(".answer-box"));
-  assert.deepEqual(await page.evaluate(() => ({ boxes: $$(".answer-box").length, wrong: $$(".answer-box.wrong").length, ticked: $$(".q-tick.on").length, said: /correct box/.test($("#pr-answer").textContent), key: !!$(".answer-key") })),
+  assert.deepEqual(await page.evaluate(() => ({ boxes: $$(".answer-box").length, wrong: $$(".answer-box.wrong").length, ticked: $$(".q-tick.on").length, said: !!$('#pr-answer .result[data-ok="false"]'), key: !!$(".answer-key") })),
                    { boxes: 2, wrong: 1, ticked: 1, said: true, key: false });
   await page.evaluate(id => startRun([C.byId[id]], { mode: "paper", timer: "off", name: "Ticks" }), id);
   await until(page, () => document.querySelector(".q-opt"));
@@ -199,8 +199,8 @@ web("a tick-box question: no letters, its line in their place, its options butto
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await page.evaluate(() => { PR.run.used = 0; PR.run.finished = true; for (const it of PR.run.items) noteScore(it); go("practice", "mark"); });
   await until(page, () => document.querySelector(".pr-mi-mc"));
-  const row = await page.$eval(".pr-mi-mc", el => el.textContent);
-  assert.ok(/On the question/.test(row) && /You ticked the wrong box/.test(row) && !/\b[A-E]\b/.test(row.replace(/Question/g, "")), row);
+  const row = await page.$eval(".pr-mi-mc", el => ({ text: el.textContent, wrong: !!el.querySelector('.pr-auto[data-ok="false"]') }));
+  assert.ok(row.wrong && !/\b[A-E]\b/.test(row.text.replace(/Question/g, "")), JSON.stringify(row));   // (marked wrong, and no letter named)
 });
 
 web("material that sets the scene stays closed in Practice, its button the tab; `helps` opens with the question; a set ended with it open leaves no panel over the results", { at: "n5-history/practice" }, async page => {

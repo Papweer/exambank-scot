@@ -72,11 +72,14 @@ export const ysOf = (page, fk) => page.evaluate(fk => { const out = {}, walk = l
   walk(edObjects(fk)); return out; }, fk);
 // a check that says what it saw when it fails
 export const check = (ok, what, seen = "") => assert.ok(ok, seen === "" ? what : `${what}: ${typeof seen === "string" ? seen : JSON.stringify(seen)}`);
-export const status = page => page.textContent(".ed-status");
+export const status = page => page.evaluate(() => edStatus()[1]);   // (what the save line shows: saving, dirty, saved or clean)
+// the toasts showing, and none (before a step whose own toast is waited for)
+export const toasts = page => page.evaluate(() => $$("#toasts .toast").length);
+export const noToasts = page => page.evaluate(() => $$("#toasts .toast").forEach(t => t.remove()));
 export const mine = page => page.evaluate(() => C.mine.length);
 // the question kept as your copy: Save pressed, its address yours
 export async function save(page) {
   await page.click('[data-ed="save"]');
-  await until(page, () => C.byId[ED.id]?.local && /Saved/.test(document.querySelector(".ed-status")?.textContent || ""), null, "the copy saved");
+  await until(page, () => C.byId[ED.id]?.local && edStatus()[1] === "saved", null, "the copy saved");
 }
 export { until, soon, frames, idle };

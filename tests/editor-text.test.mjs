@@ -150,8 +150,8 @@ web("the typing aids: \"x10^\" typed writes × 10 and raises the power; typing o
   check(await breaks() > lb0, "a new size re-breaks the text's lines", [lb0, await breaks()]);
   await page.keyboard.press("Control+z");
   // a toast's Undo, after another change: not the other change
-  const x1 = await page.evaluate(([t, fig]) => { ED.sels = [t]; edDelete(); ED.sels = [{ fk: t.fk, id: fig }]; edNudge(1, 0, 5); return edFind(edObjects(t.fk), fig).x; }, [t, fig]);
-  await page.click("#toasts .toast:has-text('deleted') .btn");
+  const x1 = await page.evaluate(([t, fig]) => { $$("#toasts .toast").forEach(e => e.remove()); ED.sels = [t]; edDelete(); ED.sels = [{ fk: t.fk, id: fig }]; edNudge(1, 0, 5); return edFind(edObjects(t.fk), fig).x; }, [t, fig]);
+  await page.click("#toasts .toast .btn");                  // (the deleting's: the only toast)
   assert.ok(await page.evaluate(([t, fig, x]) => edFind(edObjects(t.fk), fig).x === x && !edFind(edObjects(t.fk), t.id), [t, fig, x1]), "a toast's Undo leaves a later change alone");
 });
 

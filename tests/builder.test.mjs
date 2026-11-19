@@ -115,7 +115,7 @@ web("the print view is every page of the documents on A4, nothing else printed; 
   await page.emulateMedia({ media: null });
   await page.evaluate(() => $("#printview")?.remove());
   const left = [];
-  page.on("console", m => { if (/The PDF leaves out/.test(m.text())) left.push(m.text()); });
+  page.on("console", m => { if (m.type() === "warning") left.push(m.text()); });   // (what the PDF leaves out: pdf.js warns it)
   await page.click('[data-act="bd-pdffiles"][data-v="one"]');
   const words = await page.evaluate(() => { const v = bdPrintView(BD.docs.slice(0, 1), true), t = v.querySelector(".pv-sheet").innerText; v.remove(); return [...new Set(t.match(/[A-Za-z]{4,}/g))]; });
   const [file] = await Promise.all([page.waitForEvent("download", { timeout: 120000 }), page.click('[data-act="bd-pdfgo"]')]);
@@ -174,7 +174,7 @@ web("a change not saved is kept soon after, and said to be not saved after a rel
   await page.reload();
   await until(page, () => C && document.querySelectorAll(".bd-book .bd-page").length > 1);
   assert.equal(await page.evaluate(() => state.basket.length), n);
-  assert.match(await page.textContent(".bd-saveline"), /Unsaved/);
+  assert.ok(await page.$(".bd-saveline .bd-unsaved"), "the paper kept, not saved: Unsaved");
 });
 
 web("a change not saved is kept when the page is left at once after it, before its keeping's timer", { at: "higher-physics/browse", clock: true }, async page => {

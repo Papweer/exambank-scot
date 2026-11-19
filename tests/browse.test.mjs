@@ -104,7 +104,7 @@ web("a part filter cuts the parts it leaves out where they were, with a note; th
   await until(page, () => document.querySelector(".card"));
   const id = await page.evaluate(() => { B.sel.hard = new Set(["yes"]); update(); const id = results().find(e => browseKeep(e))?.id; B.preview = id; B.previewTab = "question"; renderModal(); return id; });
   await until(page, () => document.querySelector(".b-modal .q-cut"));
-  assert.match(await page.$eval(".b-modal .q-cut", el => el.textContent), /hidden by your filters/);
+  assert.ok(await page.$eval(".b-modal .q-cut .q-cut-show", el => el.dataset.labels), "the parts the filters hide, cut with a Show");
   assert.ok(await page.evaluate(id => { toggleBasket(id); const cut = BD.keep.get(id)?.length < bdLeaves(id).length; toggleBasket(id); return cut; }, id), "added from Browse, its cut parts left out");
   // (a question whose scheme has rows of the parts cut: the scheme cuts them, with its note)
   const cutRows = await page.evaluate(async () => {
@@ -116,7 +116,7 @@ web("a part filter cuts the parts it leaves out where they were, with a note; th
   assert.ok(cutRows, "a question whose scheme has rows to cut");
   await page.evaluate(id => { B.preview = id; B.previewTab = "scheme"; renderModal(); }, cutRows);
   await until(page, () => document.querySelector(".b-modal .b-desk.filled .sheet"));
-  assert.match(await page.$eval(".b-modal .q-cut", el => el.textContent), /hidden by your filters/);
+  assert.ok(await page.$eval(".b-modal .q-cut .q-cut-show", el => el.dataset.labels), "the parts the filters hide, cut with a Show");
 });
 
 web("search matches as printed (a point or a middle dot, a minus or a hyphen, a phrase in quotes); a kind finds questions by their parts; newest first keeps a year's papers together", { at: "higher-physics/browse" }, async page => {
@@ -161,7 +161,7 @@ web("a word printed only on a supplementary sheet finds its question, whose wind
     return $(".b-modal-box").classList.contains("with-sheets") && s.left >= q.right && Math.abs(s.top - q.top) < 1; }), "the window: the sheet beside the question");
   await page.keyboard.press("Escape");
   await go(page, ["question", "modern_2024_p1_q4"], () => document.querySelector(".q-sheets .sp-page img"));
-  assert.ok(await page.evaluate(() => !$$(".qbar [role=tab]").some(t => /sheet/i.test(t.textContent)) && $(".q-sheets").getBoundingClientRect().left > $(".qmain").getBoundingClientRect().right),
+  assert.ok(await page.evaluate(() => $$(".qbar [role=tab]").every(t => ["question", "scheme"].includes(t.dataset.v)) && $(".q-sheets").getBoundingClientRect().left > $(".qmain").getBoundingClientRect().right),
             "the page: beside the question, no tab of its own");
 });
 

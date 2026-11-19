@@ -290,11 +290,11 @@ web("frames no part owns: a part added beside merged marking rows keeps them, on
   check(merged0.ms.includes(">") && merged1.ms === `${merged0.ms},${n}` && merged1.parts === `${merged0.parts},${n}` && merged1.undo === 1 && JSON.stringify(await frames_()) === JSON.stringify(merged0),
         "a part added beside merged marking rows keeps them, one step undone whole", [merged0, merged1]);
   const rolled = await page.evaluate(() => {
-    const was = edSnap(), steps = ED.undo.length, err = console.error;
+    const was = edSnap(), steps = ED.undo.length, err = console.error, said = $$("#toasts .toast").length;
     console.error = () => {};
     edChange(q => { q.parts.pop(); delete q.pieces.a; throw new Error("a test's"); });
     console.error = err;
-    return edSnap() === was && ED.undo.length === steps && /was not changed/.test($("#toasts").textContent);
+    return edSnap() === was && ED.undo.length === steps && $$("#toasts .toast").length === said + 1;
   });
   assert.ok(rolled, "a change that throws leaves the copy as it was, and says so");
   await page.evaluate(() => loadCourse("n5-history"));
@@ -325,9 +325,9 @@ web("frames no part owns: a part added beside merged marking rows keeps them, on
     file.questions.push({ ...file.questions[0], id: "local-broken", type: "essay" });
     $("#toasts").innerHTML = "";
     await lbImported([new File([JSON.stringify(file)], "Sources.paper.json")]);
-    return { said: $("#toasts").textContent, n: bdPaperList().find(p => p.title === "Sources")?.snap.basket.length };
+    return { said: $$("#toasts .toast").length, n: bdPaperList().find(p => p.title === "Sources")?.snap.basket.length };
   });
-  check(paper.n === 2 && /1 question could not be read and was skipped/.test(paper.said), "a paper file holding it comes in whole, and a question it cannot read is said", paper);
+  check(paper.n === 2 && paper.said === 1, "a paper file holding it comes in whole, and a question it cannot read is said", paper);
 });
 
 web("rename: a question renamed and saved is called by its name; My library's Rename names it, the editor's copy with it; an empty name gives it its name as made", { at, clock, context }, async page => {

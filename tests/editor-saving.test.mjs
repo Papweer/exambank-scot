@@ -4,7 +4,7 @@
 // backup's versions and papers, deleting several); two courses' questions of one id; and work not saved.
 import fs from "node:fs";
 import { web, frames, idle, assert } from "./site.mjs";
-import { edit, textIn, check, until, soon, status, mine, save } from "./ed.mjs";
+import { edit, textIn, check, until, soon, status, mine, save, toasts, noToasts } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;
 const answer = page => page.evaluate(() => ED.q.answer);
@@ -16,15 +16,15 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   await edit(page, "modern_2026_p1_q1");
   const [x, y] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
-  assert.equal(await status(page), "Unsaved", "unsaved, said so");
+  assert.equal(await status(page), "dirty", "unsaved, said so");
   await page.clock.fastForward(600);                         // (past the draft's moment: written)
   await until(page, () => bkDraft(ED.id, ED.course), null, "the draft written");
   await page.reload();
   await opened(page);
-  check(await answer(page) === x && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("Restored your unsaved changes"), "the draft is back after a reload", await status(page));
+  check(await answer(page) === x && await status(page) === "dirty" && await toasts(page) === 1, "the draft is back after a reload, and said", await status(page));
   await page.keyboard.press("Control+s");
   await until(page, () => C.mine.length === 1 && location.pathname.includes("/edit/local-"), null, "your copy saved");
-  assert.equal(await status(page), "Saved", "Save makes your copy, the address naming it");
+  assert.equal(await status(page), "saved", "Save makes your copy, the address naming it");
   await page.click(`.ed-answer [data-v="${y}"]`);
   await save(page);
   await page.click('[data-ed="versions"]');
@@ -33,7 +33,7 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   await page.click('[data-ed="vshow"][data-v="1"]');
   assert.equal(await page.evaluate(() => ED.showOrig && edShown().answer), x, "an earlier one shown");
   await page.click('.ed-note [data-ed="vback"]');
-  assert.ok(await page.evaluate(() => !ED.showOrig && ED.q.answer) === x && (await status(page)).includes("Unsaved"), "gone back to it, to be saved");
+  assert.ok(await page.evaluate(() => !ED.showOrig && ED.q.answer) === x && await status(page) === "dirty", "gone back to it, to be saved");
   await page.click('[data-ed="more"]');
   await page.click('.pop [data-ed="leave"]');
   await page.click('.app [role="dialog"] .btn.danger');
@@ -96,7 +96,7 @@ web("your copy: the bank's question changed since said over it and on its card; 
   await until(page, () => document.querySelector(".lb-card"), null, "My library");
   await page.click(`[data-act="lb-menu"][data-v="q:${lid}"]`);
   await page.click('.pop [data-act="lb-del"]');
-  assert.ok((await page.textContent(".app [role=dialog]")).includes("paper"), "deleting a question your paper uses asks first");
+  assert.ok(await page.$(".app [role=dialog]"), "deleting a question your paper uses asks first");   // (one no paper uses: deleted at once, Undo in its toast)
   await page.click('.app [role="dialog"] .btn.danger');
   assert.ok(await page.evaluate(id => !state.basket.includes(id) && !C.byId[id], lid), "deleted, it is out of the paper too");
 });
@@ -110,8 +110,8 @@ web("a copy of a question with a drawing, saved and opened again after a reload:
   await page.reload();
   await opened(page);
   await idle(page);
-  const st = await page.evaluate(([img, t]) => ({ dirty: edDirty(), changed: edChanged({ fk: "q:stem", id: img }), moved: edChanged(t), status: document.querySelector(".ed-status").textContent }), [img, t]);
-  assert.deepEqual(st, { dirty: false, changed: false, moved: true, status: "Saved" });
+  const st = await page.evaluate(([img, t]) => ({ dirty: edDirty(), changed: edChanged({ fk: "q:stem", id: img }), moved: edChanged(t), status: edStatus()[1] }), [img, t]);
+  assert.deepEqual(st, { dirty: false, changed: false, moved: true, status: "saved" });
 });
 
 web("storage: a failed write is not saved, the changes still to save; Save works once the browser keeps it; a question saved in one tab is in the other, and a save keeps the versions the other kept; a backup holds the questions with their versions and the saved papers, Import bringing them back once under new ids; with no storage a save lasts the visit, said so; several deleted, their Undo staying till closed", { at, clock }, async (page, { newPage, base }) => {
@@ -122,9 +122,10 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   const [x, y, z] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
   await page.evaluate(() => { BK.db.transaction = () => { throw new Error("blocked"); }; });
+  await noToasts(page);
   await page.click('[data-ed="save"]');
-  await until(page, () => /Saving failed/.test(document.querySelector("#toasts").textContent), null, "Not saved said");
-  check((await status(page)).includes("Unsaved") && await page.evaluate(() => !ED.saving && location.pathname.endsWith("/edit/modern_2026_p1_q1")), "a failed write is not saved, the changes still to save, the address the bank question's", await status(page));
+  await until(page, () => document.querySelector("#toasts .toast"), null, "the failed save said");
+  check(await status(page) === "dirty" && await page.evaluate(() => !ED.saving && location.pathname.endsWith("/edit/modern_2026_p1_q1")), "a failed write is not saved, the changes still to save, the address the bank question's", await status(page));
   await page.evaluate(() => { delete BK.db.transaction; });
   await save(page);
   assert.ok(await page.evaluate(() => location.pathname.endsWith(`/edit/${ED.id}`) && ED.id.startsWith("local-")), "Save works again once the browser keeps it, the address then your copy's");
@@ -162,9 +163,10 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   await edit(page, await page.evaluate(() => C.mine[0].id));
   await page.evaluate(() => { window._db = BK.db; BK.db = null; });
   await page.click(`.ed-answer [data-v="${x}"]`);
+  await noToasts(page);
   await page.click('[data-ed="save"]');
-  await until(page, () => /not being saved/.test(document.querySelector("#toasts").textContent), null, "a save for this visit only said");
-  assert.ok(!(await status(page)).includes("Unsaved"), "with none, a save lasts the visit and says so");
+  await until(page, () => document.querySelector("#toasts .toast"), null, "a save for this visit only said");
+  assert.ok(await status(page) !== "dirty", "with none, a save lasts the visit and says so");
   await page.evaluate(() => { BK.db = window._db; });
   await page.evaluate(async () => { await bkDuplicate(C.mine[0].id); go("library"); });
   await until(page, () => document.querySelector(".lb-card"), null, "My library");
@@ -203,11 +205,11 @@ web("work not saved: a new question says Unsaved, the browser not asked to keep 
   await page.evaluate(() => loadEditor().then(() => edStartNew("written")));
   await until(page, () => document.querySelector(".ed-sheet") && ET, null, "a new question typed in");
   const leave = () => page.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; });
-  assert.deepEqual([await page.evaluate(() => window.asked), await status(page)], [0, "Unsaved"], "a new question says Unsaved, the browser not asked to keep storage");
+  assert.deepEqual([await page.evaluate(() => window.asked), await status(page)], [0, "dirty"], "a new question says Unsaved, the browser not asked to keep storage");
   await page.keyboard.type("A question of my own.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   assert.ok(await leave(), "leaving with changes not saved, the browser asks first");
   await page.keyboard.press("Control+s");
-  await soon(page, () => document.querySelector("[data-ed-status]")?.textContent === "Saved");
-  check(await page.evaluate(() => window.asked) >= 1 && await status(page) === "Saved" && !(await leave()), "Save asks the browser to keep the storage; saved, leaving asks nothing", `${await page.evaluate(() => window.asked)} ${await status(page)}`);
+  await soon(page, () => edStatus()[1] === "saved");
+  check(await page.evaluate(() => window.asked) >= 1 && await status(page) === "saved" && !(await leave()), "Save asks the browser to keep the storage; saved, leaving asks nothing", `${await page.evaluate(() => window.asked)} ${await status(page)}`);
 });

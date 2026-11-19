@@ -305,11 +305,11 @@ web("printing, a drawing through a mask is drawn as a picture (N5 Graphic Commun
 
 web("the time allowed: back at the marks' time it is the marks' again, and time typed on the cover says so; the words beside the level have the papers' words as placeholders", { at: "ah-statistics/browse" }, async page => {
   await build(page, null, ["modern_2025_p2_q1", "modern_2025_p2_q2"]);
-  const rows = await page.evaluate(() => { const note = () => $(".bd-lay .bd-setnote")?.textContent || "", out = [note()];
+  const rows = await page.evaluate(() => { const note = () => !!$('.bd-lay .bd-setnote [data-act="bd-time"][data-d="0"]'), out = [note()];   // (its Use the marks: the time set apart from them)
     $('[data-act="bd-time"][data-d="5"]').click(); out.push(note()); $('[data-act="bd-time"][data-d="-5"]').click(); out.push(note(), BD.L.time);
     CV.words.time = "2 hours"; redraw(); out.push(note(), $('[data-act="bd-time"][data-d="5"]').disabled);
     $('.bd-lay .bd-link[data-act="bd-time"]').click(); out.push(note(), CV.words.time); return out; });
-  assert.deepEqual(rows.map(x => x ?? ""), ["", "Set manually · Use the marks", "", "", "Set manually on the cover · Use the marks", true, "", ""]);
+  assert.deepEqual(rows.map(x => x ?? ""), [false, true, false, "", true, true, false, ""]);
   const ph = await page.evaluate(() => { const c = html(`<div>${cvCover({ cover: bdRecipes(false)[0].key }, true)}</div>`); return [$('[data-cv="mast"]', c)?.dataset.ph, $('[data-cv="title"]', c)?.dataset.ph]; });
   assert.ok(/^National\nQualifications\n\d{4}$/.test(ph[0]), JSON.stringify(ph));
 });

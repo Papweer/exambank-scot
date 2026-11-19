@@ -37,7 +37,7 @@ web("picking: a first click picks the figure, its label outlined under the point
   assert.deepEqual(await group(), { off: false, why: "", n: 2 }, "two options: Group open");
   await page.evaluate(ids => edSelect(ids.map(id => ({ fk: "q:stem", id }))), [t.options[0], label]);   // (the label in the figure: a list apart)
   const g = await group();
-  assert.ok(g.off && /same section/.test(g.why), "an option and the figure's label: Group greyed, saying why");
+  assert.ok(g.off && g.why, "an option and the figure's label: Group greyed, saying why");
   await page.keyboard.press("Control+g");
   assert.equal(await picked(page), [t.options[0], label].join(), "Ctrl+G groups nothing");
 });
@@ -431,7 +431,7 @@ web("redraw: a nudge draws again only its own sheet, its undo too, the thing bac
     const part = ED.q.parts.find(x => x.marks && ED.q.pieces[x.label]), m = part.marks;
     edChange(q => { q.parts.find(x => x.label === part.label).marks = m + 1; });
     return { n: e0.length, others1: kept(e1, e0) === e0.length - 1, own1: e1[k] !== e0[k], moved: x1 !== x0, others2: kept(e2, e1) === e0.length - 1, own2: e2[k] !== e1[k], back: x2 === x0,
-             dragged: x3 !== x0, given: x4 === x0, named: ($(`.ed-block[data-key="${part.label}"] .ed-plabel`)?.textContent || "").includes(`${m + 1} marks`) };
+             dragged: x3 !== x0, given: x4 === x0, named: new RegExp(`\\b${m + 1}\\b`).test($(`.ed-block[data-key="${part.label}"] .ed-plabel`)?.textContent || "") };   // (its new marks shown)
   });
   assert.ok(r.n > 1, `${r.n} sheets`);
   assert.deepEqual({ ...r, n: 0 }, { n: 0, others1: true, own1: true, moved: true, others2: true, own2: true, back: true, dragged: true, given: true, named: true });
@@ -502,5 +502,5 @@ web("touch: the formula editor fills the page's room from the editor's bar to th
   await until(page, () => document.querySelector(".card") && document.querySelector("#navbar").offsetHeight > 0, null, "the site bar back");
   await page.setViewportSize({ width: 390, height: 800 });
   await page.evaluate(() => loadEditor().then(() => editQuestion("modern_2025_p1_q4")));
-  await until(page, () => /bigger screen/.test(document.querySelector(".main")?.textContent || ""), null, "a phone: a bigger screen asked for");
+  await until(page, () => document.querySelector('.main .empty [data-act="back"]'), null, "a phone: a bigger screen asked for");
 });

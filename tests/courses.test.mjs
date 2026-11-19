@@ -317,7 +317,7 @@ web("Geography's marking instructions: National 5's one table under no section's
              space: bdDocs().find(d => d.book?.def.key === "answers")?.book.pages.some(pg => (pg.blocks || []).some(b => b.item === alone && b.part === "q" && b.h > 0)) };
   });
   assert.deepEqual(books, { books: [["paper", true], ["answers", true]], space: true }, "a question without parts given its space");
-  assert.ok(await page.evaluate(() => FILTERS.some(f => f.id === "hard") && !FILTERS.some(f => f.id === "demand") && !/Routine/.test(bdBalance())));
+  assert.ok(await page.evaluate(() => FILTERS.some(f => f.id === "hard") && !FILTERS.some(f => f.id === "demand") && !bdBalance().includes(DEMAND_NAMES.routine)));
 });
 
 web("a built paper's map is a PDF of its own at its printed size (Higher Geography)", { at: "higher-geography/browse" }, async page => {
@@ -331,7 +331,7 @@ web("a built paper's map is a PDF of its own at its printed size (Higher Geograp
 });
 
 web("History has no routine or difficulty filter, nor a routine group in a paper's breakdown; a source a part names prints above that part, and goes with it", { at: "n5-history/build" }, async page => {
-  assert.ok(await page.evaluate(() => !FILTERS.some(f => f.id === "hard" || f.id === "demand") && !/Routine/.test(bdBalance())));
+  assert.ok(await page.evaluate(() => !FILTERS.some(f => f.id === "hard" || f.id === "demand") && !bdBalance().includes(DEMAND_NAMES.routine)));
   const own = await page.evaluate(async () => {           // (N5 2022-23's alternatives' "Source E" with (b))
     for (const e of C.entries.filter(e => e.alternatives && e.sources?.length > 1)) {
       await need([e.id]);
