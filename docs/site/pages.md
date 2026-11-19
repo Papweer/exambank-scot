@@ -83,7 +83,7 @@ How the palettes are made (`thPalette`):
 
 The menu offers Light, Dark or Match this device (default), the schemes side by side, the font (IBM Plex Sans by
 default, Noto Sans, Red Hat Text, Literata, served with the site; questions keep sqa-font), and corners: Rounded or
-Square (`data-corners`; not the builder's printed pages). The tab's icon follows the scheme (`thTabIcon`). Only what is
+Square (`data-corners`; not the builder's printed pages). The menu stays open as each is chosen (`thRefill`). The tab's icon follows the scheme (`thTabIcon`). Only what is
 chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 ### The foot, pop-ups and windows

@@ -216,7 +216,7 @@ document.addEventListener("click", ev => {
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "clear-record": closePop(); return clearRecord();
     case "theme-menu": return openPop(t, themePop(), "theme-pop");
-    case "set-theme": closePop(); return setTheme(d.v);
+    case "set-theme": return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
     case "set-font": return setFont(d.v);
     case "set-corners": return setCorners(d.v);

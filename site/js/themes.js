@@ -132,16 +132,18 @@ function thTabIcon(p) {
     + `<g transform="translate(3 3) scale(.75)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${SITE.logo.sheet}" fill="${fg}" stroke="${fg}"/>`
     + `<path d="${SITE.logo.fold}" fill="none" stroke="${bg}"/><path d="${SITE.logo.e}" fill="${bg}"/></g></svg>`)}`;
 }
-function setCorners(v) { thChoose({ corners: v }); applyTheme(); refillPop(themePop()); }   // (the menu kept open, as for a font)
+// The menu kept open as anything in it is chosen, drawn again with the choice ticked, the control in use keeping focus
+// (only where the menu is open: the device's own change comes with any pop-up open, or none)
+const thRefill = () => { const pop = $(".pop.theme-pop"); if (pop) keepingFocus(pop, () => refillPop(themePop())); };
+function setCorners(v) { thChoose({ corners: v }); applyTheme(); thRefill(); }
 const thChoose = changes => { Object.assign(TH, changes); store.change("scheme", {}, v => Object.assign(v, changes), thChosen); };   // (another tab's choices kept)
-thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
-function setTheme(mode) { thChoose({ mode }); applyTheme(); navbar(); }
+thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); thRefill(); } });
+function setTheme(mode) { thChoose({ mode }); applyTheme(); thRefill(); }
 function setScheme(id) {                                   // (the scheme for its mode, shown at once)
   const mode = thOf(id)[0], shown = TH.mode === mode || (TH.mode === "system" && thDevice.matches === (mode === "dark"));
   thChoose(shown ? { [mode]: id } : { [mode]: id, mode });
-  closePop();
   applyTheme();
-  navbar();
+  thRefill();
 }
 // ---------- the site's font (the theme menu): IBM Plex Sans, or one of the three others the user kept (2026-10-19),
 // served with the site (build.py's UI_FONTS, as SITE.fonts: app.css's @font-face, each face fetched the first time text
@@ -157,7 +159,7 @@ function applyFont() {                                     // (done once its fac
 applyFont().then(() => { if ($("#navbar")?.childElementCount) measureNav(); });   // (at once, before the page is drawn)
 function setFont(family) {                                 // (the menu kept open to try the next)
   thChoose({ font: family });
-  refillPop(themePop());
+  thRefill();
   applyFont().then(() => { measureNav(); if (state.page !== "edit") redraw(); });
 }
 function themePop() {                                      // (light, dark or as the device is set; then every scheme, light and dark side by side)
