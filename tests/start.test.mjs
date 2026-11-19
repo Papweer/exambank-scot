@@ -53,6 +53,14 @@ web("an address naming no page says so and shows the start page; an unknown ques
   await until(page, id => state.arg === id && document.querySelector(".main .sheet"), id, "the question, forward");
 });
 
+web("a first visit at an address that is no page (one a search engine guessed from a question's text) moves to / and names / its canonical address, as its HTML does", async (page, { base }) => {
+  const raw = await (await fetch(`${base}kg/hr)`)).text();
+  assert.equal(raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1], "https://exambank.scot/", "the HTML's");
+  await page.goto(`${base}kg/hr)`);
+  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-page"));
+  assert.equal(await page.evaluate(() => document.querySelector('link[rel="canonical"]')?.href), `https://${await page.evaluate(() => SITE.domain)}/`, "the page drawn's");
+});
+
 web("a course's start page is at /<course>, its old address sent on there; each topic counts what its link lists in Browse", async (page, { base }) => {
   const answer = await page.goto(`${base}n5-history/home`);
   assert.deepEqual([answer.request().redirectedFrom()?.url(), new URL(answer.url()).pathname], [`${base}n5-history/home`, "/n5-history"]);

@@ -714,11 +714,12 @@ function render() {
 // What a search engine reads of the page beside its title, kept as the page the app is drawn on has it, and as the
 // build writes them (build.py write_pages, question_page): a question's page its own description, its title and
 // opening words, and its own canonical address; any other page the description of the page it was opened at, and its
-// canonical only where it is that page, so none ever names another page
-const HEAD = { at: location.pathname, description: $('meta[name="description"]')?.content, canonical: $('link[rel="canonical"]')?.href ?? null };
+// canonical only where the address is the one it names, so none ever names another page (the start page's, /, served
+// at every address without a page, kept where the app has moved such an address to /: rootRoute)
+const HEAD = { description: $('meta[name="description"]')?.content, canonical: $('link[rel="canonical"]')?.href ?? null };
 function pageHead() {
   const e = state.page === "question" && C?.byId[state.arg];
-  let description = HEAD.description, canonical = location.pathname === HEAD.at ? HEAD.canonical : null;
+  let description = HEAD.description, canonical = HEAD.canonical && new URL(HEAD.canonical).pathname === location.pathname ? HEAD.canonical : null;
   if (e && !e.local) {
     const sup = d => [...d].map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join("");   // (a power as printed, not search's "^")
     const words = bkWords(C.q[e.id] || {}).replace(/\^(-?\d+)/g, (_, d) => sup(d)), lead = `${C.title} ${titleOf(e)}: `, room = 158 - lead.length;

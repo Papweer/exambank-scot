@@ -1048,8 +1048,8 @@ def write_cards(out, built):
 # (<course>/<page>.html, which Workers serves at /<course>/<page>, as site/serve.py does), and each question's (the file
 # the app fetches it from: write_questions), titled and described in the words people search for ("higher physics
 # question bank", "ah maths past papers", "n5 chemistry questions"), holding the page's words, which the app takes over
-# as it starts. index.html, also what every other address is served, is the start's: the courses by level, and no
-# canonical address.
+# as it starts. index.html, also what every other address is served, is the start's: the courses by level, its
+# canonical address /.
 TITLE_LEVEL = {"National 5": "N5", "Higher": "Higher", "Advanced Higher": "AH"}   # (as searched for)
 TITLE_SUBJECT = {"Mathematics": "Maths"}
 
@@ -1223,7 +1223,9 @@ def write_pages(out, template, meta, info, card):
 
 def start_page(template, courses, card):
     """index.html: the start, what every address without a page of its own is served: what the app's start page says
-    (home.js renderRoot: its heading, its line and its figures), and the courses by level, linked"""
+    (home.js renderRoot: its heading, its line and its figures), and the courses by level, linked. Its canonical address
+    is /, so an address that is no page (one a search engine guessed from a question's text, "/kg/hr)") is the start
+    page's copy, not a page of its own in the results; the app keeps it only where the address is / (pageHead)"""
     levels = {}
     for c in courses:
         levels.setdefault(c["level"], []).append(c)
@@ -1233,7 +1235,7 @@ def start_page(template, courses, card):
                 f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
                 for level, cs in levels.items()) + "</div>")
     site = f"https://{DOMAIN}/"
-    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body, card,
+    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body, card, path="",
                      ld=ld_json({"@graph": [{"@type": "WebSite", "@id": f"{site}#site", "name": NAME, "alternateName": DOMAIN, "url": site, "publisher": {"@id": f"{site}#org"}},
                                             {"@type": "Organization", "@id": f"{site}#org", "name": NAME, "url": site, "logo": f"{site}logo-512.png", "email": CONTACT}]}))
 
