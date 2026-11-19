@@ -60,8 +60,9 @@ question's `style`. Its stem holds the number slot and a text. Multiple choice h
 a recent question's scheme (`ptModelRow`, `ED_WORDS_COL`), keeping its `ms_head` and `ms_grid`. **Add parts** makes (a)
 and (b) (`PT_OPS.addParts`).
 
-**Devices.** Desktops, laptops and tablets, in current browsers. Narrower than 720 px the page says editing needs a
-bigger screen. While open it sets `maximum-scale=1`, so iOS does not zoom into a text (`edViewport`).
+**Devices.** Desktops, laptops and tablets, in current browsers. Narrower than 720 px there is no way in: Edit, Edit a
+copy, the ⋯ menu's Edit and New question are hidden (structure.css, by the app's width, so they return as it widens),
+and an editor's address says editing needs a bigger screen. While open it sets `maximum-scale=1`, so iOS does not zoom into a text (`edViewport`).
 
 ## The page
 

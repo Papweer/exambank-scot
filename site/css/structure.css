@@ -273,6 +273,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .ph-sub { color: var(--subtext0); }
 .ph-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @container app (max-width: 719px) { .ph-actions { width: 100%; } }
+/* No way into the editor on a phone (its page says it needs a bigger screen: edpage.js): Edit, Edit a copy, the ⋯ menu's
+   Edit and New question go below 720 px (nav.js MODES' phone), and come back as the screen widens */
+@container app (max-width: 719px) { .app :is([data-act="edit"], [data-act="new-question"]) { display: none; } }
 
 /* ---------- layouts ---------- */
 .layout { display: grid; gap: var(--gap-lg); align-items: start; }
