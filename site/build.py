@@ -1270,6 +1270,7 @@ def write_headers(out, hashes):
                                   + f"https://{WORKERS_HOST}/*\n  X-Robots-Tag: noindex\n")   # (the copy for networks blocking the domain: no search engine's)
     (out / "_redirects").write_text("".join(f"{old} {new} 301\n" for old, new in REDIRECTS))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + "".join(f"Disallow: /*/{page}\n" for page in APP_ONLY)
+                                    + "Disallow: /about\n"   # (the start page's About: /*/about needs a course before it)
                                     + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
 
 
