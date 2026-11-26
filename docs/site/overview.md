@@ -110,6 +110,7 @@ Pitfalls:
 | `/<course>/question/<id>` | A question's page |
 | `/<course>/practice` | Practice's setup |
 | `/<course>/practice/do`, `/practice/mark`, `/practice/results` | The set, marking, results |
+| `/<course>/practice/past-<id>` | A past set's results (`<id>`: its start time in base 36) |
 | `/<course>/build` | The builder |
 | `/<course>/library` | My library |
 | `/<course>/edit/<id>` | The editor |
@@ -234,11 +235,13 @@ fetched from another site, and the tests fail if so.
 | IndexedDB `question-bank` | store `questions` | Your questions, each with its last 10 versions; drawings as data URLs |
 | | store `drafts` | Unsaved editor work |
 | | store `papers` | Each course's saved papers and paper in hand ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
+| IndexedDB `practice-sets` | store `sets` | Each course's past sets, the newest 200 ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | localStorage (prefix `qb-`) | `course` | The course last shown |
 | | `starred-courses`, `starred` | Stars |
 | | `zoom` | Question size |
 | | `practice` | Each course's set (`prKeep`) |
 | | `record` | Each question's last try |
+| | `period` | The period whose sets Your practice counts |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |

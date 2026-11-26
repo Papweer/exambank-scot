@@ -197,11 +197,26 @@
 .pr-qtable td { vertical-align: middle; }
 .pr-qtable a { font-weight: 600; }
 .pr-score { font-weight: 600; white-space: nowrap; }
-.pr-score[data-s="full"] { color: var(--ok-ink); }
-.pr-score[data-s="lost"] { color: var(--bad-ink); }
 .pr-score[data-s="none"] { color: var(--faint); font-weight: 500; }
+/* a mark's colour by its grade (prGrade; the scheme's --g-*: themes.js) */
+[data-g="a1"] { --g: var(--g-a1); } [data-g="a2"] { --g: var(--g-a2); } [data-g="b"] { --g: var(--g-b); } [data-g="c"] { --g: var(--g-c); } [data-g="d"] { --g: var(--g-d); }
+:is(.pr-score, .pr-pct, .stat-value)[data-g] { color: var(--g); }
+.stat-value[data-g] small { color: var(--subtext0); }
+.pr-bar-track i[data-g] { background: var(--g); }
 .pr-tact { width: 1%; text-align: right; white-space: nowrap; }
 .pr-nomarks { padding-block: 32px; }
+
+/* ---------- your practice: under the setup ---------- */
+.pr-past { display: flex; flex-direction: column; gap: var(--gap); margin-top: calc(var(--gap) * 2); }
+.pr-past .stats { margin-bottom: 0; }
+.pr-past-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.pr-past-title { font-size: 1.25em; font-weight: 600; }
+.pr-periods { margin-left: auto; flex-wrap: wrap; height: auto; }
+.pr-nosets { margin: 0; }
+.pr-sets td { vertical-align: middle; }
+.pr-sets .pr-off > td > * { opacity: .5; }
+.pr-sets .pr-tact a { display: inline-flex; color: var(--subtext0); }
+.pr-more { display: flex; justify-content: center; padding: 8px var(--pad); }
 
 /* ---------- the data and relationships sheets: a panel at the side under the run bar (its top: sheetsTop), what is
    under the bar moving over for it; the bar keeps its width ---------- */

@@ -277,7 +277,8 @@ An unknown id goes to Browse, saying so ([overview.md](overview.md#addresses-and
 ## Practice
 
 Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<course>/practice`, `/practice/do`,
-`/practice/mark`, `/practice/results`. With no set in hand, the last three become the setup's.
+`/practice/mark`, `/practice/results`, `/practice/past-<id>`. With no set in hand, `do`, `mark` and `results` become
+the setup's, as does a past set not kept.
 
 ### The setup (`renderSetup`)
 
@@ -293,6 +294,35 @@ Code: `practice.js`, `practice.css`. State `PR`, per course. Addresses: `/<cours
 - **The start bar:** the set in a line, Share and Start; held at the foot below 1024 px.
 - **Carry on.** A set left part-way is kept in `qb-practice`, written after every change and when the page is hidden
   (`prKept`, `prKeep`). A timed paper returns with its clock stopped.
+
+### Your practice (`pastHtml`)
+
+Under the setup, once a set is kept.
+
+- **Past sets.** A set is kept once it is finished or has a mark, as it stood when last changed: `prKeep` writes it
+  whenever it changed (`prSetNote`), so a paper marked after Finish is kept marked. A set whose write a closing page cut
+  short is kept at the next visit, from `qb-practice`. The newest 200 of each course (`PR_SETS_MAX`) are kept, in IndexedDB
+  ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
+- **The period.** Today, 3 days, Week, 2 weeks, Month (default), 3 months or All (`PR_PERIODS`), from the start of a day,
+  one choice for every course (`qb-period`). Only its sets count.
+- **The figures:** Your marks over its sets; Full marks and Lost marks, as questions, each by its latest try in the
+  period, and how many were not marked.
+- **By topic**, most lost first, four of them and All topics, each with Practise this topic (`topicHtml`, `byTopic`, as
+  the results').
+- **Past sets**, newest first, eight and Show all: name and when, mode, questions, the time a paper took, marks. Those
+  outside the period are faded, "not counted". One opens its results.
+- **Marks are coloured by grade** (`prGrade`): A from 85% and from 70% greens, B and C oranges, D and below red. They
+  are scheme colours (`--g-*`, themes.js's `thGrades`), each an ink, so the light schemes' oranges are browner than the
+  dark schemes'. The results colour the same way.
+
+### A past set (`renderResults` with its record)
+
+Its results as when it was done, a set's questions no longer on the site left out, its date in the line under the
+heading, with Practice as the way back, Try again (the same questions and parts) and Delete, with Undo. A set deleted
+while it is the one in hand is not kept again (`dropped`). Practise similar from here comes back to it.
+
+Settings' Clear my practice record clears the course's past sets with its record, and Undo brings both back. A backup
+carries them ([My library](#my-library)).
 
 ### One at a time (`renderOne`)
 
@@ -655,10 +685,10 @@ course's own.
 - **Select**, in each list: click, shift-click; Select all, Add to the paper, Download, Delete, Done.
 - **Delete** comes with Undo (`bkDelete`). Several, or a question a paper uses, asks first.
 - **Where your questions are kept.** A line says this device, with Download backup (`bkBackup`: every course's
-  questions, versions and papers). On Safari, that it deletes after 7 days away. Where the browser keeps nothing, it
+  questions, versions, papers and past sets). On Safari, that it deletes after 7 days away. Where the browser keeps nothing, it
   says so.
 - **Import** from the head or by dropping. Questions and bank files come into My questions under new ids, one here
-  already not kept twice, each to its own course. A backup's versions and papers come too. A paper file goes into saved
+  already not kept twice, each to its own course. A backup's versions, papers and past sets come too. A paper file goes into saved
   papers with its questions, ids renamed (`bdRenamed`, `BD_ID_FIELDS`). Everything is checked first
   ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
 

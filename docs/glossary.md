@@ -460,6 +460,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/4_formulas.md](converter/4_formulas.md#what-install-does)
 - **Pool, worker, watchdog**: the converter's worker threads, their recycling, and the per-task time limits.
   [converter/run_and_tools.md](converter/run_and_tools.md#workers-scheduling-and-limits)
+- **Past set**: a Practice set finished or with a mark, kept per course in IndexedDB for Your practice.
+  [site/pages.md](site/pages.md#your-practice-pasthtml)
 - **Practice record**: each question's last try, kept per course in localStorage (`qb-record`).
   [site/overview.md](site/overview.md#what-the-browser-keeps)
 - **Prescript**: a script set before its base (a nuclide's ²³⁸₉₂U), printed with `\prescript`.

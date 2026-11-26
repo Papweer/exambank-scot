@@ -453,6 +453,14 @@ localStorage are listed in [site/overview.md](site/overview.md#what-the-browser-
 | `drafts` | the question's id (the bank's for a copy not saved yet, or yours) | `{at, snap}`: what the editor has not saved |
 | `papers` | `course` | `{course, papers, hand}`: the course's saved papers, each `{id, title, at, snap}`, and the paper in hand, `{snap, current, at, changed}` (`current` the saved paper it was opened from, `changed` whether it has changes not saved) |
 
+Practice's past sets are a database of their own, `practice-sets`, version 1, so adding them asked no upgrade of
+`question-bank`: an upgrade waits until every tab open on the old version is closed. Each tab closes it when another
+asks for a newer version.
+
+| Store | Key | Record |
+|---|---|---|
+| `sets` | `key`, `"<course>/<id>"` | `{key, course, id, run}`: a set finished or with a mark, as it stood when last changed. `run` is `{id, items, match, mode, timer, name, chosen, done, pgot, mcOk, start, used, limit, finished}` (`PR_SET_FIELDS`): each item `{id, parts}` (its parts, or null for all), the letters chosen, each part's mark by its label, the multiple-choice rows ticked while marking a paper, and the seconds taken and allowed |
+
 `snap` is a JSON string of what a save changes: `{pieces, ms, parts, answer, meta, marks}` (`bkSnapOf`). A version is
 kept only when it differs from the newest.
 
@@ -470,8 +478,10 @@ one's `ms_style`) copied from the course's newest written question, `pieces`, `m
 
 **A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
 (`bkFile`). **A backup** is a bank file of every course's questions of yours, with their saved versions,
-`"versions": {id: [{at, snap}]}`, and every course's saved papers, `"papers": [{course, title, snap}]`, restored as
-paper files are (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question (any object
+`"versions": {id: [{at, snap}]}`, every course's saved papers, `"papers": [{course, title, snap}]`, restored as
+paper files are, and every course's past sets, `"sets": [{course, id, run}]` (`bkBackup`, "My questions (date).json").
+A past set comes back unless one with its course and id is kept, its questions of yours under their new ids, each field
+checked and its `match` dropped (`prSetsTake`, `prSetClean`). Importing takes a bank file, a single question (any object
 with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the file's, else the
 course shown), and a backup's versions come with it, each checked as the question is (`bkTake`, `bkVersionsOf`).
 

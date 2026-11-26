@@ -235,3 +235,52 @@ web("Practise similar questions sets the setup's own filters: the topics marks w
   assert.deepEqual(await page.evaluate(() => ({ topics: [...PR.sel.topic].sort(), inSet: prPool().filter(e => PR.run.items.some(it => it.id === e.id)).length, n: prChosen().length })),
                    { topics: lost, inSet: 0, n: 20 });
 });
+
+web("past sets: a set marked is kept, after a reload too; Your practice counts the period's sets; a past set opens its results, Try again starts it again, Delete takes it out with Undo; a backup brings them back and a damaged one is refused; clearing the record clears them, Undo too", { at: "higher-physics/practice" }, async page => {
+  const mark = (share, back = 0) => page.evaluate(([share, back]) => {   // (each part its marks × share; started `back` days ago)
+    const R = PR.run;
+    for (const it of R.items) { const m = R.pgot[it.id] = {}; for (const p of markParts(it)) m[p.label] = Math.round(p.marks * share); }
+    R.finished = true; R.start -= back * 864e5; prKeep(); go("practice");
+  }, [share, back]);
+  await run(page, es => es.filter(e => e.type === "written").slice(0, 2), { mode: "one", name: "Full" });
+  await until(page, () => document.querySelector(".main .sheet"));
+  await mark(1);
+  await run(page, es => es.filter(e => e.type === "written").slice(2, 4), { mode: "one", name: "Old" });
+  await until(page, () => document.querySelector(".main .sheet"));
+  await mark(0, 40);
+  await until(page, () => document.querySelectorAll(".pr-sets tbody tr").length === 2);
+  const shown = () => page.evaluate(() => ({ sets: BK.sets.size, rows: $$(".pr-sets tbody tr").length, off: $$(".pr-sets tr.pr-off").length, a1: $(".pr-past .stat-value")?.dataset.g === "a1" }));
+  assert.deepEqual(await shown(), { sets: 2, rows: 2, off: 1, a1: true }, "a month: the old set not counted");
+  await page.click('[data-act="pr-period"][data-v="all"]');
+  assert.deepEqual(await shown(), { sets: 2, rows: 2, off: 0, a1: false }, "all: both counted");
+  await page.reload();
+  await until(page, () => typeof C !== "undefined" && C && document.querySelector(".pr-sets"));
+  assert.deepEqual({ ...await shown(), period: await page.evaluate(() => prPeriod) }, { sets: 2, rows: 2, off: 0, a1: false, period: "all" }, "kept over a reload");
+  // a past set's results; Try again
+  const [oldId, ids] = await page.evaluate(() => { const r = prSets().find(r => r.run.name === "Old"); return [r.id, r.run.items.map(it => it.id).join()]; });
+  await page.click(`.pr-sets tr[data-set="${oldId}"] td:first-child a`);
+  await until(page, () => state.arg?.startsWith("past-") && document.querySelector(".pr-stats"));
+  await page.click('[data-act="pr-again"]');
+  await until(page, () => state.arg === "do");
+  assert.equal(await page.evaluate(() => PR.run.items.map(it => it.id).join()), ids, "Try again: the same questions");
+  // Delete, and Undo
+  await page.evaluate(id => go("practice", `past-${id}`), oldId);
+  await until(page, () => document.querySelector('[data-act="pr-setdel"]'));
+  await page.click('[data-act="pr-setdel"]');
+  await until(page, () => !state.arg && BK.sets.size === 1 && document.querySelectorAll(".pr-sets tbody tr").length === 1);
+  await page.click("#toasts .toast .btn");
+  await until(page, id => BK.sets.size === 2 && state.arg === `past-${id}`, oldId, "Undo: the set back");
+  // a backup: the sets in it come back, a damaged one is refused
+  assert.deepEqual(await page.evaluate(() => {
+    const sets = bkBackup().sets, undo = prSetsDrop(prSets());
+    const bad = { ...sets[0], id: "x", run: { ...sets[0].run, items: [{ id: "<b>", parts: null }] } };
+    const took = prSetsTake([...sets, bad], new Map());
+    undo();
+    return { inBackup: sets.length, took, kept: BK.sets.size };
+  }), { inBackup: 2, took: 2, kept: 2 });
+  // clearing the record
+  await page.evaluate(() => { go("practice"); clearRecord(); });
+  await until(page, () => BK.sets.size === 0 && !document.querySelector(".pr-past"));
+  await page.click("#toasts .toast .btn");
+  await until(page, () => BK.sets.size === 2 && document.querySelector(".pr-past"));
+});

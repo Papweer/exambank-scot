@@ -11,12 +11,28 @@
 // share, and to import (a question whose id is taken by a different one comes in as a new one).
 
 const BK_DB = "question-bank", BK_VERSIONS = 10;
-const BK = { db: null, recs: new Map(), drafts: new Map(), papers: new Map(), toData: new Map(), toUrl: new Map(), writing: new Map() };   // recs: id -> {q, versions};
-                                                           // papers: course -> {course, papers, hand} (paper.js); writing: "store key" -> writes not ended
+// Practice's past sets (practice.js) are a database of their own, so adding them asked no upgrade of question-bank: an
+// upgrade waits for every tab still open on the old version to close
+const BK_SETS_DB = "practice-sets";
+const BK = { db: null, setsDb: null, recs: new Map(), drafts: new Map(), papers: new Map(), sets: new Map(), toData: new Map(), toUrl: new Map(), writing: new Map() };
+                                                           // recs: id -> {q, versions}; papers: course -> {course, papers, hand} (paper.js);
+                                                           // sets: "course/id" -> {key, course, id, run} (practice.js); writing: "store key" -> writes not ended
 
 // ---------- the database ----------
 const bkReq = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
 async function bkLoad() {                                  // (no IndexedDB, as in some private windows: kept for this visit only)
+  await Promise.all([bkLoadBank(), bkLoadSets()]);
+}
+async function bkLoadSets() {
+  try {
+    const open = indexedDB.open(BK_SETS_DB, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("sets", { keyPath: "key" });
+    BK.setsDb = await bkReq(open);
+    BK.setsDb.onversionchange = () => { BK.setsDb.close(); BK.setsDb = null; };   // (a later version's tab upgrading it: never kept waiting by this one)
+    for (const rec of await bkReq(BK.setsDb.transaction("sets").objectStore("sets").getAll())) BK.sets.set(rec.key, rec);
+  } catch { BK.setsDb = null; }
+}
+async function bkLoadBank() {
   try {
     const open = indexedDB.open(BK_DB, 2);
     open.onupgradeneeded = () => {                         // (the stores a database lacks)
@@ -40,8 +56,10 @@ async function bkLoad() {                                  // (no IndexedDB, as 
 // A change written (fn gets the store) -> whether it was kept. A failure is said once a visit, unless the
 // caller says it (quiet); what was kept is told to the site's other tabs (key: the record written; bkHeard)
 let bkWarned = false;
+const bkDbOf = store => store === "sets" ? BK.setsDb : BK.db;
 function bkWrite(store, fn, { key = null, quiet = false } = {}) {
-  if (!BK.db) return Promise.resolve(false);
+  const db = bkDbOf(store);
+  if (!db) return Promise.resolve(false);
   const name = `${store} ${key}`, began = Date.now();
   if (key != null) BK.writing.set(name, (BK.writing.get(name) || 0) + 1);
   return new Promise(ok => {
@@ -56,7 +74,7 @@ function bkWrite(store, fn, { key = null, quiet = false } = {}) {
       ok(false);
     };
     try {
-      const tx = BK.db.transaction(store, "readwrite");
+      const tx = db.transaction(store, "readwrite");
       fn(tx.objectStore(store));
       tx.oncomplete = () => { ok(true); if (key != null) { ended(); bkLeftDone(name, began); bkChannel?.postMessage({ store, key }); } };
       tx.onerror = tx.onabort = failed;
@@ -82,13 +100,15 @@ function bkLeftDone(name, began) {                          // (a write begun af
   delete left[name];
   try { Object.keys(left).length ? localStorage.setItem(BK_LEFT, JSON.stringify(left)) : localStorage.removeItem(BK_LEFT); } catch {}
 }
-// The site's other tabs: a record one of them kept is read again here, so each tab's questions, saved papers and
-// backups are the stored ones
+// The site's other tabs: a record one of them kept is read again here, so each tab's questions, saved papers, past sets
+// and backups are the stored ones
 const bkChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel(BK_DB) : null;
 if (bkChannel) bkChannel.onmessage = async ({ data }) => {
   const { store, key } = data || {};
-  if (!BK.db || !["questions", "papers"].includes(store)) return;
-  const rec = await bkReq(BK.db.transaction(store).objectStore(store).get(key)).catch(() => undefined);
+  const db = bkDbOf(store);
+  if (!db || !["questions", "papers", "sets"].includes(store)) return;
+  const rec = await bkReq(db.transaction(store).objectStore(store).get(key)).catch(() => undefined);
+  if (store === "sets") return prSetHeard(key, rec);
   if (store === "questions" && !rec && state.page === "edit" && typeof ED !== "undefined" && ED.id === key) return toast("This question was deleted in another tab. Save to keep it.", null, "", true);   // (the one being edited here stays; ED: edit.js, once loaded)
   if (store === "questions") { if (rec) BK.recs.set(key, rec); else BK.recs.delete(key); bkSync(key); }
   else bdPapersHeard(key, rec);
@@ -352,15 +372,16 @@ function bkDelete(ids) {                                    // -> undo: puts the
 // ---------- files: a backup, a question or a few to share; importing them ----------
 const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.map(id => BK.recs.get(id)?.q).filter(Boolean), assets: {} });
 // a backup: every course's questions of yours with their versions, each going back to its own course,
-// and every course's saved papers (restored as paper files are)
+// every course's saved papers (restored as paper files are) and Practice's past sets
 const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...BK.recs.values()].map(r => r.q),
                           versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])),
                           papers: [...new Set([...BK.papers.keys(), ...(bdShelfOf ? [bdShelfOf] : [])])].flatMap(course =>
                             (course === bdShelfOf ? bdPaperList() : BK.papers.get(course)?.papers || []).map(p => ({ course, title: p.title, snap: p.snap }))),
+                          sets: [...BK.sets.values()].map(({ course, id, run }) => ({ course, id, run })),
                           assets: {} });
 const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
-async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: paper.js), other, courses}
-  let added = 0, refused = 0, other = 0;
+async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: paper.js), other, courses, sets}
+  let added = 0, refused = 0, other = 0, sets = 0;
   const papers = [], courses = {};                         // (courses: how many went to each course)
   for (const f of files) {
     let data;
@@ -372,8 +393,9 @@ async function bkImport(files) {                            // -> {added, refuse
     added += took.added; refused += took.refused;
     for (const p of Array.isArray(data.papers) ? data.papers : []) papers.push({ course: p?.course, paper: p?.snap, questions: [], known: took.map });   // (a backup's papers)
     for (const [c, n] of Object.entries(took.courses)) courses[c] = (courses[c] || 0) + n;
+    if (Array.isArray(data.sets)) sets += prSetsTake(data.sets, took.map);   // (a backup's past sets: practice.js)
   }
-  return { added, refused, papers, other, courses };
+  return { added, refused, papers, other, courses, sets };
 }
 // Questions from a file kept as yours, each under an id of its own (one here already as it is: that one), checked first
 // (bkClean), each in its own course where the site has it, with the versions a backup holds of it (each checked as the

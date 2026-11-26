@@ -64,8 +64,13 @@ function thInk(c, text, backs) {
   for (let s = 0; s <= 100; s += 4) { const x = s ? thMix(text, c, s) : c; if (backs.every(b => thContrast(x, b) >= 4.5)) return x; }
   return text;
 }
+// A mark's colour by its grade (Practice: prGrade): A from 85% the scheme's ok, A from 70% it towards warn, B and C between
+// warn and bad, D and below bad; text, so inks too
+const TH_GRADES = ["a1", "a2", "b", "c", "d"];
+const thGrades = p => ({ a1: p.ok, a2: thMix(p.ok, p.warn, 80), b: thMix(p.warn, p.bad, 80), c: thMix(p.bad, p.warn, 65), d: p.bad });
 const thInks = p => ({ faint: thInk(p.overlay1, p.text, [p.base, p.mantle, p.surface0]),
-                       ...Object.fromEntries(["ok", "bad", "warn"].map(k => [`${k}-ink`, thInk(p[k], p.text, [p.base, p.mantle, p.surface0])])) });
+                       ...Object.fromEntries(["ok", "bad", "warn"].map(k => [`${k}-ink`, thInk(p[k], p.text, [p.base, p.mantle, p.surface0])])),
+                       ...Object.fromEntries(Object.entries(thGrades(p)).map(([g, c]) => [`g-${g}`, thInk(c, p.text, [p.base, p.mantle, p.surface0])])) });
 function thPalette(t) { const p = thColours(t); return { ...p, ...thInks(p) }; }
 function thColours([mode, , , page, ink, accent, onAccent, more = {}]) {
   if (more.ctp) {                                         // (secondary and faint text a step stronger where the palette's read too faint on
@@ -97,6 +102,7 @@ function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
   --faint: ${p.faint}; --ok-ink: ${p["ok-ink"]}; --bad-ink: ${p["bad-ink"]}; --warn-ink: ${p["warn-ink"]};
+  ${TH_GRADES.map(g => `--g-${g}: ${p[`g-${g}`]};`).join(" ")}
   --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);
   --hover-on-mantle: var(--${light ? "mantle" : "surface1"});
   --tab-on-mantle: var(--${light ? "surface0" : "base"});

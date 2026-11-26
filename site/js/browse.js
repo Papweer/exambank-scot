@@ -792,7 +792,7 @@ function toggleTopics(ts, on, st = B) { const s = selOf("topic", st); for (const
 // The filters' own acts (f-), on any page that shows them: the choices of the page whose controls they are (fxOf); a
 // change redraws that page (fxChanged), a unit opened only its controls (fxRedraw)
 const fxOf = el => el.closest("[data-fx]")?.dataset.fx === "pr" ? PR : B;
-const fxChanged = st => { PR.similar = false; return st === B ? update() : prFiltered(); };   // (the filters no longer Practise similar's)
+const fxChanged = st => { PR.similar = null; return st === B ? update() : prFiltered(); };   // (the filters no longer Practise similar's)
 const clearSearch = () => { B.q = ""; const box = $("#b-q"); if (box) box.value = ""; };
 const fxRedraw = st => { if (st === B) updateFilters(); else prFiltered(); renderMore(); };
 document.addEventListener("click", ev => {

@@ -7,12 +7,13 @@
 // out as the papers' is, each part with its mark and its question in a window). Marks are optional, entered part by
 // part as a bar of numbers; with marks, the results start with where marks were lost and offer similar questions. The
 // course's sheets open in a panel at the side; a set goes as a short link (and a QR code); each try goes into the
-// practice record (app.js).
+// practice record (app.js). Under the setup, Your practice: the marks of the sets done in a period chosen, by topic, and
+// each past set, which opens its results.
 
 // ---------- the setup ----------
 const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse, parts}; null: the filters below
-  similar: false,                                          // the filters set by the results' Practise similar (until a set starts)
+  similar: null,                                           // the filters set by Practise similar, until a set starts: where from ("results", a past set's "past-<id>", "setup")
   units: new Set(), relQ: "", more: false,           // the units opened, the relationships' find box, All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
@@ -21,11 +22,12 @@ const PR = {
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
   marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
+  allTopics: false, allSets: false,                        // Your practice: every topic shown, every past set listed
 };
 // The filters' choices are Browse's (browse.js: B.sel, kept for each course there), so a filter chosen on either page is
 // chosen on both; Browse's search and order stay its own
 Object.defineProperty(PR, "sel", { get: () => B.sel, set: v => { B.sel = v; }, enumerable: true });
-perCourse(PR, () => ({ src: null, similar: false, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
+perCourse(PR, () => ({ src: null, similar: null, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom(), allTopics: false, allSets: false }));
 // A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
 // section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
 function prCustom() {
@@ -45,11 +47,12 @@ store.watch("practice", {}, v => refill(prRuns, v));       // (another tab's set
 function prKept() {
   const R = prRuns[C.id], items = R?.items.filter(it => C.byId[it.id]);
   if (!items?.length) return null;
-  return { ...R, items, i: Math.min(R.i, items.length - 1), seen: new Set(R.seen), pausedAt: R.finished ? R.pausedAt : R.pausedAt ?? R.keptAt };
+  return { ...R, id: R.id || R.start.toString(36), items, i: Math.min(R.i, items.length - 1), seen: new Set(R.seen), pausedAt: R.finished ? R.pausedAt : R.pausedAt ?? R.keptAt };
 }
 function prKeep() {                                        // (this course's set only: the others as stored)
   const run = PR.run && { ...PR.run, seen: [...PR.run.seen], keptAt: Date.now() };
   store.change("practice", {}, v => { if (run) v[C.id] = run; else delete v[C.id]; }, prRuns);
+  prSetNote(PR.run);
 }
 const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
@@ -120,11 +123,12 @@ function mainTopic(it) {                                   // the topic carrying
 function startRun(list, { match = null, parts = e => prParts(e, match), mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
   const items = (mode === "paper" ? bySection(list) : list).filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: parts(e) }));
   if (!items.length) return toast("No questions to practise");
-  PR.run = { items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
-             chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
+  const start = Date.now();
+  PR.run = { id: start.toString(36), items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
+             chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start, paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
   R.limit = Math.round(sum(items, it => itemMarks(it) * pace(sectionOf(C.byId[it.id]))) * PR_FACTOR[R.timer]);
-  PR.showQ = null; PR.similar = false;
+  PR.showQ = null; PR.similar = null;
   go("practice", "do");
 }
 function practiseFrom(src) {                               // questions sent from Browse or the paper: to the setup
@@ -141,8 +145,9 @@ function prSource(src) {
 const markParts = it => { const ls = itemLeaves(it); return ls.length ? ls : [{ label: "q", marks: itemMarks(it), topic: null }]; };
 // An either/or question's alternatives (e.alternatives) may both be marked: it takes the higher's marks, the other's bars
 // greyed (once one is marked, the other; once both, the lower: the maintainer, 2026-10-28)
-function prAlt(it) {                                       // the alternative counted: the higher marked (none marked: null)
-  const e = C.byId[it.id], m = PR.run.pgot[it.id] || {};
+// (each takes the set it is in: the one being done, or a past one)
+function prAlt(it, R = PR.run) {                           // the alternative counted: the higher marked (none marked: null)
+  const e = C.byId[it.id], m = R.pgot[it.id] || {};
   let best = null, top = -1;
   for (const a of e.alternatives || []) {
     const marked = markParts(it).filter(p => altOf(e, p.label) === a && m[p.label] != null), got = sum(marked, p => m[p.label]);
@@ -150,26 +155,42 @@ function prAlt(it) {                                       // the alternative co
   }
   return best;
 }
-function prCounted(it) {                                   // the parts whose marks count: an either/or's in the alternative counted
+function prCounted(it, R = PR.run) {                       // the parts whose marks count: an either/or's in the alternative counted
   const e = C.byId[it.id], ps = markParts(it);             //  (none marked yet: the first shown)
-  const a = e.alternatives && (prAlt(it) || e.alternatives.find(x => ps.some(p => altOf(e, p.label) === x)));
+  const a = e.alternatives && (prAlt(it, R) || e.alternatives.find(x => ps.some(p => altOf(e, p.label) === x)));
   return a ? ps.filter(p => [null, a].includes(altOf(e, p.label))) : ps;
 }
-const prOpen = it => prCounted(it).filter(p => PR.run.pgot[it.id]?.[p.label] == null).length;   // (its parts that count, not marked)
-function prScore(it) {                                     // a question's mark, or undefined (not marked)
-  const R = PR.run, e = C.byId[it.id];
+const prOpen = (it, R = PR.run) => prCounted(it, R).filter(p => R.pgot[it.id]?.[p.label] == null).length;   // (its parts that count, not marked)
+function prScore(it, R = PR.run) {                         // a question's mark, or undefined (not marked)
+  const e = C.byId[it.id];
   if (e.type === "mcq") {
     if (R.chosen[it.id]) return R.chosen[it.id] === e.answer ? e.marks : 0;
     if (R.mode === "paper" && R.items.some(x => R.mcOk[x.id])) return R.mcOk[it.id] ? e.marks : 0;   // (ticked when marking: unticked ones are wrong)
     return undefined;
   }
-  const m = R.pgot[it.id] || {}, marked = prCounted(it).filter(p => m[p.label] != null);
+  const m = R.pgot[it.id] || {}, marked = prCounted(it, R).filter(p => m[p.label] != null);
   return marked.length ? sum(marked, p => m[p.label]) : undefined;
 }
-function prOf(it) {                                        // what the marked parts are worth (all of it when none is marked)
-  const m = PR.run.pgot[it.id] || {}, marked = C.byId[it.id].type === "written" ? prCounted(it).filter(p => m[p.label] != null) : [];
+function prOf(it, R = PR.run) {                            // what the marked parts are worth (all of it when none is marked)
+  const m = R.pgot[it.id] || {}, marked = C.byId[it.id].type === "written" ? prCounted(it, R).filter(p => m[p.label] != null) : [];
   return marked.length ? sum(marked, p => p.marks) : itemMarks(it);
 }
+// A set's marks: each question ({it, i, e, got, of, topic}), and what was marked part by part ({r, part, topic, got, of}: a
+// multiple-choice question as one)
+function prTally(R) {
+  const rows = R.items.map((it, i) => ({ it, i, e: C.byId[it.id], got: prScore(it, R), of: prOf(it, R), topic: mainTopic(it) }));
+  const bits = [];
+  for (const r of rows) {
+    if (r.got == null) continue;
+    if (r.e.type === "mcq") { bits.push({ r, part: null, topic: r.topic, got: r.got, of: r.of }); continue; }
+    const m = R.pgot[r.it.id] || {};
+    for (const p of prCounted(r.it, R)) if (m[p.label] != null) bits.push({ r, part: p.label, topic: p.topic || r.topic, got: m[p.label], of: p.marks });
+  }
+  return { rows, bits };
+}
+// A mark's colour, by the grade it would be in the exam: A from 85% (band 1) and from 70%, B from 60%, C from 50%, then D
+// and below (the maintainer, 2026-11-26)
+const prGrade = (got, of) => { const p = of ? got / of * 100 : 0; return p >= 85 ? "a1" : p >= 70 ? "a2" : p >= 60 ? "b" : p >= 50 ? "c" : "d"; };
 const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, got == null ? itemMarks(it) : prOf(it)); };
 
 // the time: limit and elapsed in seconds
@@ -272,9 +293,12 @@ function renderPractice(main) {
   gutterObs.disconnect(); widthObs.disconnect();
   if (state.arg === "do" && R?.finished && R.mode === "one") R.finished = false;   // (Back from the results: the questions again)
   suppFollow();                                            // (before drawing: the sheet buttons drawn as they are)
+  prSetNote(R);                                            // (one left as the page was hidden, its write not ended: kept again)
+  const past = state.arg?.startsWith("past-") ? prSetOf(state.arg.slice(5)) : null;
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
+  else if (past) renderResults(main, prPastRun(past), past);
   else {                                                   // (no set for the address: the setup's, Back not returning to it)
     if (state.arg) { history.replaceState(null, "", addressOf("practice")); state.arg = null; }
     renderSetup(main);
@@ -303,10 +327,11 @@ function renderSetup(main) {
   const going = R && !R.finished;
   const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Continue your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
       ${btn("Continue", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
-  const back = PR.similar && R?.finished ? btn("Back to results", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="results"' }) : "";
+  const back = (PR.similar === "results" ? R?.finished : PR.similar?.startsWith("past-") && prSetOf(PR.similar.slice(5)))
+    ? btn("Back to results", "left", { kind: "ghost", attrs: `data-go="practice" data-arg="${PR.similar}"` }) : "";
   main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont + back)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
-      <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;   // (the set going: beside the heading; Start under How)
+      <div class="pr-startrow">${startHtml(list, match)}</div></div>${pastHtml()}</div>`;   // (the set going: beside the heading; Start under How)
 }
 function startHtml(list, match) {                          // the set in a line (what the timer gives, when there is one), Share, Start
   const marks = sum(list, e => shownMarks(e, match));
@@ -594,46 +619,161 @@ function showQ(i, part) {
 function closeQ() { PR.showQ = null; $("#layer").innerHTML = ""; }
 
 // ---------- the results ----------
-function renderResults(main) {
-  const R = PR.run, rows = R.items.map((it, i) => ({ it, i, e: C.byId[it.id], got: prScore(it), of: prOf(it), topic: mainTopic(it) }));
-  const marked = rows.filter(r => r.got != null), got = sum(marked, r => r.got), of = sum(marked, r => r.of);
+// A set's results: the one just done, or a past one (`past`: its record), which has Try again and Delete in place of the
+// way back to its questions
+const scoreHtml = (got, of, open = 0) => `<span class="pr-score" ${got == null || open > 0 ? 'data-s="none"' : `data-g="${prGrade(got, of)}"`}>${got == null ? "Not marked" : `${markStr(got)} / ${of}`}</span>`;
+function topicHtml(t, chips = "") {                        // a topic's marks: its bar, and Practise this topic where marks were lost
+  return `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(shortTopic(t.topic))}</b><span class="dim">${markStr(t.got)} / ${t.of}${t.of > t.got ? ` · lost ${markStr(t.of - t.got)}` : " · full marks"}</span>
+      ${t.of > t.got ? btn("Practise this topic", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${t.topic}"` }) : ""}</div>
+    <div class="pr-bar-track"><i data-g="${prGrade(t.got, t.of)}" style="width:${t.got / t.of * 100}%"></i></div>${chips}</div>`;
+}
+function byTopic(bits) {                                   // the topics marked, most lost first: {topic, got, of, lost}
+  const topics = {};
+  for (const x of bits) { const t = topics[x.topic] ||= { topic: x.topic, got: 0, of: 0, lost: [] }; t.got += x.got; t.of += x.of; if (x.got < x.of) t.lost.push(x); }
+  return Object.values(topics).sort((a, b) => (b.of - b.got) - (a.of - a.got) || b.of - a.of);
+}
+function renderResults(main, R = PR.run, past = null) {
+  const { rows, bits } = prTally(R), marked = rows.filter(r => r.got != null), got = sum(marked, r => r.got), of = sum(marked, r => r.of);
   const lost = marked.filter(r => r.got < r.of);
-  const bits = [];                                         // what was marked, part by part: {r, part, topic, got, of}
-  for (const r of marked) {
-    if (r.e.type === "mcq") { bits.push({ r, part: null, topic: r.topic, got: r.got, of: r.of }); continue; }
-    const m = R.pgot[r.it.id] || {};
-    for (const p of prCounted(r.it)) if (m[p.label] != null) bits.push({ r, part: p.label, topic: p.topic || r.topic, got: m[p.label], of: p.marks });
-  }
   const lostTopics = list => [...new Set(list.filter(x => x.got < x.of).map(x => x.topic))].join(" ");
-  const head = pagehead("Results", `${esc(R.name)} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
-    `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
-     ${btn("Try again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
+  const actions = past ? `${btn("Try again", "shuffle", { attrs: `data-act="pr-again" data-set="${past.id}"` })}${btn("Delete", "trash", { kind: "danger", attrs: `data-act="pr-setdel" data-set="${past.id}"` })}`
+    : `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
+     ${btn("Try again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`;
+  const head = pagehead("Results", `${esc(R.name)}${past ? ` · ${prWhen(R.start)}` : ""} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
+    actions, past ? { crumb: ["practice", "Practice"] } : {});
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
-    const open = r.got == null ? 0 : prOpen(r.it), tops = lostTopics(bits.filter(x => x.r === r));
+    const open = r.got == null || r.e.type === "mcq" ? 0 : prOpen(r.it, R), tops = lostTopics(bits.filter(x => x.r === r));
     return `<tr><td class="num">${r.i + 1}</td><td><a href="${addressOf("question", r.e.id)}" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
-      <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num"><span class="pr-score" data-s="${r.got == null || open > 0 ? "none" : r.got >= r.of ? "full" : "lost"}">${r.got == null ? "Not marked" : `${markStr(r.got)} / ${open > 0 ? itemMarks(r.it) : r.of}`}</span>${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
+      <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num">${scoreHtml(r.got, open > 0 ? itemMarks(r.it) : r.of, open)}${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
       <td class="pr-tact">${tops ? btn("Similar", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${tops}"` }) : ""}</td></tr>`;
   }).join("")}</tbody></table></div></section>`;
   if (!marked.length) {
     main.innerHTML = `${head}<div class="empty pr-nomarks"><span class="empty-icon">${icon("check")}</span><h2>Set complete</h2>
         <p>No marks entered. Enter them to see where you lost marks.</p>
-        ${R.mode === "paper" ? btn("Mark the paper", "edit", { kind: "primary", attrs: 'data-go="practice" data-arg="mark"' }) : ""}</div><div class="pr-results">${list}</div>`;
+        ${R.mode === "paper" && !past ? btn("Mark the paper", "edit", { kind: "primary", attrs: 'data-go="practice" data-arg="mark"' }) : ""}</div><div class="pr-results">${list}</div>`;
     return;
   }
-  const topics = {};
-  for (const x of bits) { const t = topics[x.topic] ||= { topic: x.topic, got: 0, of: 0, lost: [] }; t.got += x.got; t.of += x.of; if (x.got < x.of) t.lost.push(x); }
-  const tlist = Object.values(topics).sort((a, b) => (b.of - b.got) - (a.of - a.got) || b.of - a.of);
-  const byTopic = `<section class="panel"><div class="panel-head"><h2 class="panel-title">By topic</h2></div><div class="panel-body pr-topics">${tlist.map(t =>
-    `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(shortTopic(t.topic))}</b><span class="dim">${markStr(t.got)} / ${t.of}${t.of > t.got ? ` · lost ${markStr(t.of - t.got)}` : " · full marks"}</span>
-        ${t.lost.length ? btn("Practise this topic", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${t.topic}"` }) : ""}</div>
-      <div class="pr-bar-track"><i style="width:${t.got / t.of * 100}%"></i></div>
-      ${t.lost.length ? `<div class="chips">${t.lost.map(x => `<a class="tag" href="${addressOf("question", x.r.e.id)}" data-go="question" data-arg="${x.r.e.id}">Q${x.r.i + 1}${x.part && x.part !== "q" ? ` ${label(x.part)}` : ""} · ${markStr(x.got)}/${x.of}</a>`).join("")}</div>` : ""}</div>`).join("")}</div></section>`;
+  const topics = `<section class="panel"><div class="panel-head"><h2 class="panel-title">By topic</h2></div><div class="panel-body pr-topics">${byTopic(bits).map(t => topicHtml(t,
+    t.lost.length ? `<div class="chips">${t.lost.map(x => `<a class="tag" href="${addressOf("question", x.r.e.id)}" data-go="question" data-arg="${x.r.e.id}">Q${x.r.i + 1}${x.part && x.part !== "q" ? ` ${label(x.part)}` : ""} · ${markStr(x.got)}/${x.of}</a>`).join("")}</div>` : "")).join("")}</div></section>`;
   const stats = `<div class="stats pr-stats">
-      ${panel("", `<div class="stat"><span class="stat-label">Your marks</span><span class="stat-value">${markStr(got)}<small> / ${of}</small></span><span class="dim">${Math.round(got / of * 100)}%${marked.length < rows.length ? ` · ${marked.length} of ${rows.length} questions marked` : ""}</span></div>`)}
+      ${panel("", `<div class="stat"><span class="stat-label">Your marks</span><span class="stat-value" data-g="${prGrade(got, of)}">${markStr(got)}<small> / ${of}</small></span><span class="dim">${Math.round(got / of * 100)}%${marked.length < rows.length ? ` · ${marked.length} of ${rows.length} questions marked` : ""}</span></div>`)}
       ${panel("", `<div class="stat"><span class="stat-label">Marks lost</span><span class="stat-value">${markStr(of - got)}</span><span class="dim">in ${plural(lost.length, "question")}</span></div>
         ${lost.length ? btn("Practise similar questions", "practice", { kind: "primary", attrs: `data-act="pr-similar" data-topics="${lostTopics(bits)}"` }) : ""}`)}</div>`;
-  main.innerHTML = `${head}<div class="pr-results">${stats}${byTopic}${list}</div>`;
+  main.innerHTML = `${head}<div class="pr-results">${stats}${topics}${list}</div>`;
   if (PR.resultsY) { const y = PR.resultsY; PR.resultsY = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }   // (back from a question: where you were)
+}
+
+// ---------- your practice: past sets, and their marks over a period ----------
+// Each set finished, or with a mark, is kept in this browser (IndexedDB, BK.sets: bank.js), the newest 200 of each course,
+// as it stood when last changed: written by prKeep whenever it changed, so a paper marked after Finish is kept marked. A
+// set deleted while it is the one in hand is marked `dropped`, so it is not kept again.
+const PR_SETS_MAX = 200, PR_SHOWN = 8, PR_TOPICS = 4;
+const PR_SET_FIELDS = ["id", "items", "match", "mode", "timer", "name", "chosen", "done", "pgot", "mcOk", "start", "used", "limit", "finished"];
+const prSetJson = new Map();                               // key -> the set as last written (written again only when it changed)
+const prSets = (course = C.id) => [...BK.sets.values()].filter(r => r.course === course).sort((a, b) => b.run.start - a.run.start);
+const prSetOf = id => BK.sets.get(`${C.id}/${id}`) || null;
+const prPastRun = rec => ({ ...rec.run, items: rec.run.items.filter(it => C.byId[it.id]) });   // (questions no longer on the site left out)
+// a past set and its marks, worked out once for each record (a set changed is a new one) while the course is the same:
+// the setup is drawn again at every filter chosen, with up to 200 of them
+const prTallies = new WeakMap();
+function prPast(rec) {
+  let x = prTallies.get(rec);
+  if (x?.C !== C) { const R = prPastRun(rec); prTallies.set(rec, x = { C, rec, R, ...prTally(R) }); }
+  return x;
+}
+function prSetNote(R) {
+  if (!R || R.dropped || !(R.finished || R.items.some(it => C.byId[it.id] && prScore(it, R) != null))) return;
+  const key = `${C.id}/${R.id}`, json = JSON.stringify(Object.fromEntries(PR_SET_FIELDS.map(k => [k, R[k]])));
+  const was = prSetJson.get(key) ?? (BK.sets.has(key) ? JSON.stringify(BK.sets.get(key).run) : null);
+  if (was === json) return;
+  prSetJson.set(key, json);
+  const fresh = !BK.sets.has(key), rec = { key, course: C.id, id: R.id, run: JSON.parse(json) };   // (a copy: the set goes on changing)
+  BK.sets.set(key, rec);
+  bkWrite("sets", st => st.put(rec), { key });
+  if (fresh) for (const old of prSets().slice(PR_SETS_MAX)) prSetDel(old.key);
+}
+function prSetDel(key) { BK.sets.delete(key); prSetJson.delete(key); bkWrite("sets", st => st.delete(key), { key }); }
+function prSetsDrop(recs) {                                // -> undo: puts them back
+  const R = PR.run, mine = !!R && recs.some(r => r.course === C.id && r.id === R.id);
+  for (const r of recs) prSetDel(r.key);
+  if (mine) R.dropped = true;
+  return () => {
+    for (const r of recs) { BK.sets.set(r.key, r); bkWrite("sets", st => st.put(r), { key: r.key }); }
+    if (mine) delete R.dropped;
+  };
+}
+function prSetHeard(key, rec) {                            // (another tab's: bank.js's channel)
+  prSetJson.delete(key);
+  if (rec) BK.sets.set(key, rec); else BK.sets.delete(key);
+  if (state.page === "practice" && (!state.arg || state.arg.startsWith("past-"))) redraw();
+}
+// A backup's past sets (bank.js's bkImport), each checked first: a file can be anyone's. Its questions of yours have new
+// ids here (map); a set already kept is not kept twice -> how many were added
+function prSetsTake(list, map) {
+  let added = 0;
+  for (const raw of list.slice(0, 5000)) {
+    const course = raw?.course, rec = SITE.courses.some(c => c.id === course) && prSetClean(raw.run, raw.id, map);
+    const key = rec && `${course}/${rec.id}`;
+    if (!rec || BK.sets.has(key)) continue;
+    const r = { key, course, id: rec.id, run: rec };
+    BK.sets.set(key, r); bkWrite("sets", st => st.put(r), { key });
+    added++;
+  }
+  return added;
+}
+function prSetClean(run, id, map) {                        // -> the set with only what the format allows, or null
+  const ok = (v, re) => typeof v === "string" && re.test(v), num = v => Number.isFinite(v) && v >= 0, obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const ids = v => map?.get(v) || v;
+  if (!obj(run) || !ok(id, /^[a-z0-9]{1,16}$/) || !Array.isArray(run.items) || !run.items.length || run.items.length > 500 || !["one", "paper"].includes(run.mode)
+      || !(run.timer in PR_FACTOR) || typeof run.name !== "string" || run.name.length > 200 || !num(run.start) || ![run.used, run.limit].every(v => v == null || num(v))) return null;
+  const items = [];
+  for (const it of run.items) {
+    if (!ok(it?.id, BK_KEY) || !(it.parts == null || Array.isArray(it.parts) && it.parts.every(l => ok(l, BK_KEY)))) return null;
+    items.push({ id: ids(it.id), parts: it.parts ?? null });
+  }
+  const each = (v, test) => Object.fromEntries(Object.entries(obj(v) ? v : {}).filter(([k, x]) => ok(k, BK_KEY) && test(x)).map(([k, x]) => [ids(k), x]));
+  return { id, items, match: null, mode: run.mode, timer: run.timer, name: run.name, chosen: each(run.chosen, x => ok(x, /^[A-Z]$/)), done: each(run.done, x => x === true),
+           pgot: each(run.pgot, x => obj(x) && Object.entries(x).every(([l, m]) => ok(l, BK_KEY) && num(m))), mcOk: each(run.mcOk, x => typeof x === "boolean"),
+           start: run.start, used: run.used ?? 0, limit: run.limit ?? 0, finished: run.finished === true };
+}
+// The period whose sets count (one choice for every course): from the start of a day so many days back, today the first
+const PR_PERIODS = [["1", "Today"], ["3", "3 days"], ["7", "Week"], ["14", "2 weeks"], ["30", "Month"], ["90", "3 months"], ["all", "All"]];
+let prPeriod = store.get("period", "30");
+const prSince = () => prPeriod === "all" ? -Infinity : new Date().setHours(0, 0, 0, 0) - (+prPeriod - 1) * 864e5;
+function prWhen(t) {                                       // "Today, 16:48", "Yesterday, 15:36", "Tue 24 Nov" (with its year when not this one)
+  const d = new Date(t), now = new Date(), hm = `, ${d.toTimeString().slice(0, 5)}`;
+  if (d.toDateString() === now.toDateString()) return `Today${hm}`;
+  if (d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return `Yesterday${hm}`;
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+}
+// Under the setup: the sets of the period chosen, their marks (each question by its latest try in the period: full marks,
+// marks lost, not marked) and by topic, then every past set, newest first, the ones outside the period faded
+function pastHtml() {
+  const since = prSince(), sets = prSets().map(prPast).filter(x => x.R.items.length).map(x => ({ ...x, counted: x.R.start >= since }));
+  if (!sets.length) return "";
+  const counted = sets.filter(x => x.counted), latest = new Map();
+  for (const x of [...counted].reverse()) for (const r of x.rows) latest.set(r.it.id, r);   // (oldest first: the latest try stays)
+  const tries = [...latest.values()], bits = counted.flatMap(x => x.bits), got = sum(bits, b => b.got), of = sum(bits, b => b.of);
+  const full = tries.filter(r => r.got != null && r.got >= r.of).length, lost = tries.filter(r => r.got != null && r.got < r.of).length, unmarked = tries.length - full - lost;
+  const topics = byTopic(bits), shownTopics = PR.allTopics ? topics : topics.slice(0, PR_TOPICS);
+  const figures = !counted.length ? `<p class="hint pr-nosets">No sets in this period.</p>` : !of ? `<p class="hint pr-nosets">No marks entered in this period.</p>` : `<div class="stats pr-stats">
+      ${panel("", `<div class="stat"><span class="stat-label">Your marks</span><span class="stat-value" data-g="${prGrade(got, of)}">${markStr(got)}<small> / ${of}</small></span><span class="dim">${Math.round(got / of * 100)}% over ${plural(counted.length, "set")}</span></div>`)}
+      ${panel("", `<div class="stat"><span class="stat-label">Full marks</span><span class="stat-value">${full}</span><span class="dim">${full === 1 ? "question" : "questions"}</span></div>`)}
+      ${panel("", `<div class="stat"><span class="stat-label">Lost marks</span><span class="stat-value">${lost}</span><span class="dim">${lost === 1 ? "question" : "questions"}${unmarked ? ` · ${unmarked} not marked` : ""}</span></div>`)}</div>
+    ${panel("By topic", `<div class="pr-topics">${shownTopics.map(t => topicHtml(t)).join("")}</div>`,
+      { actions: topics.length > PR_TOPICS ? btn(PR.allTopics ? "Fewer topics" : "All topics", PR.allTopics ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-alltopics" aria-expanded="${PR.allTopics}"` }) : "" })}`;
+  const row = ({ rec, R, counted, rows, bits }) => {
+    const g = sum(bits, b => b.got), o = sum(bits, b => b.of), at = `data-go="practice" data-arg="past-${rec.id}"`, href = addressOf("practice", `past-${rec.id}`);
+    return `<tr class="${counted ? "" : "pr-off"}" data-set="${rec.id}"><td><a href="${href}" ${at}>${esc(R.name)}</a><div class="dim">${prWhen(R.start)}${counted ? "" : " · not counted"}</div></td>
+      <td class="pr-hide-s">${R.mode === "paper" ? "As a paper" : "One at a time"}</td><td class="num pr-hide-s">${rows.length}</td><td class="num pr-hide-s">${R.used ? minutes(R.used) : "–"}</td>
+      <td class="num">${o ? `${scoreHtml(g, o)}<div class="pr-pct" data-g="${prGrade(g, o)}">${Math.round(g / o * 100)}%</div>` : scoreHtml(null)}</td>
+      <td class="pr-tact"><a href="${href}" ${at} tabindex="-1" aria-hidden="true">${icon("right")}</a></td></tr>`;
+  };
+  const shown = PR.allSets ? sets : sets.slice(0, PR_SHOWN);
+  return `<section class="pr-past"><div class="pr-past-head"><h2 class="pr-past-title">Your practice</h2>${tabs(PR_PERIODS, prPeriod, "pr-period", "choice pr-periods")}</div>
+    ${figures}
+    ${panel("Past sets", `<table class="dtable pr-qtable pr-sets"><thead><tr><th>Set</th><th class="pr-hide-s">Mode</th><th class="num pr-hide-s">Questions</th><th class="num pr-hide-s">Time</th><th class="num">Marks</th><th></th></tr></thead>
+      <tbody>${shown.map(row).join("")}</tbody></table>${sets.length > PR_SHOWN ? `<div class="pr-more">${btn(PR.allSets ? "Show fewer" : `Show all ${sets.length} sets`, PR.allSets ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-allsets" aria-expanded="${PR.allSets}"` })}</div>` : ""}`, { flush: true })}</section>`;
 }
 
 // ---------- the sheets beside the questions ----------
@@ -715,7 +855,7 @@ function share(all, match, mode) {                         // the link, and a QR
 
 // ---------- actions ----------
 document.addEventListener("click", ev => {
-  if (state.page === "practice" && state.arg === "results" && ev.target.closest('[data-go="question"]')) PR.resultsY = scrollY;
+  if (state.page === "practice" && (state.arg === "results" || state.arg?.startsWith("past-")) && ev.target.closest('[data-go="question"]')) PR.resultsY = scrollY;
   const t = ev.target.closest("[data-act]");
   if (!t || t.disabled) return;
   const d = t.dataset, R = PR.run;
@@ -808,11 +948,21 @@ document.addEventListener("click", ev => {
     case "pr-showq": return showQ(+d.i, d.part);
     case "pr-jump": return $(`#mi-${d.i}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
     case "pr-showq-close": if (d.scrim && ev.target !== t) return; return closeQ();
-    case "pr-again": { const was = new Map(R.items.map(it => [it.id, it.parts]));   // (the same parts again)
-      return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, parts: e => was.get(e.id), mode: R.mode, timer: R.timer, name: R.name }); }
+    case "pr-again": { const S = d.set ? prSetOf(d.set) && prPastRun(prSetOf(d.set)) : R;   // (the same parts again; a past set's too)
+      if (!S) return;
+      const was = new Map(S.items.map(it => [it.id, it.parts]));
+      return startRun(S.items.map(it => C.byId[it.id]), { match: S.match, parts: e => was.get(e.id), mode: S.mode, timer: S.timer, name: S.name }); }
+    case "pr-setdel": { const rec = prSetOf(d.set);
+      if (!rec) return;
+      const undo = prSetsDrop([rec]);
+      go("practice");
+      return toast("Set deleted.", () => { undo(); go("practice", `past-${rec.id}`); }); }
+    case "pr-period": prPeriod = d.v; store.set("period", d.v); return redraw();
+    case "pr-alltopics": PR.allTopics = !PR.allTopics; return redraw();
+    case "pr-allsets": PR.allSets = !PR.allSets; return redraw();
     case "pr-new": PR.src = null; return go("practice");
     case "pr-similar":                                     // (the setup's own filters: the topics marks were lost on, not tried; as many as asked for)
-      Object.assign(PR, { src: null, similar: true, sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), count: "10", order: "shuffle", mcFirst: false, seed: newSeed() });
+      Object.assign(PR, { src: null, similar: state.arg || "setup", sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), count: "10", order: "shuffle", mcFirst: false, seed: newSeed() });
       return go("practice");
     case "pr-sheet":
       if (d.all != null) { if (!PR.sheet) return setSheet(d.v); if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (a phone's Sheets: open or shut)

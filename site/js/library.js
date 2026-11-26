@@ -90,16 +90,16 @@ onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 // file's own it holds (paper.js) ----------
 async function lbImported(files) {
   if (!files.length) return;
-  const { added, refused: alone, papers, other, courses } = await bkImport(files), took = [];
+  const { added, refused: alone, papers, other, courses, sets } = await bkImport(files), took = [];
   for (const data of papers) took.push(await bdImportPaper(data));
   const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too)
   const fresh = took.filter(t => t && !t.same), here = fresh.filter(t => t.course.id === C.id), there = fresh.filter(t => t.course.id !== C.id), bad = took.filter(t => !t).length + other;
   const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);
   const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} could not be read and ${refused === 1 ? "was" : "were"} skipped` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
-    bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
+    sets ? `${plural(sets, "practice set")} added` : "", bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
   toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "These questions are already in your library.", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
-  if (added || took.some(Boolean)) redraw();
+  if (added || sets || took.some(Boolean)) redraw();
 }
 const shortName = c => `${LEVELS.find(l => l[1] === c.level)?.[2] || c.level} ${subjectName(c.subject)}`;   // ("H Physics": another course)
 function lbPick() {

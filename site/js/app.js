@@ -181,11 +181,13 @@ const recOf = id => record[C.id]?.[id];
 function noteTry(id, got, of) {                            // got: the mark entered, or null (tried, no mark)
   store.change("record", {}, r => { (r[C.id] ||= {})[id] = { got, of, at: Date.now() }; }, record);
 }
-function clearRecord() {                                   // (Settings: this course's record forgotten, Undo bringing it back)
-  const was = record[C.id];
-  if (!was || !Object.keys(was).length) return toast("No practice record to clear for this course.");
-  store.change("record", {}, r => { delete r[C.id]; }, record); redraw();
-  toast(`Your practice record for ${C.name} has been cleared.`, () => { store.change("record", {}, r => { r[C.id] = { ...was, ...r[C.id] }; }, record); redraw(); });
+function clearRecord() {                                   // (Settings: this course's record and past sets forgotten, Undo bringing them back)
+  const was = record[C.id], sets = prSets();
+  if ((!was || !Object.keys(was).length) && !sets.length) return toast("No practice record to clear for this course.");
+  store.change("record", {}, r => { delete r[C.id]; }, record);
+  const undoSets = prSetsDrop(sets);
+  redraw();
+  toast(`Your practice record for ${C.name} has been cleared.`, () => { if (was) store.change("record", {}, r => { r[C.id] = { ...was, ...r[C.id] }; }, record); undoSets(); redraw(); });
 }
 const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
