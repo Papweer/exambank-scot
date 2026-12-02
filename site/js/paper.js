@@ -192,13 +192,12 @@ function bdKeepNow(leaving = false) {
   BK.papers.set(rec.course, rec);
   return leaving ? bkLeave("papers", rec.course, rec) : bkWrite("papers", s => s.put(rec), { key: rec.course });
 }
-// Another tab kept a course's papers (bank.js's channel): its saved papers here are the stored ones; the paper in hand
-// stays this tab's own
+// Another tab kept a course's papers (bank.js, read again): its saved papers here are the stored ones; the paper in
+// hand stays this tab's own
 function bdPapersHeard(course, rec) {
   const list = course === bdShelfOf ? bdPaperList() : bdShelves[course]?.papers;
   if (list) list.splice(0, list.length, ...(rec?.papers || []));
   if (rec) BK.papers.set(course, course === bdShelfOf ? { ...rec, papers: list, hand: BK.papers.get(course)?.hand ?? null } : rec);
-  if (state.page === "build") redraw();
 }
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);

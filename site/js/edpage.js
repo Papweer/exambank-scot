@@ -1,6 +1,6 @@
 // The editor's page (/<course>/edit/<id>; docs/site/editor.md):
 // under the site's bar, the editor's own. Its first row: where it was opened from and the question's name; at the right
-// Undo and Redo, Versions, ⋯ (Show original, Discard changes), whether it is saved, and Save. The second, the toolbar:
+// Undo and Redo, ⋯ (Show original, Discard changes), whether it is saved, and Save. The second, the toolbar:
 // the things to add, by name; at the right the tools for what is picked, Snap and the zoom. A third, as far as the
 // panel: what is picked, its settings, or the text's tools while typing. Under them the question's sheets, each part's
 // marking under it (unless hidden); at the right, from the third row down, the panel: the question's line (its details'
@@ -8,7 +8,7 @@
 // On narrower screens they open over the page. Phones get a word instead: questions are edited on a tablet, a laptop
 // or a desktop.
 // Keeping it (the Save button, the plan's): a bank question is a copy when it is first saved, and then one of yours
-// (bank.js); each save keeps a version; what is not saved is kept as a draft as it is made, so a reload or leaving the
+// (bank.js); what is not saved is kept as a draft as it is made, so a reload or leaving the
 // page loses nothing and opening it again puts it back; Cancel discards it, after asking. Opened from the builder, a
 // copy saved takes the original's place in the paper; from anywhere else, the editor asks.
 
@@ -58,10 +58,10 @@ async function edBlank(type) {                              // a new question, i
     const at = grid.num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
     if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
   }
-  await bkPutRec({ q, versions: [] });                     // (the browser not asked yet: at its first Save)
+  await bkPutRec({ q });                                   // (the browser not asked yet: at its first Save)
   return id;
 }
-let edMadeNow = null;                                       // (the question New question just made, until the editor is left)
+let edMadeNow = null;                                       // (the question New question just made, until it is saved or the editor is left)
 async function edStartNew(type) {
   const id = await edBlank(type);
   edMadeNow = id;
@@ -162,7 +162,7 @@ function edPageHtml() {
         <span class="grow"></span>
         ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-ed="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-ed="redo"')}
         ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"', "ea-txonly")}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"', "ea-txonly")}${edSep()}
-        ${iconbtn("clock", "Versions", 'data-ed="versions" aria-haspopup="true"')}${iconbtn("more", "More", 'data-ed="more" aria-haspopup="true"')}
+        ${iconbtn("more", "More", 'data-ed="more" aria-haspopup="true"')}
         <span class="ed-status" data-ed-status></span>${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}
         <span class="ea-drawers"><button class="btn ea-propsbtn" data-ed="drawer" data-v="item" aria-pressed="false">${icon("sliders")}<span class="lbl">Details</span></button></span></div>
       <div class="ea-row ea-tools" role="toolbar" aria-label="Tools">
@@ -252,7 +252,7 @@ onRoute(to => {                                             // (leaving the page
   edCanvasObs.disconnect();
   if (!ED.q) return;
   const asMade = () => { const s = { ...JSON.parse(ED.saved), type: ED.q.type }; ptFoldStem(s); return bkSnapOf(s) === edSnap(); };   // (its text left empty
-  const untouched = edMadeNow === ED.id && (!edDirty() || asMade()) && !BK.recs.get(ED.id)?.versions.length;                       //  and folded away: as made)
+  const untouched = edMadeNow === ED.id && (!edDirty() || asMade());                                                                 //  and folded away: as made)
   if (ET) txEnd({ quiet: true });
   if (FX) txFxEnd(true);
   edPopClose();
@@ -269,9 +269,9 @@ addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftF
 
 // ---------- keeping it: saving, the draft, Cancel ----------
 const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
-// Unsaved till a Save: changes, or a question New question made never saved (its record kept at once, no version yet);
+// Unsaved till a Save: changes, or a question New question made never saved (its record kept at once);
 // a red dot, a green one once saved
-const edUnsaved = () => edDirty() || (edMadeNow === ED.id && !BK.recs.get(ED.id)?.versions.length);
+const edUnsaved = () => edDirty() || edMadeNow === ED.id;
 function edStatus() {                                       // [text, kind]: what the page says of saving
   const e = C.byId[ED.id];
   if (ED.saving) return ["Saving…", "saving"];
@@ -304,7 +304,7 @@ function edDraftBack() {                                    // (edOpen: a draft 
   if (ED.q.answer === null) delete ED.q.answer;
   ED.draftAt = d.at;
 }
-async function edSave() {                                   // Save (Ctrl+S): your copy made the first time; a version kept each time
+async function edSave() {                                   // Save (Ctrl+S): your copy made the first time
   if (ED.showOrig) return toast("Return to your copy to save.");
   if (ET) txEnd({ quiet: true });
   if (ED.saving || !ED.q) return;
@@ -322,6 +322,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (!res) { edRefreshChrome(); return toast("Saving failed, something went wrong. Try again."); }
   const { id, ok } = res;
   if (!BK.recs.has(id) || !C.byId[id] || ED.q !== q) return;   // (deleted, or another question opened, while it was written)
+  if (edMadeNow === was) edMadeNow = null;                  // (New question's, saved: kept when left)
   if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
   if (first) {                                              // (the copy is yours now)
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });
@@ -355,7 +356,7 @@ function edLeave() {                                        // Discard changes: 
     clearTimeout(edDraftTimer);
     if (ED.id) bkDropDraft(ED.id, ED.course);
     const back = ED.back || { page: "browse" };
-    Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false, view: null });
+    Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false });
     if (back.mine) LB.toMine = true;
     go(back.page, back.arg);
   };
@@ -365,58 +366,24 @@ function edLeave() {                                        // Discard changes: 
     [["Keep editing", "", null], ["Discard changes", "danger", go_]]);
 }
 
-// ---------- versions; the original; the bank's question changed since your copy was made ----------
-const edVersionName = v => {                                // (to the second where another was saved in the same minute)
-  const vs = BK.recs.get(ED.id)?.versions || [], same = vs.some(x => x !== v && x.at.slice(0, 16) === v.at.slice(0, 16));
-  return `Saved ${edWhen(v.at)}${same ? `:${String(new Date(v.at).getSeconds()).padStart(2, "0")}` : ""}`;
-};
-function edVersionsHtml() {
-  const vs = BK.recs.get(ED.id)?.versions || [], e = C.byId[ED.id];
-  const row = (title, sub, acts = "", cls = "") => `<div class="ed-v ${cls}"><div class="ed-vt"><b>${esc(title)}</b>${sub ? `<span class="dim">${esc(sub)}</span>` : ""}</div>${acts ? `<div class="ed-vacts">${acts}</div>` : ""}</div>`;
-  const acts = i => `${btn("Show", "eye", { sm: true, kind: "ghost", attrs: `data-ed="vshow" data-v="${i}"` })}${btn("Go back to it", "reset", { sm: true, kind: "ghost", attrs: `data-ed="vback" data-v="${i}"` })}`;
-  const now = row("Now", edDirty() ? "with unsaved changes" : e.local ? "as saved" : "nothing saved yet", "", "cur");
-  const bank = ED.isNew ? "" : row("The original question", bkBankChanged(e) ? "as the bank has it now (it changed after you copied it)" : "what your copy started from", acts("bank"), "bank");
-  return `<div class="ed-versions"><b class="ed-poph">Versions</b>${now}${vs.map((v, i) => row(edVersionName(v), "", acts(i))).join("")}
-    ${vs.length ? "" : `<p class="hint ed-vnone">Each save creates a version. The last ${BK_VERSIONS} are kept.</p>`}${bank}</div>`;
-}
-function edVersion(i) {                                     // {name, snap} of a version (its pictures on the page), or the bank's question
-  if (i === "bank") return { name: "The original question", snap: edSnap(ED.orig) };
-  const v = BK.recs.get(ED.id)?.versions?.[+i];
-  return v && { name: edVersionName(v), snap: bkSnapOf(bkShort(JSON.parse(v.snap))) };
-}
+// ---------- the original; the bank's question changed since your copy was made ----------
 function edShowOrig(on) {
   if (ET) txEnd({ quiet: true });
-  Object.assign(ED, { showOrig: on, view: null, hover: null, sels: [], inside: null, tbSel: null });
+  Object.assign(ED, { showOrig: on, hover: null, sels: [], inside: null, tbSel: null });
   edRefresh();
 }
-function edShowVersion(i) {
-  if (i === "bank") return edShowOrig(true);
-  const v = edVersion(i);
-  if (!v) return;
-  edShowOrig(true);
-  ED.view = { ...v, i, q: { ...ED.q, ...JSON.parse(v.snap) } };
-  edRefresh();
-}
-function edGoBackTo(i) {                                    // a version (or the bank's question) made the copy: a change like any other
-  const v = edVersion(i);
-  if (!v) return;
+function edBackToOrig() {                                   // the bank's question made the copy: a change like any other
   edShowOrig(false);
-  edChange(q => { Object.assign(q, JSON.parse(v.snap)); if (q.answer === null) delete q.answer; });
-  toast(i === "bank" ? "Back to the original question" : `Back to the version ${v.name.toLowerCase()}`, edUndoThis());
+  edChange(q => { Object.assign(q, JSON.parse(edSnap(ED.orig))); if (q.answer === null) delete q.answer; });
+  toast("Back to the original question", edUndoThis());
 }
 // A question the site shows as printed is edited as a program read it from the paper (ui.js printed): said each time the
 // editor opens one (or a copy of one), with the way to the original, Show original
-function edViewNote() {                                     // over the sheets while a version or the bank's question is shown
-  const v = ED.view;
-  return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : "as the bank has it"}. This cannot be edited.</span>
-    ${v ? btn("Go back to this version", "reset", { sm: true, attrs: `data-ed="vback" data-v="${v.i}"` }) : ""}${btn(ED.isNew ? "Back to your question" : "Back to your copy", "", { sm: true, kind: v ? "primary" : "", attrs: 'data-ed="orig"' })}</div>`).firstChild;
+function edViewNote() {                                     // over the sheets while the bank's question is shown
+  return html(`<div class="ed-note">${icon("eye")}<span><b>The original question</b>, as the bank has it. This cannot be edited.</span>
+    ${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }
-function edViewPanel() {                                    // (the original: only what its note over it does not say)
-  const v = ED.view;
-  if (!v) return edDirty() || ED.undo.length ? `<div class="ed-details">${btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
-  return `<div class="ed-details"><div class="ed-phead"><b>${esc(v.name)}</b></div><p class="hint">This is an earlier version of your copy.</p>
-    ${btn("Go back to this version", "reset", { attrs: `data-ed="vback" data-v="${v.i}"` })}${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}</div>`;
-}
+const edViewPanel = () => edDirty() || ED.undo.length ? `<div class="ed-details">${btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
 function edChangedNote() {                                  // your copy, when the bank's question has changed since it was made
   const e = C.byId[ED.id];
   if (!bkBankChanged(e)) return null;

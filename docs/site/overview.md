@@ -229,7 +229,7 @@ fetched from another site, and the tests fail if so.
 
 | Where | Key | What |
 |---|---|---|
-| IndexedDB `question-bank` | store `questions` | Your questions, each with its last 10 versions; drawings as data URLs |
+| IndexedDB `question-bank` | store `questions` | Your questions; drawings as data URLs |
 | | store `drafts` | Unsaved editor work |
 | | store `papers` | Each course's saved papers and paper in hand ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | IndexedDB `practice-sets` | store `sets` | Each course's past sets, the newest 200 ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
@@ -243,16 +243,17 @@ fetched from another site, and the tests fail if so.
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |
 | | `left` | Drafts and papers kept as a page was left, till IndexedDB has them (`bkLeave`) |
+| | `written` | A stamp each IndexedDB write leaves, for the other tabs |
 | sessionStorage | `qb-reloaded` | When the tab last loaded itself anew after a deploy ([The build](#the-build)) |
 
 Filters are kept for the visit, in memory, the same for Browse and Practice.
 
-`store` says nothing when storage is refused. A shared value is changed where it stands (`store.change`), and tabs hear
-each other (`store.watch`), so two never wipe each other's. Without IndexedDB your questions last the visit and the
+`store` says nothing when storage is refused. A shared value is changed where it stands (`store.change`), so two tabs never
+wipe each other's, and a tab reads it again when it is back (`store.watch`, on `focus`). Without IndexedDB your questions last the visit and the
 pages say so. A failed write says so once (`bkWrite`). A write begun as the page is left (`pagehide`) never ends, in
 Firefox or Chromium, so what is kept then also goes to `localStorage` (`qb-left`, written at once) and into IndexedDB at
-the next start; a later write of the same record, from any tab, takes its place (`bkLeave`). Tabs also share a `BroadcastChannel`, and a save merges another
-tab's versions. The site asks to keep storage only from a Save or a restored backup (`navigator.storage.persist()`,
+the next start; a later write of the same record, from any tab, takes its place (`bkLeave`). Each write leaves a stamp (`qb-written`); a tab back after another
+tab's write reads its questions, saved papers and past sets again. The site asks to keep storage only from a Save or a restored backup (`navigator.storage.persist()`,
 `bkKeep`). Unsaved work says so by a red dot, and leaving asks first. Safari clears storage after 7 days away; My
 library says so and offers a backup.
 

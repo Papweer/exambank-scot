@@ -1,7 +1,7 @@
-// The editor's saving: a draft over a reload, Save making your copy and its versions, Cancel, the bank's question
+// The editor's saving: a draft over a reload, Save making your copy, Cancel, the bank's question
 // changed since, a backup, a new question, Browse's filter for your own, a new question's page, the builder taking
 // your copy; a copy reopened as saved; what the browser keeps when it cannot (a failed write, no storage, two tabs, a
-// backup's versions and papers, deleting several); two courses' questions of one id; and work not saved.
+// backup's papers, deleting several); two courses' questions of one id; and work not saved.
 import fs from "node:fs";
 import { web, frames, idle, assert } from "./site.mjs";
 import { edit, textIn, check, until, soon, status, mine, save, toasts, noToasts } from "./ed.mjs";
@@ -12,7 +12,7 @@ const answer = page => page.evaluate(() => ED.q.answer);
 const others = page => page.evaluate(() => optGroups().map(g => g.key).filter(k => k !== ED.q.answer));
 const opened = page => until(page, () => typeof ED !== "undefined" && ED.q && document.querySelector(".ed-sheet"), null, "the editor");
 
-web("saving: a change not saved said so, kept as a draft over a reload; Save makes your copy, the address naming it, again a second version; Versions shows them and goes back to one; Cancel discards, the saved copy staying", { at, clock }, async page => {
+web("saving: a change not saved said so, kept as a draft over a reload; Save makes your copy, the address naming it; Cancel discards, the saved copy staying", { at, clock }, async page => {
   await edit(page, "modern_2026_p1_q1");
   const [x, y] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
@@ -27,13 +27,7 @@ web("saving: a change not saved said so, kept as a draft over a reload; Save mak
   assert.equal(await status(page), "saved", "Save makes your copy, the address naming it");
   await page.click(`.ed-answer [data-v="${y}"]`);
   await save(page);
-  await page.click('[data-ed="versions"]');
-  const vs = await page.evaluate(() => [...document.querySelectorAll(".ed-v b")].map(e => e.textContent));
-  assert.equal(vs.length, 4, `versions: now, two saves, the bank's question: ${vs.join(" | ")}`);
-  await page.click('[data-ed="vshow"][data-v="1"]');
-  assert.equal(await page.evaluate(() => ED.showOrig && edShown().answer), x, "an earlier one shown");
-  await page.click('.ed-note [data-ed="vback"]');
-  assert.ok(await page.evaluate(() => !ED.showOrig && ED.q.answer) === x && await status(page) === "dirty", "gone back to it, to be saved");
+  await page.click(`.ed-answer [data-v="${x}"]`);
   await page.click('[data-ed="more"]');
   await page.click('.pop [data-ed="leave"]');
   await page.click('.app [role="dialog"] .btn.danger');
@@ -114,12 +108,12 @@ web("a copy of a question with a drawing, saved and opened again after a reload:
   assert.deepEqual(st, { dirty: false, changed: false, moved: true, status: "saved" });
 });
 
-web("storage: a failed write is not saved, the changes still to save; Save works once the browser keeps it; a question saved in one tab is in the other, and a save keeps the versions the other kept; a backup holds the questions with their versions and the saved papers, Import bringing them back once under new ids; with no storage a save lasts the visit, said so; several deleted, their Undo staying till closed", { at, clock }, async (page, { newPage, base }) => {
+web("storage: a failed write is not saved, the changes still to save; Save works once the browser keeps it; a question saved in one tab is in the other once it is back; a backup holds the questions and the saved papers, Import bringing them back once under new ids; with no storage a save lasts the visit, said so; several deleted, their Undo staying till closed", { at, clock }, async (page, { newPage, base }) => {
   const other = await newPage();
   await other.goto(`${base}higher-physics/library`);
   await until(other, () => document.querySelector(".lb"), null, "My library in the other tab");
   await edit(page, "modern_2026_p1_q1");
-  const [x, y, z] = await others(page);
+  const [x] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
   await page.evaluate(() => { BK.db.transaction = () => { throw new Error("blocked"); }; });
   await noToasts(page);
@@ -129,23 +123,19 @@ web("storage: a failed write is not saved, the changes still to save; Save works
   await page.evaluate(() => { delete BK.db.transaction; });
   await save(page);
   assert.ok(await page.evaluate(() => location.pathname.endsWith(`/edit/${ED.id}`) && ED.id.startsWith("local-")), "Save works again once the browser keeps it, the address then your copy's");
-  assert.ok(await soon(other, () => C.mine.length === 1), "a question saved in one tab is in the other");
+  await other.evaluate(() => dispatchEvent(new Event("focus")));
+  assert.ok(await soon(other, () => C.mine.length === 1), "a question saved in one tab is in the other once it is back");
   const id = await page.evaluate(() => ED.id);
-  await other.evaluate(async ([id, a]) => { const r = BK.recs.get(id); r.versions.unshift({ at: new Date(Date.now() + 1000).toISOString(), snap: JSON.stringify({ ...JSON.parse(r.versions[0].snap), answer: a }) }); await bkWrite("questions", s => s.put(r), { key: id }); }, [id, y]);
-  await until(page, id => BK.recs.get(id).versions.length === 2, id, "the other tab's version heard");
-  await page.click(`.ed-answer [data-v="${z}"]`);
-  await page.click('[data-ed="save"]');
-  assert.ok(await soon(page, id => BK.recs.get(id).versions.length === 3, id), "a save keeps the versions another tab kept");
-  assert.deepEqual(await page.evaluate(id => { const b = bkBackup(); return { n: b.questions.length, v: b.versions[id]?.length }; }, id), { n: 1, v: 3 }, "a backup holds your questions with their versions");
+  assert.equal(await page.evaluate(() => bkBackup().questions.length), 1, "a backup holds your questions");
   const restored = await page.evaluate(async id => {
     const file = new File([JSON.stringify(bkBackup())], "backup.json");
     bkDelete([id]);
     let asked = 0; const f = navigator.storage?.persist?.bind(navigator.storage);   // (restoring asks the browser to keep the storage, as a Save does)
     if (navigator.storage) navigator.storage.persist = () => { asked++; return f ? f() : Promise.resolve(false); };
     await bkImport([file]);
-    return { versions: C.mine.map(e => BK.recs.get(e.id).versions.length), asked };
+    return { mine: C.mine.length, asked };
   }, id);
-  assert.deepEqual(restored, { versions: [3], asked: 1 }, "Import brings a backup's versions back, and asks the browser to keep the storage");
+  assert.deepEqual(restored, { mine: 1, asked: 1 }, "Import brings a backup's questions back, and asks the browser to keep the storage");
   const papersBack = await page.evaluate(async () => {         // (its saved papers too, under its questions' new ids)
     const mine = C.mine[0].id, snap = { ...bdBlank(), title: "With mine", basket: [mine], breaks: [mine], msbreaks: [mine] };
     bdPaperList().push({ id: "paper-t", title: snap.title, at: Date.now(), snap });

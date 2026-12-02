@@ -30,7 +30,6 @@ const ED = {
   from: null, isNew: false,                                 // the bank question it is a copy of; a question of your own made new
   back: null,                                               // where Cancel goes: {page, arg, name}
   undo: [], redo: [], saved: null, draftAt: null,           // the copy as last saved (a snapshot), a draft's time
-  view: null,                                               // an earlier version shown in place of the copy: {i, name, q}
   sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
   inside: null,                                             // {fk, id}: the group gone into (its children are the level)
   hover: null,
@@ -113,7 +112,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       course: C.id, from: e.local ? e.from : id, isNew: e.local && !e.from,                      // (known by its course and id: bkQuestionKey)
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [], cellSel: null });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [], cellSel: null });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -393,7 +392,7 @@ function edCheckSel() {                                     // (after an undo wh
   if (ED.tbSel && (!t || ED.tbSel.r1 >= t.rows.length || ED.tbSel.c1 >= t.cols.length)) ED.tbSel = null;
   if (ED.cellSel && !ptCellPicked()) ED.cellSel = null;
 }
-const edShown = () => ED.showOrig ? ED.view?.q || ED.orig : ED.q;   // (a version, or the bank's question)
+const edShown = () => ED.showOrig ? ED.orig : ED.q;        // (the bank's question)
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
   if (kind === "ms") return key === "q" ? "the marking" : `the marking for ${label(key)}`;
@@ -524,7 +523,7 @@ function edCanvas(box) {
   const scroll = window.scrollY;
   const q = edShown();
   edEnsureMaths(q);
-  const note = ED.showOrig ? edViewNote() : edChangedNote();  // (a version or the bank's shown; the bank's changed since: edpage.js)
+  const note = ED.showOrig ? edViewNote() : edChangedNote();  // (the bank's shown; the bank's changed since: edpage.js)
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -1800,7 +1799,7 @@ function edResetObj() {
 const edChanged = ref => { const a = edObj(ref), b = ref && edFind(edObjects(ref.fk, ED.orig), ref.id); return !!a && (!b || JSON.stringify(a) !== JSON.stringify(b)); };
 function edResetAll() {
   dialog("Reset the whole question?", `<p>Your changes will be discarded and the question reverted to the original.</p>`,
-    [["Keep my changes", "", null], ["Reset the question", "danger", () => edGoBackTo("bank")]]);
+    [["Keep my changes", "", null], ["Reset the question", "danger", edBackToOrig]]);
 }
 // A text's size as its field shows it: its formula's where it is one, else its own. Set, every size its runs carry is
 // scaled with it, so a formula printed bigger than its words keeps its share; a formula's width with it (it holds the
@@ -2078,14 +2077,11 @@ function edAction(t) {
     case "step": ED.step = +d.v; return edPanels();
     case "reset": return edResetObj();
     case "resetall": return edResetAll();
-    case "versions": return edPop(t, edVersionsHtml(), "ed-vpop");
     case "more": return edPop(t, edMoreHtml(), "dt-popw");
     case "marking": ED.hideMs = !ED.hideMs; store.set("ed-hidems", ED.hideMs); return edRefresh();
     case "trimsp": ED.trimSp = !ED.trimSp; ED.spOpen = []; store.set("ed-trimsp", ED.trimSp); return edRefresh();   // (each shown whole trimmed again)
     case "spunfold": ED.spOpen = [...ED.spOpen, t.closest(".ed-sheet")._sp.key]; return edRefresh();   // (a trimmed one's fold: shown whole, edspace.js)
     case "spfold": { const k = t.closest(".ed-sheet")._sp.key; ED.spOpen = ED.spOpen.filter(x => x !== k); return edRefresh(); }   // (its name on one shown whole: trimmed again)
-    case "vshow": return edShowVersion(d.v);
-    case "vback": return edGoBackTo(d.v);
     case "orig": return edShowOrig(!ED.showOrig);
     case "zoom": return edZoom(+d.d);
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();

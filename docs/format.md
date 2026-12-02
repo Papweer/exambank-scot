@@ -150,7 +150,7 @@ settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `f<fs>`, `r<rel>`,
 `y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`, `site/js/core/maths.js`). On the site the SVG draws each glyph by
 `<use href="#g…">` from the course's glyph sheet (the site's build: the question's own of it); in the development export and in a question of yours the outlines are
 in the SVG itself ([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)). A question of yours
-keeps the entry of every formula it draws, and of every one its saved versions draw, and none other
+keeps the entry of every formula it draws, and none other
 ([site/editor.md](site/editor.md#undo-drafts-and-saving)); its draft carries its own. A file's `maths` keys are taken
 only in this form.
 
@@ -448,7 +448,7 @@ localStorage are listed in [site/overview.md](site/overview.md#what-the-browser-
 
 | Store | Key | Record |
 |---|---|---|
-| `questions` | `q.id` | `{q, versions}`: the question, and its last 10 saved versions, newest first, each `{at, snap}` |
+| `questions` | `q.id` | `{q}`: the question (a record written with `versions` before they were dropped keeps them, unread) |
 | `drafts` | the question's id (the bank's for a copy not saved yet, or yours) | `{at, snap}`: what the editor has not saved |
 | `papers` | `course` | `{course, papers, hand}`: the course's saved papers, each `{id, title, at, snap}`, and the paper in hand, `{snap, current, at, changed}` (`current` the saved paper it was opened from, `changed` whether it has changes not saved) |
 
@@ -460,8 +460,7 @@ asks for a newer version.
 |---|---|---|
 | `sets` | `key`, `"<course>/<id>"` | `{key, course, id, run}`: a set finished or with a mark, as it stood when last changed. `run` is `{id, items, match, mode, timer, name, chosen, done, pgot, mcOk, start, used, limit, finished}` (`PR_SET_FIELDS`): each item `{id, parts}` (its parts, or null for all), the letters chosen, each part's mark by its label, the multiple-choice rows ticked while marking a paper, and the seconds taken and allowed |
 
-`snap` is a JSON string of what a save changes: `{pieces, ms, parts, answer, meta, marks}` (`bkSnapOf`). A version is
-kept only when it differs from the newest.
+A draft's `snap` is a JSON string of what a save changes: `{pieces, ms, parts, answer, meta, marks}` (`bkSnapOf`).
 
 **A question of yours** is a question in this format with `origin: "local"`, `created` and `modified` (ISO times), and,
 when copied from the bank's, `derived_from: {id, hash}` (the bank question and its index entry's `v` when copied, so the
@@ -476,13 +475,12 @@ pictures are object URLs (`bkShort`). For the course shown, each of yours is giv
 one's `ms_style`) copied from the course's newest written question, `pieces`, `ms` and an empty `maths`.
 
 **A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
-(`bkFile`). **A backup** is a bank file of every course's questions of yours, with their saved versions,
-`"versions": {id: [{at, snap}]}`, every course's saved papers, `"papers": [{course, title, snap}]`, restored as
+(`bkFile`). **A backup** is a bank file of every course's questions of yours, every course's saved papers, `"papers": [{course, title, snap}]`, restored as
 paper files are, and every course's past sets, `"sets": [{course, id, run}]` (`bkBackup`, "My questions (date).json").
 A past set comes back unless one with its course and id is kept, its questions of yours under their new ids, each field
 checked and its `match` dropped (`prSetsTake`, `prSetClean`). Importing takes a bank file, a single question (any object
 with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the file's, else the
-course shown), and a backup's versions come with it, each checked as the question is (`bkTake`, `bkVersionsOf`).
+course shown) (`bkTake`). An older backup's `versions` are ignored.
 
 **A paper file** carries a paper, to share or keep: `{"format": 1, "kind": "paper", "course", "paper": {title, basket,
 keep, given, space, breaks, pbreaks, L, cover}, "questions": […], "assets": {}}` (`bdFileOf`, named

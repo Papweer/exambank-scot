@@ -1,6 +1,6 @@
 /* The question editor (editor.js and the files after it; its page: edpage.js): the sheets and what is drawn over them
    (outlines, handles, guides), typing and formulas, tables, the panel's contents, the question's details, the parts'
-   sidebar, versions, and the page itself. Classes carry ed- (the editor), ea- (its page), tb (a table's tools) or dt-
+   sidebar, and the page itself. Classes carry ed- (the editor), ea- (its page), tb (a table's tools) or dt-
    (the details), never the renderer's names. */
 
 :root { --ed-guide: #e8368f; }
@@ -536,16 +536,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-rel[hidden], .dt-relgroup[hidden] { display: none; }
 .dt-popacts { display: flex; justify-content: flex-end; }
 
-/* ---------- versions (edpage.js) ---------- */
-.ed-vpop { width: min(380px, calc(100vw - 16px)); }
-.ed-versions { display: flex; flex-direction: column; gap: 2px; padding: 10px; }
-.ed-versions .ed-poph { padding: 0 4px 6px; }
-.ed-v { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 6px 4px; border-top: 1px solid var(--surface1); }
-.ed-v.cur { border-top: 0; }
-.ed-vt { display: flex; flex-direction: column; min-width: 0; }
-.ed-vt .dim { font-size: .86em; }
-.ed-vacts { display: flex; gap: 2px; }
-.ed-vnone { padding: 4px 4px 6px; }
 .ed-code { font-family: sqa-code, monospace; font-weight: bold; }   /* (the Code tool: set as code, Computing Science) */
 
 /* ---------- the parts' list (edparts.js, in the panel under the part's details): a row a part, its whole name under

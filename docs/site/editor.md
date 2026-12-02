@@ -17,7 +17,7 @@ Contents:
 - [Tables and options](#tables-and-options)
 - [Parts](#parts)
 - [The question's details](#the-questions-details)
-- [Original and versions](#original-and-versions)
+- [The original](#the-original)
 - [Undo, drafts and saving](#undo-drafts-and-saving)
 - [How it keeps the format's rules](#how-it-keeps-the-formats-rules)
 - [The code](#the-code)
@@ -40,7 +40,7 @@ What a save does (`edSave`, `bkSave`):
 
 - **A bank question**: the first save makes it yours: id `local-` and the time in base 36, `origin: "local"`, `created`,
   `derived_from: {id, hash}` (the index entry's `v`). The address is replaced with the copy's.
-- **One of yours** is overwritten. Each save keeps a version, the last 10 (`BK_VERSIONS`), unless nothing changed.
+- **One of yours** is overwritten.
 - **A copy and the paper being built.** From the builder, it takes the original's place (`bdSwapQuestion`). Elsewhere,
   with the original in the paper, a window asks (`edIntoPaper`).
 - **What is missing** is said in the toast, listed over the question and badged on the card. Nothing is required to
@@ -489,11 +489,10 @@ marks set its row's max mark (`dtSetMarks`).
 
 **What is missing** (`dtWarnings`): no right answer; a marked part with no marks, or whose row holds nothing to read.
 
-## Original and versions
+## The original
 
-- **Show original** draws the bank's question until pressed again; nothing can change meanwhile.
-- **Versions** lists Now, saved versions and the bank's. Each can be shown (`edShowVersion`) or gone back to
-  (`edGoBackTo`), a change like any other.
+- **Show original** draws the bank's question until pressed again; nothing can change meanwhile. Reset my copy to this
+  (`edBackToOrig`) is a change like any other.
 - **The bank's question changed** (`bkBankChanged`): a note says so. Nothing is merged.
 
 ## Undo, drafts and saving
@@ -512,7 +511,7 @@ marks set its row's max mark (`dtSetMarks`).
 - **Discard changes** asks, then drops changes and draft. An unchanged new question is not kept.
 - **A toast's Undo** takes back its step while last (`edUndoThis`).
 - **Save** ends typing, writes (`bkSave`) and drops the draft. A failure says "Not saved" and keeps both.
-- **Formulas kept with it** (`bkMathsOf`, `bkFormulaKeys`): each drawing the question or its versions need, in `maths`.
+- **Formulas kept with it** (`bkMathsOf`, `bkFormulaKeys`): each drawing the question needs, in `maths`.
   One with none is typeset when opened (`edTypesetMissing`), a marked box meanwhile (`mathsStandIn`). A changed formula
   loses `_ph`.
 - **A formula at another size**: its nearest drawing, scaled (`edEnsureMaths`, `edAddMaths`), else typeset. A text's
@@ -541,7 +540,7 @@ marks set its row's max mark (`dtSetMarks`).
 | `site/js/edparts.js` | Parts: tree, rules, list, places, animation |
 | `site/js/edspace.js` | Answer spaces |
 | `site/js/eddetails.js` | Details (`DT`), `dtDerive`; `dtWarnings` is in bank.js |
-| `site/js/edpage.js` | The page, the way in, saving, drafts, versions |
+| `site/js/edpage.js` | The page, the way in, saving, drafts, the original |
 | `site/js/bank.js` | Your questions in IndexedDB (`BK`) ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | `site/css/editor.css` | Classes `ed-`, `ea-`, `dt-` |
 

@@ -64,13 +64,15 @@ web("a write the browser's full storage refuses is said, once", { at: "higher-ph
   assert.deepEqual(refused, { kept: [false, false], said: 1 });
 });
 
-web("two tabs: each one's stars and tries kept, and heard by the other", async (page, { newPage }) => {
-  const two = await newPage();
+web("two tabs: each one's stars and tries kept, and read by the other when it is back", async (page, { newPage }) => {
+  const two = await newPage(), back = p => p.evaluate(() => dispatchEvent(new Event("focus")));
   for (const p of [page, two]) await visit(p, "higher-physics/browse");
   const ids = await page.evaluate(() => C.entries.slice(0, 2).map(e => e.id));
   await page.evaluate(id => { toggleStar(id); noteTry(id, 1, 2); }, ids[0]);
-  await until(two, id => !!recOf(id), ids[0], "the first tab's try heard");
+  await back(two);
+  await until(two, id => !!recOf(id), ids[0], "the first tab's try read");
   await two.evaluate(id => { toggleStar(id); noteTry(id, 2, 2); }, ids[1]);
-  await until(page, id => B.starred.has(id) && !!recOf(id), ids[1], "the second tab's star and try heard");
+  await back(page);
+  await until(page, id => B.starred.has(id) && !!recOf(id), ids[1], "the second tab's star and try read");
   assert.deepEqual(await page.evaluate(([a, b]) => ({ stored: (store.get("starred")[C.id] || []).length, tries: [a, b].filter(x => store.get("record")[C.id]?.[x]).length }), ids), { stored: 2, tries: 2 });
 });

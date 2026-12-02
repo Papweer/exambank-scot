@@ -55,8 +55,8 @@ const store = {                                            // the browser's stor
     if (into) refill(into, v);
     return v;
   },
-  // fn(value) when another tab writes key (the storage event: never for this tab's own writes)
-  watch(key, fallback, fn) { addEventListener("storage", ev => { if (ev.key === `qb-${key}`) fn(this.get(key, fallback)); }); },
+  // fn(value) when the tab is back (focus): read again, for what another tab wrote meanwhile
+  watch(key, fallback, fn) { addEventListener("focus", () => fn(this.get(key, fallback))); },
 };
 const refill = (obj, from) => { for (const k of Object.keys(obj)) delete obj[k]; Object.assign(obj, from); };   // (an object's contents another's, the object kept)
 

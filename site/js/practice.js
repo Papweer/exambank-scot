@@ -702,11 +702,6 @@ function prSetsDrop(recs) {                                // -> undo: puts them
     if (mine) delete R.dropped;
   };
 }
-function prSetHeard(key, rec) {                            // (another tab's: bank.js's channel)
-  prSetJson.delete(key);
-  if (rec) BK.sets.set(key, rec); else BK.sets.delete(key);
-  if (state.page === "practice" && (!state.arg || state.arg.startsWith("past-"))) redraw();
-}
 // A backup's past sets (bank.js's bkImport), each checked first: a file can be anyone's. Its questions of yours have new
 // ids here (map); a set already kept is not kept twice -> how many were added
 function prSetsTake(list, map) {
