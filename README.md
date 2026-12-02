@@ -59,6 +59,8 @@ cache/                made again, not in git: the pipeline's shared caches, the 
 
 ## The pipeline
 
+In use for each new year's papers and any course added. It needs the papers, which the public repository leaves out.
+
 One course per call (`--all-courses` runs every course; keep it to light commands such as `index --check`). The steps
 in order, with each step's checks: [docs/courses/adding_a_course.md](docs/courses/adding_a_course.md).
 
@@ -116,21 +118,18 @@ The public repository is made from it by `tools/public_copy.sh <new folder>`: a 
 `tools/public_exclude.txt` names taken out of the whole history (the SQA's files, generated data such as `site/data/`
 and the paper indexes, and working notes), then checked. It never pushes: read its report, then push the copy.
 
-## Working rules
+## Rules the code keeps
 
-The full list, with reasons: [docs/README.md](docs/README.md#working-rules).
+The full list: [docs/README.md](docs/README.md#rules-the-code-keeps).
 
 - Questions must look as printed, and an edit must change nothing else. The printed layout is kept and structure
   added round it; formulas are LaTeX drawn by MathJax.
 - Converter fixes are general rules about the documents, never code for one question. Find a varying measure's cause
   in the raw data before fitting a value to it; a per-document value only for a real per-document setting, named.
-- The classification is the only paid model run: once per question, every request through the Batch API, and a batch
-  run needs approval first. The conversion uses no model.
-- `courses/<course>/review.json` is written by the review page while someone reviews: never stash, reset or check it
-  out, and commit it on its own.
-- The site is live (since 2026-11-13): a change to what a browser keeps (practice, saved papers, questions) or to a
-  file or address it opens reads the old form, or says what it dropped.
-- `.env` holds the Anthropic API key: never print or commit it.
+- The classification is the only model run: once per question, every request through the Batch API, with the key
+  from `.env` (git ignores it). The conversion uses no model.
+- A change to what a browser keeps (practice, saved papers, questions) or to a file or address it opens reads the old
+  form, or says what it dropped.
 
 ## Licence
 

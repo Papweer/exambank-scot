@@ -4,12 +4,18 @@ How the project works as it is now: the website, the question format, the conver
 SQA's PDFs, the courses and their labels, and the fonts. Start with the task you have below; the table after it says
 what each file covers, and [glossary.md](glossary.md) defines the project's terms.
 
+**The public repository leaves out** the exam papers and everything made from them: every PDF, `site/data/` (the
+questions), `site/fonts/` and `shared/fonts/` (traced from the papers), each course's `papers/`, `reports/`,
+`reference/` and `index/`, its course reports, item statistics and models, and the review verdicts. So in a public
+clone the site can't be built, the converter can't run, and the tests that need those files skip, saying which. The
+code, the format, the course settings and labels, and these docs are all there.
+
 Contents:
 
 - [Where to start](#where-to-start)
 - [The files](#the-files)
 - [From a symptom to the file](#from-a-symptom-to-the-file)
-- [Working rules](#working-rules)
+- [Rules the code keeps](#rules-the-code-keeps)
 - [Keeping the docs](#keeping-the-docs)
 
 ## Where to start
@@ -57,7 +63,7 @@ Contents:
 
 | File | What it covers |
 |---|---|
-| [README.md](README.md) | This map, and the working rules |
+| [README.md](README.md) | This map, and the rules the code keeps |
 | [glossary.md](glossary.md) | Every project term, each with a link to where it is explained |
 | [known-issues/](known-issues/README.md) | What is known to be wrong or missing, a file for each place: the converter's stages, tools, courses, labels, sources, the site |
 | [format.md](format.md) | The question format: files and ids, a question, pieces, objects, characters, marking schemes; the development export; the site's dataset; what the browser keeps (the bank format) |
@@ -94,9 +100,9 @@ Where a wrong question on the site is decided, by what looks wrong:
 | The data is right but the page draws it wrongly | The rendering core: [site/rendering.md](site/rendering.md) |
 | A flag on the review page you do not understand | [converter/6_checks.md](converter/6_checks.md) |
 
-## Working rules
+## Rules the code keeps
 
-The standing rules a change to the project keeps. Each file's Decisions section holds the decisions of its own area.
+Each file's Decisions section holds those of its own area.
 
 - **Questions look as printed, and an edit changes nothing else.** The printed layout is kept: structure (headers,
   rules, label slots) is added round the printed content, which is never re-flowed or rearranged to fit a design.
@@ -110,12 +116,10 @@ The standing rules a change to the project keeps. Each file's Decisions section 
   fewer.
 - **Targets are floors.** Thresholds stay tight and are not loosened to clear flags. The checks clear only what they
   can vouch for, and every other side waits for a person's verdict.
-- **`courses/<course>/review.json` is live.** The review server writes it while someone reviews: never stash, reset or
-  check it out, and commit it on its own, never with code.
-- **Saved data keeps working.** The site is live (since 2026-11-13): a change to what a browser keeps (practice,
-  saved papers, questions), a file or an address reads the old form, or says what it dropped.
-- **The classification is the only paid run.** Each question is classified once, every request through the Batch API,
-  and a batch run needs approval first. A few changed parts are labelled by hand; wrong labels are fixed by hand, never
+- **Saved data keeps working.** A change to what a browser keeps (practice, saved papers, questions), a file or an
+  address reads the old form, or says what it dropped.
+- **The classification is the only model run.** Each question is classified once, every request through the Batch
+  API, with the key from `.env` (git ignores it). A few changed parts are labelled by hand; wrong labels are fixed by hand, never
   by running again. The conversion uses no model: a formula the rules cannot read is flagged.
 - **Part trees are guarded.** Part labels key the paid labels, so `cli.ts index` writes no changed part tree without
   `--accept-parts` ([converter/2_index.md](converter/2_index.md#the-command)).
@@ -126,9 +130,6 @@ The standing rules a change to the project keeps. Each file's Decisions section 
   ([fonts.md](fonts.md#why-traced)); `npm test` fails where the build or the dataset names one of the papers' fonts.
 - **Heavy runs one course per call**, on a machine with memory to spare: a worker keeps every course's documents it has
   seen. Check a change on the questions it touches first, and run whole courses when those are right.
-- **Cost and clean code.** Every loop is written knowing its size (a page can hold 100,000 drawings), but never at the
-  cost of maintainability. Dead code, superseded scripts and stale files are removed: git keeps them.
-- **`.env` holds the Anthropic API key.** Never print or commit it.
 
 ## Keeping the docs
 

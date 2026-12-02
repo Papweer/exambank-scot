@@ -7,6 +7,9 @@ look on the review page. This file covers what it does, its goals and limits, it
 glance, the commands in the order a course uses them, how to check a change, and the review page. The commands and
 tools in detail are in [run_and_tools.md](run_and_tools.md); each stage has its own file.
 
+It is in use: it converts each new year's papers and any course added. It needs the papers, which are not in the public
+repository (they belong to Qualifications Scotland), so a public clone can read and type-check it but not run it.
+
 Contents:
 
 - [What it does](#what-it-does)
@@ -256,6 +259,6 @@ commit it on its own, never with code.
 - **AH Mathematics stays in every measurement and comparison**: its formulas are the hardest test of the
   converter.
 - **One course per call** for convert and compare: a worker keeps every course's documents it has seen.
-- **The converter's own files change at once**, with no migration. The site's dataset can too, but since launch
-  (2026-11-13) the question format is also kept in browsers (a person's own questions, format.md): a change to it reads
+- **The converter's own files change at once**, with no migration. The site's dataset can too, but the
+  question format is also kept in browsers (a person's own questions, format.md): a change to it reads
   the old form.

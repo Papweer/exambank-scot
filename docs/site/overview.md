@@ -290,7 +290,7 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 ## Going live
 
-Launched 2026-11-13 (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (an index of a
+Live (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (an index of a
 sitemap per course, each course's pages and every question at `DOMAIN`), named in `robots.txt`. `site/publish.py` after
 any change; a question taken down leaves the sitemap with it. Google Search Console has the sitemap index (`sitemap.xml`),
 and reads the courses' sitemaps from it.
@@ -382,7 +382,7 @@ own case names it, so adding a question or a course leaves the tests right. A fa
 ## Decisions
 
 - **Static assets only.** Anything a visitor makes stays in their browser.
-- **Saved data keeps working since launch** (2026-11-13): a change to storage, a file or an address reads the old form,
+- **Saved data keeps working**: a change to storage, a file or an address reads the old form,
   or says what it dropped.
 - **One page, history routing.** Shared sets and papers ride in the fragment, so they never reach the server.
 - **Files versioned by content**, kept a year.

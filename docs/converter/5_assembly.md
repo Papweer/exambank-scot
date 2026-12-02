@@ -173,8 +173,7 @@ edits it under its first part.
 
 ## Patches
 
-**`courses/<c>/patches.json`** (`assemble/patches.ts`): every hand fix of what a question shows, one entry each (the
-user, 2026-11-12: in place of corrections.json, text_overrides.json and moves.json):
+**`courses/<c>/patches.json`** (`assemble/patches.ts`): every hand fix of what a question shows, one entry each:
 `{id: [{side, piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, table? | add?, why}]}`.
 
 What it changes, one of:
@@ -272,8 +271,8 @@ grid.
   lines, else the frame's: a short first line's column edge never narrows the rest (old Higher Mathematics 2008 MS Q1's
   "Cave" note, its heading its first line, its lines running on to its box's side). In a frame
   printed in one of a page's two columns (`column`: its regions under `COLUMN` of the page's width), a text outside a
-  figure or table runs on past the column's edge, as far as one more column: its lines stay as printed, never wrapped
-  (the maintainer, 2026-11-11), and the frame widens to the furthest it reaches (`reset.widened`). A two-column
+  figure or table runs on past the column's edge, as far as one more column: its lines stay as printed, never wrapped,
+  and the frame widens to the furthest it reaches (`reset.widened`). A two-column
   question is shown alone or in a built paper's one wide column, where the room is.
 
 ### The fit

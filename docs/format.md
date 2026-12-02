@@ -523,5 +523,5 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
   make text fit.
 - **Chemistry's equations are text** where the papers set them so, not mhchem.
 - **Every course is drawn converted**: no page shows a printed frame in place of its own.
-- **Old forms read since launch** (2026-11-13): questions, papers and backups kept in browsers and files are in this
+- **Old forms are read**: questions, papers and backups kept in browsers and files are in this
   format, so a change to it reads the old form, or says what it dropped.
