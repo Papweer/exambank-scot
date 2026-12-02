@@ -1,7 +1,5 @@
 // The export's two files as their readers see them (docs/format.md): a question and its work file, one definition for
-// the writer, the comparison, the review list and the tools. Types alone: an `import type` reaches no cache's stamp.
-//   ExportQuestion, ExportFrame, MergedFrame, ExportObj, ExportRun, Source: a question's JSON
-//   Work, WorkObject, WorkFormula: its work file
+// the writer, the comparison, the review list and the tools. Types alone, so an `import type` reaches no cache's stamp.
 
 import type { Finding } from "../reset/overlaps.ts";
 import type { ResetReport } from "../reset/reset.ts";
@@ -31,16 +29,16 @@ export interface ExportQuestion {
 }
 
 export interface WorkFormula { page: number; box: [number, number, number, number]; base: number; size: number; glyphs: number[]; drawings: number[] }
+// page, box, origin: as printed. lb, lh: each letter's box about its baseline (a turned text's about its printed corner,
+// origin, along its line) and its face, faceCode's. lw: "1" for each letter printed bold, else "0". raised: the letters
+// printed as a raised full stop and drawn as the middle dot they stand for (a decimal point: the papers' slip, flagged
+// for review).
 export interface WorkObject {
   at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; lw?: string;
   fill?: { s?: string }; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true; formulas?: WorkFormula[];
-  edited?: true;                    // (a text the course's patches changed: its letters not the print's one for one)
-  runOn?: true;                     // (a table whose foot rule is left out, the next page's run on from it: the print's page-foot rule no line lost)
-}                                   // (page, box, origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
-                                    // its printed corner, origin, along its line) and its face, faceCode's; lw: each one printed bold
-                                    // ("1": its face's weight or Word's fake bold) or not ("0"); raised: the letters printed as
-                                    // a raised full stop and drawn as the middle dot they stand for (a decimal point: the papers' slip,
-                                    // flagged for review))
+  edited?: true;                    // a text a patch changed: its letters are not the print's, one for one
+  runOn?: true;                     // a table whose foot rule is left out because the next page's table runs on from it
+}
 /** pt: a region's top this near its "(continued)" band's foot, and its table this near the one over it, runs the table on
  *  (frame.ts's runOnTables); the comparison leaves out the print's rule that far over a run-on table's foot */
 export const RUN_ON = 2;
@@ -50,10 +48,10 @@ type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends
 export interface Work {
   objects: Record<string, WorkObject>;
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
-  planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
-  face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
-  corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
-  figures?: { side: "paper" | "ms"; file: string; faults: string[] }[];   // (figure files a browser would draw wrong: svgFaults)
-  columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
-  options?: OptionsReport;                           // (a multiple-choice question's options: groups, row keys, or none found)
+  planes: Record<string, RegionPlanes[]>;
+  face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;
+  corrections?: { stale: { side: "paper" | "ms"; what: string }[] };
+  figures?: { side: "paper" | "ms"; file: string; faults: string[] }[];
+  columns?: Record<string, [number, number][]>;      // by frame key: [x, dx] of each scheme column boundary moved
+  options?: OptionsReport;
 }

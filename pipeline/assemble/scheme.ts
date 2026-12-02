@@ -36,9 +36,8 @@ export function slotAsText(list: ObjIR[], slot: SlotIR, style: Style): void {
 
 export interface SchemeFrame extends FrameIR { marks: string | null }
 
-/** a mark printed with its marking point's bullet after it, "2•" in old Higher Physics 2007-14 schemes' "Inner Margin",
- *  "2●" in 2015's: no slot (the index reads digits alone), the text its row's mark as printed, each glyph's face, size
- *  and weight kept (2013's bold 2 and regular bullet, 2008's the other way round) */
+/** a mark printed with its marking point's bullet after it, "2•" or "2●" (old Higher Physics schemes' "Inner Margin"): no
+ *  slot (the index reads digits alone), the text its row's mark as printed, each glyph's face, size and weight kept */
 const BULLETED = /^\p{Nd}{1,2}[•●]$/u;
 
 /** every marks slot of a frame's objects, in reading order, with the list holding it */
@@ -78,11 +77,13 @@ function printed(slots: readonly SlotIR[]): string | null {
 function headDrawn(ctx: QuestionContext, s: Side) {
   const head = ctx.spec().head!, pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, rect = head.rect;
   const out: { d: number; b: Box }[] = [];
-  for (let d = 0; d < ds.n; d++) {                  // (in it, within a point; one across its side, from inside it, cut there:
-    const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];   //  the header's rules and
-    if (b[1] < rect[1] - 0.5 || b[3] > rect[3] + 0.5) continue;                                     //  shading over a column
-    if (!(b[0] >= rect[0] - 1 && b[2] <= rect[2] + 1) && !(b[0] < rect[2] && b[2] > rect[0])) continue;   //  left out; never a
-    out.push({ d, b: [b[0] < rect[0] - 1 ? rect[0] : b[0], b[1], b[2] > rect[2] + 1 ? rect[2] : b[2], b[3]] });   //  piece wholly past it)
+  // Drawings in the band, within a point; one across its side, starting inside it, is cut there. The header's rules and
+  // shading over a column are left out, never a piece wholly past it.
+  for (let d = 0; d < ds.n; d++) {
+    const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+    if (b[1] < rect[1] - 0.5 || b[3] > rect[3] + 0.5) continue;
+    if (!(b[0] >= rect[0] - 1 && b[2] <= rect[2] + 1) && !(b[0] < rect[2] && b[2] > rect[0])) continue;
+    out.push({ d, b: [b[0] < rect[0] - 1 ? rect[0] : b[0], b[1], b[2] > rect[2] + 1 ? rect[2] : b[2], b[3]] });
   }
   return { pg, ds, rect, out };
 }
@@ -97,9 +98,10 @@ export function headSections(ctx: QuestionContext, s: Side, style: Style): Secti
     const drawn = out.filter(({ d }) => ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)).map(({ b }) => b);
     const mask = new Uint8Array(g.n);
     for (let k = 0; k < g.n; k++) if (centreAt(g.box, k, rect) && g.c[k]!.trim()) mask[k] = 1;
-    const dm = ctx.doc(s.doc), base = textContext(ctx.measures(s.doc), dm.fonts, dm.dirs, "", false);   // (titles: no special
-    const tctx: TextCtx = { ...base, style, vrules, drawings: drawn, cells: [], right: null,             //  spaces, every
-      run: { ...base.run, size: style.size, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, hasChar: () => true } };   //  character as printed)
+    // Titles: no special spaces, and every character as printed.
+    const dm = ctx.doc(s.doc), base = textContext(ctx.measures(s.doc), dm.fonts, dm.dirs, "", false);
+    const tctx: TextCtx = { ...base, style, vrules, drawings: drawn, cells: [], right: null,
+      run: { ...base.run, size: style.size, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, hasChar: () => true } };
     return buildSections(pg, lineRecords(pg, mask, tctx), tctx);
   });
 }
@@ -114,8 +116,9 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
       objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: hex(ds.fill[d]!) });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
-      const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);   // (its colour as printed: N5 CS 2021's grey
-      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],   //  title bands)
+      // A line keeps its colour as printed (grey title bands).
+      const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);
+      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],
         w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(width), ...(colour > 0 ? { color: hex(colour) } : {}), ...(cap ? { cap } : {}) });
     }
   }
@@ -138,8 +141,9 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
   }
   if (paperMarks.has(null) && !paperMarks.has("q")) paperMarks.set("q", paperMarks.get(null)!);
   const grid = (page: number) => schemeGrid(ctx.ruled(s.doc, page), ctx.ixPage(s.doc, page).words);
-  const marksColumn = (page: number | undefined) =>   // (the page's Max mark column, else the header page's: a page
-    page === undefined ? null : grid(page).marks ?? (spec.head ? grid(spec.head.page).marks : null);   //  run on prints no titles)
+  // The page's Max mark column, else the header page's: a page run on prints no titles.
+  const marksColumn = (page: number | undefined) =>
+    page === undefined ? null : grid(page).marks ?? (spec.head ? grid(spec.head.page).marks : null);
   const frames: SchemeFrame[] = [], maxColumns = ctx.docWork(s.doc, () => ctx.ix(s.doc).maxColumns());
   const subjects = (ids: number[]) => ids.flatMap((id) => { const sl = s.slots.find((x) => x.id === id); return sl ? [`${s.doc}/${sl.page}/g${sl.glyphs[0]}`] : []; });
   s.pieces.forEach((p, k) => {
@@ -148,7 +152,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     const column = marksColumn(f.regions[0]?.page);
     const fx = f.regions[0]?.at[0] ?? 0, inColumn = (abs: number) => !!column && column.x0 - 1 <= abs + fx && abs + fx <= column.x1 + 1;
     const max = slots.find((x) => inColumn(x.abs)) ?? slots[0];
-    for (const [o] of objectsOf(f.objects)) {         // (in the column the index reads the scheme's marks in, "Inner Margin" too)
+    for (const [o] of objectsOf(f.objects)) {         // in the column the index reads the scheme's marks in, "Inner Margin" too
       const col = maxColumns[o.printed.page], cx = (o.printed.box[0] + o.printed.box[2]) / 2;
       if (o.t === "text" && col && col[0] <= cx && cx <= col[1] && BULLETED.test(o.paras.flatMap((q) => q.runs).map((r) => r.s ?? "").join("").trim())) o.mark = true;
     }
@@ -156,22 +160,25 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
     const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));
     if (TRACING && inCol.length > 1 && sum === given) trace("scheme.marks-by-line", subjects(inCol.map((x) => x.slot.id)), { sum: Number(sum) });
-    const own = inCol.length > 1 && sum === given ? sum                     // (marks by line adding up to the part's)
-      : !given && slots.length > 1 ? null                                    // (a part marked by its parts, one by one)
+    const own = inCol.length > 1 && sum === given ? sum                     // marks by line adding up to the part's
+      : !given && slots.length > 1 ? null                                    // a part marked by its parts, one by one
       : max ? markText(max.slot.fill.s ?? "") || null : null;
     const fromPaper = printed(paperMarks.get(p.key) ?? []), total = p.key === "q" && spec.marks ? String(spec.marks) : null;
-    const merged = [...s.same.values()].includes(p.key);   // (parts merged: each slot shows its own part's marks)
+    const merged = [...s.same.values()].includes(p.key);   // parts merged: each slot shows its own part's marks
     const marks = merged ? null : own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null;
-    if (marks === null) {                             // (marked by its parts one by one: its marks, in order, its leaf
-      const leaves = spec.parts.filter((q) => q.label.startsWith(`${p.key}.`) && !spec.parts.some((r) => r.parent === q.label));   //  parts' marks:
-      if (slots.length === leaves.length && slots.every((x, i) => markText(x.slot.fill.s ?? "") === String(leaves[i]!.marks)))   //  each its leaf's)
+    // A frame marked by its parts one by one: its slots' marks, in order, are its leaf parts' marks, each its leaf's.
+    if (marks === null) {
+      const leaves = spec.parts.filter((q) => q.label.startsWith(`${p.key}.`) && !spec.parts.some((r) => r.parent === q.label));
+      if (slots.length === leaves.length && slots.every((x, i) => markText(x.slot.fill.s ?? "") === String(leaves[i]!.marks)))
         slots.forEach((x, i) => { x.slot.part = leaves[i]!.label; });
       if (TRACING) trace(slots.every((x, i) => x.slot.part === leaves[i]?.label) && slots.length ? "scheme.leaf-marks" : "scheme.marks-by-part", subjects(slots.map((x) => x.slot.id)));
     }
-    for (const x of slots) {                          // (what the scheme shows in a marks slot, filled(): the frame's
-      const shown = marks ?? (x.slot.part ? spec.parts.find((q) => q.label === x.slot.part)?.marks : null);   //  mark, else its part's
-      if ((marks !== null && x !== max) || markText(x.slot.fill.s ?? "") !== (shown != null ? String(shown) : "")) asText(x);   // a slot printing
-    }                                                 //  something else, a line's mark, stays text)
+    // The scheme shows in a marks slot the frame's mark, else its part's (filled()); a slot printing something else, a
+    // line's mark, stays text.
+    for (const x of slots) {
+      const shown = marks ?? (x.slot.part ? spec.parts.find((q) => q.label === x.slot.part)?.marks : null);
+      if ((marks !== null && x !== max) || markText(x.slot.fill.s ?? "") !== (shown != null ? String(shown) : "")) asText(x);
+    }
     frames.push({ ...f, marks });
   });
   sharedOrigin(frames);
@@ -179,8 +186,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
 }
 
 /** the rows printed on one page on one origin, its leftmost: a row with a rule of its own starts at that rule, its
- *  neighbour with none at the page's edge, and they stay as printed against each other (old Higher Mathematics 2010 MS
- *  Q23, a.i 43 pt off a); a principle stands apart */
+ *  neighbour with none at the page's edge, and they stay as printed against each other; a principle stands apart */
 function sharedOrigin(frames: SchemeFrame[]): void {
   const rows = frames.filter((f) => !f.key.startsWith("principle:")), least = new Map<number, number>();
   for (const f of rows) for (const r of f.regions) least.set(r.page, Math.min(least.get(r.page) ?? Infinity, r.at[0]));
