@@ -4,6 +4,7 @@ import { web, go, until, frames, assert } from "./site.mjs";
 
 const count = page => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 
+const address = (page, search, what) => until(page, s => location.search === s, search, what);   // (written at most every 400 ms: browse.js)
 web("Browse counts its results; a star puts Starred first in the filters, which lists the starred", { at: "higher-physics/browse" }, async page => {
   await until(page, () => document.querySelector(".card"));
   assert.equal(await count(page), await page.evaluate(() => results().length));
@@ -29,7 +30,7 @@ web("the address carries the choices on the questions, the search and the order,
     selOf("topic").add("ODU.forces"); Object.assign(selOf("marks"), { lo: 2, hi: 6 }); selOf("rel").add("Ek=½mv²"); selOf("starred").add("yes");
     B.q = "energy"; B.sort = "marks"; update();
   });
-  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "Starred left out");
+  await address(page, "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "Starred left out");
   await page.evaluate(() => { B.sel.starred.clear(); update(); });
   const chosen = await listed();
   await page.reload();
@@ -39,15 +40,15 @@ web("the address carries the choices on the questions, the search and the order,
   await page.click(".nb-link[data-go='practice']");
   await page.click(".nb-link[data-go='browse']");
   await until(page, () => document.querySelector(".card"));
-  assert.equal(await page.evaluate(() => location.search), "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "the bar's Browse, from another page: the choices kept");
+  await address(page, "?topic=ODU.motion,ODU.forces&marks=2-6&rel=Ek-half-mv2&q=energy&sort=marks", "the bar's Browse, from another page: the choices kept");
   await page.evaluate(() => { B.sel = {}; B.q = ""; B.sort = "new"; toggleTopics(topicsOfUnit("ELEC"), true); setRange("year", 2018, FILTER.year.hi); });
-  assert.equal(await page.evaluate(() => location.search), "?topic=ELEC&year=2018-", "a whole unit by its id, a range to the newest open");
+  await address(page, "?topic=ELEC&year=2018-", "a whole unit by its id, a range to the newest open");
   await page.goto(await page.evaluate(() => location.href));
   await until(page, () => C && document.querySelector(".card"));
   assert.deepEqual(await page.evaluate(() => [[...B.sel.topic].sort().join(), B.sel.year.lo, B.sel.year.hi]),
     await page.evaluate(() => [topicsOfUnit("ELEC").sort().join(), 2018, FILTER.year.hi]), "the unit's topics, 2018 to the newest");
   await page.evaluate(() => { B.sel = {}; update(); });
-  assert.equal(await page.evaluate(() => location.search), "", "none chosen: none in the address");
+  await address(page, "", "none chosen: none in the address");
 });
 
 web("a range's end chosen past the other: the two change places", { at: "higher-physics/browse" }, async page => {

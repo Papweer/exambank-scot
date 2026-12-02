@@ -165,8 +165,8 @@ many. The choices are in the address too, so a link or a reload shows them (`cho
 
 An address asking for choices other than those made has them in their place, the rest cleared
 (`choicesFromAddress`): a start page's topic links there. One asking none keeps what was chosen (the bar's Browse).
-As they change the address follows in place (`choicesToAddress`); past 90 changes in 30 seconds it waits (Safari
-refuses more than 100). Its names and values are kept: shared links use them.
+As they change the address follows in place, at most every 400 ms, the last change written when its time comes
+(`choicesToAddress`: Safari refuses more than 100 changes in 30 seconds). Its names and values are kept: shared links use them.
 
 ### Filters
 
@@ -190,7 +190,7 @@ it would give with the other filters as they are (`counts`).
 | Starred | Chip | Your questions | Always (sidebar once something is starred) |
 | Your own questions | Chip | Your questions | Always (sidebar once you have some) |
 
-- **The sidebar** holds the main ones, ending at the screen's foot (`fitSidebar`). Below 1024 px, a sheet opened by
+- **The sidebar** holds the main ones, sticky, ending at the screen's foot once stuck. Below 1024 px, a sheet opened by
   Filters.
 - **All filters** is a window with every filter in fixed columns (`MW_COLUMNS`).
 - **The filters in use** are chips above the results, each removing itself.
@@ -208,7 +208,7 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
   and off the course. Question words come in their own file, fetched on first use (`searchReady`).
 - **Sort.** Newest first (default), Oldest, Most marks, Fewest marks, By topic, Shuffled, Best match while searching.
 - **Cards or a table**, in pages of 24. A card's picture is the whole question, drawn small, its units and topics a line
-  each (`fitTags`). The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
+  each, those that fit (`tagRow`), all named on hover. The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
 - **A question opened over the results** (`modalHtml`), the bars staying in use:
   - under its label, other papers it was printed in (`alsoIn`);
   - its head one band: title, tags (`tagRow`), Edit a copy, Previous and Next (arrow keys too, through every result),

@@ -14,7 +14,7 @@ web("the setup: its filters are Browse's, chosen on either page, Browse's search
   assert.deepEqual(await page.evaluate(n => ({ fewer: prPool().length < n, shared: PR.sel.hard?.has("yes") && B.sel.hard?.has("yes") }), before), { fewer: true, shared: true });
   await page.evaluate(() => { B.q = "speed"; });
   await go(page, "browse", () => document.querySelector("#b-count"));
-  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get("hard")), "yes", "Browse has it, its address too");
+  await until(page, () => new URLSearchParams(location.search).get("hard") === "yes", null, "Browse has it, its address too");
   await page.click('#b-applied [data-act="f-remove"][data-f="hard"]');
   await go(page, "practice", () => document.querySelector(".pr-sum"));
   assert.deepEqual(await page.evaluate(n => ({ all: prPool().length === n, q: B.q }), before), { all: true, q: "speed" });

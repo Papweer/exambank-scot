@@ -16,7 +16,8 @@
 
 /* ---------- the sidebar ---------- */
 .browse .filters { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column;
-                   max-height: var(--side-max, calc(100dvh - var(--sticky-top) - 2 * var(--gap)));     /* (--side-max: from where it is, browse.js) */
+                   max-height: calc(100dvh - var(--sticky-top) - var(--gap) - var(--gap-lg) - var(--bottom-h, 0px));   /* (stuck, it ends at the
+                   page's padding: never pushed up under the bar at the page's end) */
                    overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; }
 .browse .filters > * { flex-shrink: 0; }             /* (a column short of height must not squeeze its parts into one another) */
 .b-all-btn { justify-content: flex-start; }
@@ -122,13 +123,11 @@
 .card .card-ref { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
 .card .card-tags { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 4px; }
 .card-body:last-child { padding-bottom: calc(var(--pad) * .8); }   /* (no Add under it) */
-.b-tagrow { display: flex; gap: 4px; min-width: 0; overflow: hidden; }   /* (a line of tags: those that fit, then +N: fitTags) */
-.b-tagrow > .tag { flex: none; }
+.b-tagrow { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-height: calc(1lh + 4px); overflow: hidden; font-size: .86em; }   /* (one line of
+   tags, a tag's line and padding high: those that wrap past it hidden) */
+.b-tagrow > .tag { flex: none; font-size: 1em; }
 .b-tagrow > .tag:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; }   /* (a long first one cut short) */
-.b-tagrow.fitting > .tag { flex-shrink: 0; }
 .b-tagrow > .tag.topic { display: block; text-overflow: ellipsis; }
-.b-tagrow > .tag[hidden] { display: none; }
-.b-tagmore { color: var(--subtext0); }
 .details .tag { white-space: normal; }        /* (a long unit name wraps: AH's "Rotational motion and astrophysics") */
 .card .b-snip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .card-foot { display: flex; align-items: center; gap: 6px; padding: calc(var(--pad) * .7) var(--pad) var(--pad); }
@@ -172,8 +171,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .b-pv-title b { font-size: 1.05em; line-height: 1.3; }
 .b-pv-also { color: var(--subtext0); font-size: .88em; }
-.b-tagrow.all { flex-wrap: wrap; }                                           /* (the window's tags opened out by their +N) */
-.b-tagmore[data-act] { cursor: pointer; }
+.b-pv-head .b-tagrow { max-height: none; }                                  /* (the window: every tag, wrapped) */
 .b-modal-box .desk { padding: 16px 10px; }
 .b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
 @container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (narrow: its icons, named on hover) */

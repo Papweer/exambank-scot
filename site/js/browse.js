@@ -277,29 +277,9 @@ function unitsOf(e) {
   return [...new Set([e.unit, ...us])].filter(u => u && (!us.length || us.includes(u)));
 }
 const topicTag = t => `<span class="tag topic" title="${esc(topicName(t))}">${esc(shortTopic(t))}</span>`;
-// on a card, the units on one line and the topics on the next: as many as fit, the rest as +N (named on hover), fitted
-// again as the card's width changes (one observer for the results shown); more: the +N's attributes (Browse's window's
-// opens the row out: all its tags, wrapped)
-const tagRow = (tags, more = "") => `<div class="b-tagrow">${tags.join("")}<span class="tag b-tagmore" hidden ${more}></span></div>`;
-const tagRows = new ResizeObserver(es => fitTags(es.map(x => x.target)));
-function fitTags(rows) {                                   // (all written, then all measured, then all set: two layouts in all)
-  rows = rows.filter(r => !r.classList.contains("all"));
-  for (const r of rows) { r.classList.add("fitting"); for (const t of r.children) t.hidden = false; r.lastElementChild.textContent = "+9"; }
-  const gap = rows.length ? parseFloat(getComputedStyle(rows[0]).columnGap) || 0 : 0;
-  const sizes = rows.map(r => [r.clientWidth, [...r.children].map(t => t.offsetWidth)]);
-  rows.forEach((r, i) => {
-    const [w, ws] = sizes[i], more = ws.pop(), tags = [...r.children].slice(0, -1);
-    let k = ws.length;
-    if (ws.reduce((s, x) => s + x + gap, -gap) > w) {     // (too many: those that fit beside +N, the first at least, cut short if need be)
-      let used = 0;
-      for (k = 0; k < ws.length && used + ws[k] + gap + more <= w; k++) used += ws[k] + gap;
-      k = Math.max(k, 1);
-    }
-    tags.forEach((t, j) => { t.hidden = j >= k; });
-    Object.assign(r.lastElementChild, { hidden: k === ws.length, textContent: `+${ws.length - k}`, title: tags.slice(k).map(t => t.title || t.textContent).join(", ") });
-    r.classList.remove("fitting");
-  });
-}
+// on a card, the units on one line and the topics on the next: as many as fit (browse.css), every one named on hover;
+// in Browse's window, all of them
+const tagRow = (tags, names = []) => `<div class="b-tagrow"${names.length ? ` title="${esc(names.join(", "))}"` : ""}>${tags.join("")}</div>`;
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 
 // a result as a card: the marks and the star on the picture, the units and the topics a line each (every card the same
@@ -309,7 +289,7 @@ function browseCard(e) {
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
       <div class="card-ref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${sectioned() ? `<span>${namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
-      <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)))}${tagRow(topicsOf(e).map(topicTag))}</div>
+      <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)), unitsOf(e).map(u => C.unit[u]?.name || u))}${tagRow(topicsOf(e).map(topicTag), topicsOf(e).map(topicName))}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
@@ -380,15 +360,14 @@ document.addEventListener("click", ev => {
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it
-  // (as much height for the question as can be: its tags one row under its title, the rest
-  //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
+  // (as much height for the question as can be: its tags under its title; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
   //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs")}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
-      ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
+      ${tagRow(tags)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
     ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
@@ -403,7 +382,6 @@ function pvSheetsHtml(e) {                                 // the window's sheet
   return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>
     <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
 }
-const pvTags = new ResizeObserver(es => fitTags(es.map(x => x.target)));   // (the window's tags fitted again as its width changes)
 // The question's window takes the keyboard's focus as it opens and keeps it as it steps; closed, the focus goes back to
 // the result last shown
 let modalShown = null;
@@ -418,8 +396,6 @@ function renderModal() {
   const box = $(".b-modal-box", m);
   box.classList.toggle("with-sheets", sideOpen(B.preview, pvSides(C.byId[B.preview])));   // (wider: the sheets beside the question)
   keepingFocus(box, () => { box.innerHTML = modalHtml(); });
-  pvTags.disconnect();
-  pvTags.observe($(".b-pv-head .b-tagrow", box));        // (fitted as it is first seen)
   modalShown = B.preview;
   if (opening) $('[data-act="b-close"]', box)?.focus({ preventScroll: true });
   fillDesks(box);
@@ -483,25 +459,23 @@ function choicesOf(query) {                               // (an address's choic
   return { sel, q, sort: SORTS.includes(sort) && (sort !== "match" || q.trim()) ? sort : "new" };
 }
 function choicesFromAddress() {
-  if (!location.search) return;
+  if (!location.search || addressSoon) return;             // (a write still to come: the choices are newer than the address)
   const asked = choicesOf(location.search);
   if (choicesAddress(asked) === choicesAddress()) return;
   Object.assign(B, asked, { pageNo: 0, preview: null });
   for (const t of B.sel.topic || []) B.units.add(unitOfTopic(t));   // (their units open in the sidebar)
 }
-// (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast, a range's handle held with a key.
-// Past 90, the address catches up once that many are older than that)
-const written = [];
-let catchUp = 0;
+// (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast. One at most every 400 ms, the
+// last written when its time comes; meanwhile the address is not read back, choicesFromAddress)
+let addressAt = 0, addressSoon = 0;
 function choicesToAddress() {
-  clearTimeout(catchUp);
-  const now = Date.now();
-  while (written.length && now - written[0] > 30000) written.shift();
-  if (written.length >= 90) { catchUp = setTimeout(choicesToAddress, 30000 - (now - written[0])); return; }
+  clearTimeout(addressSoon); addressSoon = 0;
+  const wait = addressAt + 400 - Date.now();
+  if (wait > 0) { addressSoon = setTimeout(choicesToAddress, wait); return; }
   const search = choicesAddress();
   if (state.page !== "browse" || location.search === search) return;
-  written.push(now);
-  try { history.replaceState(null, "", location.pathname + search); } catch { /* (a browser's limit all the same: the next change writes it) */ }
+  addressAt = Date.now();
+  history.replaceState(null, "", location.pathname + search);
 }
 function renderBrowse(main) {                             // (no heading shown: the search box says how many questions)
   choicesFromAddress();
@@ -511,7 +485,6 @@ function renderBrowse(main) {                             // (no heading shown: 
   document.body.classList.toggle("sheet-open", B.drawer);
   updateResults(true);
   renderMore();
-  fitSoon();
   if (B.scrollY) { const y = B.scrollY; B.scrollY = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }   // (back from a question's page: the same place)
 }
 function updateResults(head = false) {                     // the results (and their head when needed), the selection bar, the open question
@@ -530,8 +503,6 @@ function updateResults(head = false) {                     // the results (and t
   $("#b-pager").innerHTML = pagerHtml(items.length);
   $("#b-bulkslot").innerHTML = bulkHtml(shown);
   observeThumbs(res);
-  tagRows.disconnect();
-  for (const r of $$(".b-tagrow", res)) tagRows.observe(r);
   fillDesks(res);
   renderModal();
   choicesToAddress();
@@ -546,23 +517,6 @@ function updateFilters() {                                  // the sidebar again
   });
 }
 function update() { B.pageNo = 0; updateFilters(); updateResults(); renderMore(); }
-// The sidebar ends at the bottom of the screen wherever it is: lower down under the page's title before it sticks,
-// under the bar once it has; it scrolls inside that. Its column runs to the page's end (the page's foot is under the
-// results), and it ends no lower than the page's own padding, so nothing ever pushes it up under the bar. (The narrow
-// sites' sheet has its own height.)
-let fitting = false;
-function fitSidebar() {
-  fitting = false;
-  const root = $("#b-root");
-  if (!root) return;
-  const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), stuck = $("#navbar").offsetHeight + gap;
-  const under = Math.max(gap, parseFloat(getComputedStyle($("#main")).paddingBottom));
-  root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - under)}px`);
-}
-const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };
-addEventListener("scroll", fitSoon, { passive: true });
-addEventListener("resize", fitSoon);
-
 function fillDesks(root) {                                 // question and scheme drawings in previews, loaded as needed
   for (const desk of $$(".b-desk:not(.filled)", root)) {
     const id = desk.dataset.q || desk.dataset.scheme, scheme = !!desk.dataset.scheme;
@@ -845,12 +799,6 @@ document.addEventListener("click", ev => {
       return;
     }
     case "b-tab": B.previewTab = d.v; return renderModal();
-    case "b-tagsall": {                                    // (the window's +N: every tag, wrapped; Less, one row again)
-      const row = t.parentElement, all = row.classList.toggle("all");
-      if (!all) return fitTags([row]);
-      for (const x of row.children) x.hidden = false;
-      return Object.assign(t, { textContent: "Less", title: "" });
-    }
     case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = pvSheetsHtml(C.byId[B.preview]); return;
     case "b-star": toggleStar(d.id); if (isOn(FILTER.starred)) return update(); updateFilters(); return updateResults();   // (the pane's Starred with it)
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
