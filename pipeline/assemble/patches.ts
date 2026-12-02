@@ -1,7 +1,9 @@
 // The course's patches (courses/<course>/patches.json; docs/converter/5_assembly.md, "Patches"): what a question shows,
 // put right by hand where no rule can say: words a paper lost or misprinted, a misprinted label, a text's face, what
 // re-setting left out of place, print a hand-set text takes over. Only a one-off goes here, never a pattern or a
-// converter weakness, and only where the page looks wrong. Each entry names what it changes, then how, then why:
+// converter weakness (the user, 2026-10-23), and only where the page looks wrong. One file of every kind of hand fix
+// (the user, 2026-11-12: in place of corrections.json, text_overrides.json and moves.json). Each entry names what it
+// changes, then how, then why:
 //   {question id: [{side: "paper" | "ms", piece, text, nth? | page, box, runs?, w?, set?, show?, move? | remove?, table?, add?, why}]}
 // What it changes:
 //   piece, text: the run of a text in the piece's frame spelling text (a formula run's LaTeX, or a paragraph's runs
@@ -23,6 +25,8 @@
 //     "level", those only (a column's rule from a row's top rule, which the box would cut a piece of).
 // A patch that finds nothing fails its question's export (stale: the paper or the reading changed); one malformed
 // fails the course's.
+//   patchesOf(ctx) -> Patch[]; found(p) / boxed(p); withSet(run, set) -> Run; asMove(p) -> Move; replacedFormulas(ctx) ->
+//   Set<"side|piece|tex">
 
 import path from "node:path";
 import { readJsonOr } from "../core/json.ts";
@@ -66,7 +70,9 @@ export function patchesOf(ctx: QuestionContext): Patch[] {
 export const withSet = (r: Run, set: Partial<Run>): Run =>
   Object.fromEntries(Object.entries({ ...r, ...set }).filter(([, v]) => v !== null)) as Run;
 
+/** a box's move or removal as the ink is moved by (moves.ts) */
 export const asMove = (p: Boxed): Move => ({ side: p.side, page: p.page, box: p.box, dx: p.move?.[0] ?? 0, dy: p.move?.[1] ?? 0, ...(p.remove ? { drop: true as const } : {}), why: p.why });
 
+/** the formulas the question's patches replace, each its side, piece and LaTeX as read */
 export const replacedFormulas = (ctx: QuestionContext): Set<string> =>
   new Set(patchesOf(ctx).filter((p): p is Found => found(p) && !!p.runs).map((p) => `${p.side}|${p.piece}|${p.text}`));

@@ -9,7 +9,7 @@ A file is written back only when its code, with comments ignored, is unchanged (
 comments for TS, JS and CSS; the AST without docstrings for Python) and its tool directives are all still there. A file
 that fails stays as it was and is listed for fixing by hand. HTML and shell files are not covered.
 """
-import ast, json, os, re, subprocess, sys
+import ast, io, json, os, re, subprocess, sys, tokenize
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -192,12 +192,28 @@ def canon(path, src):
     return r.stdout + "\0" + bare(src) if kind == "ts" else r.stdout
 
 
+def comment_size(path, src):
+    """Characters of comment text, for showing how much a file kept."""
+    kind = KINDS[os.path.splitext(path)[1]]
+    if kind in ("ts", "js"):
+        return sum(b - a for a, b, _ in js_comments(src))
+    if kind == "css":
+        return sum(map(len, re.findall(r"/\*.*?\*/", src, re.S)))
+    n = sum(len(t.string) for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type == tokenize.COMMENT)
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                n += len(first.value.value)
+    return n
+
+
 def directives(src):
     return Counter(l.strip() for l in src.splitlines() if DIRECTIVE.search(l))
 
 
 def cmd_next(args):
-    budget = 120000
+    budget = 50000
     if "--budget" in args:
         k = args.index("--budget")
         budget, args = int(args[k + 1]), args[:k] + args[k + 2:]
@@ -280,6 +296,8 @@ def cmd_apply(_):
             with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
                 f.write(out)
             written += 1
+            before, after = comment_size(path, src), comment_size(path, out)
+            print(f"{path}: kept {after / max(1, before):.0%} of its comment text ({before} -> {after} characters)")
         prog["done"].append(path)
     save(PROGRESS, prog)
     os.remove(BATCH)
