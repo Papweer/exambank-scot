@@ -24,13 +24,14 @@ DIRECTIVE = re.compile(r"^#!|coding[:=]|@ts-|eslint|prettier-ignore|/// <referen
                        r"@type\b|@typedef|@template|@callback|@import|@satisfies|@param|@returns?\b")
 
 RULES = f"""\
-RULES. Most comments go. Keep or rewrite one only when the code cannot say it: why it is done this way, a hidden
-constraint, an edge case or a side effect a reader would otherwise miss. Delete any that says what the code does or
-repeats a name, and never keep a person, a date, an audit id, a ticket, a session, or a decision and its history.
+RULES. Delete by default: well over half of the comments go. Keep one only when a careful reader, without it, would
+likely misread or break the code: why it is done this way, a hidden constraint, an edge case or a side effect. Delete
+any that says what the code does, restates a name or a type (most comments on fields and variables), or records a
+person, a date, an audit id, a ticket, a session, an example paper, or a decision and its history.
 Keep an exported function's edge cases its signature does not show: what it gives for empty, missing or other input.
 Keep a short reason in a block left empty on purpose (an empty catch).
-A kept or rewritten comment is short and plain and reads on its own: a sentence naming its subject, not a clause cut
-from a longer one, and not wrapped whole in (…). Lines stay within 120 columns.
+Do not edit a comment for style alone: a kept comment stays as it is unless what it says needs fixing. A comment you
+write is a short, plain sentence naming its subject, placed above the line it explains, within 120 columns.
 Never touch a tool's directive (@ts-…, eslint, noqa, type: ignore, JSDoc types such as @type, @typedef, @param) or code.
 
 DO: read each file below with Read, then write {os.path.relpath(EDITS, ROOT)}:
