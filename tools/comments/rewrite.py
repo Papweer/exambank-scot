@@ -38,8 +38,8 @@ RULES
   paper or history.
 - Keep an exported function's edge cases its signature does not show, and the reason for a block left empty on purpose.
 - A comment over several lines, beside code or not, is one comment: keep it whole or rewrite it whole.
-- Leave a kept comment's wording alone. A new comment is a short plain sentence above the line it explains, within 120
-  columns.
+- Leave a kept comment's wording alone unless it does not read on its own. A new comment is a short plain sentence above
+  the line it explains, within 120 columns.
 - Never change code or a tool directive (@ts-…, eslint, noqa, type: ignore, @type, @typedef, @param).
 
 EDITS: read each file with Read, then write {edits}:
@@ -51,7 +51,7 @@ A range with nothing after it deletes those lines; to drop a trailing comment, g
 use Read's line numbers and must not overlap. A file keeping over half its comment text is refused unless its entry
 starts with a line `keep-most: <reason>`; nothing is written until every file passes.
 Then run python3 tools/comments/rewrite.py apply --slot {slot} and commit with the command it prints (other sessions
-share this tree). If git reports a lock or a rejected push, run it again."""
+share this tree). Do not push. If git reports a lock, run the commit again."""
 
 
 def load(path, default):
@@ -353,7 +353,7 @@ def cmd_apply(args):
     os.remove(batch_file(slot))
     print(*notes, sep="\n")
     if written:
-        print("Commit with: git commit -m \"<message>\" -- " + " ".join(written) + " && git push")
+        print("Commit with: git commit -m \"<message>\" -- " + " ".join(written))
 
 
 def cmd_status(_):
