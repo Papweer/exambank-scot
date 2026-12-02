@@ -53,8 +53,7 @@ async function edBlank(type) {                              // a new question, i
     stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: 0 });
     q.space = 150;
     q.ms.q = ptNewRow(from, next);
-    const mine = list => { for (const o of list) { if (o.t === "slot" && o.part === "+") o.part = null; mine(edKids(o) || []); } };
-    mine(q.ms.q.objects);
+    for (const o of objectsIn(q.ms.q.objects)) if (o.t === "slot" && o.part === "+") o.part = null;
     const at = grid.num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
     if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
   }

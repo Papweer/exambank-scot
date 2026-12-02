@@ -313,8 +313,7 @@ function cvDragEnd(keep) {
   cvDragging = null;
   if (!d?.on) return;
   document.body.classList.remove("cv-dragbody");
-  cvSuppress = true;                                       // (the click a drag may end with does not tick its box;
-  setTimeout(() => { cvSuppress = false; });               // one comes straight after, or not at all)
+  dragEnded();
   d.item.classList.remove("cv-dragged");
   if (keep) {
     Object.assign(d.item.style, { transition: "transform .18s cubic-bezier(.2, .7, .3, 1)", transform: "" });   // (it settles into its place)
@@ -344,8 +343,6 @@ document.addEventListener("pointercancel", () => cvDragEnd(false));
 document.addEventListener("dragstart", ev => { if (cvDragging) ev.preventDefault(); });
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.(".cv-fmt")) ev.preventDefault(); });    // (Bold and Italic keep the words selected)
 document.addEventListener("click", ev => { const b = ev.target.closest?.(".cv-fmt"); if (b) document.execCommand(b.dataset.fmt); });   // (the browser's own drag of a selection would cancel this one)
-let cvSuppress = false;
-document.addEventListener("click", ev => { if (cvSuppress) { cvSuppress = false; if (ev.target.closest(".cv-win")) { ev.preventDefault(); ev.stopPropagation(); } } }, true);
 
 // ---------- typing, ticking, adding and taking away ----------
 document.addEventListener("input", ev => {

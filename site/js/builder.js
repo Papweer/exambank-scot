@@ -52,7 +52,7 @@ document.addEventListener("wheel", ev => {
   const s = ev.ctrlKey && bdSheetsAt(ev.target);
   if (!s) return;
   ev.preventDefault();                                     // (not the browser's zoom of the page)
-  bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
+  bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * wheelZoom(ev));
 }, { passive: false });
 let bdPinch = null, bdGesture = null;                      // (the fingers on the pages: where each is; Safari's gesture: its start)
 function bdPinchNow() {                                    // a pinch from here: the zoom, the fingers' spread, the point between them
@@ -648,7 +648,7 @@ function bdSpaceDone(ev, commit) {
   bdSpaceDrag = null;
   if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
-  BD.noClick = true;                                       // (the click that ends the drag lands nowhere)
+  dragEnded();
   if (commit && d.pt !== d.h0) { bdOverflows(d.key, d.pt - d.h0, d.under); bdKeepSpace(d.key, d.pt); }
   requestAnimationFrame(() => bdRedrawAt(d.key));
 }
@@ -933,7 +933,7 @@ function bdDragEnd(commit) {
   if (!d.on) return;
   cancelAnimationFrame(d.raf);
   document.body.classList.remove("bd-dragging");
-  BD.noClick = true;
+  dragEnded();
   if (commit && d.to !== d.k) {
     const ids = d.rows.map(r => r.dataset.id), [moved] = ids.splice(d.k, 1);
     ids.splice(d.to, 0, moved);
@@ -946,7 +946,6 @@ function bdDragEnd(commit) {
   }
 }
 document.addEventListener("pointerdown", ev => {
-  BD.noClick = false;
   const row = ev.target.closest?.(".bd-crow");
   if (!row || ev.button > 0 || ev.target.closest("button, a, input, label, textarea")) return;
   bdDrag = { row, id: row.dataset.id, x: ev.clientX, y: ev.clientY, cy: ev.clientY, pid: ev.pointerId, touch: ev.pointerType !== "mouse", on: false, raf: 0, timer: 0 };
@@ -967,7 +966,6 @@ document.addEventListener("pointerup", () => bdDragEnd(true));
 document.addEventListener("pointercancel", () => bdDragEnd(false));
 document.addEventListener("touchmove", ev => { if (bdDrag?.on || bdSpaceDrag || bdPinch?.ps.size > 1) ev.preventDefault(); }, { passive: false });   // (no scrolling while a row or a handle is held, or the pages pinched)
 document.addEventListener("contextmenu", ev => { if (bdDrag?.touch && ev.target.closest?.(".bd-crow")) ev.preventDefault(); });   // (a long press holds the row)
-document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
 
 // ---------- actions ----------
 const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };

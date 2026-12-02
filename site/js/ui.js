@@ -677,6 +677,10 @@ function keepingCaret(root, draw) {                          // (draw replaces w
   if (f) { f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
   return !!f;
 }
+// The click a drag ends with, if one comes (straight after it), does nothing: a row let go is not opened, a box not ticked
+let dragClick = false;
+function dragEnded() { dragClick = true; setTimeout(() => { dragClick = false; }); }
+document.addEventListener("click", ev => { if (dragClick) { dragClick = false; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
 const giveFocusBack = el => { if (el?.isConnected && el !== document.body) el.focus({ preventScroll: true }); };
 // Whatever closes a window (#layer: Esc, its buttons, its scrim, a page change), focus goes back to what last had it
 // outside the window, never to the body; a page drawn anew takes it on its heading, unless it has put it

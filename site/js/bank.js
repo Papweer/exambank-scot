@@ -158,13 +158,7 @@ async function bkDataOf(url) {                              // an object URL's f
   }
   return BK.toData.get(url);
 }
-function bkImages(q) {                                      // every picture and drawing in a question
-  const out = [];
-  const walk = list => { for (const o of list || []) { if (o.t === "img") out.push(o); walk(o.children); for (const c of o.cells || []) walk(c.children); } };
-  for (const p of Object.values(q.pieces || {})) walk(p.objects);
-  for (const p of Object.values(q.ms || {})) walk(p.objects);
-  return out;
-}
+const bkImages = q => [...Object.values(q.pieces || {}), ...Object.values(q.ms || {})].flatMap(p => objectsIn(p.objects)).filter(o => o.t === "img");   // (every picture and drawing in it)
 function bkShort(q) { for (const o of bkImages(q)) if (o.src.startsWith("data:")) o.src = bkUrlOf(o.src); return q; }
 async function bkLink(q) {                                  // a bank question's drawings known by their data URLs: a copy of one shows
   for (const o of bkImages(q)) if (o.src.startsWith("blob:")) await bkDataOf(o.src).catch(() => {});   //  them by the bank's own URLs
@@ -189,9 +183,7 @@ const bkRuns = runs => runs.reduce((out, r, k) => {
   const power = r.sup && !runs[k - 1]?.sup && !runs[k - 1]?.sub && /\p{Nd}$/u.test(out) && /^[\p{Nd}+\-−–]/u.test(r.s);
   return `${out}${power ? "^" : ""}${r.s || ""}`;
 }, "");
-const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects || []).flatMap(function words(o) {
-  return o.t === "text" ? o.paras.map(p => bkRuns(p.runs)) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
-}).join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
+const bkWords = q => Object.values(q.pieces || {}).flatMap(p => objectsIn(p.objects)).filter(o => o.t === "text").flatMap(o => o.paras.map(p => bkRuns(p.runs))).join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
 // the faces its page draws it in, read as build.py faces_of reads the site's, each with every character it draws in that
 // face (a face's files are fetched as those need: app.js faces)
 function bkFaces(q) {

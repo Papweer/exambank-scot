@@ -87,7 +87,6 @@ function zmCarry(desk) {
 }
 const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
 document.addEventListener("click", ev => {
-  if (zmMoved) { zmMoved = false; ev.preventDefault(); ev.stopPropagation(); return; }   // (the end of a drag, not a click)
   const t = ev.target.closest("[data-zm]");
   if (!t) return;
   const act = t.dataset.zm;
@@ -169,7 +168,8 @@ function docSettle(doc) {                                  // the zoom stretched
 // scrolls) and a mouse selects words; zoomed (touch-action: none) either drags. An option to click where it is printed
 // (.q-opt) is the question's, so a gesture starts on it as on the rest; the pointer is held only once it moves, or its
 // click would go to the question.
-let zmG = null, zmMoved = false;
+let zmG = null;
+const wheelZoom = ev => Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);   // (a step of Ctrl and the wheel, or a trackpad's pinch: the factor; the builder's and editor's too)
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
 function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), last: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
@@ -233,7 +233,7 @@ document.addEventListener("pointermove", ev => {
 });
 function zmUp(ev) {
   if (docPan?.id === ev.pointerId) {
-    if (docPan.moved && ev.type === "pointerup") zmMoved = true, setTimeout(() => { zmMoved = false; });   // (its click swallowed)
+    if (docPan.moved && ev.type === "pointerup") dragEnded();
     docPan = null;
     return;
   }
@@ -246,7 +246,7 @@ function zmUp(ev) {
   const g = zmG;
   if (!g?.ps.delete(ev.pointerId)) return;
   if (g.ps.size) return zmBase(g);
-  if (g.moved && ev.type === "pointerup") zmMoved = true, setTimeout(() => { zmMoved = false; });   // (its click, if one comes, swallowed)
+  if (g.moved && ev.type === "pointerup") dragEnded();
   zmG = null;
 }
 document.addEventListener("pointerup", zmUp);
@@ -262,7 +262,7 @@ document.addEventListener("wheel", ev => {                 // Ctrl and the wheel
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
   if (!doc && !v) return;
   ev.preventDefault();
-  const by = Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);
+  const by = wheelZoom(ev);
   if (doc) docLive(doc, [ev.clientX, ev.clientY], docLiveK(doc) * by);
   else zmAt(v, [ev.clientX, ev.clientY], v.k * by);
 }, { passive: false });

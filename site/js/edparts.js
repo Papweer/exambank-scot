@@ -169,7 +169,7 @@ async function ptSectionModel(kind) {                        // a scheme printin
 function ptPutSection(q, k, { t: mt, s: ms }, next) {          // the section's rows put into the row's table, as the model prints them -> its text's id
   const fk = `ms:${k}`, f = q.ms[k], t = ptRowTable(q, k), style = edStyle(fk, q), C1 = t.cols.length, w = sum(t.cols);
   const space = edRowSpace(fk, t, style), was = t.rows.slice();
-  const fresh = o => { const c = structuredClone(o), walk = x => { if (x.id) x.id = next(); for (const y of x.children || []) walk(y); for (const cl of x.cells || []) for (const y of cl.children || []) walk(y); }; walk(c); return c; };
+  const fresh = o => { const c = structuredClone(o); for (const x of objectsIn([c])) if (x.id) x.id = next(); return c; };
   const foot = list => list.length ? Math.max(...list.map(o => (o.y || 0) + edTall(o, style))) : null;
   const head = [...ms.cell.children].filter(o => ms.head.has(o)).map(fresh), first = ptSectionContent(mt, ms)[0], mg = tbGrids(mt);
   const at = { x: first?.o.x ?? 4.2, y: first?.o.y ?? (foot(head) ?? 0) + 2 }, text = { id: next(), t: "text", x: at.x, y: at.y, w: round2(w - 2 * at.x), paras: [{ runs: [] }] };
@@ -420,7 +420,7 @@ function ptApply(q, roots) {
     for (const k of order) if (pieces[k]?.objects) pieces[k].objects = pieces[k].objects.filter(o => !(o.t === "slot" && o.k === "num"));
     top.objects.unshift({ ...num, y: top.objects.find(o => o.t === "slot" && o.k === "label")?.y ?? 0 });
   }
-  let first = !(ms.q?.objects || []).some(function has(o) { return o.t === "slot" && o.k === "num" || (edKids(o) || []).some(has); });
+  let first = !objectsIn(ms.q?.objects).some(o => o.t === "slot" && o.k === "num");
   for (const k of CORE.scheme.schemeRows(q)) {
     if (k === "q") continue;                                 // (a row for the whole question: as it is)
     const row = ms[k];
@@ -441,7 +441,7 @@ function ptApply(q, roots) {
     first = false;
   }
   let n = edMaxId(q);                                        // (the slots made here take ids of the question's kind)
-  const ids = list => { for (const o of list || []) { if (/-(l|m|n|ml)-?/.test(o.id) && !/^o\d+$/.test(o.id)) o.id = `o${++n}`; ids(edKids(o)); } };
+  const ids = list => { for (const o of objectsIn(list)) if (/-(l|m|n|ml)-?/.test(o.id) && !/^o\d+$/.test(o.id)) o.id = `o${++n}`; };
   for (const pc of Object.values(pieces)) ids(pc.objects);
   for (const row of Object.values(ms)) ids(row.objects);
   dtDerive(q);
@@ -558,7 +558,7 @@ const PT_OPS = {
     const next = () => `o${++n}`;
     const copy = node => {
       const p = JSON.parse(JSON.stringify(node.p)), old = node.p.label;
-      const mine = list => { for (const o of list || []) { if (o.t === "slot" && o.part === old) o.part = `+${old}`; mine(edKids(o)); } };
+      const mine = list => { for (const o of objectsIn(list)) if (o.t === "slot" && o.part === old) o.part = `+${old}`; };
       const frame = fs => fs?.[old]?.same == null ? fs?.[old]   // (one printed in another's frame: a copy of that frame, with its own slots only)
         : fs[fs[old].same]?.objects && { ...fs[fs[old].same], objects: ptDropSlots(fs[fs[old].same].objects, o => o.part && o.part !== old) };
       if (frame(q.pieces)) { p._piece = JSON.parse(JSON.stringify(frame(q.pieces))); ptReId(p._piece.objects, next); mine(p._piece.objects); }
@@ -571,7 +571,7 @@ const PT_OPS = {
     return c;
   },
 };
-function ptReId(list, next) { for (const o of list || []) { o.id = next(); ptReId(edKids(o), next); } }
+function ptReId(list, next) { for (const o of objectsIn(list)) o.id = next(); }
 function ptShow(key) {                                       // a part's sheets brought into view
   $(`.ed-block[data-key="${key}"]`)?.scrollIntoView({ block: "nearest", behavior: smooth() });
 }

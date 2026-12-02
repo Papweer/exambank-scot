@@ -161,9 +161,8 @@ const txDotCache = new Map();
 function txUsesMiddleDot() {                                // does this question print decimal points as "·"? Its own text says,
   if (txDotCache.has(ED.id)) return txDotCache.get(ED.id);  // else its paper: up to 2020 "·", from 2022 "." (the whole bank)
   let dot = 0, stop = 0;
-  const walk = list => { for (const o of list || []) { if (o.t === "text") for (const p of o.paras) for (const r of p.runs) { if (r.s) { dot += (r.s.match(/\d·\d/g) || []).length; stop += (r.s.match(/\d\.\d/g) || []).length; } }
-    walk(edKids(o)); } };
-  for (const p of Object.values(ED.q.pieces)) walk(p.objects);
+  for (const pc of Object.values(ED.q.pieces)) for (const o of objectsIn(pc.objects)) if (o.t === "text") for (const p of o.paras) for (const r of p.runs)
+    if (r.s) { dot += (r.s.match(/\d·\d/g) || []).length; stop += (r.s.match(/\d\.\d/g) || []).length; }
   const year = +(ED.q.source?.paper.match(/\d{4}/)?.[0] || 9999);
   txDotCache.set(ED.id, dot || stop ? dot > stop : year <= 2020);
   return txDotCache.get(ED.id);

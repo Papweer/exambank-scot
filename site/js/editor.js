@@ -340,7 +340,7 @@ function edUndoThis() {
 // An undo or redo off the screen: the page scrolled to what it changed, the topmost of it in the first sheet it changed
 // (what compacting moved under it is further down). A thing it took away: where that stood.
 function edShowChange(was, to) {
-  const a = JSON.parse(was), b = JSON.parse(to), flat = (list, m = new Map()) => { for (const o of list || []) { m.set(o.id, o); flat(edKids(o), m); } return m; };
+  const a = JSON.parse(was), b = JSON.parse(to), flat = list => new Map(objectsIn(list).map(o => [o.id, o]));
   const changed = (list, old) => (list || []).flatMap(o => {
     if (JSON.stringify(old.get(o.id)) === JSON.stringify(o)) return [];
     const under = changed(edKids(o), old);
@@ -1985,7 +1985,7 @@ document.addEventListener("wheel", ev => {
   edWheel ||= edStretch(ev.clientX, ev.clientY);
   const w = edWheel;
   if (!w) return;
-  edStretchTo(w, w.z0 * w.f * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));   // (zoom.js's step)
+  edStretchTo(w, w.z0 * w.f * wheelZoom(ev));
   clearTimeout(w.timer);
   w.timer = setTimeout(() => { edWheel = null; edZoomTo(w.z0 * w.f, w.anchor); }, 200);
 }, { passive: false });

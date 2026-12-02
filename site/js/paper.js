@@ -41,7 +41,6 @@ const BD = {
   savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
                                        // an earlier visit), and when
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
-  noClick: false,                      // (the click that ends a drag)
   L: { ...BD_LAYOUT },
 };
 const BD_LINE = 21;                                        // a line of answer space, pt

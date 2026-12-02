@@ -723,14 +723,11 @@ document.addEventListener("pointermove", ev => {
 });
 function paintEnd(ev) {
   if (!paint || ev.pointerId !== paint.pid) return;
-  if (paint.active) { cancelAnimationFrame(paint.raf); document.body.classList.remove("b-painting"); B.anchor = paint.id; B.noClick = true; setTimeout(() => { B.noClick = false; }); picksDone(); }
+  if (paint.active) { cancelAnimationFrame(paint.raf); document.body.classList.remove("b-painting"); B.anchor = paint.id; dragEnded(); picksDone(); }
   paint = null;
 }
 document.addEventListener("pointerup", paintEnd);
 document.addEventListener("pointercancel", paintEnd);
-document.addEventListener("click", ev => {                 // (the click that ends a drag picks nothing more)
-  if (B.noClick) { B.noClick = false; ev.preventDefault(); ev.stopImmediatePropagation(); }
-}, true);
 
 function setRange(id, lo, hi, st = B) { const s = selOf(id, st); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); fxChanged(st); }
 function toggleTopics(ts, on, st = B) { const s = selOf("topic", st); for (const t of ts) on ? s.add(t) : s.delete(t); fxChanged(st); }
