@@ -1,23 +1,11 @@
-// The structure check (docs/converter/6_checks.md, "The checks"), on the assembled question:
-// each table cell's content inside its cell (a turned text by its turned box); a question number on the paper; marks
-// for every leaf part on the paper and in the scheme (a part marked with another prints none, so the classification's
-// parts without marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme
-// frame whose marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or
-// one above it; a multiple-choice question's options found (option groups, a table's row keys or a diagram's labels:
-// assemble/options.ts);
-// every supplementary sheet its words name among its paper's (the index's sheets_missing).
-// Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
-//   structureCheck(ctx) -> { failures, counts }
-
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { assembleQuestion } from "../assemble/question.ts";
 import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
-const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top; right: x, or as far as it printed past
-                                    // it and half x again (AH Mathematics of Mechanics 2016 scheme Q12's cosine rule, its "°" on the
-                                    // column's rule: a text printed into its cell's rule stays its, steps.ts's across)
+// pt a child may reach past its cell's left and top; on the right, also past where its print ran into the rule.
+const CELL_OUT = { x: 2, y: 3 };
 const ORIGIN = 2;                   // pt: rows of one scheme page this far apart in their origins are misplaced against each other
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
@@ -31,10 +19,10 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
   let num = false, column = false, far = 0, long = 0;
   for (const side of ["paper", "ms"] as const) for (const [name, f] of Object.entries(sides[side])) {
     if (side === "ms" && f.marks) marksOf.ms.add(name);
-    for (const [o] of walk(f.objects ?? [])) {        // (a merged part's `same` holds nothing)
+    for (const [o] of walk(f.objects ?? [])) {
       if (o.t === "slot" && o.k === "num") num = true;
       if (o.t === "slot" && o.k === "marks") { marksOf[side].add(o.part ?? name); if (side === "ms") column = true; }
-      if (side === "ms" && o.t === "text" && work.objects[o.id]?.mark) { marksOf.ms.add(name); column = true; }   // (its marks printed as text)
+      if (side === "ms" && o.t === "text" && work.objects[o.id]?.mark) { marksOf.ms.add(name); column = true; }
       if (o.t === "group" && o.role === "figure") { if (o.far) far++; if (o.long) long++; }
       if (o.t === "table") {
         const xs = [0];
@@ -49,7 +37,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
               const ys = [0, cw * Math.sin(a), h * Math.cos(a), cw * Math.sin(a) + h * Math.cos(a)];
               x0 = ch.x + Math.min(...xs); x1 = ch.x + Math.max(...xs); y0 = ch.y + Math.min(...ys);
             }
-            const tb = work.objects[o.id]?.box, cb = work.objects[ch.id]?.box;   // (as printed, page coordinates)
+            const tb = work.objects[o.id]?.box, cb = work.objects[ch.id]?.box;
             const printedPast = tb && cb ? cb[2]! - (tb[0]! + xs[c.c + (c.cs ?? 1)]!) : 0;
             if (x0 < -CELL_OUT.x || y0 < -CELL_OUT.y || x1 > w + Math.max(CELL_OUT.x, printedPast + CELL_OUT.x / 2))
               failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
@@ -58,8 +46,9 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
       }
     }
   }
-  const origins = new Map<number, [string, number]>();   // (a scheme's rows from one page share its origin: each frame is compared alone, so nothing else sees
-  for (const [name, f] of Object.entries(sides.ms)) if (!name.startsWith("principle:")) for (const r of f.source ?? []) {   //  one row set off from the next, old Higher Mathematics 2007 MS's)
+  // Each frame is compared alone, so only here is a scheme row set off from the others on its page caught.
+  const origins = new Map<number, [string, number]>();
+  for (const [name, f] of Object.entries(sides.ms)) if (!name.startsWith("principle:")) for (const r of f.source ?? []) {
     const first = origins.get(r.page);
     if (!first) origins.set(r.page, [name, r.at[0]]);
     else if (Math.abs(first[1] - r.at[0]) > ORIGIN) failures.push({ code: "origin", side: "ms", piece: name, ids: [], message: `${name} starts ${(r.at[0] - first[1]).toFixed(1)} pt along from ${first[0]} on page ${r.page}` });
@@ -73,12 +62,13 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     for (const side of ["paper", "ms"] as const) {
       if (side === "ms" && (!hasMs || !column)) continue;
       const marked = marksOf[side], where = side === "ms" ? "scheme" : "paper";
-      if (!spec.parts.length || !units.size) {        // (no parts, or marked whole: Higher Geography's "(a) …, and (b) …")
+      if (!spec.parts.length || !units.size) {
         if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });
         continue;
       }
-      const printedIn = (l: string) => side === "ms" && marked.has(sides.ms[l]?.same ?? "");   // (a mark across the parts of a merged
-      const missing = leaves.filter((l) => !marked.has(l) && !printedIn(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));   //  row: Higher Biology 2023 Q15's "9", its parts' in its text)
+      // A mark across a merged row's parts counts for each of them.
+      const printedIn = (l: string) => side === "ms" && marked.has(sides.ms[l]?.same ?? "");
+      const missing = leaves.filter((l) => !marked.has(l) && !printedIn(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));
       if (missing.length) failures.push({ code: "marks", side, message: `no marks for ${missing.join(", ")} in the ${where}` });
     }
     const rows = new Set(spec.msPieces.map((p) => p.key));
@@ -86,7 +76,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     if (noRow.length && hasMs) failures.push({ code: "parts", side: "ms", message: `no marking row for ${noRow.join(", ")}` });
   }
   const entry = paperIndex(ctx.course, spec.paper).questions.find((e) => `${spec.paper}_p${e.part}_q${e.q}` === spec.id);
-  if (entry?.sheets_missing?.length)                 // (a sheet its words name that its paper lacks: the index's)
+  if (entry?.sheets_missing?.length)
     failures.push({ code: "sheets", side: "paper", message: `names supplementary sheet ${entry.sheets_missing.join(", ")}, which the paper lacks` });
   return { failures, counts: { far, long } };
 }

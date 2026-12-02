@@ -1,18 +1,5 @@
-// The comparison's browser (docs/converter/6_checks.md, "How it runs"): BROWSERS Chromiums in the main thread, PAGES
-// pages on pieces.html in each, every page drawing a question and capturing its columns at SCALE device pixels per
-// point.
-//   Pieces.open(pages?) -> Pieces (one browser); grow(n) (n browsers); draw(course, q) -> { meta, pngs } (a PNG per
-//   column); close()
-//   drawer(chromium) -> the stamp of what draws a question (this code, the page, the site's core it imports, the
-//     site's fonts, Chromium): a capture made with the same stamp of the same export is reused
-//   fontStamps() -> the site's fonts and their metrics, each file's stamp (the drawer's and the checker's)
-// The pages are served by route from the repository (site/, tools/devsite/) and a course's export (/export/<course>/:
-// its figure files), nothing listening. A page draws one question at a time; draw waits for a free one.
-// No emulation: Chromium runs at SCALE device pixels a CSS pixel itself, each page's window is sized to the column
-// it shows, and the capture is the whole window (CDP's, its fast encoding). A clip or Playwright's scale factor is
-// emulation, applied and undone around each copy: under load the copy came before Chromium had rastered the tiles
-// the emulation exposed (AH GC 2026 Q3, every draw of 16 on a loaded machine), and the next question read a
-// devicePixelRatio of 1. Each capture's size is checked against its column's.
+// Chromium runs at SCALE device pixels per CSS pixel itself and each window is sized to its column: a clip or
+// Playwright's scale factor is emulation, and under load the capture came before the tiles it exposed were rastered.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -21,17 +8,16 @@ import { loadCourse } from "../core/course.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { pathToFileURL } from "node:url";
-import { SCALE } from "../render/layers.ts";    // (the printed planes' scale: captured at it, pixel for pixel)
+import { SCALE } from "../render/layers.ts";
 
-export const PAGES = 2, BROWSERS = 3, MAX_PX = 8000;   // (MAX_PX: a column's height, the tallest window; N5 CS's 247
-                                    // questions drawn in 18 s on two browsers of two pages, 15 s on three, 14 s on four)
+export const PAGES = 2, BROWSERS = 3, MAX_PX = 8000;
 const HOST = "http://pieces.local";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
 
 export interface FrameMeta { key: string; column: number; clip: number[]; origin: number[]; objects: Record<string, [number, number, number, number]>; slots: Record<string, string>;
   maths?: Record<string, number[][]> }   // (a text's formulas in order: [x0, y0, x1, y1, height over the baseline])
-export interface DrawMeta { columns: number[][]; frames: FrameMeta[]; drawer?: string; digest?: string | null }   // (drawer, digest: what drew it, of which export)
+export interface DrawMeta { columns: number[][]; frames: FrameMeta[]; drawer?: string; digest?: string | null }
 
 export const fontStamps = (): string[] =>
   fs.readdirSync(path.join(ROOT, "site", "fonts")).filter((f) => /\.(woff2|json)$/.test(f)).sort().map((f) => fileStamp(path.join(ROOT, "site", "fonts", f)));
@@ -41,8 +27,7 @@ export function drawer(chromium: string): string {
   return stamp(moduleStamp(new URL("./browser.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...core, ...fontStamps(), chromium).slice(0, 16);
 }
 
-/** a page's request as a file: the repository's site/ and tools/devsite/, and a course's export (its PIPELINE_OUT copy's
- *  where one is set: the seeded-fault suite's figure files), never outside them */
+/** a page's request as a file, never outside site/, tools/devsite/ or a course's export */
 function local(url: string): string | null {
   const p = decodeURIComponent(new URL(url).pathname);
   const m = /^\/export\/([a-z0-9-]+)\/(.+)$/.exec(p), base = m ? loadCourse(m[1]!).path.export : ROOT;
@@ -67,7 +52,6 @@ export class Pieces {
     return out;
   }
 
-  /** browsers launched until there are n */
   async grow(n: number): Promise<void> {
     const args = ["--disable-gpu-vsync", "--disable-frame-rate-limit", `--force-device-scale-factor=${SCALE}`,
       "--disable-checker-imaging"];   // (no picture decoded after the tiles it is in are rastered)
@@ -104,7 +88,6 @@ export class Pieces {
     if (next) next(p); else this.free.push(p);
   }
 
-  /** a question drawn and captured: its frames' meta and a PNG per column */
   async draw(course: string, q: unknown): Promise<{ meta: DrawMeta; pngs: Uint8Array[] }> {
     const page = await this.take();
     try {

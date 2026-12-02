@@ -1,8 +1,3 @@
-// The reset check (docs/converter/6_checks.md, "The checks"), from each re-set side's report in the work file
-// (docs/converter/5_assembly.md, "Re-setting"): a text still over its room, or an overlap re-setting made, fails; what
-// was re-broken, scaled with its figure or table, letter-spaced or shrunk is counted for the review list.
-//   resetCheck(ctx) -> { failures, counts }
-
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { assembleQuestion } from "../assemble/question.ts";
