@@ -15,9 +15,9 @@ import { assembleQuestion } from "../assemble/question.ts";
 import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
-const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top; right: x, or as far as it printed past
-                                    // it and half x again (AH Mathematics of Mechanics 2016 scheme Q12's cosine rule, its "°" on the
-                                    // column's rule: a text printed into its cell's rule stays its, steps.ts's across)
+// pt a cell's child may reach past its cell's left and top; right: x, or as far as it printed past it and half x again
+// (a text printed into its cell's rule stays its, steps.ts's across)
+const CELL_OUT = { x: 2, y: 3 };
 const ORIGIN = 2;                   // pt: rows of one scheme page this far apart in their origins are misplaced against each other
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
@@ -58,8 +58,10 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
       }
     }
   }
-  const origins = new Map<number, [string, number]>();   // (a scheme's rows from one page share its origin: each frame is compared alone, so nothing else sees
-  for (const [name, f] of Object.entries(sides.ms)) if (!name.startsWith("principle:")) for (const r of f.source ?? []) {   //  one row set off from the next, old Higher Mathematics 2007 MS's)
+  // A scheme's rows from one page share its origin: each frame is compared alone, so nothing else sees one row set off
+  // from the next.
+  const origins = new Map<number, [string, number]>();
+  for (const [name, f] of Object.entries(sides.ms)) if (!name.startsWith("principle:")) for (const r of f.source ?? []) {
     const first = origins.get(r.page);
     if (!first) origins.set(r.page, [name, r.at[0]]);
     else if (Math.abs(first[1] - r.at[0]) > ORIGIN) failures.push({ code: "origin", side: "ms", piece: name, ids: [], message: `${name} starts ${(r.at[0] - first[1]).toFixed(1)} pt along from ${first[0]} on page ${r.page}` });
@@ -73,12 +75,13 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     for (const side of ["paper", "ms"] as const) {
       if (side === "ms" && (!hasMs || !column)) continue;
       const marked = marksOf[side], where = side === "ms" ? "scheme" : "paper";
-      if (!spec.parts.length || !units.size) {        // (no parts, or marked whole: Higher Geography's "(a) …, and (b) …")
+      if (!spec.parts.length || !units.size) {        // (no parts, or marked whole)
         if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });
         continue;
       }
-      const printedIn = (l: string) => side === "ms" && marked.has(sides.ms[l]?.same ?? "");   // (a mark across the parts of a merged
-      const missing = leaves.filter((l) => !marked.has(l) && !printedIn(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));   //  row: Higher Biology 2023 Q15's "9", its parts' in its text)
+      // A mark across the parts of a merged row prints in its text, in none of the parts.
+      const printedIn = (l: string) => side === "ms" && marked.has(sides.ms[l]?.same ?? "");
+      const missing = leaves.filter((l) => !marked.has(l) && !printedIn(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));
       if (missing.length) failures.push({ code: "marks", side, message: `no marks for ${missing.join(", ")} in the ${where}` });
     }
     const rows = new Set(spec.msPieces.map((p) => p.key));

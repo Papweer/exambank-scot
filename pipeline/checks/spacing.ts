@@ -2,13 +2,12 @@
 // site sets them: each pair of house-face letters in a run drawn in sqa-font (level or turned, along its line) printed
 // PAIR_TOL em or more off the gap sqa-font (its kerning unless the paragraph was printed unkerned, kern 0), the run's
 // tracking and its horizontal scale give it (PAIR_PT pt or more at a large size). Each is a flag, left as the site sets
-// it (the user, 2026-10-23): fixed where it is a pattern the converter misses (a pair the font kerns, a paragraph
-// printed unkerned), and where set so it runs into something, a one-off, a patch in the course's patches.json
-// (set: {track}, the text's own tracking, measured so here). A paragraph printed partly kerned, partly not, is kept kerned and
-// flagged ("kerning"), as is a re-set document whose kerning is mixed (structure/runs.ts paraKern, docKern). What the
-// papers show: the font's pairs printed once (learnt: tools/sqa_font.py's KERN_ONE), a figure's labels set by a program
-// on Trebuchet MS's kerning (Higher GC 2024 Q3's "TO" and "WA"), one drawing's figures (N5 GC 2016 Q4's "12" 0.1 em
-// tight).
+// it: fixed where it is a pattern the converter misses (a pair the font kerns, a paragraph printed unkerned), and where
+// set so it runs into something, a one-off, a patch in the course's patches.json (set: {track}, the text's own
+// tracking, measured so here). A paragraph printed partly kerned, partly not, is kept kerned and flagged
+// ("kerning"), as is a re-set document whose kerning is mixed (structure/runs.ts paraKern, docKern). What the papers show: the font's
+// pairs printed once (learnt: tools/sqa_font.py's KERN_ONE), a figure's labels set by a program on Trebuchet MS's
+// kerning.
 //   spacingCheck(ctx) -> { failures (spacing, kerning), counts: pairs, off }
 
 import { isSpace } from "../core/chars.ts";
@@ -22,7 +21,7 @@ import type { Para } from "../structure/sections.ts";
 import { r2 } from "../core/geom.ts";
 
 const PAIR_TOL = 0.03;       // em
-const PAIR_PT = 0.3;         // pt (Higher GC 2024 Q3's 20 pt labels' "TO", 0.025 em tight: their lines half a point short)
+const PAIR_PT = 0.3;         // pt
 
 export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts = { pairs: 0, off: 0 };
