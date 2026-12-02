@@ -155,7 +155,7 @@ function spPropsHtml() {
   return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
     ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="Ruling">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
-    <span class="ed-spstep">${iconbtn("minus", "Remove a line", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spaceWords(sp.h, sp.st))}</b>${iconbtn("plus", "Add a line", 'data-ed="spstep" data-d="1"')}</span>
+    ${stepper('data-ed="spstep"', `<b>${esc(spaceWords(sp.h, sp.st))}</b>`, ["Remove a line", sp.h], ["Add a line"], "ed-spstep")}
     <div class="ed-pacts">${book ? "" : btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
 }
 

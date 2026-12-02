@@ -348,8 +348,8 @@ function howHtml() {
   const total = PR.src ? PR.src.ids.length : prPool().length, exam = C.profile.exam;
   const counts = [...(PR.src && total <= 20 ? [] : [["5", "5"], ["10", "10"], ["20", "20"]]), ["0", `All ${total}`], ["custom", "Custom"]];
   const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseSections().filter(([k]) => exam?.[k]);
-  const field = (k, name) => `<div class="pr-cfield"><span>${name}</span><span class="pr-cstep">${iconbtn("minus", "Fewer", `data-act="pr-cstep" data-k="${k}" data-d="-1" ${c[k] ? "" : "disabled"}`)}
-      <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
+  const field = (k, name) => `<div class="pr-cfield"><span>${name}</span>${stepper(`data-act="pr-cstep" data-k="${k}"`,
+      `<span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>`, ["Fewer", c[k]], ["More"], "pr-cstep")}<span class="dim">${unit}</span></div>`;
   const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)

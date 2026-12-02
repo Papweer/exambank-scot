@@ -172,6 +172,13 @@ const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) => {
   return `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic === "right" ? l + i : i + l}</button>`;
 };
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
+// − what it shows +: each button the attributes, its data-d the step; less and more as [name, allowed]; in a span of
+// cls (none: the three alone, in the caller's row)
+const stepper = (attrs, shown, [less, lessOk = true], [more, moreOk = true], cls = "stepper", step = 1) => {
+  const b = (ic, name, d, ok) => iconbtn(ic, name, `${attrs} data-d="${d}" ${ok ? "" : "disabled"}`);
+  const inner = `${b("minus", less, -step, lessOk)}${shown}${b("plus", more, step, moreOk)}`;
+  return cls ? `<span class="${cls}">${inner}</span>` : inner;
+};
 // an item of a pop-up's list (a ⋯ menu): its icon and words, greyed where not allowed, red where it destroys
 const popItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
   `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;

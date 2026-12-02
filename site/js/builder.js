@@ -207,7 +207,6 @@ function bdApply(changes, resetSpaces = false) {
 const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.map(([v, l, title]) =>
   `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
-const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
 // The exam's pages that the paper has room for: each a tick box under Exam pages, whose box is ticked with all of them,
 // shows − with some, and ticks them all (or, all ticked, none); its name and count fold them, as last chosen (bdexam)
 function bdExamPieces() {
@@ -220,7 +219,7 @@ function bdExamPieces() {
 }
 function bdExamHtml() {
   const L = BD.L, ps = bdExamPieces(), n = ps.filter(p => p.on).length, open = bdExamOpen();
-  const piece = p => p.k === "extra" ? `${checkbox(`data-bd-extra ${p.on ? "checked" : ""}`, p.l)}${p.on ? `<div class="bd-examcount">${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 1], ["More", L.extra < 6])}</div>` : ""}`
+  const piece = p => p.k === "extra" ? `${checkbox(`data-bd-extra ${p.on ? "checked" : ""}`, p.l)}${p.on ? `<div class="bd-examcount">${stepper('data-act="bd-extra"', `<output>${L.extra}</output>`, ["Fewer", L.extra > 1], ["More", L.extra < 6])}</div>` : ""}`
     : `<div class="bd-setrow">${checkbox(`data-bd-set="${p.k}" ${p.on ? "checked" : ""}`, p.l)}${p.after || ""}</div>`;
   return `<div class="bd-group bd-exam"><div class="bd-setrow">${checkbox(`data-bd-exam aria-label="All the exam's pages" ${n === ps.length ? "checked" : ""} data-mixed="${n && n < ps.length ? 1 : 0}"`, "", "", "bd-examall")}
       <button class="bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Collapse" : "Show all"}"><b>Exam pages</b><span class="bd-link">${n} of ${ps.length}${icon(open ? "up" : "down")}</span></button></div>
@@ -235,7 +234,7 @@ function bdLayout() {
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
   const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
-    ${group("", `${row("Time allowed", bdStepper("bd-time", typed ? "–" : minutes(time * 60), 5, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed]),
+    ${group("", `${row("Time allowed", stepper('data-act="bd-time"', `<output>${typed ? "–" : minutes(time * 60)}</output>`, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed], "stepper", 5),
                       L.time == null && !typed ? "" : `${typed ? "Set manually on the cover" : "Set manually"} · <button class="bd-link" data-act="bd-time" data-d="0" title="Work out the time from the marks, at the exam's pace">Use the marks</button>`)}
       ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
@@ -454,14 +453,15 @@ function bdSpaceRoom(key) {
 // a space grown past the room under its question (under: bdUnder before it grew): a new page after its part, so the
 // parts after it go to the next page and the question stays (place in booklet.js keeps it whole only to that break)
 const bdOverflows = (key, grow, under) => { if (!key.includes("@") && grow > under + 0.5) BD.pbreaks.add(key); };
+const bdSpaceSteps = (key, pt, room) => stepper(`data-act="bd-sp" data-key="${key}"`, `<span class="bd-slabel">${bdLines(pt, key)}</span>`, ["Remove a line", pt > 0], ["Add a line", room >= 1], null)   // (a line less or more,
+  + iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`);                     //  the exam's size)
 function bdSpaceHtml(key) {
   const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? parseFloat(el.style.height) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
   const first = $(`.bd-block[data-item="${id}"][data-first]`), page = el?.parentElement;
   const canBreak = !BD.breaks.has(id) && first?.parentElement === page && $$(".bd-block[data-item]", page).some(b => b.dataset.item !== id && parseFloat(b.style.top) < parseFloat(first.style.top));
   const whose = part === "q" ? `question ${bdNumbers()[id]}` : bdShown(id, part.split("@")[0]), inner = part.includes("@");
   return `<div class="bd-shandle" data-key="${key}" title="Drag to resize. Double-click to reset to the exam's size." role="separator" aria-label="${inner ? "Working space" : "Answer space"} for ${whose}"><i></i><span class="bd-shsize"></span></div>
-    <div class="bd-spill">${iconbtn("minus", "Remove a line", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>${iconbtn("plus", "Add a line", `data-act="bd-sp" data-key="${key}" data-d="1" ${room >= 1 ? "" : "disabled"}`)}
-      ${iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}
+    <div class="bd-spill">${bdSpaceSteps(key, pt, room)}
       ${inner ? "" : iconbtn("pagebreak", BD.pbreaks.has(key) ? "Remove the page break after this part" : "Start a new page after this part", `data-act="bd-pbreak" data-key="${key}" aria-pressed="${BD.pbreaks.has(key)}"`)}</div>
     <div class="bd-sfull">The page is full${canBreak ? `<button data-act="bd-break" data-id="${id}">Start Q${bdNumbers()[id]} on a new page</button>` : ""}</div>`;
 }
@@ -540,10 +540,7 @@ function bdSpacesHtml(id) {
   const keys = [...new Set($$(`.bd-space[data-item="${id}"]`).map(el => `${id}|${el.dataset.part}`))];
   return keys.map(key => {
     const part = key.split("|")[1], pt = parseFloat(bdSpaceEl(key)?.style.height) || 0, inner = part.includes("@");
-    return `<div class="bd-sprow"><span>${part === "q" ? "The question" : esc(bdShown(id, part.split("@")[0]))}${inner ? " (working space)" : ""}</span><span class="stepper">
-      ${iconbtn("minus", "Remove a line", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>
-      ${iconbtn("plus", "Add a line", `data-act="bd-sp" data-key="${key}" data-d="1" ${bdSpaceRoom(key) >= 1 ? "" : "disabled"}`)}
-      ${iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}</span></div>`;
+    return `<div class="bd-sprow"><span>${part === "q" ? "The question" : esc(bdShown(id, part.split("@")[0]))}${inner ? " (working space)" : ""}</span><span class="stepper">${bdSpaceSteps(key, pt, bdSpaceRoom(key))}</span></div>`;
   }).join("");
 }
 function bdSpacesAgain(t) {                                // (the window's rows as the pages now draw them, the button pressed focused again)

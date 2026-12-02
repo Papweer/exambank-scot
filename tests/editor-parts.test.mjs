@@ -59,7 +59,7 @@ web("details: nothing picked, the panel keeps the part last picked in; its print
   check(m1.part === m0.part + 2 && m1.ms === String(m0.part + 2) && m2.part === m0.part && m2.undo === m0.undo && !(await page.$(".dt-markpop")), "the arrow keys step them, the marking row's max mark following; Esc puts them back", [m0, m1, m2]);
   sp = await seen(page, slot);
   await page.mouse.click(sp.x, sp.y);
-  await page.click('.dt-markpop [data-mk="1"]');
+  await page.click('.dt-markpop [data-mk][data-d="1"]');
   await page.keyboard.press("Enter");
   const m3 = await marks();
   await page.keyboard.press("Control+z");

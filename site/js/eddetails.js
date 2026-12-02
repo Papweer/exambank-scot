@@ -66,7 +66,7 @@ const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Un
 const dtWhose = key => key === "q" ? "the question" : label(key);
 function dtMarksHtml(key) {                                 // (the number alone: what it counts is named beside it)
   const p = key === "q" ? ED.q : dtPart(ED.q, key), n = p.marks || 0;   
-  return `<span class="stepper">${iconbtn("minus", "Remove a mark", `data-dt-act="marks" data-k="${key}" data-d="-1" ${n ? "" : "disabled"}`)}<output aria-label="${plural(n, "mark")}">${n}</output>${iconbtn("plus", "Add a mark", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
+  return stepper(`data-dt-act="marks" data-k="${key}"`, `<output aria-label="${plural(n, "mark")}">${n}</output>`, ["Remove a mark", n], ["Add a mark"]);
 }
 // the skills it tests besides its topic: those chosen, and Add or Change for a menu of the course's, as Relationships
 // (AH Chemistry's ten as chips ran long)
@@ -212,12 +212,12 @@ const dtDepth = key => key.split(".").length - 1;
 function dtMarksAt(rect, key) {
   const now = () => (key === "q" ? ED.q : dtPart(ED.q, key))?.marks || 0;
   edBegin();
-  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${iconbtn("minus", "Remove a mark", 'data-mk="-1"')}<output aria-live="polite"></output>${iconbtn("plus", "Add a mark", 'data-mk="1"')}</span>`, "dt-markpop ed-ownkeys");
-  const out = $("output", pop), less = $('[data-mk="-1"]', pop);
+  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${stepper("data-mk", '<output aria-live="polite"></output>', ["Remove a mark"], ["Add a mark"], null)}</span>`, "dt-markpop ed-ownkeys");
+  const out = $("output", pop), less = $('[data-mk][data-d="-1"]', pop);
   const show = () => { out.textContent = plural(now(), "mark"); less.disabled = !now(); };
   const step = d => { if (d < 0 && !now()) return; dtSetMarks(ED.q, key, d); edFitRows(); edRefresh(); show(); };
   pop.onClose = edCommit;
-  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-mk]"); if (b && !b.disabled) step(+b.dataset.mk); });
+  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-mk]"); if (b && !b.disabled) step(+b.dataset.d); });
   pop.addEventListener("keydown", ev => {
     const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
     if (d) { ev.preventDefault(); step(d); }
@@ -231,7 +231,7 @@ function dtMarksAt(rect, key) {
     }
   });
   show();
-  $('[data-mk="1"]', pop).focus();
+  $('[data-mk][data-d="1"]', pop).focus();
 }
 
 // ---------- the controls ----------
