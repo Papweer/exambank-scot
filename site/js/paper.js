@@ -227,16 +227,7 @@ const bdSnapMarks = sn => { const keep = new Map(sn.keep); return sum(sn.basket,
 const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
 // A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
 // questions yet, its only way
-function bdRename(p = null) {
-  let name = p ? p.title : BD.title;
-  const done = () => bdRenameTo(p, name);
-  dialog("Rename the paper", `<label class="field wide"><span class="sr">The paper's name</span><input type="text" id="bd-rename" maxlength="200" value="${esc(name)}" autocomplete="off"></label>`,
-    [["Cancel", "", null], ["Rename", "primary", done]]);
-  const input = $("#bd-rename");
-  input.oninput = () => { name = input.value; };
-  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
-  input.focus(); input.select();
-}
+const bdRename = (p = null) => askName("Rename the paper", "The paper's name", p ? p.title : BD.title, 200, name => bdRenameTo(p, name));
 function bdRenameTo(p, raw) {
   const title = raw.trim().slice(0, 200) || "Untitled paper", clean = p && p.id === BD.current && !bdDirty();
   if (!p || p.id === BD.current) BD.title = title;

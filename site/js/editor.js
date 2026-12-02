@@ -2005,20 +2005,16 @@ function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed
   layer.className = `pop-layer ed-poplayer${keep ? " ed-keep" : ""}`;
   layer.innerHTML = `<div class="pop ${cls}" role="dialog">${content}</div>`;
   $("#app").appendChild(layer);
-  const pop = layer.firstChild, pw = pop.offsetWidth, ph = pop.offsetHeight;
-  pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, x))}px`;
-  pop.style.top = `${innerHeight - y >= ph + 12 ? y + 4 : Math.max(8, y - ph - 4)}px`;
+  const pop = layer.firstChild;
+  popBy(pop, { left: x, right: x, top: y, bottom: y });
   const opened = Date.now();                                // (the second click of the double click that opened it does not close it)
   layer.addEventListener("pointerdown", ev => { if (ev.target === layer && Date.now() - opened > ED_DBL) edPopClose(); });
   layer.addEventListener("contextmenu", ev => { ev.preventDefault(); edPopClose(); });
   return pop;
 }
 function edPop(anchor, content, cls = "") {                 // (one opened from the bars or the panel kept through a scroll: they do not
-  const r = anchor.getBoundingClientRect();                 //  scroll, as a part moved from the parts' list scrolls the page to it meanwhile)
-  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar, .ea-side")), pw = pop.offsetWidth, ph = pop.offsetHeight;
-  const below = innerHeight - r.bottom, above = r.top;
-  pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2))}px`;
-  pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
+  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar, .ea-side"));   //  scroll, as a part moved from the parts' list scrolls the page to it meanwhile)
+  popBy(pop, anchor.getBoundingClientRect(), true);
   return pop;
 }
 function edPopClose() {                                    // (the formula editor's: its session ended, its change kept; another's

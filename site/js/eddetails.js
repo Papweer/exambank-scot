@@ -177,7 +177,7 @@ function dtWindow() {
   let win = $(".dt-win", layer);
   if (!DT.top || state.page !== "edit" || !ED.q) { if (win) layer.innerHTML = ""; return; }
   const first = !win;
-  if (first) { layer.innerHTML = `<div class="scrim-layer dt-scrim"><div class="dialog dt-win" role="dialog" aria-modal="true" aria-label="This question"></div></div>`; win = $(".dt-win", layer); }
+  if (first) win = openWindow("dt-win", "This question", "", () => { DT.top = false; edPanels(); });
   const y = win.scrollTop;
   win.innerHTML = dtCardHtml();
   win.scrollTop = y;
@@ -191,7 +191,6 @@ function dtGivens() {
     if (p?.given?.length) el.replaceChildren(givenFrame(p.given, ED.q.style, Math.max(120, el.clientWidth - 16), 0));
   }
 }
-document.addEventListener("click", ev => { if (ev.target.classList?.contains("dt-scrim")) { DT.top = false; edPanels(); } });
 onRoute(to => { if (to.page !== "edit") DT.top = false; });
 
 // ---------- in the panel: a picked part's details (a lead-in: its sub-parts); a question of no parts' own ----------

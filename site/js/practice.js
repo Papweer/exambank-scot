@@ -612,9 +612,7 @@ function shownQHtml() {                                    // the question of th
 }
 function showQ(i, part) {
   PR.showQ = { i, part };
-  const layer = $("#layer");
-  layer.innerHTML = `<div class="scrim-layer" data-act="pr-showq-close" data-scrim="1"><div class="dialog pr-qwin" role="dialog" aria-modal="true" aria-label="The question">${shownQHtml()}</div></div>`;
-  drawDesks(layer);
+  drawDesks(openWindow("pr-qwin", "The question", shownQHtml(), closeQ));
 }
 function closeQ() { PR.showQ = null; $("#layer").innerHTML = ""; }
 
@@ -942,7 +940,7 @@ document.addEventListener("click", ev => {
       }]]);
     case "pr-showq": return showQ(+d.i, d.part);
     case "pr-jump": return $(`#mi-${d.i}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
-    case "pr-showq-close": if (d.scrim && ev.target !== t) return; return closeQ();
+    case "pr-showq-close": return closeQ();
     case "pr-again": { const S = d.set ? prSetOf(d.set) && prPastRun(prSetOf(d.set)) : R;   // (the same parts again; a past set's too)
       if (!S) return;
       const was = new Map(S.items.map(it => [it.id, it.parts]));

@@ -173,9 +173,8 @@ function cvEditor(ed) {
 function cvOpen() {
   CV.open = true;
   $(".cv-layer")?.remove();
-  $("#app").insertAdjacentHTML("beforeend", `<div class="scrim-layer cv-layer" data-act="cv-scrim"><div class="dialog cv-win" role="dialog" aria-modal="true" aria-label="The covers">
-    <div class="cv-whead"><h2 class="dialog-title">The covers</h2><p class="hint cv-hint">Click a cover's words to change them, or drag a detail or a paragraph to move it.</p>${btn("Reset to the exam's", "undo", { attrs: 'data-act="cv-reset"' })}${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div>
-    <div class="cv-wbody"><aside class="cv-side"></aside><div class="cv-covers"></div></div></div></div>`);
+  openWindow("cv-win", "The covers", `<div class="cv-whead"><h2 class="dialog-title">The covers</h2><p class="hint cv-hint">Click a cover's words to change them, or drag a detail or a paragraph to move it.</p>${btn("Reset to the exam's", "undo", { attrs: 'data-act="cv-reset"' })}${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div>
+    <div class="cv-wbody"><aside class="cv-side"></aside><div class="cv-covers"></div></div>`, cvClose, $("#app")).parentElement.classList.add("cv-layer");
   cvDraw();
   cvSizer?.disconnect();
   cvSizer = new ResizeObserver(() => { cvSize(); cvFit(); });
@@ -431,7 +430,6 @@ document.addEventListener("click", ev => {
   if (t && t.type !== "checkbox") switch (t.dataset.act) {
     case "cv-open": return cvOpen();
     case "cv-done": return cvClose();
-    case "cv-scrim": if (ev.target === t) cvClose(); return;
     case "cv-addmenu": return cvAddMenu(t);
     case "cv-addfield": closePop(); return cvTurn(t.dataset.v, true);
     case "cv-unfield": return cvTurn(t.dataset.v, false);

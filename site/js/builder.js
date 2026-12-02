@@ -347,13 +347,12 @@ function bdOpenLink(payload) {                             // a shared paper: a 
 
 function bdShareWindow() {
   const own = bdOwnQuestions(), link = own ? "" : bdLink();
-  $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-shareclose" data-scrim="1"><div class="dialog bd-sharewin" role="dialog" aria-modal="true" aria-labelledby="bd-share-t">
-    <h2 class="dialog-title" id="bd-share-t">Share “${esc(BD.title)}”</h2>
+  openWindow("bd-sharewin", "#bd-share-t", `<h2 class="dialog-title" id="bd-share-t">Share “${esc(BD.title)}”</h2>
     ${own ? `<p>This paper contains custom questions, so it is shared as a file.</p><div class="row">${btn("Download the paper file", "download", { kind: "primary", attrs: 'data-act="bd-sharefile"' })}</div>`
       : `<p>The link opens a copy of this paper in the builder.</p><div class="bd-qr" id="bd-qr"><span class="hint">Creating the QR code…</span></div>
         ${linkRowHtml(link)}
         <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
-    <div class="dialog-actions">${btn("Close", "", { kind: own || !navigator.share ? "primary" : "", attrs: 'data-act="bd-shareclose"' })}${own || !navigator.share ? "" : btn("Share…", "share", { kind: "primary", attrs: 'data-act="bd-sheet"' })}</div></div></div>`;
+    <div class="dialog-actions">${btn("Close", "", { kind: own || !navigator.share ? "primary" : "", attrs: 'data-act="bd-shareclose"' })}${own || !navigator.share ? "" : btn("Share…", "share", { kind: "primary", attrs: 'data-act="bd-sheet"' })}</div>`);
   if (!own) qrInto("#bd-qr", link, 200);
 }
 
@@ -384,12 +383,11 @@ function bdPrintWindow() {
   const row = d => { const n = bdDocCount(d), over = bdDocOver(d);
     return checkbox(`data-bd-print="${d.key}" ${BD.printing.has(d.key) ? "checked" : ""}`, `<b>${d.name}</b>${over.length ? `<small class="bd-printover">${over.length > 1 ? "Pages" : "Page"} ${over.join(", ")} ${over.length > 1 ? "run" : "runs"} past the page</small>` : ""}`,
       `<span class="count">${plural(n, "page")}</span>`); };
-  $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-printclose" data-scrim="1"><div class="dialog bd-printwin" role="dialog" aria-modal="true" aria-labelledby="bd-print-t">
-    <h2 class="dialog-title" id="bd-print-t">Print</h2>
+  openWindow("bd-printwin", "#bd-print-t", `<h2 class="dialog-title" id="bd-print-t">Print</h2>
     <div class="bd-printlist">${docs.map(row).join("")}</div>${bdMapsHtml()}
     <div class="bd-field"><h3 class="fgroup-title">Download as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: BD.pdfFiles === "each"
-      ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div></div></div>`;   // (a PDF for each: a menu of the documents, each its own print job)
+      ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div>`, bdPrintClose);   // (a PDF for each: a menu of the documents, each its own print job)
 }
 // The paper's maps (Geography's Ordnance Survey maps), each a PDF of its own at its printed size
 // (docs/site/pages.md, "Export, keeping and sharing"): listed under the documents, never printed with them on A4
@@ -974,6 +972,7 @@ document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false;
 // ---------- actions ----------
 const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };
 const bdCloseLayer = () => { $("#layer").innerHTML = ""; };
+const bdPrintClose = () => { BD.docs = BD.pdfJob = null; bdCloseLayer(); };
 document.addEventListener("click", ev => {
   if (state.page !== "build") return;
   const row = ev.target.closest(".bd-crow");
@@ -991,7 +990,6 @@ document.addEventListener("click", ev => {
   if (t?.closest(".pop") && $("#main").contains(state.popAnchor)) closePop();   // (a menu of the page's done, or a window opened from it; the bar's own stay open)
   if (!t?.dataset.act?.startsWith("bd-") || t.disabled) return;
   const d = t.dataset;
-  if (d.scrim && ev.target !== t) return;                  // (a window's own clicks, not its backdrop's)
   switch (d.act) {
     case "bd-side": BD.sideOpen = !BD.sideOpen; return bdClass();
     case "bd-undo": return bdUndo(+d.d);
@@ -1020,7 +1018,7 @@ document.addEventListener("click", ev => {
       BD.book = d.v; return bdMarkShown();
     }
     case "bd-printwin": BD.docs = BD.printing = null; return bdPrintWindow();
-    case "bd-printclose": BD.docs = BD.pdfJob = null; return bdCloseLayer();
+    case "bd-printclose": return bdPrintClose();
     case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
     case "bd-printmenu": return openPop(t, `<div class="pop-list">${BD.docs.filter(x => BD.printing.has(x.key)).map(x => popItem(`data-act="bd-printone" data-key="${x.key}"`, `Print ${bdPrintName(x)}`, "print")).join("")}</div>`);
     case "bd-printone": closePop(); return bdPrint([d.key]);  // (one document, the window open for the next)

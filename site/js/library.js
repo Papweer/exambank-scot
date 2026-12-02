@@ -166,8 +166,7 @@ function lbDeleteNow(keys) {
 // name as made; the editor's copy of it, if it is the one last opened there, named with it
 function lbRenameQuestion(id) {
   const e = C.byId[id];
-  let name = bkName(C.q[id]) || bkDefaultLabel(e, true);
-  const done = async () => {
+  const done = async name => {
     const v = name.trim().slice(0, 120), now = v === bkDefaultLabel(e, true) || v === bkDefaultLabel(e, false) ? "" : v;
     if (now === bkName(C.q[id])) return;
     await bkRename(id, now);
@@ -178,12 +177,8 @@ function lbRenameQuestion(id) {
     }
     redraw();
   };
-  dialog("Rename the question", `<label class="field wide"><span class="sr">The question's name</span><input type="text" id="lb-qrename" maxlength="120" value="${esc(name)}" autocomplete="off"></label>
-    <p class="hint">If left empty, its original name is used: ${esc(bkDefaultLabel(e, true))}.</p>`, [["Cancel", "", null], ["Rename", "primary", done]]);
-  const input = $("#lb-qrename");
-  input.oninput = () => { name = input.value; };
-  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
-  input.focus(); input.select();
+  askName("Rename the question", "The question's name", bkName(C.q[id]) || bkDefaultLabel(e, true), 120, done,
+    `<p class="hint">If left empty, its original name is used: ${esc(bkDefaultLabel(e, true))}.</p>`);
 }
 async function lbDuplicate(key) {
   const [kind, id] = key.split(":");
@@ -214,7 +209,6 @@ document.addEventListener("click", ev => {
   if (t?.dataset.act === "bd-open") { if (t.closest(".pop")) closePop(); return bdOpenPaper(t.dataset.v); }   // (the builder's own handler is for its page)
   if (!t?.dataset.act?.startsWith("lb-")) return;
   const d = t.dataset;
-  if (d.scrim && ev.target !== t) return;
   if (t.closest(".pop")) closePop();
   const qIds = () => [...LB.picked].filter(k => k.startsWith("q:")).map(k => k.slice(2));
   switch (d.act) {

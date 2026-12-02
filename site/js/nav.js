@@ -109,14 +109,18 @@ function openPop(anchor, content, cls = "") {
   setActiveNav();
   layer.querySelector(".pop :is(button, a)")?.focus({ preventScroll: true });
 }
-function placePop(anchor) {                                // (under its button, or above it where there is more room there)
+function placePop(anchor) {
   const pop = $(".pop");
-  if (!pop || state.mode === "phone" || pop.classList.contains("screen-pop")) return;
-  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, edge = innerWidth - 8;
-  const left = r.left + w > edge ? Math.max(8, Math.min(r.right, edge) - w) : r.left;
-  const below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;
+  if (pop && state.mode !== "phone" && !pop.classList.contains("screen-pop")) popBy(pop, anchor.getBoundingClientRect());
+}
+// A popover by what opened it (r: its box, or a point's): under it, or over it where there is more room there, no
+// taller than that room (scrolling inside); from its left edge, or its right where the screen ends first (centre: its
+// middle), within the screen. The site's and the editor's
+function popBy(pop, r, centre = false) {
+  const w = pop.offsetWidth, edge = innerWidth - 8, below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;
+  const x = centre ? r.left + r.width / 2 - w / 2 : r.left + w > edge ? Math.min(r.right, edge) - w : r.left;
   pop.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
-  Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${left}px` });
+  Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${Math.max(8, Math.min(edge - w, x))}px` });
 }
 function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
 const popHooks = [];                                       // (what a page's own popover ends when the site's close: the formula editor's session)

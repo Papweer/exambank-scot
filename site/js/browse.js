@@ -227,7 +227,7 @@ function renderMore() {                                    // (kept open across 
   const st = fxPage();
   if (!st?.more) { if (w) { w.remove(); giveFocusBack($('[data-act="f-more"]')); } return; }   // (closed: the focus back on All filters)
   const opening = !w;
-  if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="f-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
+  if (!w) { w = openWindow("b-mw-box", "All filters", "", () => { st.more = false; renderMore(); }, $("#app")).parentElement; w.classList.add("b-mw"); }
   w.dataset.fx = st === B ? "b" : "pr";
   const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body", box).map(el => el.scrollTop);
   const found = keepingCaret(box, () => {
@@ -392,7 +392,7 @@ function renderModal() {
     return;
   }
   const opening = !m;
-  if (!m) { m = html(`<div class="scrim-layer b-modal" data-act="b-close-scrim"><div class="dialog b-modal-box" role="dialog" aria-modal="true" aria-label="The question"></div></div>`).firstChild; $("#app").appendChild(m); }
+  if (!m) { m = openWindow("b-modal-box", "The question", "", () => { B.preview = null; updateResults(); }, $("#app")).parentElement; m.classList.add("b-modal"); }
   const box = $(".b-modal-box", m);
   box.classList.toggle("with-sheets", sideOpen(B.preview, pvSides(C.byId[B.preview])));   // (wider: the sheets beside the question)
   keepingFocus(box, () => { box.innerHTML = modalHtml(); });
@@ -756,7 +756,6 @@ document.addEventListener("click", ev => {
     case "f-clear": st.sel = {}; if (st === B) clearSearch(); return fxChanged(st);
     case "f-more": st.more = true; return renderMore();
     case "f-more-close": st.more = false; return renderMore();
-    case "f-more-scrim": if (ev.target === t) { st.more = false; renderMore(); } return;
   }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "f-rel-q") { const st = fxOf(ev.target); st.relQ = ev.target.value; fxRedraw(st); } });
@@ -791,7 +790,6 @@ document.addEventListener("click", ev => {
     case "b-open": if (t.tagName === "A" && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (the browser's: a tab or a window)
       ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
     case "b-close": B.preview = null; return updateResults();
-    case "b-close-scrim": if (ev.target === t) { B.preview = null; updateResults(); } return;
     case "b-step": {
       const items = results(), i = items.findIndex(x => x.id === B.preview), next = items[i + +d.d];
       if (next) { B.preview = next.id; B.previewTab = "question"; B.pageNo = Math.floor((i + +d.d) / PAGE_SIZE); renderModal(); }   // (closed: the list at its page)

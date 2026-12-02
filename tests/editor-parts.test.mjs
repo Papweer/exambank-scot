@@ -343,8 +343,8 @@ web("rename: a question renamed and saved is called by its name; My library's Re
   const rename = async name => {
     await page.click(`[data-lb-open="q:${id}"] [data-act="lb-menu"]`);
     await page.click('.pop [data-act="lb-qrename"]');
-    await page.fill("#lb-qrename", name);
-    await page.press("#lb-qrename", "Enter");
+    await page.fill("#dlg-name", name);
+    await page.press("#dlg-name", "Enter");
   };
   await rename("Decay again");
   assert.ok(await soon(page, id => shortLabel(C.byId[id]) === "Decay again" && ED.q.meta.summary === "Decay again" && !edDirty(), id), "My library's Rename names it, the editor's copy with it");

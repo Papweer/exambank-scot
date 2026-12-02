@@ -693,17 +693,29 @@ function focusHeading(main) {
   h.tabIndex = -1;
   h.focus({ preventScroll: true });
 }
+// A window: its scrim, a click on which closes it (as Esc does #layer's: app.js), and its box, named (name: its words,
+// or "#id", the heading inside it that names it); in #layer, or the page's own (into: #app, the bars staying in use
+// beside it) -> the box
+function openWindow(cls, name, body, close = () => { $("#layer").innerHTML = ""; }, into = $("#layer")) {
+  const scrim = html(`<div class="scrim-layer"><div class="dialog ${cls}" role="dialog" aria-modal="true" ${name.startsWith("#") ? `aria-labelledby="${name.slice(1)}"` : `aria-label="${esc(name)}"`}>${body}</div></div>`).firstChild;
+  scrim.addEventListener("click", ev => { if (ev.target === scrim) close(); });
+  if (into.id === "layer") into.replaceChildren(scrim); else into.appendChild(scrim);
+  return scrim.firstChild;
+}
 function dialog(title, body, actions = [["Close", "primary", null]]) {
-  const layer = $("#layer"), opener = document.activeElement;
-  layer.innerHTML = `<div class="scrim-layer" data-close="1"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-    <h2 class="dialog-title" id="dlg-title">${esc(title)}</h2><div class="dialog-body">${body}</div>
-    <div class="dialog-actions">${actions.map(([l, c], k) => `<button class="btn ${c}" data-dlg="${k}"><span class="lbl">${esc(l)}</span></button>`).join("")}</div></div></div>`;
-  layer.firstChild.addEventListener("click", ev => {
-    if (ev.target.dataset.close) { layer.innerHTML = ""; return giveFocusBack(opener); }
-    const b = ev.target.closest("[data-dlg]");
-    if (b) { const fn = actions[+b.dataset.dlg][2]; layer.innerHTML = ""; giveFocusBack(opener); fn?.(); }
-  });
-  layer.querySelector("[data-dlg]")?.focus();
+  const layer = $("#layer"), opener = document.activeElement, shut = () => { layer.innerHTML = ""; giveFocusBack(opener); };
+  const box = openWindow("", "#dlg-title", `<h2 class="dialog-title" id="dlg-title">${esc(title)}</h2><div class="dialog-body">${body}</div>
+    <div class="dialog-actions">${actions.map(([l, c], k) => `<button class="btn ${c}" data-dlg="${k}"><span class="lbl">${esc(l)}</span></button>`).join("")}</div>`, shut);
+  box.addEventListener("click", ev => { const b = ev.target.closest("[data-dlg]"); if (b) { shut(); actions[+b.dataset.dlg][2]?.(); } });
+  box.querySelector("[data-dlg]")?.focus();
+}
+// A window asking for a name (Rename): Enter or Rename keeps it, done(the words typed)
+function askName(title, what, value, max, done, hint = "") {
+  dialog(title, `<label class="field wide"><span class="sr">${esc(what)}</span><input type="text" id="dlg-name" maxlength="${max}" value="${esc(value)}" autocomplete="off"></label>${hint}`,
+    [["Cancel", "", null], ["Rename", "primary", () => done(input.value)]]);
+  const input = $("#dlg-name");
+  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(input.value); } };
+  input.focus(); input.select();
 }
 // Tab kept inside a window (the last one opened, over any other), from its last control to its first and back
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
