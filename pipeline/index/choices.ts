@@ -12,21 +12,21 @@ const OR_REACH = 60;                // pt: an "or" over a choice's second headin
 const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;
 const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
-export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;
-const EITHER_RUN = /\beither\s+questions\s+(\p{Nd}{1,2})\s*\(a\)\s*[-–—]\s*(?:\p{Nd}{1,2})?\s*\([a-z]\)\s+or\s+(?:questions\s+)?(\p{Nd}{1,2})\s*\(a\)/giu;
+export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;   // (a title after a number: Higher Psychology's "Question 3 — depression OR Question 4 — memory …")
+const EITHER_RUN = /\beither\s+questions\s+(\p{Nd}{1,2})\s*\(a\)\s*[-–—]\s*(?:\p{Nd}{1,2})?\s*\([a-z]\)\s+or\s+(?:questions\s+)?(\p{Nd}{1,2})\s*\(a\)/giu;   // (each way a run of its parts: N5 Philosophy 2022's "either questions 3(a) – 3(c) or 4(a) – 4(c)")
 export const FROM_LIST = /\bAttempt\s+(?:Question\s+\p{Nd}{1,2}\s+and\s+)?(ONE|TWO|THREE|FOUR)\s+(?:other\s+)?(?:questions?\s+)?from\s+(?:Questions?\s+)?(Q?\p{Nd}{1,2}(?:\s*(?:,|or|and)\s*Q?\p{Nd}{1,2})+)/giu;
 export const ANY_OF_REST = /\bAttempt\s+Questions?\s+(\p{Nd}{1,2}(?:\s+and\s+\p{Nd}{1,2})*)\s+and\s+any\s+(ONE|TWO|THREE|FOUR)\s+from\s+the\s+following\b/iu;
 export const ALL_ON = /^Attempt\s+ALL\s+questions\s+on\s+(?:either\s+)?(.+?)\s+or\s+ALL\s+questions\s+on\s+(.+?)\.?$/i;
-/** the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
- *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's: a part
+/** G14: the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
+ *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's (G15): a part
  *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
  *  paper, printed under no section), "Attempt ONE Section" (the cover's too) over the paper's sections */
 export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads: Heading[]): Choice[] {
-  // scopes: what a rule has read, "n2" a section, "p1" a paper
-  const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>(), scopes = new Set<string>();
+  const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>(), scopes = new Set<string>();   // (scopes: what a
+                                                    // rule has read, "n2" a section, "p1" a paper)
   const text = Array.from({ length: ix.pages }, (_, p) => (COVER_TOTAL.test(ix.text(p)) ? "" : ix.text(p)));
   const partAt = (p: number) => (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part ?? 1;
-  const listed = (p: number, k: number, ns: number[]) => {
+  const listed = (p: number, k: number, ns: number[]) => {   // (a choice naming its questions, a cover's too: each list once)
     const part = partAt(p), key = `${part}|${ns.join("|")}`;
     if (seen.has(key)) return;
     seen.add(key); for (const n of ns) paired.add(`${part}|${n}`);
@@ -38,25 +38,24 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     for (const m of t.matchAll(EITHER_LIST)) listed(p, 1, [...m[0].matchAll(/\bQuestion\s+(\p{Nd}{1,2})/giu)].map((n) => Number(n[1])));
     for (const m of t.matchAll(EITHER_RUN)) listed(p, 1, [Number(m[1]), Number(m[2])]);
     for (const m of t.matchAll(FROM_LIST)) listed(p, COUNTS[m[1]!.toUpperCase()]!, numbers(m[2]!));
-    const rest = ANY_OF_REST.exec(t);
+    const rest = ANY_OF_REST.exec(t);               // (N5 Health and Food Technology's: the paper's others, its questions those all answer)
     if (rest) { const must = numbers(rest[1]!), part = partAt(p); listed(p, COUNTS[rest[2]!.toUpperCase()]!, questions.filter((q) => q.part === part && !must.includes(q.q)).map((q) => q.q)); }
   }
-  // "Attempt Question 5 and ONE other question": the rest of its section but the one all answer
-  starts.forEach((s) => {
-    const plus = /\bAttempt\s+Question\s+(\p{Nd}{1,2})\s+and\s+(ONE|TWO|THREE)\s+others?\b/iu.exec(s.rubric);
+  starts.forEach((s) => {                         // ("Attempt Question 5 and ONE other question": the rest of its section
+    const plus = /\bAttempt\s+Question\s+(\p{Nd}{1,2})\s+and\s+(ONE|TWO|THREE)\s+others?\b/iu.exec(s.rubric);   //  but the one all answer)
     if (plus) {
       const qs = questions.filter((q) => q.section === s.n && String(q.q) !== plus[1] && !paired.has(`${q.part}|${q.q}`)), k = COUNTS[plus[2]!.toUpperCase()]!;
       if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }
       return;
     }
-    // not History's "one question from the Part you have chosen": its own rule, below
-    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b)/i.exec(s.rubric);
+    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b)/i.exec(s.rubric);   // (not History's
+                                                    // "one question from the Part you have chosen": its own rule, below)
     if (!m) return;
     const qs = questions.filter((q) => q.section === s.n && !paired.has(`${q.part}|${q.q}`));
     const k = COUNTS[m[1]!.toUpperCase()]!;
-    if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }
-  });
-  // each question's heading above it, of a kind, by its place in the heads list
+    if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }   // (its section
+  });                                                                                                          //  read: no other rule's)
+  // (G15) each question's heading above it, of a kind, by its place in the heads list
   const at = (q: Question, kind: Heading["kind"]) => heads.filter((h) => h.kind === kind && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
   const groupsBy = (qs: Question[], kind: Heading["kind"]) => {
     const g = new Map<Heading | undefined, number[]>();
@@ -71,33 +70,28 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     const k = COUNTS[m[1]!.toUpperCase()]!;
     if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
   });
-  // "Attempt ONE part" (a cover's too), or "EITHER Part A OR Part B": its section's parts, the section named on the
-  // line above it or printed before it, else the paper's
-  for (let p = 0; p < ix.pages; p++) {
-    if (!ONE_PART.test(ix.text(p))) continue;
-    const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));
-    lines.forEach((line, i) => {
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt ONE part" (a cover's too: N5 History prints it only there,
+    if (!ONE_PART.test(ix.text(p))) continue;     //  under each section), or "EITHER Part A OR Part B": its section's parts, the
+    const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));   // section named on the line above it
+    lines.forEach((line, i) => {                  //  or printed before it, else the paper's
       if (!ONE_PART.test(line.text) || !/^Attempt\b/i.test(line.text.trim())) return;
       const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
       const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
-      // a cover's line above its sections' list is left to the sections' own rubrics
-      if (!named && !sec && heads.some((h) => h.kind === "section")) return;
-      const key = named ? `n${named}` : sec ? `n${sec.key}` : "paper";
+      if (!named && !sec && heads.some((h) => h.kind === "section")) return;   // (a cover's line above its sections' list: the
+      const key = named ? `n${named}` : sec ? `n${sec.key}` : "paper";            //  sections' own rubrics say, Higher 2015)
       if (scopes.has(key)) return;
       scopes.add(key);
       const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
-      // the question all answer is in neither part, though printed after the last
-      const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];
-      for (const q of questions) if (inSection(q) && String(q.q) === shared) { delete q.context?.part; delete q.partKey; }
+      const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];   // (N5 Modern Studies': either part, and the question all answer,
+      for (const q of questions) if (inSection(q) && String(q.q) === shared) { delete q.context?.part; delete q.partKey; }   //  in neither part, though printed after the last)
       const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)) && String(q.q) !== shared);
       const of = groupsBy(qs, "part");
-      // within one of the series' parts: each context is numbered afresh
-      if (of.length > 1 && new Set(qs.map((q) => q.part)).size === 1) out.push({ part: qs[0]!.part, k: 1, of });
+      if (of.length > 1 && new Set(qs.map((q) => q.part)).size === 1) out.push({ part: qs[0]!.part, k: 1, of });   // (within one
+                                                    // of the series' parts: N5 History 2014-17 numbers each context afresh)
     });
   }
-  // "Attempt one question from the Part you have chosen": one part of its section, one question of the part
-  for (let p = 0; p < ix.pages; p++) {
-    const lines = linesOf(ix.page(p));
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt one question from the Part you have chosen": one part of its
+    const lines = linesOf(ix.page(p));            //  section, one question of the part (Higher 2015-18's essay sections)
     lines.forEach((line, i) => {
       if (!/^Attempt\s+ONE\s+question\s+from\s+the\s+Part\s+you\s+have\s+chosen/i.test(line.text.trim())) return;
       const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
@@ -108,11 +102,10 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       for (const g of of) if (g.length > 1) out.push({ part: qs[0]!.part, k: 1, of: g.map((n) => [n]) });
     });
   }
-  // "Answer any two questions" on a paper of no sections, over the questions of the paper the page opens
-  if (!ix.series.sections) for (let p = 0; p < ix.pages; p++) {
-    for (const line of linesOf(ix.page(p))) {
-      const m = /^(?:Attempt|Answer)\s+any\s+(ONE|TWO|THREE|FOUR)\s+questions?\.?$/i.exec(line.text.trim());
-      if (!m) continue;
+  if (!ix.series.sections) for (let p = 0; p < ix.pages; p++) {   // ("Answer any two questions" on a paper of no sections:
+    for (const line of linesOf(ix.page(p))) {                        //  old Higher Geography's Paper 2, its cover's) over the
+      const m = /^(?:Attempt|Answer)\s+any\s+(ONE|TWO|THREE|FOUR)\s+questions?\.?$/i.exec(line.text.trim());   // questions of the
+      if (!m) continue;                                              // paper the page opens
       const part = (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part, key = `p${part}`;
       if (part === undefined || scopes.has(key)) continue;
       scopes.add(key);
@@ -120,10 +113,8 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       if (qs.length > k) out.push({ part, k, of: qs.map((q) => [q.q]) });
     }
   }
-  // "Attempt ALL questions on DESCARTES or ALL questions on HUME": the section's questions under one line and the
-  // other's
-  for (let p = 0; p < ix.pages; p++) {
-    const lines = linesOf(ix.page(p));
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt ALL questions on DESCARTES or ALL questions on HUME": the section's
+    const lines = linesOf(ix.page(p));            //  questions under one line and the other's, those two names' (Higher Philosophy)
     for (const line of lines) {
       const m = ALL_ON.exec(line.text.trim());
       if (!m) continue;
@@ -136,8 +127,7 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       const a = qs.filter((q) => !after(q, split!)).map((q) => q.q), b = qs.filter((q) => after(q, split!)).map((q) => q.q);
       if (a.length && b.length && !out.some((c) => c.of[0]![0] === a[0] && c.of[1]?.[0] === b[0])) out.push({ part: qs[0]!.part, k: 1, of: [a, b] });
       const before = linesOf(ix.page(split.page)).filter((l) => l.y < split.y && split.y - l.y < OR_REACH).at(-1), top = (before && /^or$/i.test(before.text.trim()) ? before.y : split.y) - 2;
-      // the second name's heading and the "or" over it are no question's
-      const last = qs.find((q) => q.q === a.at(-1));
+      const last = qs.find((q) => q.q === a.at(-1));   // (the second name's heading and the "or" over it are no question's: Higher Philosophy 2021 Q16's foot)
       if (last) {
         last.regions = last.regions.flatMap((r) => (r.page !== split!.page || r.rect[3] <= top ? [r] : r.rect[1] >= top ? [] : [{ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], top] as Region["rect"] }]));
         last.text = last.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
@@ -150,15 +140,15 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     const of = [m[1]!, m[2]!].map((key) => questions.filter((q) => at(q, "section")?.key === key).map((q) => q.q));
     if (of.every((g) => g.length)) { out.push({ part: questions[0]!.part, k: 1, of }); break; }
   }
-  if (ONE_SECTION.test(ix.text(0)) || text.some((t) => ONE_SECTION.test(t))) {
+  if (ONE_SECTION.test(ix.text(0)) || text.some((t) => ONE_SECTION.test(t))) {   // (AH Classical Studies' cover: "Choose ONE section.")
     const of = groupsBy(questions, "section");
     if (of.length > 1) out.push({ part: questions[0]!.part, k: 1, of });
   }
   return out;
 }
 
-/** a question offering its (a) or (b), an "OR" alone on its line between them and no (c): such a paper prints no
- *  rubric naming them */
+/** a question offering its (a) or (b), an "OR" alone on its line between them and no (c) (N5 Modern Studies 2025-26 prints
+ *  no rubric naming them) */
 export function orBetweenParts(ix: IxDoc, q: Question): boolean {
   if (!q.regions.some((r) => /\bOR\b/.test(ix.text(r.page)))) return false;
   const lines = q.regions.flatMap((r) => linesOf(ix.page(r.page)).filter((l) => r.rect[1] <= l.y && l.y < r.rect[3])).map((l) => l.text.trim());

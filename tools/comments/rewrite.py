@@ -8,11 +8,12 @@
 Sessions running side by side each take a slot (default 1): `next` claims its files under a lock, so no two slots get
 the same file, and a slot's `next` gives back whatever that slot claimed and did not apply.
 
-A file is written back only when its code, with comments ignored, is unchanged (esbuild's output without whitespace or
-comments for TS, JS and CSS; the AST without docstrings for Python) and its tool directives are all still there. A file
-that fails stays as it was and is listed for fixing by hand. HTML and shell files are not covered.
+A batch is written only when every file passes: its code unchanged with comments ignored (esbuild's output and the text
+without comments for TS, esbuild's output for JS and CSS, the AST without docstrings for Python), its tool directives
+all still there, and at most half its comment text kept unless the edits give a reason. HTML and shell files are not
+covered.
 """
-import ast, fcntl, io, json, os, re, subprocess, sys, tokenize
+import ast, fcntl, hashlib, io, json, os, re, subprocess, sys, tokenize
 from collections import Counter
 from contextlib import contextmanager
 
@@ -30,26 +31,27 @@ DIRECTIVE = re.compile(r"^#!|coding[:=]|@ts-|eslint|prettier-ignore|/// <referen
                        r"@type\b|@typedef|@template|@callback|@import|@satisfies|@param|@returns?\b")
 
 RULES = """\
-RULES. Delete by default: well over half of the comments go. Keep one only when a careful reader, without it, would
-likely misread or break the code: why it is done this way, a hidden constraint, an edge case or a side effect. Delete
-any that says what the code does, restates a name or a type (most comments on fields and variables), or records a
-person, a date, an audit id, a ticket, a session, an example paper, or a decision and its history.
-Keep an exported function's edge cases its signature does not show: what it gives for empty, missing or other input.
-Keep a short reason in a block left empty on purpose (an empty catch).
-Do not edit a comment for style alone: a kept comment stays as it is unless what it says needs fixing. A comment you
-write is a short, plain sentence naming its subject, placed above the line it explains, within 120 columns.
-Never touch a tool's directive (@ts-…, eslint, noqa, type: ignore, JSDoc types such as @type, @typedef, @param) or code.
+RULES
+- Delete by default: well over half of the comment text goes. Keep a comment only if, without it, a careful reader would
+  likely misread or break the code: a reason, a hidden constraint, an edge case or a side effect.
+- Delete comments that say what the code does or restate a name or type, and any person, date, id, ticket, example
+  paper or history.
+- Keep an exported function's edge cases its signature does not show, and the reason for a block left empty on purpose.
+- A comment over several lines, beside code or not, is one comment: keep it whole or rewrite it whole.
+- Leave a kept comment's wording alone. A new comment is a short plain sentence above the line it explains, within 120
+  columns.
+- Never change code or a tool directive (@ts-…, eslint, noqa, type: ignore, @type, @typedef, @param).
 
-DO: read each file below with Read, then write {edits}:
+EDITS: read each file with Read, then write {edits}:
   == path/of/file.ts
   12-14:
-  <the lines that replace lines 12 to 14, exactly as they are to stand, indentation included>
+  <the replacement lines, exactly as they will stand>
   40:
-A range with no lines after it deletes those lines. To drop a trailing comment, give its line again without it. Line
-numbers are the file's as Read shows them; ranges must not overlap. A file with no entry keeps every comment.
-Then run: python3 tools/comments/rewrite.py apply --slot {slot}
-Other sessions work in this tree at the same time: commit with the command apply prints (only this batch's files), and
-if git reports a lock or a rejected push, run it again."""
+A range with nothing after it deletes those lines; to drop a trailing comment, give the line again without it. Ranges
+use Read's line numbers and must not overlap. A file keeping over half its comment text is refused unless its entry
+starts with a line `keep-most: <reason>`; nothing is written until every file passes.
+Then run python3 tools/comments/rewrite.py apply --slot {slot} and commit with the command it prints (other sessions
+share this tree). If git reports a lock or a rejected push, run it again."""
 
 
 def load(path, default):
@@ -68,8 +70,7 @@ def save(path, data):
 
 def progress():
     prog = load(PROGRESS, {})
-    for k in ("done", "hand"):
-        prog.setdefault(k, [])
+    prog.setdefault("done", [])
     prog.setdefault("taken", {})
     return prog
 
@@ -108,8 +109,6 @@ REGEX_AFTER_WORD = {"return", "typeof", "instanceof", "in", "of", "new", "delete
 
 
 def js_comments(src):
-    # A full parser is not installed (TypeScript 7 ships no JS API). The scanner guesses regex against division from the
-    # previous token; a wrong guess shows up as a failed self-check in `next`, and that file is left for hand fixing.
     n, i, prev, braces = len(src), 0, None, []
 
     def template(i):
@@ -249,16 +248,16 @@ def cmd_next(args):
     with locked():
         prog = progress()
         prog["taken"] = {p: s for p, s in prog["taken"].items() if s != slot}
-        skip = set(prog["done"]) | set(prog["hand"]) | set(prog["taken"])
-        batch, size = [], 0
+        skip = set(prog["done"]) | set(prog["taken"])
+        batch, size = {}, 0
         for path in tracked():
             if path in skip or args and not any(path.startswith(a.rstrip("/")) for a in args):
                 continue
-            n = len(read(path))
-            if batch and size + n > budget:
+            src = read(path)
+            if batch and size + len(src) > budget:
                 break
-            batch.append(path)
-            size += n
+            batch[path] = sha(src)
+            size += len(src)
         prog["taken"].update({p: slot for p in batch})
         save(PROGRESS, prog)
     for f in (batch_file(slot), edits_file(slot)):
@@ -272,13 +271,19 @@ def cmd_next(args):
     print(rules + f"\n\nFILES ({size} characters):\n" + "\n".join(batch))
 
 
+def sha(src):
+    return hashlib.sha1(src.encode()).hexdigest()
+
+
 def parse_edits(file):
-    edits, path, cur = {}, None, None
+    edits, reasons, path, cur = {}, {}, None, None
     with open(file, encoding="utf-8") as f:
         for line in f.read().splitlines():
             if line.startswith("== "):
                 path, cur = line[3:].strip(), None
                 edits.setdefault(path, [])
+            elif path and cur is None and line.startswith("keep-most:"):
+                reasons[path] = line[10:].strip()
             elif m := re.fullmatch(r"(\d+)(?:-(\d+))?:", line):
                 if path is None:
                     sys.exit(f"edits: a range before any == path: {line!r}")
@@ -292,7 +297,7 @@ def parse_edits(file):
         for r in ranges:
             while r[2] and not r[2][-1].strip():
                 r[2].pop()
-    return edits
+    return edits, reasons
 
 
 def cmd_apply(args):
@@ -300,59 +305,60 @@ def cmd_apply(args):
     batch = load(batch_file(slot), None)
     if not batch:
         sys.exit(f"no batch in slot {slot}: run next first")
-    edits = parse_edits(edits_file(slot)) if os.path.exists(edits_file(slot)) else {}
-    stray = sorted(set(edits) - set(batch))
+    edits, reasons = parse_edits(edits_file(slot)) if os.path.exists(edits_file(slot)) else ({}, {})
+    stray = sorted((set(edits) | set(reasons)) - set(batch))
     if stray:
         sys.exit(f"edits: not in this batch: {stray}")
-    prog = {"done": [], "hand": []}
-    written = []
-    for path in batch:
+    results, refused, notes = {}, [], []
+    for path, want in batch.items():
+        src = read(path)
+        if sha(src) != want:
+            sys.exit(f"{path} changed since next; run next --slot {slot} again")
         ranges = sorted(edits.get(path, []))
-        if ranges:
-            src = read(path)
-            lines = src.split("\n")
-            bad = [r for r in ranges if not 1 <= r[0] <= r[1] <= len(lines)]
-            bad += [b for a, b in zip(ranges, ranges[1:]) if b[0] <= a[1]]
-            if bad:
-                print(f"FAILED {path}: ranges out of the file or overlapping: {[r[:2] for r in bad]}")
-                prog["hand"].append(path)
-                continue
-            for a, b, new in reversed(ranges):
-                lines[a - 1:b] = new
-            out = "\n".join(lines)
-            if canon(path, out) != canon(path, src):
-                print(f"FAILED {path}: its code would change; left as it was and listed for hand fixing")
-                prog["hand"].append(path)
-                continue
-            if directives(out) != directives(src):
-                print(f"FAILED {path}: a tool directive would change; left as it was and listed for hand fixing")
-                prog["hand"].append(path)
-                continue
-            with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
-                f.write(out)
-            written.append(path)
-            before, after = comment_size(path, src), comment_size(path, out)
-            print(f"{path}: kept {after / max(1, before):.0%} of its comment text ({before} -> {after} characters)")
-            for a, b, new in ranges:
-                for k, l in enumerate(new):
-                    if len(l) > 120:
-                        print(f"  line {a + k} of the new lines is {len(l)} columns: rewrap it to 120")
-        prog["done"].append(path)
+        lines = src.split("\n")
+        bad = [r for r in ranges if not 1 <= r[0] <= r[1] <= len(lines)]
+        bad += [b for a, b in zip(ranges, ranges[1:]) if b[0] <= a[1]]
+        if bad:
+            refused.append(f"{path}: ranges out of the file or overlapping: {[r[:2] for r in bad]}")
+            continue
+        for a, b, new in reversed(ranges):
+            lines[a - 1:b] = new
+        out = "\n".join(lines)
+        if canon(path, out) != canon(path, src):
+            refused.append(f"{path}: its code would change")
+            continue
+        if directives(out) != directives(src):
+            refused.append(f"{path}: a tool directive would change")
+            continue
+        before, after = comment_size(path, src), comment_size(path, out)
+        if before >= 300 and after > before / 2 and path not in reasons:
+            refused.append(f"{path}: keeps {after / before:.0%} of its comment text; cut more, or give keep-most: <reason>")
+            continue
+        notes.append(f"{path}: kept {after / max(1, before):.0%}" + (f" (keep-most: {reasons[path]})" if path in reasons else ""))
+        notes += [f"  {path}: a new line near {a + k} is {len(l)} columns; rewrap it to 120"
+                  for a, b, new in ranges for k, l in enumerate(new) if len(l) > 120]
+        results[path] = out if out != src else None
+    if refused:
+        print("NOTHING WRITTEN. Fix the edits file and run apply again:", *refused, sep="\n  ")
+        sys.exit(1)
+    written = [p for p, out in results.items() if out is not None]
+    for path in written:
+        with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
+            f.write(results[path])
     with locked():
         shared = progress()
-        shared["done"] += prog["done"]
-        shared["hand"] += prog["hand"]
+        shared["done"] += list(batch)
         shared["taken"] = {p: s for p, s in shared["taken"].items() if p not in batch}
         save(PROGRESS, shared)
     os.remove(batch_file(slot))
-    print(f"{len(written)} files rewritten, {len(batch) - len(written)} unchanged or failed")
+    print(*notes, sep="\n")
     if written:
         print("Commit with: git commit -m \"<message>\" -- " + " ".join(written) + " && git push")
 
 
 def cmd_status(_):
     prog = progress()
-    skip = set(prog["done"]) | set(prog["hand"])
+    skip = set(prog["done"])
     if prog["taken"]:
         print(f"taken: {len(prog['taken'])} files by slots {' '.join(sorted(set(prog['taken'].values())))}")
     left = Counter()
@@ -362,8 +368,6 @@ def cmd_status(_):
     for top, n in left.most_common():
         print(f"{n:9} {top}")
     print(f"{sum(left.values()):9} characters left")
-    if prog["hand"]:
-        print("by hand:", *prog["hand"], sep="\n  ")
     print("not covered: HTML and shell files")
 
 

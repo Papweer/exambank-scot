@@ -11,8 +11,8 @@
 // No emulation: Chromium runs at SCALE device pixels a CSS pixel itself, each page's window is sized to the column
 // it shows, and the capture is the whole window (CDP's, its fast encoding). A clip or Playwright's scale factor is
 // emulation, applied and undone around each copy: under load the copy came before Chromium had rastered the tiles
-// the emulation exposed, and the next question read a devicePixelRatio of 1. Each capture's size is checked against
-// its column's.
+// the emulation exposed (AH GC 2026 Q3, every draw of 16 on a loaded machine), and the next question read a
+// devicePixelRatio of 1. Each capture's size is checked against its column's.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +23,8 @@ import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { pathToFileURL } from "node:url";
 import { SCALE } from "../render/layers.ts";    // (the printed planes' scale: captured at it, pixel for pixel)
 
-export const PAGES = 2, BROWSERS = 3, MAX_PX = 8000;   // (MAX_PX: a column's height, the tallest window)
+export const PAGES = 2, BROWSERS = 3, MAX_PX = 8000;   // (MAX_PX: a column's height, the tallest window; N5 CS's 247
+                                    // questions drawn in 18 s on two browsers of two pages, 15 s on three, 14 s on four)
 const HOST = "http://pieces.local";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };

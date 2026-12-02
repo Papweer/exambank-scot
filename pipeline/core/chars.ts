@@ -15,8 +15,8 @@ import { ROOT } from "./root.ts";
 
 export const CLS = {
   ALPHA: 1 << 0, DIGIT: 1 << 1, DECIMAL: 1 << 2, NUMERIC: 1 << 3, SPACE: 1 << 4, UPPER: 1 << 5, LOWER: 1 << 6,
-  TITLE: 1 << 7,
-  CF: 1 << 8, IGNORABLE: 1 << 9,
+  TITLE: 1 << 7,                                   // general category Lt
+  CF: 1 << 8, IGNORABLE: 1 << 9,                   // format characters; Default_Ignorable_Code_Point
   L: 1 << 10, M: 1 << 11, N: 1 << 12, P: 1 << 13, S: 1 << 14, Z: 1 << 15, C: 1 << 16,   // the category's first letter
 } as const;
 
@@ -27,7 +27,7 @@ const NAMES: Record<string, number> = {
 };
 
 const bmp = new Uint32Array(0x10000);
-const astralStart: number[] = [], astralBits: number[] = [];
+const astralStart: number[] = [], astralBits: number[] = [];   // segments above the BMP: start code point, bits
 
 {
   // A sweep over the ranges' ends: a class's ranges never touch, so each end flips its bit, and between two ends the
@@ -81,7 +81,7 @@ export const isSelector = (c: string): boolean => c.length === 1 && c >= "\ufe00
 /** a circled number or capital, ① to ⑳, Ⓐ to Ⓩ: printed as a character in a drawn ring, set in sqa-font's own (another
  *  size by design: the checks leave a text holding one alone) */
 export const CIRCLED = /[\u2460-\u2473\u24B6-\u24CF]/;
-/** a bracket set with its x axis reversed reads as its mirror */
+/** a bracket set with its x axis reversed reads as its mirror (old Higher Biology's "}" printed as a mirrored "{") */
 export const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
 
 export const isMathAlphanumeric = (c: string): boolean => { const o = c.codePointAt(0) ?? 0; return o >= 0x1d400 && o <= 0x1d7ff; };
@@ -95,7 +95,7 @@ export function mathAlnum(c: string): { c: string; b: boolean; i: boolean } | nu
     const n = Math.floor((o - from) / each);
     if (o >= from && n < 3) return { c: plain(), b: n !== 1, i: n > 0 };
   }
-  return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;
+  return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;   // (bold digits)
 }
 
 /** a Latin or Greek letter's mathematical bold ("i" -> "𝐢"); another character as it is */

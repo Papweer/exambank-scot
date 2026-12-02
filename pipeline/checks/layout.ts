@@ -28,11 +28,13 @@ import type { Run } from "../structure/runs.ts";
 import type { Rec } from "../structure/sections.ts";
 
 const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
-const WORD_BREAK = 0.03;     // em: a gap this much past the line's tracking between two glyphs (no space) parts words
+const WORD_BREAK = 0.03;     // em: a gap this much wider than its line's tracking between two glyphs (no space)
+                                    // parts words (a line set letter-spaced is measured word by word, not letter by letter)
 export const DRIFT = 0.002;         // share of a line's width more for the word check (Word rounds its positions)
 const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
-const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's median
-                                    // were condensed
+const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
+                                    // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
+                                    // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
 
 interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
@@ -58,11 +60,11 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned = true): num
   const flush = () => { if (seg) w += layout.textWidth(seg, f, segSize, kerned) * (segSize === size ? sx : 1); seg = ""; };
   chars.forEach((c, i) => {
     const k = gs[i]!;
-    if (isSelector(c)) { if (seg) seg += c; return; }
+    if (isSelector(c)) { if (seg) seg += c; return; }   // (a sign's variant: measured with it)
     tracked += (run.track ?? 0) / 1000;
-    if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size * sx; prev = -1; return; }
-    // A glyph set at another size than its own (scaled, a small cap) is measured at the run's, as a space always is.
-    const at = run.sx !== undefined || isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;
+    if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size * sx; prev = -1; return; }   // (put back: a word space, or a fixed one)
+    const at = run.sx !== undefined || isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;   // (set at
+                                    // another size than its glyph's: scaled, a small cap; a space, the run's: N5 GC 2021 Q1's "Ø 20")
     if (drawnAs(d, k, run)) { if (seg && Math.abs(at - segSize) > 0.01) flush(); seg += c; segSize = at; prev = -1; return; }
     flush();
     if (prev >= 0 && g.font[prev] === g.font[k] && !isSpace(c)) w += (d.kern[d.names[g.font[k]!]!]?.[chars[i - 1]! + c] ?? 0) * g.size[k]!;
@@ -93,7 +95,7 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
   const close = () => {
     if (!word.length) return;
     let m = 0;
-    const own: number[] = [];
+    const own: number[] = [];                        // (its pairs' gaps beyond their kerning, em)
     word.forEach((k, i) => {
       m += g.a1[k]! - g.a0[k]!;
       if (!i) return;
@@ -131,14 +133,12 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
     const side = s.side, m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
     const names = ctx.doc(s.doc).fonts.map((f) => f.name);
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
-      ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];
+      ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
     for (const { sec, piece } of texts) {
       const pg = ctx.page(s.doc, sec.page);
       const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space };
-      // A paragraph printed unkerned (kern 0) is measured so; a formula at its printed width, as its own width is the
-      // comparison's to report.
-      const measure: Measure = (r, st) => {
-        const run = r as Run;
+      const measure: Measure = (r, st) => {           // (its paragraph's kerning: kern 0, printed unkerned; a formula at its
+        const run = r as Run;                         //  printed width: its own width is the comparison's to report, with what it carries)
         return run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run, st), st.kern !== 0) : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run, st);
       };
       const placed = layout.place(sec, style, measure);

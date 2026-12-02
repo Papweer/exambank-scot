@@ -13,10 +13,10 @@ import type { Region } from "./questions.ts";
 
 const BLOCK_GAP = 6;                // pt: a line this far under the one before starts a block; less runs on from it (a mark set
                                     // against its text's first line, its sentence going on under it)
-const OWN = /\b(?:following|below)\b|:$/i;
-const TOLD = /^(?:You\s+(?:should|must|may)\b|Use\b|Refer\b|Choose\b|In\s+your\b|[([])/;
-const NAMED = /^(?:Diagram|Figure|Table|Graph|Chart|Map|Extract|Exhibit)s?\b/;
-const NUMBERED = /^(?:Diagram|Figure|Table|Graph|Chart|Map|Extract|Exhibit)s?\s+Q(\p{Nd}{1,2})[A-Z]?\b/u;
+const OWN = /\b(?:following|below)\b|:$/i;   // (the part's words sending the reader to it: "Define the following terms.  3", bullets under)
+const TOLD = /^(?:You\s+(?:should|must|may)\b|Use\b|Refer\b|Choose\b|In\s+your\b|[([])/;   // (an instruction under its mark, the part's: "(Compare the sources …)")
+const NAMED = /^(?:Diagram|Figure|Table|Graph|Chart|Map|Extract|Exhibit)s?\b/;   // (material by its title: N5 Geography's "Diagram Q14B", text alone at times)
+const NUMBERED = /^(?:Diagram|Figure|Table|Graph|Chart|Map|Extract|Exhibit)s?\s+Q(\p{Nd}{1,2})[A-Z]?\b/u;   // (a title numbering its question: "Map Q1A")
 const FIGURE = 24;                  // pt: a drawn block at least this tall; less is a formula's bar or a rule under its line
 
 /** a band's own drawing or picture */
@@ -48,8 +48,8 @@ export function pastMark(ix: IxDoc, regions: readonly Region[], column: MarksCol
   if (!rest.length) return null;
   const text = (xs: readonly Region[]) => xs.flatMap((x) => wordsIn(ix.page(x.page), x.rect).map((w) => w.text)).join(" ").trim();
   if (!NAMED.test(text(rest)) && !rest.some((x) => x.rect[3] - x.rect[1] >= FIGURE && drawn(ix, x))) return null;   // (an instruction under its part's mark stays: "You should …", "(Compare the sources …)", "OR")
-  // material its title numbers the question's own stays, though printed after its last mark
-  if (own !== undefined && Number(NUMBERED.exec(text(rest))?.[1]) === own) return null;
+  if (own !== undefined && Number(NUMBERED.exec(text(rest))?.[1]) === own) return null;   // (material its title numbers the question's own,
+                                                    // printed after its last mark, stays: Higher Geography 2016's "Map Q1A")
   const said = [...regions.slice(0, ri), { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], foot + 1] as Region["rect"] }];
   if (OWN.test(text(said)) || OWN.test(text(up))) return null;
   const top = rest[0]!.page === r.page ? rest[0]!.rect[1] : null;

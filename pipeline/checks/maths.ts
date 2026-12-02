@@ -4,7 +4,8 @@
 // larger or smaller; and whose ink differs from the printed (look/formula.ts). The limits are tight: a difference the
 // eye sees, flagged and fixed at its root. Codes: maths-compile, maths-structure, maths-place, maths-look, maths-fine
 // (only the look's tight marks: shapes and places a little off), each formula's worst; and besides, maths-malformed:
-// what a reader sees broken (a fraction or an integral malformed, not spacing or a size), MALFORMED.
+// what a reader sees broken (the user, 2026-10-25: a fraction or an integral malformed, not spacing or a size),
+// MALFORMED.
 //   mathsCheck(ctx) -> { failures, counts: formulas, failing, malformed }
 
 import { isAlpha } from "../core/chars.ts";
@@ -27,17 +28,23 @@ export const WIDTH = 0.05;          // of its printed width (a formula over 2 em
 export const ACROSS = 0.25;         // em
 export const HEIGHT = 0.1;          // em
 export const SIZE = 1.15;
-// em: a glyph this far off its printed level is a misreading, not spacing or a size
-const MALFORMED = { dy: 0.5 } as const;
-// A glyph printed at this share of its drawn size or less and this far (em) off its line or more, drawn on its line (no
-// script's place), was printed as a script and set as text.
-export const SCRIPT_SIZE = 0.8, SCRIPT_OFF = 0.1;
-const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
+const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one that does not compile, is set otherwise than
+                                    // read, holds a glyph this far (em) off its printed level (a misreading: a power read as a
+                                    // denominator, limits as a subscript), brackets round nothing, or a letter or digit read and
+                                    // not set (the printer's loss: an arrow's label); spacing, sizes and ink a
+                                    // little otherwise are not (no ink measure tells a lost glyph from a limit or an arrow set
+                                    // otherwise; the comparison's collisions find a part read apart that the formula runs into)
+export const SCRIPT_SIZE = 0.8, SCRIPT_OFF = 0.1;   // a glyph printed at this share of its drawn size or less and this far (em)
+                                    // off its line or more, drawn on its line (no script's place): printed as a script, set as
+                                    // text. Each in the empty gap of the pairs drawn on their lines in
+                                    // the ten courses with size flags: off by 0.1 em or more, shares 0.58-0.75 (the misreadings)
+                                    // then 0.85 up; at 0.8 or less, offsets 0.089 then 0.126 up
+const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;   // a read glyph the printer must set (signs it may fold into a construct: 41 do)
 const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right(?![a-zA-Z])/;   // (never \rightarrow: "(→ B = 68)")
 const OPENS = "([", CLOSES = ")]", BRACES = "{}⎧⎨⎩⎪⎫⎬⎭";
-// A formula is malformed with a part this far (em) from what holds it, a glyph this far from its neighbours along, a
-// drawn height this many times off, or a formula set against another this far (em) from its level.
-export const OFF = { part: 0.75, along: 1.0, tall: 2.0, levels: 0.3 } as const;
+export const OFF = { part: 0.75, along: 1.0, tall: 2.0, levels: 0.3 } as const;   // of a formula malformed, each measured on the bank (2026-10-31): a part
+                                    // this far (em) from what holds it (a stack of its own a fraction printed low, Word's, stands 0.67 off); a glyph this far from
+                                    // its neighbours along; drawn this many times taller or shorter; a formula set against another this far (em) from its level
 const LABEL = 0.85;                 // of the larger's size: a lone glyph this large is no script of what stands against it
 const NEIGHBOURS = 2;               // glyphs each side of one, whose median it stands from
 
@@ -56,9 +63,9 @@ function partsOf(n: MathNode): Row[] {
   }
 }
 
-/** what a formula's tree says is broken, the print aside: a script with no base of its own, a prescript on no letter,
- *  and the brackets left open or closed (unpaired): the formula cut from its other end, left in the text, or a bar read
- *  as a bracket */
+/** what a formula's tree says is broken, the print aside: a script with no base of its own, a prescript on no letter (old
+ *  Higher 2009 scheme Q7's vector, its "0" taking the fraction over it; a formula cut before its base), and the brackets
+ *  left open or closed (unpaired): the formula cut from its other end, left in the text, or a bar read as a bracket */
 export function unsound(tree: Row): { noBase: boolean; unpaired: number } {
   let open = 0, noBase = false;
   const walk = (row: Row) => {
@@ -89,8 +96,8 @@ function strays(f: SideFormula, pg: PageModel, unseen: Uint8Array): string[] {
   const own = new Set(f.glyphs.map((g) => g.k)), g = pg.glyphs, em = 0.1 * f.size, out: string[] = [];
   const body = f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines holds them, in its formula or not)
   if (!body.length) return out;
-  // A mark past the end of a shorter part, on its line, is beside the formula, not inside it.
-  const before = (k: number) => body.some((m) => m.ink[0] >= g.ink[4 * k + 2]! - em && m.ink[1] < g.ink[4 * k + 3]! && g.ink[4 * k + 1]! < m.ink[3]);
+  const before = (k: number) => body.some((m) => m.ink[0] >= g.ink[4 * k + 2]! - em && m.ink[1] < g.ink[4 * k + 3]! && g.ink[4 * k + 1]! < m.ink[3]);   // (past the end of a shorter part, on its line: a mark beside a
+                                                      //  denominator, old AH Physics 2007 scheme Q3's (½), is beside it, not inside)
   const x0 = Math.min(...body.map((m) => m.ink[0])), y0 = Math.min(...body.map((m) => m.ink[1])), x1 = Math.max(...body.map((m) => m.ink[2])), y1 = Math.max(...body.map((m) => m.ink[3]));
   for (let k = 0; k < g.n; k++) {
     if (own.has(k) || g.dir[k] || !g.c[k]!.trim() || unseen[k] === Furn.HIDDEN || examinerMark(g.c[k]!, g.color[k])) continue;
@@ -100,15 +107,16 @@ function strays(f: SideFormula, pg: PageModel, unseen: Uint8Array): string[] {
   return out;
 }
 
-/** formulas set against one another, on rows of their own: one read apart */
+/** formulas set against one another, on rows of their own: one read apart (2018 Mechanics scheme Q2's ∫ homed on its step's
+ *  number, its fractions on theirs) */
 function apart(fs: readonly SideFormula[]): Map<SideFormula, SideFormula> {
-  const body = (f: SideFormula) => f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines stands beside them all: the lines are each a formula)
+  const body = (f: SideFormula) => f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines stands beside them all: the lines are each a formula, AH Statistics 2023 scheme Q2's)
   const out = new Map<SideFormula, SideFormula>(), ink = (f: SideFormula): Box => { const g = body(f); return [Math.min(...g.map((m) => m.ink[0])), Math.min(...g.map((m) => m.ink[1])), Math.max(...g.map((m) => m.ink[2])), Math.max(...g.map((m) => m.ink[3]))]; };
   const on = fs.filter((f) => body(f).length && !loneBracket(f.tree)).map((f) => ({ f, b: ink(f) })).sort((a, b) => a.f.page - b.f.page || a.b[0] - b.b[0]);
   for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length && on[j]!.f.page === on[i]!.f.page; j++) {
     const a = on[i]!, c = on[j]!, gap = c.b[0] - a.b[2], over = Math.min(a.b[3], c.b[3]) - Math.max(a.b[1], c.b[1]), low = Math.min(a.b[3] - a.b[1], c.b[3] - c.b[1]);
     if (gap > 0.4 * Math.max(a.f.size, c.f.size)) break;
-    const label = (f: SideFormula) => f.glyphs.length === 1 && f.size >= LABEL * Math.max(a.f.size, c.f.size);   // (a letter at full size beside a construct: an axis label)
+    const label = (f: SideFormula) => f.glyphs.length === 1 && f.size >= LABEL * Math.max(a.f.size, c.f.size);   // (a letter at full size beside a construct: a graph's axis by a label, Higher 2015 Q12's x)
     if (over >= 0.5 * low && Math.abs(a.f.baseline - c.f.baseline) >= OFF.levels * Math.max(a.f.size, c.f.size) && !label(a.f) && !label(c.f)) out.set(c.f, a.f);
   }
   return out;
@@ -120,9 +128,8 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
   const replaced = replacedFormulas(ctx);           // (one a hand fix replaced: drawn as the fix sets it)
   for (const s of claimedSides(ctx)) {
     const side = s.side;
-    // Their printed inks are made together: a page is run once.
-    const runs = formulaRuns(ctx, s).filter((r) => !replaced.has(`${side}|${s.pieces[r.f.piece]?.key}|${r.f.tex}`)), typeset = runs.filter((r) => r.typeset.ok);
-    const inks = printedInks(ctx, s.doc, typeset.map(({ f }) => ({ ...f, glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k) })));
+    const runs = formulaRuns(ctx, s).filter((r) => !replaced.has(`${side}|${s.pieces[r.f.piece]?.key}|${r.f.tex}`)), typeset = runs.filter((r) => r.typeset.ok);   // (their printed inks made together:
+    const inks = printedInks(ctx, s.doc, typeset.map(({ f }) => ({ ...f, glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k) })));   //  a page run once)
     const printed = new Map(typeset.map((r, i) => [r, inks[i]!]));
     const against = apart(runs.map((r) => r.f));
     for (const r of runs) {
@@ -141,8 +148,8 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       if (stray.length) bad.push(`"${stray.join("")}" printed inside it`);
       if (against.has(f)) bad.push(`read apart from "${against.get(f)!.tex.slice(0, 40)}"`);
       const set = new Set(f.expect.map((e) => e.k)), unset = f.glyphs.filter((g) => LETTER_OR_DIGIT.test(g.c) && !set.has(g.k));
-      // The printer dropped what the reader held: both sides' places come from it, so nothing else sees it.
-      if (unset.length) bad.push(`"${unset.map((g) => g.c).join("")}" printed but not set`);
+      if (unset.length) bad.push(`"${unset.map((g) => g.c).join("")}" printed but not set`);   // (the printer dropped what the reader
+                                                    //  held: both sides' places come from it, so nothing else sees it)
       if (!r.typeset.ok) { fail("maths-compile", `does not compile: ${r.typeset.error}`); bad.push("does not compile"); }
       else {
         const pl = places(f.expect, r.typeset, f.size, r.own.num ?? numberShare(r.style));
@@ -155,9 +162,8 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
           const dy = worst(pl.pairs.filter((p) => p.dy !== null), (p) => Math.abs(p.dy!));
           if (dy && Math.abs(dy.dy!) > HEIGHT * em) fail("maths-place", `"${dy.c}" ${(dy.dy! / em).toFixed(2)} em up or down from where printed`);
           if (dy && Math.abs(dy.dy!) >= MALFORMED.dy * em) bad.push(`"${dy.c}" ${(Math.abs(dy.dy!) / em).toFixed(2)} em off its level`);
-          // A part is measured against what holds it: a formula's baseline may be its line's.
-          const shifts = new Map(pl.shifts.map((p) => [p.place, p.dy])), holder = (p: string) => p.slice(0, Math.max(0, p.lastIndexOf("/")));
-          const part = worst(pl.shifts.filter((p) => p.place && !p.place.endsWith("rad") && shifts.has(holder(p.place))).map((p) => ({ place: p.place, dy: p.dy - shifts.get(holder(p.place))! })), (p) => Math.abs(p.dy));
+          const shifts = new Map(pl.shifts.map((p) => [p.place, p.dy])), holder = (p: string) => p.slice(0, Math.max(0, p.lastIndexOf("/")));   // (against what holds it: its
+          const part = worst(pl.shifts.filter((p) => p.place && !p.place.endsWith("rad") && shifts.has(holder(p.place))).map((p) => ({ place: p.place, dy: p.dy - shifts.get(holder(p.place))! })), (p) => Math.abs(p.dy));   //  formula's baseline may be its line's)
           if (part && Math.abs(part.dy) >= OFF.part * em) bad.push(`part ${part.place} ${(Math.abs(part.dy) / em).toFixed(2)} em off`);
           const by = pl.pairs.filter((p) => p.c !== "→").sort((a, b) => a.px - b.px), jump = worst(by.map((p, k) => ({ p, d: p.dx - median(by.slice(Math.max(0, k - NEIGHBOURS), k + NEIGHBOURS + 1).map((q) => q.dx)) })), (j) => Math.abs(j.d));
           if (jump && Math.abs(jump.d) >= OFF.along * em) bad.push(`"${jump.p.c}" ${(Math.abs(jump.d) / em).toFixed(2)} em from its neighbours`);

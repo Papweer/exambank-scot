@@ -5,7 +5,7 @@
 //     it, the next run makes it again)
 //   openWal(file) -> DatabaseSync: a database in WAL mode with a 10 s busy wait (the reports database's too)
 // Writers may be several (worker threads): WAL and a 10 s busy wait; a record is a function of its key and stamp, so
-// concurrent writers write the same bytes.
+// concurrent writers write the same bytes. (used: when a record was written.)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,8 +18,8 @@ export function openWal(file: string): DatabaseSync {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout = ${BUSY_MS}`);
-  // (the switch to WAL fails at once on a lock, whatever the busy wait: two workers opening a new cache together
-  // failed often; so it is tried again for as long as the wait would have been)
+  // (the switch to WAL fails at once on a lock, whatever the busy wait: two workers opening a new cache together failed
+  // in 107 of 200 rounds; so it is tried again for as long as the wait would have been)
   for (let waited = 0; ; waited += RETRY_MS) {
     try { db.exec("PRAGMA journal_mode = WAL"); break; } catch (e) {
       if (waited >= BUSY_MS || !/database is locked/.test((e as Error).message)) { db.close(); throw e; }

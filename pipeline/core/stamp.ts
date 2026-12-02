@@ -21,9 +21,9 @@ import { ROOT } from "./root.ts";
 const files = new Map<string, { mtime: number; size: number; hash: string }>();
 
 export const DATA = {
-  vocabulary: path.join(ROOT, "shared", "vocabulary.json"),
-  metrics: path.join(ROOT, "site", "fonts", "metrics.json"),
-  chars: path.join(ROOT, "shared", "chars.json"),
+  vocabulary: path.join(ROOT, "shared", "vocabulary.json"),   // (the face table, phrases, the installed fonts' hashes)
+  metrics: path.join(ROOT, "site", "fonts", "metrics.json"),  // (sqa-font's, sqa-serif's and sqa-code's advances and kerning)
+  chars: path.join(ROOT, "shared", "chars.json"),             // (core/chars.ts's character classes)
 } as const;
 
 export function sha256(data: string | Uint8Array): string {
@@ -50,16 +50,16 @@ const BEFORE_REGEX = new Set("(,=:[!&|?{};+-*%<>~^");
 const KEYWORDS = new Set(["return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "yield", "await"]);
 
 export function codeOf(text: string, comments?: string[]): string {
-  const out: string[] = [], n = text.length, templates: number[] = [];
+  const out: string[] = [], n = text.length, templates: number[] = [];   // (templates: the brace depth of each ${ open)
   let i = 0, prev = "", word = "", depth = 0, gap = "";
   const emit = (s: string) => { if (gap) { out.push(gap); gap = ""; } out.push(s); };
   const space = (nl: boolean) => { if (out.length) gap = nl || gap === "\n" ? "\n" : " "; };
-  const literal = (end: string, from: number): number => {
+  const literal = (end: string, from: number): number => {          // (a string to its closing quote: escapes kept)
     let j = from + 1;
     while (j < n && text[j] !== end && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
     return Math.min(j + 1, n);
   };
-  const template = (from: number): number => {
+  const template = (from: number): number => {                      // (to its closing backtick, or the start of ${ at j)
     let j = from;
     while (j < n && text[j] !== "`" && !(text[j] === "$" && text[j + 1] === "{")) j += text[j] === "\\" ? 2 : 1;
     return j;
