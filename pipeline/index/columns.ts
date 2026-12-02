@@ -6,8 +6,8 @@
 //   cutRegions(ms, regions, kept) -> problems: each region in its page's table cut to the kept range; a word crossing a
 //     cut, named
 // The column runs only down its table, between the grid's first and last borders: a region wholly above or under it
-// keeps its width (old Higher Physics 2007 MS Q30's last "(½)", printed over the next page's table, across the rule's
-// place). A page that prints no titles (a row run on from the page before) takes the column of the nearest page above that
+// keeps its width (a last "(½)" printed over the next page's table, across the rule's place). A page that prints no
+// titles (a row run on from the page before) takes the column of the nearest page above that
 // prints one, where its grid has the same two rules; a middle column (none known) fails, as does a scheme page with
 // regions and no column found, or a title found on no page: a setting is never ignored in silence.
 

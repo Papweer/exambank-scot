@@ -20,11 +20,9 @@ import { ROOT } from "./root.ts";
 
 export interface Fixed {
   text: string; where: "start" | "whole" | "anywhere"; until?: string;
-  choice?: "lettered" | "named";                  // (a direction giving a choice: the question its first number names answered
-                                                  //  by one of its lettered parts, or those its numbers name by one of A and B)
-  pages?: true;                                   // (a direction sending the questions its numbers name to the answer pages
-}                                                 //  after the paper's questions: "… on the following pages", or in its next
-                                                  //  sentence, Higher Environmental Science 2016-18's)
+  choice?: "lettered" | "named";
+  pages?: true;
+}
 interface VocabularyFile {
   faces: { match: string; family: string }[];
   labels: { letter: string; roman: string; capital: string; subroman: string };
@@ -33,33 +31,31 @@ interface VocabularyFile {
   fixed: Fixed[];
   acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string; contents: string;
   workingNote: string;
-  references: { files: Record<string, string> };   // the installed fonts the run compares against (core/fonts.ts)
-  index: {                                        // the index's phrases: regular expressions on a
-    cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
+  references: { files: Record<string, string> };
+  index: {
+    cover: string; paperTwo: string; paperTwoWith: string; blank: string;
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
-    answerPage: string;                           // an answer page's heading, its furniture's words ("SPACE FOR ANSWERS")
-    questionWord: string;                         // a heading's word before its number, "Question 3" (questions.ts, G13)
-    alternatives: string;                         // a question answered by one of its alternatives, "Attempt either A or B"
-    grid: string;                                 // an answer grid's page of instructions, its sample question
-    maxMark: string; innerMargin: string;         // a scheme's Max mark column's title, compact (index/doc.ts, schemegrid.ts);
-                                                  // old Higher Physics' "Inner margin", its marks by part (doc.ts)
-    schemeCover: string;                          // a word of Paper 2's scheme cover, beside paperTwo (scheme.ts)
-  };                                              // (docs/converter/2_index.md, "Questions")
-  stamp: { start: string; site: string; end: string };   // the copy's stamp in a page's margin (scotpapers.com's): its
-                                                  // first words, the site it names, its last word
-  commands: {                                     // the site's command words by subject family (tools/sitequestion.ts)
+    answerPage: string;
+    questionWord: string;
+    alternatives: string;
+    grid: string;
+    maxMark: string; innerMargin: string;
+    schemeCover: string;
+  };
+  stamp: { start: string; site: string; end: string };
+  commands: {
     after: string[];
     families: Record<string, { verbs: [string, string][]; after?: string[] }>;
   };
 }
 type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "contents" | "workingNote";
 export interface Vocabulary extends VocabularyFile {
-  fixedPatterns: { entry: Fixed; re: RegExp; whole: RegExp }[];   // (whole: the phrase and nothing more, for one over two rows)
-  choicePatterns: { entry: Fixed; re: RegExp }[];  // the choice directions, each # a group
-  pagesPatterns: RegExp[];                        // the directions to the answer pages, anywhere in a row, each # a group
-  anyFixed: RegExp;                               // any of them (most rows match none)
-  titleWords: string[][];                         // titles, lower case
-  titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
+  fixedPatterns: { entry: Fixed; re: RegExp; whole: RegExp }[];
+  choicePatterns: { entry: Fixed; re: RegExp }[];   // each # a group
+  pagesPatterns: RegExp[];                          // each # a group
+  anyFixed: RegExp;                                 // most rows match none of them
+  titleWords: string[][];
+  titleSet: Set<string>;
   re: Record<Patterns, RegExp>;
 }
 
@@ -76,8 +72,7 @@ export function compact(text: string): string {
 /** text as a regular expression's literal */
 export const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
-/** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash (a minus too: Higher Mathematics 2015's
- *  "Total marks − 60") */
+/** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash (a minus too) */
 function phrase(entry: Fixed, numbers = false): RegExp {
   const body = [...compact(entry.text)].map((c) => c === "#" ? (numbers ? "(\\d+)" : "\\d+") : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―−-]"
     : escaped(c)).join("");
@@ -108,8 +103,7 @@ export function vocabulary(course?: Course): Vocabulary {
     fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry), whole: phrase({ ...entry, where: "whole" }) })),
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
     choicePatterns: file.fixed.filter((entry) => entry.choice).map((entry) => ({ entry, re: phrase(entry, true) })),
-    pagesPatterns: file.fixed.filter((entry) => entry.pages).map((entry) => phrase({ ...entry, where: "anywhere" }, true)),   // (after
-                                                    // another direction on its row: Higher Environmental Science 2019's)
+    pagesPatterns: file.fixed.filter((entry) => entry.pages).map((entry) => phrase({ ...entry, where: "anywhere" }, true)),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
     re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "contents", "workingNote"] as const)
@@ -143,16 +137,15 @@ export function pagesNamed(v: Vocabulary, c: string): number[] | null {
   return null;
 }
 
-/** the phrase two rows print together, the text of both its whole and nothing more (old Higher Geography's "DO NOT ANSWER
- *  THIS QUESTION IF YOU HAVE / ALREADY ANSWERED QUESTION 5") */
+/** the phrase two rows print together, the text of both its whole and nothing more ("DO NOT ANSWER THIS QUESTION IF YOU
+ *  HAVE / ALREADY ANSWERED QUESTION 5") */
 export function matchFixedWhole(v: Vocabulary, c: string): Fixed | null {
   return v.fixedPatterns.find((p) => p.whole.test(c))?.entry ?? null;
 }
 
-/** G8's grammar, a line setting up several questions ("Questions 24 and 25 refer to …", "In your answers to Questions 8, 9
- *  and 10 you should …"): from its head word, two numbers or more ("and", "to" and commas between), then a set-up verb ->
- *  the numbers, else null. words: the head's and those after it on its line, then the next line's first (the verb may
- *  wrap); shared by the index's setUp and furniture's section chain, which keeps such a line */
+/** a line setting up several questions ("Questions 24 and 25 refer to …"): from its head word, two numbers or more
+ *  ("and", "to" and commas between), then a set-up verb -> the numbers, else null. words: the head's and those after it
+ *  on its line, then the next line's first (the verb may wrap) */
 export function setUpNumbers(v: Vocabulary, words: readonly string[]): number[] | null {
   const ix = v.index;
   if (words[0]?.toLowerCase() !== ix.setupHead.toLowerCase()) return null;
@@ -177,10 +170,8 @@ export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {
     if (!can[i]) continue;
     for (const t of v.titleWords) {
       for (let a = 0; a < t.length; a++) for (let b = a + 1; b <= t.length; b++) {
-        if (a > 0 && b < t.length && !(t.length >= LONG_TITLE && b - a >= MIDDLE_WORDS)) continue;   // (a title whole, its first
-                                                    // words, or its last words; a long one's middle words too, set over three
-                                                    // lines: "General Marking / Instructions for this type / of question", N5
-                                                    // Geography 2016's scheme)
+        // a title whole, its first words, or its last words; a long one's middle words too, when set over three lines
+        if (a > 0 && b < t.length && !(t.length >= LONG_TITLE && b - a >= MIDDLE_WORDS)) continue;
         const n = b - a;
         if (i + n <= low.length && t.slice(a, b).every((w, k) => w === low[i + k])) can[i + n] = 1;
       }
