@@ -1,16 +1,12 @@
-// The layout check (docs/converter/6_checks.md, "The checks"): every text line as the model places
-// it, in the printed face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL.
-//   layoutCheck(ctx) -> { failures, counts: lines, condensed, bad }
-// The measure: a glyph as the site draws it (drawnAs: sqa-font's, sqa-code's or sqa-serif's advances and kerning, a
-// code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
-// a space put back by the document's word space; a run's tracking and horizontal scale (a word a patch tracks,
-// assemble/patches.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
-// house document a line is measured whole; on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
-// justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) or
-// condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own
-// line; circled numbers are not width-checked (sqa-font's are wider by design); a formula is measured at its printed
-// width (its own width is the comparison's: the words it carries). The texts: every side's, and the
-// scheme header's titles.
+// The layout check (docs/converter/6_checks.md, "The checks"): every text line as the model places it, in the printed
+// face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL. The measure: a
+// glyph as the site draws it (drawnAs), any other by its printed advance and the document's own kerning; a space put
+// back by the document's word space; a run's tracking and horizontal scale; a paragraph printed unkerned (kern 0)
+// without sqa-font's pairs. On a house document a line is measured whole; on a document to be re-set, word by word with
+// the line's tracking, as its spacing varies; a word set at another program's widths (its letters overlapping) or
+// condensed (its letters CONDENSED tighter than its line's) is set aside as condensed. A turned line is measured as its
+// own line; circled numbers are not width-checked (sqa-font's are wider by design); a formula is measured at its
+// printed width (its own width is the comparison's). The texts: every side's, and the scheme header's titles.
 
 import { CIRCLED, isSelector, isSpace } from "../core/chars.ts";
 import { median } from "../core/stats.ts";
@@ -28,43 +24,49 @@ import type { Run } from "../structure/runs.ts";
 import type { Rec } from "../structure/sections.ts";
 
 const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
-const WORD_BREAK = 0.03;     // em: a gap this much wider than its line's tracking between two glyphs (no space)
-                                    // parts words (a line set letter-spaced is measured word by word, not letter by letter)
+// em: a gap this much wider than its line's tracking between two glyphs (no space) parts words: a line set letter-
+// spaced is measured word by word, not letter by letter
+const WORD_BREAK = 0.03;
 export const DRIFT = 0.002;         // share of a line's width more for the word check (Word rounds its positions)
 const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
-const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
-                                    // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
-                                    // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
+// em: a word's letters (three pairs or more) set this much tighter than its line's median were condensed (Word's
+// character spacing); a word's own spacing varies 0.005 at most
+const CONDENSED = 0.007;
 
 interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
-/** a glyph measured by the widths the site draws it on: sqa-font's for any glyph of a run in it (the house face's,
- *  Symbol's, and Trebuchet MS's too: the site draws it on Trebuchet 2010's widths, so it is measured so), sqa-code's
- *  for a code face's (monospaced: its printed spacing the run's tracking), sqa-serif's for Times (its widths and the
- *  kerning the papers give it) */
+/**
+ * a glyph measured by the widths the site draws it on: sqa-font's for any glyph of a run in it (the house face's,
+ * Symbol's, and Trebuchet MS's too: the site draws it on Trebuchet 2010's widths), sqa-code's for a code face's
+ * (monospaced: its printed spacing the run's tracking), sqa-serif's for Times (its widths and the kerning the papers
+ * give it)
+ */
 const drawnAs = (d: Doc, k: number, run: Run) => {
   if (!run.font) return true;
   const f = familyOf(d.names[d.pg.glyphs.font[k]!]!);
   return run.font === "code" ? f === "code" : run.font === "scheme" ? f === "sans" : TIMES.includes(f);
 };
 
-/** a run's width in the printed face: its characters with their glyphs (the run's own: a narrow word space is
- *  sqa-font's sixth or eighth space, as the site sets it), kerned unless its paragraph was printed unkerned, its
- *  tracking (a track correction's on the glyphs it pins), its horizontal scale on what the site draws (a sign's
- *  variant measured with its selector) */
+/**
+ * a run's width in the printed face: its characters with their glyphs (the run's own: a narrow word space is sqa-font's
+ * sixth or eighth space, as the site sets it), kerned unless its paragraph was printed unkerned, its tracking, its
+ * horizontal scale on what the site draws (a sign's variant measured with its selector)
+ */
 export function printedWidth(d: Doc, run: Run, size: number, kerned = true): number {
   const chars = run.s === undefined ? [] : [...run.s], gs = run._g;
-  if (!gs || gs.length !== chars.length) return layout.runWidth(run, { size } as LayoutStyle);   // (a ligature: as the model sets it)
+  // a ligature: as the model sets it
+  if (!gs || gs.length !== chars.length) return layout.runWidth(run, { size } as LayoutStyle);
   const g = d.pg.glyphs, f = face(run), sx = run.sx ?? 1;
   let w = 0, seg = "", segSize = 0, prev = -1, tracked = 0;
   const flush = () => { if (seg) w += layout.textWidth(seg, f, segSize, kerned) * (segSize === size ? sx : 1); seg = ""; };
   chars.forEach((c, i) => {
     const k = gs[i]!;
-    if (isSelector(c)) { if (seg) seg += c; return; }   // (a sign's variant: measured with it)
+    if (isSelector(c)) { if (seg) seg += c; return; }   // a sign's variant: measured with it
     tracked += (run.track ?? 0) / 1000;
-    if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size * sx; prev = -1; return; }   // (put back: a word space, or a fixed one)
-    const at = run.sx !== undefined || isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;   // (set at
-                                    // another size than its glyph's: scaled, a small cap; a space, the run's: N5 GC 2021 Q1's "Ø 20")
+    // put back: a word space, or a fixed one
+    if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size * sx; prev = -1; return; }
+    // set at another size than its glyph's: scaled, a small cap; a space takes the run's
+    const at = run.sx !== undefined || isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;
     if (drawnAs(d, k, run)) { if (seg && Math.abs(at - segSize) > 0.01) flush(); seg += c; segSize = at; prev = -1; return; }
     flush();
     if (prev >= 0 && g.font[prev] === g.font[k] && !isSpace(c)) w += (d.kern[d.names[g.font[k]!]!]?.[chars[i - 1]! + c] ?? 0) * g.size[k]!;
@@ -75,8 +77,10 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned = true): num
   return w + tracked * size * sx;
 }
 
-/** the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning (letters
- *  within WORD_GAP: the rows' own word split) */
+/**
+ * the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning (letters
+ * within WORD_GAP only: the rows' own word split)
+ */
 function tracking(d: Doc, ks: readonly number[]): number {
   const g = d.pg.glyphs, gaps: number[] = [];
   for (let i = 1; i < ks.length; i++) {
@@ -95,7 +99,7 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
   const close = () => {
     if (!word.length) return;
     let m = 0;
-    const own: number[] = [];                        // (its pairs' gaps beyond their kerning, em)
+    const own: number[] = [];
     word.forEach((k, i) => {
       m += g.a1[k]! - g.a0[k]!;
       if (!i) return;
@@ -133,12 +137,14 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
     const side = s.side, m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
     const names = ctx.doc(s.doc).fonts.map((f) => f.name);
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
-      ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
+      ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];
     for (const { sec, piece } of texts) {
       const pg = ctx.page(s.doc, sec.page);
       const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space };
-      const measure: Measure = (r, st) => {           // (its paragraph's kerning: kern 0, printed unkerned; a formula at its
-        const run = r as Run;                         //  printed width: its own width is the comparison's to report, with what it carries)
+      // its paragraph's kerning: kern 0, printed unkerned; a formula at its printed width: its own width is the
+      // comparison's to report, with what it carries
+      const measure: Measure = (r, st) => {
+        const run = r as Run;
         return run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run, st), st.kern !== 0) : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run, st);
       };
       const placed = layout.place(sec, style, measure);
@@ -149,7 +155,8 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
         const printedW = rec.x1 - rec.x0, turned = sec.rot !== undefined;
         const dx = turned ? 0 : sec.x + p.x - rec.x0, dy = turned ? 0 : sec.y + p.baseline - rec.base;
         let dw: number;
-        if (sqa) dw = p.width - trailing(p, style) - printedW;   // (a line ends at its last letter's ink: its tracking after it draws nothing)
+        // a line ends at its last letter's ink: its tracking after it draws nothing
+        if (sqa) dw = p.width - trailing(p, style) - printedW;
         else {
           const ws = words(d, rec);
           if (ws.some(([mw, aw, c]) => c && Math.abs(mw - aw) > WORD_TOL)) counts.condensed++;

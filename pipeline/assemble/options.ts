@@ -1,18 +1,13 @@
-// Multiple-choice options (docs/converter/5_assembly.md, "Multiple-choice options"): a
-// multiple-choice piece's options made groups, or a table's rows keyed by them. What each option holds is decided on
-// the frame as printed (planOptions, before re-setting moves anything), the groups made of the objects as set
-// (applyOptions, after: re-setting takes a text inside a group for a figure's label, and would scale the option whole);
-// re-setting changes objects in place, so the plan's objects are the frame's.
-//   planOptions(frame, keys) -> OptionsPlan;  applyOptions(frame, plan, style): frame.objects changed in place
-// The letters (the course's, course.json "options") are the texts that are one of them alone, one of each, set in line
-// (structure/options.ts chooseLetters: a letter elsewhere is a diagram's). Where they label a table's rows ("which row
-// is correct?": the letters beside its rows, or in its first column) the table gets `rowkeys` and each letter becomes
-// a key slot where it printed. Otherwise each letter becomes an option group's key slot, the group holding what is set
-// after it up to the next option: an object belongs to the option whose letter is above it and to its left, the
-// nearest such (options in a list, a row, a grid of graphs), by its middle; one set on a row of letters' line (covering
-// most of a letter's height) and on no other goes with that row (a structural formula reaching up beside the option
-// before: old Higher Chemistry 2009 Q22), and so do drawings that touch, set on one row as a whole (a structural formula
-// drawn in pieces, its "O" over the option's line: old Higher Chemistry 2007 Q19).
+// Multiple-choice options (docs/converter/5_assembly.md, "Multiple-choice options"). What each option holds is decided
+// on the frame as printed (planOptions, before re-setting moves anything); the groups are made of the objects as set
+// (applyOptions, after: re-setting takes a text inside a group for a figure's label and would scale the option whole).
+// Re-setting changes objects in place, so the plan's objects are the frame's. The letters (the course's, course.json
+// "options") are the texts that are one of them alone, one of each, set in line (structure/options.ts chooseLetters: a
+// letter elsewhere is a diagram's). Where they label a table's rows the table gets `rowkeys` and each letter becomes a
+// key slot where it printed. Otherwise each letter becomes an option group's key slot, the group holding what is set
+// after it up to the next option: an object belongs to the option whose letter is above it and to its left, the nearest
+// such, by its middle. One set on a row of letters' line (covering most of a letter's height) and on no other goes with
+// that row, and so do drawings that touch, set on one row as a whole (a structural formula drawn in pieces).
 
 import { r2, union, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
@@ -23,23 +18,26 @@ import { objectsOf, placed, type CellIR, type FrameIR, type ObjIR, type OptionIR
 const REACH = 0.6;                  // of a letter's height: an object covering this much of it is set on its line
 const JOIN = 4.0;                   // pt: objects this close touch (a bond and the atom beside it)
 
-export interface OptionsReport { kind: "groups" | "rowkeys" | "labels" | "ticks" | null; keys: string[] }   // (labels: its letters a diagram's or a
-                                    // key's, each alone among its words, no list to group: Higher Biology 2022 Q11's mitochondrion)
+// labels: its letters are a diagram's or a key's, each alone among its words, so there is no list to group
+export interface OptionsReport { kind: "groups" | "rowkeys" | "labels" | "ticks" | null; keys: string[] }
 interface OptionsPlan extends OptionsReport {
-  letters: Map<TextIR, string>;     // each option's printed letter: its key slot
-  table?: TableIR; rowkeys?: string[]; cells?: [CellIR, TextIR, string][];   // (row keys: by letters beside the rows, or in its cells)
-  members: Map<ObjIR, string>;      // (groups: what each option holds)
+  letters: Map<TextIR, string>;
+  // row keys: from letters beside the rows, or in the table's first column
+  table?: TableIR; rowkeys?: string[]; cells?: [CellIR, TextIR, string][];
+  members: Map<ObjIR, string>;
 }
 
 const letterOf = (o: ObjIR, keys: string) => o.t === "text" && o.paras.length === 1 ? optionLetter(o.paras[0]!.runs.map((r) => r.s ?? "").join(""), keys) : null;
 
-/** o covers most of letter l's height: it is set on l's line */
 function reaches(o: { y: number; h: number }, l: TextIR): boolean {
   const top = l.y, bottom = l.y + l.h, h = bottom - top;
   return o.y <= top + REACH * h && Math.min(bottom, o.y + o.h) - Math.max(top, o.y) >= REACH * h;
 }
 
-/** the row of letters whose line o is set on, where it is one row (on more: a figure the options share): its y */
+/**
+ * the y of the row of letters whose line o is set on; null where it is on more than one row (a figure the options
+ * share)
+ */
 function rowOn(o: { y: number; h: number }, letters: readonly TextIR[]): number | null {
   const onto = letters.filter((l) => reaches(o, l)).map((l) => l.y);
   return onto.length && Math.max(...onto) - Math.min(...onto) <= ROW ? Math.max(...onto) : null;
@@ -48,10 +46,12 @@ function rowOn(o: { y: number; h: number }, letters: readonly TextIR[]): number 
 /** a text a structural formula is drawn with: an atom or group, one word on one line ("CH₂OH", "O") */
 const atom = (o: ObjIR) => o.t === "text" && o.paras.length === 1 && !o.paras[0]!.runs.some((r) => r.lb || r.br || /\s/.test(r.s?.trim() ?? ""));
 
-/** drawings that touch, and the atoms they touch, as one (a structural formula: its bonds and its atoms; never text to
- *  text, which would join a paragraph's lines, or the stem with the first option): each one's row where the whole is set
- *  on one row of letters' line (glycerol's CH₂OH above its option's letter and below it: Higher Chemistry 2017 Q19); one
- *  starting on another row's line is that row's (old Higher Physics 2010 Q12, graph A's foot by graph B's top) */
+/**
+ * drawings that touch, and the atoms they touch, as one (a structural formula: its bonds and its atoms; never text to
+ * text, which would join a paragraph's lines, or the stem with the first option). Each one's row is where the whole is
+ * set on one row of letters' line; one starting on another row's line is that row's (one graph's foot by the next
+ * graph's top).
+ */
 function clusterRows(objs: readonly ObjIR[], letters: readonly TextIR[]): Map<ObjIR, number> {
   const figs = objs.filter((o) => o.t !== "slot" && (o.t !== "text" || atom(o))), parent = figs.map((_, i) => i);
   const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
@@ -100,7 +100,6 @@ function cellKeys(t: TableIR, keys: string): { rowkeys: string[]; cells: [CellIR
   return out.filter(Boolean).sort().join("") === keys ? { rowkeys: out, cells } : null;
 }
 
-/** each letter stands alone among the frame's words */
 function labelled(frame: FrameIR, keys: string): boolean {
   const words = new Set<string>();
   for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) for (const r of p.runs) for (const w of (r.s ?? "").split(/[\s,.;:()]+/)) words.add(w);
@@ -109,7 +108,7 @@ function labelled(frame: FrameIR, keys: string): boolean {
 
 export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
   const objects = frame.objects, cands = objects.filter((o): o is TextIR => !!letterOf(o, keys)), none = { letters: new Map(), members: new Map() };
-  if (!cands.length) {                                // (the letters inside a table: its rows are the options)
+  if (!cands.length) {
     for (const t of objects) if (t.t === "table") { const got = cellKeys(t, keys); if (got) return { ...none, kind: "rowkeys", keys: [...keys], table: t, ...got }; }
   }
   const chosen = chooseLetters(cands.map((o) => ({ key: letterOf(o, keys)!, x: o.x, y: o.y, o })), keys);
@@ -128,16 +127,17 @@ export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
     if (keyed.has(o as TextIR)) continue;
     const cy = o.y + o.h / 2, row = clustered.get(o) ?? rowOn(o, ls);
     const owners = [...keys].map((k) => [k, letters[k]!] as const).filter(([, l]) => l.x - TOL <= o.x && (row !== null ? Math.abs(l.y - row) <= ROW : l.y - TOL <= cy));
-    if (!owners.length) continue;                     // (the stem's, above the options)
-    const top = Math.max(...owners.map(([, l]) => l.y));   // (the nearest row of letters above, then its nearest letter on the left)
+    if (!owners.length) continue;                     // an object above every letter is the stem's
+    const top = Math.max(...owners.map(([, l]) => l.y));
     members.set(o, owners.filter(([, l]) => l.y >= top - ROW).reduce((a, b) => (b[1].x > a[1].x ? b : a))[0]);
   }
   return { kind: "groups", keys: [...keys], letters: keyed, members };
 }
 
-/** each option's letter and the text of its option set on its line after it, the nearest: re-setting keeps the letter
- *  on that line, as its key slot is kept after (reset.ts; revised Higher Biology 2012 Q21's C and D, left over their
- *  texts as B's grew a line under them) */
+/**
+ * each option's letter and the text of its option set on its line after it, the nearest: re-setting keeps the letter on
+ * that line, as its key slot is kept after (reset.ts)
+ */
 export function optionLines(plan: OptionsPlan): Map<TextIR, TextIR> {
   const out = new Map<TextIR, TextIR>();
   if (plan.kind !== "groups") return out;
@@ -148,17 +148,20 @@ export function optionLines(plan: OptionsPlan): Map<TextIR, TextIR> {
   return out;
 }
 
-export const TICK_BOX: readonly [number, number] = [18, 26];   // pt: a printed tick box's side
-/** a tick-box question's options (a paper with no letters, course.json's series `ticks`): each box, in reading order,
- *  takes a letter of keys, never shown: `at`, the box where a tick is drawn; `box`, what a click takes, the box with what
- *  it labels (a list: its row to its words' end, or a table's edge; a row or grid of pictures: joined with the picture over it, or its share of the width under one
- *  image all share, from that image's top; with none, its share up to the row above, where words over a box are read). */
+export const TICK_BOX: readonly [number, number] = [18, 26];   // pt: the range of a printed tick box's side
+/**
+ * a tick-box question's options (a paper with no letters, course.json's series `ticks`): each box, in reading order,
+ * takes a letter of keys, never shown. `at` is the box where a tick is drawn; `box` is what a click takes, the box with
+ * what it labels (a list: its row to its words' end, or a table's edge; a row or grid of pictures: joined with the
+ * picture over it, or its share of the width under an image all share, from that image's top; with none, its share up
+ * to the row above, where words over a box are read).
+ */
 export interface Tick { key: string; at: Box; box: Box; text: string }
 export function tickOptions(frame: FrameIR, squares: readonly Box[], keys: string): Tick[] {
   const rowOf = (b: Box) => Math.round(b[1] / ROW), sorted = [...squares].sort((a, b) => rowOf(a) - rowOf(b) || a[0] - b[0]);
   const list = new Set(sorted.map((b) => Math.round(b[0] / ROW))).size === 1, texts: [TextIR, number, number][] = [];
   const tables: Box[] = [], pictures: Box[] = [];
-  for (const [o, x, y] of placed(frame.objects)) {   // (a table's cells' too: Higher Photography 2026 Q3's options, a row's two cells)
+  for (const [o, x, y] of placed(frame.objects)) {   // a table's cells' too (a row's two cells)
     if (o.t === "text") texts.push([o, x - o.x, y - o.y]);
     else if (o.t === "table") tables.push([x, y, x + o.cols.reduce((a, c) => a + c, 0), y + o.rows.reduce((a, c) => a + c, 0)]);
     else if (o.t === "group" && o.role === "figure" && Math.min(o.w, o.h) > TICK_BOX[1] + ROW) pictures.push([x, y, x + o.w, y + o.h]);   // (a box's own drawing is none)
@@ -209,7 +212,8 @@ export function applyOptions(frame: FrameIR, plan: OptionsPlan, style: Style): v
     const x0 = Math.min(...all.map((o) => o.x)), y0 = Math.min(...all.map((o) => o.y));
     const x1 = Math.max(...all.map((o) => o.x + o.w)), y1 = Math.max(...all.map((o) => o.y + o.h));
     const printed = { ...l.printed, box: ms.reduce<Box>((b, o) => (o.printed.page === l.printed.page ? union(b, o.printed.box) : b), l.printed.box) };
-    for (const o of ms) { o.x = r2(o.x - x0); o.y = r2(o.y - y0); }   // (moved in place: the writer knows each object as it is)
+    // moved in place: the writer knows each object as it is
+    for (const o of ms) { o.x = r2(o.x - x0); o.y = r2(o.y - y0); }
     return { t: "group", role: "option", key: k, id: -1, printed, x: r2(x0), y: r2(y0), w: r2(x1 - x0), h: r2(y1 - y0),
       children: [(() => { const s = keySlot(l, style); return { ...s, x: r2(s.x - x0), y: r2(s.y - y0) }; })(), ...ms] };
   });

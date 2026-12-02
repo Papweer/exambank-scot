@@ -1,18 +1,13 @@
 // The comparison's browser (docs/converter/6_checks.md, "How it runs"): BROWSERS Chromiums in the main thread, PAGES
 // pages on pieces.html in each, every page drawing a question and capturing its columns at SCALE device pixels per
-// point.
-//   Pieces.open(pages?) -> Pieces (one browser); grow(n) (n browsers); draw(course, q) -> { meta, pngs } (a PNG per
-//   column); close()
-//   drawer(chromium) -> the stamp of what draws a question (this code, the page, the site's core it imports, the
-//     site's fonts, Chromium): a capture made with the same stamp of the same export is reused
-//   fontStamps() -> the site's fonts and their metrics, each file's stamp (the drawer's and the checker's)
-// The pages are served by route from the repository (site/, tools/devsite/) and a course's export (/export/<course>/:
-// its figure files), nothing listening. A page draws one question at a time; draw waits for a free one.
-// No emulation: Chromium runs at SCALE device pixels a CSS pixel itself, each page's window is sized to the column
-// it shows, and the capture is the whole window (CDP's, its fast encoding). A clip or Playwright's scale factor is
-// emulation, applied and undone around each copy: under load the copy came before Chromium had rastered the tiles
-// the emulation exposed (AH GC 2026 Q3, every draw of 16 on a loaded machine), and the next question read a
-// devicePixelRatio of 1. Each capture's size is checked against its column's.
+// point. drawer(chromium) is the stamp of what draws a question (this code, the page, the site's core it imports, the
+// site's fonts, Chromium): a capture made with the same stamp of the same export is reused. The pages are served by
+// route from the repository (site/, tools/devsite/) and a course's export (/export/<course>/: its figure files),
+// nothing listening. A page draws one question at a time; draw waits for a free one. No emulation: Chromium runs at
+// SCALE device pixels a CSS pixel itself, each page's window is sized to the column it shows, and the capture is the
+// whole window (CDP's, its fast encoding). A clip or Playwright's scale factor is emulation, applied and undone around
+// each copy: under load the copy came before Chromium had rastered the tiles the emulation exposed, and the next
+// question read a devicePixelRatio of 1. Each capture's size is checked against its column's.
 
 import fs from "node:fs";
 import path from "node:path";

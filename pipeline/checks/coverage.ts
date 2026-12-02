@@ -1,19 +1,12 @@
 // Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
-// ledger.
-//   coverage(ctx) -> { failures, counts }; borders(ctx) -> its border failures alone
-//   foreignMaterial(question) -> its paper words' material numbers of another question (the coverage stage's)
-//   overprinted(question, work) -> its texts with letters printed one over another (the coverage stage's)
-// Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
-// that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
-// conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
-// printed), furniture (a drawing wholly
-// inside a figure's box taken as the page's own furniture, a header's, repeated, a margin's or column rule: a graph's
-// upright). On the paper: outside (text
-// on the question's pages in no question's regions at all: an index error, rows of it), border (two pieces' regions
-// meeting across a printed upright that is not furniture: a ruled table or a figure cut in two), totals (the question's printed
-// totals near its regions, not inside another question's, against its marks). A scheme with pieces showing nothing
-// but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
-// Counts: each side's furniture, slot glyphs, glyphs, drawings and pictures accounted for.
+// ledger. Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions
+// print that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's conflicts: bugs by
+// construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as printed), furniture (a
+// drawing wholly inside a figure's box taken as the page's own furniture, such as a graph's upright). On the paper:
+// outside (text on the question's pages in no question's regions at all: an index error), border (two pieces' regions
+// meeting across a printed upright that is not furniture: a ruled table or a figure cut in two), totals (the question's
+// printed totals near its regions, not inside another question's, against its marks). A scheme with pieces showing
+// nothing but its slots (no text, no figure) is empty.
 
 import { mergePieces, SHARE, sharedGroups } from "../structure/shared.ts";
 import { isSpace } from "../core/chars.ts";
@@ -31,8 +24,8 @@ import { walk } from "../../site/js/core/frame.js";
 const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
 const UPRIGHT = 1.5;         // pt: an upright at most this wide, running SHARE past a border either way (the merge's test), is cut by it
-const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);   // (the page's
-                                    // own: not a figure's piece hidden under its later fills, Furn.HIDDEN, unseen in print too)
+// the page's own furniture, not a figure's piece hidden under its later fills (Furn.HIDDEN, unseen in print too)
+const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const UNNAMED = "�";
 
@@ -44,7 +37,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
   for (const s of claimedSides(ctx)) {
     const side = s.side, c = s.claims;
     const n = { furniture: 0, slot: 0, glyph: 0, drawing: 0, picture: 0 }, lost: string[] = [];
-    let text = 0;                                     // (what it shows: text, figures)
+    let text = 0;
     for (const [page, m] of s.members) {
       const g = ctx.page(s.doc, page).glyphs;
       for (const [kind, of, name] of [[ItemKind.GLYPH, m.glyph, "glyph"], [ItemKind.DRAWING, m.drawing, "drawing"], [ItemKind.PICTURE, m.picture, "picture"]] as const) {
@@ -65,8 +58,9 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     }
     if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
     failures.push(...inkFailures(ctx, side, side === "paper" ? spec.pieces : [...spec.msPieces, ...(spec.head ? [{ key: "head", regions: [spec.head], labels: [] }] : [])]));
-    for (const f of s.objects) {                      // (a figure's own drawing taken as the page's furniture: the page's
-      if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside)
+    // a figure's own drawing taken as the page's furniture: the page's furniture runs across it, never wholly inside
+    for (const f of s.objects) {
+      if (f.kind !== "figure") continue;
       const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [], reason = ctx.measures(s.doc).furniture[f.page]!.drawing;
       for (let d = 0; d < ds.n; d++) {
         const b = ds.box.subarray(4 * d, 4 * d + 4);
@@ -78,7 +72,6 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     if (side === "ms" && spec.msPieces.length && !text) failures.push({ code: "ms_empty", side, message: "the scheme shows nothing but its slots" });
     for (const [k, v] of Object.entries(n)) counts[`${side}.${k}`] = v;
   }
-  // the paper: text in no question's regions on its pages; its printed totals against its marks
   const file = paperIndex(ctx.course, spec.paper), mine = file.questions.find((q) => `${spec.paper}_p${q.part}_q${q.q}` === spec.id);
   const doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), pages = [...new Set(spec.pieces.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
   for (const page of pages) {
@@ -91,8 +84,8 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
       const y = Math.round(g.y[k]!);
       rows.set(y, (rows.get(y) ?? "") + g.c[k]);
     }
-    const parts = new Set(file.questions.flatMap((q) => (q.context?.part ? [q.context.part.replace(/\s/g, "")] : [])));   // (a part's own heading, "Part B"
-                                                    // alone on its line: the index read it, between questions)
+    // a part's own heading, "Part B", alone on its line: the index read it, between questions
+    const parts = new Set(file.questions.flatMap((q) => (q.context?.part ? [q.context.part.replace(/\s/g, "")] : [])));
     for (const [y, t] of rows) if (!parts.has(t)) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
   }
   failures.push(...borders(ctx));
@@ -100,18 +93,23 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
   const marks = spec.type === "mcq" ? 1 : spec.marks, printed = m.totals.filter((t) => {
     const cx = (t.box[0] + t.box[2]) / 2, cy = (t.box[1] + t.box[3]) / 2;
     return (mine?.regions ?? []).some((r) => r.page === t.page && inside(cx, cy, r.rect, TOTALS_NEAR)) && !others.some((r) => r.page === t.page && inside(cx, cy, r.rect))
-      && !mine?.part_totals?.some((p) => p.page === t.page && inside(cx, cy, p.box, 1));   // (its part's or section's, as the index
-  }).map((t) => t.value);                           //  reads them: old Higher History's "(30)", old AH Biology's "(4)" over "(20)")
+      // its part's or section's total, as the index reads them: old Higher History's "(30)", old AH Biology's "(4)"
+      // over "(20)"
+      && !mine?.part_totals?.some((p) => p.page === t.page && inside(cx, cy, p.box, 1));
+  }).map((t) => t.value);
   if (printed.some((v) => v !== marks)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
   counts.totals = printed.length;
   return { failures, counts };
 }
 
-/** the paper's borders between two pieces through a printed upright that is not furniture, a ruled table's or a
- *  figure's: the index cut the part there */
+/**
+ * the paper's borders between two pieces through a printed upright that is not furniture, a ruled table's or a
+ * figure's: the index cut the part there
+ */
 export function borders(ctx: QuestionContext): StageFailure[] {
   const spec = ctx.spec(), doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), out: StageFailure[] = [];
-  const pieces = mergePieces(spec.pieces, sharedGroups(ctx, doc, spec.pieces).groups).pieces;   // (a figure across parts merged them: no cut)
+  // a figure across parts merged them: no cut
+  const pieces = mergePieces(spec.pieces, sharedGroups(ctx, doc, spec.pieces).groups).pieces;
   const regs = pieces.flatMap((p, i) => p.regions.map((r) => ({ i, r })));
   for (const a of regs) for (const b of regs) {
     if (b.i <= a.i || a.r.page !== b.r.page || Math.abs(a.r.rect[3] - b.r.rect[1]) > 1) continue;
@@ -126,20 +124,21 @@ export function borders(ctx: QuestionContext): StageFailure[] {
   return out;
 }
 
-/** a material number ("Q1A", "Q7": a map's or a diagram's, as the papers number them) in the question's paper words that
- *  is another question's: a region given to the wrong question (Higher Geography 2016's maps, passed as
- *  ok). The papers print a material number as plain text ("Diagram Q13A", "Photograph Q8B", "Image for Q8"), so a Q
- *  whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃: AH Physics, AH Statistics 2025 Q2) and one
- *  in the code face a program's output (AH Statistics 2021-22 Q1's quartiles); and numbers running three on end, the
- *  question's own among them, number something of its own (N5 Economics 2021 Q2's quarters Q1 to Q4): a question's
- *  material is numbered for it alone (Q8A, Q8B), so no misplaced region runs so */
+/**
+ * a material number ("Q1A", "Q7": a map's or a diagram's, as the papers number them) in the question's paper words that
+ * is another question's: a region given to the wrong question. The papers print a material number as plain text
+ * ("Diagram Q13A", "Image for Q8"), so a Q whose number is set as a script is an index (a charge's Q₁, a quartile's Q₃)
+ * and one in the code face a program's output; and numbers running three on end, the question's own among them, number
+ * something of their own (quarters Q1 to Q4). A question's material is numbered for it alone (Q8A, Q8B), so no
+ * misplaced region runs so.
+ */
 const MATERIAL = /(?<![\w.])Q(\d{1,2})[A-Z]?(?!\w)/g;
 export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): StageFailure[] {
   const found = new Set<string>(), ids: string[] = [], numbers = new Set<number>();
   let piece: string | undefined;
   for (const [key, frame] of Object.entries(q.pieces)) for (const [o] of walk(frame.objects ?? [])) {
     if (o.t !== "text" || !o.id) continue;
-    const runs = (o.paras ?? []).flatMap((p) => p.runs), of: number[] = [];   // (each character's run)
+    const runs = (o.paras ?? []).flatMap((p) => p.runs), of: number[] = [];
     runs.forEach((r, k) => { for (let i = 0; i < (r.s ?? "").length; i++) of.push(k); });
     const s = runs.map((r) => r.s ?? "").join(""), mine = [...s.matchAll(MATERIAL)].filter((m) => {
       const letter = runs[of[m.index!]!]!, digit = runs[of[m.index! + 1]!]!;
@@ -155,11 +154,13 @@ export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): S
   return found.size ? [{ code: "foreign", side: "paper", ...(piece ? { piece } : {}), ids, message: `material numbered for another question (${[...found].join(", ")}) in question ${q.source.q}: a region given to the wrong question?` }] : [];
 }
 
-/** two letters or digits printed one over the other by OVERPRINT of the narrower's width, on one baseline (as the
- *  drawn text's characters pair with the printed letters, in order): a label printed twice, a copy over the other,
- *  read as two ("11000" for 100: revised AH Biology 2014 Q1) */
-const OVERPRINT = 0.75;             // (in the empty gap: of 10.8 million such pairs in the bank, that label's at 0.85-0.94, the
-                                    // next a condensed "mi" at 0.59)
+/**
+ * two letters or digits printed one over the other by OVERPRINT of the narrower's width, on one baseline: a label
+ * printed twice, a copy over the other, read as two ("11000" for 100)
+ */
+// OVERPRINT sits in the empty gap between the printed-twice labels (0.85-0.94) and the nearest other pair in the bank,
+// a condensed "mi" (0.59)
+const OVERPRINT = 0.75;
 export function overprinted(q: Pick<ExportQuestion, "pieces" | "ms" | "ms_head">, work: Work): StageFailure[] {
   const out: StageFailure[] = [];
   for (const [side, frames] of [["paper", q.pieces], ["ms", { ...(q.ms ?? {}), ...(q.ms_head ? { head: q.ms_head } : {}) }]] as const)
@@ -167,7 +168,8 @@ export function overprinted(q: Pick<ExportQuestion, "pieces" | "ms" | "ms_head">
       const lb = o.t === "text" && o.id ? work.objects[o.id]?.lb : undefined;
       if (!lb) continue;
       const cs = [...(o.paras ?? []).flatMap((p) => p.runs.map((r) => r.s ?? "")).join("")].filter((c) => c.trim());
-      if (cs.length !== lb.length / 4) continue;      // (not paired one for one: an override's)
+      // a text not paired one for one with its printed letters (a patch's)
+      if (cs.length !== lb.length / 4) continue;
       for (let i = 0; i + 1 < cs.length; i++) {
         if (!/[\p{L}\p{N}]/u.test(cs[i]!) || !/[\p{L}\p{N}]/u.test(cs[i + 1]!) || Math.abs(lb[4 * i + 3]! - lb[4 * i + 7]!) > 1) continue;
         const w = Math.min(lb[4 * i + 2]! - lb[4 * i]!, lb[4 * i + 6]! - lb[4 * i + 4]!), over = Math.min(lb[4 * i + 2]!, lb[4 * i + 6]!) - Math.max(lb[4 * i]!, lb[4 * i + 4]!);
