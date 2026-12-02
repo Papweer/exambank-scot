@@ -1,6 +1,17 @@
-// A box is [x0, y0, x1, y1] (PDF points, y down unless said); a matrix is MuPDF's [a, b, c, d, e, f], mapping (x, y) to
-// (a·x + c·y + e, b·x + d·y + f). r2 rounds halves up (what the stages write); roundEven rounds halves to even (what
-// the page model holds: the other rounding would move every coordinate on .125 or .625 pt).
+// Boxes and matrices, in doubles. A box is [x0, y0, x1, y1] (PDF points, y down unless said); a matrix is MuPDF's
+// [a, b, c, d, e, f], mapping (x, y) to (a·x + c·y + e, b·x + d·y + f).
+//   transformRect(box, m): the box around the transformed box (MuPDF's fz_transform_rect)
+//   intersect(a, b): the common box; empty when x0 > x1 or y0 > y1; union(a, b); isEmpty(b)
+//   meets(a, b, pad): the boxes overlap or touch (b grown by pad)
+//   midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): edges in; centreAt(boxes,
+//     i, rect, pad): centreIn for item i of 4n boxes
+//   smallestAt(boxes, x, y): the smallest box holding the point (a table's cell in a cell: the inner), −1 for none
+//   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
+//   segmentDistance(x, y, s): from a point to the segment [x0, y0, x1, y1]
+//   r2(v): rounded to 0.01, halves up (what the stages write); roundEven(x, n), r2Even(x): the exact double rounded to n
+//     decimals, halves to even (what the page model holds, and reading, its measures and the index compare: the
+//     other rounding would move every coordinate on .125 or .625 pt)
+//   BASELINE: what makes two glyphs one row, for reading and every stage after it
 
 export type Box = readonly [number, number, number, number];
 export type Matrix = readonly [number, number, number, number, number, number];

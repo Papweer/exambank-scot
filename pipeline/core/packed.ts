@@ -1,5 +1,7 @@
-// Typed arrays as bytes: a JSON header, then the arrays' bytes each aligned to 8, all compressed with zstd; unpacking
-// views the arrays in place.
+// Objects holding typed arrays as bytes (the raw trace's cache, the measures' records): a JSON header (the object's
+// strings and numbers, each typed array replaced by its dtype, length and place) and the arrays' bytes, each aligned
+// to 8, all compressed with zstd; unpacking views the arrays in place.
+//   pack(value, magic) -> bytes; unpack<T>(bytes, magic) -> T (throws on another magic)
 
 import zlib from "node:zlib";
 
@@ -7,7 +9,7 @@ const LEVEL = 3;
 const DTYPES = { u8: Uint8Array, i32: Int32Array, f32: Float32Array, f64: Float64Array, u64: BigUint64Array } as const;
 type DType = keyof typeof DTYPES;
 type Arr = InstanceType<(typeof DTYPES)[DType]>;
-interface Slot { $a: number; t: DType; n: number }
+interface Slot { $a: number; t: DType; n: number }               // a typed array's place: offset from the data's start
 
 const align8 = (n: number) => (n + 7) & ~7;
 

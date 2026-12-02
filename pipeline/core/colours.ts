@@ -1,4 +1,7 @@
-// Colours are 0xRRGGBB as the page model holds them: near-black is already settled to 0 (pdf/colour.ts).
+// Colours as the stages judge them (0xRRGGBB, the page model's: near-black settled to 0, pdf/colour.ts).
+//   hex(c): "#rrggbb", as the format writes a colour
+//   dark(c): every channel at most DARK (black ink as drawn: an answer line's)
+//   pale(c): white or light grey (every channel LIGHT or more), or a colour (channels HUE or more apart): no table's rule
 
 export const DARK = 0x40, LIGHT = 0xa0, HUE = 0x50;
 

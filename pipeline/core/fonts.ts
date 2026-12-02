@@ -1,6 +1,11 @@
-// Installed copies of the fonts the papers' characters are drawn in as outlines, and MathType's unnamed faces, which
-// the run compares against. A missing one, or another version, stops the run with an error naming it, so the output
-// never silently depends on the machine. Nothing of them reaches the site.
+// The installed copies of the papers' fonts the run compares against
+// (docs/converter/1_reading.md, "Installed fonts the run checks"; the user, 2026-10-23): characters drawn as outlines,
+// MathType's unnamed faces. Each is named in shared/vocabulary.json (`references.files`, with the sha256 of the version
+// the output is made with) and looked for in the system font folders shared/font_dirs.json lists; a missing one, or
+// another version, stops the run with an error naming it, so the output never silently depends on the machine. Nothing
+// of them reaches the site.
+//   referenceFonts() -> {file: path}: checked once per process (throws a PipelineError); locate(files, dirs): the check
+//   checkFonts(): the same, for the command line before a run starts
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -19,6 +24,7 @@ export function referenceFonts(): Record<string, string> {
   return (found = locate(files, dirs));
 }
 
+/** each file's path in the first folder holding it, its hash checked (throws, naming what is missing or another version) */
 export function locate(want: Readonly<Record<string, string>>, dirs: readonly string[]): Record<string, string> {
   const out: Record<string, string> = {}, missing: string[] = [], other: string[] = [];
   for (const [file, hash] of Object.entries(want)) {

@@ -1,16 +1,21 @@
 // Canonical JSON: the same value always gives the same bytes, so files are compared and hashed by their text, and a
 // file is rewritten only when its content changes (git diffs and mtimes then mean something).
+//   canonical(value, {indent, order, flat}): keys sorted by code point unless `order` gives a path's key order (the
+//     index files' readable order); numbers as JavaScript prints them, -0 as 0; undefined members left out; flat: a
+//     short array of plain values on one line
+//   writeIfChanged(path, text): written whole (a temporary file renamed) and only when different; true when written
+//   writeAtomic(path, data): written whole, always (a reader never sees half a file)
 
 import fs from "node:fs";
 import { threadId } from "node:worker_threads";
 import path from "node:path";
 
-const FLAT = 80;
+const FLAT = 80;                    // characters: a flat array longer than this is written an item a line
 
 interface CanonicalOptions {
   indent?: number;
   order?: (path: readonly string[]) => readonly string[] | undefined;
-  flat?: boolean;
+  flat?: boolean;                   // a short array of plain values on one line ("[24, 108.89, 571.28, 810.16]": a box)
 }
 
 const byCodePoint = (a: string, b: string): number => {
@@ -86,7 +91,7 @@ export function writeIfChanged(file: string, text: string | Uint8Array): boolean
     const now = fs.readFileSync(file);
     if (typeof text === "string" ? now.toString("utf8") === text : Buffer.compare(now, text) === 0) return false;
   } catch {
-    // no file yet
+    // (no file yet)
   }
   writeAtomic(file, text);
   return true;

@@ -1,6 +1,16 @@
-// A record is stale when its stamp differs; store.ts keeps the stamp per record, so two checkouts with different code
-// never empty each other's caches. A module's stamp hashes its code with comments removed and white space normalised,
-// so a fixed comment, a re-wrapped line or a blank line makes no cache stale.
+// Content stamps: what a cached record was made from. A record is stale when its stamp differs (store.ts keeps the
+// stamp per record, so two checkouts with different code never empty each other's caches).
+//   fileStamp(path): sha256 of the file's bytes, memoised by (path, mtime, size)
+//   moduleStamp(entry): sha256 over the code of a module and of every module it imports by a relative path (its static
+//     graph): its text without comments, each run of white space one space or one line break (codeOf), so a comment
+//     fixed, a line re-wrapped or a blank line makes no cache stale
+//   moduleFiles(entry): the files of that graph, sorted (what a stamp holds, for its tests)
+//   codeOf(text, comments?): that text; strings, template literals and regular expressions kept whole (comments: each
+//     comment taken out, pushed in order)
+//   stamp(...parts): sha256 of the parts joined
+//   clearStamps(): forget the memos (tests; a long-lived process after editing code)
+//   DATA: the shared data files caches are made from (the face table and phrases, sqa-font's metrics, the character
+//     classes): a cache stamps those it reads, as fileStamp(DATA.vocabulary)
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -11,9 +21,9 @@ import { ROOT } from "./root.ts";
 const files = new Map<string, { mtime: number; size: number; hash: string }>();
 
 export const DATA = {
-  vocabulary: path.join(ROOT, "shared", "vocabulary.json"),
-  metrics: path.join(ROOT, "site", "fonts", "metrics.json"),
-  chars: path.join(ROOT, "shared", "chars.json"),
+  vocabulary: path.join(ROOT, "shared", "vocabulary.json"),   // (the face table, phrases, the installed fonts' hashes)
+  metrics: path.join(ROOT, "site", "fonts", "metrics.json"),  // (sqa-font's, sqa-serif's and sqa-code's advances and kerning)
+  chars: path.join(ROOT, "shared", "chars.json"),             // (core/chars.ts's character classes)
 } as const;
 
 export function sha256(data: string | Uint8Array): string {
@@ -40,16 +50,16 @@ const BEFORE_REGEX = new Set("(,=:[!&|?{};+-*%<>~^");
 const KEYWORDS = new Set(["return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "yield", "await"]);
 
 export function codeOf(text: string, comments?: string[]): string {
-  const out: string[] = [], n = text.length, templates: number[] = [];
+  const out: string[] = [], n = text.length, templates: number[] = [];   // (templates: the brace depth of each ${ open)
   let i = 0, prev = "", word = "", depth = 0, gap = "";
   const emit = (s: string) => { if (gap) { out.push(gap); gap = ""; } out.push(s); };
   const space = (nl: boolean) => { if (out.length) gap = nl || gap === "\n" ? "\n" : " "; };
-  const literal = (end: string, from: number): number => {
+  const literal = (end: string, from: number): number => {          // (a string to its closing quote: escapes kept)
     let j = from + 1;
     while (j < n && text[j] !== end && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
     return Math.min(j + 1, n);
   };
-  const template = (from: number): number => {
+  const template = (from: number): number => {                      // (to its closing backtick, or the start of ${ at j)
     let j = from;
     while (j < n && text[j] !== "`" && !(text[j] === "$" && text[j + 1] === "{")) j += text[j] === "\\" ? 2 : 1;
     return j;
@@ -91,6 +101,7 @@ export function codeOf(text: string, comments?: string[]): string {
 const IMPORT = /(?:import|export)\s(?!type\s)[^;]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g;
 const graphs = new Map<string, string>(), codes = new Map<string, { mtime: number; size: number; code: string }>();
 
+/** a module's code (codeOf), memoised by (path, mtime, size) */
 function moduleCode(file: string): string {
   const st = fs.statSync(file), seen = codes.get(file);
   if (seen && seen.mtime === st.mtimeMs && seen.size === st.size) return seen.code;
@@ -101,6 +112,7 @@ function moduleCode(file: string): string {
 
 const fileOf = (entry: string): string => entry.startsWith("file:") ? fileURLToPath(entry) : path.resolve(entry);
 
+/** a module's static graph: each file's code (moduleCode), by path */
 function graphOf(start: string): Map<string, string> {
   const seen = new Map<string, string>(), todo = [start];
   while (todo.length) {

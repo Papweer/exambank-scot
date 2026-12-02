@@ -1,11 +1,15 @@
 // The spacing check (docs/converter/6_checks.md, "The checks"): a house paper's letter pairs printed apart unlike the
 // site sets them: each pair of house-face letters in a run drawn in sqa-font (level or turned, along its line) printed
-// PAIR_TOL em or more off the gap sqa-font gives it (its kerning unless the paragraph was printed unkerned, kern 0; the
-// run's tracking and horizontal scale; PAIR_PT pt or more at a large size). Each is a flag, left as the site sets it. A
-// paragraph printed partly kerned, partly not, is kept kerned and flagged ("kerning"), as is a re-set document whose
-// kerning is mixed (structure/runs.ts paraKern, docKern). What the papers show: the font's pairs printed once
-// (tools/sqa_font.py's KERN_ONE), a figure's labels set by a program on Trebuchet MS's kerning, one drawing's figures
-// printed a little tight.
+// PAIR_TOL em or more off the gap sqa-font (its kerning unless the paragraph was printed unkerned, kern 0), the run's
+// tracking and its horizontal scale give it (PAIR_PT pt or more at a large size). Each is a flag, left as the site sets
+// it (the user, 2026-10-23): fixed where it is a pattern the converter misses (a pair the font kerns, a paragraph
+// printed unkerned), and where set so it runs into something, a one-off, a patch in the course's patches.json
+// (set: {track}, the text's own tracking, measured so here). A paragraph printed partly kerned, partly not, is kept kerned and
+// flagged ("kerning"), as is a re-set document whose kerning is mixed (structure/runs.ts paraKern, docKern). What the
+// papers show: the font's pairs printed once (learnt: tools/sqa_font.py's KERN_ONE), a figure's labels set by a program
+// on Trebuchet MS's kerning (Higher GC 2024 Q3's "TO" and "WA"), one drawing's figures (N5 GC 2016 Q4's "12" 0.1 em
+// tight).
+//   spacingCheck(ctx) -> { failures (spacing, kerning), counts: pairs, off }
 
 import { isSpace } from "../core/chars.ts";
 import { face, layout, metrics } from "../core/site.ts";
@@ -17,15 +21,14 @@ import { isHouse } from "../pdf/faces.ts";
 import type { Para } from "../structure/sections.ts";
 import { r2 } from "../core/geom.ts";
 
-const PAIR_TOL = 0.03;
-// pt: at a large size a pair a little under PAIR_TOL em off still shortens a line by this much
-const PAIR_PT = 0.3;
+const PAIR_TOL = 0.03;       // em
+const PAIR_PT = 0.3;         // pt (Higher GC 2024 Q3's 20 pt labels' "TO", 0.025 em tight: their lines half a point short)
 
 export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts = { pairs: 0, off: 0 };
   for (const s of claimedSides(ctx, false)) {
     const side = s.side, m = ctx.measures(s.doc);
-    if (m.profile.body.family !== "house") {         // a re-set document: its kerning decided once, flagged where mixed
+    if (m.profile.body.family !== "house") {         // (a re-set document: its kerning decided once, flagged where mixed)
       const k = m.text.kerning;
       if (docKern(k) === "mixed") failures.push({ code: "kerning", side, message: `${s.doc} printed partly kerned (${k.kerned} of ${k.plain + k.kerned} pairs sqa-font kerns): kept kerned` });
       continue;
@@ -33,7 +36,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
     const fonts = ctx.doc(s.doc).fonts;
     for (const o of s.objects) {
       if (o.kind !== "text") continue;
-      const paraOf: Para[] = o.section.paras.flatMap((p) => layout.linesOf(p).map(() => p));
+      const paraOf: Para[] = o.section.paras.flatMap((p) => layout.linesOf(p).map(() => p));   // (each line's paragraph)
       for (const p of o.section.paras) if (p._mixed) {
         const k = p._mixed, text = p.runs.map((x) => x.s ?? "").join("");
         failures.push({ code: "kerning", side, piece: s.pieces[o.piece]?.key, text,
@@ -53,10 +56,10 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
             counts.pairs++;
             const sz = r.size ?? g.size[a]!, track = (r.track ?? 0) / 1000;
             const set = (((mt.adv[ch(a)]! + (kerned ? mt.kern[ch(a) + ch(b)] ?? 0 : 0)) * sz) / mt.upem + track * sz) * (r.sx ?? 1);
-            const off = (g.a0[b]! - g.a0[a]! - set) / g.size[a]!;   // along the line: a level glyph's a0 is its origin
+            const off = (g.a0[b]! - g.a0[a]! - set) / g.size[a]!;   // (along the line: a level glyph's a0 is its origin)
             if (Math.abs(off) < PAIR_TOL && Math.abs(off) * g.size[a]! < PAIR_PT) continue;
             counts.off++;
-            let w0 = j - 1, w1 = j;
+            let w0 = j - 1, w1 = j;                     // (its word: the entry a correction would take)
             while (w0 > 0 && gs[w0 - 1]! >= 0 && !isSpace(ch(gs[w0 - 1]!))) w0--;
             while (w1 < gs.length - 1 && gs[w1 + 1]! >= 0 && !isSpace(ch(gs[w1 + 1]!))) w1++;
             const word = gs.slice(w0, w1 + 1).map(ch).join(""), first = gs[w0]!;

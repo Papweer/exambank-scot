@@ -1,11 +1,13 @@
-// A question's error becomes that question's failure; the run carries on.
+// The pipeline's own errors: a code to count and query by, a message to read, and details for explain.
+// A question's error becomes that question's failure (docs/converter/run_and_tools.md, "Diagnosing a failure"); the run
+// carries on.
 
 export const Code = {
   TIMEOUT: "timeout",
   THROWN: "thrown",
   REPLAY_DRIFT: "replay-drift",
   BAD_INPUT: "bad-input",
-  FONTS: "fonts",
+  FONTS: "fonts",                   // an installed font the run compares against is missing or another version
 } as const;
 export type Code = typeof Code[keyof typeof Code];
 
