@@ -26,7 +26,7 @@ import { wordGap } from "../text/rows.ts";
 
 export const TALL = 20;             // pt: a drawing no larger than this either way rises with its line's ink (G12)
 export const REACH = 30;            // pt: how far above a line its ink may rise
-export const TOUCH = 1.0;           // pt: a loose box (a lone script, a drawn arrowhead) this close above a line is its
+export const TOUCH = 1.0;           // pt: a loose box (a lone script, an arrowhead) this close above a line touches it
 export const SCRIPT = 0.8;          // of the page's text size: a glyph smaller is a script
 const STACK = 0.5;           // em of a part: a stacked script fraction's numerator and denominator ink lie this
                                     // close over and under its bar (the formula reader's DEN_GAP; MathType's 0.29-0.39)
@@ -35,37 +35,37 @@ export const ROW_RULE = 100;        // pt: a row rule spans this or more, ROW_DR
 const ROW_DRAWN = 0.8;
 
 export interface IxWord {
-  text: string; box: Box; ids: Int32Array;   // glyph ids, in order
+  text: string; box: Box; ids: Int32Array;
   family: Family; bold: boolean; size: number;
-  furn: number;                     // its first glyph's furniture reason (Furn), NONE for content
-  row: number;                      // its page line
+  furn: number;
+  row: number;
   level: boolean;                   // set left to right
 }
 interface RowRule { y0: number; y1: number; x0: number; x1: number }
 export interface IxPage {
   index: number; w: number; h: number; model: PageModel;
-  words: IxWord[];                  // in line order (top, then left), each line's along
-  top: number; bottom: number;      // the content area: under the page's furniture, above its footer (G10)
-  rules: RowRule[];                 // row rules, top down (G5)
-  marksHeader: IxWord | null;       // a paper's "MARKS" over its margin column
+  words: IxWord[];
+  top: number; bottom: number;
+  rules: RowRule[];
+  marksHeader: IxWord | null;
 }
 export interface IxDoc {
   course: Course; doc: DocModel; measures: DocMeasures; kind: SourceKind; series: Series; pages: number;
   page(p: number): IxPage;
-  text(p: number): string;          // a page's words, in row order
+  text(p: number): string;
   furnitureText(p: number): string; // its furniture's words, upper case (end phrases, "[BLANK PAGE]": small capitals
                                     // read as "[EnD oF QUESTion PAPER]" match as printed)
-  marksEdges(): Partial<Record<0 | 1, number>>;    // the current layout's marks column's right edge, per parity (G9)
-  marksCentres(): Map<number, number>;             // the old layout's, per page
+  marksEdges(): Partial<Record<0 | 1, number>>;
+  marksCentres(): Map<number, number>;
   marksTops(): Map<number, number>;                // the old layout's, per page whose "Marks" heading stands part way down: its
                                                    // top (nothing above it on that page in the column a mark)
-  maxColumns(): ([number, number] | null)[];       // a scheme's "Max mark" (or "Inner Margin") column per page
+  maxColumns(): ([number, number] | null)[];
 }
 
 /** a document's marks columns as its measures keep them (measureColumns) */
 export interface IxColumns {
   edges: Partial<Record<0 | 1, number>>;
-  centres: [number, number][]; tops: [number, number][];   // (by page)
+  centres: [number, number][]; tops: [number, number][];
   max: ([number, number] | null)[];
   usual: number | null;
 }
@@ -113,7 +113,7 @@ export function wordsIn(page: IxPage, rect: Box, opts: { all?: boolean; pad?: nu
 }
 
 const pageWords = new WeakMap<PageModel, IxWord[]>();
-const HIDDEN = 1.5;                 // pt: a glyph this small is set there unseen; a figure's tiny print runs from 2 pt, an axis's values
+const HIDDEN = 1.5;                 // pt: a glyph this small is set there unseen
 
 /** a page's words: its lines' glyphs (a raised decimal point on its digits' baseline, scripts with their base) split
  *  at spaces, at gaps over WORD_GAP em and at a glyph stacked on the one before, as their lines read them; each with
@@ -136,7 +136,7 @@ function readWords(doc: DocModel, furniture: readonly FurniturePage[], p: number
     };
     for (let i = lines.start[l]!; i < lines.start[l + 1]!; i++) {
       const k = lines.order[i]!;
-      if (g.size[k]! < HIDDEN) continue;             // (no word's: N5 Mathematics 2024 MS's 1 pt "2" before its "11.", read "211.")
+      if (g.size[k]! < HIDDEN) continue;             // (a hidden glyph is no word's)
       if (isSpace(ch(k))) { flush(); prev = -1; continue; }
       const wide = prev >= 0 ? g.box[4 * prev + 2]! - g.box[4 * prev]! : 0;
       if (cur.length && prev >= 0 && (wordGap(pg, prev, k) || (g.a0[k]! < g.a0[prev]! + wide / 2 && Math.abs(g.y[k]! - g.y[prev]!) > 0.5 * g.size[k]!))) flush();   // (or stacked: a fraction's 8 over 3)
@@ -159,8 +159,7 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   const pg = ix.doc.page(p), words = readWords(ix.doc, ix.measures.furniture, p), fu = ix.measures.furniture[p]!, head = marksHeader(ix.kind, words, pg);
   // the content area's top: under the furniture printed above the page's first line of content (a running heading,
   // "(continued)", a scheme's header band), else at its "MARKS" header, else the document's usual one, else 3%
-  // (the first content: a word, drawing or picture outside furniture; only furniture in the page's top 30% counts:
-  // an answer page's ruled lines under "5. (a) (continued)", AH Graphic Communication 2018)
+  // (the first content: a word, drawing or picture outside furniture; only furniture in the page's top 30% counts)
   let first = pg.h;
   const titled = (w: IxWord) => {                 // (a header band's titles the vocabulary lacks, "Worth ½ | Worth 0"
     let inBand = false;                            //  beside "Mark Scheme": in a band, on a header title's row)
@@ -175,10 +174,10 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   let top = head ? head.box[1] - 2 : usual !== null ? usual - 2 : pg.h * 0.03;
   const band = pg.h * 0.3;
   for (const w of words) if (w.furn && w.box[3] <= Math.min(first + 0.5, band) && w.box[0] < pg.w * MARGIN_SIDE && w.furn !== Furn.FOOTER) top = Math.max(top, w.box[3]);
-  for (let b = 0; b < fu.bands.length; b += 2) if (fu.bands[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.bands[b + 1]!);   // (a header
-                                                  // band's foot rule a little under the first content's top, the table's side rules: AH Mathematics 2019's scheme)
-  for (let b = 0; b < fu.continued.length; b += 2) if (fu.continued[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.continued[b + 1]!);   // (a
-                                                  // "(continued)" line of cells: the content under it, N5 History 2014 MS)
+  // a header band's foot rule a little under the first content's top counts, as the table's side rules do
+  for (let b = 0; b < fu.bands.length; b += 2) if (fu.bands[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.bands[b + 1]!);
+  // a "(continued)" line of cells: the content stands under it
+  for (let b = 0; b < fu.continued.length; b += 2) if (fu.continued[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.continued[b + 1]!);
   if (top > first) top = first - 1;
   const rules = pg.rules(), levels = rules.levels, out: RowRule[] = [];
   for (const i of rules.rowRules(ROW_RULE, ROW_DRAWN)) {
@@ -187,21 +186,19 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
     out.push({ y0, y1, x0: levels.from[i]!, x1: levels.to[i]! });
   }
   // (the content's foot: the footer's line, a "[Turn over" above it left out: a two-column page prints it at the
-  // right column's foot while the left column runs on below, old AH Chemistry 2010 Q4's graph; over a page's number
-  // printed alone, old Higher Mathematics 2007 MS's)
+  // right column's foot while the left column runs on below; over a page's number printed alone)
   const num = ix.measures.numbers[p]!, bottom = Math.min(footerLine(pg, vocabulary(ix.course), false), Number.isNaN(num) ? Infinity : num - 4);
   return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
 }
 
-const NOTE_HEAD = /^(?:Notes?|Commonly):?$/, NOTE_BAND = 4;   // pt: the rule closing the heading's own shaded band (Higher Mathematics 2015 MS)
+const NOTE_HEAD = /^(?:Notes?|Commonly):?$/, NOTE_BAND = 4;   // pt: the rule closing the heading's own shaded band
 
-/** a word under a scheme's "Notes:" or "Commonly Observed Responses:" heading, no row rule or table head since: a note's
- *  number or a worked response's "(b)", however set (N5 Mathematics 2026 MS sets question 5's notes in the questions'
- *  own weight, in their column), never a question's or a part's */
+/** a word under a scheme's "Notes:" or "Commonly Observed Responses:" heading, no row rule or table head since: a
+ *  note's number or a worked response's "(b)", however set, never a question's or a part's */
 export function inNotes(page: IxPage, w: { box: Box }): boolean {
   const left = page.w * 0.16, y = w.box[1];
   let top: number | null = null, foot = 0;
-  for (const h of page.words) {                    // (a heading stands alone: a "Note – Units …" running on is a point's, old Higher Biology 2008 MS)
+  for (const h of page.words) {                    // (a heading stands alone: "Note – Units …" running on is a point's)
     if (h.box[0] >= left || h.box[1] >= y || !NOTE_HEAD.test(strip(h.text)) || (top !== null && h.box[1] <= top)) continue;
     if (!/^Commonly/.test(h.text) && page.words.some((o) => o !== h && strip(o.text) && o.box[0] >= h.box[2] && Math.abs((o.box[1] + o.box[3] - h.box[1] - h.box[3]) / 2) < 4)) continue;
     top = h.box[1]; foot = h.box[3];
@@ -242,7 +239,7 @@ export function boxTop(ix: IxDoc, page: IxPage, y: number, x: number, reach: num
 const inkGrids = new WeakMap<IxPage, { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number }>();
 
 /** the page's ink a line's top can rise into: glyph boxes outside furniture (never the margin note, a header row of
- *  titles: revised AH Chemistry 2015's scheme), and drawings outside it no larger than TALL either way (a fraction bar,
+ *  titles), and drawings outside it no larger than TALL either way (a fraction bar,
  *  a root's tick, an outline character), and larger drawn shapes, never rules, which count only across the line (a
  *  drawing beside a number rising over its line), as one grid */
 function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number } {
@@ -263,10 +260,8 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
     loose.push(small(k) && lineSmall.get(ls.line[k]!) === true ? 1 : 0);
     if (small(k) && g.dir[k] === 0) scripts.push(k);
   }
-  // a stacked script fraction is one box: its bar (a level drawing no wider than TALL) with the small glyphs centred over
-  // and under it within STACK of their size, so a line its denominator stands on reaches its numerator (N5 Mathematics
-  // 2021 Q15's 16^(3/2) atop its page: the bar 1.2 pt over the line's top, the 3 1.3 pt over the bar, both left above
-  // the question; Higher Mathematics 2024 Q5's π/7)
+  // a stacked script fraction is one box: its bar (a level drawing no wider than TALL) with the small glyphs centred
+  // over and under it within STACK of their size, so a line its denominator stands on reaches its numerator
   const centred = (k: number, x0: number, x1: number) => { const c = (g.ink[4 * k]! + g.ink[4 * k + 2]!) / 2; return x0 - 0.5 <= c && c <= x1 + 0.5; };
   for (let d = 0; d < ds.n; d++) {
     if (fu.drawing[d] || ds.kind[d] !== DrawKind.H) continue;
@@ -283,9 +278,8 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
     if (fu.drawing[d]) continue;
     const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
     if (w <= TALL && h <= TALL) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(ds.kind[d] === DrawKind.SHAPE ? 1 : 0); }
-    else if (ds.kind[d] === DrawKind.SHAPE) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(0); }   // (a larger shape only
-                                    // across the line, within REACH: a drawing beside a question's number rising over it, old AH
-                                    // Biology 2009 Q21's Hydra, its label "mouth" over the number's line)
+    else if (ds.kind[d] === DrawKind.SHAPE) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(0); }   // (a larger shape only across
+                                    // the line, within REACH: a drawing beside a number rising over it)
   }
   const b = Float64Array.from(boxes);
   have = { grid: new Grid(b), boxes: b, loose: Uint8Array.from(loose), n: b.length / 4 };
@@ -348,8 +342,8 @@ export function measureColumns(doc: DocModel, furniture: readonly FurniturePage[
 }
 
 /** the current layout's marks column's right edge per page parity: the band of right edges on most pages, then of
- *  most numbers (a column runs through the paper: a graph's axis numbers right of three quarters of one page, N5
- *  Geography 2024 Q8's fourteen, never outnumber it) */
+ *  most numbers (a column runs through the paper: a graph's axis numbers right of three quarters of one page never
+ *  outnumber it) */
 function measureEdges(doc: DocModel, words: (p: number) => IxWord[]): Partial<Record<0 | 1, number>> {
   const ends: [number[], number[]] = [[], []], on: [number[], number[]] = [[], []];
   for (let p = 0; p < doc.pages; p++) {
@@ -366,11 +360,12 @@ function measureCentres(doc: DocModel, words: (p: number) => IxWord[], tops: Map
   const out = new Map<number, number>();
   for (let p = 0; p < doc.pages; p++) {
     const ws = words(p), pg = doc.page(p);
-    const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75);   // (anywhere: a column starting part way
+    const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75);
     if (head && head.box[1] > pg.h * 0.15) tops.set(p, head.box[1]);
-    const under = (w: IxWord) => !!head && w.box[1] > head.box[3] && Math.abs(w.box[0] + w.box[2] - head.box[0] - head.box[2]) / 2 <= HEADED;   //  down,
+    // a mark under the heading's middle counts, though the column starts part way down the page
+    const under = (w: IxWord) => !!head && w.box[1] > head.box[3] && Math.abs(w.box[0] + w.box[2] - head.box[0] - head.box[2]) / 2 <= HEADED;
     const xs = ws.filter((w) => DIGITS.test(strip(w.text)) && (w.box[0] > pg.w * 0.85 || under(w)) && alone(w, ws)).map((w) => roundEven((w.box[0] + w.box[2]) / 2));
-    if (xs.length) out.set(p, band(xs));                                    // under the page's figures: old Higher Biology 2012 Q10's
+    if (xs.length) out.set(p, band(xs));
     else if (head) out.set(p, roundEven((head.box[0] + head.box[2]) / 2));   // (else the column its "Marks" heading tops)
   }
   return out;
@@ -392,9 +387,8 @@ function measureMaxColumns(doc: DocModel, words: (p: number) => IxWord[]): ([num
         && Math.abs(o.box[0] + o.box[2] - w.box[0] - w.box[2]) < 30) || (Math.abs(o.box[1] - w.box[1]) < 3 && 0 < o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12)));
       if (mark) { last = [Math.min(w.box[0], mark.box[0]) - 6, Math.max(w.box[2], mark.box[2]) + 6]; headed = true; break; }
     }
-    // (a page without the heading has the last one's column where a mark stands alone in it: old Higher Biology's
-    //  extended-response pages print theirs at the page's edge, and Section B's column runs through their text, "…and
-    //  3 on citric acid cycle")
+    // (a page without the heading has the last one's column where a mark stands alone in it: some pages print theirs at
+    //  the page's edge or run it through their text)
     const col = last;
     out.push(headed || (col && ws.some((w) => MARK.test(strip(w.text)) && col[0] <= (w.box[0] + w.box[2]) / 2 && (w.box[0] + w.box[2]) / 2 <= col[1] && alone(w, ws))) ? col : null);
   }
@@ -450,7 +444,7 @@ export function empty(ix: IxDoc, p: number, r: Box, rules = true): boolean {
 }
 
 /** a page's lines of words, top to bottom: words whose middles lie within LINE_MID of the line's first (a dash set
- *  taller than its words, N5 History 2014's "SECTION 1 — …", is on its line), each line at its words' top rounded to the
+ *  taller than its words is on its line), each line at its words' top rounded to the
  *  point */
 const LINE_MID = 3;
 export function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
