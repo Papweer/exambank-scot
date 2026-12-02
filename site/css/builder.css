@@ -11,7 +11,6 @@
 .bd-side > .panel { flex: none; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }
 .btn.bd-laybtn[aria-pressed="true"] { background: var(--surface1); }
-.bd-scrim { display: none; position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
 
 /* ---------- the contents: two lines a question, the ⋯ over its marks ---------- */
 .bd-cgroup + .bd-cgroup { margin-top: 10px; }
@@ -246,7 +245,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
   .bd-head > * { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .bd-hpaper { margin-left: auto; }
   .bd-views { order: 3; flex: 1 1 100%; display: flex; }
-  .bd-side { position: fixed; top: calc(var(--sticky-top) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 41; width: min(330px, calc(100% - 16px)); max-height: none;
+  .bd-side { position: fixed; top: calc(var(--sticky-top) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: var(--z-drawer); width: min(330px, calc(100% - 16px)); max-height: none;
              border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop);
              margin-right: 0; padding-right: 0; border-block: max(var(--r-panel), var(--pad)) solid transparent; }   /* (as .panel.scrolls) */
   .bd-side > .panel:first-child > :first-child { min-height: var(--ctl-sm); padding-top: 0; }
@@ -255,7 +254,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
   .bd.side-open .bd-left { display: flex; }
   .bd-right { right: 8px; }
   .bd .bd-x-side { display: inline-grid; }
-  .bd.side-open .bd-scrim, .bd.lay-open .bd-scrim { display: block; }
+  .bd:is(.side-open, .lay-open) .scrim { opacity: 1; pointer-events: auto; }
   .bd-canvas { padding: 10px; }
 }
 @container app (max-width: 719px) {
@@ -276,7 +275,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
 .bd-givenpop .dim { font-size: .88em; }
 
 /* a row's preview, beside the contents (as wide as the question drawn) */
-.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62dvh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
+.bd-rowpv { position: fixed; z-index: var(--z-panel); max-width: calc(100vw - 24px); max-height: 62dvh; overflow: hidden; padding: 8px; border: 1px solid var(--surface1); border-radius: var(--r-panel);
             background: var(--mantle); box-shadow: var(--shadow-pop); pointer-events: none; }
 
 /* a stated result, marked on screen (printed plain) */

@@ -163,7 +163,7 @@ bundled as `CORE`.
 | `booklet.js`, `builder.js`, `pdf.js`, `cover.js` (`build.js`) | The builder's pages as printed, its page, Download PDF, the covers |
 | `editor.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edspace.js`, `edpage.js` (`edit.js`) | The editor |
 
-Stylesheets are in `STYLES`, a part's in `PARTS` (a rule another page draws with stays in `STYLES`: the ruling of an answer space is in `structure.css`); `structure.css` holds shared components and each palette entry's role.
+Stylesheets are in `STYLES`, a part's in `PARTS` (a rule another page draws with stays in `STYLES`: the ruling of an answer space is in `structure.css`); `structure.css` holds shared components, each palette entry's role and the stacking order (`--z-float` to `--z-skip`: what floats over the page, the bars, a drawer and its `.scrim`, toasts, windows, pop-ups), which every stylesheet uses above a component's own layers.
 
 Conventions:
 

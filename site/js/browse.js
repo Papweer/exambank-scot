@@ -481,7 +481,7 @@ function renderBrowse(main) {                             // (no heading shown: 
   choicesFromAddress();
   main.innerHTML = `${bdAddingBar()}<h1 class="sr">Browse questions</h1>
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
-      <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
+      <div class="scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
   document.body.classList.toggle("sheet-open", B.drawer);
   updateResults(true);
   renderMore();

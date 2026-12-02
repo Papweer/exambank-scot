@@ -54,7 +54,7 @@
 .lb-unit[aria-pressed="true"]::before { background: currentColor; }
 
 /* importing: files dropped anywhere on the page */
-.lb-dropall { position: fixed; inset: 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+.lb-dropall { position: fixed; inset: 12px; z-index: var(--z-pop); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
               border: 2px dashed var(--accent); border-radius: var(--r-panel); background: color-mix(in srgb, var(--base) 88%, transparent); color: var(--text); pointer-events: none; --icon: 34px; }
 .lb-dropall b { font-size: 1.3em; }
 .lb-dropall span { color: var(--subtext0); }

@@ -8,7 +8,6 @@
 .b-sitefoot { padding: var(--gap-lg) 0 0; }           /* (the page's foot under the results: the page keeps the room under it) */
 .btn-text { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .btn-text:hover { color: var(--accent); }
-.b-scrim { display: none; }
 /* the bar back to the paper while adding to it (paper.js bdAddingBar) */
 .b-adding { display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 7px 7px 7px 14px; border-radius: var(--r-panel); background: var(--mantle); }
 .b-adding > span { flex: 1; min-width: 0; }
@@ -160,7 +159,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: var(--gap-lg); }
 .b-pnum { min-width: var(--ctl-sm); height: var(--ctl-sm); border: 0; border-radius: var(--r-btn); background: var(--surface0); font-variant-numeric: tabular-nums; cursor: pointer; }
 .b-pnum[aria-current="page"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.b-bulkslot { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 20; }   /* (the selection's bar floats at the screen's foot over the results) */
+.b-bulkslot { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: var(--z-float); }   /* (the selection's bar floats at the screen's foot over the results) */
 .b-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: var(--gap);
           padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 
@@ -202,13 +201,13 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* ---------- narrower sites: the sidebar becomes a sheet from the bottom ---------- */
 @container app (max-width: 1023px) {
   .browse { grid-template-columns: minmax(0, 1fr); }
-  .browse .filters { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 60; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
+  .browse .filters { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: var(--z-drawer); max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
                      background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1);
                      --mantle: var(--mantle-page); --hover-row: var(--surface0-page); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
   .browse .filters.open { transform: none; visibility: visible; }
   .browse .filters.scrolls { border-bottom: 0; }
   .browse .filters.scrolls > .panel-body { padding-bottom: var(--pad); }
-  .browse:has(.filters.open) .b-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: var(--scrim); }
+  .browse:has(.filters.open) .scrim { opacity: 1; pointer-events: auto; }
   .b-foot { padding: var(--pad); background: var(--base); border-top: 1px solid var(--surface1); }
   .b-mw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

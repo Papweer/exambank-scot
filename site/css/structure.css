@@ -25,6 +25,14 @@
   --fs: 13.5px; --ctl: 30px; --ctl-sm: 26px; --pad: 12px; --gap: 12px; --gap-lg: 18px; --gutter: 20px; --icon: 16px;
   --side-w: 260px; --card-min: 240px; --thumb-h: 160px;
   --r-btn: 9px; --r-panel: 12px; --r-input: 9px; --r-chip: 9px; --r-sheet: 3px;
+  /* stacking over the page, lowest first (a component's own layers, under 10, stay with it) */
+  --z-float: 25;                                         /* (a bar floating over the results or the page: a selection's, a timer) */
+  --z-sticky: 30;                                        /* (the editor's bar, over what floats under it) */
+  --z-panel: 35;                                         /* (a panel by the page: Practice's sheets, the builder's row preview) */
+  --z-bar: 40;                                           /* (the site's bars, top and foot) */
+  --z-scrim: 50; --z-drawer: 60;                         /* (a side panel over the page on a narrow screen, and the dimming under it) */
+  --z-tools: 70;                                         /* (tools by what is pointed at: the editor's text tools) */
+  --z-toast: 90; --z-window: 95; --z-pop: 100; --z-skip: 1000;
   --sticky-top: var(--nav-h, 52px);                      /* (the navigation bar sets --nav-h) */
   --under-nav: calc(var(--sticky-top) - 1px);            /* (a bar held right under it: tucked under its 1 px border, as Firefox places each
                                                              sticky layer on its own while scrolling, and two only meeting can open a
@@ -50,7 +58,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .icon { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* (a button's label hidden for room is hidden so, never by display: none, so it still names its button) */
-.skip { position: fixed; left: 8px; top: -60px; z-index: 1000; padding: 8px 14px; border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.skip { position: fixed; left: 8px; top: -60px; z-index: var(--z-skip); padding: 8px 14px; border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .skip:focus { top: 8px; }                                    /* (the keyboard's first stop: past the bar to the page) */
 .main:focus, .main h1:focus { outline: none; }          /* (a page's heading takes the focus as it is shown: ui.js focusHeading) */
 .dim, .count { color: var(--subtext0); }
@@ -320,7 +328,7 @@ body.sheet-open { overflow: hidden; }
 .stat-value small { font-size: .45em; color: var(--subtext0); font-weight: 500; }
 
 /* ---------- overlays ---------- */
-.toasts { position: fixed; left: 50%; bottom: calc(var(--toast-up, 20px) + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;   /* (--toast-up: clear of a bar at the foot, ui.js) */
+.toasts { position: fixed; left: 50%; bottom: calc(var(--toast-up, 20px) + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: var(--z-toast);   /* (--toast-up: clear of a bar at the foot, ui.js) */
           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 16px; border-radius: var(--r-panel); background: var(--surface0); color: var(--text);
          box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }
@@ -329,7 +337,9 @@ body.sheet-open { overflow: hidden; }
 .toast .btn.ghost:hover { background: var(--surface1); color: var(--text); }
 .toast .toast-x { width: var(--ctl-sm); height: var(--ctl-sm); margin-left: -6px; color: var(--text); }   /* (a toast that stays until closed) */
 .toast.leaving { opacity: 0; transform: translateY(8px); }
-.scrim-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
+.scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }          /* (a drawer's dimming: shown by its page's rule or .open) */
+.scrim-layer { position: fixed; inset: 0; z-index: var(--z-window); display: grid; place-items: center; padding: 16px; background: var(--scrim); }
 .dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior-y: none; padding: calc(var(--pad) * 1.4);
           background: var(--mantle); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
 .dialog-title { font-size: 1.2em; font-weight: 600; }

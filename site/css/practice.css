@@ -127,7 +127,7 @@
 /* ---------- a paper: one long page, the clock in the corner ---------- */
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
              padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-paper); }
-.pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: 30; display: flex; align-items: center; gap: 6px;
+.pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: var(--z-float); display: flex; align-items: center; gap: 6px;
             padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
@@ -220,7 +220,7 @@
 
 /* ---------- the data and relationships sheets: a panel at the side under the run bar (its top: sheetsTop), what is
    under the bar moving over for it; the bar keeps its width ---------- */
-.pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: 8px; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 40;
+.pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: 8px; bottom: calc(8px + var(--bottom-h, 0px)); z-index: var(--z-panel);
                   width: min(var(--pr-sheet-w), calc(100% - 16px)); }
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--surface1); }
@@ -288,7 +288,7 @@
   .pr-onebar .pr-prog { flex-wrap: nowrap; gap: 10px; }
   .pr-onebar .pr-count { color: var(--text); font-weight: 600; white-space: nowrap; }
   .pr-cword, .pr-cmore { display: none; }
-  .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: 44; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: var(--z-bar); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
                 padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
   .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }
   .pr-marks-panel, .pr-sheets-side { bottom: calc(8px + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }

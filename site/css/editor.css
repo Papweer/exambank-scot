@@ -184,8 +184,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-sep { flex: none; width: 1px; height: 20px; margin: 0 4px; background: var(--surface1); }
 .ed-zoom { display: inline-flex; align-items: center; }
 .ed-zoom .zoomval { min-width: 70px; font-size: .9em; }
-.ed-scrim { position: fixed; inset: 0; z-index: 55; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.ed-scrim.open { opacity: 1; pointer-events: auto; }
 .ed-snapbtn[aria-pressed="true"] { color: var(--accent) !important; }
 .ed-snapbtn[aria-pressed="false"] .icon { opacity: .45; }
 .ed-status { font-size: .86em; color: var(--subtext0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,7 +198,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-ce { position: absolute; z-index: 3; outline: none; caret-color: var(--accent, #3050ff); color: #000; font-family: sqa-font; font-kerning: normal; font-variant-ligatures: none; text-rendering: geometricPrecision;
          -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; white-space: pre; }
 .ed-cel { position: absolute; white-space: pre; }
-.ed-selbar { position: fixed; z-index: 70; }                /* (words highlighted: the compact text tools by them) */
+.ed-selbar { position: fixed; z-index: var(--z-tools); }                /* (words highlighted: the compact text tools by them) */
 .ed-selbar .ed-tb { width: var(--ctl); height: var(--ctl); font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { position: relative; display: inline-block; height: 0; vertical-align: baseline; cursor: pointer; }   /* (a formula while typing: no height on its line, txCeRender) */
@@ -300,7 +298,7 @@ body.ed-dragging .ed-tag { display: none; }
    right the panel's): the bar painted, and its rows taking clicks, all but there, so the panel shows and takes its own;
    the rows meet, a click between them never reaching the page under the bar */
 .ea { --ea-side: 300px; }
-.ea-bar { position: sticky; top: var(--under-nav); z-index: 30; display: flex; flex-direction: column; padding: 0 var(--gutter); pointer-events: none;
+.ea-bar { position: sticky; top: var(--under-nav); z-index: var(--z-sticky); display: flex; flex-direction: column; padding: 0 var(--gutter); pointer-events: none;
           background: linear-gradient(var(--base) 0 0) 0 0 / 100% var(--ea-top-h, 100%) no-repeat,
                       linear-gradient(var(--base) 0 0) 0 0 / calc(100% - var(--gutter) - var(--ea-side)) 100% no-repeat; }
 .ea-bar > .ea-row { pointer-events: auto; }
@@ -397,7 +395,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-side > .panel { padding: 12px; overflow-y: auto; overscroll-behavior-y: none; }
 .ea-dpanel { flex: 0 1 auto; }
 .ea-ppanel { flex: none; max-height: max((var(--ea-side-h) - 10px) / 2, var(--ea-side-h) - 10px - var(--ea-dh, 100vh)); }
-.ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
+.ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: var(--z-float); display: flex; align-items: center; gap: 10px;
                 margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
 .ed-pickstrip[hidden] { display: none; }
 .ed-pickstrip > span { flex: 1; min-width: 0; }
@@ -427,7 +425,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
   .ea-props { margin-right: 0; padding-right: var(--gutter); }
   .ea-drawers, .ea-propsbtn { display: inline-flex; }
   .ea-side .ea-dhead { display: flex; }
-  .ea-side { --ea-side-h: calc(100dvh - 42px - var(--ctl)); position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; margin: 0;
+  .ea-side { --ea-side-h: calc(100dvh - 42px - var(--ctl)); position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-drawer); width: min(340px, 92vw); max-height: none; margin: 0;
              padding: 12px; background: var(--base); box-shadow: var(--shadow-pop);
              transform: translateX(105%); transition: transform .2s ease; visibility: hidden; }
   .ea-side.open { transform: none; visibility: visible; }

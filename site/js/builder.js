@@ -717,7 +717,7 @@ function renderBuild(main) {
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div><div class="bd-pticks" role="group" aria-label="Parts in the paper"></div>
         ${corner}</section>
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
-    </div><div class="bd-scrim" data-act="bd-close"></div></div>`;
+    </div><div class="scrim" data-act="bd-close"></div></div>`;
   if (ms) for (const pg of bdSchemePages()) $(".bd-sheets", main).appendChild(pg);
   else {
     const later = BD.later = BD.eager ? null : [];          // (the questions' drawings: those in view first, bdDrawLater)

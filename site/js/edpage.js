@@ -184,7 +184,7 @@ function edPageHtml() {
       <aside class="ea-side" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <section class="panel ea-dpanel"><div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></section>
         <section class="panel ea-ppanel"><div class="ed-outline" data-ed-panel="parts" aria-label="Parts"></div></section></aside></div>
-    <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
+    <div class="scrim ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
 // ⋯: what the bar keeps out of sight (Discard changes: only with some)
 const edMoreHtml = () => `<div class="pop-list">${ED.isNew ? "" : popItem('data-ed="orig"', ED.showOrig ? "Back to your copy" : "Show the original", "eye")}${popItem('data-ed="leave"', "Discard changes", "trash", { ok: edDirty(), danger: true })}</div>`;
