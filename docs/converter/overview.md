@@ -256,4 +256,6 @@ commit it on its own, never with code.
 - **AH Mathematics stays in every measurement and comparison**: its formulas are the hardest test of the
   converter.
 - **One course per call** for convert and compare: a worker keeps every course's documents it has seen.
-- **No compatibility code.** The site is not public: a format change is made everywhere at once, with no migration.
+- **The converter's own files change at once**, with no migration. The site's dataset can too, but since launch
+  (2026-11-13) the question format is also kept in browsers (a person's own questions, format.md): a change to it reads
+  the old form.

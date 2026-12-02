@@ -1,4 +1,4 @@
-# The Python tools' packages, pinned as tested (site/build.py, tools/*.py): .venv/bin/pip install -r requirements.txt
+# The Python tools' packages, pinned as tested on Python 3.14 (site/build.py, tools/*.py): .venv/bin/pip install -r requirements.txt
 brotli==1.2.0
 fonttools==4.66.1
 freetype-py==2.5.1

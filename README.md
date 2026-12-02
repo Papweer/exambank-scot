@@ -51,7 +51,7 @@ tools/                the Python: classification, course reports, item statistic
                       fits (fit-mathjax.ts, fit-fences.ts); devsite/ (the review page)
 site/                 the website: js/ (the app; core/ the rendering core the converter shares), css/, page.html,
                       data/ (the dataset, in git), fonts/ (sqa-font, sqa-scheme, sqa-code, sqa-serif); build.py, serve.py,
-                      publish.py and wrangler.jsonc (Cloudflare Workers), hide.py and hidden.json
+                      publish.py and wrangler.jsonc (Cloudflare Workers), hide.py and hidden.json (made once something is hidden)
 tests/                the website's and the editor's browser tests, the core's layout cases (layout_golden.json)
 docs/                 how it all works (docs/README.md)
 cache/                made again, not in git: the pipeline's shared caches, the font builder's harvests and sources
@@ -90,9 +90,11 @@ The Python tools take the course from `COURSE`, required (no default). Every com
 
 ```
 npm run check                                     # the pipeline type-checked
-npm run test:pipeline                             # the pipeline's unit tests, in seconds
-npm run test:slow                                 # determinism: N5 D&M sampled with one worker and four (writes its export)
-npm test                                          # every test: the core, the website in a browser, the fonts check
+npm run test:pipeline                             # the pipeline's unit tests, about two minutes
+npm run test:slow                                 # the slow checks: determinism (N5 D&M with one worker and four; writes its export), the
+                                                  # seeded faults, the multiple-choice keys and the review page
+npm test                                          # the website's tests: the core, the build, the pages in a browser (not the pipeline's or
+                                                  # the fonts', above and below)
 node tests/run.mjs editor                         # the question editor's tests alone (any file's name, or words of a test's)
 .venv/bin/python -m pytest tools/tests            # sqa-font, sqa-code and sqa-serif as built
 node pipeline/tools/regress.ts save NAME --course C --questions         # before a change (--pages --measures for reading); `diff NAME --course C` after
@@ -126,7 +128,8 @@ The full list, with reasons: [docs/README.md](docs/README.md#working-rules).
   run needs approval first. The conversion uses no model.
 - `courses/<course>/review.json` is written by the review page while someone reviews: never stash, reset or check it
   out, and commit it on its own.
-- The site is not public yet: no migrations or compatibility code.
+- The site is live (since 2026-11-13): a change to what a browser keeps (practice, saved papers, questions) or to a
+  file or address it opens reads the old form, or says what it dropped.
 - `.env` holds the Anthropic API key: never print or commit it.
 
 ## Licence

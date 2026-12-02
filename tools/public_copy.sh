@@ -15,7 +15,7 @@ cd "$out"
 git filter-repo --force --invert-paths --paths-from-file "$src/tools/public_exclude.txt"
 git reflog expire --expire=now --all && git gc --quiet --prune=now --aggressive
 
-# checks: no path the list names in any commit, no credential or private address in the files kept
+# checks: no path the list names in any commit
 python3 - "$src/tools/public_exclude.txt" <<'EOF'
 import re, subprocess, sys
 plain, rx = [], []
@@ -28,9 +28,38 @@ left = sorted(p for p in paths if any(p == x or (x.endswith("/") and p.startswit
 print(f"{len(paths)} paths in the copy's history; {len(left)} that the list names{': ' + ', '.join(left[:10]) if left else ''}")
 sys.exit(1 if left else 0)
 EOF
-hits=$(git grep -I -l -E 'sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)' HEAD -- . ':!tools/public_copy.sh' || true)
-echo "credentials, LAN addresses, home folders, run machines in HEAD's files: ${hits:-none}"
-notes=$(git grep -I -l -E '\bPRJ-[0-9]|\baudit [A-Z]{2,4}-[0-9]|\baudit/|bugs-and-issues' HEAD -- . ':!tools/public_copy.sh' ':!tools/public_exclude.txt' || true)
-echo "audit ids and working notes named in HEAD's files: ${notes:-none}"
+# every version of every file and every commit message, not only HEAD's: what was committed and later removed is
+# still published
+python3 - <<'EOF'
+import re, subprocess, collections
+KINDS = {
+    "credentials, LAN addresses, home folders, run machines": rb"sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)",
+    "audit ids and working notes": rb"\bPRJ-[0-9]|\b(?!UTF-|SHA-|ISO-)[A-Z]{2,4}-[0-9]{2,}\b|\baudit/|bugs-and-issues",
+}
+KINDS = {k: re.compile(v) for k, v in KINDS.items()}
+SELF = ("tools/public_copy.sh", "tools/public_exclude.txt")       # (they name the patterns)
+path = {}
+for line in subprocess.run(["git", "rev-list", "--all", "--objects"], capture_output=True).stdout.splitlines():
+    sha, _, name = line.partition(b" ")
+    if name: path.setdefault(sha.decode(), name.decode())
+head = set(subprocess.run(["git", "ls-tree", "-r", "--format=%(objectname)", "HEAD"], capture_output=True, text=True).stdout.split())
+found = {k: collections.defaultdict(set) for k in KINDS}    # kind -> {"HEAD" | "older" | "messages": places}
+cat = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+for sha, name in path.items():
+    if name in SELF: continue
+    cat.stdin.write(sha.encode() + b"\n"); cat.stdin.flush()
+    _, kind, size = cat.stdout.readline().split()
+    data = cat.stdout.read(int(size)); cat.stdout.read(1)
+    if kind != b"blob" or b"\0" in data[:8000]: continue
+    for k, r in KINDS.items():
+        if r.search(data): found[k]["HEAD" if sha in head else "older"].add(name)
+for rec in subprocess.run(["git", "log", "--all", "--format=%h%x00%B%x01"], capture_output=True).stdout.split(b"\x01"):
+    h, _, body = rec.strip().partition(b"\0")
+    for k, r in KINDS.items():
+        if r.search(body): found[k]["messages"].add(h.decode())
+for k, where in found.items():
+    said = "; ".join(f"{len(v)} in {w} ({', '.join(sorted(v)[:5])}{', …' if len(v) > 5 else ''})" for w, v in where.items() if v)
+    print(f"{k} in the whole history: {said or 'none'}")
+EOF
 echo "authors: $(git log --format='%an <%ae>' | sort -u | tr '\n' ';')"
 echo "history: $(git rev-list --count HEAD) commits, $(du -sh .git | cut -f1); main at $(git rev-parse --short HEAD)"

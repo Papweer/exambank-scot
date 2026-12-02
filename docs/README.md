@@ -112,8 +112,8 @@ The standing rules a change to the project keeps. Each file's Decisions section 
   can vouch for, and every other side waits for a person's verdict.
 - **`courses/<course>/review.json` is live.** The review server writes it while someone reviews: never stash, reset or
   check it out, and commit it on its own, never with code.
-- **No compatibility code before launch.** The site is not public: formats, addresses and storage change everywhere at
-  once, with no migrations and no reading of old data.
+- **Saved data keeps working.** The site is live (since 2026-11-13): a change to what a browser keeps (practice,
+  saved papers, questions), a file or an address reads the old form, or says what it dropped.
 - **The classification is the only paid run.** Each question is classified once, every request through the Batch API,
   and a batch run needs approval first. A few changed parts are labelled by hand; wrong labels are fixed by hand, never
   by running again. The conversion uses no model: a formula the rules cannot read is flagged.

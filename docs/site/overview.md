@@ -382,7 +382,8 @@ own case names it, so adding a question or a course leaves the tests right. A fa
 ## Decisions
 
 - **Static assets only.** Anything a visitor makes stays in their browser.
-- **No compatibility code before launch.**
+- **Saved data keeps working since launch** (2026-11-13): a change to storage, a file or an address reads the old form,
+  or says what it dropped.
 - **One page, history routing.** Shared sets and papers ride in the fragment, so they never reach the server.
 - **Files versioned by content**, kept a year.
 - **Comments stripped from published scripts.**

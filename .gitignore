@@ -2,6 +2,7 @@
 .venv
 node_modules
 __pycache__/
+.pytest_cache/
 
 # made again: the pipeline's shared caches (cache/pipeline/) and the font builder's harvests (cache/fonts/)
 /cache/
@@ -23,3 +24,4 @@ tests/out/
 # the built website (site/build.py) and Wrangler's local state (npx wrangler dev)
 site/build/
 site/.wrangler/
+/.wrangler/
