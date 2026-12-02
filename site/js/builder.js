@@ -22,7 +22,7 @@ function bdFit() {
   const across = $(".bd-sheets .bd-land") ? PAGE.h : PAGE.w;   // (a page turned among them: as wide as it)
   const natural = BD.view === "spread" ? 2 * across + 18 : across, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
+  BD.z = BD.zoom == null ? clamp((room - 8) / natural, 0.2, PRINT) : BD.zoom * PRINT;
   scroll.style.setProperty("--bd-w", `${natural * BD.z}px`);   // (the pages' width: Add questions after them as wide)
   for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
@@ -37,7 +37,7 @@ const bdObs = new ResizeObserver(() => { if (!BD.stretch) bdFit(); });   // (a s
 const BD_ZMIN = 0.3, BD_ZMAX = 3;
 const bdPointAt = (sheets, [x, y]) => { const r = sheets.getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z]; };   // (in pt)
 function bdZoomAt(sheets, at, zoom, p = bdPointAt(sheets, at)) {   // zoomed, the pages' point p at a point of the screen
-  BD.zoom = Math.min(BD_ZMAX, Math.max(BD_ZMIN, zoom));
+  BD.zoom = clamp(zoom, BD_ZMIN, BD_ZMAX);
   bdFit();
   const r = sheets.getBoundingClientRect();
   docScroller(sheets, "x").scrollLeft += r.left + p[0] * BD.z - at[0];
@@ -47,7 +47,7 @@ const bdSheetsAt = t => state.page === "build" && t.closest?.(".bd-sheets");
 zoomable({ find: bdSheetsAt,                               // (zoom.js: stretched as it goes, about its pages' point, drawn at the end)
   begin: (s, at) => { BD.stretch = true; return { s, k0: BD.z / PRINT, p: bdPointAt(s, at), t: [0, 0] }; },
   live: (g, f, at) => {
-    const k = Math.min(BD_ZMAX, Math.max(BD_ZMIN, g.k0 * f)), z = k * PRINT, r = g.s.getBoundingClientRect(), lo = [r.left - g.t[0], r.top - g.t[1]];   // (where it lies,
+    const k = clamp(g.k0 * f, BD_ZMIN, BD_ZMAX), z = k * PRINT, r = g.s.getBoundingClientRect(), lo = [r.left - g.t[0], r.top - g.t[1]];   // (where it lies,
     Object.assign(g, { k, at, t: [0, 1].map(i => at[i] - lo[i] - g.p[i] * z) });                                                      //  unmoved: its scale
     g.s.style.transform = `translate(${g.t[0]}px, ${g.t[1]}px) scale(${z})`;                                                         //  about its top left)
     return k / g.k0;
@@ -148,7 +148,7 @@ function bdRowPreview(row) {
     box.appendChild(s);
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();
-  Object.assign(box.style, { left: `${side.right + 12}px`, top: `${Math.max(8, Math.min(r.top - 12, innerHeight - box.offsetHeight - 8))}px` });
+  Object.assign(box.style, { left: `${side.right + 12}px`, top: `${clamp(r.top - 12, 8, innerHeight - box.offsetHeight - 8)}px` });
 }
 
 // ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own; an either/or
@@ -250,7 +250,7 @@ function bdLayout() {
 
 // ---------- keeping the paper (paper.js): saved when you choose (Save, Ctrl+S; the panel says when changes are not
 // saved), renamed from its name. Share says what it would download ----------
-const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${dayWord(t)}`; };
+const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : dayWord(t, true); };
 function bdSaveLine() {
   const dirty = bdDirty();
   return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : "Unsaved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
@@ -496,7 +496,7 @@ function bdPlaceTools() {
       q.classList.toggle("narrow", +q.dataset.w > hi - lo);
       q.style.maxWidth = `${Math.max(0, hi - lo)}px`;
       const w = q.offsetWidth;
-      Object.assign(q.style, { left: `${Math.max(lo, Math.min(hi - w, r.right + 6 - w)) - c.left}px`, top: `${r.top - c.top - q.offsetHeight - 3}px` });
+      Object.assign(q.style, { left: `${clamp(r.right + 6 - w, lo, hi - w) - c.left}px`, top: `${r.top - c.top - q.offsetHeight - 3}px` });
     }
   }
   if (!s.hidden) {
@@ -552,7 +552,7 @@ function bdSpacesAgain(t) {                                // (the window's rows
   const at = `[data-act="${t.dataset.act}"][data-key="${t.dataset.key}"]${t.dataset.d ? `[data-d="${t.dataset.d}"]` : ""}`;
   requestAnimationFrame(() => { w.innerHTML = bdSpacesHtml(w.dataset.spaces); $(at, w)?.focus(); });
 }
-function bdSetSpace(key, pt) { bdKeepSpace(key, Math.max(0, Math.min(bdMaxSpace(), pt))); bdRedrawAt(key); }
+function bdSetSpace(key, pt) { bdKeepSpace(key, clamp(pt, 0, bdMaxSpace())); bdRedrawAt(key); }
 
 // resizing a space by its handle (the first button or one finger): it starts once the pointer has moved 3 px (a click
 // changes nothing, so a double-click can reset it), goes by its lines (spaceSnap), from nothing up to as far
@@ -869,7 +869,7 @@ function bdDragMove() {                                    // (and the list scro
     const v = d.cy < s.top + edge ? d.cy - (s.top + edge) : d.cy > s.bottom - edge ? d.cy - (s.bottom - edge) : 0;
     if (!v || d.scroller.scrollHeight <= d.scroller.clientHeight) return;
     const before = d.scroller.scrollTop;
-    d.scroller.scrollTop += Math.max(-16, Math.min(16, v / 3));
+    d.scroller.scrollTop += clamp(v / 3, -16, 16);
     if (d.scroller.scrollTop === before) return;
     bdDragLayout();
     d.raf = requestAnimationFrame(tick);
@@ -951,7 +951,7 @@ document.addEventListener("click", ev => {
     }
     case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space reset to the exam's", () => { BD.space = before; redraw(); }); }
-    case "bd-extra": BD.L.extra = Math.max(1, Math.min(6, BD.L.extra + +d.d)); return redraw();   // (none: its tick box)
+    case "bd-extra": BD.L.extra = clamp(BD.L.extra + +d.d, 1, 6); return redraw();   // (none: its tick box)
     case "bd-examfold": store.set("bdexam", bdExamOpen() ? "folded" : "open"); return redraw();
     case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)
     case "bd-zoom": {

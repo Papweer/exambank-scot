@@ -522,7 +522,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const end = key => {
     if (!page) return ownGraphNow();
     const last = page.blocks.at(-1), ink = last ? last.y + last.h - (last.gap || 0) : page.g.top;
-    let top = Math.max(ink + BD_END.near, Math.min(y + BD_END.gap, page.g.bottom - BD_END.h));
+    let top = clamp(y + BD_END.gap, ink + BD_END.near, page.g.bottom - BD_END.h);
     if (top + BD_END.h > page.g.bottom + BD_END.foot) { newPage(page.written); top = y + BD_END.gap; }
     page.blocks.push({ el: html(`<div class="bd-endmark">${F.end[key]}</div>`).firstChild, y: top, h: BD_END.h, head: "end" });
     y = top + BD_END.h;

@@ -280,7 +280,7 @@ function edCellAt(t, x, y) {                                // the cell over a p
 // and columns from the one under the pointer (here) as its own is from the pressed thing's (held at the table's edge);
 // one in no cell, or each when the pressed one is in none, into the pointer's -> the cell for a thing's own (or none)
 function edCellShift(t, here, pressed) {
-  const cover = tbCover(t), at = (v, n) => Math.max(0, Math.min(n - 1, v));
+  const cover = tbCover(t), at = (v, n) => clamp(v, 0, n - 1);
   return c => (c && pressed && t.cells[cover[at(c.r + here.r - pressed.r, t.rows.length)][at(c.c + here.c - pressed.c, t.cols.length)]]) || here;
 }
 const edPressed = p => { const gap = b => Math.hypot(Math.max(b.x - p.at.x, 0, p.at.x - b.x - b.w), Math.max(b.y - p.at.y, 0, p.at.y - b.y - b.h));
@@ -1091,7 +1091,7 @@ function edDragMove(p, ev, dx, dy) {
   p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
   if (!to) {                                                // (over another part it goes as far as the pointer: its sheet takes it)
-    m.dx = Math.max(-p.room.left, Math.min(p.room.right, m.dx));
+    m.dx = clamp(m.dx, -p.room.left, p.room.right);
     if (m.dy < -p.room.up) m.dy = -p.room.up;
   }
   const s = p.sf.s;
@@ -1907,7 +1907,7 @@ function edZoom(d) {                                        // the toolbar's −
 // gesture events on a Mac), two fingers on a touch screen, the toolbar's − and + ("zoom in
 // the same as anywhere else"). A gesture stretches the page as it goes (a transform about the point under it), and once
 // it stops the page is drawn again at its new size (edZoomTo), the place under that point put back under it ----------
-const edZoomRange = z => Math.min(ED_ZOOMS.at(-1), Math.max(ED_ZOOMS[0], z));
+const edZoomRange = z => clamp(z, ED_ZOOMS[0], ED_ZOOMS.at(-1));
 function edZoomAnchor(x, y) {                               // a point on the screen as a place on the page: the block it is in
   let best = null;                                          // (or the nearest) and how far across and down it, in its sheet
   $$("#ed-canvas .ed-stack > *").forEach((b, i) => {        // where it is on one (a name over it keeps its size: a share of the

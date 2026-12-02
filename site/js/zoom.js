@@ -21,7 +21,7 @@ function zmPlace(box) {
   v.c = [v.content.offsetLeft + ox, v.content.offsetTop + oy];
   return v;
 }
-const zmClamp = k => Math.min(6, Math.max(1, k));
+const zmClamp = k => clamp(k, 1, 6);
 const zmSize = v => {                                      // the content's place and size in the box at its size, unzoomed
   const z = v.content._z || 1;
   return [[v.content.offsetLeft, v.content.offsetTop], [v.content.offsetWidth * z, v.content.offsetHeight * z]];
@@ -129,7 +129,7 @@ const docShow = (doc, k) => {                              // its zoom shown (ou
 const docLabel = k => `${Math.round(k * 100)}%${icon("reset")}`;
 function docAt(doc, [cx, cy], k) {                         // to k at once, about a point on the screen
   docSettle(doc);
-  k = Math.min(docMax(doc), Math.max(1, k));
+  k = clamp(k, 1, docMax(doc));
   const r = k / (doc._k || 1);
   if (Math.abs(r - 1) < 1e-4) return;
   const box = doc.getBoundingClientRect();
@@ -140,7 +140,7 @@ function docAt(doc, [cx, cy], k) {                         // to k at once, abou
 const docLiveK = doc => (doc._k || 1) * (doc._live?.s || 1);   // (its zoom as shown, stretched or made)
 function docLive(doc, [fx, fy], k, [dx, dy] = [0, 0]) {    // stretched to k about a point on the screen, moved by dx, dy
   const kc = doc._k || 1, live = doc._live ||= { s: 1, t: [0, 0] }, r = doc.getBoundingClientRect();
-  const s = Math.min(docMax(doc), Math.max(1, k)) / kc;   // (its top left at r's: where it lay, moved by t)
+  const s = clamp(k, 1, docMax(doc)) / kc;   // (its top left at r's: where it lay, moved by t)
   live.t = [[fx, r.left, dx], [fy, r.top, dy]].map(([f, edge, d], i) => f + d - (edge - live.t[i]) - s * (f - edge) / live.s);
   live.s = s;
   doc.classList.add("sp-live");

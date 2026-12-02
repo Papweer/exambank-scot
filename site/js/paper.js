@@ -295,10 +295,10 @@ function bdSwapQuestion(from, to) {                        // a question replace
 const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
 function bdCleanLayout(raw, base = BD_LAYOUT) {
   const L = raw && typeof raw === "object" ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
-  return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
+  return { time: Number.isFinite(L.time) ? clamp(Math.round(L.time / 5) * 5, 5, 600) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
            numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
            sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
-           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
+           extra: Number.isInteger(L.extra) ? clamp(L.extra, 0, 6) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
            grid: bool("grid"), gridHow: bool("gridHow") };
 }
 function bdCleanSnap(raw, base = BD_LAYOUT) {
@@ -309,7 +309,7 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
   return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
            keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
            given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
-           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, Math.min(v, PAGE.h))]),
+           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, clamp(v, 0, PAGE.h)]),
            breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key), msbreaks: list(raw.msbreaks).filter(id => basket.includes(id)),
            L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
 }

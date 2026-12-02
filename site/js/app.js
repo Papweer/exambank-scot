@@ -98,7 +98,7 @@ const shortTopic = t => topicName(t).split(/[:;]/)[0];
 const unitOfTopic = t => t?.split(".")[0] ?? null;   // (a question of your own may have no topic yet)
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
 const unitShort = u => C.unit[u]?.short || u;
-const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
+const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || capFirst(k);
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 // The exam's section a question is from (the index's `section`, a key of the course's exam): multiple choice or written
@@ -467,7 +467,7 @@ function fit(root = document) {
     const avail = roomOf(s.parentElement);
     if (avail <= 0) continue;
     f.h ??= s.firstChild.offsetHeight;
-    todo.push([s, Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w))]);
+    todo.push([s, clamp(avail / f.w, 0.2, f.pref ?? state.zoom * PRINT)]);
   }
   for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
   for (const [s] of todo) if (s._zm?.k > 1.001) zmWrite(zmPlace(s));   // (a zoomed one's box and shift for its new size: zoom.js)
@@ -779,7 +779,7 @@ document.addEventListener("click", ev => {
     case "tab": state.tab = d.v; return render();
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
-      state.zoom = +d.d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + +d.d))];
+      state.zoom = +d.d === 0 ? 1 : ZOOMS[clamp(k + +d.d, 0, ZOOMS.length - 1)];
       store.set("zoom", state.zoom);
       render();
       if ($(".pop.settings-pop")) refillPop(settingsPop());

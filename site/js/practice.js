@@ -637,7 +637,7 @@ function renderResults(main, R = PR.run, past = null) {
   const actions = past ? `${btn("Try again", "shuffle", { attrs: `data-act="pr-again" data-set="${past.id}"` })}${btn("Delete", "trash", { kind: "danger", attrs: `data-act="pr-setdel" data-set="${past.id}"` })}`
     : `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
      ${btn("Try again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`;
-  const head = pagehead("Results", `${esc(R.name)}${past ? ` · ${prWhen(R.start)}` : ""} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
+  const head = pagehead("Results", `${esc(R.name)}${past ? ` · ${dayWord(R.start, true)}` : ""} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
     actions, past ? { crumb: ["practice", "Practice"] } : {});
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
     const open = r.got == null || r.e.type === "mcq" ? 0 : prOpen(r.it, R), tops = lostTopics(bits.filter(x => x.r === r));
@@ -733,12 +733,6 @@ function prSetClean(run, id, map) {                        // -> the set with on
 const PR_PERIODS = [["1", "Today"], ["3", "3 days"], ["7", "Week"], ["14", "2 weeks"], ["30", "Month"], ["90", "3 months"], ["all", "All"]];
 let prPeriod = store.get("period", "30");
 const prSince = () => prPeriod === "all" ? -Infinity : new Date().setHours(0, 0, 0, 0) - (+prPeriod - 1) * 864e5;
-function prWhen(t) {                                       // "Today, 16:48", "Yesterday, 15:36", "Tue 24 Nov" (with its year when not this one)
-  const d = new Date(t), now = new Date(), hm = `, ${d.toTimeString().slice(0, 5)}`;
-  if (d.toDateString() === now.toDateString()) return `Today${hm}`;
-  if (d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return `Yesterday${hm}`;
-  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
-}
 // Under the setup: the sets of the period chosen, their marks (each question by its latest try in the period: full marks,
 // marks lost, not marked) and by topic, then every past set, newest first, the ones outside the period faded
 function pastHtml() {
@@ -757,7 +751,7 @@ function pastHtml() {
       { actions: topics.length > PR_TOPICS ? btn(PR.allTopics ? "Fewer topics" : "All topics", PR.allTopics ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-alltopics" aria-expanded="${PR.allTopics}"` }) : "" })}`;
   const row = ({ rec, R, counted, rows, bits }) => {
     const g = sum(bits, b => b.got), o = sum(bits, b => b.of), at = `data-go="practice" data-arg="past-${rec.id}"`, href = addressOf("practice", `past-${rec.id}`);
-    return `<tr class="${counted ? "" : "pr-off"}" data-set="${rec.id}"><td><a href="${href}" ${at}>${esc(R.name)}</a><div class="dim">${prWhen(R.start)}${counted ? "" : " · not counted"}</div></td>
+    return `<tr class="${counted ? "" : "pr-off"}" data-set="${rec.id}"><td><a href="${href}" ${at}>${esc(R.name)}</a><div class="dim">${capFirst(dayWord(R.start, true))}${counted ? "" : " · not counted"}</div></td>
       <td class="pr-hide-s">${R.mode === "paper" ? "As a paper" : "One at a time"}</td><td class="num pr-hide-s">${rows.length}</td><td class="num pr-hide-s">${R.used ? minutes(R.used) : "–"}</td>
       <td class="num">${o ? `${scoreHtml(g, o)}<div class="pr-pct" data-g="${prGrade(g, o)}">${Math.round(g / o * 100)}%</div>` : scoreHtml(null)}</td>
       <td class="pr-tact"><a href="${href}" ${at} tabindex="-1" aria-hidden="true">${icon("right")}</a></td></tr>`;

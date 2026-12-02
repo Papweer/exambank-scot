@@ -99,7 +99,7 @@ function renderEdit(main, id) {
   if (ED.draftAt) {                                         // (a draft put back: said, with a way to throw it away)
     const at = ED.draftAt;
     ED.draftAt = null;
-    toast(`Restored your unsaved changes from ${edWhen(at)}`, () => { edRestore(ED.saved); bkDropDraft(ED.id, ED.course); }, "Discard them");
+    toast(`Restored your unsaved changes from ${dayWord(at, true)}`, () => { edRestore(ED.saved); bkDropDraft(ED.id, ED.course); }, "Discard them");
   }
   if (ED.typeFirst) {
     ED.typeFirst = false;
@@ -267,7 +267,6 @@ onRoute(to => {                                             // (leaving the page
 addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftFlush(true); });   // (the tab closed: the draft written now)
 
 // ---------- keeping it: saving, the draft, Cancel ----------
-const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
 // Unsaved till a Save: changes, or a question New question made never saved (its record kept at once);
 // a red dot, a green one once saved
 const edUnsaved = () => edDirty() || edMadeNow === ED.id;

@@ -176,7 +176,7 @@ function tbToggle(t, axis, e, k) { const g = tbGrids(t), G = axis === "h" ? g.H 
 function tbResize(t, axis, e, d, s0, pos0) {                // edge e of the columns ("c") or rows ("r") moved by d pt, from the sizes at the start
   const sizes = axis === "c" ? t.cols : t.rows, MIN = 6;
   for (let k = 0; k < s0.length; k++) sizes[k] = s0[k];
-  if (e > 0 && e < s0.length) { const dd = Math.max(MIN - s0[e - 1], Math.min(s0[e] - MIN, d)); sizes[e - 1] = s0[e - 1] + dd; sizes[e] = s0[e] - dd; }
+  if (e > 0 && e < s0.length) { const dd = clamp(d, MIN - s0[e - 1], s0[e] - MIN); sizes[e - 1] = s0[e - 1] + dd; sizes[e] = s0[e] - dd; }
   else if (e === s0.length) sizes[e - 1] = Math.max(MIN, s0[e - 1] + d);
   else { const dd = Math.min(d, s0[0] - MIN); sizes[0] = s0[0] - dd; t[axis === "c" ? "x" : "y"] = pos0 + dd; }
   for (let k = 0; k < sizes.length; k++) sizes[k] = round2(sizes[k]);
@@ -270,7 +270,7 @@ function tbPointerMove(ev) {
     tbResize(t, p.axis === "v" ? "c" : "r", p.e, d, p.s0, p.pos0);
     p.sf = edRebuild(p.sf);
     edOverlay();
-    const G = tbGeom(p.sf, p.ref), k = p.axis === "v" ? Math.min(Math.max(p.e - 1, 0), t.cols.length - 1) : Math.min(Math.max(p.e - 1, 0), t.rows.length - 1);
+    const G = tbGeom(p.sf, p.ref), k = p.axis === "v" ? clamp(p.e - 1, 0, t.cols.length - 1) : clamp(p.e - 1, 0, t.rows.length - 1);
     if (G) p.sf.over.insertAdjacentHTML("beforeend", `<span class="ed-measure ed-tbmeasure" style="left:${p.axis === "v" ? G.cx[p.e] : G.cx[0] + 40}px;top:${p.axis === "v" ? G.cy[0] - 22 : G.cy[p.e] + 4}px">${edNum(p.axis === "v" ? t.cols[k] : t.rows[k])} pt</span>`);
   } else if (p.tb === "cells") {
     const at = edAt(p.sf, ev), cell = tbCellAt(p.G, at.x, at.y);

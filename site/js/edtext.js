@@ -33,7 +33,7 @@ const txMin = (a, b) => txCmp(a, b) <= 0 ? a : b, txMax = (a, b) => txCmp(a, b) 
 const txRange = () => [txMin(ET.a, ET.f), txMax(ET.a, ET.f)];
 const txObj = () => ET && edFind(edObjects(ET.ref.fk, ED.q), ET.ref.id);
 const txLen = (o, p) => txAtoms(o.paras[p]).atoms.length;
-function txClamp(o, pos) { const p = Math.max(0, Math.min(o.paras.length - 1, pos.p)); return { p, i: Math.max(0, Math.min(txLen(o, p), pos.i)) }; }
+function txClamp(o, pos) { const p = clamp(pos.p, 0, o.paras.length - 1); return { p, i: clamp(pos.i, 0, txLen(o, p)) }; }
 const txCollapsed = () => !txCmp(ET.a, ET.f);
 function txStyleAt(o, pos) {                                // what typing at a place takes: the character before it, or after
   if (ET.style) return ET.style;
@@ -729,7 +729,7 @@ function txSelBar() {
   const bw = bar.offsetWidth, bh = bar.offsetHeight;
   let top = edCoarse() ? r.bottom + 30 : r.top - bh - 8;
   if (top < ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + 8) top = r.bottom + 12;   // (not under the editor's bar)
-  bar.style.left = `${Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2))}px`;
+  bar.style.left = `${clamp(r.left + r.width / 2 - bw / 2, 8, innerWidth - bw - 8)}px`;
   bar.style.top = `${Math.min(innerHeight - bh - 8, top)}px`;
 }
 document.addEventListener("pointerdown", ev => { const b = ev.target.closest?.("[data-txq]"); if (!b || !ET) return; ev.preventDefault(); txToggle(b.dataset.txq, b.dataset.txq === "font" ? "code" : 1); }, true);
@@ -847,11 +847,11 @@ function txFxPlace(at) {
   const pw = pop.offsetWidth, ph = pop.offsetHeight, fits = a => innerHeight - a.bottom >= ph + 12 || a.top - bar >= ph + 8;
   let a = txAnchor(at);
   if (!fits(a) && a.top > bar + 12) { window.scrollBy({ top: a.top - bar - 12, behavior: "instant" }); a = txAnchor(at); }
-  let left = Math.max(8, Math.min(innerWidth - pw - 8, a.left)), top;
+  let left = clamp(a.left, 8, innerWidth - pw - 8), top;
   if (innerHeight - a.bottom >= ph + 12) top = a.bottom + 4;
   else if (a.top - bar >= ph + 8) top = a.top - ph - 4;
   else {                                                    // (no height holds it: beside, at the right where there is room)
-    top = Math.max(bar, Math.min(innerHeight - ph - 8, a.top));
+    top = clamp(a.top, bar, innerHeight - ph - 8);
     left = innerWidth - a.right >= pw + 16 ? a.right + 8 : Math.max(8, a.left - pw - 8);
   }
   Object.assign(pop.style, { left: `${left}px`, top: `${top}px`, maxHeight: `${innerHeight - top - 8}px` });   // (never past the screen's foot: taller

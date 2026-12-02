@@ -448,7 +448,7 @@ function choicesOf(query) {                               // (an address's choic
     const v = p.get(keyOf(f));
     if (f.dynamic || v === null) continue;
     if (f.ctl === "range") {
-      const [lo, hi] = v.split("-").map((n, i) => n === "" ? [f.lo, f.hi][i] : Number(n)).map(n => Math.min(f.hi, Math.max(f.lo, n)));
+      const [lo, hi] = v.split("-").map((n, i) => n === "" ? [f.lo, f.hi][i] : Number(n)).map(n => clamp(n, f.lo, f.hi));
       if (lo <= hi) sel[f.id] = { lo, hi };
       continue;
     }
@@ -698,7 +698,7 @@ function paintScroll() {                                   // (near the top or b
   if (!paint?.active) return;
   const edge = 72, y = paint.cy, top = $("#navbar").getBoundingClientRect().bottom;
   const speed = y < top + edge ? -Math.ceil((top + edge - y) / 4) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 4) : 0;
-  if (speed) { scrollBy(0, Math.max(-24, Math.min(24, speed))); paintTo(paint.cx, paint.cy); }
+  if (speed) { scrollBy(0, clamp(speed, -24, 24)); paintTo(paint.cx, paint.cy); }
   paint.raf = requestAnimationFrame(paintScroll);
 }
 document.addEventListener("pointerdown", ev => {

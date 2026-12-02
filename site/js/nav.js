@@ -120,7 +120,7 @@ function popBy(pop, r, centre = false) {
   const w = pop.offsetWidth, edge = innerWidth - 8, below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;
   const x = centre ? r.left + r.width / 2 - w / 2 : r.left + w > edge ? Math.min(r.right, edge) - w : r.left;
   pop.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
-  Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${Math.max(8, Math.min(edge - w, x))}px` });
+  Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${clamp(x, 8, edge - w)}px` });
 }
 function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
 const popHooks = [];                                       // (what a page's own popover ends when the site's close: the formula editor's session)

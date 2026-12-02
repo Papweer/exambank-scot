@@ -190,9 +190,15 @@ function partNamer(labels) {                               // (a level's first l
   for (const l of labels) { const path = l.split("."), d = path.length - 1; if (!(d in own)) own[d] = kind(path[d]); }
   return (depth, k) => own[depth] ? LETTERING[own[depth]](k) : partName(depth, k);
 }
-// a day as the pages say it: "today", "12 Oct"
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const dayWord = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+// a day as the pages say it: "today", "yesterday", "Tue 24 Nov" (its year when not this one); with time, "today at 16:48"
+function dayWord(t, time) {
+  const d = new Date(t), now = new Date(), ago = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  const day = ago === 0 ? "today" : ago === 1 ? "yesterday"
+    : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+  return time && ago < 2 ? `${day} at ${d.toTimeString().slice(0, 5)}` : day;
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (lo when hi is under it)
+const capFirst = s => s && s[0].toUpperCase() + s.slice(1);
 
 // ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------
 // "^" raises and "_" lowers what follows, a signed run of letters and digits or what is in braces ("m s^-2", "R_A",
