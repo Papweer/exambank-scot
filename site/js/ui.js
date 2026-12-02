@@ -209,6 +209,9 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (lo when hi is 
 // kept), and a step moves the state now onto one list and returns the other's last (null: nothing there)
 function undoKeep(back, ahead, before, most, keepAhead = false) { back.push(before); if (back.length > most) back.shift(); if (!keepAhead) ahead.length = 0; }
 const undoMove = (from, to, now) => { if (!from.length) return null; to.push(now); return from.pop(); };
+// data from a file or a link (anyone's) taken by its kind: an object that is not a list; a list, else an empty one
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const listOf = v => Array.isArray(v) ? v : [];
 const capFirst = s => s && s[0].toUpperCase() + s.slice(1);
 
 // ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------

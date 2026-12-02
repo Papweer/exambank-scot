@@ -713,18 +713,18 @@ function prSetsTake(list, map) {
   return added;
 }
 function prSetClean(run, id, map) {                        // -> the set with only what the format allows, or null
-  const ok = (v, re) => typeof v === "string" && re.test(v), num = v => Number.isFinite(v) && v >= 0, obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const ok = (v, re) => typeof v === "string" && re.test(v), num = v => Number.isFinite(v) && v >= 0;
   const ids = v => map?.get(v) || v;
-  if (!obj(run) || !ok(id, /^[a-z0-9]{1,16}$/) || !Array.isArray(run.items) || !run.items.length || run.items.length > 500 || !["one", "paper"].includes(run.mode)
+  if (!isObj(run) || !ok(id, /^[a-z0-9]{1,16}$/) || !Array.isArray(run.items) || !run.items.length || run.items.length > 500 || !["one", "paper"].includes(run.mode)
       || !(run.timer in PR_FACTOR) || typeof run.name !== "string" || run.name.length > 200 || !num(run.start) || ![run.used, run.limit].every(v => v == null || num(v))) return null;
   const items = [];
   for (const it of run.items) {
     if (!ok(it?.id, BK_KEY) || !(it.parts == null || Array.isArray(it.parts) && it.parts.every(l => ok(l, BK_KEY)))) return null;
     items.push({ id: ids(it.id), parts: it.parts ?? null });
   }
-  const each = (v, test) => Object.fromEntries(Object.entries(obj(v) ? v : {}).filter(([k, x]) => ok(k, BK_KEY) && test(x)).map(([k, x]) => [ids(k), x]));
+  const each = (v, test) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).filter(([k, x]) => ok(k, BK_KEY) && test(x)).map(([k, x]) => [ids(k), x]));
   return { id, items, match: null, mode: run.mode, timer: run.timer, name: run.name, chosen: each(run.chosen, x => ok(x, /^[A-Z]$/)), done: each(run.done, x => x === true),
-           pgot: each(run.pgot, x => obj(x) && Object.entries(x).every(([l, m]) => ok(l, BK_KEY) && num(m))), mcOk: each(run.mcOk, x => typeof x === "boolean"),
+           pgot: each(run.pgot, x => isObj(x) && Object.entries(x).every(([l, m]) => ok(l, BK_KEY) && num(m))), mcOk: each(run.mcOk, x => typeof x === "boolean"),
            start: run.start, used: run.used ?? 0, limit: run.limit ?? 0, finished: run.finished === true };
 }
 // The period whose sets count (one choice for every course): from the start of a day so many days back, today the first

@@ -95,12 +95,12 @@ function cvLoad(saved = {}) {
 // A cover as kept, from a file or a link (anyone's: nothing in it may run): its parts' keys plain, its words text, a
 // changed paragraph's HTML cleaned as the editor cleans it (bold, italic, line breaks), read inert (DOMParser)
 function cvFromFile(raw) {
-  const KEY = /^[\w|:.@+-]{1,80}$/, o = raw && typeof raw === "object" ? raw : {};
-  const map = (v, val) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {})
+  const KEY = /^[\w|:.@+-]{1,80}$/, o = isObj(raw) ? raw : {};   // (BK_KEY, and a part's "id|label" or a source's "source:A")
+  const map = (v, val) => Object.fromEntries(Object.entries(isObj(v) ? v : {})
     .filter(([k]) => KEY.test(k)).map(([k, x]) => [k, val(x)]).filter(([, x]) => x != null));
   const text = x => typeof x === "string" ? x.slice(0, 2000) : null, list = v => Array.isArray(v) ? v.filter(k => typeof k === "string" && KEY.test(k)) : null;
   return { words: map(o.words, text), names: map(o.names, text), off: map(o.off, x => x === true || null), fieldOrder: list(o.fieldOrder), fieldOn: list(o.fieldOn),
-           own: Array.isArray(o.own) ? o.own.filter(f => KEY.test(f?.key ?? "") && typeof f.label === "string").map(f => ({ key: f.key, label: f.label.slice(0, 200) })) : [],
+           own: listOf(o.own).filter(f => KEY.test(f?.key ?? "") && typeof f.label === "string").map(f => ({ key: f.key, label: f.label.slice(0, 200) })),
            partOrder: map(o.partOrder, list), texts: map(o.texts, text), labels: map(o.labels, text), widths: map(o.widths, x => Number.isFinite(x) ? x : null),
            edits: map(o.edits, x => typeof x === "string" ? cvClean(new DOMParser().parseFromString(x, "text/html").body) : null) };
 }
@@ -292,25 +292,24 @@ function bdSwapQuestion(from, to) {                        // a question replace
 // A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
 // in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
 // cleaned (cvFromFile) -> the paper, or null
-const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
 function bdCleanLayout(raw, base = BD_LAYOUT) {
-  const L = raw && typeof raw === "object" ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
+  const L = isObj(raw) ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
   return { time: Number.isFinite(L.time) ? clamp(Math.round(L.time / 5) * 5, 5, 600) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
            numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
-           sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
+           sheets: Object.fromEntries(Object.entries(isObj(L.sheets) ? L.sheets : base.sheets).filter(([k, v]) => BK_KEY.test(k) && typeof v === "boolean")),
            extra: Number.isInteger(L.extra) ? clamp(L.extra, 0, 6) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
            grid: bool("grid"), gridHow: bool("gridHow") };
 }
 function bdCleanSnap(raw, base = BD_LAYOUT) {
-  if (!raw || typeof raw !== "object") return null;
-  const list = v => Array.isArray(v) ? v : [], basket = [...new Set(list(raw.basket).filter(id => typeof id === "string" && BD_ID.test(id)))];
-  const key = k => { if (typeof k !== "string") return false; const [id, part, ...more] = k.split("|"); return !more.length && basket.includes(id) && BD_PART.test(part ?? ""); };
-  const pairs = (v, ok) => list(v).filter(p => Array.isArray(p) && p.length === 2 && ok(...p));
+  if (!isObj(raw)) return null;
+  const basket = [...new Set(listOf(raw.basket).filter(id => typeof id === "string" && BK_KEY.test(id)))];
+  const key = k => { if (typeof k !== "string") return false; const [id, part, ...more] = k.split("|"); return !more.length && basket.includes(id) && BK_KEY.test(part ?? ""); };
+  const pairs = (v, ok) => listOf(v).filter(p => Array.isArray(p) && p.length === 2 && ok(...p));
   return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
-           keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
+           keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BK_KEY.test(l))),
            given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
            space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, clamp(v, 0, PAGE.h)]),
-           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key), msbreaks: list(raw.msbreaks).filter(id => basket.includes(id)),
+           breaks: listOf(raw.breaks).filter(id => basket.includes(id)), pbreaks: listOf(raw.pbreaks).filter(key), msbreaks: listOf(raw.msbreaks).filter(id => basket.includes(id)),
            L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
 }
 
