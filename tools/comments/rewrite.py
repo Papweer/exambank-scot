@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
 """Rewrites the code's comments a batch of files at a time.
 
-  rewrite.py next [path prefix…] [--budget CHARS]   prints the rules and the next files to read
-  rewrite.py apply                                  applies work/edits.txt to the batch's files
-  rewrite.py status                                 what is left, by folder
+  rewrite.py next [--slot N] [path prefix…] [--budget CHARS]   prints the rules and the next files to read
+  rewrite.py apply [--slot N]                                  applies work/edits-N.txt to slot N's batch
+  rewrite.py status                                            what is left, by folder
+
+Sessions running side by side each take a slot (default 1): `next` claims its files under a lock, so no two slots get
+the same file, and a slot's `next` gives back whatever that slot claimed and did not apply.
 
 A file is written back only when its code, with comments ignored, is unchanged (esbuild's output without whitespace or
 comments for TS, JS and CSS; the AST without docstrings for Python) and its tool directives are all still there. A file
 that fails stays as it was and is listed for fixing by hand. HTML and shell files are not covered.
 """
-import ast, io, json, os, re, subprocess, sys, tokenize
+import ast, fcntl, io, json, os, re, subprocess, sys, tokenize
 from collections import Counter
+from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WORK = os.path.join(HERE, "work")
-BATCH, PROGRESS, EDITS = (os.path.join(WORK, n) for n in ("batch.json", "progress.json", "edits.txt"))
+PROGRESS, LOCK = os.path.join(WORK, "progress.json"), os.path.join(WORK, "lock")
+batch_file = lambda slot: os.path.join(WORK, f"batch-{slot}.json")
+edits_file = lambda slot: os.path.join(WORK, f"edits-{slot}.txt")
 ESBUILD = os.path.join(ROOT, "node_modules", ".bin", "esbuild")
 KINDS = {".ts": "ts", ".js": "js", ".mjs": "js", ".py": "py", ".css": "css"}
 # Comments read by tools: esbuild drops them, so the code check alone would not notice one deleted.
@@ -23,7 +29,7 @@ DIRECTIVE = re.compile(r"^#!|coding[:=]|@ts-|eslint|prettier-ignore|/// <referen
                        r"pragma|SPDX|@license|/\*!|c8 ignore|istanbul|fmt: ?(off|on|skip)|pylint|#(end)?region|"
                        r"@type\b|@typedef|@template|@callback|@import|@satisfies|@param|@returns?\b")
 
-RULES = f"""\
+RULES = """\
 RULES. Delete by default: well over half of the comments go. Keep one only when a careful reader, without it, would
 likely misread or break the code: why it is done this way, a hidden constraint, an edge case or a side effect. Delete
 any that says what the code does, restates a name or a type (most comments on fields and variables), or records a
@@ -34,14 +40,16 @@ Do not edit a comment for style alone: a kept comment stays as it is unless what
 write is a short, plain sentence naming its subject, placed above the line it explains, within 120 columns.
 Never touch a tool's directive (@ts-…, eslint, noqa, type: ignore, JSDoc types such as @type, @typedef, @param) or code.
 
-DO: read each file below with Read, then write {os.path.relpath(EDITS, ROOT)}:
+DO: read each file below with Read, then write {edits}:
   == path/of/file.ts
   12-14:
   <the lines that replace lines 12 to 14, exactly as they are to stand, indentation included>
   40:
 A range with no lines after it deletes those lines. To drop a trailing comment, give its line again without it. Line
 numbers are the file's as Read shows them; ranges must not overlap. A file with no entry keeps every comment.
-Then run: python3 tools/comments/rewrite.py apply"""
+Then run: python3 tools/comments/rewrite.py apply --slot {slot}
+Other sessions work in this tree at the same time: commit with the command apply prints (only this batch's files), and
+if git reports a lock or a rejected push, run it again."""
 
 
 def load(path, default):
@@ -59,7 +67,27 @@ def save(path, data):
 
 
 def progress():
-    return load(PROGRESS, {"done": [], "hand": []})
+    prog = load(PROGRESS, {})
+    for k in ("done", "hand"):
+        prog.setdefault(k, [])
+    prog.setdefault("taken", {})
+    return prog
+
+
+@contextmanager
+def locked():
+    """progress.json read and written by one slot at a time."""
+    os.makedirs(WORK, exist_ok=True)
+    with open(LOCK, "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def slot_of(args):
+    if "--slot" in args:
+        k = args.index("--slot")
+        return args[k + 1], args[:k] + args[k + 2:]
+    return "1", args
 
 
 def tracked():
@@ -213,34 +241,40 @@ def directives(src):
 
 
 def cmd_next(args):
+    slot, args = slot_of(args)
     budget = 50000
     if "--budget" in args:
         k = args.index("--budget")
         budget, args = int(args[k + 1]), args[:k] + args[k + 2:]
-    prog = progress()
-    skip = set(prog["done"]) | set(prog["hand"])
-    batch, size = [], 0
-    for path in tracked():
-        if path in skip or args and not any(path.startswith(a.rstrip("/")) for a in args):
-            continue
-        n = len(read(path))
-        if batch and size + n > budget:
-            break
-        batch.append(path)
-        size += n
-    save(PROGRESS, prog)
+    with locked():
+        prog = progress()
+        prog["taken"] = {p: s for p, s in prog["taken"].items() if s != slot}
+        skip = set(prog["done"]) | set(prog["hand"]) | set(prog["taken"])
+        batch, size = [], 0
+        for path in tracked():
+            if path in skip or args and not any(path.startswith(a.rstrip("/")) for a in args):
+                continue
+            n = len(read(path))
+            if batch and size + n > budget:
+                break
+            batch.append(path)
+            size += n
+        prog["taken"].update({p: slot for p in batch})
+        save(PROGRESS, prog)
+    for f in (batch_file(slot), edits_file(slot)):
+        if os.path.exists(f):
+            os.remove(f)
     if not batch:
         print("nothing left" + (f" under {' '.join(args)}" if args else ""))
         return
-    save(BATCH, batch)
-    if os.path.exists(EDITS):
-        os.remove(EDITS)
-    print(RULES + f"\n\nFILES ({size} characters):\n" + "\n".join(batch))
+    save(batch_file(slot), batch)
+    rules = RULES.format(edits=os.path.relpath(edits_file(slot), ROOT), slot=slot)
+    print(rules + f"\n\nFILES ({size} characters):\n" + "\n".join(batch))
 
 
-def parse_edits():
+def parse_edits(file):
     edits, path, cur = {}, None, None
-    with open(EDITS, encoding="utf-8") as f:
+    with open(file, encoding="utf-8") as f:
         for line in f.read().splitlines():
             if line.startswith("== "):
                 path, cur = line[3:].strip(), None
@@ -261,16 +295,17 @@ def parse_edits():
     return edits
 
 
-def cmd_apply(_):
-    batch = load(BATCH, None)
+def cmd_apply(args):
+    slot, _ = slot_of(args)
+    batch = load(batch_file(slot), None)
     if not batch:
-        sys.exit("no batch: run next first")
-    edits = parse_edits() if os.path.exists(EDITS) else {}
+        sys.exit(f"no batch in slot {slot}: run next first")
+    edits = parse_edits(edits_file(slot)) if os.path.exists(edits_file(slot)) else {}
     stray = sorted(set(edits) - set(batch))
     if stray:
         sys.exit(f"edits: not in this batch: {stray}")
-    prog = progress()
-    written = 0
+    prog = {"done": [], "hand": []}
+    written = []
     for path in batch:
         ranges = sorted(edits.get(path, []))
         if ranges:
@@ -295,7 +330,7 @@ def cmd_apply(_):
                 continue
             with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
                 f.write(out)
-            written += 1
+            written.append(path)
             before, after = comment_size(path, src), comment_size(path, out)
             print(f"{path}: kept {after / max(1, before):.0%} of its comment text ({before} -> {after} characters)")
             for a, b, new in ranges:
@@ -303,14 +338,23 @@ def cmd_apply(_):
                     if len(l) > 120:
                         print(f"  line {a + k} of the new lines is {len(l)} columns: rewrap it to 120")
         prog["done"].append(path)
-    save(PROGRESS, prog)
-    os.remove(BATCH)
-    print(f"{written} files rewritten, {len(batch) - written} unchanged or failed")
+    with locked():
+        shared = progress()
+        shared["done"] += prog["done"]
+        shared["hand"] += prog["hand"]
+        shared["taken"] = {p: s for p, s in shared["taken"].items() if p not in batch}
+        save(PROGRESS, shared)
+    os.remove(batch_file(slot))
+    print(f"{len(written)} files rewritten, {len(batch) - len(written)} unchanged or failed")
+    if written:
+        print("Commit with: git commit -m \"<message>\" -- " + " ".join(written) + " && git push")
 
 
 def cmd_status(_):
     prog = progress()
     skip = set(prog["done"]) | set(prog["hand"])
+    if prog["taken"]:
+        print(f"taken: {len(prog['taken'])} files by slots {' '.join(sorted(set(prog['taken'].values())))}")
     left = Counter()
     for path in tracked():
         if path not in skip:
