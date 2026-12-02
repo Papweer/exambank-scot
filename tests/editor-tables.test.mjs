@@ -1,6 +1,5 @@
 // The editor's tables: picked, a line taken away and dragged, columns and rows by their bars and menus, cells picked,
-// merged, split, typed in and emptied, the plus strips, a column moved; rows moved in a "which row" table, the letters
-// staying and the answer going with its row; rules at their own widths and a cell's walls; and a multiple-choice
+// merged, split, typed in and emptied, the plus strips; a column moved, its lines with it; rules at their own widths and a cell's walls; and a multiple-choice
 // question's options.
 import { web, frames, assert } from "./site.mjs";
 import { edit, where, seen, inFrame, picked, apart, check, until } from "./ed.mjs";
@@ -8,7 +7,7 @@ import { edit, where, seen, inFrame, picked, apart, check, until } from "./ed.mj
 const at = "higher-physics/browse", clock = true;
 const sum = a => a.reduce((x, y) => x + y, 0);
 
-web("tables: a line dragged resizes the columns either side, the width kept; Insert a column right picks it; cells merged lose the line between, split get it back; Tab goes to the next cell, typing too; a row inserted below picked; a column's bar dragged moves the column, what its cells hold with it", { at, clock }, async page => {
+web("tables: a line dragged resizes the columns either side, the width kept; Insert a column right picks it; cells merged lose the line between, split get it back; Tab goes to the next cell, typing too; a row inserted below picked", { at, clock }, async page => {
   await edit(page, "revised_higher_2012_p1_q33");
   const fk = "q:stem", tid = await page.evaluate(fk => edObjects(fk).find(o => o.t === "table")?.id, fk);
   const T = () => page.evaluate(([fk, id]) => { const t = edFind(edObjects(fk), id); return JSON.parse(JSON.stringify({ cols: t.cols, rows: t.rows, cells: t.cells.map(c => ({ r: c.r, c: c.c, rs: c.rs, cs: c.cs })), g: tbGrids(t) })); }, [fk, tid]);
@@ -44,18 +43,6 @@ web("tables: a line dragged resizes the columns either side, the width kept; Ins
   const rows0 = (await T()).rows.length;
   await page.evaluate(([fk, id, n]) => { ED.sels = [{ fk, id }]; ED.tbSel = { fk, id, r0: 1, c0: 0, r1: 1, c1: n - 1 }; tbAction("below"); }, [fk, tid, t0.cols.length]);
   assert.deepEqual([(await T()).rows.length, await sel()], [rows0 + 1, `2,0,2,${t0.cols.length - 1}`], "a row inserted below, picked");
-  await page.keyboard.press("Control+z");
-  await page.evaluate(([fk, id]) => { ED.sels = [{ fk, id }]; ED.tbSel = null; edRefresh(); }, [fk, tid]);
-  await frames(page);
-  // (a column's bar dragged past the next one's middle: the column moved there, what its cells hold with it)
-  const heads = () => page.evaluate(([fk, id]) => edFind(edObjects(fk), id).cells.filter(c => c.r === 0).sort((a, b) => a.c - b.c).map(c => (c.children || []).map(o => edSnippet(o)).join("|")), [fk, tid]);
-  const h0 = await heads();
-  const b0 = await page.locator('.ed-tbbar.col[data-k="0"]').boundingBox(), b1 = await page.locator('.ed-tbbar.col[data-k="1"]').boundingBox();
-  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2); await page.mouse.down();
-  await page.mouse.move(b1.x + b1.width * 0.9, b0.y + b0.height / 2, { steps: 8 });
-  await page.mouse.up();
-  const h1 = await heads();
-  check(h0[0] && h1[0] === h0[1] && h1[1] === h0[0] && await sel() === `0,1,${t0.rows.length - 1},1`, "a column's bar dragged moves the column, picked where it went", `${h0} -> ${h1} ${await sel()}`);
 });
 web("tables: a moved column takes its lines, a merged cell keeps its, the edges stay; a column merged across can't move", { at }, async page => {
   const lines = await page.evaluate(() => loadEditor().then(() => {
@@ -67,51 +54,6 @@ web("tables: a moved column takes its lines, a merged cell keeps its, the edges 
     return { can, cols: t.cols.join(), merged: t.cells.find(c => c.cs === 2).c, inside: n.V[1][0], edge: n.V[2][0], rest: n.V[1][1] && n.V[2][1] && n.V[0].every(Boolean) && n.V[3].every(Boolean) && n.H.every(l => l.every(Boolean)) };
   }));
   assert.deepEqual(lines, { can: [true, false], cols: "20,30,10", merged: 0, inside: false, edge: true, rest: true });
-});
-
-web("table rows: a row's bar dragged moves the row; in a \"which row\" table the letters stay, in its cells or beside it, the answer going with its row, undone as one", { at, clock }, async page => {
-  const pickTable = async () => {
-    const p = await page.evaluate(() => { for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.o.t === "table" && x.parent == null); if (b) { const r = sf.el.getBoundingClientRect(); window.scrollBy(0, r.top + b.y - 250); const r2 = sf.el.getBoundingClientRect(); return { id: b.id, fk: b.fk, x: r2.left + b.x + b.w / 2, y: r2.top + b.y + b.h / 2 }; } } return null; });
-    await page.mouse.click(p.x, p.y);
-    await frames(page);
-    return p;
-  };
-  const dragRow = async (k, onto) => {                      // (row k's bar taken by its middle, let go 90% down row onto's)
-    const a = await page.locator(`.ed-tbbar.row[data-k="${k}"]`).boundingBox(), b = await page.locator(`.ed-tbbar.row[data-k="${onto}"]`).boundingBox();
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
-    await page.mouse.move(a.x + a.width / 2, b.y + b.height * 0.9, { steps: 8 });
-    const shown = await page.isVisible(".ed-tbmove:not(.at)") && await page.isVisible(".ed-tbmove.at.h");
-    await page.mouse.up();
-    await frames(page);
-    return shown;
-  };
-  // each row's words and letter (in its cells, else beside it), the letters' places beside their rows, the answer
-  const state = (fk, id) => page.evaluate(([fk, id]) => {
-    const list = edObjects(fk), t = edFind(list, id), y = tbOffsets(t.rows), mid = r => t.y + y[r] + t.rows[r] / 2;
-    const words = r => t.cells.filter(c => c.r === r).flatMap(c => (c.children || []).filter(o => o.t !== "slot")).map(o => edSnippet(o)).join("|");
-    const inCells = r => t.cells.filter(c => c.r === r).flatMap(c => (c.children || []).filter(o => o.t === "slot" && o.k === "key").map(o => o.key)).join("");
-    const beside = list.filter(o => o.t === "slot" && o.k === "key").map(o => { const r = t.rowkeys.indexOf(o.key); return Math.round((o.y + (o._h || 10) / 2 - mid(r)) * 10) / 10; });
-    return { rows: t.rows.map((_, r) => words(r)), letters: t.rows.map((_, r) => inCells(r) || t.rowkeys[r] || ""), cells: t.rows.map((_, r) => inCells(r)).join(), beside: beside.join(), answer: ED.q.answer };
-  }, [fk, id]);
-  // where the answer's row went, its letter there
-  const answerAfter = (s0, s1) => s1.letters[s1.rows.indexOf(s0.rows[s0.letters.indexOf(s0.answer)])];
-  await edit(page, "modern_2015_p1_q3");                    // (letters in the table's first column)
-  let tb = await pickTable();
-  let s0 = await state(tb.fk, tb.id);
-  const shown = await dragRow(1, 3);
-  let s1 = await state(tb.fk, tb.id);
-  check(shown && s1.rows[3] === s0.rows[1] && s1.rows[1] === s0.rows[2] && s1.rows[2] === s0.rows[3] && s1.rows[4] === s0.rows[4], "a row's bar dragged moves the row (its copy with the pointer, a line where it goes)", [s0.rows, s1.rows]);
-  check(s0.cells.replace(/,/g, "") && s1.cells === s0.cells && s1.answer === answerAfter(s0, s1) && s1.answer !== s0.answer, "the letters stay in their cells, the answer goes with its row", { s0, s1 });
-  await page.keyboard.press("Control+z");
-  assert.equal((await state(tb.fk, tb.id)).answer, s0.answer, "one undo puts the row and the answer back");
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await edit(page, "modern_2017_p1_q12");                   // (letters beside the table)
-  tb = await pickTable();
-  s0 = await state(tb.fk, tb.id);
-  const last = s0.rows.length - 1;
-  await dragRow(last, 0);
-  s1 = await state(tb.fk, tb.id);
-  check(s0.beside && s1.rows[1] === s0.rows[last] && s1.beside === s0.beside && s1.answer === answerAfter(s0, s1), "letters beside the table stay by their rows, the answer goes with its row", { s0, s1 });
 });
 
 web("rule widths: an edit keeps a table's thick rules, a width written only where it differs from the stroke; a picked cell's walls, one set to 2.5 pt, one taken away (Higher Computing Science 2026 Q7 (a))", { at, clock }, async page => {

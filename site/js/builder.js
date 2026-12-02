@@ -1,7 +1,7 @@
 // The paper builder: the paper's pages (booklet.js) in the middle, as they will print; the contents at the left (two
 // lines a question: number, where it is from, marks, its topic; dragged anywhere to reorder its section, a ⋯ menu over
 // the marks, Add questions on its title, a preview of the question beside a row pointed at) with the marks breakdown
-// under it; at the right the paper's name (its recent papers), whether it is saved, its summary, Export, Share and the
+// under it; at the right the paper's name (Rename), whether it is saved, its summary, Export, Share and the
 // layout settings in one list (below 1280 px a panel opened from the tools); the view tools floating at the foot of
 // the pages (the booklet jump, one or two pages across, zoom, the answer booklets of a course answered in them and
 // the marking instructions, each in place of the pages).
@@ -262,8 +262,7 @@ const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
 // The exam's pages that the paper has room for: each a tick box under Exam pages, whose box is ticked with all of them,
-// shows − with some, and ticks them all (or, all ticked, none); its name and count fold them. Folded or open as last
-// chosen (bdexam); until one is chosen, open where the panel then needs no scrolling (bdExamFit)
+// shows − with some, and ticks them all (or, all ticked, none); its name and count fold them, as last chosen (bdexam)
 function bdExamPieces() {
   const L = BD.L, grid = paperItems().grid.length && L.space;
   return [{ k: "cover", on: L.cover, l: "Covers", after: cvEditLink() },
@@ -280,24 +279,7 @@ function bdExamHtml() {
       <button class="bd-examfold" data-act="bd-examfold" aria-expanded="${open}" title="${open ? "Collapse" : "Show all"}"><b>Exam pages</b><span class="bd-link">${n} of ${ps.length}${icon(open ? "up" : "down")}</span></button></div>
     <div class="bd-exampieces"${open ? "" : " hidden"}>${ps.map(piece).join("")}</div></div>`;
 }
-const bdExamOpen = () => { const kept = store.get("bdexam"); return kept ? kept === "open" : BD.examFit?.open ?? true; };
-// Whether it fits, once for a height of screen and for a paper empty or not (not at each change, which would fold the
-// list under the pointer): the panel drawn open, measured; hidden (a narrower screen's Layout, not open), not known yet
-function bdExamFit(main) {
-  const side = $(".bd-right", main), key = `${innerHeight}|${!paperItems().all.length}`;
-  if (store.get("bdexam") || BD.examFit?.key === key || !side?.offsetHeight) return;
-  bdExamShow(main, true);
-  BD.examFit = { key, open: side.scrollHeight <= side.clientHeight };
-  bdExamShow(main, BD.examFit.open);
-}
-function bdExamShow(main, open) {
-  const fold = $(".bd-examfold", main);
-  if (!fold) return;
-  $(".bd-exampieces", main).hidden = !open;
-  fold.setAttribute("aria-expanded", open);
-  fold.title = open ? "Collapse" : "Show all";
-  $(".bd-link", fold).lastElementChild.replaceWith(html(icon(open ? "up" : "down")).firstChild);
-}
+const bdExamOpen = () => store.get("bdexam") !== "folded";
 function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
 // right), then Exam pages, what the questions use (each sheet and the graph paper), Questions
@@ -320,15 +302,15 @@ function bdLayout() {
 }
 
 // ---------- keeping the paper (paper.js): saved when you choose (Save, Ctrl+S; the panel says when changes are not
-// saved), the recent papers opened from its name. Share says what it would download ----------
+// saved), renamed from its name. Share says what it would download ----------
 const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${dayWord(t)}`; };
 function bdSaveLine() {
   const dirty = bdDirty();
   return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : "Unsaved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
 }
-function bdPaperPanel(summary) {                           // the paper's name (its recent papers), whether it is saved, its summary, Export and the rest
+function bdPaperPanel(summary) {                           // the paper's name (Rename), whether it is saved, its summary, Export and the rest
   return `<section class="panel bd-panel bd-paper"><div class="panel-body">
-    <button class="bd-pname" data-act="bd-papers" aria-haspopup="true" title="Your papers"><b>${esc(BD.title)}</b>${icon("down")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
+    <button class="bd-pname" data-act="bd-rename" title="Rename"><b>${esc(BD.title)}</b>${icon("edit")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
     <div class="bd-paperacts">${btn("Print…", "print", { kind: "primary", attrs: 'data-act="bd-printwin" aria-haspopup="true"' })}</div>
     <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Start a new paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
 }
@@ -807,7 +789,6 @@ function renderBuild(main) {
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
   const exam = $("[data-bd-exam]", main);
   if (exam) exam.indeterminate = exam.dataset.mixed === "1";   // (some of the exam's pages: −)
-  bdExamFit(main);
   $("#bd-rowpv")?.remove();
   bdObs.disconnect();
   const scroll = $(".bd-scroll", main);
@@ -995,7 +976,7 @@ document.addEventListener("contextmenu", ev => { if (bdDrag?.touch && ev.target.
 document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
 
 // ---------- actions ----------
-const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); bdExamFit(el); } };
+const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };
 const bdCloseLayer = () => { $("#layer").innerHTML = ""; };
 document.addEventListener("click", ev => {
   if (state.page !== "build") return;
@@ -1050,7 +1031,7 @@ document.addEventListener("click", ev => {
     case "bd-pdffiles": BD.pdfFiles = d.v; return bdPrintWindow();
     case "bd-pdfgo": return bdDownloadPdf();
     case "bd-mappdf": return bdMaps()[+d.v] && bdMapPdf(bdMaps()[+d.v]);
-    case "bd-more": return openPop(t, `<div class="pop-list">${popItem('data-act="pr-paper"', "Practise this paper", "practice")}${popItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
+    case "bd-more": return openPop(t, `<div class="pop-list">${popItem('data-act="pr-paper"', "Practise this paper", "practice")}${popItem('data-act="bd-dup"', "Save a copy", "copy")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();
     case "bd-shareclose": return bdCloseLayer();
@@ -1060,9 +1041,6 @@ document.addEventListener("click", ev => {
     case "bd-new": return bdNewPaper();
     case "bd-rename": return bdRename();
     case "bd-open": return bdOpenPaper(d.v);
-    case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
-        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · ${dayWord(p.at)}</small></span></button>`).join("")}
-        <div class="pop-sep">${popItem('data-act="bd-rename"', "Rename", "edit")}${popItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
         .map(([v, l, ic]) => popItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${popItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
     case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => popItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}

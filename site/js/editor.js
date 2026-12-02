@@ -3,7 +3,7 @@
 // part's marking under it), what a click or tap picks (the whole thing first; a click again on it, its part under the
 // pointer), the selection (one thing or several at one level), its outline and handles, moving with snapping and
 // guides, resizing and turning, cut, copy, paste, grouping, undo and redo, the original, the touch gestures (pinch to
-// zoom, a two-finger tap to undo, three to redo, a long press for the menu), and what the panel holds. Typing and
+// zoom, a long press for the menu), and what the panel holds. Typing and
 // formulas: edtext.js and edmaths.js; tables and options: edtables.js; the question's details: eddetails.js; its parts: edparts.js;
 // keeping it: bank.js.
 // Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; what
@@ -689,13 +689,6 @@ function edPick(sf, at, { deep = false } = {}) {
   return cands.find(c => c.parent === level) || null;
 }
 const edPartUnder = (sf, at, b) => edKids(b.o)?.length ? edCands(sf, at).find(c => c.parent === b.id) || null : null;   // (a picked group's part)
-function edNextUnder(sf, at, cur) {                         // Alt with a click on the picked thing: the next one under it
-  const level = edLevel(sf);
-  const list = edCands(sf, at).filter(c => c.parent === level).filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
-  if (list.length < 2) return null;
-  const i = list.findIndex(c => c.id === cur.id);
-  return list[(i + 1) % list.length];
-}
 
 // ---------- the outlines, handles and guides over the sheets ----------
 const edUnion = bs => { const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h));
@@ -908,13 +901,13 @@ function edGuides(sf, G, m) {                               // the guides a snap
 
 // ---------- pointer: pick, go in, drag, draw a rectangle, resize, turn ----------
 let edPress = null, edLastTap = null, edLongTimer = null;
-const edTouches = new Map();                                // touch pointers down on the paper (pinch, two-finger tap)
+const edTouches = new Map();                                // touch pointers down on the paper (pinch)
 let edPinch = null;
 function edPointerDown(ev) {
   if (ev.pointerType === "touch") {
     edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
-    if (edTouches.size >= 2) {                              // (a second finger: a pinch, or a two- or three-finger tap)
-      if (edPinch) { edPinch.n = Math.max(edPinch.n, edTouches.size); return; }
+    if (edTouches.size >= 2) {                              // (a second finger: a pinch)
+      if (edPinch) return;
       if (edPress?.drag && !edPress.resize) { edPress.hold = ev.pointerId; return; }   // (held while dragging: a straight line)
       const p = edPress;
       edCancelPress();
@@ -947,7 +940,7 @@ function edPointerDown(ev) {
     if (target) ev = new Proxy(ev, { get: (o, k) => k === "target" ? target : typeof o[k] === "function" ? o[k].bind(o) : o[k] });
   }
   const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
-  const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
+  const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
   if (ev.target.closest(".ed-sp") && spPress(ev, base)) return;   // (an answer space: edspace.js)
   const sf = sheet._sf, at = edAt(sf, ev);
@@ -958,7 +951,7 @@ function edPointerDown(ev) {
   const onSel = tb === "move" || (!!ev.target.closest(".ed-selbox") && !base.shift);
   let hit = onSel ? null : edPick(sf, at, { deep: base.mod });
   if (!onSel && !hit && ED.inside) { ED.inside = null; hit = edPick(sf, at, { deep: base.mod }); }   // (a click outside the group gone into)
-  edPress = { ...base, sf, at, hit, onSel, was: ED.sels.slice(), drag: false, band: false };
+  edPress = { ...base, sf, at, hit, onSel, drag: false, band: false };
   if (type !== "touch") {                                   // (a mouse or pen picks at once; a finger on lifting, as a scroll may follow)
     if (hit && base.shift) edToggle(hit);
     else if (hit && !edPicked(hit)) { ED.inside = hit.parent ? { fk: hit.fk, id: hit.parent } : null; edSelect({ fk: hit.fk, id: hit.id }, { keepInside: true }); }
@@ -992,7 +985,7 @@ function edPointerMove(ev) {
     let b = null;
     if (sheet && !ev.target.closest(".ed-float, .ed-h")) {
       const sf = sheet._sf, at = edAt(sf, ev), one = edOne();
-      if (ev.target.closest(".ed-selbox")) { const sb = one && edBoxOf(sf, one); b = sb && !ev.altKey ? edPartUnder(sf, at, sb) : null; }
+      if (ev.target.closest(".ed-selbox")) { const sb = one && edBoxOf(sf, one); b = sb && edPartUnder(sf, at, sb); }
       else b = edPick(sf, at, { deep: ev.ctrlKey || ev.metaKey });
     }
     if ((b?.id ?? null) !== (ED.hover?.id ?? null) || (b?.fk ?? null) !== (ED.hover?.fk ?? null)) { ED.hover = b && { fk: b.fk, id: b.id }; edOverlay(); }
@@ -1036,9 +1029,9 @@ function edPointerUp(ev) {
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
   const twice = edLastTap && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target?.id, dbl = twice && !!target;
   edLastTap = twice ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
-  const cell = !p.shift && !p.alt && (twice || ED.cellSel) && ptCellAt(p.sf, p.at);   // (in a marking row's cell, nothing there: the cell;
+  const cell = !p.shift && (twice || ED.cellSel) && ptCellAt(p.sf, p.at);   // (in a marking row's cell, nothing there: the cell;
   if (cell) return twice || !ptSameCell(cell, ED.cellSel) ? ptPickCell(cell) : ptTypeInCell();   //  a click on it picked, typing in it)
-  const mk = !p.shift && !p.alt && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them; a double click too)
+  const mk = !p.shift && target && edMarksSlot(p.sf, target);   // (a part's printed marks: − n + over them; a double click too)
   if (mk) {
     if (!p.onSel && p.type === "touch") { ED.inside = target.parent ? { fk: target.fk, id: target.parent } : null; edSelect({ fk: target.fk, id: target.id }, { keepInside: true }); }
     return dtMarksAt(mk.rect, mk.key);
@@ -1051,14 +1044,10 @@ function edPointerUp(ev) {
   if (p.onSel) {                                            // a click on what was already picked
     const one = edOne(), b = one && edBoxOf(p.sf, one);
     if (!b) return;
-    if (b.o.t === "table" && !p.alt && tbPickCellAt(p.sf, p.at)) return;   // (a table: the cell under the pointer)
-    if (b.o.t === "text" && !p.alt) {                       // (a text: typing, where it was clicked; a formula in it: the formula)
+    if (b.o.t === "table" && tbPickCellAt(p.sf, p.at)) return;   // (a table: the cell under the pointer)
+    if (b.o.t === "text") {                                  // (a text: typing, where it was clicked; a formula in it: the formula)
       if (txFormulaAt(ev.clientX, ev.clientY)) return;
       return edKind(b.o) === "Formula" ? txFormula({ ref: one }) : txBegin(one, p.at);
-    }
-    if (p.alt) {                                            // (Alt: the next thing under it, at its level)
-      const next = edNextUnder(p.sf, p.at, b);
-      return next && edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
     }
     const part = edPartUnder(p.sf, p.at, b);               // (a group: its part under the pointer)
     if (part) { ED.inside = { fk: b.fk, id: b.id }; return edSelect({ fk: part.fk, id: part.id }, { keepInside: true }); }
@@ -1067,9 +1056,6 @@ function edPointerUp(ev) {
   if (p.type === "touch") {                                 // (a finger picks on lifting)
     if (p.hit && p.shift) return edToggle(p.hit);
     if (p.hit) { ED.inside = p.hit.parent ? { fk: p.hit.fk, id: p.hit.parent } : null; return edSelect({ fk: p.hit.fk, id: p.hit.id }, { keepInside: true }); }
-  } else if (p.hit && p.alt && p.was.length === 1) {        // (Alt-click: the next thing under the point at this level)
-    const next = edNextUnder(p.sf, p.at, edBoxOf(p.sf, p.was[0]) || p.hit);
-    if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
   }
   if (!p.hit && !p.shift) { ED.inside = null; ED.part = ptPartAt(p.sf, ev.clientY) || ED.part; edSelect([]); }   // (the paper: nothing picked, out of
 }                                                           //  every group, the part it is in worked on)
@@ -1333,19 +1319,18 @@ function edResizeMove(p, ev) {
   if (box) box.insertAdjacentHTML("beforeend", `<span class="ed-measure">${h === "rot" ? `${edNum(p.angle || 0)}°` : o.t === "text" ? `${edNum(o.w)} pt wide` : `${edNum(o.w)} × ${edNum(o.h)} pt`}</span>`);
 }
 
-// two fingers: pinch to zoom; a two-finger tap undoes, a three-finger tap redoes
+// two fingers: pinch to zoom
 function edPinchStart() {
   const [a, b] = [...edTouches.values()];
   const stack = $("#ed-canvas .ed-stack");
   if (!stack || !b) return;
   const r = stack.getBoundingClientRect(), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, t: Date.now(), n: edTouches.size, moved: false, stack, anchor: edZoomAnchor(mid.x, mid.y) };
+  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, moved: false, stack, anchor: edZoomAnchor(mid.x, mid.y) };
   stack.style.transformOrigin = `${mid.x - r.left}px ${mid.y - r.top}px`;
 }
 function edPinchMove() {
   const ts = [...edTouches.values()];
   if (ts.length < 2 || !edPinch) return;
-  edPinch.n = Math.max(edPinch.n, ts.length);
   const d = Math.hypot(ts[0].x - ts[1].x, ts[0].y - ts[1].y), f = d / edPinch.d0;
   if (Math.abs(f - 1) > 0.04 || ts.some(t => Math.hypot(t.x - t.x0, t.y - t.y0) > 12)) edPinch.moved = true;
   edPinch.f = edZoomRange(edPinch.z0 * f) / edPinch.z0;
@@ -1355,13 +1340,7 @@ function edPinchEnd() {
   const p = edPinch;
   edPinch = null;
   if (!p) return;
-  if (!p.moved && Date.now() - p.t < 350) {                // (two fingers tapped undo, three redo: said, with the way back)
-    p.stack.style.transform = "";
-    if (p.n >= 3) { if (!ED.redo.length) return; edRedo(); return toast("Redone", () => edUndo()); }
-    if (!ED.undo.length) return;
-    edUndo(); return toast("Undone", () => edRedo(), "Redo");
-  }
-  if (!p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
+  if (!p.moved || !p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
   edZoomTo(p.z0 * p.f, p.anchor);                           // (the place under the fingers kept under them)
 }
 

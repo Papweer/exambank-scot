@@ -1,6 +1,6 @@
 // The editor's formulas: the visual editor (MathLive) and what it prints as (MathJax), placed clear of the formula,
 // live as typed, Done, a click outside and Cancel; a new formula typed as it looks, as big as the paper's, kept over a
-// reload; nuclides, a formula's own spacing, numbers' size and settings, an arrow's length; a scheme row printed for two
+// reload; nuclides, an arrow's printed length and every setting kept through an edit; a scheme row printed for two
 // parts; and MathJax's extensions loaded each after those it needs.
 import { web, frames, idle, assert } from "./site.mjs";
 import { edit, seen, inFrame, check, until, soon } from "./ed.mjs";
@@ -95,7 +95,7 @@ web("formulas: a new one typed as it looks (1/2 a fraction) where the click was,
         "kept with the question, the new one drawn after a save and a reload", keptKeys.filter(k => /mv/.test(k)));
 });
 
-web("nuclides: one's number changed in the field, \\prescript kept; a scheme row printed for two parts edited under its first; an arrow's printed length shown, made longer and kept, undone; the editor keeps every setting a formula's drawing reads", { at, clock }, async page => {
+web("nuclides: one's number changed in the field, \\prescript kept; a scheme row printed for two parts edited under its first; an arrow's printed length kept through an edit; the editor keeps every setting a formula's drawing reads", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
   const nu = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { const r = b.o.paras.flatMap(p => p.runs).find(x => x.tex?.includes("\\prescript")); if (r) return { fk: b.fk, id: b.id, tex: r.tex }; } return null; });
   assert.ok(nu, "a nuclide to change");
@@ -107,7 +107,7 @@ web("nuclides: one's number changed in the field, \\prescript kept; a scheme row
   await closed(page);
   const now = await page.evaluate(nu => txAtoms(edFind(edObjects(nu.fk), nu.id).paras[nu.at.p]).atoms[nu.at.i].tex, nu);
   check(/^\\prescript\{/.test(now) && now !== nu.tex && now.replace(/\d/g, "") === nu.tex.replace(/\d/g, ""), "a number changed, \\prescript kept", `${nu.tex} -> ${now}`);
-  // an arrow's length, as printed (its nuclear equations'): picked, it shows and changes
+  // an arrow's length, as printed (its nuclear equations'): kept through an edit of its formula
   const ar = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { let hit = null;
     b.o.paras.forEach((p, pi) => txAtoms(p).atoms.forEach((a, i) => { if (!hit && /\\rightarrow/.test(a.tex || "") && a.arrow) hit = { fk: b.fk, id: b.id, p: pi, i, arrow: a.arrow }; }));
     if (hit) return hit; } return null; });
@@ -117,18 +117,10 @@ web("nuclides: one's number changed in the field, \\prescript kept; a scheme row
     window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 3, behavior: "instant" });
     txOpenFormula({ ref: { fk: ar.fk, id: ar.id }, p: ar.p, i: ar.i }); }, ar);
   await opened(page);
-  await page.evaluate(() => { const mf = FX.mf; for (let k = 1; k <= mf.lastOffset; k++) if (/^\\(rightarrow|to)$/.test(mf.getElementInfo(k)?.latex || "")) { mf.position = k; break; } });
-  await soon(page, () => document.querySelector('.ed-fxown:not([hidden]) [data-k="arrow"]'));
-  const shown = await page.evaluate(() => [...document.querySelectorAll(".ed-fxown .ed-fxset")].map(e => e.textContent.replace(/\s+/g, " ").trim()));
-  check(shown.some(t => t.startsWith("Arrow length") && t.includes(`${ar.arrow.toFixed(2)} em`)), "an arrow picked shows its length", shown);
-  const w0 = await page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")));
-  await page.click('[data-fx="own"][data-k="arrow"][data-d="1"]');
-  await soon(page, w0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")) > w0, w0);
+  await page.evaluate(() => { const mf = FX.mf; mf.position = mf.lastOffset; mf.insert("x"); mf.dispatchEvent(new Event("input")); });
   await page.click('[data-fx="done"]');
   await closed(page);
-  assert.equal(await arrowOf(), Math.round((ar.arrow + 0.1) * 100) / 100, "longer, and Done keeps it");
-  await page.keyboard.press("Control+z");
-  assert.equal(await arrowOf(), ar.arrow, "undo puts it back");
+  assert.equal(await arrowOf(), ar.arrow, "an edit keeps its printed length");
   const lost = await page.evaluate(() => { const read = new Set();
     CORE.maths.mathsOwn(new Proxy({}, { get: (t, k) => { read.add(k); } }));
     return [...read].filter(k => !FX_SETTINGS.includes(k)); });
@@ -137,69 +129,6 @@ web("nuclides: one's number changed in the field, \\prescript kept; a scheme row
   await edit(page, "revised_higher_2014_p1_q29");           // ((b)'s marking printed in (a)'s row)
   const merged = await page.evaluate(() => ({ same: ED.q.ms?.b?.same ?? null, rows: [...document.querySelectorAll(".ed-msblock")].map(b => b.dataset.ms), objs: edObjects("ms:a").length }));
   check(merged.same === "a" && merged.rows.includes("a") && !merged.rows.includes("b") && merged.objs > 0, "a merged scheme row: edited under its first part", merged);
-});
-
-web("a formula's own spacing and numbers' size: an = or a digit picked in the field shows its setting, Done keeps it, undo puts both back; This formula's height, fractions and digits changed and kept, Standard leaving them the style's", { at, clock }, async page => {
-  await edit(page, "modern_2026_p2_q12");
-  const eq = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { let hit = null;
-    b.o.paras.forEach((p, pi) => txAtoms(p).atoms.forEach((a, i) => { if (!hit && /^[A-Za-z]=\d/.test(a.tex || "")) hit = { fk: b.fk, id: b.id, p: pi, i, tex: a.tex }; }));
-    if (hit) return hit; } return null; });
-  assert.ok(eq, "a formula with = and digits");
-  const atom = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { tex: a.tex, rel: a.rel ?? null, num: a.num ?? null }; }, eq);
-  const reopen = async () => { await page.evaluate(eq => { const sf = edSurfaceOf({ fk: eq.fk }), b = edBoxes(sf).find(x => x.id === eq.id);   // (in view first,
-    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 3, behavior: "instant" });              //  as a formula clicked is)
-    txOpenFormula({ ref: { fk: eq.fk, id: eq.id }, p: eq.p, i: eq.i }); }, eq);
-    await opened(page); };
-  const clickOn = latex => page.evaluate(latex => { const mf = FX.mf; for (let k = 1; k <= mf.lastOffset; k++) { const e = mf.getElementInfo(k);
-    if (latex.test(e?.latex || "") && e.bounds) { const b = e.bounds; return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; } } return null; }, latex);
-  const before = await atom();
-  await reopen();
-  let p = await clickOn(/^=$/);
-  await page.mouse.click(p.x, p.y);
-  await until(page, () => document.querySelector('.ed-fxown:not([hidden]) [data-k="rel"]'), null, "the = picked: its space");
-  const out = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxown output")?.textContent));
-  const wide = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")));
-  const v0 = await out(), w0 = await wide();
-  await page.click('[data-fx="own"][data-k="rel"][data-d="1"]');
-  await soon(page, w0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")) > w0, w0);
-  check(Math.abs(await out() - (v0 + 0.05)) < 0.006 && await wide() > w0, "+ widens it, what it prints as too", `${v0} -> ${await out()}`);
-  await page.click('[data-fx="done"]');
-  await closed(page);
-  const after = await atom();
-  check(after.tex === before.tex && Math.abs(after.rel - Math.round((v0 + 0.05) * 100) / 100) < 1e-9, "Done keeps it on the formula", { before, after });
-  await reopen();
-  p = await clickOn(/^\d$/);
-  await page.mouse.click(p.x, p.y);
-  await soon(page, () => document.querySelector('.ed-fxown:not([hidden]) [data-k="num"]'));
-  await page.click(`[data-fx="own"][data-k="num"][data-v="${before.num ? "" : "1"}"]`);
-  await page.click('[data-fx="done"]');
-  await closed(page);
-  assert.equal((await atom()).num, before.num ? null : 1, "a digit picked shows the numbers' size, changed and kept");
-  await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
-  assert.deepEqual(await atom(), before, "undo puts both back");
-  const own = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { sy: a.sy ?? null, fs: a.fs ?? null, digits: a.digits ?? null }; }, eq);
-  const high = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")));
-  const o0 = await own();
-  await reopen();
-  await page.click(".ed-fxmore > summary");
-  const h0 = await high();
-  await page.click('[data-fx="all"][data-k="sy"][data-d="1"]');
-  await page.click('[data-fx="all"][data-k="sy"][data-d="1"]');
-  assert.ok(await soon(page, h0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")) > h0, h0), "a greater height draws it taller");
-  await page.click('[data-fx="all"][data-k="fs"][data-d="1"]');
-  await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ? "" : "serif"}"]`);
-  await page.click('[data-fx="done"]');
-  await closed(page);
-  const o1 = await own();
-  check(o1.sy > (o0.sy ?? 1) && o1.fs != null && o1.digits === (o0.digits ? null : "serif"), "its height, fractions and digits changed and kept", { o0, o1 });
-  await reopen();
-  await page.click(".ed-fxmore > summary");
-  await page.click('[data-fx="all"][data-k="sy"][data-d="0"]');
-  await page.click('[data-fx="all"][data-k="fs"][data-d="0"]');
-  await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ?? ""}"]`);
-  await page.click('[data-fx="done"]');
-  await closed(page);
-  assert.deepEqual(await own(), { sy: null, fs: null, digits: o0.digits }, "Standard leaves it the style's, not stored");
 });
 
 web("MathJax's extensions load each after those it needs: \\cancel typesets with the enclose it is built on arriving last", { at }, async page => {

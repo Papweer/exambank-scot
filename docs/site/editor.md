@@ -135,7 +135,6 @@ A picked thing inside groups shows its path ("Table › Text").
 | Pick | Click: the whole thing at the current level | Tap, on lifting |
 | Pick its part | Click again on a picked group | Tap again |
 | Deepest thing | Ctrl or Cmd with a click | |
-| The next thing under it | Alt with a click | |
 | Several | Shift-click; a drag on the paper draws a rectangle | **Pick several** in the toolbar; a long press starts a rectangle |
 | Up a level | Esc | |
 | Move | Drag what is picked | The same; elsewhere it scrolls. A second finger makes it straight |
@@ -143,7 +142,7 @@ A picked thing inside groups shows its path ("Table › Text").
 | Nudge | Arrows: 0.5 pt, Shift 5 pt | The Move by pad |
 | Menu | Right click | Long press |
 | Zoom | Ctrl and the wheel, a pinch, or − and + | Pinch |
-| Undo, redo | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Two fingers tapped undo, three redo |
+| Undo, redo | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | The bar's buttons |
 
 Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and Shift+Tab; Delete; Enter (open); Esc.
 
@@ -324,7 +323,6 @@ The editor:
 - **Prints as**: drawn by MathJax, tuned as the converter's, in its document's style (`edTypeset`), 100 ms after each
   change.
 - **LaTeX**, folded: its source, in step.
-- **This formula**, folded: its settings.
 - **Remove**, **Cancel** (Esc), **Done** (Enter).
 
 **Where it stands** (`txFxPlace`). With a mouse clear of the formula, never past the screen's foot, scrolling inside if
@@ -344,30 +342,8 @@ settings are MathJax-wide (`edTypesetting`).
 MathLive gives back the LaTeX of what is unchanged (`FX.shown`). "½" and `\prescript` go in and out converted (`fxInto`,
 `fxOutOf`).
 
-**Its own settings** ([../format.md](../format.md#text)). Picking a sign or digit, or the caret by one, shows its
-controls (`txFxOwn`):
-
-| Picked | Control | Setting | Step and range | Standard |
-|---|---|---|---|---|
-| A relation | Space around = | `rel` | 0.05 em, 0 to 1 | the style's thick space |
-| An arrow | Arrow length | `arrow` | 0.1 em, 0.5 to 4 | the glyph's own |
-| A binary operator | Space around + | `bin` | 0.05 em, 0 to 1 | the style's medium space |
-| A digit | Numbers: Smaller or Full size | `num` | | Smaller |
-
-**This formula** (`txFxAll`):
-
-| Control | Setting | Step and range | Standard |
-|---|---|---|---|
-| Set as: The paper or The scheme | `eq` | | the paper's |
-| Scripts | `ss` | 0.02, 0.4 to 1 | `script` |
-| Scripts on scripts | `ss2` | 0.02, 0.16 to 1 | `ss`² |
-| Fractions | `fs` | 0.02, 0.4 to 1 | `ss` |
-| Height | `sy` | 0.05, 0.5 to 2 | 1 |
-| Digits: House or Serif | `digits` | | house |
-| Upright letters: Serif or House | `letters` | | serif |
-
-A value back at the style's is not stored. A new formula in a marking row takes `eq: 1` where there are two styles.
-Settings are listed in `FX_SETTINGS`.
+**Its own settings** ([../format.md](../format.md#text)), the converter's (`FX_SETTINGS`), are kept through an edit and
+cannot be changed in the editor. A new formula in a marking row takes `eq: 1` where there are two styles.
 
 ## Tables and options
 
@@ -407,7 +383,6 @@ the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's 
 | Draw or take away a line | Tap or click it |
 | Resize columns or rows | Drag a line (`tbResize`) |
 | Pick a column or row | Its bar; a click on a picked bar opens its menu |
-| Move a column or row | Drag its bar; not one a merged cell crosses (`tbMovable`) |
 | Add at the end | The plus strips |
 | Move the table | The grip |
 | Pick cells | Click again; a drag or Shift-click for several |

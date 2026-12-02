@@ -56,8 +56,8 @@ clone the site can't be built, the converter can't run, and the tests that need 
   conversion uses no model: a formula the rules cannot read is flagged.
 - **Part trees are guarded.** Part labels key the paid labels, so `cli.ts index` writes no changed part tree without
   `--accept-parts`.
-- **Every per-item setting the converter stores can be changed in the editor**, except tracking and `kern: 0`, hidden
-  data kept through edits.
+- **Every per-item setting the converter stores is kept through the editor's edits.** A formula's own settings, tracking
+  and `kern: 0` are hidden data; the rest can be changed in the editor.
 - **The site holds nothing of the papers' fonts** ([fonts.md](fonts.md)); `npm test` fails where the build or the
   dataset names one.
 - **One course per heavy call**: a worker keeps every course's documents it has seen.

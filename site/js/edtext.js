@@ -773,11 +773,6 @@ let FX = null;                                              // the formula open:
 const FX_SETTINGS = ["ss", "ss2", "fs", "rel", "bin", "num", "n1", "d1", "arrow", "vec", "digits", "letters", "word", "sy", "dy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const fxParams = own => ED.q?.maths_styles?.[own.eq ?? 0] ?? null;   // (its document's equation style, {params, cdot?, point?}: absent eq, the paper's)
-const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
-  "\\geq": "≥", "\\to": "→", "\\rightarrow": "→", "\\longrightarrow": "⟶", "\\leftarrow": "←", "\\Rightarrow": "⇒", "\\propto": "∝",
-  "\\equiv": "≡", "\\sim": "∼" };
-const FX_BIN = { "+": "+", "-": "−", "\\times": "×", "\\pm": "±", "\\mp": "∓", "\\div": "÷" };
-const FX_ARROW = new Set(["→", "⟶", "←", "⇒", "↔"]);       // (the relations that are arrows: theirs is a length too)
 // A new formula's size over its text's: as the question's other formulas in its document stand to theirs (the median),
 // else MathType's 12 pt maths in 11 pt text, as the papers print them (their formulas 1.09 times their text's size, the
 // schemes' 1.07-1.10 at the median, by the document)
@@ -807,15 +802,12 @@ function txFormula(target) {                                // target: null (a n
     <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b></div>
     <div class="ed-mfbox"><span class="hint">Loading…</span></div>
     <div class="ed-fxprints"><span class="ed-fxlbl">Prints as</span><div class="ed-fxpre" aria-live="polite"></div></div><div class="ed-fxerr" hidden></div>
-    <div class="ed-fxown" hidden></div>
-    <details class="ed-fxmore"><summary>This formula</summary><div class="ed-fxall"></div></details>
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
     <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
   FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, own, own0: { ...own }, pop, keys,   // (place: where a new one goes;
           at0: at, snap0: edSnap(), undo0: ED.undo.length, shown: at ? JSON.stringify([tex.trim(), own]) : null };   //  as it opened, and as shown: txFxApply)
-  txFxAll();
   txFxPlace(at);
   FX.grown = new ResizeObserver(txFxAgain);                 // (MathLive come, a fold opened: placed again, in view)
   FX.grown.observe(pop);
@@ -835,8 +827,7 @@ function txFormula(target) {                                // target: null (a n
     FX.mf = mf;
     if (!txFxAgain.heard) { window.mathVirtualKeyboard?.addEventListener?.("geometrychange", txFxAgain); txFxAgain.heard = true; }
     if (at) FX.shown = JSON.stringify([txFxTex(), FX.own]);   // (as the field writes it: opening changes nothing)
-    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); txFxOwn(); });
-    mf.addEventListener("selection-change", () => txFxOwn());
+    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); });
     mf.focus();
     txFxPreview();
   }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor failed to load. Edit the LaTeX below instead.</span>`; $(".ed-fxlatex", pop).open = true; });
@@ -965,88 +956,6 @@ async function txFxDone() {
   txFxApply(tex, own, r);
   txFxEnd(true);
 }
-function txFxAt() {                                        // the relations, binary operators and digits picked in the field, or either side of its caret
-  const mf = FX?.mf;
-  if (!mf) return [];
-  const near = mf.selectionIsCollapsed ? [mf.position, mf.position + 1].map(k => mf.getElementInfo(k)?.latex) : [mf.getValue(mf.selection, "latex")];
-  const out = [], add = at => { if (!out.some(x => x.k === at.k)) out.push(at); };
-  for (const t of near.map(x => (x || "").trim())) {
-    if (FX_REL[t]) { add({ k: "rel", c: FX_REL[t] }); if (FX_ARROW.has(FX_REL[t])) add({ k: "arrow", c: FX_REL[t] }); }
-    else if (FX_BIN[t]) add({ k: "bin", c: FX_BIN[t] });
-    else if (/^\d+$/.test(t)) add({ k: "num" });
-  }
-  return out;
-}
-const FX_STEP = {                                           // a stepped setting: its step, bounds, what it is without one of its own
-  rel: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.thickmathspace, label: c => `Space around ${c}`, every: "Every =, ≈, <, → in this formula" },
-  bin: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.mediummathspace, label: c => `Space around ${c}`, every: "Every +, −, ×, ± in this formula" },
-  arrow: { step: 0.1, min: 0.5, max: 4, std: c => SITE.mathjax.arrows?.[c.codePointAt(0)] ?? 1, label: () => "Arrow length", every: "Every arrow in this formula" },
-};
-function txFxOwn() {                                        // the formula's own settings for what is picked: its spaces, arrows, numbers' size
-  const box = FX && $(".ed-fxown", FX.pop);
-  if (!box) return;
-  const ats = txFxAt();
-  FX.at = ats;
-  box.hidden = !ats.length;
-  box.innerHTML = ats.map(at => {
-    if (at.k === "num") {
-      const full = FX.own.num != null;
-      return `<div class="ed-fxset"><span class="ed-fxlbl">Numbers</span><div class="tabs ed-seg" role="radiogroup" aria-label="The numbers' size">
-        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than the letters, as in the papers (11 pt in 12 pt)">Smaller</button>
-        <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="Same size as the letters">Full size</button></div></div>`;
-    }
-    const S = FX_STEP[at.k], v = FX.own[at.k] ?? S.std(at.c), mine = FX.own[at.k] != null;
-    return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.every)}">${esc(S.label(at.c))}</span><span class="stepper">${iconbtn("minus", at.k === "arrow" ? "Shorter" : "Less space", `data-fx="own" data-k="${at.k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)} em</output>${iconbtn("plus", at.k === "arrow" ? "Longer" : "More space", `data-fx="own" data-k="${at.k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="own" data-k="${at.k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
-  }).join("");
-}
-function txFxOwnSet(d) {                                    // a setting changed: a step more or less, or standard; the numbers' size
-  const k = d.k;
-  if (k === "num") { if (d.v) FX.own.num = 1; else delete FX.own.num; }
-  else if (d.d === "0") delete FX.own[k];
-  else {
-    const S = FX_STEP[k], c = FX.at?.find(x => x.k === k)?.c ?? "→";
-    FX.own[k] = round2(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std(c)) + S.step * +d.d)));
-  }
-  txFxOwn();
-  txFxPreview();
-}
-// The formula's own settings for all of it, as the converter fitted them to the paper (docs/format.md): its
-// document's equation style (the paper's or the scheme's, where the question has both), its scripts' share of its size,
-// its second-level scripts' (ss² unless its own), its fractions' parts' (ss unless its own), its height (squashed or
-// stretched as printed), its digits' face and its upright letters'. One set back to what the style gives is not stored.
-const FX_ALL = {
-  ss: { step: 0.02, min: 0.4, max: 1, std: () => SITE.mathjax.style.script, label: "Scripts", title: "Size of scripts" },
-  ss2: { step: 0.02, min: 0.16, max: 1, std: () => (FX.own.ss ?? SITE.mathjax.style.script) ** 2, label: "Nested scripts", title: "Size of scripts within scripts" },
-  fs: { step: 0.02, min: 0.4, max: 1, std: () => FX.own.ss ?? SITE.mathjax.style.script, label: "Fractions", title: "Size of inline fractions" },
-  sy: { step: 0.05, min: 0.5, max: 2, std: () => 1, label: "Height", title: "Height scale, keeping its width" },
-};
-function txFxAll() {
-  const box = FX && $(".ed-fxall", FX.pop);
-  if (!box) return;
-  const seg = (k, label, opts) => `<div class="ed-fxset"><span class="ed-fxlbl">${label}</span><div class="tabs ed-seg" role="radiogroup" aria-label="${label}">${opts
-    .map(([v, l, t]) => `<button role="radio" data-fx="all" data-k="${k}" data-v="${v}" aria-checked="${String(String(FX.own[k] ?? "") === v)}" title="${t}">${l}</button>`).join("")}</div></div>`;
-  box.innerHTML = [
-    ED.q?.maths_styles?.length > 1 ? seg("eq", "Set as", [["", "The paper", "Spaced as the paper's formulas"], ["1", "The scheme", "Spaced as the marking scheme's formulas"]]) : "",
-    ...Object.entries(FX_ALL).map(([k, S]) => {
-      const v = FX.own[k] ?? S.std(), mine = FX.own[k] != null;
-      return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.title)}">${S.label}</span><span class="stepper">${iconbtn("minus", "Smaller", `data-fx="all" data-k="${k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)}</output>${iconbtn("plus", "Larger", `data-fx="all" data-k="${k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="all" data-k="${k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
-    }),
-    seg("digits", "Digits", [["", "House", "The house font's digits"], ["serif", "Serif", "Serif digits, as a paper printed them"]]),
-    seg("letters", "Upright letters", [["", "Serif", "Serif upright letters"], ["sans", "House", "The house font's, as sans-serif papers printed them"]]),
-  ].join("");
-}
-function txFxAllSet(d) {
-  const k = d.k;
-  if (d.v !== undefined) { if (d.v === "") delete FX.own[k]; else FX.own[k] = k === "eq" ? +d.v : d.v; }
-  else if (d.d === "0") delete FX.own[k];
-  else {
-    const S = FX_ALL[k], v = round2(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std()) + S.step * +d.d)));
-    if (Math.abs(v - S.std()) < 0.005) delete FX.own[k]; else FX.own[k] = v;
-  }
-  for (const k of ["ss2", "fs"]) if (FX.own[k] != null && Math.abs(FX.own[k] - FX_ALL[k].std()) < 0.005) delete FX.own[k];   // (as ss gives now: not its own)
-  txFxAll();
-  txFxPreview();
-}
 function txFxRemove() {                                    // (the formula put back as it opened, then taken out: one step;
   const t = FX?.at0;                                        //  a new one, never in the question but as typed, is just gone)
   txFxEnd(false);
@@ -1074,8 +983,6 @@ document.addEventListener("click", ev => {
   if (d.fx === "ins") return txFxIns(d.v);
   if (d.fx === "tab") { store.set("ed-fxtab", d.v); for (const b of $$('[data-fx="tab"]', FX.pop)) b.setAttribute("aria-selected", String(b.dataset.v === d.v));
     $(".ed-fxpal", FX.pop).innerHTML = FX.keys(d.v); return txFxKeys(FX.pop); }
-  if (d.fx === "own") return txFxOwnSet(d);
-  if (d.fx === "all") return txFxAllSet(d);
   if (d.fx === "done") return txFxDone();
   if (d.fx === "cancel") return txFxEnd(false);
   if (d.fx === "remove") return txFxRemove();

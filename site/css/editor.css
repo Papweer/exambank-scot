@@ -165,13 +165,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tbadd.col { width: 20px; } .ed-tbadd.row { height: 20px; }
 .ed-tbadd:hover { border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .ed-tbadd .icon { width: 14px; height: 14px; }
-.ed-tbmove { position: absolute; box-sizing: border-box; overflow: hidden; outline: 2px solid var(--accent); background: var(--paper); color: #000; filter: var(--paper-filter);
-             pointer-events: none; box-shadow: var(--shadow-pop); }
-.ed-tbmovein { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.ed-tbmove.at { outline: 0; background: none; filter: none; box-shadow: none; }
-.ed-tbmove.at.v { width: 0; margin-left: -1.5px; border-left: 3px solid var(--accent); }
-.ed-tbmove.at.h { height: 0; margin-top: -1.5px; border-top: 3px solid var(--accent); }
-.ed-tbmove.at[hidden] { display: none; }
 .ed-tbmore .icon { width: 14px; height: 14px; }
 .ed-tbcorner { position: absolute; width: 20px; height: 20px; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move; border-radius: 4px;
                background: radial-gradient(circle, var(--subtext0) 1.2px, transparent 1.6px) 0 0 / 6px 6px var(--surface1); background-position: 1px 1px; }
@@ -255,16 +248,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxlatex[open] summary { margin-bottom: 6px; }
 .ed-fxerr { padding: 6px 10px; border-radius: var(--r-input); background: var(--bad-soft); color: var(--bad-ink); font-size: .9em; }
 .ed-fxerr[hidden] { display: none; }
-.ed-fxown { display: flex; flex-direction: column; gap: 6px; }
-.ed-fxown[hidden] { display: none; }
-.ed-fxset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-.ed-fxown .stepper output { min-width: 58px; }
-.ed-fxown .ed-seg { width: auto; flex: 1; }
-.ed-fxmore > summary { cursor: pointer; font-size: .84em; font-weight: 600; color: var(--subtext0); }
-.ed-fxall { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.ed-fxall .stepper output { min-width: 44px; }
-.ed-fxall .ed-seg { width: auto; flex: 1; }
-.ed-fxall .ed-fxlbl { min-width: 7.5em; }
 .ed-fxtabs { display: flex; }
 .ed-fxtabs button { flex: 1; }
 .ed-fxpal { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: 168px; overflow-y: auto; }

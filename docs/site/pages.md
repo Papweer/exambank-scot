@@ -180,8 +180,8 @@ it would give with the other filters as they are (`counts`).
 | Difficulty | Chips, info tip | The question | The course labels challenging (sidebar) |
 | Routine or non-routine | Chips, info tip | The question | The course labels routine (sidebar) |
 | Kind of question | Chips | The question | Always (last in sidebar) |
-| Marks | A two-handled bar | The question | Always |
-| Years | A two-handled bar, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
+| Marks | Lowest and highest, two lists | The question | Always |
+| Years | Lowest and highest, two lists, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
 | Relationships used | Typeset chips, a column per unit, a find box | Along All filters' bottom | The course has relationships |
 | Command words | Chips | What it covers | Always |
 | Course version | Chips | Where it comes from | Several series |
@@ -409,9 +409,8 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
   count). An either/or question's alternatives share its marks.
 - **Middle: the pages** as they will print, opening as wide as fits. A dashed Add questions stands under the last end
   marker, on screen only (`bdPlaceAddSlot`).
-- **Right: the paper's panel** (`bdPaperPanel`): its name, opening recent papers, Rename, Start a new paper and All
-  saved papers; saved state and Save (Ctrl+S); summary (`bdSummaryMarks`: of two chosen sections, the larger, with both
-  said); Print…, Share, Start a new paper, ⋯; the layout settings.
+- **Right: the paper's panel** (`bdPaperPanel`): its name, which renames it; saved state and Save (Ctrl+S); summary (`bdSummaryMarks`: of two chosen sections, the larger, with both
+  said); Print…, Share, Start a new paper, ⋯ (Practise this paper, Save a copy, All saved papers); the layout settings.
 - **What the pages show**: one switch over them, in words (`bdShows`): each booklet (`bdBookName`), Answer booklet,
   Marking scheme. A booklet's jumps to it, lit as the pages scroll.
 - **Zoom and pages across** float at the foot:
@@ -454,8 +453,7 @@ desktop (`bdBarTools`).
 ### The layout settings (`bdLayout`)
 
 A new paper is a test: the exam's pages and sheets are off. **Exam pages** is a tick box over those the paper has room
-for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as last chosen (`bdexam`); until one is chosen
-they are open where the panel then needs no scrolling (`bdExamFit`).
+for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as last chosen (`bdexam`), open at first.
 
 | Setting | Values | Notes |
 |---|---|---|

@@ -146,26 +146,18 @@ function yearChips(f, s) {                                 // the newest course 
 }
 function controlHtml(f, st = B) {
   const c = counts(f, st), s = selOf(f.id, st);
-  if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
+  if (f.ctl === "range") return rangeHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
   if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c,   // (the unit off the course: 0 until one of its topics is chosen)
     unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => e.topics.some(t => unitOfTopic(t) === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
                                             acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s, st);
   return chipsHtml(f, c, s);
 }
-// a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
-const pctOf = (f, v) => (v - f.lo) / (f.hi - f.lo || 1) * 100;
-function sliderHtml(f, s) {
-  return `<div class="range2" data-range="${f.id}">
-    <div class="range2-value"><b data-out="lo">${s.lo}</b> to <b data-out="hi">${s.hi}</b>${f.unit ? ` ${f.unit}` : ""}</div>
-    <div class="range2-track"><div class="range2-rail"></div><div class="range2-fill" style="left:${pctOf(f, s.lo)}%;right:${100 - pctOf(f, s.hi)}%"></div>
-      ${["lo", "hi"].map(end => `<button class="range2-thumb" data-end="${end}" role="slider" aria-label="${end === "lo" ? "Lowest" : "Highest"} ${esc(f.name.toLowerCase())}" aria-valuemin="${f.lo}" aria-valuemax="${f.hi}" aria-valuenow="${s[end]}" style="left:${pctOf(f, s[end])}%"></button>`).join("")}</div>
-    <div class="range2-ends"><span>${f.lo}</span><span>${f.hi}</span></div></div>`;
-}
-function paintRange(box, f, lo, hi) {                      // (while dragging: the bar, the handles and the values, without a re-render)
-  $(".range2-fill", box).style.cssText = `left:${pctOf(f, lo)}%;right:${100 - pctOf(f, hi)}%`;
-  for (const t of $$(".range2-thumb", box)) { const v = t.dataset.end === "lo" ? lo : hi; t.style.left = `${pctOf(f, v)}%`; t.setAttribute("aria-valuenow", v); }
-  $("[data-out=lo]", box).textContent = lo; $("[data-out=hi]", box).textContent = hi;
+// a range: its lowest and highest, each a list (one chosen past the other: the two change places, setRange)
+function rangeHtml(f, s) {
+  const values = Array.from({ length: f.hi - f.lo + 1 }, (_, i) => f.lo + i);
+  const end = (k, l) => `<label class="field select"><span class="sr">${l} ${esc(f.name.toLowerCase())}</span><select data-range="${f.id}" data-end="${k}">${values.map(v => `<option${v === s[k] ? " selected" : ""}>${v}</option>`).join("")}</select>${icon("down", "caret")}</label>`;
+  return `<div class="b-range">${end("lo", "Lowest")}<span>to</span>${end("hi", "Highest")}${f.unit ? `<span>${f.unit}</span>` : ""}</div>`;
 }
 // the relationships sheet's relationships, a group per unit, with a box to find one; a group at least as wide as its widest
 // typeset relationship (from its picture's width, in ex), the groups wrapping onto as many rows as they need
@@ -874,41 +866,13 @@ document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.id === "b-sort") { B.sort = t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
 });
-// A range's handles: drag one (or press the bar: the nearer end moves there). A handle passes the other, the two ends
-// changing places, so two at one value move either way (the one on top was the highest, held by the lowest)
-document.addEventListener("pointerdown", ev => {
-  const track = ev.target.closest(".range2-track");
-  if (!track || ev.button > 0) return;
-  const box = track.closest(".range2"), f = FILTER[box.dataset.range], st = fxOf(box), s = selOf(f.id, st);
-  const valueAt = x => { const r = track.getBoundingClientRect(); return Math.round(f.lo + Math.min(1, Math.max(0, (x - r.left) / r.width)) * (f.hi - f.lo)); };
-  const v0 = valueAt(ev.clientX);
-  const end = ev.target.closest(".range2-thumb")?.dataset.end || (Math.abs(v0 - s.lo) <= Math.abs(v0 - s.hi) ? "lo" : "hi");
-  const other = end === "lo" ? s.hi : s.lo, drag = { lo: s.lo, hi: s.hi };
-  const move = x => { const v = valueAt(x); drag.lo = Math.min(v, other); drag.hi = Math.max(v, other); paintRange(box, f, drag.lo, drag.hi); };
-  ev.preventDefault();
-  track.setPointerCapture(ev.pointerId);
-  box.classList.add("dragging");
-  move(ev.clientX);
-  const onMove = e => move(e.clientX);
-  const done = () => { track.removeEventListener("pointermove", onMove); box.classList.remove("dragging"); setRange(f.id, drag.lo, drag.hi, st); };
-  track.addEventListener("pointermove", onMove);
-  track.addEventListener("pointerup", done, { once: true });
-  track.addEventListener("pointercancel", done, { once: true });
+document.addEventListener("change", ev => {                // (a range's end, on any page that shows the filters)
+  const t = ev.target.closest?.("select[data-range]");
+  if (!t) return;
+  const f = FILTER[t.dataset.range], st = fxOf(t), s = selOf(f.id, st);
+  setRange(f.id, +t.value, t.dataset.end === "lo" ? s.hi : s.lo, st);
 });
 document.addEventListener("keydown", ev => {
-  const t = ev.target.closest?.(".range2-thumb");
-  if (t) {                                                 // (a handle with the keyboard)
-    const f = FILTER[t.closest(".range2").dataset.range], st = fxOf(t), s = selOf(f.id, st), end = t.dataset.end;
-    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[ev.key];
-    let v = ev.key === "Home" ? f.lo : ev.key === "End" ? f.hi : step ? s[end] + step : null;
-    if (v == null) return;
-    ev.preventDefault();
-    v = Math.max(f.lo, Math.min(f.hi, v));
-    const other = end === "lo" ? s.hi : s.lo;
-    setRange(f.id, v, other, st);                         // (past the other: the ends change places, the focus with the value)
-    $(`.range2[data-range=${f.id}] .range2-thumb[data-end=${v < other ? "lo" : v > other ? "hi" : end}]`)?.focus();
-    return;
-  }
   if (state.page === "browse" && B.selecting && !B.preview && !B.more && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "a"
       && !ev.target.closest?.("input, textarea, [contenteditable]")) {   // (Select mode: Ctrl+A picks every result, on every page)
     ev.preventDefault();
