@@ -53,17 +53,16 @@ export function creditOverrides(course: Course): CreditOverrides {
 
 const ACK = /acknowledge?ment/i;
 const HEADING = /^acknowledge?ments?(ofcopyright)?:?$/i;      // (matched without spaces)
-const FURNITURE = new RegExp(`^(\\*X\\d+\\*|\\[?BLANK PAGE\\]?|DO NOT WRITE ON THIS PAGE|${escaped(vocabulary().stamp.start)}.*|page\\s+\\S+|\\[[A-Z]\\d+\\/\\d+\\/\\d+\\]|\\[(Turn over|END OF .*)\\]?)$`, "i");   // (the copy's stamp the vocabulary's)
-const NOTE = /(?:SQA|Qualifications Scotland)\s+has\s+made\s+every\s+effort|We\s+(?:will\s+be|are)\s+happy\s+to\s+(?:discuss|incorporate)/i;   // the
-                                                  // setter's note, by its first sentence, wherever it falls on a line
-const ADDRESS = /(\.uk|\.scot)\.?$/;               // (its end, the address to write to)
-const NOTE_LAST = /acknowledge?ments?\.$/i;        // (or its last sentence, where no address follows: Higher Geography 2021)
+const FURNITURE = new RegExp(`^(\\*X\\d+\\*|\\[?BLANK PAGE\\]?|DO NOT WRITE ON THIS PAGE|${escaped(vocabulary().stamp.start)}.*|page\\s+\\S+|\\[[A-Z]\\d+\\/\\d+\\/\\d+\\]|\\[(Turn over|END OF .*)\\]?)$`, "i");
+const NOTE = /(?:SQA|Qualifications Scotland)\s+has\s+made\s+every\s+effort|We\s+(?:will\s+be|are)\s+happy\s+to\s+(?:discuss|incorporate)/i;
+const ADDRESS = /(\.uk|\.scot)\.?$/;
+const NOTE_LAST = /acknowledge?ments?\.$/i;
 const CONTACT = /^please\s+contact\b/i;
 const URL = /^(?:https?:\/\/|www\.)/;
 const STOCK = /\/\s*(shutterstock|pexels|pixabay)(\.com)?$/i;      // (a stock picture's credit ends there)
-const CONTROL = /[\x00-\x08\x0b-\x1f]/g;                           // (a stray \x07 before a line: AH GC 2022)
-const HYPHENS = /[‐‑]/g;                                // (an address's hyphens set unbreakable: H GC 2023)
-const PICTURE = /shutterstock|image|photo|picture|logo|pexels|pixabay/i;   // (a credit for a picture)
+const CONTROL = /[\x00-\x08\x0b-\x1f]/g;
+const HYPHENS = /[‐‑]/g;                                // (an address's hyphens set unbreakable)
+const PICTURE = /shutterstock|image|photo|picture|logo|pexels|pixabay/i;
 export const GAP = 20;              // pt: text further right than this on a line is another column (the credit beside its reference)
 const SAME_LINE = 3;                // pt: pieces whose middles lie this close are one line
 const COLUMN = 2;                   // pt: a line starting this near its entry's reference starts in the reference column
@@ -87,9 +86,9 @@ const BETWEEN = /[ ,]*(?:and\s+)?/y;   // (never across a tab: the column the cr
 const SEP_NEXT = /\s*(?:[–—:]|-\s|\t|$)/y;         // (material named without a label: a separator follows it)
 const KEYWORD = /^(?:questions?|section|part|paper)\b/i;   // (one left unread: a reference missing its number)
 const SECTIONS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
-const LEAD = /^(?:\s*(?:\([a-z]{1,4}\)|and\b|to\b|,))*/;   // the parts a reference names
-const PLACE = /^\s*\([^()]{1,60}\)/;               // a picture's place, "(Top image)"
-const SEP = /^(.*?)\s*(?:\t|(?:^|\s)[–—-]\s|[–—]\s?|:\s|\s-$)\s*(.*)$/;   // between a reference and its credit
+const LEAD = /^(?:\s*(?:\([a-z]{1,4}\)|and\b|to\b|,))*/;
+const PLACE = /^\s*\([^()]{1,60}\)/;
+const SEP = /^(.*?)\s*(?:\t|(?:^|\s)[–—-]\s|[–—]\s?|:\s|\s-$)\s*(.*)$/;
 const LABEL = /^[^\s:]+(?:\s+[^\s:]+){0,4}:\s/;   // a credit's own label, "Pay icon: …": where an entry's credit opens with one, each line opening with one is a credit
 
 export interface Ref {
@@ -128,7 +127,7 @@ export function reference(t: string): Ref | null {
   if (!any || namedAt >= 0) return null;
   r.end = i;
   const gap = /^[ ,]*/.exec(t.slice(i))![0], left = /^[ ,]*\t/.test(t.slice(i)) ? null : KEYWORD.exec(t.slice(i + gap.length));   // (not past the tab:
-  if (left) { r.broken = left[0]; r.end = i + gap.length + left[0].length; }   // the credit's words; "Section 1 Question – …": its number left out, N5 Art and Design 2018)
+  if (left) { r.broken = left[0]; r.end = i + gap.length + left[0].length; }   // the credit's words; "Section 1 Question – …": its number left out)
   return r;
 }
 
@@ -144,7 +143,7 @@ const slice = (r: Run, i: number, j = r.t.length): Run => {
 };
 const piece = (r: Run, opens = false): Piece => ({ t: r.t.replace(/\s+/g, " ").trim(), x0: r.a[0]!, x1: r.x1, ...(opens ? { opens } : {}) });
 
-/** a piece's characters tidied: a stray backtick standing alone left out (N5 D&M 2018: no mark of anything), spaces
+/** a piece's characters tidied: a stray backtick standing alone left out, spaces
  *  run together, none at its ends */
 function tidy(cs: string[], a: number[], b: number[]): Run | null {
   const keep: number[] = [];
@@ -207,13 +206,12 @@ function rows(pg: PageModel): Run[][] {
   }).filter((l) => l.length);
 }
 
-interface Group { what: string[]; lines: Piece[]; labels: { at: number; text: string }[]; open: boolean }   // the credits under one label: its
-                                                    // lines, and the labels the reference column sets beside them (at: the line's)
+interface Group { what: string[]; lines: Piece[]; labels: { at: number; text: string }[]; open: boolean }
 interface Entry { ref: Ref; under: Pick<Ref, "paper" | "section" | "part">; lead: string; x0: number; placed: boolean; groups: Group[]; said: string }
 
 /** the page's acknowledgements, in printed order, its lines that follow no reference, and its column's right edge (the
  *  furthest its lines reach: the setter's note and the references run to it; a page set narrower than another wraps
- *  sooner, N5 Classical Studies 2021) */
+ *  sooner) */
 function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: number } {
   const rs = rows(pg), W = pg.w;
   const start = rs.findIndex((r) => HEADING.test(r.map(({ t }) => t).join(" ").replace(/\s/g, "")));
@@ -223,7 +221,7 @@ function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: numbe
   let cur: Entry | null = null, note: "" | "open" | "ending" = "", fresh = false, under: Entry["under"] = {};
   const noteFrom = (t: string) => (ADDRESS.test(t) ? "" : NOTE_LAST.test(t) ? "ending" : "open");
   /** a label in the reference column: one opening before the tab its line's credit stands after, "(Bottom left", or the
-   *  rest of one left open, to its ")", "image)" (N5 Art and Design 2019); the credit's the line's, else the line's
+   *  rest of one left open, to its ")", "image)"; the credit's the line's, else the line's
    *  above (where the note stands beside it). The line after it, the credit's */
   const label = (r: Run): Run => {
     const g = cur?.groups[cur.groups.length - 1], tab = r.t.indexOf("\t");
@@ -245,7 +243,7 @@ function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: numbe
     if (!r.t) return;
     if (!ref) {
       const place = cur?.placed ? PLACE.exec(r.t) : null;   // (a picture's place opening a line, as on its reference's:
-      if (place) {                                          //  the next picture's credit, N5 Art and Design 2023)
+      if (place) {                                          //  the next picture's credit)
         const rest = slice(r, place[0].length + (/^\s*(?:[–—]\s*|-\s)/.exec(r.t.slice(place[0].length))?.[0].length ?? 0));
         cur!.groups.push({ what: [place[0].trim()], lines: rest.t ? [piece(rest)] : [], labels: [], open: false });
       } else if (cur) cur.groups[cur.groups.length - 1]!.lines.push(piece(r, fresh));
@@ -255,7 +253,7 @@ function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: numbe
     }
     const rest = slice(r, ref.end), gap = r.t.slice(ref.end);   // (the gap kept: a tab there separates)
     if (!rest.t && ref.q === undefined && ref.material === undefined && ref.sheet === undefined) {   // (a heading over the
-      under = { paper: ref.paper, section: ref.section, part: ref.part }; cur = null; return;         //  section's credits: H D&M 2019)
+      under = { paper: ref.paper, section: ref.section, part: ref.part }; cur = null; return;         //  section's credits)
     }
     const lead = LEAD.exec(gap)![0], what: string[] = [];
     let k = lead.length, m: RegExpExecArray | null;
@@ -264,9 +262,9 @@ function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: numbe
     if (sep && sep[1]!.trim()) what.push(sep[1]!.trim());
     let credit = slice(r, sep ? r.t.length - sep[2]!.length : ref.end + k);
     const again = reference(credit.t), dash = /^(?:[–—]\s*|-\s)/.exec(credit.t);   // (the reference printed again in the credit's
-    if (again && again.q === ref.q && again.section === ref.section && again.part === ref.part && again.material?.text === ref.material?.text) {   //  column, Higher
-      const after = SEP.exec(credit.t.slice(again.end));                                                                       //  Classical Studies 2022;
-      credit = slice(credit, after ? credit.t.length - after[2]!.length : again.end);                                          //  a dash after the tab)
+    if (again && again.q === ref.q && again.section === ref.section && again.part === ref.part && again.material?.text === ref.material?.text) {   //  column; a dash after the tab)
+      const after = SEP.exec(credit.t.slice(again.end));
+      credit = slice(credit, after ? credit.t.length - after[2]!.length : again.end);
     } else if (dash) credit = slice(credit, dash[0].length);
     const said = ref.q !== undefined ? `Q${ref.q} ${lead.trim()}`.trim() : r.t.slice(0, ref.end).replace(/\s+/g, " ").trim();
     cur = { ref, under, lead, x0: r.a[0]!, placed: what.length > 0 && PLACE.test(what[0]!), groups: [{ what, lines: credit.t ? [piece(credit)] : [], labels: [], open: false }], said };
@@ -299,7 +297,7 @@ function entries(pg: PageModel): { found: Entry[]; orphans: Piece[]; edge: numbe
 /** a reference's lines as its credits: a line runs on into the next where the next one's first word would not have
  *  fitted on it (the line wrapped), or where it ends in a word broken at its hyphen, a comma or a dash, or inside a
  *  quotation it opened; else it ends
- *  its credit (an address under an address, H GC 2022; a line after one ending at a stock library's name) */
+ *  its credit (an address under an address; a line after one ending at a stock library's name) */
 function joined(lines: Piece[], right: number): { text: string; from: number; to: number }[] {
   const out: string[] = [], from: number[] = [], labelled = !!lines.length && LABEL.test(lines[0]!.t);
   let prev: number | null = null;
@@ -307,23 +305,21 @@ function joined(lines: Piece[], right: number): { text: string; from: number; to
     if (opens || (labelled && LABEL.test(text))) prev = null;   // (a credit after the note; one opening with its own label)
     const first = (text.split(/\s+/).filter(Boolean)[0]?.length ?? 0) * (x1 - x0) / Math.max(1, text.length);   // (its first word's width, about)
     const last = out.length ? out[out.length - 1]! : "";
-    const count = (re: RegExp) => (last.match(re) ?? []).length;   // (a quotation opened and not closed runs on: N5 A&D 2022's
-    const url = /(https?:\/\/|www\.|\.com|\/)\S*$/.test(last), runs = /([A-Za-z]-|[,:;–—])$/.test(last) || count(/“/g) > count(/”/g);   //  "“Carna folding")
-    const scheme = /(https?:\/\/|www\.)$/.test(last);   // (an address broken after its scheme, "https://": H A&D 2025)
+    const count = (re: RegExp) => (last.match(re) ?? []).length;   // (a quotation opened and not closed runs on)
+    const url = /(https?:\/\/|www\.|\.com|\/)\S*$/.test(last), runs = /([A-Za-z]-|[,:;–—])$/.test(last) || count(/“/g) > count(/”/g);
+    const scheme = /(https?:\/\/|www\.)$/.test(last);   // (an address broken after its scheme, "https://")
     if (prev !== null && (runs || scheme || (prev + first + 3 > right && !(url && URL.test(text)) && !STOCK.test(last)))) {
       const tight = scheme || (url && !runs && !(last.endsWith(".") && /^\p{Lu}/u.test(text))) || last.endsWith("-");   // (an address broken: no space; nor a word's)
       out[out.length - 1] = last + (tight ? "" : " ") + text;
     } else { out.push(text); from.push(i); }
     prev = x1;
   }
-  return out.map((t, k) => ({ text: t.replace(/\s+/g, " ").trim().replace(/^`+/, "").trim(), from: from[k]!, to: (from[k + 1] ?? lines.length) - 1 }));   // (a stray ` before
-                                                    // one: N5 D&M 2018)
+  return out.map((t, k) => ({ text: t.replace(/\s+/g, " ").trim().replace(/^`+/, "").trim(), from: from[k]!, to: (from[k + 1] ?? lines.length) - 1 }));
 }
 
-/** the question a number names in a paper numbering its sections apart, the section not said (old Higher Chemistry's
- *  "Question 8"): the one whose words the credit shares most; of those alike, the one printing a picture for a credit
- *  of a picture, then the one in the section the acknowledgements page closes (its last question before the page: AH
- *  Biology 2016's booklet ends with Section 2's credits); else the last */
+/** the question a number names in a paper numbering its sections apart, the section not said: the one whose words the
+ *  credit shares most; of those alike, the one printing a picture for a credit of a picture, then the one in the
+ *  section the acknowledgements page closes (its last question before the page); else the last */
 function namedBy(hits: Question[], lines: Piece[], paper: string, problems: string[], prints: (e: Question) => boolean | null,
   closes: number | null): Question {
   const skip = new Set(["image", "images", "taken", "reproduced", "permission", "shutterstock"]);
@@ -342,8 +338,9 @@ function namedBy(hits: Question[], lines: Piece[], paper: string, problems: stri
   return hits[score.indexOf(best)]!;
 }
 
-/** the question prints a picture on its regions or its sources' (a case study's exhibit): an image (a photograph, a scan), or vector art (a coloured fill, a
- *  path of many curves: a stock icon, or a dark solid shape: Higher Photography 2025 Q2's histogram), never plain lines and grey */
+/** the question prints a picture on its regions or its sources' (a case study's exhibit): an image (a photograph, a
+ *  scan), or vector art (a coloured fill, a path of many curves: a stock icon, or a dark solid shape), never plain
+ *  lines and grey */
 const ICON_CURVES = 24;             // curves a region's drawings draw together, a picture drawn as vectors
 const DARK = 64, SOLID = 40;        // of 255, its brightest channel; pt each way
 export function pictured(doc: DocModel, e: Question): boolean {
@@ -352,7 +349,7 @@ export function pictured(doc: DocModel, e: Question): boolean {
     const pg = doc.page(s.page), pics = pg.pictures, ds = pg.drawings;
     for (let i = 0; i < pics.n; i++) if (pics.kind[i]! <= Picture.IMAGE_MASK && pics.full[4 * i + 2]! - pics.full[4 * i]! > 20 && meets(s.rect, pics.full, i)) return true;
     let all = 0;                                    // (curves over the region's drawings: an icon drawn as many small grey
-    for (let d = 0; d < ds.n; d++) {                //  paths, N5 Geography 2026 Q11's tractor)
+    for (let d = 0; d < ds.n; d++) {                //  paths)
       if (!meets(s.rect, ds.box, d)) continue;
       const f = ds.fill[d]!, ch = [f >> 16 & 255, f >> 8 & 255, f & 255];
       let curves = 0;
@@ -371,7 +368,7 @@ export function pictured(doc: DocModel, e: Question): boolean {
  *  letter, a case study's exhibits the section's questions holding the case study, else the section's one question),
  *  or in a supplementary booklet, the sheet it is on. A locator is checked by what the paper records: a section by its
  *  questions' section (or its heading's number, AH History's fields), or by the paper's part where each part is
- *  numbered afresh and no paper is named; a part by its heading's letter. One the paper does not record is passed over
+ *  questions' section (or its heading's number), or by the paper's part where each part is
  *  where a question's number names the question, and leaves material unplaced */
 function placeOf(f: Entry, q: number | undefined, questions: readonly Question[], sheets: readonly Sheet[], inSupp: boolean, fixed: { paper?: number } | null = null): Question[] | Sheet | string {
   const numbered = new Set(questions.map((x) => x.part)).size > 1;   // (each part numbered afresh)
@@ -382,7 +379,7 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
   if (paper !== undefined && numbered) checks.push((e) => e.part === paper);
   if (section !== undefined) {
     if (questions.some((e) => sectionOf(e) !== null)) checks.push((e) => sectionOf(e) === section);
-    else if (numbered && paper === undefined) checks.push((e) => e.part === section);   // (old Higher Business Management's "Section One")
+    else if (numbered && paper === undefined) checks.push((e) => e.part === section);
     else unchecked.push(`section ${section}`);
   }
   if (part !== undefined) {
@@ -403,7 +400,7 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
   if (unchecked.length) return `${unchecked.join(" and ")} not recorded in the paper's index`;
   const holding = m?.kind === "source" && label ? pool.filter((e) => e.sources?.some((s) => s.n === label)) : pool.filter((e) => e.sources?.some((s) => s.n === "case"));
   const own = holding.length || m?.kind === "source" || (section === undefined && part === undefined) || pool.length !== 1 ? holding : pool;   // (a
-                                                    // section's material no question holds: its one question's, N5 Media's "Section 2 Text A")
+                                                    // section's material no question holds: its one question's)
   if (booklet && !own.length) return booklet;
   return own.length ? own : `no question holds ${m?.text ?? "it"}${where ? ` (${where})` : ""}`;
 }
@@ -433,7 +430,7 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         if (to) { q = Number(to[2]); lead = to[3]!; used.add(f.said); }
         const place = placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}));
         if (typeof place === "string") { if (!(cut && q !== undefined)) problems.push(`${at}: ${place}`); continue; }   // (a paper that
-                                                    // lost a question for copyright still credits it: N5 Business Management 2021's Q1)
+                                                    // lost a question for copyright still credits it)
         const material = f.ref.material?.text ?? "";
         if (!Array.isArray(place)) {                 // (a sheet's own: shown with the sheet)
           const list = onSheets.get(place.n) ?? onSheets.set(place.n, []).get(place.n)!;
