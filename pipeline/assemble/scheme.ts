@@ -1,6 +1,5 @@
 // Scheme frames (docs/converter/5_assembly.md, "Scheme frames"): a question's marking frames with their max marks, and
 // the header band.
-//   schemeFrames(ctx, ms, style) -> { frames, head }
 // A frame's `marks`: its max mark (the first marks slot in the page's Max mark column, else its first), else the
 // index's marks for its part (spec.parts), else the paper's (its marks slots summed); a question marked whole falls
 // back on its total. Marks in the column by line adding up to the part's marks (the index's) make its max mark. The
@@ -8,7 +7,6 @@
 // (a line's mark in a scheme marking each line, the max mark of marks by line) is its printed text. The header band
 // is the index's head region as one more frame: its shading as rect shapes, its rules as lines, its titles as texts,
 // from its leftmost rule.
-//   headSections(ctx, ms, style) -> the header band's titles, as printed (the layout check reads them too)
 
 import { hex } from "../core/colours.ts";
 import { centreAt, r2, type Box } from "../core/geom.ts";
@@ -36,12 +34,10 @@ export function slotAsText(list: ObjIR[], slot: SlotIR, style: Style): void {
 
 export interface SchemeFrame extends FrameIR { marks: string | null }
 
-/** a mark printed with its marking point's bullet after it, "2•" in old Higher Physics 2007-14 schemes' "Inner Margin",
- *  "2●" in 2015's: no slot (the index reads digits alone), the text its row's mark as printed, each glyph's face, size
- *  and weight kept (2013's bold 2 and regular bullet, 2008's the other way round) */
+/** a mark printed with its marking point's bullet after it, "2•" or "2●": no slot (the index reads digits alone), the
+ *  text its row's mark as printed, each glyph's face, size and weight kept */
 const BULLETED = /^\p{Nd}{1,2}[•●]$/u;
 
-/** every marks slot of a frame's objects, in reading order, with the list holding it */
 export function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; abs: number }[] = [], ox = 0): typeof out {
   for (const o of objs) {
     if (o.t === "slot" && o.k === "marks") out.push({ slot: o, list: objs, abs: ox + o.x });
@@ -74,7 +70,6 @@ function printed(slots: readonly SlotIR[]): string | null {
   return String(total);
 }
 
-/** the header band's drawings: its rules (and their boxes, which part its titles) and its shading */
 function headDrawn(ctx: QuestionContext, s: Side) {
   const head = ctx.spec().head!, pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, rect = head.rect;
   const out: { d: number; b: Box }[] = [];
@@ -87,7 +82,6 @@ function headDrawn(ctx: QuestionContext, s: Side) {
   return { pg, ds, rect, out };
 }
 
-/** the header band's titles, as printed (its rules part them) */
 export function headSections(ctx: QuestionContext, s: Side, style: Style): Section[] {
   return ctx.node("head:sections", () => {
     const head = ctx.spec().head;
@@ -114,8 +108,8 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
       objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: hex(ds.fill[d]!) });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
-      const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);   // (its colour as printed: N5 CS 2021's grey
-      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],   //  title bands)
+      const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);   // (its colour as printed)
+      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],
         w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(width), ...(colour > 0 ? { color: hex(colour) } : {}), ...(cap ? { cap } : {}) });
     }
   }
@@ -179,8 +173,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
 }
 
 /** the rows printed on one page on one origin, its leftmost: a row with a rule of its own starts at that rule, its
- *  neighbour with none at the page's edge, and they stay as printed against each other (old Higher Mathematics 2010 MS
- *  Q23, a.i 43 pt off a); a principle stands apart */
+ *  neighbour with none at the page's edge, and they stay as printed against each other; a principle stands apart */
 function sharedOrigin(frames: SchemeFrame[]): void {
   const rows = frames.filter((f) => !f.key.startsWith("principle:")), least = new Map<number, number>();
   for (const f of rows) for (const r of f.regions) least.set(r.page, Math.min(least.get(r.page) ?? Infinity, r.at[0]));

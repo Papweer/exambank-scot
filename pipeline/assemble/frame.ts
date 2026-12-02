@@ -1,14 +1,5 @@
 // Frames (docs/converter/5_assembly.md, "Frames"): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
-// The origin: on a paper, x = 0 is the question-number edge, where a one-digit number starts beside the question's own
-// (numberEdge): one for all its pieces, so those on two pages keep their print's places, but a block printed across
-// the page over a right-column question, which starts at its own left (ACROSS); on a scheme the region's
-// leftmost upright rule; y = 0 is where the first region's first object prints (its top as the layout sets it).
-// Regions stack in their printed order: a later one starts a paragraph step below the frame so far (a scheme row run
-// on over a page with its table's rule there joins with no gap). The frame is as wide as its column (the paper's text
-// edge, the scheme's rightmost rule) and what it holds; as tall as its lowest object. A cell's objects are placed in
-// their cell, a figure's labels in their figure. A paper's answer spaces: each run of answer lines or box, and the
-// blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
 import { isAlnum, isSpace } from "../core/chars.ts";
 import { hex } from "../core/colours.ts";
@@ -30,22 +21,19 @@ import { RUN_ON } from "./exported.ts";
 import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
-export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' measures)
+export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;
 const ACROSS = 120;                 // pt: a region this far left of the number edge starts at its own left (no frame's labels
                                     // reach 100 pt left of it; a right-column question's shared set-up prints 260 pt left)
 const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lines or box in it, shorter than two
                                     // answer lines, is the gap before the next part, not answer space (an answer written
-                                    // into the part's own table, code or boxes: N5 CS's "complete" parts, 7-45 pt)
+                                    // into the part's own table, code or boxes)
 
 /** a part's blank with no lines or box in it, down to its page's foot, on a paper that rules its answers: the page
  *  ending, no answer space. The part is answered in its own table, diagram, short lines, tick boxes or code, or on the
- *  page opposite (Higher CS 2026 Q10 (b)'s 229 pt under its table, Higher GC 2025 Q5 (b)'s 583 under its two lines), or
- *  goes on overleaf (old AH Biology 2009 Q1 (a)'s table, its question on the next page). Answer space all the same under
- *  a working note, its working's room (Higher Applications of Mathematics 2024 Q1 (b)); where index_overrides.json
- *  gives it ("blank": room to draw in, a flowchart drawn on from its start); under words above it on its page that
- *  name it (SPACE_BELOW: AH Biology's essays, "Answer either A or B in the space below and on Page 25", their space
- *  run to the foot); and in a course whose papers leave their writing space unruled (course.json "blank_answers":
- *  Higher Environmental Science's) */
+ *  page opposite, or goes on overleaf. Answer space all the same under a working note, its working's room; where
+ *  index_overrides.json gives it ("blank": room to draw in, a flowchart drawn on from its start); under words above it
+ *  on its page that name it (SPACE_BELOW: "Answer either A or B in the space below and on Page 25", their space run to
+ *  the foot); and in a course whose papers leave their writing space unruled (course.json "blank_answers") */
 function pageTurn(ctx: QuestionContext, s: Side, page: number, top: number, foot: number, worked: boolean): boolean {
   return s.ruled && !ctx.course.config.blank_answers && !worked && !s.blanks.includes(page) && foot >= ctx.ixPage(s.doc, page).bottom - 1
     && !s.objects.some((o) => o.kind === "text" && o.page === page && o.box[3] <= top + 1 && SPACE_BELOW.test(wordsOf(o)));
@@ -54,12 +42,11 @@ const SPACE_BELOW = /\bin\s+the\s+space\s+below\b/i;
 const wordsOf = (o: TextObj) => o.section.paras.map((p) => p.runs.map((r) => (r.lb || r.br ? " " : r.s ?? "")).join("")).join(" ");
 
 /** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
- *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
- *  print both); a paper with no one-digit number, its number's left. One origin for every piece of a question on
- *  whatever page, and the same place in every question whatever its digits, column or page layout. Taken as a median
- *  of the paper's numbers, it moved with their mix: by page parity, Higher Chemistry 2022's 63.67 on odd pages and
- *  60.28 on even (a question's marks 3.4 pt apart across its pages); over a part, a two-column page's numbers far from
- *  it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and an old paper's grid move with them (reset/grid.ts) */
+ *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4."); a paper with no one-digit
+ *  number, its number's left. One origin for every piece of a question on whatever page, and the same place in every
+ *  question whatever its digits, column or page layout. Taken as a median of the paper's numbers, it moved with their
+ *  mix: by page parity, and over a part, a two-column page's numbers far from it and an old paper's grid move with
+ *  them (reset/grid.ts) */
 function numberEdge(ctx: QuestionContext): number {
   return ctx.node("numberEdge", () => {
     const ones = paperIndex(ctx.course, ctx.spec().paper).questions.filter((q) => q.q < 10), n = ctx.spec().number.box;
@@ -67,7 +54,7 @@ function numberEdge(ctx: QuestionContext): number {
   });
 }
 
-type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };   // (a slot among the objects)
+type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };
 type Placeable = Obj | SlotAt;
 interface Placed { o: Placeable; x: number; y: number; w: number; h: number; ir: ObjIR }
 
@@ -77,14 +64,12 @@ export function textHeight(t: Pick<TextIR, "paras" | "w" | "size" | "lf" | "ps">
   return layout.textBox(t, style);
 }
 
-/** a section's printed lines, as the IR keeps them */
 export function printedLines(sec: Section): NonNullable<TextIR["src"]> {
   return { x: sec.x, y: sec.y, lines: sec.lines.map((l) => ({ x0: l.x0, x1: l.x1, top: l.top, bottom: l.bottom, base: l.base, right: l.right })) };
 }
 
 /** a scheme's number's printed look where the site's (bold, at the frame's size, in its text's face) is not it: its run's
- *  face, size and weight, b 0 printed regular (old Higher Mathematics 2007-09's large regular "1.06", old Higher
- *  Geography's serif "Question 2:"); a paper's number is the house's, its text re-set */
+ *  face, size and weight, b 0 printed regular; a paper's number is the house's, its text re-set */
 function numLook(run: Run): NonNullable<SlotIR["look"]> {
   return { ...(run.font ? { font: run.font } : {}), ...(run.size !== undefined ? { size: run.size } : {}), ...(run.b ? {} : { b: 0 as const }) };
 }
@@ -93,7 +78,7 @@ function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run
   const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim()), fonts = ctx.doc(s.doc).fonts;
   const base = gs.length ? Math.max(...gs.map((k) => g.y[k]!)) : sl.box[3], size = gs.length ? Math.max(...gs.map((k) => g.size[k]!)) : style.size;
   const letters = gs.filter((k) => isAlnum(g.c[k]!));   // (a label's brackets may stand upright round its italic letter)
-  // (a scheme's number printed in Times is set in sqa-serif, as its text is: old Higher Geography's "Question 2:")
+  // (a scheme's number printed in Times is set in sqa-serif, as its text is)
   const serif = sl.slot === "num" && s.side === "ms" && gs.length > 0 && gs.every((k) => TIMES.includes(fonts[g.font[k]!]!.family)) && [...sl.text].every((c) => isSpace(c) || hasSerifChar(c));
   const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(letters.length && letters.every((k) => g.italic[k] || g.slant[k]) ? { i: 1 as const } : {}),
     ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}), ...(serif ? { font: "serif" as const } : {}) };
@@ -139,7 +124,6 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
   }
 }
 
-/** how a run of answer lines or a box is drawn, from its space's top and height and its frame's x origin */
 export function spaceStyle(run: AnswerRun, top: number, h: number, fx: number): SpaceStyle {
   const x0 = r2(run.x0 - fx), x1 = r2(run.x1 - fx);
   if (run.k === "box") return { k: "box", top: r2(run.top - top), pad: r2(Math.max(0, top + h - run.bottom)), x0, x1 };
@@ -160,9 +144,8 @@ function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run:
     const end = r.run ? r.bottom + Math.min(Math.max(0, rect[3] - r.bottom), TAIL) : rect[3];
     if (below === null && !more) { if (r.run) out.push({ run: r.run, y: 0, h: 0, note: null, end, trailing: true, atEnd: false }); continue; }
     if (r.run && placed.some((o) => o.y < r.bottom && ends(o) > r.top)) continue;   // (inside the piece, something printed across its
-                                                      //  own rows, however little: beside it, not above or below; N5 Engineering Science 2018 Q17's
-                                                      //  "energy out" line, level with "energy in"'s. A part's last run keeps its space: a unit
-                                                      //  after it, "____ kDa", is its own)
+                                                      //  own rows, however little: beside it, not above or below. A part's last run keeps
+                                                      //  its space: a unit after it, "____ kDa", is its own)
     const foot = below ?? end;
     if ((!r.run && foot - above < WORKING_MIN) || placed.some((o) => o.y < foot - 1 && ends(o) > above + 1)) continue;
     const lead = r.note !== null ? 0 : Math.min(gap, (foot - above) / 2);
@@ -171,12 +154,11 @@ function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run:
   return out;
 }
 
-const OUTSIDE = 3;                  // pt: content this far left of a scheme frame's leftmost rule stands outside it
+const OUTSIDE = 3;
 
 /** a marking row running on to the next page, its "(continued)" band left out over the region's top: the table over the
- *  join loses its foot rule, and its last row runs down to the table under it, their uprights meeting (N5 History
- *  2014 P2 Q3's scheme: the page's foot rule across the row at the join, its uprights 0.9 pt apart); but over a column
- *  whose content ends on the foot, where the rule closes a nested table too (2014 P6 Q2's) */
+ *  join loses its foot rule, and its last row runs down to the table under it, their uprights meeting; but over a
+ *  column whose content ends on the foot, where the rule closes a nested table too */
 function runOnTables(ctx: QuestionContext, s: Side, regions: readonly { page: number; rect: Box }[], objects: ObjIR[], starts: readonly number[]): void {
   const foot = (t: TableIR) => t.y + t.rows.reduce((a, b) => a + b, 0);
   for (let rno = 1; rno < regions.length; rno++) {
@@ -189,10 +171,11 @@ function runOnTables(ctx: QuestionContext, s: Side, regions: readonly { page: nu
     if (!above.length || !below.length) continue;
     const upper = above.reduce((a, b) => (foot(b) > foot(a) ? b : a)), lower = below.reduce((a, b) => (b.y < a.y ? b : a)), gap = lower.y - foot(upper);
     if (gap < -RUN_ON || gap > RUN_ON) continue;
-    const end = foot(upper), last = upper.rows.length - 1, closed = new Set<number>();   // (columns whose content ends on the
-    for (const c of upper.cells) {                                                     //  foot: a nested table's own foot rule,
-      const top = upper.y + upper.rows.slice(0, c.r).reduce((a, b) => a + b, 0);       //  printed as one with the page's: kept,
-      if (c.r + (c.rs ?? 1) - 1 === last && c.children.some((k) => Math.abs(top + k.y + k.h - end) <= RUN_ON))   //  2014 P6 Q2)
+    // columns whose content ends on the foot keep its rule: a nested table's own foot rule is the page's
+    const end = foot(upper), last = upper.rows.length - 1, closed = new Set<number>();
+    for (const c of upper.cells) {
+      const top = upper.y + upper.rows.slice(0, c.r).reduce((a, b) => a + b, 0);
+      if (c.r + (c.rs ?? 1) - 1 === last && c.children.some((k) => Math.abs(top + k.y + k.h - end) <= RUN_ON))
         for (let j = c.c; j < c.c + (c.cs ?? 1); j++) closed.add(j);
     }
     const kept = upper.rules.h.flatMap((h): number[][] => {
@@ -215,20 +198,22 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   const regions: RegionIR[] = [], objects: ObjIR[] = [], spaces: SpaceIR[] = [];
   let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
   const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
-  const uprights = s.side === "paper" ? [] : p.regions.map((r) => {   // (each region's; one with none, on the page its row runs on to, has
-    const ds = ctx.page(s.doc, r.page).drawings, vs: Box[] = [], fu = ctx.measures(s.doc).furniture[r.page]!;   //  its row's: AH History's schemes rule
-    for (let d = 0; d < ds.n; d++) {                                  //  a row's first page only)
+  // each region's uprights; a region with none, on the page its row runs on to, takes its row's (a scheme may rule only
+  // a row's first page)
+  const uprights = s.side === "paper" ? [] : p.regions.map((r) => {
+    const ds = ctx.page(s.doc, r.page).drawings, vs: Box[] = [], fu = ctx.measures(s.doc).furniture[r.page]!;
+    for (let d = 0; d < ds.n; d++) {
       const b = ds.box.subarray(4 * d, 4 * d + 4);
       if (ds.kind[d] === DrawKind.V && fu.drawing[d] !== Furn.REVISION_BAR && r.rect[0] - 1 <= b[0]! && b[0]! <= r.rect[2] + 1 && b[1]! < r.rect[3] && b[3]! > r.rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
     }
     return vs;
   });
-  const starts: number[] = [];                      // (each region's first object)
+  const starts: number[] = [];
   p.regions.forEach((r, rno) => {
     starts.push(objects.length);
     const ds = ctx.page(s.doc, r.page).drawings, rect = r.rect;
     const mine: Placeable[] = s.objects.filter((o) => o.piece === piece && s.regionOf.get(o.id) === rno && !inside.has(o.id));
-    for (const sl of slots) {                         // (a slot to the piece and region holding it, unless a cell has it)
+    for (const sl of slots) {
       if (inside.has(sl.id) || sl.page !== r.page) continue;
       const k = s.members.get(sl.page)?.glyph[sl.glyphs[0]!] ?? -1, cx = (sl.box[0] + sl.box[2]) / 2, cy = (sl.box[1] + sl.box[3]) / 2;
       if (k === piece && rect[0] - 1.5 <= cx && cx <= rect[2] + 1.5 && rect[1] - 1.5 <= cy && cy <= rect[3] + 1.5) mine.push(sl);
@@ -237,29 +222,28 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     let fx: number, right: number;
     if (s.side === "paper") {
       const left = placed.length ? Math.min(...placed.map((q) => q.x)) : edge;
-      fx = edge - left > ACROSS ? left : edge;        // (a block printed across the page, a right-column question's set-up)
+      fx = edge - left > ACROSS ? left : edge;
       right = Math.min(s.right[(r.page % 2) as 0 | 1] ?? rect[2], rect[2]);   // (a column's: a two-column paper's left question ends at its gutter)
     } else {
       const vs = uprights[rno]!.length ? uprights[rno]! : uprights.slice(0, rno).reverse().find((u) => u.length) ?? uprights.slice(rno + 1).find((u) => u.length) ?? [];
       const rule = vs.length ? Math.min(...vs.map((v) => v[0])) : rect[0];
-      fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;   // (no edge with content printed left of it: a box of codes in the row, old Higher
-      right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];   //  Mathematics 2007 MS, whose next row, with no rule, starts at the page's edge)
+      // content printed left of the rule means no edge there (a box of codes in the row)
+      fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;
+      right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];
     }
-    // (its top the highest it draws: a formula on a text's first line rising past the line's top, a figure's label's
-    //  in its group, the core's rise: old AH Mathematics 2011 Q4 (b)'s matrix into (a)'s, N5 Mathematics 2021 Q15's
-    //  16^(3/2) atop its page, old N5 Mathematics 2019 P1 Q10's vectors in its figure)
+    // its top the highest it draws: a formula on a text's first line rising past the line's top, a figure's label's
+    // in its group, the core's rise
     const top = (q: Placed) => q.y - rise(q.ir as never, style);
     const fy = placed.length ? Math.min(...placed.map(top)) : rect[1];
     const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
-    w = Math.max(w ?? 0, Math.max(right, widest) - fx);   // (every region's: a shared stem's first region may hold only narrow
-                                                         //  content, N5 Chemistry 2020 Q10's)
+    // the widest of every region's: a shared stem's first region may hold only narrow content
+    w = Math.max(w ?? 0, Math.max(right, widest) - fx);
     let dy = rno === 0 ? 0 : r2(bottom + style.ps + style.lf * style.size - style.size);
     if (rno && s.side === "ms" && Math.abs(ruledFoot - bottom) < 1 && placed.some((q) => (q.ir.t === "table" || q.ir.t === "shape") && Math.abs(q.y - fy) < 1)) dy = r2(bottom);
     regions.push({ doc: s.doc, page: r.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], dy, at: [r2(fx), r2(fy)] });
-    if (s.side === "paper") {                         // (the answer space it leaves, and its spaces inside the piece)
+    if (s.side === "paper") {
       // (a mark printed beside a part's answer lines, the old layout's on its last line: the part's mark at the foot of
-      //  the text above them, as the current layout prints it, so the lines are its answer space, old Higher Biology
-      //  2014 Q10 (b))
+      //  the text above them, as the current layout prints it, so the lines are its answer space)
       const runs = s.objects.filter((o): o is Extract<Obj, { kind: "space" }> => o.kind === "space" && o.piece === piece && s.regionOf.get(o.id) === rno).map((o) => o.run);
       const isMark = (o: Placed) => o.o.kind === "slot" && o.o.slot === "marks", oldLayout = ctx.course.series(s.doc).layout !== "current";
       for (const q of placed) {
@@ -270,8 +254,10 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
           const above = rest.filter((o) => o.y + o.h <= run.top + 1).map((o) => o.y + o.h);
           if (above.length) q.y = Math.max(...above) - q.h;
         } else if (oldLayout && rest.length && rest.every((o) => o.y + o.h <= q.y + 1)) {
-          const foot = Math.max(...rest.map((o) => o.y + o.h));   // (a blank printed for the answer, no lines, its mark at its foot: the old layout's, Higher
-          if (q.y - foot >= WORKING_MIN) q.y = foot - q.h;        //  Chemistry's: at the foot of the text above it too, so the blank is the part's space)
+          // (a blank printed for the answer, no lines, its mark at its foot: the old layout's, moved to the foot of the
+          //  text above it too, so the blank is the part's space)
+          const foot = Math.max(...rest.map((o) => o.y + o.h));
+          if (q.y - foot >= WORKING_MIN) q.y = foot - q.h;
         }
       }
       const lowest = placed.length ? Math.max(...placed.map((q) => q.y + q.h)) : rect[1], text = (o: TextObj) => o.section.paras.map((pp) => pp.runs.map((x) => x.s ?? "").join("")).join(" ").trim();
@@ -283,8 +269,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       for (const q of placed) if (q.o.kind === "text" && WORKING.test(text(q.o))) marks.push({ run: null, top: q.y + q.h, bottom: q.y + q.h, note: WORKING_ALONE.test(text(q.o)) ? q.y : null });
       const found = answerSpaces(placed, marks, rect, texty.slice(rno + 1).some(Boolean), style.size), used = new Set(found.map((f) => f.run));
       for (const o of s.objects) if (o.kind === "space" && o.piece === piece && s.regionOf.get(o.id) === rno && !used.has(o.run)) {
-        for (const d of o.items) {                    // (a run no space takes, something printed beside it: its rules drawn as
-          if (ds.kind[d] === DrawKind.SHAPE) continue;   //  printed, AH GC 2026 Q3's answer cells beside their drawings)
+        // a run no space takes, something printed beside it: its rules are drawn as printed
+        for (const d of o.items) {
+          if (ds.kind[d] === DrawKind.SHAPE) continue;
           const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
           const q = place(ctx, s, { id: o.id, kind: "shape", piece, page: r.page, box: b, drawing: d, ...asLine(ds, d) }, style, byId, rno);
           if (q) placed.push(q);
@@ -308,9 +295,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   });
   if (s.side === "ms") runOnTables(ctx, s, p.regions, objects, starts);
   const left = Math.min(0, ...objects.map((o) => o.x));
-  if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;   // (a blank too small to write in, unruled)
-  if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }   // (answered on the answer pages after the
-                                                    //  paper's questions, G17: no space on its own, Environmental Science's)
+  if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;
+  // answered on the answer pages after the paper's questions: no space of its own
+  if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }
   const column = s.side === "paper" && p.regions.every((r) => r.rect[2] - r.rect[0] < COLUMN * ctx.page(s.doc, r.page).w);
   return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), ...(column ? { column: true as const } : {}), objects,
     ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };
