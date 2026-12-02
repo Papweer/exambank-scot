@@ -10,12 +10,12 @@ import fs from "node:fs";
 import { threadId } from "node:worker_threads";
 import path from "node:path";
 
-const FLAT = 80;                    // characters: a flat array longer than this is written an item a line
+const FLAT = 80;
 
 interface CanonicalOptions {
   indent?: number;
   order?: (path: readonly string[]) => readonly string[] | undefined;
-  flat?: boolean;                   // a short array of plain values on one line ("[24, 108.89, 571.28, 810.16]": a box)
+  flat?: boolean;
 }
 
 const byCodePoint = (a: string, b: string): number => {

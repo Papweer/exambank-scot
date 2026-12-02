@@ -16,7 +16,7 @@
 export type Box = readonly [number, number, number, number];
 export type Matrix = readonly [number, number, number, number, number, number];
 
-export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
+export const BASELINE = 0.5;
 
 export function transformRect(r: Box, m: Matrix): Box {
   const [x0, y0, x1, y1] = r, [a, b, c, d, e, f] = m;
@@ -67,7 +67,7 @@ export function roundEven(x: number, n = 0): number {
   if (!tie) return Number(x.toFixed(n));
   const last = n ? decimals[n - 1] : whole[whole.length - 1];
   if (Number(last) % 2) return Number(x.toFixed(n));                 // (odd: away from zero, as toFixed goes)
-  const down = Number(n ? `${whole}.${decimals.slice(0, n)}` : whole);  // (even: the tie's lower neighbour)
+  const down = Number(n ? `${whole}.${decimals.slice(0, n)}` : whole);
   return x < 0 ? -down : down;
 }
 

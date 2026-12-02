@@ -9,7 +9,7 @@ const LEVEL = 3;
 const DTYPES = { u8: Uint8Array, i32: Int32Array, f32: Float32Array, f64: Float64Array, u64: BigUint64Array } as const;
 type DType = keyof typeof DTYPES;
 type Arr = InstanceType<(typeof DTYPES)[DType]>;
-interface Slot { $a: number; t: DType; n: number }               // a typed array's place: offset from the data's start
+interface Slot { $a: number; t: DType; n: number }
 
 const align8 = (n: number) => (n + 7) & ~7;
 
