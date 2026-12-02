@@ -3,7 +3,7 @@
 // ---------- a question zooms in place (tried beside a window, kept alone) ----------
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it inside its own box, the page staying
 // still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap zooms in
-// or back. The box grows with the zoom into the room beside it, to its container's width (Practice's one column, a
+// or back. Once a gesture ends (the page laid out once, not at each step) the box grows with the zoom into the room beside it, to its container's width (Practice's one column, a
 // question's page), and a short question's into the room under it in view, to the foot of what scrolls it,
 // the point under the pointer or the fingers staying where it is. The
 // content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and scale, which act
@@ -27,7 +27,8 @@ const zmSize = v => {                                      // the content's plac
   return [[v.content.offsetLeft, v.content.offsetTop], [v.content.offsetWidth * z, v.content.offsetHeight * z]];
 };
 function zmWiden(v) {                                      // the box as large as the zoomed content, to its container's width
-  v.k = zmClamp(v.k);                                      // (max-width) and the room under it (zmRoomUnder), never less
+  v.k = zmClamp(v.k);                                      // (max-width) and the room under it (zmRoomUnder), never less;
+  if (v.live) return;                                      // during a gesture as it was: the page laid out once, at its end
   const on = v.k > 1.001, [, [w, h]] = zmSize(v);
   v.box.style.width = on ? `${Math.ceil(w * v.k)}px` : "";
   v.box.style.height = on ? `${Math.max(h, Math.min(zmRoomUnder(v.box), Math.ceil(h * v.k)))}px` : "";
@@ -162,19 +163,90 @@ function docSettle(doc) {                                  // the zoom stretched
   docScroller(doc, "y").scrollTop -= live.t[1];
 }
 
-// ---------- gestures: pointers (a touch's pinch and drag, a mouse's drag), the wheel, Safari's gesture events ----------
-// A gesture keeps where it started (the zoom, the shift, the pointers' middle and spread) and works from there; with
-// another finger down or up it starts again from where things are. At its size a one-finger touch is the page's (it
-// scrolls) and a mouse selects words; zoomed (touch-action: none) either drags. An option to click where it is printed
-// (.q-opt) is the question's, so a gesture starts on it as on the rest; the pointer is held only once it moves, or its
-// click would go to the question.
-let zmG = null;
-const wheelZoom = ev => Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);   // (a step of Ctrl and the wheel, or a trackpad's pinch: the factor; the builder's and editor's too)
+// ---------- one zoom for every surface: a question, a sheet, the builder's pages, the editor's ----------
+// Ctrl and the wheel (a trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen
+// zoom what they are over, by the factor since they began (f) about a point of the screen (at: the pointer, or the
+// fingers' middle, moving with them). A surface (zoomable) says whether it is under a target (find), and gives
+// begin(el, at) -> its gesture, live(g, f, at) -> the factor it took (its zoom held in its range), and end(g): a surface
+// only stretched as it goes (a transform, nothing laid out again) makes its zoom then, as a finger lifts, Safari's
+// gesture ends, or 200 ms after the wheel's last step. A pinch starts again from where things are as a finger is added
+// or lifts; one finger left is the page's (it scrolls), or a zoomed question's or sheet's own drag. While two fingers
+// are down the browser's own pan and zoom are held off.
+const ZOOMERS = [];
+const zoomable = spec => ZOOMERS.push(spec);
+const zoomOf = t => { for (const z of ZOOMERS) { const el = z.find(t); if (el) return { z, el }; } return null; };
+let zg = null;                                             // the gesture going on: {z, el, g, f, how: wheel, safari or pinch, d0, timer}
+const zoomPinch = () => zg?.how === "pinch";
+function zgStart(how, hit, at, o = {}) { zgEnd(); zg = { how, ...hit, f: 1, g: hit.z.begin(hit.el, at), ...o }; }
+function zgTo(f, at) { zg.f = zg.z.live(zg.g, f, at) ?? f; }
+function zgEnd() { const g = zg; zg = null; if (g) { clearTimeout(g.timer); g.z.end?.(g.g); } }
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
-function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), last: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
-let docG = null;                                           // a sheet's pinch: its fingers, the zoom and their spread at its start
-let docPan = null;                                         // a zoomed sheet dragged by the mouse: its pointer, where it was and began
+const wheelZoom = ev => Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);   // (a step's factor)
+document.addEventListener("wheel", ev => {
+  if (!ev.ctrlKey) return;
+  const hit = zoomOf(ev.target), at = [ev.clientX, ev.clientY];
+  if (!hit) return;
+  ev.preventDefault();                                     // (not the browser's zoom of the page)
+  if (zg?.how !== "wheel" || zg.el !== hit.el) zgStart("wheel", hit, at);
+  const g = zg;
+  zgTo(g.f * wheelZoom(ev), at);
+  clearTimeout(g.timer);
+  g.timer = setTimeout(() => { if (zg === g) zgEnd(); }, 200);
+}, { passive: false });
+const zgTouches = new Map();                               // touch pointers down on a surface: id -> [x, y]; zgOn: that surface
+let zgOn = null;
+function zgPinch() {                                       // (two fingers or more: a pinch from here; fewer, the pinch made)
+  if (zoomPinch()) zgEnd();
+  if (zgTouches.size > 1 && (zgOn.z.allow?.() ?? true)) zgStart("pinch", zgOn, zmMid(zgTouches), { d0: zmSpread(zgTouches) || 1 });
+}
+document.addEventListener("pointerdown", ev => {
+  if (ev.pointerType !== "touch") return;
+  const hit = zoomOf(ev.target);
+  if (!hit) return;
+  if (zgOn?.el !== hit.el) { if (zoomPinch()) zgEnd(); zgTouches.clear(); zgOn = hit; }
+  zgTouches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (zgTouches.size > 1) zgPinch();
+}, true);
+document.addEventListener("pointermove", ev => {
+  if (!zgTouches.has(ev.pointerId)) return;
+  zgTouches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (zoomPinch()) zgTo(zmSpread(zgTouches) / zg.d0, zmMid(zgTouches));
+}, true);
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => {
+  if (!zgTouches.delete(ev.pointerId)) return;
+  if (zoomPinch()) zgPinch();
+  if (!zgTouches.size) zgOn = null;
+}, true);
+document.addEventListener("touchmove", ev => { if (zoomPinch()) ev.preventDefault(); }, { passive: false });
+document.addEventListener("gesturestart", ev => {          // (on a touch screen the pointers do it, its gesture only kept from
+  const hit = zoomOf(ev.target);                           //  zooming the page: an iPad's gesture, with no point, threw the
+  if (!hit) return;                                        //  page to its top at every step)
+  ev.preventDefault();
+  if (!zgTouches.size && ev.clientX != null) zgStart("safari", hit, [ev.clientX, ev.clientY]);
+});
+document.addEventListener("gesturechange", ev => {
+  if (!zoomOf(ev.target)) return;
+  ev.preventDefault();
+  if (zg?.how === "safari") zgTo(ev.scale, [ev.clientX, ev.clientY]);
+});
+document.addEventListener("gestureend", () => { if (zg?.how === "safari") zgEnd(); });
+// a sheet stretched as it goes, its zoom made at the end; a question zoomed in its box as it goes, the box grown at the end
+zoomable({ find: docOf,
+  begin: (doc, at) => ({ doc, k0: docLiveK(doc), m: at }),
+  live: (g, f, at) => { docLive(g.doc, g.m, g.k0 * f, [at[0] - g.m[0], at[1] - g.m[1]]); g.m = at; return docLiveK(g.doc) / g.k0; },
+  end: g => docSettle(g.doc) });
+zoomable({ find: zmViewAt,
+  begin: (v, at) => { v.live = true; return { v, k0: v.k, p: zmUnder(v, at), at }; },
+  live: (g, f, at) => { g.at = at; zmTo(g.v, g.k0 * f, g.p, at); return g.v.k / g.k0; },
+  end: g => { g.v.live = false; if (g.v.box.isConnected) zmTo(g.v, g.v.k, g.p, g.at); } });
+
+// ---------- dragging what is zoomed: a question by a mouse or one finger (touch-action: none once zoomed), a sheet that
+// moves (.sp-drag) by the mouse (a finger scrolls its panel). At its size a mouse selects words. An option to click where
+// it is printed (.q-opt) is the question's, so a drag starts on it as on the rest; the pointer is held only once it
+// moves, or its click would go to the question. ----------
+let zmG = null;                                            // a question dragged: its pointer, where it began and last was
+let docPan = null;                                         // a sheet dragged: its pointer, where it was and began
 const docPans = doc => !!doc && doc.classList.contains("sp-drag") && doc._k > 1.001;   // (doc: an element, or false for a finger)
 document.addEventListener("pointerdown", ev => {
   if (ev.button > 0 || ev.target.closest("button:not(.q-opt), a, input, select, textarea, label, [contenteditable]")) return;
@@ -186,24 +258,11 @@ document.addEventListener("pointerdown", ev => {
     ev.preventDefault();
     return;
   }
-  const doc = ev.pointerType === "touch" && docOf(ev.target);
-  if (doc) {
-    if (docG?.doc !== doc) docG = { doc, ps: new Map() };
-    docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    Object.assign(docG, { k0: docLiveK(doc), d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
-    return;
-  }
-  const v = zmG?.v.box.contains(ev.target) ? zmG.v : zmViewAt(ev.target);
-  if (!v) return;
-  const drags = v.k > 1.001;
-  if (ev.pointerType === "mouse" && !drags) return;        // (words to select)
-  if (!zmG || zmG.v !== v) zmG = { v, ps: new Map(), moved: false };
-  zmG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  if (drags || zmG.ps.size > 1) {
-    if (ev.target.closest(".q-opt")) zmG.hold = ev.pointerId; else v.box.setPointerCapture?.(ev.pointerId);
-    if (ev.pointerType === "mouse") ev.preventDefault();
-  }
-  zmBase(zmG);
+  const v = !docOf(ev.target) && zmViewAt(ev.target);
+  if (!v || v.k <= 1.001 || zoomPinch()) return;
+  zmG = { v, id: ev.pointerId, from: [ev.clientX, ev.clientY], last: [ev.clientX, ev.clientY], moved: false, hold: !!ev.target.closest(".q-opt") };
+  if (!zmG.hold) v.box.setPointerCapture?.(ev.pointerId);
+  if (ev.pointerType === "mouse") ev.preventDefault();
 });
 document.addEventListener("pointermove", ev => {
   if (docPan?.id === ev.pointerId) {
@@ -213,73 +272,33 @@ document.addEventListener("pointermove", ev => {
     docPan.moved ||= Math.hypot(ev.clientX - docPan.from[0], ev.clientY - docPan.from[1]) > 4;
     return;
   }
-  if (docG?.ps.has(ev.pointerId)) {
-    docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (docG.ps.size < 2) return;                          // (one finger: the panel's own scroll)
-    const m = zmMid(docG.ps);                              // (the point under the fingers' middle moved with them)
-    docLive(docG.doc, docG.m, docG.k0 * zmSpread(docG.ps) / docG.d0, [m[0] - docG.m[0], m[1] - docG.m[1]]);
-    docG.m = m;
-    return;
-  }
   const g = zmG;
-  if (!g?.ps.has(ev.pointerId)) return;
-  g.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  const v = g.v, m = zmMid(g.ps);
-  if (Math.hypot(m[0] - g.m0[0], m[1] - g.m0[1]) > 4 || g.ps.size > 1) g.moved = true;
-  if (g.moved && g.hold === ev.pointerId) { g.hold = null; v.box.setPointerCapture?.(ev.pointerId); }
-  if (g.ps.size > 1) zmTo(v, g.k0 * zmSpread(g.ps) / g.d0, g.p, m);   // a pinch: the point under the fingers' middle stays under it
-  else if (v.k > 1.001) zmPan(v, [m[0] - g.last[0], m[1] - g.last[1]]);   // (past its edge, the page scrolled on)
+  if (g?.id !== ev.pointerId) return;
+  if (zoomPinch()) { zmG = null; return; }                 // (a second finger: the pinch's)
+  const m = [ev.clientX, ev.clientY];
+  if (!g.moved && Math.hypot(m[0] - g.from[0], m[1] - g.from[1]) > 4) { g.moved = true; if (g.hold) g.v.box.setPointerCapture?.(ev.pointerId); }
+  zmPan(g.v, [m[0] - g.last[0], m[1] - g.last[1]]);       // (past its edge, the page scrolled on)
   g.last = m;
 });
 function zmUp(ev) {
   if (docPan?.id === ev.pointerId) {
     if (docPan.moved && ev.type === "pointerup") dragEnded();
     docPan = null;
-    return;
   }
-  if (docG?.ps.delete(ev.pointerId)) {
-    docSettle(docG.doc);                                   // (a finger up: the zoom made)
-    if (!docG.ps.size) docG = null;
-    else Object.assign(docG, { k0: docG.doc._k || 1, d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
-    return;
+  if (zmG?.id === ev.pointerId) {
+    if (zmG.moved && ev.type === "pointerup") dragEnded();
+    zmG = null;
   }
-  const g = zmG;
-  if (!g?.ps.delete(ev.pointerId)) return;
-  if (g.ps.size) return zmBase(g);
-  if (g.moved && ev.type === "pointerup") dragEnded();
-  zmG = null;
 }
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
-document.addEventListener("wheel", ev => {                 // Ctrl and the wheel, and a trackpad's pinch (the browser's Ctrl)
-  if (!ev.ctrlKey) {                                       // (the wheel alone over a zoomed question: it moves, then the page)
-    const v = zmViewAt(ev.target), f = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? innerHeight : 1;
-    if (!v || v.k <= 1.001) return;
-    const across = ev.shiftKey && !ev.deltaX, moved = zmPan(v, [-(across ? ev.deltaY : ev.deltaX) * f, across ? 0 : -ev.deltaY * f]);
-    if (moved[0] || moved[1]) ev.preventDefault();         // (at its edge already: the page's own scroll)
-    return;
-  }
-  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
-  if (!doc && !v) return;
-  ev.preventDefault();
-  const by = wheelZoom(ev);
-  if (doc) docLive(doc, [ev.clientX, ev.clientY], docLiveK(doc) * by);
-  else zmAt(v, [ev.clientX, ev.clientY], v.k * by);
+document.addEventListener("wheel", ev => {                 // (the wheel alone over a zoomed question: it moves, then the page)
+  if (ev.ctrlKey) return;
+  const v = zmViewAt(ev.target), f = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? innerHeight : 1;
+  if (!v || v.k <= 1.001) return;
+  const across = ev.shiftKey && !ev.deltaX, moved = zmPan(v, [-(across ? ev.deltaY : ev.deltaX) * f, across ? 0 : -ev.deltaY * f]);
+  if (moved[0] || moved[1]) ev.preventDefault();           // (at its edge already: the page's own scroll)
 }, { passive: false });
-let zmSafari = null;                                       // Safari's pinch (a Mac's trackpad; on a touch screen the pointers do it)
-document.addEventListener("gesturestart", ev => {
-  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
-  if (!doc && !v) return;
-  ev.preventDefault();                                     // (not the page's zoom)
-  zmSafari = zmG?.ps.size > 1 || docG?.ps.size > 1 ? null : doc ? { doc, k0: docLiveK(doc) } : { v, k0: v.k };
-});
-document.addEventListener("gesturechange", ev => {
-  if (!docOf(ev.target) && !zmViewAt(ev.target)) return;
-  ev.preventDefault();
-  if (zmSafari?.doc) docLive(zmSafari.doc, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
-  else if (zmSafari) zmAt(zmSafari.v, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
-});
-document.addEventListener("gestureend", () => { if (zmSafari?.doc) docSettle(zmSafari.doc); zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  words: the browser's, choosing one, but where
   if (ev.target.closest("button:not(.q-opt), a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)

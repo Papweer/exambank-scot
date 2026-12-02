@@ -901,20 +901,9 @@ function edGuides(sf, G, m) {                               // the guides a snap
 
 // ---------- pointer: pick, go in, drag, draw a rectangle, resize, turn ----------
 let edPress = null, edLastTap = null, edLongTimer = null;
-const edTouches = new Map();                                // touch pointers down on the paper (pinch)
-let edPinch = null;
 function edPointerDown(ev) {
-  if (ev.pointerType === "touch") {
-    edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
-    if (edTouches.size >= 2) {                              // (a second finger: a pinch)
-      if (edPinch) return;
-      if (edPress?.drag && !edPress.resize) { edPress.hold = ev.pointerId; return; }   // (held while dragging: a straight line)
-      const p = edPress;
-      edCancelPress();
-      if (p?.resize) edCommit(); else if (p?.drag) edRefresh();
-      return edPinchStart();
-    }
-  }
+  if (zoomPinch()) return;                                  // (two fingers: zoom.js's pinch, edZoomable)
+  if (ev.pointerType === "touch" && edPress?.drag && !edPress.resize && ev.pointerId !== edPress.id) { edPress.hold = ev.pointerId; return; }   // (a second finger held while dragging: a straight line)
   if (ev.button > 0 || ED.showOrig) return;
   if (ED.arming) {                                          // the thing to add goes where the press is (a finger: on lifting, as a
     const sheet = ev.target.closest(".ed-sheet");          //  scroll may follow)
@@ -972,7 +961,7 @@ function edLongPress() {                                    // a finger held sti
 }
 function edPointerMove(ev) {
   if (spDrag) return;                                       // (an answer space dragged: edspace.js)
-  if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
+  if (zoomPinch()) return;
   const p = edPress;
   if (ED.arming && ev.pointerType === "mouse") {            // (where the thing to add would go, shown as the mouse moves)
     const sheet = ev.target.closest?.(".ed-sheet");
@@ -1010,10 +999,7 @@ function edPointerMove(ev) {
   edDragMove(p, ev, dx, dy);
 }
 function edPointerUp(ev) {
-  if (ev.pointerType === "touch") {
-    edTouches.delete(ev.pointerId);
-    if (edPinch) { if (!edTouches.size) edPinchEnd(); return; }
-  }
+  if (zoomPinch()) return;
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }   // (the held finger lifted)
   clearTimeout(edLongTimer);
   const p = edPress;
@@ -1317,31 +1303,6 @@ function edResizeMove(p, ev) {
   edOverlay();
   const box = p.sf.over.querySelector(".ed-selbox");
   if (box) box.insertAdjacentHTML("beforeend", `<span class="ed-measure">${h === "rot" ? `${edNum(p.angle || 0)}°` : o.t === "text" ? `${edNum(o.w)} pt wide` : `${edNum(o.w)} × ${edNum(o.h)} pt`}</span>`);
-}
-
-// two fingers: pinch to zoom
-function edPinchStart() {
-  const [a, b] = [...edTouches.values()];
-  const stack = $("#ed-canvas .ed-stack");
-  if (!stack || !b) return;
-  const r = stack.getBoundingClientRect(), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, moved: false, stack, anchor: edZoomAnchor(mid.x, mid.y) };
-  stack.style.transformOrigin = `${mid.x - r.left}px ${mid.y - r.top}px`;
-}
-function edPinchMove() {
-  const ts = [...edTouches.values()];
-  if (ts.length < 2 || !edPinch) return;
-  const d = Math.hypot(ts[0].x - ts[1].x, ts[0].y - ts[1].y), f = d / edPinch.d0;
-  if (Math.abs(f - 1) > 0.04 || ts.some(t => Math.hypot(t.x - t.x0, t.y - t.y0) > 12)) edPinch.moved = true;
-  edPinch.f = edZoomRange(edPinch.z0 * f) / edPinch.z0;
-  if (edPinch.moved) edPinch.stack.style.transform = `scale(${edPinch.f})`;
-}
-function edPinchEnd() {
-  const p = edPinch;
-  edPinch = null;
-  if (!p) return;
-  if (!p.moved || !p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
-  edZoomTo(p.z0 * p.f, p.anchor);                           // (the place under the fingers kept under them)
 }
 
 // the menu at a point (a right click, or a long press): what is under it, then the actions
@@ -1970,8 +1931,7 @@ function edZoomTo(z, anchor) {                              // z: of the printed
   desk.scrollLeft += r.left + anchor.fx * r.width - anchor.x;
   window.scrollBy(0, r.top + anchor.fy * r.height - anchor.y);
 }
-let edWheel = null;                                         // Ctrl and the wheel going on: {z0, f, anchor, stack, timer}
-function edStretch(x, y) {                                  // (a wheel's or Safari's gesture's start: the page about the point)
+function edStretch(x, y) {                                  // (a gesture's start: the page about the point)
   const stack = $("#ed-canvas .ed-stack");
   if (!stack) return null;
   const r = stack.getBoundingClientRect();
@@ -1979,24 +1939,11 @@ function edStretch(x, y) {                                  // (a wheel's or Saf
   return { z0: ED.scale / PRINT, f: 1, anchor: edZoomAnchor(x, y), stack };
 }
 const edStretchTo = (g, z) => { g.f = edZoomRange(z) / g.z0; g.stack.style.transform = `scale(${g.f})`; };
-document.addEventListener("wheel", ev => {
-  if (!ev.ctrlKey || state.page !== "edit" || !ED.q || !ev.target.closest?.(".ed-desk")) return;
-  ev.preventDefault();                                      // (not the browser's zoom of the whole page)
-  edWheel ||= edStretch(ev.clientX, ev.clientY);
-  const w = edWheel;
-  if (!w) return;
-  edStretchTo(w, w.z0 * w.f * wheelZoom(ev));
-  clearTimeout(w.timer);
-  w.timer = setTimeout(() => { edWheel = null; edZoomTo(w.z0 * w.f, w.anchor); }, 200);
-}, { passive: false });
-let edSafari = null;                                        // Safari's pinch on a Mac's trackpad (on a touch screen the pointers do it)
-document.addEventListener("gesturestart", ev => {
-  if (state.page !== "edit" || !ED.q || !ev.target.closest?.(".ed-desk")) return;
-  ev.preventDefault();
-  edSafari = edTouches.size ? null : edStretch(ev.clientX, ev.clientY);
-});
-document.addEventListener("gesturechange", ev => { if (edSafari) { ev.preventDefault(); edStretchTo(edSafari, edSafari.z0 * ev.scale); } });
-document.addEventListener("gestureend", () => { const g = edSafari; edSafari = null; if (g && Math.abs(g.f - 1) > 0.01) edZoomTo(g.z0 * g.f, g.anchor); else if (g) g.stack.style.transform = ""; });
+zoomable({ find: t => state.page === "edit" && !!ED.q && t.closest?.(".ed-desk"),
+  allow: () => !(edPress?.drag && !edPress.resize),         // (a second finger held while dragging: a straight line, edPointerDown)
+  begin: (desk, [x, y]) => { const p = edPress; edCancelPress(); if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); return edStretch(x, y); },
+  live: (g, f) => { if (!g) return 1; if (!g.moved && Math.abs(f - 1) < 0.04) return f; g.moved = true; edStretchTo(g, g.z0 * f); return g.f; },   // (a pinch's first 4 %: none)
+  end: g => { if (g && Math.abs(g.f - 1) > 0.01) edZoomTo(g.z0 * g.f, g.anchor); else if (g) g.stack.style.transform = ""; } });
 
 // ---------- popovers (anchored to a button, or at a point) ----------
 function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed by a scroll (the formula editor, as a
@@ -2097,8 +2044,6 @@ document.addEventListener("pointermove", edEdgeWatch);
 addEventListener("scroll", edEdgeScrolled, { passive: true, capture: true });
 document.addEventListener("pointerup", edPointerUp);
 document.addEventListener("pointercancel", ev => {          // (the browser took the touch to scroll: nothing moves)
-  edTouches.delete(ev.pointerId);
-  if (edPinch && edTouches.size < 1) edPinchEnd();
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }
   const p = edPress;
   edCancelPress();
@@ -2111,4 +2056,4 @@ document.addEventListener("contextmenu", ev => {           // (a right click: th
   if (edPress?.type === "touch") return;                    // (a long press already opens it)
   edMenu(sheet._sf, edAt(sheet._sf, ev), ev.clientX, ev.clientY);
 });
-document.addEventListener("touchmove", ev => { if (edPress?.band || edPress?.drag || edPinch) ev.preventDefault(); }, { passive: false });
+document.addEventListener("touchmove", ev => { if (edPress?.band || edPress?.drag) ev.preventDefault(); }, { passive: false });

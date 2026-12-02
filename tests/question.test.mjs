@@ -69,7 +69,7 @@ web("zoom in place: Ctrl and the wheel over a question zoom it in its box, not t
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
-  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"));
+  await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
   const z = await page.evaluate(() => { const s = $(".main .desk > .sheet"), inner = s.firstElementChild, k = inner._z, h = inner.offsetHeight * k;
     return { scale: +inner.style.scale, page: visualViewport.scale, w: s.offsetWidth, want: Math.min(roomOf(s.parentElement), Math.ceil(inner.offsetWidth * k * s._zm.k)), was: Math.round(inner.offsetWidth * k),
              down: s.offsetHeight > h + 1 || h >= zmRoomUnder(s) }; });
@@ -84,7 +84,7 @@ web("zoomed, the wheel and a drag are one movement: the question moves to its fo
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -400); await page.keyboard.up("Control");
-  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"));
+  await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
   const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), v = s._zm, t = v.t[1]; v.t[1] -= 50; zmWrite(v); const foot = v.t[1] === t; v.t[1] = t; zmWrite(v);
     return { foot, scroll: zmScroller(s).scrollTop }; });
   const s0 = await state();

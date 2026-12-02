@@ -101,8 +101,8 @@ the site's bar (none on a touch screen)
 
 **Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled and each marking row by
 `renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a transform. Fit is
-the default, at most 125 % of print (`PRINT`). Steps are 50-300 % (`ED_ZOOMS`); a gesture sets any zoom, the page
-stretched as it goes and redrawn when it stops (`edZoomTo`, `edZoomAnchor`). The page stays in its pane (`.ed-desk`).
+the default, at most 125 % of print (`PRINT`). Steps are 50-300 % (`ED_ZOOMS`); a gesture (zoom.js) sets any zoom, the page
+stretched as it goes and redrawn when it stops (`edZoomTo`, `edZoomAnchor`); a pinch's first 4 % does nothing. The page stays in its pane (`.ed-desk`).
 Outlines, handles and guides are in screen pixels (`.ed-over`). Sheets are built aside and swapped in, keeping the
 scroll.
 

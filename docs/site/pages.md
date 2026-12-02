@@ -99,15 +99,23 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 ### Zoom and full screen (`zoom.js`)
 
+- **One zoom for every surface** (a question, a sheet, the builder's pages, the editor's): Ctrl and the wheel (a
+  trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen, each by the factor
+  since the gesture began, about the pointer or the fingers' middle (`zoomable`, `zoomOf`, `zg`). A surface gives
+  `find`, `begin`, `live` and `end`; one stretched as it goes makes its zoom at `end`: as a finger lifts, Safari's
+  gesture ends, or 200 ms after the wheel's last step. A pinch starts again as a finger is added or lifts; while two
+  fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
+  zoom: the pointers do it.
 - **A question** zooms inside its own box: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six
-  times; the page stays still. Its box grows into the room beside it, to its container's width. Zoomed, it drags, and
+  times; the page stays still. During a gesture it zooms in its box as it was; at the end the box grows into the room
+  beside it, to its container's width, the page laid out once. Zoomed, it drags, and
   its corner shows Back to its size. A drag and the wheel are one movement (`zmPan`): the question moves as far as its
   content goes, and the rest scrolls what holds it (`zmScroller`), so its foot is reached either way. A double click zooms in or back. At its size a finger scrolls the page and the
   mouse selects. The content keeps its own transform (`scaleBox`) and moves by CSS `translate` and `scale`, so nothing
   is redrawn and it stays sharp. A Practice option is part of the question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
 - **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, one to five times; a large picture until a pixel
   is two CSS pixels (`docMax`). It scrolls across in `.sp-scroll`. During a gesture it is only stretched (`docLive`),
-  and settles 200 ms after (`docSettle`). A page is the PDF's own vectors. Zoomed, a supplementary sheet or map
+  and settles at its end (`docSettle`). A page is the PDF's own vectors. Zoomed, a supplementary sheet or map
   (`.sp-drag`) drags by mouse; the course's sheets keep the mouse for their words.
 - **A large picture** (maps) is drawn from a 2,048 px copy (`view_copy`), the full picture fetched only once drawn wider
   (`fullCheck`).
@@ -414,9 +422,8 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
 - **What the pages show**: one switch over them, in words (`bdShows`): each booklet (`bdBookName`), Answer booklet,
   Marking scheme. A booklet's jumps to it, lit as the pages scroll.
 - **Zoom and pages across** float at the foot:
-  - zoom 50-150 %, or fit; Ctrl and the wheel or a pinch, 30-300 %, the point held (`bdZoomAt`, `bdPointAt`). A touch
-    pinch only stretches until a finger lifts (`bdPinchLive`, `bdPinchSettle`), as script scrolling under fingers fights
-    Safari's;
+  - zoom 50-150 %, or fit; Ctrl and the wheel or a pinch, 30-300 %, the point held (`bdZoomAt`, `bdPointAt`). A gesture
+    only stretches the pages until it ends, as script scrolling under fingers fights Safari's;
   - one page or two across (`.bd-sheets[data-view="spread"]`, `qb-bdview`).
 - **Narrower screens.** Below 1280 px the panel opens from Paper. Below 1024 px the contents too, from Contents, with
   Add beside it.
