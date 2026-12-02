@@ -212,6 +212,10 @@ def _python(course):
     return json.loads(out.stdout)
 
 
+_LEFT_OUT = [p for p in ["site/fonts/metrics.json", *(f"courses/{c}/index" for c in NODE_COURSES)] if not os.path.exists(os.path.join(ROOT, p))]
+
+
+@pytest.mark.skipif(bool(_LEFT_OUT), reason=f"needs {', '.join(_LEFT_OUT)}, which the public repository leaves out")
 @pytest.mark.parametrize("course", NODE_COURSES)
 def test_the_catalogue_and_taxonomy_are_the_site_exports(course, site_lists):
     py, ts = _python(course), site_lists[course]

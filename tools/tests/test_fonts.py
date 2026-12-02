@@ -10,6 +10,8 @@ from fontTools.pens.boundsPen import BoundsPen
 from common import SITE_DIR
 
 FONTS = os.path.join(SITE_DIR, "fonts")
+if not os.path.exists(os.path.join(FONTS, "metrics.json")):
+    pytest.skip("needs site/fonts, which the public repository leaves out", allow_module_level=True)
 STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
 FACES = [("sqa-font", s, s) for s in STYLES] + [(f, s, p + s) for f, p in [("sqa-scheme", "Scheme"), ("sqa-code", "Code"),
                                                                                    ("sqa-serif", "Serif")]

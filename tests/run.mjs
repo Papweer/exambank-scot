@@ -13,6 +13,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+// Every test here needs the build or the fonts' metrics, and the build needs site/data and site/fonts, which the public
+// repository leaves out.
+const leftOut = ["site/data/courses.json", "site/fonts/metrics.json"].filter(f => !fs.existsSync(path.join(HERE, "..", f)));
+if (leftOut.length) { console.log(`skipped: the website's tests need ${leftOut.join(" and ")}, which the public repository leaves out`); process.exit(0); }
 const all = fs.readdirSync(HERE).filter(f => f.endsWith(".test.mjs")).sort();
 const words = process.argv.slice(2), named = words.filter(w => all.some(f => f.startsWith(`${w}.`) || f.startsWith(`${w}-`)));
 const files = named.length ? all.filter(f => named.some(w => f.startsWith(`${w}.`) || f.startsWith(`${w}-`))) : all;
