@@ -315,22 +315,35 @@ def edit(lines, units, acts, kind="ts"):
 
 # ---------------------------------------------------------------- commands
 
-def show(u, lines, n):
+def render(units, todo, lines, first, budget):
+    """The lines around each comment in todo, each line once (comments close together share their code), until the
+    budget runs out. Context after a comment stops at the next comment, so a comment's lines carry only its own id."""
     clip = lambda l: l.rstrip("\n")[:160]
-    out = [f"#{n} L{u['row'] + 1}" + ("" if u["kind"] == "block" else f" {u['kind']}")]
-    if u["kind"] == "doc" and u["head"] is not None:
-        out += ["  " + clip(l) for l in lines[u["head"]:u["row"]]]
-    elif u["kind"] in ("block", "trail"):
-        p = next((r for r in range(u["row"] - 1, -1, -1) if lines[r].strip()), None)
-        if p is not None and u["row"] - p <= 2:
-            out.append("  " + clip(lines[p]))
-    out += ["| " + clip(l) for l in lines[u["row"]:u["end"] + 1]]
-    if u["kind"] in ("block", "doc"):
-        for l in lines[u["end"] + 1:u["end"] + 1 + CONTEXT]:
-            if not l.strip():
-                break
-            out.append("  " + clip(l))
-    return "\n".join(out)
+    out, size, shown, n = [], 0, -1, 0
+    for k in todo:
+        u = units[k]
+        nxt = units[k + 1]["row"] if k + 1 < len(units) else len(lines)
+        a = u["row"]
+        if u["kind"] == "doc" and u["head"] is not None:
+            a = u["head"]
+        elif u["kind"] in ("block", "trail"):
+            p = next((r for r in range(u["row"] - 1, -1, -1) if lines[r].strip()), None)
+            if p is not None and u["row"] - p <= 2:
+                a = p
+        b = u["end"]
+        if u["kind"] in ("block", "doc"):
+            while b + 1 < min(nxt, u["end"] + 1 + CONTEXT) and lines[b + 1].strip():
+                b += 1
+        part = ["…"] if a > shown + 1 and out else []
+        for r in range(max(a, shown + 1), b + 1):
+            tag = f"#{first + n}| " if r == u["row"] else "  | " if u["row"] < r <= u["end"] else "    "
+            part.append(tag + clip(lines[r]))
+        cost = sum(len(x) + 1 for x in part)
+        if n and size + cost > budget:
+            break
+        out += part
+        size, shown, n = size + cost, max(shown, b), n + 1
+    return "\n".join(out), n
 
 
 def cmd_next(args):
@@ -357,19 +370,14 @@ def cmd_next(args):
             print(f"skipped {path}: the scanner misread it; fix its comments by hand", file=sys.stderr)
             prog["hand"].append(path)
             continue
-        shown, used = [], 0
-        for k in todo:
-            block = show(units[k], lines, n + len(shown) + 1)
-            if shown and sum(map(len, text)) + used + len(block) > budget:
-                break
-            shown.append(block)
-            used += len(block) + 1
-        if not shown:
+        left = budget - sum(map(len, text))
+        if text and left <= 0:
             break
+        body, count = render(units, todo, lines, n + 1, left)
         batch.append({"path": path, "sha": hashlib.sha1(src.encode()).hexdigest(), "first": n + 1,
-                      "units": todo[:len(shown)], "complete": len(shown) == len(todo)})
-        text.append(f"== {path}\n" + "\n".join(shown))
-        n += len(shown)
+                      "units": todo[:count], "complete": count == len(todo)})
+        text.append(f"== {path}\n" + body)
+        n += count
         if not batch[-1]["complete"] or sum(map(len, text)) >= budget:
             break
     save(PROGRESS, prog)
