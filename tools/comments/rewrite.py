@@ -351,7 +351,7 @@ def render(units, todo, lines, first, budget):
 
 
 def cmd_next(args):
-    budget = 40000
+    budget = 60000
     if "--budget" in args:
         k = args.index("--budget")
         budget, args = int(args[k + 1]), args[:k] + args[k + 2:]
