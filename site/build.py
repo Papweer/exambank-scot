@@ -107,7 +107,7 @@ CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact
 SCRIPTS = ["ui.js", "app.js", "zoom.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js",
            "paper.js", "library.js", "home.js"]
 BUILDER = ["booklet.js", "builder.js", "pdf.js", "cover.js"]
-EDITOR = ["editor.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]
+EDITOR = ["editor.js", "edpointer.js", "edclip.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it;
                                                                  #  the builder's, build.js, and the editor's, edit.js, loaded
                                                                  #  after app.js when each is first opened: PARTS)

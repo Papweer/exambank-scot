@@ -508,7 +508,9 @@ marks set its row's max mark (`dtSetMarks`).
 
 | File | What it holds |
 |---|---|
-| `site/js/editor.js` | State (`ED`), opening, sheets, picking, overlay, snapping, pointer and touch, resizing, keys, actions, adding, the panel, zoom, undo |
+| `site/js/editor.js` | State (`ED`), opening, sheets, picking, overlay, snapping, keys, actions, adding, the panel, zoom, undo |
+| `site/js/edpointer.js` | The pointer and touch: picking, dragging and dropping, rectangles, resizing and turning, the menu |
+| `site/js/edclip.js` | Copy, cut, paste and duplicate |
 | `site/js/edtext.js` | Typing (`ET`), aids, the editable copy, text tools, the formula editor (`FX`) |
 | `site/js/edmaths.js` | Loading MathJax and MathLive; `edTypeset`, `edTypesetRuns` |
 | `site/js/edtables.js` | Tables and options |
