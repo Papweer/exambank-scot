@@ -232,9 +232,7 @@ const deskObs = new IntersectionObserver(entries => {
   for (const en of entries) if (en.isIntersecting && en.target.isConnected) { deskObs.unobserve(en.target); drawDesk(en.target); }   // (its page may have gone meanwhile)
 }, { rootMargin: "800px" });
 const gutterObs = new ResizeObserver(entries => { for (const en of entries) placeGutter(en.target); });
-const widthObs = new ResizeObserver(entries => {
-  for (const en of entries) { const w = Math.round(en.contentRect.width); if (en.target._w !== w) { en.target._w = w; fit(en.target); } }
-});
+const widthObs = widthFitter();
 function drawDesks(root) { for (const d of $$(".pr-desk:not(.drawn)", root)) deskObs.observe(d); }
 function drawDesk(desk) {
   const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
@@ -252,7 +250,7 @@ function drawDesk(desk) {
     zoomed();
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
-  }, () => { desk.innerHTML = `<p class="hint">This question failed to load.</p>`; });
+  }, () => loadFailed(desk));
 }
 // Each part's mark and Question button beside the row of the scheme that draws it, resolved as the scheme
 // resolves it: its own row, or the row it is printed in (`same`), else a part's over it, else one under it, else the

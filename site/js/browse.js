@@ -529,7 +529,7 @@ function fillDesks(root) {                                 // question and schem
       else if (scheme) schemeInto(desk, q, base, { pad: 14 });
       else sheetInto(desk, drawQuestion(q, cutsOf(id, base)), { pad: 20 });
       fit(desk.parentElement);
-    }, () => { desk.innerHTML = `<p class="hint">This question failed to load.</p>`; });
+    }, () => loadFailed(desk));
   }
 }
 // a question's Edit: yours, Edit; the bank's, Edit a copy (or, when you have one, Edit your copy and another)

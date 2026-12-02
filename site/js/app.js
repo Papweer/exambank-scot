@@ -405,7 +405,10 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 } }).observe(document.body, { childList: true, subtree: true });
 // a source's desk (sheetPages') drawn once its question is in, at the questions' zoom within its width, fitted again
 // as that changes
-const srcObs = new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
+// what is drawn in a box fitted again as the box's width changes (only then: a new scale changes its height)
+const widthFitter = () => new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
+const loadFailed = (box, what = "question") => { box.innerHTML = `<p class="hint">This ${what} failed to load.</p>`; };
+const srcObs = widthFitter();
 function fillSource(desk) {
   const s = sourceById(desk.dataset.src);
   if (!s || desk.firstChild) return;
@@ -415,7 +418,7 @@ function fillSource(desk) {
     for (const k of keys) sheetInto(desk, drawSource(q, k), { pad: 16 });   // (one after another: SRC_STACK)
     fit(desk);
     srcObs.observe(desk);
-  }, () => { desk.innerHTML = `<p class="hint">This source failed to load.</p>`; });
+  }, () => loadFailed(desk, "source"));
 }
 // A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
 // that changes (textFit): a zoom step moves 17 boxes, not the data booklet's 4,109 words laid out again (at 2 frames a
@@ -502,7 +505,7 @@ const thumbObserver = new IntersectionObserver(entries => {
       box.appendChild(s);
       keepThumb(key, s);
       fitThumb(box);
-    }, () => { box.textContent = "Failed to load"; });
+    }, () => loadFailed(box));
   }
 }, { rootMargin: "400px" });
 function fitThumb(box) {
@@ -514,9 +517,7 @@ function fitThumb(box) {
 }
 const observeThumbs = root => { for (const box of $$("[data-thumb]", root)) thumbObserver.observe(box); };
 
-const resizeObs = new ResizeObserver(([en]) => {           // (refit on a width change only: a new scale changes the height)
-  if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
-});
+const resizeObs = widthFitter();
 const modeObs = new ResizeObserver(([en]) => {
   const mode = MODES.find(([min]) => en.contentRect.width >= min)[1];
   if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else measureNav();
