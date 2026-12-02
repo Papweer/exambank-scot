@@ -1,10 +1,12 @@
-// Moves (docs/converter/5_assembly.md, "Patches"): the ink a patch's box moves or leaves out (assemble/patches.ts): what
-// printed inside it, where re-setting left it out of place, or what a hand-set text takes over:
+// Moves (docs/converter/5_assembly.md, "Patches"): the ink a patch's box moves or leaves out (assemble/patches.ts:
+// what printed inside it, where re-setting left it out of place, old Higher Business Management 2012 P1 Q8's logo; or
+// what a hand-set text takes over, revised Higher Biology 2013 P1 Q30's dash between two circled numbers):
 //   Move {side, page, box: [x0, y0, x1, y1], dx, dy, drop?}, page coordinates of the side's document (pages from 0).
-// A figure's ink inside a box moves within (is left out of) the figure's file: each op every item of which lies inside
-// the box (its drawings, pictures and glyphs), and a clip whose window does, an image's clip with it. The comparison
-// replays its print with the same ops moved (left out), so a move opens no review side. Whole objects: question.ts's
-// handMoves.
+// A figure's ink inside a box moves within (is left out of) the figure's file (each op every item of which lies
+// inside: its drawings, pictures and glyphs, and a clip whose window does, an image's clip with it); the comparison
+// replays its print with the same ops moved (left out), so a move opens no review side. Whole objects:
+// question.ts's handMoves.
+//   opsIn(pg, raw, moves) -> Map<op, Move>; shifts(ops), dropped(ops); movedExtent(pg, ops); inside(box, move)
 
 import type { Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -14,6 +16,7 @@ export interface Move { side: "paper" | "ms"; page: number; box: [number, number
 
 const TOL = 0.5;                    // pt: an item this little past a move's box is inside it
 
+/** box b lies inside the move's box */
 export const inside = (b: ArrayLike<number>, m: Move): boolean =>
   b[0]! >= m.box[0] - TOL && b[1]! >= m.box[1] - TOL && b[2]! <= m.box[2] + TOL && b[3]! <= m.box[3] + TOL;
 
@@ -44,9 +47,11 @@ export function opsIn(pg: PageModel, raw: RawPage, moves: readonly Move[]): Map<
   return out;
 }
 
+/** the ops moved, each with its [dx, dy] */
 export const shifts = (ops: ReadonlyMap<number, Move>): Map<number, [number, number]> =>
   new Map([...ops].filter(([, m]) => !m.drop).map(([op, m]) => [op, [m.dx, m.dy]]));
 
+/** the ops left out */
 export const dropped = (ops: ReadonlyMap<number, Move>): Set<number> => new Set([...ops].filter(([, m]) => m.drop).map(([op]) => op));
 
 /** the page box every moved op's items take once moved, or null where none moves */
