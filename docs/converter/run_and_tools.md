@@ -16,7 +16,6 @@ Contents:
 - [Diagnosing a failure](#diagnosing-a-failure)
 - [Tests](#tests)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## The command line
 
@@ -24,8 +23,7 @@ Contents:
 node pipeline/run/cli.ts <command> [--course C]… | --all-courses [names…] [options]
 ```
 
-`npm run pipeline -- <command> …` is the same. Heavy commands (`convert`, `compare`) run one course per call: a worker
-keeps every course's documents, and WebAssembly memory never shrinks.
+`npm run pipeline -- <command> …` is the same.
 
 | Command | Names | Options | What it does |
 |---|---|---|---|
@@ -124,9 +122,6 @@ A worker that dies fails its task with `thrown` and is replaced. Only the main t
 
 `compare` reserves `PAGE_MB` for each Chromium page and takes `COMPARE_MB` a worker of what is left, at most
 `COMPARE_MAX`.
-
-**Expected times.** On a 24-core machine with `--workers 6`, a course converts in under a minute and compares in one to
-two. A question near its 60 s limit is a fault to find, not a slow question.
 
 **The scheduler** (`run/scheduler.ts`). Tasks by expected cost, highest first. A freed worker takes, among the next
 `LOOKAHEAD`, the first whose documents it holds most of.
@@ -292,8 +287,7 @@ exactly; a node far slower is counted apart. Without `OTHER` it compares with no
 `content` lists what each question says differently: formulas and words gone and come, and its number of text objects.
 `BASE` and `OTHER` are a snapshot or a folder of courses' data (`site/data`, a commit's via `git archive`). Compare like
 with like: a snapshot with the export on disk, `site/data` with a fresh site export. `--show` prints at full width;
-`--json` writes what `formulasheet` reads. Read it against the committed data before a data commit
-([overview.md](overview.md#checking-a-change)).
+`--json` writes what `formulasheet` reads.
 
 ### The census
 
@@ -366,9 +360,6 @@ A failure prints as `FAILED <course> <id> <stage> [<code>] <message> (at <node>)
 | `npm run test:slow` | `determinism.slow.ts`: a sample with one worker and with four, byte for byte. `seeds.slow.ts`: seeded faults on clean sides, each flagged as `seeds.json` records, controls clean (`SEEDS_RECORD=1`, `SEEDS_KEEP=1`; `pick_seeds.py` re-picks). `keys.slow.ts`: every key read a second way by `pdftotext`, at every index landing. `reviewpage.slow.ts`: the review page in Chromium |
 | `npm test` | After a site export: the core, the site walked, `fontcheck.ts` |
 
-Run `npm run check` and `npm run test:pipeline` on every change; the slow tests and whole courses only when a change can
-reach everything.
-
 ## Pitfalls
 
 - **A partial `--stages` run replaces the question's times**, so its next cost is too low.
@@ -378,14 +369,4 @@ reach everything.
   fails and the next `compare` takes up what is stale.
 - **A long-running `serve` keeps what it loaded**: restart it after changing the pipeline's code.
 - **One heavy command per course and machine at a time.** Two `convert`s on one `reports.sqlite` can corrupt it.
-- **`courses/<c>/review.json` is live**: never stash, reset or check it out.
 - **`--all-courses` in one call keeps every course's documents**: fine for `index --check`, not `convert` or `compare`.
-
-## Decisions
-
-- **Stamps per record, never a wiped table.**
-- **A cache only where it pays**, keyed by content.
-- **Documents bounded by bytes, not count.**
-- **Workers recycled**, because WebAssembly memory never shrinks.
-- **One writer** for files and the database, so results do not depend on workers; the determinism test holds it.
-- **`explain` uses the run's own context and caches.**

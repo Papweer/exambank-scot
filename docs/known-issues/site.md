@@ -1,10 +1,10 @@
 # Known issues: the website
 
-([../site/pages.md](../site/pages.md#known-problems), [../site/editor.md](../site/editor.md#known-problems-and-gaps))
-
 ## Not built or untried
 
 - Practice's full exam with optional questions (Geography).
+- The editor has no drawing of shapes, no editing of a drawing's paths, no Edit on Practice's views, and no way to save
+  a bank question's fixes into the course's content.
 - In the editor, untried: tapping a table's lines on a real tablet (12 px targets in short rows).
 
 ## Load

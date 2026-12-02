@@ -3,26 +3,20 @@
 The converter (`pipeline/`, TypeScript run by Node 26) turns a course's past papers and marking instructions, as PDFs,
 into the site's questions: text, formulas, drawings and tables placed where the paper prints them, in the format of
 [../format.md](../format.md). It then checks every question against its print and lists what still needs a person's
-look on the review page. This file covers what it does, its goals and limits, its inputs and outputs, the stages at a
-glance, the commands in the order a course uses them, how to check a change, and the review page. The commands and
-tools in detail are in [run_and_tools.md](run_and_tools.md); each stage has its own file.
-
-It is in use: it converts each new year's papers and any course added. It needs the papers, which are not in the public
-repository (they belong to Qualifications Scotland), so a public clone can read and type-check it but not run it.
+look on the review page. The commands and tools in detail are in [run_and_tools.md](run_and_tools.md); each stage has
+its own file. It needs the papers, which the public repository leaves out, so a public clone can type-check it but not
+run it.
 
 Contents:
 
 - [What it does](#what-it-does)
-- [Goals and limits](#goals-and-limits)
 - [Inputs](#inputs)
 - [Outputs](#outputs)
 - [The stages at a glance](#the-stages-at-a-glance)
 - [How a run is organised](#how-a-run-is-organised)
 - [The commands, in the order a course uses them](#the-commands-in-the-order-a-course-uses-them)
-- [Checking a change](#checking-a-change)
 - [The review page](#the-review-page)
-- [Working on the code](#working-on-the-code)
-- [Decisions](#decisions)
+- [Code conventions](#code-conventions)
 
 ## What it does
 
@@ -46,21 +40,6 @@ For each course (`courses/<course>/`), the converter:
 A **side** is a question's paper side or its scheme side. A **piece** is a part of the question as printed on the
 paper (the stem, then each part that prints text); a **frame** is what the site draws for a piece, a marking row or
 the scheme's header row.
-
-## Goals and limits
-
-- **As printed.** A converted question shows the same lines, breaks and positions as its print. Text is set in the
-  site's fonts at its printed size; formulas are LaTeX typeset by MathJax, tuned to MathType's look. Structure is added
-  around the printed content; the content is never re-flowed into a new design.
-- **General rules.** Every rule is about the documents (their faces, layouts, editors), never about one question. A
-  measure that varies is explained from the raw data before any value is fitted to it, and a per-document value is
-  used only for a real per-document setting with a named cause.
-- **Checked.** Every question goes through the checks and the comparison. What they cannot clear goes to the review
-  page; a side printed in the house face that passes everything is cleared without a look.
-- **No model.** The conversion has no model answers. A formula the rules cannot read is flagged for review.
-- **Limits.** Some things stay with a person: what the checks flag (spacing the site does not follow, formulas drawn
-  a little unlike their print, re-set text a little off its marks), misprints in the papers, and the open classes in
-  [../known-issues/](../known-issues/README.md).
 
 ## Inputs
 
@@ -140,8 +119,7 @@ Per question these run as named **stages** (`run/stages.ts`): `spec`, `claims`, 
 - **The main thread writes.** Files go into the export and rows into `reports.sqlite` from the main thread only, so a
   run's output does not depend on the number of workers.
 - **One course per call for heavy runs.** A worker keeps every course's documents it has seen and WebAssembly memory
-  never shrinks, so a run over several courses is a chain of calls, a course each. Heavy runs go to a machine with
-  memory to spare.
+  never shrinks, so a run over several courses is a chain of calls, a course each.
 
 Details: [run_and_tools.md](run_and_tools.md).
 
@@ -158,47 +136,8 @@ Details: [run_and_tools.md](run_and_tools.md).
 | 7 | `node pipeline/run/cli.ts export-site --course C` | Writes `site/data/<course>/` and `site/data/courses.json` | [5_assembly.md](5_assembly.md) |
 | 8 | `.venv/bin/python site/build.py`, then `npm test` | The site built, walked, and checked clean of the papers' fonts | [../site/overview.md](../site/overview.md) |
 
-`--all-courses` in place of `--course C` runs every course (in one process: keep it to light commands such as `index
---check`). A new course follows [../courses/adding_a_course.md](../courses/adding_a_course.md), which adds the checks
-and pitfalls of each step.
-
-## Checking a change
-
-A change to the converter is checked on the questions it touches, and a few it should not change, before and after.
-A whole course is run once the touched questions are right; every course once a block of work is done.
-
-1. **Before:** snapshot the course's results:
-   `node pipeline/tools/regress.ts save NAME --course C --questions` (each question's export, figure files, reports,
-   comparison and review entry). For a change to reading or measuring, snapshot the page models and measures too:
-   `node pipeline/tools/regress.ts save NAME-pages --course C --pages --measures [--sources A,B]`.
-2. **The change**, then `npm run check` (types) and `npm run test:pipeline` (unit tests, seconds).
-3. **After:** convert and compare the touched questions:
-   `node pipeline/run/cli.ts convert --course C ID…`, then `node pipeline/run/cli.ts compare --course C ID…`.
-   `--failed [stage]` converts again what failed last time; `--sample` (every tenth question and the costliest tenth)
-   is a first quick look across a course.
-4. **Compare** question by question: `node pipeline/tools/regress.ts diff NAME --course C` lists every question whose
-   export, reports, comparison or review entry changed, with the paths that differ, and `regress.ts summary NAME
-   --course C` the counts that moved (the comparison's failures by check, failing stages, malformed and cleared
-   sides); for a reading change, `regress.ts diff NAME-pages --course C` too (numbers within 0.01). A change meant to
-   change no output must show no difference.
-5. **Look** at what changed: the review page shows each question as printed beside as converted, with every flag
-   marked where it was found; `node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why
-   SELECTOR]` says what the pipeline read and which rules decided it; `pipeline/tools/comparesheet.ts` and
-   `resetsheet.ts` draw contact sheets of the comparison's and re-setting's findings
-   ([run_and_tools.md](run_and_tools.md#the-tools)).
-6. **The full run** of the course (`convert`, then `compare`) once the touched questions are right; after a site
-   export, `npm test`.
-7. **Before a data commit**, read what every question now says against the committed data, in a fresh site export:
-   `node pipeline/tools/regress.ts content site/data NEW --all-courses --show`, every lost word and changed formula, and
-   every file that changed with no word or formula change. A change to what the page draws gets
-   `pipeline/tools/formulasheet.ts` too ([run_and_tools.md](run_and_tools.md#regress)). The whole list:
-   [6_checks.md](6_checks.md#checking-a-landing).
-
-A difference that makes something worse is fixed, never accepted as a class. A change that alters what the site shows
-in many questions (text, layout, sizes, formulas) gets a contact sheet of its cases, looked at before it lands.
-
-A rule that fires in only a few questions is a hand fix in disguise: `node pipeline/run/cli.ts census --course C`
-lists the rules deciding something in three questions or fewer.
+`--all-courses` in place of `--course C` runs every course in one process, which suits light commands such as `index
+--check`. A new course: [../courses/adding_a_course.md](../courses/adding_a_course.md).
 
 ## The review page
 
@@ -210,10 +149,9 @@ reader would see broken first. A verdict (OK or Wrong, with a note) is written t
 digest of what the side showed; when the side's content changes, the verdict no longer holds and the side comes back
 first. Everything about the review list, the page and verdicts is in [6_checks.md](6_checks.md#the-review-list).
 
-`courses/<course>/review.json` is written by the server while someone reviews: never stash, reset or check it out, and
-commit it on its own, never with code.
+`courses/<course>/review.json` is written by the server while someone reviews.
 
-## Working on the code
+## Code conventions
 
 - **Language.** TypeScript run by Node's type stripping (`tsconfig.json`: `erasableSyntaxOnly`, so no `enum`,
   `namespace`, parameter properties or decorators; `import type` for types; `.ts` in import paths; `strict` with
@@ -226,39 +164,9 @@ commit it on its own, never with code.
 - **Determinism.** The export and the reports are a function of the inputs and the code: no randomness, sorts with a
   tie-break, results written in key order. `npm run test:slow` converts a sample with one worker and with four and
   compares every file and report byte for byte.
-- **Constants.** Each tuned number is a named constant with its unit and a comment saying what it was measured on.
-- **Style.** Short functions; files in lower case, types in PascalCase, functions in camelCase, constants in
-  `UPPER_CASE`; comments say why, citing a question as the example ("old AH 2011 Q4's matrix row"). Maintainability
-  comes before speed: no clever code to save time.
-- **Cost.** Every loop is written knowing its size: a page can hold 100,000 drawings. Page-scale data lives in typed
-  arrays; neighbours are found through `core/spatial.ts` (`Grid`, `SortedIndex`) and the page's rule lines, never a
-  loop over every pair of a page's items; nothing a question needs twice is made twice (the question context). A cache
-  is added only where a measurement shows it pays, keyed on everything its result depends on. Time a change on the
-  touched questions or `--sample` before and after.
-- **Dead code goes.** Unused functions, parameters, scripts and data are removed, not kept in case; git keeps them. A
-  bug found while refactoring is fixed in a commit of its own, once the change is checked to be an improvement.
 - **Rules are traced.** A rule that decides something calls `trace(rule, subjects, measured?, verdict?)`
   (`core/trace.ts`) under a stable id (`"rows.primes"`, `"shared.merge"`): `explain … why` and the census read
   these. Tracing is off unless a tool turns it on, and costs one test when off.
 - **Errors.** `throw new PipelineError(code, message)` (`core/errors.ts`); the stage reports it as its failure.
 - **Immutability.** A node never changes another's value. `PIPELINE_FREEZE=1` deep-freezes every node's value to
   catch a stage that does.
-
-## Decisions
-
-- **No model in the conversion**: what the rules cannot read is flagged for review.
-- **No code for one question.** A one-off of one paper with no good general handling goes in the course's
-  `patches.json`, and only where leaving it makes something visibly wrong; never a pattern
-  of the papers or a weakness of the converter ([6_checks.md](6_checks.md#how-a-flag-is-cleared)).
-- **Part trees are guarded.** The part labels key the paid classification, so `index` writes no changed part tree
-  without `--accept-parts`.
-- **Re-setting keeps the print's places.** A document printed in another face is set at its printed size, never
-  above 11 pt (`HOUSE_SIZE`); formulas keep their printed size and texts their printed first baselines. A text over
-  its room takes a negative tracking of up to 5% (`TRACK_MAX`), then one scale for its figure or table, a re-break,
-  or a shrink no smaller than 0.85 (`GROUP_MIN`), else it is flagged ([5_assembly.md](5_assembly.md)).
-- **AH Mathematics stays in every measurement and comparison**: its formulas are the hardest test of the
-  converter.
-- **One course per call** for convert and compare: a worker keeps every course's documents it has seen.
-- **The converter's own files change at once**, with no migration. The site's dataset can too, but the
-  question format is also kept in browsers (a person's own questions, format.md): a change to it reads
-  the old form.

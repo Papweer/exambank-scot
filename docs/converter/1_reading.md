@@ -25,9 +25,7 @@ Contents:
 - [Document measures](#document-measures)
 - [The vocabulary](#the-vocabulary)
 - [Hand data keyed to the page model](#hand-data-keyed-to-the-page-model)
-- [Checking a reading change](#checking-a-reading-change)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## At a glance
 
@@ -747,27 +745,12 @@ Three files fix what no rule can, each entry pinned so it cannot reach another p
 
 A patch that finds nothing fails its question's export (stale). Format and rules: [5_assembly.md](5_assembly.md#patches).
 
-## Checking a reading change
-
-| Command | What it shows |
-|---|---|
-| `node pipeline/tools/regress.ts save NAME --course C --pages --measures [--sources A,B]` | every page model and measure saved |
-| `node pipeline/tools/regress.ts diff NAME --course C [--tol 0.01]` | each compared with now |
-| `node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]` | each glyph: character, family, size, box, line, level, furniture reason |
-| `node pipeline/tools/explain.ts --course C ID rows [--piece K]` | each piece's lines and chunks |
-| `node pipeline/tools/explain.ts --course C SOURCE page N [--svg out.svg]` | a page drawn by kind |
-| `node pipeline/tools/explain.ts --course C ID why SELECTOR` | the rule decisions that touched a glyph, drawing or area |
-| `node pipeline/tools/names.ts --course C` | the glyphs nothing names, with proposals |
-
-A reading change moves every course: snapshot every course before, diff after, and read each difference. Tests:
-`pipeline/test/pdf/`, `text/`, `measures/`, `core/`.
-
 ## Pitfalls
 
-- **A reading moves every course.** The page model feeds everything; a local-looking change can move another subject's
+- **A reading moves every course.** The page model feeds everything: a local change can move another subject's
   furniture or index.
 - **Heavy pages.** Graph paper and drawn shading give pages of 100,000 drawings. Look items up through a `Grid` or
-  sorted index and rule out by size first; never pair loops.
+  sorted index and rule out by size first, never pair loops.
 - **The vocabulary and sqa-font's metrics are in every measure's stamp.** An edit re-measures every document of every
   course; a face-table edit also recounts every course's votes.
 - **Votes are per course.** A glyph named only in another course is unnamed here unless the voters or `glyph_keys.json`
@@ -776,22 +759,3 @@ A reading change moves every course: snapshot every course before, diff after, a
   raw key and can change outline keys, so `glyph_keys.json` must be mapped by place and the page models compared.
 - **The page model's numbers.** Rounding is ties-to-even and glyph geometry is in C floats; `Math.round` or doubles move
   values at boundaries and break every equal-baseline comparison.
-
-## Decisions
-
-- **Pages run directly, never through display lists**: lists drop ops, so trace, structured text and replay would number
-  ops differently.
-- **Ink from outlines, not renders**: exact boxes, and keys a renderer change cannot move. Glyphs are placed by ink only
-  where flipped or their ink runs a third past their em box.
-- **Names come only from data** (votes, `glyph_keys.json`), so output depends on nothing a machine has. Installed fonts
-  only read outline characters; nothing of them or of any PDF font reaches the site.
-- **The naming tool proposes from the corpus**, for review in git, never straight into a run.
-- **Text in an unknown face is drawn, not converted.** A common face is added as a font only if its design can be traced
-  ([../fonts.md](../fonts.md)).
-- **Coordinates rounded to 0.01 pt**: far below anything a rule measures, and a shared baseline becomes an equal y.
-- **Furniture's rule pieces join end to end only**, not through chains: chains join overlapping pieces too, which could
-  turn a whole margin rule into content.
-- **`read.ts` reads sqa-font's advances itself**: the reading does not load the site's layout model.
-- **Outline and picture characters change nothing until accepted**, and clusters read surely are accepted unreviewed,
-  marked `auto`. Read surely only: a figure's outlines are drawn as printed anyway, and looser acceptance read a
-  spring's coils as bullets.

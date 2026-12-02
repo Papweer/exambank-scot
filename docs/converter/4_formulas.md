@@ -20,7 +20,6 @@ Contents:
 - [Checking formulas](#checking-formulas)
 - [Fitting the tuning](#fitting-the-tuning)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## At a glance
 
@@ -583,26 +582,5 @@ settings refitted. Compare flags before and after, and rebuild the site.
 - **A change in the reader, or the data it reads through, re-measures every document's style** (names, vocabulary,
   sqa-font's metrics, `course.json`, MathJax's version).
 - **Without MathJax a formula is its printed box**, with no maths entries.
-- **`mjtune.js` is the editor's too**: run `node tests/run.mjs editor` and rebuild.
+- **`mjtune.js` is the editor's too** (`node tests/run.mjs editor`).
 - **The look sees only the formula's own ink.** Collisions are the comparison's.
-- **Thresholds are tight on purpose.** Do not loosen them to clear flags.
-
-## Decisions
-
-- **No model and no hand answers.**
-- **Formulas are LaTeX drawn by MathJax**, never the printed glyphs.
-- **Chemistry equations typed as text stay text runs**, not mhchem.
-- **The formula glyphs are traced from the papers' designs**, never a font file's outlines.
-- **Fix a formula's width, never anchor the text after it.**
-- **MathType's spacing by ink.** One rule for every document; a per-document value only where its cause is the
-  document's editor.
-- **One style per document, not per editor.** A style per editor flagged more formulas.
-- **An equation object only widens a formula.** A formula can run on past an object, so cutting there breaks what reads
-  right today.
-- **Turned down:** a per-document space after function names; operators by ink alone; a matrix's edges by its cells'
-  ink.
-- **No store of typesets on disk.** A typeset costs about a millisecond.
-- **Every per-formula setting can be changed in the editor** ([../site/editor.md](../site/editor.md)). A setting it
-  could not show is not stored.
-- **Formulas keep their printed size** when a document is re-set.
-- **Malformed is what a reader sees broken**, not spacing or size.

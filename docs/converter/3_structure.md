@@ -25,7 +25,6 @@ Contents:
 - [Option letters](#option-letters)
 - [Seeing what it decided](#seeing-what-it-decided)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## Inputs and outputs
 
@@ -515,18 +514,3 @@ The `claims` stage writes each side's `members`, `furniture`, `outside`, `slots`
 - **Drawn text is a paper's.** On a scheme it stays furniture and no figure draws it.
 - **A scheme without a measured column edge** keeps every break hard, so its paragraphs do not re-flow in the editor.
 - **Options are not grouped here.** A multiple-choice piece is told by `mcq`, on the paper only.
-
-## Decisions
-
-- **One owner per item, one claim order.** Steps take no lists of items to leave out.
-- **Parts merge only where printed content crosses their border.**
-- **The answer lines' right edge is `EDGE`**, since lines end too far either side of the measured column for an em's
-  tolerance.
-- **A label touches its figure within `LABEL_FAR`.** `GAP` lost real labels printed just past it.
-- **Options by their letters' places, after assembly.** Giving objects to the cell they overlap most splits a graph
-  between two cells.
-- **Tracking and `kern: 0` are hidden data**, kept through edits, with no editor control.
-- **Signs printed at two widths are two characters**, the sign and U+FE00, not a hidden letter spacing.
-- **Text in a face the site has nothing like is drawn into its figure**, as is Trebuchet's Black. Calibri is too recent
-  to trace ([../fonts.md](../fonts.md)).
-- **Chemical equations set as text stay text runs**, their arrows in sqa-font, never mhchem.

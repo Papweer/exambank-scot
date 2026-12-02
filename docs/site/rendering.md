@@ -18,7 +18,6 @@ Contents:
 - [Marking schemes drawn as printed (scheme.js)](#marking-schemes-drawn-as-printed-schemejs)
 - [Scaling](#scaling)
 - [Tests](#tests)
-- [Decisions](#decisions)
 
 ## The modules
 
@@ -213,9 +212,7 @@ holds them grows; a shorter one pulls up.
 
 ## Marking schemes drawn as printed (scheme.js)
 
-Every subject's columns, titles and lines are data, so a new subject needs no renderer code. Schemes vary widely: a Word
-table in many shapes, portrait or landscape; bullets with mark numbers, nested tables, images wider than their cell;
-notes across the table; older formats with title boxes, margins or no table at all.
+Every subject's columns, titles and lines are data, so a new subject needs no renderer code.
 
 **The model** ([../format.md](../format.md#marking-schemes)):
 
@@ -246,8 +243,7 @@ labels take the house form and their columns widen
 
 Inside a drawing 1 CSS px is 1 pt. Pages show a question at `z` with a transform (`scaleBox`); `PRINT` (4/3) is the
 printed size. Never CSS `zoom`: WebKit draws no zoomed text below 9 px. The one exception is the browser's print
-(structure.css), since a transform scales only what is painted and page breaks would fall on the unscaled layout. There
-text under 6.75 pt may print at 9 px in WebKit: to be seen on a real iPad.
+(structure.css), since a transform scales only what is painted and page breaks would fall on the unscaled layout.
 
 ## Tests
 
@@ -259,11 +255,3 @@ text under 6.75 pt may print at 9 px in WebKit: to be seen on a real iPad.
 **The golden placements**, `tests/layout_golden.json`: texts from the papers' frames, each with the placement every line
 must keep, to 0.001 pt. Anything that moves one fails. It has no generator: a deliberate change rewrites its placements
 and `about`.
-
-## Decisions
-
-- **Positioned objects, lines as data.**
-- **One core for the site and the converter**, never a model of the converter's own.
-- **Formulas are LaTeX drawn by MathJax**, never the printed glyphs. Numeric targets are floors.
-- **Schemes as printed, per subject.** `scheme.js` builds no columns of its own: no column model fits every subject.
-- **Transforms, never CSS zoom.**

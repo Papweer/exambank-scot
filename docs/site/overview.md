@@ -1,9 +1,9 @@
 # The website
 
-The website (`site/`) is a static site: one page and its scripts, the fonts, and each course's data. Visitors browse,
-practise and build papers from the questions, and edit their own copies. It draws every question from the dataset
-(`site/data/`) with the rendering core it shares with the converter. Pages: [pages.md](pages.md). Editor:
-[editor.md](editor.md). Core: [rendering.md](rendering.md). Data: [../format.md](../format.md).
+The website (`site/`) is a static site: one page and its scripts, the fonts, and each course's data. It draws every
+question from the dataset (`site/data/`) with the rendering core it shares with the converter
+([rendering.md](rendering.md)). Pages: [pages.md](pages.md). Editor: [editor.md](editor.md). Data:
+[../format.md](../format.md).
 
 Contents:
 
@@ -19,8 +19,6 @@ Contents:
 - [Qualifications Scotland's wording and credits](#qualifications-scotlands-wording-and-credits)
 - [Taking something down](#taking-something-down)
 - [Tests](#tests)
-- [Stand-ins and gaps](#stand-ins-and-gaps)
-- [Decisions](#decisions)
 
 ## Running it
 
@@ -36,8 +34,7 @@ Questions change only when the dataset does: `cli.ts export-site --course C`, th
 
 `site/serve.py` behaves as Workers does: the build's `_redirects` (`redirect_for`), an address's own page (`x.html`, even
 beside a folder `x/`), a file where one exists, else the site's page (`Handler.send_head`), and it sends the build's
-`_headers` (`headers_for`), so tests run under the same policy. `python3
--m http.server` does neither. Restart it after changing it.
+`_headers` (`headers_for`), so tests run under the same policy.
 
 ## The build
 
@@ -46,12 +43,12 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 
 | Output | What it is | Made by |
 |---|---|---|
-| `index.html` | The page: `<base href="/">`, title and description, its canonical address `/` (so an address that is no page, such as one a search engine guessed from a question's text, counts as the start page's copy; the app keeps it only at `/`), its card (`og:image`), the site's `WebSite` and `Organization` (JSON-LD), `app.<v>.css`, `app.<v>.js`, a no-JavaScript line, the start page's heading, line and figures (`ROOT_HEADING`, `ROOT_TEXT`), the courses linked. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app will draw over; its second preloads the course's file. Both are allowed by their hashes (`page_template`). Written last: the tests' `serve.mjs` waits for it | `start_page` |
+| `index.html` | The page: `<base href="/">`, title, description, canonical address `/` (an address with no page counts as the start page's copy), its card (`og:image`), `WebSite` and `Organization` JSON-LD, `app.<v>.css`, `app.<v>.js`, a no-JavaScript line, the start page's words (`ROOT_HEADING`, `ROOT_TEXT`) and courses. Its first script colours the page in the chosen scheme from the first frame (`scheme_grounds`) and hides the search words the app draws over; its second preloads the course's file. Both are allowed by their hashes (`page_template`). Written last: the tests' `serve.mjs` waits for it | `start_page` |
 | `<course>.html`, `<course>/browse.html`, `<course>/practice.html` | The pages search engines read, each with its title, description, canonical address, the course's card, words and breadcrumbs (`crumbs`: a `BreadcrumbList` from Home, `ld-crumbs`) | `write_pages` |
-| `<course>/question/<id>.html` | A question's page, which is also its data file: the title, description, canonical address and breadcrumbs the app gives it (`titleOf`, `pageTitle`, `pageHead`; `question_name`, `words_of` and `powers` are the same in Python), its words and its scheme's, and `{q, figs, glyphs}` in a `q-data` block (`data-v`, its version: of the data alone). It loads `app.js`, `app.css` and `<course>/course.json` by their fixed names, and names its card without `?v=`, so it changes only when its question, the questions before and after it in the papers (it links them), its course's names or the colour schemes do: a deploy uploads only those pages | `question_page`, `write_questions`, `glyphs_of` |
+| `<course>/question/<id>.html` | A question's page, which is also its data file: the title, description, canonical address and breadcrumbs the app gives it (`titleOf`, `pageTitle`, `pageHead`; mirrored in Python by `question_name`, `words_of`, `powers`), its words and its scheme's, and `{q, figs, glyphs}` in a `q-data` block (`data-v`: the data's version). It names `app.js`, `app.css`, `<course>/course.json` and its card by fixed names, so it changes only when its question, its neighbours in the papers, its course's names or the colour schemes do, and a deploy uploads only those pages | `question_page`, `write_questions`, `glyphs_of` |
 | `_headers` | `SECURITY`: a Content-Security-Policy, `nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex` until `LAUNCHED`, always on the app's own addresses (`APP_ONLY`) and the workers.dev copy (`WORKERS_HOST`). `HASHED` files kept a year; others checked each visit | `write_headers` |
 | `_redirects` | The addresses moved since the launch, sent on for good (`REDIRECTS`): `/<course>/home` to `/<course>` | `write_headers` |
-| `robots.txt` | Every address open, and the sitemap. The app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About) are kept out of search results by `X-Robots-Tag: noindex` in `_headers`, not by robots.txt: a search engine must crawl a page to read its noindex, and a blocked page it already found stays in its results | `write_headers` |
+| `robots.txt` | Every address open, and the sitemap. The app's own pages (`APP_ONLY`) are kept out of search results by `X-Robots-Tag: noindex` in `_headers`, which a crawler can only read on a page robots.txt lets it fetch | `write_headers` |
 | `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
 | `app.<v>.js`, `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed. The same file twice: `app.js`, checked each visit, for question pages | `write_app`, `bundle_core`, `minified` |
 | `build.<v>.js`, `.css`; `edit.<v>.js`, `.css` | The builder's scripts in `BUILDER` order and the editor's in `EDITOR` order, each with its stylesheets (`builder.css` and `cover.css`; `editor.css`): `PARTS`, `SITE.parts` | `write_app` |
@@ -60,7 +57,7 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
 | `licences/` | Each library's and font's licence (`write_licences`), listed in About | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png` | The logo; `logo-512.png` is the start page's `Organization` logo | `write_icons` |
-| `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's name, its questions, topics and years, a stack of papers: the course's for its pages and its questions', the start's for every address without a page (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`), `CARD_TEXT` and `CARD_PAPER` their sizes; a name too long for two lines stops the build | `write_cards` |
+| `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's for its pages and questions, the start's for every address without a page (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`); a name too long for two lines stops the build | `write_cards` |
 | `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question's and the search file's version | `build_course` |
 | `<course>/course.json` | The same by a fixed name, checked each visit (`data/*` is kept a year): what a question page preloads | `build_course` |
 | `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
@@ -93,8 +90,8 @@ Pitfalls:
 
 - `bundle_core` understands only `import { … } from "./x.js";` and `export function|const|let`. A module's name must be
   in `CORE`, in dependency order.
-- esbuild's minifying (`minified`) takes out every comment, the page's inline scripts' too. Comments go because some
-  name the papers' fonts (`fontcheck.ts`).
+- `minified` (esbuild) removes every comment, the inline scripts' too, since some name the papers' fonts
+  (`fontcheck.ts`).
 - A course is built only when `courses.json` lists it and its `index.json` exists.
 
 ## Addresses and routing
@@ -268,13 +265,13 @@ takes 20,000 files per version, each up to 25 MiB (`check_limits` guards). `_hea
 
 | Field | Value | Why |
 |---|---|---|
-| `name` | `scot` | The Worker, shown in its address https://scot.exambank.workers.dev. A rename is done in the dashboard first |
+| `name` | `scot` | The Worker, in its address https://scot.exambank.workers.dev |
 | `assets.directory` | `build` | For `wrangler deploy` or `dev` by hand; `publish.py` passes its own |
 | `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file |
 | `workers_dev` | `true` | Also serves on workers.dev, for networks blocking exambank.scot |
 | `preview_urls` | `false` | So an old version never serves what a takedown removed |
 | `routes` | `exambank.scot`, `custom_domain: true` | The domain |
-| `observability.logs` | enabled | Kept so a deploy does not turn them off |
+| `observability.logs` | enabled | So a deploy does not turn them off |
 
 | Command | What it does |
 |---|---|
@@ -290,21 +287,9 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 ## Going live
 
-Live (`LAUNCHED = True` in `site/build.py`): no noindex, and the build writes `sitemap.xml` (an index of a
-sitemap per course, each course's pages and every question at `DOMAIN`), named in `robots.txt`. `site/publish.py` after
-any change; a question taken down leaves the sitemap with it. Google Search Console has the sitemap index (`sitemap.xml`),
-and reads the courses' sitemaps from it.
-
-The domain, should it ever move:
-
-- `.scot` is registered at Dynadot, as Cloudflare's registrar does not sell it, with two-factor login, domain lock,
-  WHOIS privacy and auto-renew. An expired `.scot` renews normally for 30 days, is then restorable at a high fee for 30,
-  then deleted. A new domain cannot move for 60 days.
-- Cloudflare holds the zone on its free plan. DNSSEC is on: before moving nameservers, take the DS record off first, or
-  the domain stops resolving.
-- `www.exambank.scot` (a proxied A record to 192.0.2.1) redirects with a 301 by the dashboard's "Redirect from WWW to
-  root" template. A second domain goes in the same account with a Redirect Rule.
-- Every address at the domain forwards to one inbox; `CONTACT` is contact@exambank.scot. The foot ends with `MAKER`.
+`LAUNCHED = True` in `site/build.py`: no noindex, and `sitemap.xml` (an index of a sitemap per course, each course's
+pages and every question at `DOMAIN`), named in `robots.txt`. A question taken down leaves the sitemap with it.
+`CONTACT` is the contact address; the foot ends with `MAKER`.
 
 ## Qualifications Scotland's wording and credits
 
@@ -326,7 +311,7 @@ part or sheet they name, named once, its credits running on after it (`creditsHt
 
 ## Taking something down
 
-When an owner asks, `site/hide.py` takes things off; publish afterwards.
+`site/hide.py` takes things off the site; publish afterwards.
 
 | Command | What it does |
 |---|---|
@@ -371,27 +356,5 @@ there, with the failures so far, since one timing out mostly means all will.
 | `builder`, `pages`, `courses` | The builder's tools and views, its pages as printed (a whole exam with nothing cut or past a foot among them), and each exam shape's papers and schemes |
 | `editor-*` | The question editor, by area ([editor.md](editor.md#tests)) |
 
-Expectations come from the data and the app's constants, never from where something happens to be: a test wanting any
-question of a kind finds one by what it is (a written question of three parts), and only one about a printed question's
-own case names it, so adding a question or a course leaves the tests right. A failed browser test's screen is in `tests/out/fail/`. A test that fails on purpose names a fault still to fix.
-
-## Stand-ins and gaps
-
-- **No help pages.** Settings has no Help until there are some.
-
-## Decisions
-
-- **Static assets only.** Anything a visitor makes stays in their browser.
-- **Saved data keeps working**: a change to storage, a file or an address reads the old form,
-  or says what it dropped.
-- **One page, history routing.** Shared sets and papers ride in the fragment, so they never reach the server.
-- **Files versioned by content**, kept a year.
-- **Comments stripped from published scripts.**
-- **Transforms, never CSS zoom.**
-- **The PDF is written from the print view as laid out**, not rebuilt from the models, so what Print prints it gets by
-  construction, and new furniture needs no code. Each glyph goes where the browser set it (a Range round each
-  character). The sqa fonts are embedded whole from TTFs, since pdf-lib's subsets lost glyphs. Figures and formulas are
-  vector paths, one with a mask or pattern a picture at `PDF_RASTER`. What the writer cannot draw is named (`missing`),
-  and the builder's test fails on it. A PDF made in Firefox follows Firefox's layout.
-- **Qualifications Scotland's wording, not a notice of the site's own.** Third parties' material stays as published,
-  with credits, and comes down on request.
+A test finds the question it needs by what it is (a written question of three parts), not by id, unless it tests that
+question's own case. A failed browser test's screen is in `tests/out/fail/`.

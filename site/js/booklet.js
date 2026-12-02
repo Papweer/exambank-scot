@@ -92,7 +92,7 @@ const bdCut = (frame, a, b, tol = 0) => ({ ...frame, spaces: undefined, h: b ===
 // Where a frame taller than the room left may be cut between pages: where its paper's own pages broke (a part or a
 // marking row the SQA carried over a page is one frame, a region a page: its source's later regions start at dy); one
 // of yours also wherever no object crosses (made taller than a page, perhaps). A single page of a paper taller than the
-// builder's page is never cut (docs/site/pages.md, "Known problems").
+// builder's page is never cut (docs/site/pages.md, "Placing the questions").
 // (each part takes what starts within BD_CUT_TOL above the line: a figure file is drawn with a point of margin)
 const BD_CUT_TOL = 2;
 const bdCutAt = (frame, c) => [bdCut(frame, -Infinity, c - BD_CUT_TOL), bdCut(frame, c, Infinity, BD_CUT_TOL)];

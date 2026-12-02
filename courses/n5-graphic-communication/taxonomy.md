@@ -1,7 +1,7 @@
 # National 5 Graphic Communication: classification vocabulary
 
 The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
 `shared/classification/fields.md`, and the kinds of task are the technologies family's
 (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
 the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are

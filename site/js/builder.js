@@ -414,7 +414,7 @@ function bdPrintWindow() {
       ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div></div></div>`;   // (a PDF for each: a menu of the documents, each its own print job)
 }
 // The paper's maps (Geography's Ordnance Survey maps), each a PDF of its own at its printed size
-// (docs/courses/subjects.md#decisions): listed under the documents, never printed with them on A4
+// (docs/site/pages.md, "Export, keeping and sharing"): listed under the documents, never printed with them on A4
 const bdMaps = () => bdSupps().filter(x => x.s.map);
 function bdMapsHtml() {
   const maps = bdMaps(), cm = pt => Math.round(pt / 72 * 2.54);

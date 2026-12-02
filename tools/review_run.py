@@ -1,4 +1,4 @@
-"""Reading a classification review run before it is merged (docs/courses/classification.md, "Reading a review run"):
+"""Reading a classification review run before it is merged (docs/courses/classification.md, "The model pass"):
 each changed question with its changes, the review's reasons, the question and its marking instructions; the reader's
 decisions laid on the latest answers; the merge checked against them. COURSE= as classify.py. Work files go to --dir.
 

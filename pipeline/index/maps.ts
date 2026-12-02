@@ -1,4 +1,4 @@
-// A paper's Ordnance Survey maps (docs/converter/2_index.md, "Maps"; docs/courses/subjects.md, need 7): Geography prints its
+// A paper's Ordnance Survey maps (docs/converter/2_index.md, "Maps"; docs/site/pages.md, "Export, keeping and sharing"): Geography prints its
 // map extracts apart from the question paper, papers/<folder>/<year>_map.pdf, or _map_a.pdf and _map_b.pdf where a
 // paper has two (N5's Item A for Section 1, Item B for Section 2); each an A4 cover and the map on one large page (old
 // Higher's the map page alone). The index records each map and the questions that use it; the export renders it as one

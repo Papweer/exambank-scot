@@ -27,9 +27,7 @@ Contents:
 - [Questions on software](#questions-on-software)
 - [Overrides](#overrides)
 - [The spec reader](#the-spec-reader)
-- [Checking an index change](#checking-an-index-change)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## The command
 
@@ -58,8 +56,7 @@ It exits 1 when a task failed, `--check` found a change, or a paper was refused.
 not fail it.
 
 **The gate.** `treeChanges()` compares each question's tree with the committed index, and its marked labels with the
-classification file's. Any difference changes the paid classification's keys: look at each before `--accept-parts`. A
-few changed parts are classified by hand; a number needing a batch run waits for approval.
+classification file's. Any difference changes the paid classification's keys.
 
 ## Files
 
@@ -632,41 +629,13 @@ read once a process (`paperIndex`).
 Each region names its document, page and rect. A label goes with its own part's piece, else the piece holding its
 middle, else its first child's. Identical questions are merged by the run, not here.
 
-## Checking an index change
-
-| Command | What it shows |
-|---|---|
-| `node pipeline/run/cli.ts index --course C --check` | each paper against its committed file; writes nothing |
-| `node pipeline/run/cli.ts index --all-courses --check` | the same for every course: a rule changed for one must show only improvements elsewhere |
-| `node pipeline/tools/explain.ts --course C index PAPER` | a paper's index made in-process |
-| `node pipeline/tools/explain.ts --course C ID` | a question's pieces and regions |
-| `git diff courses/C/index/` | what moved |
-
-Region changes are free (the diff is the review); part tree changes go through the gate. A changed region moves the
-question's conversion. Tests: `pipeline/test/index/`.
-
 ## Pitfalls
 
-- **Rules were tuned on the courses already in.** Where Paper 2 starts, the MARKS column, labels and scheme headings
-  meet a new subject's first papers: adjust them as general rules and run `--all-courses --check`.
-- **A label nothing names is lost.** A garbled label shows as marks that do not add up: name its glyphs
-  ([1_reading.md](1_reading.md#the-naming-tool)) before injecting it.
-- **Merged papers.** Paper 1 and 2 joined into one PDF can lack a page: compare question counts.
+- **A label nothing names is lost.** A garbled label shows as marks that do not add up
+  ([1_reading.md](1_reading.md#the-naming-tool)).
 - **Furniture decides content.** A furniture change can move regions on every course.
 - **Hard-coded scheme headings** are in `scheme.ts`, not the vocabulary.
-- **Facts differing do not fail the run**: read those lines after any change.
+- **Facts differing do not fail the run**; they only print.
 - **The classification's Python reads the index file too** (`tools/common.py`, `tools/check.py`). A renamed field
-  changes there in the same commit; `index --check` does not see it. Check with `COURSE=C .venv/bin/python
-  tools/check.py`.
-- **A new paper's facts are written once.** A paper indexed with problems writes none: fix them and index again.
-
-## Decisions
-
-- **One file a paper, regions as converted**: the reviewed index is exactly what is converted.
-- **Part trees are gated**: their labels key the paid classification. Regions and boxes may change freely.
-- **Labels by filters, no sequence parser**: part trees are paid keys, so a general parser was turned down.
-- **Overrides need a why**, and a garbled label is named through its glyphs where possible.
-- **Marks read twice, one condition**: paper and scheme must agree, or the part is a problem to settle by an override.
-- **Two row-rule spans stay apart**: the document view's 100 pt and the settling pass's 0.4 of the page width answer
-  different questions, and unifying them would put part trees at stake.
-- **Content shared by two parts is the converter's**: the index keeps each part's own regions.
+  changes there too; `index --check` does not see it, `COURSE=C .venv/bin/python tools/check.py` does.
+- **A new paper's facts are written once.** A paper indexed with problems writes none.

@@ -3,7 +3,7 @@
 // wrapped); an edit re-breaks the lines from the one edited, at the section's width, and stops where the breaks meet
 // the stored ones again (lines before the edited one never change: docs/format.md, "The rules the format serves":
 // "Lines are data"). A run of typing is one undo step. Typed with the browser's own caret
-// (docs/site/editor.md, "Decisions"): while it is typed in, the section is an editable copy of its own lines, each
+// (docs/site/editor.md, "Text"): while it is typed in, the section is an editable copy of its own lines, each
 // where the printed one is, so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation
 // work; the editor still makes every change (it re-breaks the lines and draws the copy again). The text's tools are in
 // the toolbar's row; words highlighted bring a compact bar of them. Formulas open in a visual editor (MathLive), what

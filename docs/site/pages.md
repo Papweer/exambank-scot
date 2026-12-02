@@ -1,6 +1,6 @@
 # The website's pages
 
-Each page as built: what it offers, where its code is, and what constrains it. The question editor is in
+Each page: what it offers and where its code is. The question editor is in
 [editor.md](editor.md); routing, data loading and storage in [overview.md](overview.md); drawing in
 [rendering.md](rendering.md).
 
@@ -16,8 +16,6 @@ Contents:
 - [Booklets and marking instructions](#booklets-and-marking-instructions)
 - [Covers and the cover editor](#covers-and-the-cover-editor)
 - [My library](#my-library)
-- [Decisions](#decisions)
-- [Known problems](#known-problems)
 
 ## Every page
 
@@ -137,9 +135,8 @@ Code: `renderRoot` in home.js, `home.css` (classes `rt-`). Address: `/`, what a 
 Code: `home.js`, `home.css`. Address: `/<course>`. Every gap is `--gap`.
 
 - **The course**: its name with Change course, and figures: questions, papers, years, each section's questions
-  (`hmCourse`), as words, since a tile looks like a button.
-- **Three cards** in the bar's order (`HM_PAGES`): Browse, Practice and the Paper builder, all alike, since teachers come
-  for papers as students come to practise. One column below 720 px. **My library** is a line under them.
+  (`hmCourse`).
+- **Three cards** in the bar's order (`HM_PAGES`): Browse, Practice and the Paper builder. One column below 720 px. **My library** is a line under them.
 - **The topics** (`hmTopics`): a card per unit on the course, its head tinted with the unit's colour, packed in columns
   (`columns`, so a short unit leaves no hole). Each topic with a question on the course, as its short name, with how many,
   links to Browse with that topic alone (`?topic=`): what it lists is the count. The link names it as Browse's address
@@ -164,8 +161,7 @@ many. The choices are in the address too, so a link or a reload shows them (`cho
   range as `lo-hi` (`marks=4-8`), open where it reaches the course's highest (`year=2018-`), a relationship by a code
   made from it (`relCodes`: `Ek=½mv²` as `Ek-half-mv2`); then the search (`q`) and the order (`sort`, not the
   newest). A unit and an open end keep a link's meaning as topics and papers are added;
-- not the filters on what the browser keeps (Your paper, Your practice, Starred, Your own questions: `dynamic`), as a
-  link means the same to everyone.
+- not the filters on what the browser keeps (Your paper, Your practice, Starred, Your own questions: `dynamic`).
 
 An address asking for choices other than those made has them in their place, the rest cleared
 (`choicesFromAddress`): a start page's topic links there. One asking none keeps what was chosen (the bar's Browse).
@@ -202,8 +198,7 @@ it would give with the other filters as they are (`counts`).
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
 listing its matching ones (`partsLine`).
 
-A label a profile names `unlabelled` has no filter, details line, breakdown group or editor field (`labelled`;
-[../courses/classification.md](../courses/classification.md#decisions)).
+A label a profile names `unlabelled` has no filter, details line, breakdown group or editor field (`labelled`).
 
 ### Results
 
@@ -223,8 +218,8 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
   - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several. Below 1100 px under
     the question;
   - sources first in that column ([Sources](#sources)).
-- **Add.** Each result has its own Add only while adding to a paper (`state.adding`, `bdAddingBar`). Otherwise only in
-  the question opened, so a student practising is not pointed at the builder.
+- **Add.** Each result has its own Add only while adding to a paper (`state.adding`, `bdAddingBar`); otherwise only the
+  question opened has one.
 - **Select mode** (`pickItem`, `paintTo`): click, shift-click, a drag across results (with a mouse, any; on touch,
   sideways), Ctrl+A. A bar floats at the foot: Select this page, Clear, Practise these, Add N.
 - **Stars** are per course (`qb-starred`). **The practice record** shows your last try.
@@ -248,9 +243,6 @@ Practice and the builder show the same parts.
 revision; each question names its set and types (`q.principles`, `loadPrinciples`, `rulesOf`). Wherever a scheme is
 shown its types fold into a dashed line with Show (`drawScheme`, `principlesShown`). The general principles are the
 builder's alone.
-
-Decisions: few main filters; no description of a question anywhere; no Practise button on each question; the current
-course only, unless a topic off it is chosen.
 
 ## A question's page
 
@@ -404,8 +396,6 @@ A set goes as a link: `/<course>/practice#s-<questions>!<what the parts match>!<
 The window has the link, a copy button, a QR code and the device's share sheet. The opener gets the same questions and
 mode, and is told how many the site lacks. Your own questions are left out, and it says so.
 
-Decisions: no list of its own, no spaced repetition, marks optional.
-
 ## The paper builder
 
 Code: `builder.js`, `booklet.js`, `cover.js`, `pdf.js` (loaded with the page: `build.js`), `paper.js` (the paper in hand,
@@ -426,8 +416,8 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
   Marking scheme. A booklet's jumps to it, lit as the pages scroll.
 - **Zoom and pages across** float at the foot:
   - zoom 50-150 %, or fit; Ctrl and the wheel or a pinch, 30-300 %, the point held (`bdZoomAt`, `bdPointAt`). A touch
-    pinch only stretches until a finger lifts (`bdPinchLive`, `bdPinchSettle`): script scrolling under fingers fights
-    Safari's. Safari's gesture zooms on a Mac's trackpad only;
+    pinch only stretches until a finger lifts (`bdPinchLive`, `bdPinchSettle`), as script scrolling under fingers fights
+    Safari's;
   - one page or two across (`.bd-sheets[data-view="spread"]`, `qb-bdview`).
 - **Narrower screens.** Below 1280 px the panel opens from Paper. Below 1024 px the contents too, from Contents, with
   Add beside it.
@@ -510,13 +500,15 @@ page starts a question's marking on its own page (`BD.msbreaks`). Switching keep
   - each page on its own A4 sheet (`.pv-sheet`, `@page`);
   - screen marks left out;
   - covers refer to pages of their own set (`bdDocPages`);
-  - a drawing through a mask (`MASKED`) printed as a picture at 4 px a point, since Chromium's print framed it faintly
-    (`bdFlatten`);
+  - a drawing through a mask (`MASKED`) printed as a picture at 4 px a point (`bdFlatten`; Chromium prints a faint frame
+    round it otherwise);
   - Ctrl+P prints the documents in view (`bdInView`, `beforeprint`, `afterprint`).
 
   **Download PDF** writes the ticked documents (`bdDownloadPdf`, `pdf.js`'s `pdfOf`): a file each, or one
-  (`BD.pdfFiles`). With a file each, Print offers each its own job (`bdPrintName`). Each page is the print view's, in
-  the site's own fonts, its text selectable ([overview.md](overview.md#decisions)).
+  (`BD.pdfFiles`). With a file each, Print offers each its own job (`bdPrintName`). Each page is written from the print
+  view as laid out, each glyph where the browser set it (a Range round each character), in the sqa fonts embedded whole
+  from TTFs (pdf-lib's subsets lost glyphs); figures and formulas as vector paths, one with a mask or pattern as a picture
+  at `PDF_RASTER`. What the writer cannot draw is named (`missing`), and the builder's test fails on it.
 - **Keeping.** Save keeps the paper. The panel says "Saved" and when, or "Unsaved" by a red dot (`bdLoad`, `bdDirty`).
   Leaving with an unsaved paper asks (`beforeunload`); opening another too (`bdAskToSave`). A question no longer on the
   site drops out.
@@ -602,7 +594,7 @@ Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 p
 
 ### The notice and modified questions
 
-The papers are fit for a prelim, so nothing says practice. Qualifications Scotland's wording sits at the foot of each
+Nothing says practice. Qualifications Scotland's wording sits at the foot of each
 cover and above the number on each booklet's last page. Above it, that page lists questions modified from the originals
 (`bdAdaptedLine`), replacing the line under each elsewhere on the site.
 
@@ -691,22 +683,3 @@ course's own.
   already not kept twice, each to its own course. A backup's versions, papers and past sets come too. A paper file goes into saved
   papers with its questions, ids renamed (`bdRenamed`, `BD_ID_FIELDS`). Everything is checked first
   ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
-
-## Decisions
-
-- **Look.** A top bar, tonal buttons, rounded corners, tinted panels, compact density, segmented tabs, filled inputs,
-  icons with labels, touch from the start.
-- **Language.** British English. N5, H and AH may stand for the levels where space is short.
-- **Not taken:** a list shared between Practice and the builder; spaced repetition; Practise on each question;
-  descriptions of questions; variants; a separate paper view.
-- **Modified questions.** A copy carries a very small, faint line in the corner of its sheet and scheme's
-  (`.q-adapted`): "Modified from an original question © Qualifications Scotland. This version is not the original." A
-  built paper lists them at its end instead.
-- **Built papers are fit for a prelim.**
-- **Each page keeps its own state for each course**, but for the filters' choices, which Browse and Practice share.
-- **The cover list is one column in tabs.** Side by side, menus over each cover, and editing on the covers alone were
-  turned down.
-
-## Known problems
-
-The site's are in [../known-issues/site.md](../known-issues/site.md); the editor's detail is in [editor.md](editor.md).

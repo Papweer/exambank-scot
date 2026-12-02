@@ -12,7 +12,7 @@ CORE.piece.setSpeech(CORE.speech.speech);                  // (what a screen rea
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
 // Qualifications Scotland's wording, carried wherever its questions are reproduced
-// (docs/courses/subjects.md, "Permission"): the foot of a page showing them, the printed papers' covers and ends, the
+// (docs/site/overview.md, "Qualifications Scotland's wording and credits"): the foot of a page showing them, the printed papers' covers and ends, the
 // marking instructions
 const QS_WORDS = "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
 // the start page's, which shows no question: the same sentences, of the site's past-paper content

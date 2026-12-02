@@ -24,7 +24,6 @@ Contents:
 - [The site export](#the-site-export)
 - [Seeing what it decided](#seeing-what-it-decided)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## Where it runs
 
@@ -484,25 +483,6 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
   `courses.json`.
 - **A course with `"answers": "booklet"`, its own or a series', and no `answer_space.json`** stops the site export.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
-  drawer stamp, so the next `compare` redraws everything. Run `npm test`.
+  drawer stamp, so the next `compare` redraws everything, and `npm test` covers it.
 - **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/answer_space.py`). A
   renamed field changes there too. A converter change reclassifies nothing.
-
-## Decisions
-
-- **Re-set at the printed size, never above 11 pt.**
-- **The fit's order: tracking up to 5%, room, one size per figure or table, re-breaking, then a flag.** Text under 0.85
-  looks wrong, so `GROUP_MIN` stops there. Alternatives measured worse on overlaps.
-- **Formulas keep their printed size when re-set**, since at the body's scale they came out smaller than the text.
-- **Each re-set text stays on its printed first baseline.**
-- **A re-set structure's atoms stay on their bonds**, in the house face, not drawn as printed in the picture, which
-  would lose editing.
-- **The bonds follow their atoms**, the only place the converter changes a printed drawing, rather than stretching the
-  letters.
-- **Trebuchet MS schemes stay re-set**, keeping the overlap check.
-- **Old schemes' labels in the house form**, their columns widened.
-- **Old schemes' outer-margin totals stay out.**
-- **Merged parts are one frame, drawn whole, with no highlight.**
-- **Corrections only for one-offs** with a visible fault. Spacing the site does not follow is flagged, not corrected.
-- **Pictures at the site's density**, the rest of a figure kept as vectors.
-- **Sheets as the page's own vectors**, no page an image.

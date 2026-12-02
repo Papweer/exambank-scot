@@ -6,8 +6,8 @@ by topic and kind, and served by a static website where students and teachers br
 their own copies.
 
 All 69 courses are in the bank, in the sciences, mathematics, the technologies, the social subjects, business and
-food and textiles
-([docs/courses/subjects.md](docs/courses/subjects.md#the-courses-in-the-bank) has them and their years). The converter is TypeScript (`pipeline/`); the
+food and textiles ([docs/courses/subjects.md](docs/courses/subjects.md) says which questions are left out). The
+converter is TypeScript (`pipeline/`); the
 classification, the fonts and the site's build are Python (`tools/`, `site/`). How it all works: [docs/README.md](docs/README.md).
 
 ## Quick start
@@ -103,13 +103,12 @@ node pipeline/tools/regress.ts save NAME --course C --questions         # before
 ```
 
 The browser tests need a build (`site/build.py`) and run in Firefox by default; `BROWSER=chromium` runs them in
-Chromium. How to check a converter change, before and after: [docs/converter/overview.md](docs/converter/overview.md#checking-a-change).
+Chromium.
 
 ## Docs
 
-[docs/README.md](docs/README.md) is the map: where to start for fixing the site, fixing a conversion, adding a subject
-or releasing the site, and what each file covers. [docs/glossary.md](docs/glossary.md) defines the project's terms, and
-[docs/known-issues/](docs/known-issues/README.md) lists what is known to be wrong.
+[docs/README.md](docs/README.md) is the map of what each file covers, and [docs/known-issues/](docs/known-issues/README.md)
+lists what is known to be wrong.
 
 ## The public copy
 

@@ -22,8 +22,6 @@ Contents:
 - [How it keeps the format's rules](#how-it-keeps-the-formats-rules)
 - [The code](#the-code)
 - [Tests](#tests)
-- [Decisions](#decisions)
-- [Known problems and gaps](#known-problems-and-gaps)
 
 ## The way in, and what a save does
 
@@ -97,10 +95,9 @@ the site's bar (none on a touch screen)
   as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons.
 - **The panels**, one over the other. The details: the question's line, then the part worked on (or last,
   `ED.lastPart`). Under it, the parts' list, as tall as the details leave room for and never under half the column;
-  past that the details' panel scrolls first (their height kept by `edSideObs`). So a long part's details never push
-  the list away, and the list never scrolls with room under it.
-- **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing, so the toolbar is one
-  row on a sideways iPad. Below 1000 px the panels open from Details.
+  past that the details' panel scrolls first (their height kept by `edSideObs`).
+- **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing. Below 1000 px the
+  panels open from Details.
 
 **Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled and each marking row by
 `renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a transform. Fit is
@@ -334,9 +331,8 @@ The editor:
 taller. On touch it fills the room from the bar to the keyboard.
 
 **A new one's size** (`txFxShare`). Its text's size times the median share the question's other formulas in its
-document have over theirs, or 12/11 where it has none. That is MathType's 12 pt maths in 11 pt text, as the papers
-print it. The share is 1.09 in the papers and 1.07-1.10 at the median in the schemes. It is stored on the run, so it
-scales with its text.
+document have over theirs, or 12/11 (MathType's 12 pt maths in 11 pt text) where it has none. It is stored on the run,
+so it scales with its text.
 
 **Live.** Each change that compiles goes in at once (`txFxApply`); a session is one undo step (`txFxEnd`). Done, a click
 outside and leaving keep it; Cancel puts it back. Done with a gap or mistake says so and stays.
@@ -560,33 +556,4 @@ The scripts are plain scripts in the shared scope, bundled as `edit.js` (`EDITOR
 | `npm test` | Every test, the editor's among them |
 | `node tests/run.mjs editor` | The editor's alone: `editor-picking`, `-adding`, `-text`, `-formulas`, `-tables`, `-parts`, `-saving`, `-marking` (`node tests/run.mjs editor-tables` one of them) |
 
-It fails on any failed check, page error or console error. Both need a build; they serve their own copy
-([overview.md](overview.md#tests)).
-
-## Decisions
-
-- **The page**: an app bar over one toolbar, a third row for what is picked; each part's block; at the right the
-  part's details and, under them, the parts. Turned down: cards per part, a Question/Marking switch per part, floating text tools, word-processor
-  menus, the parts as a sidebar.
-- **Picking**: the whole thing first, then a click again for its part; snapping on; Pick several for touch. Turned down:
-  levels by double click, deepest first, gestures alone.
-- **Typing**: the browser's own caret, not a drawn one; formulas in MathLive so users need not know LaTeX; the typing
-  aids.
-- **Tables and options**: bars round the table, plus strips, moved by bars; options reordered by swapping contents.
-- **Adding**: click where it goes, snapped to a place between rows.
-- **Parts**: a panel of their own under the details, ↑ ↓ ⋯ always in view (before, a list under Parts ▾ in the bar);
-  Part shows every place on the page.
-- **Details**: the panel's top line opening a window with every part's table; a part's in the panel.
-- **Saving is explicit**, with drafts.
-- **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people. Before
-  adding one to the converter, decide how the editor shows it; if too hard, leave it out. A choice written into the
-  LaTeX is changed with the LaTeX.
-- **Text fine-tuning is hidden data**, the exception: tracking and `kern: 0` have no control and are kept. Controls
-  follow InDesign's, minimally. No tracking, kerning or word-spacing controls, no copyfit and no overflow warning: an
-  edited text only wraps within its box.
-
-## Known problems and gaps
-
-- **Not built**: drawing shapes, editing a drawing's paths, Edit on
-  Practice's views, and a way to save a bank question's fixes into the course's content.
-- **Untried**: tapping a table's lines on a real tablet.
+Both need a build ([overview.md](overview.md#tests)).

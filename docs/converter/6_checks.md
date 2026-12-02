@@ -13,9 +13,7 @@ Contents:
 - [The review page](#the-review-page)
 - [Verdicts and digests](#verdicts-and-digests)
 - [How a flag is cleared](#how-a-flag-is-cleared)
-- [Checking a landing](#checking-a-landing)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 Terms: a **side** is a question's paper or scheme side; a **frame** is what the site draws for a piece, marking row or
 the header (`ms_head`); a side **in place** is printed in the house face and drawn where it printed; a **re-set** side
@@ -492,79 +490,14 @@ A flag goes for good by a change at its cause, then `convert` and `compare`:
 Some flags stay by design and are judged: spacing that runs into nothing, a raised full stop drawn as a middle dot,
 sqa-font's own designs (`made`), and formulas a little unlike their print.
 
-## Checking a landing
-
-What to read before a change to `site/data` is committed. Tests, the builder sweep and the line scan all pass with
-misreadings in place, and headline counts prove nothing.
-
-**Every landing:**
-
-- Diff whole courses: `regress content site/data NEW --all-courses --show` on a fresh export, against committed data.
-  Read every lost word and changed formula, at full width.
-- Keep a round's diff so only unread blocks are read again; set lines aside by exact line. A block flagged wrong stays
-  listed until seen right.
-- Look at every newly open side and new mark against the print, and say in the commit what each is.
-- Explain every file changed with no word or formula change: moved objects are not harmless. Count text objects of a few
-  characters, before against after.
-- When a rule removes text, print what each removed region says.
-- A change to what the page draws gets `formulasheet`, read at 1500 px, after `compare`.
-- Give a rule one job in its own commit. Say apart what the reader fixed and what the check stopped flagging.
-
-**Formulas:**
-
-- Diff `tex` between data commits; on a large landing pair each new formula with its old one and compare run settings.
-- Compare drawn width with `_ph.w` by maths key, and `h` and `d` with `_ph`: `h` too big and `d` too small by one amount
-  is off the baseline. `_ph.h` near 0 or `_ph.d` negative is the wrong line.
-- Overlay suspects at 3x on the print, with a wide margin. Read the neighbours.
-- A setting that widens formulas can overflow a re-set table: read `reset.scaled` before overlaying the worst.
-- A new run setting must reach the editor's lists.
-
-**Words:** diff every changed file and the object `y`s of a joined line. A word list over `\text` runs finds words run
-together. The line scan only proves words exist somewhere. `source.page` is 0-based.
-
-**A new course:**
-
-- Read a question citing a chart or line against its print, and list what stands after a piece's last mark.
-- Scan pieces for the paper's own words (`Attempt`, `SECTION`, `END OF`), ignoring case.
-- Build a whole exam and read its cover beside the print.
-- Check every multiple-choice key against `answer` and click each kind of option.
-- A gap between regions can be a merged repeat or a removed question: read `identical.json`. An `exam` disagreeing with
-  the newest paper: read `exam_format`.
-- Builder pages draw lazily: scroll before a screenshot.
-
-**A font change:** width every line on the old and new `metrics.json` and read the largest moves, then compare the
-print's steps with each font's advance plus kern. MuPDF ignores an SVG's clip paths: judge a figure in a browser. Sweep
-in batches of 8.
-
 ## Pitfalls
 
 - **"Cleared" needs nothing in `why` and nothing `malformed`** (`stateOf`, `tally`). A tool clearing sides tests both.
-- **Layout failures vanish from a compared in-place paper side.** When changing the layout model, read the `layout`
-  report itself.
+- **Layout failures vanish from a compared in-place paper side**: only the `layout` report itself keeps them.
 - **A `convert` that changes the export leaves the side "not compared"** until `compare`.
 - **`outside` repeats on every question of the page**: fix the index once.
 - **Labels and Series need the site's dataset.**
-- **Circled numbers are never word- or collision-checked**: look at such frames by eye.
+- **Circled numbers are never word- or collision-checked.**
 - **A re-set side's words are not judged against the page.** A whole block moved passes.
 - **A capture is reused** unless `--force`.
-- **Thresholds are measured on the papers.** A small mark can be a lost minus sign: find the cause, do not loosen.
-
-## Decisions
-
-- **Malformed apart from spacing and sizes**: the first look goes to what a reader sees broken.
-- **The layout check's tolerance stays at half a point.**
-- **Thresholds stay tight.** Targets are floors.
-- **Spacing is flagged, not followed.** Hand kerning is doubted until a systematic cause is ruled out.
-- **A raised full stop as a decimal point** is drawn as the middle dot and flagged.
-- **House words are compared whole only in the house face.** Other faces differ by design.
-- **Re-set text is judged by its places against each other.**
-- **Underlines are graphics on both sides** ([../fonts.md](../fonts.md#underlines)).
-- **No emulation in the capture.** A clip or emulated scale let Chromium copy before rastering; the window is sized to
-  each column instead.
-- **A threshold refit** takes the largest value still flagging known real differences, counting only verdicts that hold.
-- **Verdicts are bound to digests.** Whether one holds is worked out when asked, never stored.
-- **The review's counts are the conversion's.** Labels have nothing to clear them and their own reports.
-- **A verdict is never lost to the page.**
-- **The server's thread is never held for long**: outlines are read on their own thread, only when asked.
-- **Clear only what is certainly right.** A new check is judged against verdicts that hold before its reasons are
-  trusted.
+- **Thresholds are measured on the papers.** A small mark can be a lost minus sign.

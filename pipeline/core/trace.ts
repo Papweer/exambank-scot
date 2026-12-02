@@ -1,4 +1,4 @@
-// Rule tracing (docs/converter/overview.md, "Working on the code"): every rule that decides something says so, under a
+// Rule tracing (docs/converter/overview.md, "Code conventions"): every rule that decides something says so, under a
 // stable id ("rows.primes", "chunks.label"), with the things it decided about, what it measured and its verdict. Off,
 // it costs one test: call sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off.
 //   trace(rule, subjects, measured?, verdict?): one event (only while tracing)

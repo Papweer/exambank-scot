@@ -1,7 +1,7 @@
 # The fonts
 
-The site's font families, sqa-font, sqa-scheme, sqa-code and sqa-serif: what each draws, why they are traced from images
-of the designs the papers print, how they are traced and built, who reads them, and how they are checked.
+The site's font families, sqa-font, sqa-scheme, sqa-code and sqa-serif: what each draws, how they are traced and built,
+who reads them, and how they are checked.
 `tools/sqa_font.py` writes them into `site/fonts/` from the traces `tools/trace_font.py` makes.
 
 Contents:
@@ -16,10 +16,8 @@ Contents:
 - [Spacing sqa-font does not follow](#spacing-sqa-font-does-not-follow)
 - [Underlines](#underlines)
 - [Who reads the fonts](#who-reads-the-fonts)
-- [After a rebuild](#after-a-rebuild)
 - [Checking](#checking)
 - [Pitfalls](#pitfalls)
-- [Decisions](#decisions)
 
 ## The families
 
@@ -38,13 +36,9 @@ MathJax with the papers' glyphs (`shared/mathjax/glyphs.json`, `tools/mathjax_gl
 
 ## Why traced
 
-A font file is a program, protected wherever the site is read. A typeface's design is not protected in the US, and in
-the UK for 25 years from the end of the year fonts of it were first sold (CDPA s.55). So the fonts copy designs, never
-files: every source is a design first sold before 2001, rendered as an image and traced into new outlines. Trebuchet
-2010, the papers' face since 2016, is protected in the UK to the end of 2035: nothing is traced from it, though its
-widths and kerning are measured facts. Calibri (2007) is protected to the end of 2032, so it cannot be traced.
-
-No name in the fonts is another's. Embedding is unrestricted (`fsType` 0). Going live needs no font licence.
+Every source is a design first sold before 2001, rendered as an image and traced into new outlines, never a font file.
+Nothing is traced from Trebuchet 2010 (the papers' face since 2016) or Calibri (2007); Trebuchet 2010's widths and
+kerning are measured from the papers. No name in the fonts is another's, and embedding is unrestricted (`fsType` 0).
 
 ## What of the papers' fonts the project holds
 
@@ -80,9 +74,8 @@ family is traced for every character in `KEEP`'s blocks.
 
 `tools/trace_font.py`: FreeType renders each character unhinted at `PX_PER_UNIT`. Its ink goes to potrace, whose curves
 fontTools turns into TrueType's within `MAX_ERR`, on the source's advance. No outline data is read. potrace's curve
-tolerance (`-O`, 1 pixel, half a font unit) and `MAX_ERR` (1 unit) keep the traces as near their sources as
-`glyph_compare.py` measures, with two fifths fewer points than at 0.2 and 0.25 (the fonts a third smaller). Traces are
-`shared/fonts/traced/<family>-<Style>.ttf`, in git.
+tolerance is `-O` 1 pixel (half a font unit), `MAX_ERR` 1 unit. Traces are `shared/fonts/traced/<family>-<Style>.ttf`,
+in git.
 
 ```
 .venv/bin/python tools/trace_font.py                    # every family
@@ -91,8 +84,7 @@ tolerance (`-O`, 1 pixel, half a font unit) and `MAX_ERR` (1 unit) keep the trac
 ```
 
 A glyph changed by hand: change it in FontForge, save to the same file, and list it in `traced/edited.json` (`{family:
-{style: "characters"}}`), which a new trace keeps. Drawing a letter to look like Trebuchet 2010's would copy a protected
-design: change it to your own eye.
+{style: "characters"}}`), which a new trace keeps.
 
 ## Building
 
@@ -102,9 +94,8 @@ design: change it to your own eye.
 .venv/bin/python tools/sqa_font.py --exported # only from the papers of the courses on the site
 ```
 
-Every build reads the papers for widths and kerning, so a plain build takes in every course on disk. To change a glyph
-alone, use `--exported`. A course's papers joining the font is a decision of its own, as their kerning moves text in
-every course.
+Every build reads the papers for widths and kerning, so a plain build takes in every course on disk; `--exported`
+reads only the courses on the site.
 
 The papers are read once each (`harvest`), but supplementary sheets, plus `shared/font_sources/`, kept in
 `cache/fonts/`. A Symbol glyph the text layer cannot name is named by shape (`symbol_keys`), only to count prints. Same
@@ -180,14 +171,6 @@ and `text-decoration-thickness` to `from-font`, but for sqa-code's (a font with 
 | `tools/mathjax_glyphs.py` | sqa-font's digits and circled numbers, traced Times and Symbol |
 | `tools/glyph_compare.py` | Traces against sources |
 
-## After a rebuild
-
-1. `tools/sqa_font.py --check`, reading every changed width and lost pair; then the build.
-2. `tools/mathjax_glyphs.py`.
-3. `.venv/bin/python -m pytest tools/tests` and `npm test`.
-4. A partial convert and compare of a few courses ([converter/overview.md](converter/overview.md#checking-a-change)).
-5. `export-site` and a site build.
-
 ## Checking
 
 - `.venv/bin/python tools/glyph_compare.py [comparison…]` measures each family against its source: `dist`, `ink`,
@@ -199,19 +182,10 @@ and `text-decoration-thickness` to `from-font`, but for sqa-code's (a font with 
 
 ## Pitfalls
 
-- A new course's papers change sqa-font, and every course measures with it. Read `--check` before trusting the checks.
+- A new course's papers change sqa-font, and every course measures with it.
 - A harvest is read again only when `HARVEST_VERSION` or `SERIF_HARVEST_VERSION` changes: bump it when what it reads
   changes.
 - `hasChar`: a Symbol character sqa-font lacks starts a formula, and a lookalike it lacks is read as what it looks like.
   Adding a character changes what is read as maths: convert every course after.
 - The installed copies must be the hashed versions. `tools/fonts.py` and `pipeline/core/fonts.ts` have their own folder
   lists.
-
-## Decisions
-
-- **Designs, never files.** Trebuchet 2010 itself is never traced.
-- **Text in the face it was printed in**, where the site has it. A re-set document's other text is sqa-font on purpose.
-- **An unknown face is a drawing.** A common one could be added, only if old enough to trace.
-- **Old Higher Mathematics 2010 and 2011's tick is drawn as Wingdings'**: its font's shape is on no installed font, so
-  it cannot be traced. The right character, set a little higher than printed.
-- **The site holds nothing of the originals;** the repository may name them, and tools may use hashed copies.

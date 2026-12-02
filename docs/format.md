@@ -16,13 +16,11 @@ Contents:
 - [The development export](#the-development-export)
 - [The site's dataset](#the-sites-dataset)
 - [What the browser keeps: the bank format](#what-the-browser-keeps-the-bank-format)
-- [Decisions](#decisions)
 
 ## The rules the format serves
 
-- **Near-identical, and an edit changes nothing else.** A converted question has the print's lines, breaks and
-  positions. The site draws it from its objects the same way for display and editing, so change a 1 to a 2 and nothing
-  else moves.
+- **An edit changes nothing else.** A converted question has the print's lines, breaks and positions, and the site
+  draws it from its objects the same way for display and editing.
 - **Positioned objects, not reflowing text.** Anything with its own place is an object with `x` and `y`. Inside one only
   line spacing, paragraph spacing and alignment apply. Nothing re-flows across objects.
 - **Lines are data.** A text stores every printed line end, soft or forced. The browser never wraps; an edit breaks
@@ -37,7 +35,8 @@ Contents:
 - **Marking schemes are drawn as printed**, each subject's look being data ([Marking schemes](#marking-schemes)).
 - **Groups.** A figure is its drawing and the text on it; an option its letter slot and what it holds. Resizing a group
   scales everything in it.
-- **No backwards compatibility** until the site is public: the format changes and old data is not migrated.
+- **Old forms are read.** Questions, papers and backups kept in browsers and files are in this format, so a change to
+  it reads the old form, or says what it dropped.
 
 ## Files and ids
 
@@ -509,19 +508,3 @@ the site:
 
 A paper holding only bank questions also goes as a link (`/<course>/build#p-…`, base64url JSON in the fragment:
 [site/pages.md](site/pages.md#export-keeping-and-sharing)).
-
-## Decisions
-
-- **Positioned objects**: reflowing text was too inconsistent and needed too much manual work.
-- **One format everywhere**: the bank's questions, yours and copies share it, so a copy renders exactly as the bank's.
-- **The converter's output goes to the site as extracted.** Hand changes are kept to a course's hand files
-  ([converter/5_assembly.md](converter/5_assembly.md#patches)).
-- **Every per-item setting is editable** in the editor, except the text fine-tuning (`track`, `kern: 0`), which is
-  hidden data kept through edits. A per-item setting the editor cannot show is left out of the format
-  ([site/editor.md](site/editor.md#decisions)).
-- **Scale only where printed**: the converter sets `sx` and `sy` only where the paper printed text scaled, never to
-  make text fit.
-- **Chemistry's equations are text** where the papers set them so, not mhchem.
-- **Every course is drawn converted**: no page shows a printed frame in place of its own.
-- **Old forms are read**: questions, papers and backups kept in browsers and files are in this
-  format, so a change to it reads the old form, or says what it dropped.
