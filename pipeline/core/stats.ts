@@ -1,9 +1,5 @@
-// Statistics, shared by every measure (docs/converter/1_reading.md, "Text profile").
-//   median(xs): statistics.median, the mean of the middle two of an even count
-//   quantile(xs, q): numpy.quantile's default, linear interpolation between the closest ranks
-//   mode(xs, step): textprofile._mode, the most common bin of round(x / step) (ties: the smaller), as bin × step
-//     rounded to 4 places
-//   clusters(xs, tol): the values in order, grouped where each lies within tol of the one before
+// Python's statistics: median is statistics.median, quantile numpy.quantile's default, mode textprofile._mode (ties:
+// the smaller bin).
 
 import { roundEven } from "./geom.ts";
 

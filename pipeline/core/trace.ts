@@ -1,13 +1,6 @@
-// Rule tracing (docs/converter/overview.md, "Code conventions"): every rule that decides something says so, under a
-// stable id ("rows.primes", "chunks.label"), with the things it decided about, what it measured and its verdict. Off,
-// it costs one test: call sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off.
-//   trace(rule, subjects, measured?, verdict?): one event (only while tracing)
-//   tracing(fn, {select, census}): fn run with tracing on -> {value, events, census}; select keeps the events with a
-//     subject it accepts (explain why: one selection's; the census: one question's items); census counts each rule's
-//     events and distinct subjects instead of keeping them (the census: rules firing for few questions are hand fixes
-//     in disguise)
-//   glyphSubject(page, k), drawingSubject(page, d), pictureSubject(page, p): an item as a subject, "<source>/<page>/g<k>"
-//   (d<k>, p<k>)
+// Every rule that decides something says so under a stable id, with its subjects, what it measured and its verdict.
+// Off, it costs one test: call sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off. The census
+// shows rules firing for few questions, which are hand fixes in disguise.
 
 export interface TraceEvent {
   rule: string;

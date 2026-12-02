@@ -1,13 +1,5 @@
-// The spatial index (docs/converter/1_reading.md, "The spatial index"): what the stages look up by place, built once
-// per page.
-//   new Grid(boxes, cell = 16, bigCells = 8): query(box, pad) -> ids whose boxes meet box ± pad, ascending, no repeats;
-//     visit(box, pad, fn), unordered, no allocation. Items spanning more than bigCells cells either way are kept in a
-//     list checked linearly (a page-sized picture would fill every cell).
-//   new SortedIndex(keys): range(lo, hi) -> ids with lo ≤ key ≤ hi, by key then id
-//   new UnionFind(n): find, union, groups() (by first member)
-//   grow(seeds, neighbours) -> every id reachable from the seeds, ascending
-//   orderBy(ids, key, step) -> ids by key, ties in place: a counting sort for keys on a grid
-// Boxes are 4n numbers [x0, y0, x1, y1]; boxes meet when they overlap or touch.
+// Items spanning more than bigCells cells either way are kept in a list checked linearly (a page-sized picture would
+// fill every cell). Boxes are 4n numbers; they meet when they overlap or touch.
 
 import type { Box } from "./geom.ts";
 
@@ -83,7 +75,6 @@ export class SortedIndex {
     this.keys = Float64Array.from(this.ids, (i) => keys[i]!);
   }
 
-  /** the first rank whose key is ≥ v (or > v) */
   private bound(v: number, above: boolean): number {
     let lo = 0, hi = this.keys.length;
     while (lo < hi) {
@@ -126,9 +117,11 @@ export class UnionFind {
   }
 }
 
-/** ids ordered by key[id], ties by their place in ids: exactly a comparator sort's order, in O(n + range) for keys on a
- *  grid of `step` (a page's coordinates are on 0.01 pt): a counting sort on round(key / step), each bucket holding
- *  more than one key sorted by the exact key. Keys spread over more than 8n steps take the comparator sort. */
+/**
+ * ids ordered by key[id], ties by their place in ids: exactly a comparator sort's order, in O(n + range) for keys on a
+ * grid of `step` (a page's coordinates are on 0.01 pt): a counting sort on round(key / step), each bucket holding more
+ * than one key sorted by the exact key. Keys spread over more than 8n steps take the comparator sort.
+ */
 export function orderBy(ids: ArrayLike<number>, key: Float64Array, step: number): Int32Array {
   const n = ids.length, bucket = new Float64Array(n);
   let lo = Infinity, hi = -Infinity;

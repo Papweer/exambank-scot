@@ -1,11 +1,5 @@
-// A cache on disk: SQLite records of bytes, each with the stamp of what made it (stamp.ts), one record a key (a
-// document). A record whose stamp differs is missed, never wiped, and replaced when made again: so two checkouts or
-// sessions with different code don't empty each other's caches.
-//   new Store(file, table): get(key, stamp), put(key, stamp, value); an error names the file (a damaged cache: delete
-//     it, the next run makes it again)
-//   openWal(file) -> DatabaseSync: a database in WAL mode with a 10 s busy wait (the reports database's too)
-// Writers may be several (worker threads): WAL and a 10 s busy wait; a record is a function of its key and stamp, so
-// concurrent writers write the same bytes. (used: when a record was written.)
+// A record whose stamp differs is missed, never wiped, and replaced when made again. Writers may be several (worker
+// threads): a record is a function of its key and stamp, so concurrent writers write the same bytes.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,8 +12,8 @@ export function openWal(file: string): DatabaseSync {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout = ${BUSY_MS}`);
-  // (the switch to WAL fails at once on a lock, whatever the busy wait: two workers opening a new cache together failed
-  // in 107 of 200 rounds; so it is tried again for as long as the wait would have been)
+  // the switch to WAL fails at once on a lock, whatever the busy wait, so it is tried again for as long as the wait
+  // would have been
   for (let waited = 0; ; waited += RETRY_MS) {
     try { db.exec("PRAGMA journal_mode = WAL"); break; } catch (e) {
       if (waited >= BUSY_MS || !/database is locked/.test((e as Error).message)) { db.close(); throw e; }
@@ -36,7 +30,6 @@ function open(file: string): DatabaseSync {
   return db;
 }
 
-/** f's result, an SQLite error naming the file */
 function named<T>(file: string, f: () => T): T {
   try { return f(); } catch (e) { throw new Error(`${file}: ${(e as Error).message} (a cache: delete it, the next run makes it again)`, { cause: e }); }
 }
@@ -57,7 +50,6 @@ export class Store {
     });
   }
 
-  /** the value only when its stamp matches */
   get(key: string, stamp: string): Uint8Array | undefined {
     const row = named(this.file, () => this.getStmt.get(key)) as { stamp: string; value: Uint8Array } | undefined;
     return row && row.stamp === stamp ? row.value : undefined;

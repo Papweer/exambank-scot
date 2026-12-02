@@ -1,7 +1,4 @@
-// SVG path data walked as absolute commands (the outline readers' glyph outlines, MathJax's paths for the formula look).
-//   walkPath(d, sink, strict?): M L H V C Q Z, absolute or relative, sent on as moveTo, lineTo, curveTo (a quadratic
-//     raised to a cubic) and closePath; strict: a command none of these is an error (MathJax draws no other)
-// A mupdf.Path is a sink as it is.
+// A mupdf.Path is a sink as it is. strict: a command outside M L H V C Q Z is an error (MathJax draws no other).
 
 interface PathSink {
   moveTo(x: number, y: number): void;

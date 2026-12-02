@@ -1,8 +1,5 @@
-// The site's layout model in the pipeline (docs/converter/5_assembly.md, "Frames"): site/js/core's modules with
-// sqa-font's metrics loaded once (site/fonts/metrics.json), so the converter places and measures text exactly as the
-// site draws it.
-//   layout: step, first, textWidth, width, place, wordsOf, textBox, size, lineSize (site/js/core/layout.js)
-//   metrics(face) -> the face's metrics; hasChar(c): sqa-font has the character
+// site/js/core's layout modules with sqa-font's metrics loaded once, so the converter places and measures text exactly
+// as the site draws it.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -15,4 +12,4 @@ export * as layout from "../../site/js/core/layout.js";
 export { face } from "../../site/js/core/fontmetrics.js";
 export const metrics = (faceName: string): FaceMetrics => getMetrics()[faceName]!;
 export const hasChar = (c: string): boolean => c in getMetrics().Regular!.adv;
-export const hasSerifChar = (c: string): boolean => c in getMetrics().SerifRegular!.adv;   // (sqa-serif's: not ⇒ ∴ ∘ ⇌ yet)
+export const hasSerifChar = (c: string): boolean => c in getMetrics().SerifRegular!.adv;
