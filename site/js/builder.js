@@ -267,15 +267,13 @@ function bdCopy() { toast(`Saved a copy, “${bdCopyOf(bdSnap(), BD.title)}”`)
 // app.js), the parts kept, stated results as edited, answer space set by hand, page breaks, the layout and the title,
 // as base64url JSON, the address naming the course; opening it puts a copy in the builder, not yet saved.
 const bdOwnQuestions = () => paperItems().all.some(id => id.startsWith("local-"));
+// A link holds the paper with its questions by place in its list (q: packIds), each field naming a question as
+// BD_ID_FIELDS lists it (pairs as an object) under one letter
+const BD_LINK = { keep: "k", given: "g", space: "s", breaks: "b", pbreaks: "p", msbreaks: "m" };
 function bdLink() {
-  const ids = paperItems().all, at = id => ids.indexOf(id), pairs = m => Object.fromEntries([...m].map(([k, v]) => { const [id, part] = k.split("|"); return [`${at(id)}|${part}`, v]; }));
+  const ids = paperItems().all, sn = bdRenamed(bdSnap(), id => ids.indexOf(id));
   const data = { t: BD.title, q: packIds(ids), L: BD.L };
-  if (BD.keep.size) data.k = Object.fromEntries([...BD.keep].map(([id, ls]) => [at(id), ls]));
-  if (BD.given.size) data.g = pairs(BD.given);
-  if (BD.space.size) data.s = pairs(BD.space);
-  if (BD.breaks.size) data.b = [...BD.breaks].map(at);
-  if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
-  if (BD.msbreaks.size) data.m = [...BD.msbreaks].map(at);
+  for (const [f, k] of Object.entries(BD_LINK)) if (sn[f].length) data[k] = BD_ID_FIELDS[f].endsWith("pair") ? Object.fromEntries(sn[f]) : sn[f];
   const cover = Object.fromEntries(Object.entries(cvSaved()).map(([k, v]) => [k, k === "words" ? Object.fromEntries(Object.entries(v).filter(([w, x]) => x !== CV_WORDS[w])) : v])
     .filter(([, v]) => v && (typeof v !== "object" || Object.keys(v).length)));   // (the cover as changed)
   if (Object.keys(cover).length) data.c = cover;
@@ -285,10 +283,9 @@ function bdLink() {
 function bdOpenLink(payload) {                             // a shared paper: a copy of it in the builder, not saved yet
   try {
     const bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")), data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const ids = unpackIds(String(data.q || "")), keyed = m => Object.entries(m && typeof m === "object" ? m : {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
-    const snap = bdCleanSnap({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k && typeof data.k === "object" ? data.k : {}).map(([i, ls]) => [ids[+i], ls]),
-                               given: keyed(data.g), space: keyed(data.s), breaks: (Array.isArray(data.b) ? data.b : []).map(i => ids[i]),
-                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), msbreaks: (Array.isArray(data.m) ? data.m : []).map(i => ids[+i]), L: data.L, cover: data.c }, BD.L);
+    const ids = unpackIds(String(data.q || "")), raw = { title: data.t || "A shared paper", basket: ids.map((_, i) => i), L: data.L, cover: data.c };
+    for (const [f, k] of Object.entries(BD_LINK)) { const v = data[k]; raw[f] = BD_ID_FIELDS[f].endsWith("pair") ? Object.entries(v && typeof v === "object" ? v : {}) : (Array.isArray(v) ? v : []).map(String); }
+    const named = bdRenamed(raw, i => ids[+i]), snap = bdCleanSnap({ ...named, basket: named.basket.filter(id => C.byId[id]) }, BD.L);
     bdLoad(snap, null, null);
     const lost = ids.length - snap.basket.length;          // (questions the site no longer has: said)
     toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);

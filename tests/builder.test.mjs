@@ -145,14 +145,19 @@ web("Chromium's print to PDF: the print view's sheets as A4 pages, in the site's
 web("a share link opens the same paper with its cover as changed in another browser; Save saves it, and after a reload the saved paper and the paper in hand are as saved", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await built(page);
-  await page.evaluate(() => { CV.words.line = "Prelim"; });
+  const fields = () => JSON.stringify(["keep", "given", "space", "breaks", "pbreaks", "msbreaks"].map(f => bdSnap()[f]));
+  const marked = await page.evaluate(() => { CV.words.line = "Prelim";
+    const ids = paperItems().all, w = ids.find(id => (C.byId[id].parts || []).length > 1), label = C.byId[w].parts.at(-1).label;
+    BD.keep.set(w, [label]); BD.space.set(`${w}|${label}`, 90); BD.pbreaks.add(`${w}|${label}`); BD.breaks.add(ids[2]); BD.msbreaks.add(ids[1]);
+    return ["keep", "given", "space", "breaks", "pbreaks", "msbreaks"].map(f => bdSnap()[f]); });
   await page.click('[data-act="bd-share"]');
-  const link = await page.$eval(".bd-sharewin .share-link input", el => el.value), items = await page.evaluate(() => paperItems().all.join());
+  const link = await page.$eval(".bd-sharewin .share-link input", el => el.value), items = await page.evaluate(() => paperItems().all.join()), want = await page.evaluate(fields);
   const other = await openContext();                         // (a browser of its own: nothing in hand to ask about first)
   try {
     await other.page.goto(link);
     await until(other.page, ids => document.querySelector(".bd-page") && paperItems().all.join() === ids, items, "the same paper");
     await until(other.page, () => CV.words.line === "Prelim", null, "its cover's words");
+    assert.equal(await other.page.evaluate(fields), want, `kept parts, spaces and breaks: ${JSON.stringify(marked)}`);
     assert.deepEqual(other.problems(), []);
   } finally { await other.ctx.close(); }
   await page.evaluate(() => { CV.words.line = CV_WORDS.line; });

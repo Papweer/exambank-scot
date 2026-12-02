@@ -410,7 +410,7 @@ function edKind(o) {
 }
 function edSnippet(o) {                                     // a few words of what a text holds
   if (o.t !== "text") return "";
-  const s = o.paras.flatMap(p => p.runs).map(r => r.s ?? (r.tex ? `${r.tex}` : r.lb || r.br ? " " : "")).join("").replace(/\s+/g, " ").trim();
+  const s = o.paras.map(p => bkRuns(p.runs)).join(" ").replace(/\s+/g, " ").trim();   // (as search reads it)
   return s.length > 28 ? `${s.slice(0, 27)}…` : s;
 }
 const edNum = v => String(Math.round(v * 10) / 10);
