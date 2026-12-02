@@ -1,5 +1,5 @@
-// The question's parts (docs/site/editor.md, "Parts"): their list in the panel under the part's details (the
-// maintainer's bug list, 2026-11-10; before, under the top bar's Parts ▾), a row a part (its whole name, (a)(i), under its lead-in, its marks; move up, move down and ⋯ for the
+// The question's parts (docs/site/editor.md, "Parts"): their list in the panel under the part's details, a
+// row a part (its whole name, (a)(i), under its lead-in, its marks; move up, move down and ⋯ for the
 // rest always in view; Alt+↑ ↓ ← → on a row, its menu by a right click); the toolbar's Part, every place a part can go
 // shown on the page between the parts for a click to put it there; and the rules every change of the parts follows, so
 // labels, indents and marking rows are always as the papers print them. A change shows itself: rows slide to their
@@ -121,8 +121,8 @@ function ptNewRow(q, next) {
 // A marking row's sections: the Notes and Commonly observed responses its course's schemes print under the main row
 // (the profile's sections: the mathematics courses'), full-width rows of its table, each headed by its name and running
 // to the next one's heading or the table's foot. Higher Mathematics prints the heading in a shaded row of its own over
-// what it holds, the others in the cell over it. A row without one has a dashed line under it to add it (the
-// maintainer's bug list, 2026-11-09: a new part had no way to one): its heading as the course prints it, from this
+// what it holds, the others in the cell over it. A row without one has a dashed line under it to add it (a
+// new part had no way to one): its heading as the course prints it, from this
 // question's scheme where it prints one, else the course's newest, then a text typed in at once, at the place its
 // content starts there. What a section holds is in its rows' cells, or on the frame over them (N5 Mathematics' responses).
 // Left with nothing in it but its heading by a deletion or a text typed in it, a section folds away, and the line comes
@@ -233,7 +233,7 @@ function ptTakeRows(q, k, gone) {                            // those rows ([{r0
   ED.rowSpace.set(edRowKey(fk, t), space);
   return true;
 }
-// A marking row's cell picked: a double click in it where nothing but empty texts is (the maintainer, 2026-11-09). A
+// A marking row's cell picked: a double click in it where nothing but empty texts is. A
 // click on it again or Enter types in it; Delete takes it out (the cell beside it widened, or its row with it, alone
 // there), its row's main row's cells only typed in; ↑ and ↓ move its row past the next under the main row, ← and → swap
 // what it holds with the cell beside it
@@ -314,7 +314,7 @@ function ptMoveCell(dr, dc) {                                // ↑ ↓: its row
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
   let n = edMaxId(q);
   const next = ids || (() => `o${++n}`), w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
-  const p = { label: "+", marks: 0, space: 150, meta: {} };   // (0, shown: its marks to give, one of the things to finish; the maintainer, 2026-11-05)
+  const p = { label: "+", marks: 0, space: 150, meta: {} };   // (0, shown: its marks to give, one of the things to finish)
   p._piece = ptNewPiece(next, w); p._ms = ptNewRow(q, next);
   p._next = next;
   return p;
@@ -598,7 +598,7 @@ function ptCaption(key) {
   const part = ED.q.parts?.find(p => p.label === key), name = key === "stem" ? (ptMcq() ? "Question" : "Question text") : label(key);
   return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in. Its label is printed here.">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part && ED.q.parts.length === 1 && !ptMcq() && !ED.showOrig   // (one part alone: making it the question itself, PT_OPS.whole)
     ? `<button class="ed-pwhole" data-pt="op" data-op="whole" data-k="${key}">${icon("group")}<span>Make ${esc(label(key))} the question itself</span><small>A single part does not need a letter</small></button>` : ""}${part && !ED.showOrig ? `<span class="ed-oacts" data-k="${key}">${ptActsHtml(key, true)}</span>` : ""}`;   // (a part's: its row's
-}                                                            //  tools, always in view: the maintainer's bug list, 2026-11-10)
+}                                                            //  tools, always in view)
 function ptMark() {                                          // the part worked on: lit on the page and in the sidebar
   if (!ED.q) return;
   const cur = ptCur(), on = k => cur && cur !== "q" && (k === cur || k.startsWith(`${cur}.`));
@@ -608,9 +608,9 @@ function ptMark() {                                          // the part worked 
   for (const r of $$(".ed-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
   ptSeen();
 }
-// The parts on the screen, their rows marked in the list and kept in its sight as the page scrolls (the maintainer's
-// bug list, 2026-11-11: it did not show where the page was). A part's frames on the screen, not its sheet's paper
-// round them (a lead-in's text gone under the bar was marked by its paper's foot, the maintainer); a lead-in with no
+// The parts on the screen, their rows marked in the list and kept in its sight as the page scrolls (it did not
+// show where the page was). A part's frames on the screen, not its sheet's paper
+// round them (a lead-in's text gone under the bar was marked by its paper's foot); a lead-in with no
 // piece of its own with the piece printing its label.
 function ptSeen() {
   cancelAnimationFrame(ptSeen.f); ptSeen.f = 0;
@@ -635,7 +635,7 @@ function ptSeen() {
 addEventListener("scroll", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); }, { passive: true });
 addEventListener("resize", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); });
 
-// ---------- a question's text and a question of no parts (the maintainer, 2026-10-29) ----------
+// ---------- a question's text and a question of no parts ----------
 // A written question's text is optional where it has parts: with none, its number prints on its first part's line,
 // "1. (a) …", as Higher Computing Science 2026's Q1; the editor shows a line to add it (edCanvas: data-pt="stem"), and
 // one left empty is folded away on saving (ptFoldStem). A question of no parts is its text alone, its marks, marking,

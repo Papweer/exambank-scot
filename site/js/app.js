@@ -55,7 +55,7 @@ async function readCourse(meta) {                         // (a question's page 
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
   // course has a topic of, a grey: as the filter tests); OFF only where a question is off the course, wholly
-  // or in part (the maintainer, 2026-11-04: no empty filter, Higher Photography's)
+  // or in part (no empty filter, Higher Photography's)
   let slot = 0;
   const offUsed = entries.some(e => e.in_spec === "no" || e.topics.some(t => t.split(".")[0] === "OFF"));
   course.units = Object.entries(data.taxonomy.units).filter(([uid]) => uid !== "OFF" || offUsed).map(([uid, name]) => {
@@ -159,7 +159,7 @@ function keptParts(e, labels) {
 }
 const marksOf = ids => sum(ids, id => C.byId[id].marks);
 // An either/or question ("Attempt either A or B": e.alternatives, ["A", "B"], its parts labelled "A", "A.i") is answered
-// in one alternative: its marks are one alternative's, never both (the maintainer, 2026-10-28)
+// in one alternative: its marks are one alternative's, never both
 const altOf = (e, label) => e.alternatives?.find(a => label === a || label.startsWith(`${a}.`)) || null;
 function partsMarks(e, parts) {                            // what some of a question's parts are worth: of its alternatives, the larger
   const by = {};
@@ -230,8 +230,8 @@ const loadGlyphs = course => !course.glyphs ? Promise.resolve() : once(course.lo
 // so a tab opened before a deploy asks for files the host no longer has, and gets the page instead (replaced); a
 // question's page is another version's, or the start page (questionData). Where
 // the file was asked for by a navigation (arriving: the address it goes to, until something is done on the page) and
-// nothing would be lost, that address loads anew, in the new version: the navigation just works (the maintainer's bug
-// list). Otherwise it is said once, with Reload. Never twice in a minute (sessionStorage), so a build missing a file
+// nothing would be lost, that address loads anew, in the new version: the navigation just works.
+// Otherwise it is said once, with Reload. Never twice in a minute (sessionStorage), so a build missing a file
 // does not reload over and over
 let arriving = location.pathname, saidUpdated = false, reloading = false;
 for (const t of ["pointerdown", "keydown", "wheel"]) addEventListener(t, () => { arriving = null; }, { capture: true, passive: true });
@@ -327,10 +327,10 @@ const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[pape
 // A question's sources (History's: the extracts and documents it names, which the paper prints together before a
 // part's questions or above the one naming them; its pieces "source:A", "source:1" …, the index's letters and numbers,
 // a case study, article or shared passage's "source:case"), shown beside it as its sheets are, each drawn as printed
-// (drawSource; the maintainer, 2026-10-28: "a sources panel"): [{n, title, key, keys (its pieces), q, id
+// (drawSource): [{n, title, key, keys (its pieces), q, id
 // ("src:<question>:<letters>"), paper}]. Sources together no taller than a printed page's text (SRC_STACK, the index's
 // sources_h: History's two to four short extracts) are one, "Sources B and C", shown one after another, each under its
-// own printed name (the maintainer's bug list, 2026-10-29)
+// own printed name
 const SRC_STACK = 700;
 const sourcesName = ns => {                                // "Source A", "Sources 1, 2 and 3", "Case study"
   const named = ns.filter(n => n !== "case"), more = named.length > 1 ? `Sources ${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named.length ? `Source ${named[0]}` : "";
@@ -389,7 +389,7 @@ function fullCheck(img) {
   big.onload = () => { img.src = url; };
   big.src = url;
 }
-// A page's text layer (the maintainer, 2026-10-28): the export's runs of text (each a line's stretch in one size: its
+// A page's text layer: the export's runs of text (each a line's stretch in one size: its
 // words, where its baseline starts, its size and printed width, its turn), laid over the page invisibly so that they
 // are selected, copied, found by the browser's Find and read aloud, each at its size (a share of the page's width:
 // the layer's own, cqw, so a zoomed sheet's grows with it) and stretched to its printed width. A sheet's layers are
@@ -418,7 +418,7 @@ function fillSource(desk) {
 }
 // A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
 // that changes (textFit): a zoom step moves 17 boxes, not the data booklet's 4,109 words laid out again (at 2 frames a
-// second: the maintainer, 2026-10-29)
+// second)
 const textFit = new ResizeObserver(es => { for (const { target: l, contentRect: r } of es) if (l.firstChild) l.firstChild.style.transform = `scale(${r.width / l._tw})`; });
 async function fillText(layer) {
   layer.classList.add("on");
@@ -446,7 +446,7 @@ const sheetPage = s => (pg, k) => {
 // a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed.
 // A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag, zoom.js); the course's keep the mouse for
 // their words. A large picture's pixels across (px) let it zoom further (zoom.js docMax). Its zoom, Back to its size,
-// is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be (the maintainer).
+// is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be.
 // Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
 // ("Source B" and its photograph's licence)
 const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-frame"><button class="zm-reset" data-zm="docreset" hidden title="Reset zoom"></button>
@@ -521,7 +521,7 @@ const modeObs = new ResizeObserver(([en]) => {
   if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else measureNav();
 });
 // A page's foot: Qualifications Scotland's wording where the page shows its questions, the start page's own line about
-// the site's content, no wording where no question is shown (the maintainer, 2026-10-26: the wording is kept wherever
+// the site's content, no wording where no question is shown (the wording is kept wherever
 // the original questions are shown); then About, the site's contact address (build.py's CONTACT) and who made it, linked
 // to their GitHub (MAKER). The builder has no
 // foot (its paper carries the wording, as Practice's one-screen page does in its own scroll), and Browse's is under its

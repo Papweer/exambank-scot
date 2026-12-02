@@ -51,8 +51,8 @@ const ED = {
   spaces: [],                                               // answer spaces picked, beside sels: [{key (its piece), i ("own", or its place among the piece's)}], edspace.js
   cellSel: null,                                            // a marking row's cell picked, alone: {k (its row), r, c}, edparts.js
   hideMs: store.get("ed-hidems", false),                   // the marking under each part hidden (the toolbar's Marking), kept in this browser
-  trimSp: store.get("ed-trimsp", true),                    // long answer spaces shown trimmed (Trim Answer Space, right of Marking; on by default:
-                                                            //  the maintainer, 2026-11-06), kept in this browser (edspace.js, spPaint)
+  trimSp: store.get("ed-trimsp", true),                    // long answer spaces shown trimmed (Trim Answer Space, right of Marking; on by default),
+                                                            //  kept in this browser (edspace.js, spPaint)
   spOpen: [],                                               // the pieces whose own space a click on its fold showed whole, till Trim Answer Space is pressed
   drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
 };
@@ -154,9 +154,9 @@ function edCommit() {
 // A marking row is a box round what it holds: after each change each row of its table is its least height (as printed:
 // the bank's question's row, ED.orig; a question of your own: the row as it opened, ED.rowSpace), or, where what its
 // cells hold needs more, that and the cells' bottom margin under it. Where what it holds ends higher than it did (its
-// last line taken out), it is that and the margin, below its least; emptied, no taller than a new row (the maintainer's
-// bug list: a row kept its printed height under what was left). Things may sit over its lines anywhere: only the
-// height follows them. (The maintainer's bug list, 2026-10-26; a row kept the printed space under what it held, so a
+// last line taken out), it is that and the margin, below its least; emptied, no taller than a new row (a row
+// kept its printed height under what was left). Things may sit over its lines anywhere: only the
+// height follows them. (a row kept the printed space under what it held, so a
 // row printed with room to spare carried it all under what was typed.)
 // The margin is the papers' one: the space a row its text fills leaves under it (4.2 to 4.6 pt in nine of ten of
 // Higher Physics' recent rows; the tightest row of a question, in the lower quarter of questions, 4.1 to 4.5 pt in
@@ -229,7 +229,7 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
     const style = edStyle(fk, q), { floor, feet, margin } = edRowSpace(fk, t, style), was = t.rows.slice(), line = edLineRow(style);
     edFeet(t, m => edTall(m, style)).forEach((ft, r) => {   // (nothing ending there: its least, what grew it gone; never under a
       const h = round2(Math.max(Math.min(floor[r], line), ft == null ? (feet[r] == null ? floor[r] : Math.min(floor[r], ED_ROW))   //  line's height
-        : ft < feet[r] - 0.5 ? ft + margin[r] : Math.max(floor[r], ft + margin[r])));   //  unless printed so: the maintainer's bug list, 2026-11-10)
+        : ft < feet[r] - 0.5 ? ft + margin[r] : Math.max(floor[r], ft + margin[r])));   //  unless printed so)
       if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
     });
     if (f.objects.includes(t)) edFollowRows(f, t, was);
@@ -238,7 +238,7 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
 const edLineRow = st => st.size * (st.lf || 1.2) + 2 * ED_CELL_FOOT;   // (a row of one line: a text's, with a cell's room over and under it)
 // A frame's table's rows grown or shrunk: what else the frame holds goes with the line it stands on or under (the rules
 // the papers print as lines of their own, a box's foot) and the frame with its foot, so the marking always holds what it
-// shows (the maintainer, 2026-11-05: its own rules had stayed where they were printed, over what had grown)
+// shows (its own rules had stayed where they were printed, over what had grown)
 function edFollowRows(f, t, was) {
   const ty = t.y || 0, b0 = [ty], b1 = [ty];
   was.forEach((h, i) => b0.push(b0[i] + h));
@@ -255,7 +255,7 @@ function edFollowRows(f, t, was) {
 }
 // A marking row's sections: its table's cells, the main row's columns and the full-width rows under it (Notes, Commonly
 // observed responses), each holding what is placed from its corner. A thing dragged in one joins the cell under the
-// pointer when let go, lit with its name as it goes (the maintainer, 2026-11-05: by the pointer,
+// pointer when let go, lit with its name as it goes (by the pointer,
 // not the thing's corner); the one it joins grows to hold it, the one it left back to its least (edFitRows). A piece's
 // table the same, and a thing of the piece dragged over one of its cells goes into it; one of its cells' let go off
 // every cell goes onto the piece
@@ -276,7 +276,7 @@ function edCellAt(t, x, y) {                                // the cell over a p
   const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(z => z <= v)), e.length - 2), k = tbCover(t)[at(ey, y)][at(ex, x)];
   return k >= 0 ? t.cells[k] : null;
 }
-// Things moved together into a table's cells keep their places to each other (the maintainer's bug list, 2026-11-10: a
+// Things moved together into a table's cells keep their places to each other (a
 // marking row's whole moved into another's went into one cell, each word on a line): each goes into the cell as many rows
 // and columns from the one under the pointer (here) as its own is from the pressed thing's (held at the table's edge);
 // one in no cell, or each when the pressed one is in none, into the pointer's -> the cell for a thing's own (or none)
@@ -633,8 +633,8 @@ function edRect(el, base) {
 }
 // Each object's box with its level (parent: the group's id, or null at the top), the origin its x and y count from
 // (ox, oy: its parent's corner), and a text's baselines (bl), all in px on the sheet. A marking row's table is no thing
-// of its own: what its cells hold is at the row's level, picked as any text is, and it has no box (the maintainer's bug
-// list, 2026-10-26: a marking scheme is a box round its texts, not a table: edFitRows).
+// of its own: what its cells hold is at the row's level, picked as any text is, and it has no box (a marking
+// scheme is a box round its texts, not a table: edFitRows).
 function edBoxes(sf) {
   if (sf.boxes) return sf.boxes;
   const base = sf.el.getBoundingClientRect(), out = [];
@@ -653,7 +653,7 @@ function edBoxes(sf) {
         }
         if (o.t === "text" && !txHasText(o)) Object.assign(b, { x: ox + o.x * sf.s, y: oy + o.y * sf.s, w: o.w * sf.s, h: (o.size || style.size) * (style.lf || 1.2) * sf.s });   // (an empty text: the line it waits on)
         if (o.t === "slot") b.bl = [oy + (o.y + edSlotBase(style)) * sf.s];   // (a letter's, a mark's, a number's line: a text's first snaps onto it,
-                                                                                  //  after a part's letter at edAfterLabel: the maintainer, 2026-11-05)
+                                                                                  //  after a part's letter at edAfterLabel)
         const through = marking && o.t === "table";        // (a marking row's table: not picked, its cells' things at its level)
         if (!through) out.push(b);
         const k = edKids(o);
@@ -803,13 +803,13 @@ function edOpenObj(b, at, how = "point") {                  // a double click or
 // ---------- snapping: guides for a moving box ----------
 // Targets: the other things at the level (their edges and centres, a text's baselines), the piece's column (the
 // number edge, the text edge, the right edge) and, for one thing, where the paper printed it.
-// What a move snaps to: few, where a text starts after its letter first (the maintainer, 2026-11-10: "the most important
+// What a move snaps to: few, where a text starts after its letter first ("the most important
 // snapping is the left edge ... which text should sit up against, on the right of the question number/letter"). On x,
 // the left edge of what moves onto that start (edAfterLabel; not while its letter moves with it), the piece's text edge,
 // its other texts' left edges and the frame's left; a picture, group or table's middle onto the column's (from that
 // start to the frame's right). On y, a text's first line onto a letter's or number's line or another text's in reach;
 // what has no line, its top onto others' tops. Never onto a mark, nor any right edge or a box's middle. A mark moved
-// alone: across, only onto its column (edMarksCol), from far off (the maintainer, 2026-11-10: "snap very heavily").
+// alone: across, only onto its column (edMarksCol), from far off ("snap very heavily").
 function edTargets(sf, moving) {
   const ids = new Set(moving.map(b => b.id)), fk = moving[0].fk, parent = moving[0].parent, lined = moving.some(b => b.bl?.length);
   const xs = [], ys = [];
@@ -852,7 +852,7 @@ function edSlotBase(st) {
   if (!edSlotBases.has(k)) edSlotBases.set(k, CORE.layout.place({ t: "text", x: 0, y: 0, w: 1000, paras: [{ runs: [{ s: "(a)" }] }] }, st)[0]?.baseline ?? st.size * 0.8);
   return edSlotBases.get(k);
 }
-// Where text goes after a part's letter, pt in its piece (the maintainer, 2026-11-05: a snap there): its own label's
+// Where text goes after a part's letter, pt in its piece (a snap there): its own label's
 // right edge and the gap the question's parts leave after theirs (ptGrid), or, with no label of its own, its level's
 // text place; the question's text, after the question's number
 function edAfterLabel(fk) {
@@ -861,8 +861,8 @@ function edAfterLabel(fk) {
   const g = ptGrid(ED.q), d = key === "stem" ? 0 : Math.min(ptDepth(key), PT_MAX), st = ED.q.style || {};
   if (key === "stem") {                                     // (the question's text: after its number as drawn, where its text on the
     const n = fillSlots(ED.q, ED.q.pieces.stem, ED.q.source?.q ?? 1).objects.find(o => o.t === "slot" && o.k === "num" && o._fill);   //  number's line
-    if (!n) return null;                                    //  starts, or the parts' gap after it; not a part's text place: the maintainer,
-    const right = n.x + CORE.layout.width([n._fill], st);  //  2026-11-06. No number in it: none)
+    if (!n) return null;                                    //  starts, or the parts' gap after it; not a part's text place.
+    const right = n.x + CORE.layout.width([n._fill], st);  //  No number in it: none)
     const t = edObjects(fk).filter(o => o.t === "text" && !o.rot && o.x > right - 0.5 && Math.abs(o.y - n.y) < 4).sort((a, b) => a.x - b.x)[0];
     return round2(t ? t.x : right + (g.t[d] - g.r[d]));
   }
@@ -1103,7 +1103,7 @@ function edDragStart(p) {
   }
   p.box = sf.over.querySelector(".ed-selbox");
   p.ones = [...sf.over.querySelectorAll(".ed-selone, .ed-tbsel, .ed-tbl, .ed-tbbar, .ed-tbcorner, .ed-tbadd")]   // (each picked thing's outline, a
-    .map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));                            //  table's lines and bars: moved with it, the maintainer)
+    .map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));                            //  table's lines and bars: moved with it)
   p.room = edRoom(sf, ED.sels);                             // (never wholly off its page)
   p.box0 = p.box && { l: parseFloat(p.box.style.left), t: parseFloat(p.box.style.top) };
   ED.hover = null;
@@ -1137,7 +1137,7 @@ function edDragMove(p, ev, dx, dy) {
 // the pointer (edAddAt), what is under it moved down and the frame grown to hold it all, its texts fitted to the room
 // there (edFitBlock); into a table's cells, each into the cell edCellShift gives, a block for each. A slot belongs to its
 // part and an option to its letter, and what is inside a group is taken out first: picked with what goes, those go back
-// where they were (the maintainer's bug list, 2026-11-10: a mark picked with them had kept them all in their part).
+// where they were (a mark picked with them had kept them all in their part).
 function edDropUnder(p, ev) {
   const from = p.items[0].b.fk, items = p.items.filter(it => it.o.t !== "slot" && it.o.role !== "option" && (edObjects(from).includes(it.o) || edCellOf(from, it.b.id)));
   if (!items.length) return null;
@@ -1443,7 +1443,7 @@ function edKey(ev) {                                        // (in the capture p
 // ---------- actions ----------
 // How far what is picked can go up, left and right, px on its surface: never wholly off its page, ED_ON pt of it (all of
 // it, where it is smaller) kept on the page past its top, left or right edge; down as far as it likes, the page
-// growing (the maintainer, 2026-11-05, in place of no higher than its frame's top)
+// growing (in place of no higher than its frame's top)
 const ED_ON = 8;
 function edRoom(sf, refs) {                                 // -> {up, left, right}
   const bs = sf ? refs.map(r => edBoxOf(sf, r)).filter(Boolean) : [];
@@ -1686,7 +1686,7 @@ function edAddAt(sf, cx, cy) {
   }
   const col = [0, edHolder(fk).w], rows = all, { k, prev, next } = edRowAt(rows, py), between = prev && next ? next.top - prev.bottom : null;   // (lines a text each: a little under 0)
   const x = kind === "q" ? edAfterLabel(fk) ?? edTextEdge(fk) ?? 24.8   // (the question's: where text goes after its letter, as the snap,
-    : edTextEdge(fk, undefined, col) ?? col[0] + 3;                     //  never left of the letter: the maintainer, 2026-11-05)
+    : edTextEdge(fk, undefined, col) ?? col[0] + 3;                     //  never left of the letter)
   const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.top : ED_GAP;
   return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line: edAddLine(prev, next, y),
            move: rows.slice(k).flatMap(r => r.items).filter(i => !edPinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
@@ -1892,7 +1892,7 @@ function edPropsHtml() {
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 // The panels: the question's line at the right panel's top (its details' window: eddetails.js); under it the details
-// of the part worked on (the maintainer's layout, 2026-11-04): the part picked by its name, or the part of what is
+// of the part worked on: the part picked by its name, or the part of what is
 // picked, else the part last worked on (ED.lastPart), or, before any, a word on what to do; under those the parts' list
 // (edparts.js); and what is picked, its settings in the bars' third row ("props")
 const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
@@ -1936,14 +1936,14 @@ function edRefreshChrome() {
   for (const el of $$('[data-ed="group"]:not(.pop-item)')) el.title = ED.showOrig ? "" : noGroup;   // (why it is greyed)
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
-  for (const el of $$('[data-ed="marking"]')) {              // (shown or hidden; hidden too while a part is placed, said so: the maintainer)
+  for (const el of $$('[data-ed="marking"]')) {              // (shown or hidden; hidden too while a part is placed, said so)
     const shown = !ED.hideMs && !ED.placing;
     el.setAttribute("aria-pressed", String(shown));
     el.disabled = ED.placing || ED.showOrig;
     el.title = ED.placing ? "The marking is hidden while you place a part" : "Show or hide the marking under each part";
     el.querySelector(".icon").outerHTML = icon(shown ? "eye" : "eyeoff");
   }
-  for (const el of $$('[data-ed="trimsp"]')) {               // (off: struck through and dimmed, as Marking off: the maintainer)
+  for (const el of $$('[data-ed="trimsp"]')) {               // (off: struck through and dimmed, as Marking off)
     el.setAttribute("aria-pressed", String(ED.trimSp));
     el.querySelector(".icon").outerHTML = icon(ED.trimSp ? "spacefold" : "spacefoldoff");
   }
@@ -1965,7 +1965,7 @@ function edZoom(d) {                                        // the toolbar's −
   edZoomTo(z, desk && edZoomAnchor((desk.left + desk.right) / 2, (top + Math.min(desk.bottom, innerHeight)) / 2));
 }
 // ---------- zoom as the site's pages zoom (zoom.js): Ctrl and the wheel or a trackpad's pinch over the page (Safari's
-// gesture events on a Mac), two fingers on a touch screen, the toolbar's − and + (the maintainer, 2026-11-05: "zoom in
+// gesture events on a Mac), two fingers on a touch screen, the toolbar's − and + ("zoom in
 // the same as anywhere else"). A gesture stretches the page as it goes (a transform about the point under it), and once
 // it stops the page is drawn again at its new size (edZoomTo), the place under that point put back under it ----------
 const edZoomRange = z => Math.min(ED_ZOOMS.at(-1), Math.max(ED_ZOOMS[0], z));

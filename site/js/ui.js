@@ -15,8 +15,7 @@ const PRINT = 4 / 3;                                       // CSS px per pt: a q
 // (docs/courses/subjects.md, "Permission"): the foot of a page showing them, the printed papers' covers and ends, the
 // marking instructions
 const QS_WORDS = "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
-// the start page's, which shows no question: the same sentences, of the site's past-paper content (the maintainer,
-// 2026-10-26)
+// the start page's, which shows no question: the same sentences, of the site's past-paper content
 const SITE_WORDS = "The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
 // A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line in
 // the corner of its sheet, and of its scheme's, says so (drawQuestion and drawScheme give it, sheet places it); a
@@ -481,7 +480,7 @@ function answeredInto(desk, q, answer, opts = {}) {
 // kept, a line naming the rows left out with Show, and one over rows shown anyway with Hide. A label
 // printed in a row left out, or the question's number, goes on the first row drawn under it, on that row's label's line
 // ("(b)" with "(ii)", where "(b) (i)" shared a row). The marking principles for its types of question (a social
-// subject's, its set's: rulesOf) are folded into a like line over it, with Show (the maintainer, 2026-10-29), and drawn
+// subject's, its set's: rulesOf) are folded into a like line over it, with Show, and drawn
 // under that line once shown.
 // A question's marking principles (its course revision's set: principles.json, app.js loadPrinciples): {set, general,
 // types}, each {key ("principle:…"), piece (a frame as a scheme's), style (its scheme style)}; null where its course
@@ -557,8 +556,7 @@ function drawRows(q, keep, { cut = null, shown = [] }) {
 // A label printed in a frame left out ("(b)" of "(b) (i) How many …", (b)(ii) kept), or the question's number, goes on
 // the first frame drawn under it, on that frame's own label's line, as the scheme's rows always did (a question's
 // pieces, its scheme's rows; the builder's too): the frames, those given a slot copied. One printed in a table's column
-// of its own goes in that column of the label's row ("(b)" before "(iii)", not over it: the maintainer's bug list,
-// 2026-10-29). keys: the frames in order; isDrawn(key); keep: the parts kept, lead-ins among them
+// of its own goes in that column of the label's row ("(b)" before "(iii)", not over it). keys: the frames in order; isDrawn(key); keep: the parts kept, lead-ins among them
 function carrySlots(frames, keys, isDrawn, keep) {
   const out = { ...frames }, drawn = keys.filter(isDrawn);
   for (const k of keys.filter(k => !isDrawn(k))) for (const [, , s, cell] of schemeSlots(frames[k]?.objects)) {

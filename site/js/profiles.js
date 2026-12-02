@@ -263,8 +263,8 @@ const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>S
 const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1}${ownNameOf(k) ? ` — ${ownNameOf(k).toUpperCase()}` : ""} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
 const SOCIAL_PAPER = { ...PAPER_BOOK, pages: ["cover", "sections", "end:paper", "pad"] };
 const SOCIAL_SECTIONS = ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."];
-// The social subjects' marking instructions as their papers print them (booklet.js bdSchemePages; the maintainer's bug
-// list, 2026-10-29): a section's name ("Section 1 — Scottish Contexts", Higher Geography's "Section 1 — Physical
+// The social subjects' marking instructions as their papers print them (booklet.js
+// bdSchemePages): a section's name ("Section 1 — Scottish Contexts", Higher Geography's "Section 1 — Physical
 // Environments"; National 5 Geography's one table under no section's heading: ""), and History's each part's heading
 // over its questions ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields its sections, "Section 2
 // — Scotland: independence and kingship, 1249–1334"), lettered in the paper's order

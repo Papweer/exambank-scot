@@ -34,7 +34,7 @@ function bdFit() {
 }
 const bdObs = new ResizeObserver(() => { if (!bdPinch?.live) bdFit(); });   // (a pinch's stretch fitted as it is made)
 
-// The pages zoomed as a question or a sheet is (zoom.js; the maintainer's bug list, 2026-10-29): Ctrl and the wheel or
+// The pages zoomed as a question or a sheet is (zoom.js): Ctrl and the wheel or
 // a trackpad's pinch over them, a pinch on a touch screen (a finger alone scrolls), Safari's gesture; 30 % to 300 %,
 // the point under the pointer or the fingers' middle kept where it is (moved with them): a gesture keeps the pages'
 // point it started on (bdPointAt) and puts it back under its pointer or the fingers, so a long pinch gathers no
@@ -205,7 +205,7 @@ function bdRowPreview(row) {
 }
 
 // ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own; an either/or
-// question's alternatives share its marks equally, half each of two: the maintainer, 2026-10-28) ----------
+// question's alternatives share its marks equally, half each of two) ----------
 function bdTally() {
   const units = {}, kinds = {}, demand = { routine: 0, non: 0 };
   let total = 0;
@@ -300,7 +300,7 @@ function bdExamShow(main, open) {
 }
 function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
-// right), then Exam pages, what the questions use (each sheet and the graph paper: the maintainer, 2026-11-03), Questions
+// right), then Exam pages, what the questions use (each sheet and the graph paper), Questions
 function bdLayout() {
   const L = BD.L, hand = BD.space.size, time = bdTime(), typed = CV.words.time?.trim(), inPaper = C.sheets.filter(s => !s.separate);   // (typed: the cover's own words for it, which the marks no longer reach)
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
@@ -413,8 +413,8 @@ function bdPrintWindow() {
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: BD.pdfFiles === "each"
       ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div></div></div>`;   // (a PDF for each: a menu of the documents, each its own print job)
 }
-// The paper's maps (Geography's Ordnance Survey maps), each a PDF of its own at its printed size (the maintainer's
-// decision, docs/courses/subjects.md#decisions): listed under the documents, never printed with them on A4
+// The paper's maps (Geography's Ordnance Survey maps), each a PDF of its own at its printed size
+// (docs/courses/subjects.md#decisions): listed under the documents, never printed with them on A4
 const bdMaps = () => bdSupps().filter(x => x.s.map);
 function bdMapsHtml() {
   const maps = bdMaps(), cm = pt => Math.round(pt / 72 * 2.54);
@@ -513,7 +513,7 @@ const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(C.byI
   `<button class="btn sm ghost${danger ? " danger" : ""}" ${bdActAttrs(id, act)} title="${l}" ${ok ? "" : "disabled"}${on == null ? "" : ` aria-pressed="${on}"`}>${icon(ic)}<span class="lbl">${word}</span></button>`).join("")}`;
 const bdSpaceEl = key => { const [id, part] = key.split("|"); return $(`.bd-space[data-item="${id}"][data-part="${part}"]`); };
 // how much more a space can take: down to the foot of its page, the parts after it then going to the next page
-// (bdOverflows: the maintainer's bug list, 2026-10-29); a working space inside a part only down to the rest of its
+// (bdOverflows); a working space inside a part only down to the rest of its
 // question there (a part is not split)
 const bdUnder = key => {                                   // the room under its question's blocks on its page
   const el = bdSpaceEl(key), id = el.dataset.item;
@@ -721,8 +721,8 @@ function bdUndo(dir) {
   Object.assign(H, { snap: sn, sig: bdSig() });
   redraw();
 }
-// Undo and Redo in the site's bar while the builder is open, on a tablet or a desktop (a phone has no room for them:
-// the maintainer, 2026-11-03), each greyed with nothing to take back or bring back
+// Undo and Redo in the site's bar while the builder is open, on a tablet or a desktop (a phone has no room for
+// them), each greyed with nothing to take back or bring back
 function bdBarTools() {
   const box = $("#nb-tools");
   if (!box) return;
@@ -773,7 +773,7 @@ function renderBuild(main) {
   const summary = all.length ? `${plural(all.length, "question")} · ${bdSummaryMarks(all)} · ${plural(pageCount, "page")}` : "";
   const x = cls => iconbtn("x", "Close", 'data-act="bd-close"', `bd-x ${cls}`);
   // over the pages, what they show as one switch, the panels' buttons beside it where those are closed; the zoom and
-  // pages across in the canvas's corner at their foot (the maintainer, 2026-11-04)
+  // pages across in the canvas's corner at their foot
   const add = `<button class="btn narrow-only" data-act="bd-addq" title="Add questions">${icon("plus")}<span class="lbl">Add<span class="bd-addmore"> questions</span></span></button>`;
   const head = `<div class="bd-head"><div class="bd-hpanels">${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side" title="Contents"' })}${add}</div>
       ${all.length ? `<div class="bd-views">${tabs(bdShows(), bdViewOn(), "bd-jump", "choice bd-jump")}</div>` : ""}
@@ -823,7 +823,7 @@ function renderBuild(main) {
 // Every change draws the pages again, and a question's blocks were most of that (a full exam's 68 pages: 57 of 71 ms
 // placing them, on the laptop, 2026-11-03). So the pages are made whole but for their questions' drawings, each block
 // its box at its place and size; the blocks in view, and a screen round them, are drawn at once, the rest a few at a
-// time after, in the background, a newer drawing of the pages ending an older's (the maintainer's choice).
+// time after, in the background, a newer drawing of the pages ending an older's.
 // bdDrawAll draws what is left at once; BD.eager draws everything as the pages are made, as before.
 const bdDrawBlock = ([wrap, b]) => { if (wrap.isConnected && !b.el) wrap.prepend(bdBlockEl(b)); };
 function bdDrawLater() {
@@ -1046,7 +1046,7 @@ document.addEventListener("click", ev => {
     case "bd-printclose": BD.docs = BD.pdfJob = null; return bdCloseLayer();
     case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
     case "bd-printmenu": return openPop(t, `<div class="pop-list">${BD.docs.filter(x => BD.printing.has(x.key)).map(x => popItem(`data-act="bd-printone" data-key="${x.key}"`, `Print ${bdPrintName(x)}`, "print")).join("")}</div>`);
-    case "bd-printone": closePop(); return bdPrint([d.key]);  // (one document, the window open for the next: the maintainer's bug list)
+    case "bd-printone": closePop(); return bdPrint([d.key]);  // (one document, the window open for the next)
     case "bd-pdffiles": BD.pdfFiles = d.v; return bdPrintWindow();
     case "bd-pdfgo": return bdDownloadPdf();
     case "bd-mappdf": return bdMaps()[+d.v] && bdMapPdf(bdMaps()[+d.v]);

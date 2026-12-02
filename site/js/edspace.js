@@ -2,30 +2,30 @@
 // `space` and `space_style`; the question's own where it has no parts), and those inside a piece with more of it after
 // them (the piece's `spaces`, a note over some: "Space for working"). Each is drawn as the paper prints it, blank, ruled
 // or boxed (a part's own: paper.js's bdSpaceInk; one inside a piece: renderPiece), and is a thing on the page as any
-// other (the maintainer, 2026-11-05): a faint outline where it is, pointed at the outline the
+// other: a faint outline where it is, pointed at the outline the
 // others get; a click picks it, its outline, its name and a grip on its foot shown only then, its settings in the
 // settings row (Blank, Lines or Box, its size in lines, Delete); only a space picked is dragged. Shift (or Pick several)
 // adds one to what is picked, things or spaces, or takes it away, and a rectangle drawn takes in those inside it
-// (`ED.spaces`, beside `ED.sels`: the maintainer); several picked, Delete takes them all away. Its grip makes it taller or shorter by whole lines (a
+// (`ED.spaces`, beside `ED.sels`); several picked, Delete takes them all away. Its grip makes it taller or shorter by whole lines (a
 // ruled space's pitch, else the paper builder's half line, BD_SNAP); the space itself dragged moves it up or down
-// between the rows of its piece, its note with it (the maintainer: "so that you can place them in the middle of a
-// question"): under the last row it is the part's own, anywhere else one inside, what is under it moved down by it
+// between the rows of its piece, its note with it (to place them in the middle of a
+// question): under the last row it is the part's own, anywhere else one inside, what is under it moved down by it
 // (spShift). ↑ and ↓ move it a place, Delete takes it away. More are added as any other thing (the toolbar's Answer
-// space, then a click: the maintainer), three ruled lines, between the rows clicked or as the part's own under the
+// space, then a click), three ruled lines, between the rows clicked or as the part's own under the
 // last (in a course answered in a booklet only its own, never ruled there). A new ruling is the SQA's (Computing Science's 1,055 ruled
 // spaces: the first line 24.87 pt under the top, every 27.37 pt, as far from the last line to the foot; a box 11.67 pt
 // under the top and 24.85 over the foot; from the part's text edge to 19.3 pt short of its piece's width) ----------
 const SP = { first: 24.87, pitch: 27.37, top: 11.67, pad: 24.85, edge: 19.3, max: 690 };
-// A long one shown trimmed (Trim Answer Space, right of Marking, on by default: the maintainer, 2026-11-06): its top and
-// foot, a torn fold of SP_FOLD between, SP_TRIMMED pt in all (the maintainer: smaller than 98), the sheet as much
+// A long one shown trimmed (Trim Answer Space, right of Marking, on by default): its top and
+// foot, a torn fold of SP_FOLD between, SP_TRIMMED pt in all (smaller than 98), the sheet as much
 // shorter; the paper and its size keep it whole. Only a part's own: the sheet's foot, nothing under it in its piece (one
 // inside would move what is under it: 56 of the bank's are over 120 pt, against 17,358 parts' own). Its name and size on
-// the fold; a click there shows it whole (`ED.spOpen`, its piece's key, till Trim Answer Space is pressed again: the
-// maintainer)
+// the fold; a click there shows it whole (`ED.spOpen`, its piece's key, till Trim Answer Space is pressed
+// again)
 const SP_TRIMMED = 68, SP_FOLD = 16;
 const spLong = h => ED.trimSp && h > SP_TRIMMED + 30;      // (one Trim Answer Space trims, unless shown whole)
 // its top and foot kept, [over the fold, under it]: as much of its ruling shown on each side past its own printed margin
-// (a box's 11.67 pt over it and 24.85 under it, the maintainer: its sides as long over the tear as under it; a ruling's
+// (a box's 11.67 pt over it and 24.85 under it: its sides as long over the tear as under it; a ruling's
 // first line and its last's distance from the foot; a blank one's halves), at least 3 pt of it
 function spKeeps(h, st) {
   const last = st?.k === "lines" ? st.first + Math.floor((h - 1 - st.first) / st.pitch) * st.pitch : 0;
@@ -368,7 +368,7 @@ function spPointerMove(ev) {
     const h = spSnap(d.h0 + (ev.clientY - d.y + scrollY - d.y0) / d.s, d.st);
     if (h === d.h) return;
     d.h = h;
-    if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);        // (drawn as it will stay: trimmed, its size alone grows or shrinks, the maintainer)
+    if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);        // (drawn as it will stay: trimmed, its size alone grows or shrinks)
     else { spSetH(d.ref, ED.q, h); edRefresh(); }           // (one inside: drawn again as it goes, one step at its end)
     return;
   }

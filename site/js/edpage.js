@@ -1,4 +1,4 @@
-// The editor's page (/<course>/edit/<id>; docs/site/editor.md, laid out round by round by the maintainer, 2026-11-04):
+// The editor's page (/<course>/edit/<id>; docs/site/editor.md):
 // under the site's bar, the editor's own. Its first row: where it was opened from and the question's name; at the right
 // Undo and Redo, Versions, ⋯ (Show original, Discard changes), whether it is saved, and Save. The second, the toolbar:
 // the things to add, by name; at the right the tools for what is picked, Snap and the zoom. A third, as far as the
@@ -110,7 +110,7 @@ function renderEdit(main, id) {
 }
 // The title: the question's name where it has one, else what it is called (a bank question's, "· a copy"); a click on it
 // renames it, an Enter or a click away keeping the name, Esc not, an empty one its name as made (meta.summary: an edit
-// like any, undone and saved with it; the maintainer, 2026-11-05)
+// like any, undone and saved with it)
 const edDefaultTitle = () => { const e = C.byId[ED.id]; return e.local ? bkDefaultLabel(e, true) : `${longLabel(e)} · a copy`; };
 const edTitleText = () => bkName(ED.q) || edDefaultTitle();
 function edRename() {
@@ -138,8 +138,8 @@ function edRename() {
 const edTitleBtn = () => `<button class="ea-tname" data-ed="rename" title="Rename the question">${esc(edTitleText())}</button>`;
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const ED_ALIGNS = [["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]];
-// The text's tools, in the bars' third row while a text is typed in, in place of what is picked (the maintainer,
-// 2026-11-05: not the toolbar; a click away or Esc ends typing: no Done, the maintainer); x² and x₂, a formula in the
+// The text's tools, in the bars' third row while a text is typed in, in place of what is picked (not
+// the toolbar; a click away or Esc ends typing: no Done); x² and x₂, a formula in the
 // line and a symbol, as the toolbar's Add buttons are, an icon with a plus and a name (Inline
 // formula and Symbols, set apart from Size and colour, Aa, by a line), the alignment one button whose menu holds the
 // four (txAlignHtml)
@@ -270,7 +270,7 @@ addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftF
 // ---------- keeping it: saving, the draft, Cancel ----------
 const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
 // Unsaved till a Save: changes, or a question New question made never saved (its record kept at once, no version yet);
-// a red dot, a green one once saved (the maintainer, 2026-11-05)
+// a red dot, a green one once saved
 const edUnsaved = () => edDirty() || (edMadeNow === ED.id && !BK.recs.get(ED.id)?.versions.length);
 function edStatus() {                                       // [text, kind]: what the page says of saving
   const e = C.byId[ED.id];

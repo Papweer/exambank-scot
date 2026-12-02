@@ -123,7 +123,7 @@ const bkQuestionKey = (id, course) => `${course}/${id}`;
 function bkDraft(id, course) { return BK.drafts.get(bkQuestionKey(id, course)) || null; }
 function bkSetDraft(id, course, draft, leaving = false) { const key = bkQuestionKey(id, course); BK.drafts.set(key, draft); return leaving ? bkLeave("drafts", key, draft) : bkWrite("drafts", s => s.put(draft, key), { key }); }
 function bkDropDraft(id, course, leaving = false) { const key = bkQuestionKey(id, course); if (!BK.drafts.delete(key) && !(leaving && BK.writing.has(`drafts ${key}`))) return Promise.resolve(true); return leaving ? bkLeave("drafts", key, null) : bkWrite("drafts", s => s.delete(key), { key }); }
-// The browser asked to keep this site's storage only from a Save button (the maintainer, 2026-11-05: the whole site), a
+// The browser asked to keep this site's storage only from a Save button (the whole site), a
 // question's or a paper's, and on restoring a backup: the browser asks once, later calls answered at once
 const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
 
@@ -220,8 +220,8 @@ function bkSync(id, listed = true) {                        // one of yours on t
 const bkList = () => { C.mine = [...BK.recs.values()].filter(r => r.q.course === C.id).sort((a, b) => b.q.modified.localeCompare(a.q.modified)).map(r => C.byId[r.q.id]); };
 onCourse(() => { for (const id of new Set([...BK.recs.keys(), ...Object.keys(C.byId).filter(id => C.byId[id].local)])) bkSync(id, false); bkList(); });
 const bkCopiesOf = id => (C.mine || []).filter(e => e.from === id);
-// what a question of yours is called: the name you gave it (meta.summary: the editor's title, My library's Rename; the
-// maintainer, 2026-11-05), else a copy by the question it came from, yours by its first words (bkDefaultLabel)
+// what a question of yours is called: the name you gave it (meta.summary: the editor's title, My library's
+// Rename), else a copy by the question it came from, yours by its first words (bkDefaultLabel)
 const bkCut = (words, long) => words.length > (long ? 80 : 34) ? `${words.slice(0, long ? 78 : 32).replace(/\s+\S*$/, "")}…` : words;
 const bkName = q => (q?.meta?.summary || "").trim();
 function bkLabel(e, long) {
@@ -383,7 +383,7 @@ async function bkTake(qs, course, versions = {}) {
     courses[own] = (courses[own] || 0) + 1;
     added++;
   }
-  if (added) bkKeep();                                      // (a backup restored asks too: the maintainer, 2026-11-05)
+  if (added) bkKeep();                                      // (a backup restored asks too)
   return { map, added, refused, courses };
 }
 function bkVersionsOf(q, list) {                            // a backup's versions of a question: those that pass as the question does

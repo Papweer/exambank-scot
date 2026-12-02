@@ -1,11 +1,11 @@
-// Looking closer (the maintainer, 2026-10-28): a question zooms in place, a sheet as a PDF reader does, and a view of
+// Looking closer: a question zooms in place, a sheet as a PDF reader does, and a view of
 // questions goes full screen.
 // ---------- a question zooms in place (tried beside a window, kept alone) ----------
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it inside its own box, the page staying
 // still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap zooms in
 // or back. The box grows with the zoom into the room beside it, to its container's width (Practice's one column, a
-// question's page), and a short question's into the room under it in view, to the foot of what scrolls it (the
-// maintainer, 2026-10-29), the point under the pointer or the fingers staying where it is. The
+// question's page), and a short question's into the room under it in view, to the foot of what scrolls it,
+// the point under the pointer or the fingers staying where it is. The
 // content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and scale, which act
 // outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and vector figures, stay
 // sharp. A zoom goes with a redraw, except Practice's question drawn again as it is answered (zmCarry).
@@ -52,7 +52,7 @@ function zmWrite(v) {                                      // the shift held so 
   const r = $(":scope > .zm-reset", v.box);
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
 }
-// Zoomed, a drag and the wheel are one movement (the maintainer, 2026-11-10: dragged up, the page's scroll could not
+// Zoomed, a drag and the wheel are one movement (dragged up, the page's scroll could not
 // reach its foot): the question moves by d (px) as far as its content goes, and what is left scrolls what holds it
 function zmPan(v, d) {
   const t0 = [...v.t];
@@ -101,11 +101,10 @@ document.addEventListener("click", ev => {
 // every page larger together, the doc's width its zoom (1 to 5, a map further: docMax), and its panel scrolls both
 // ways through them, the point under the fingers or the pointer staying where it is; a finger alone scrolls as ever.
 // Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is
-// dragged about by the mouse too, as a question is (the maintainer, 2026-10-29); the course's sheets keep the mouse for
+// dragged about by the mouse too, as a question is; the course's sheets keep the mouse for
 // their words. While a pinch or the wheel goes on, the doc is only stretched (docLive: a transform, its pages drawn
 // once and scaled, blurred a moment, as a PDF reader's), and the zoom is made once it rests (docSettle: the width, its
-// pages in view drawn sharp, its words fitted), 200 ms after the last step or as the fingers lift (the maintainer,
-// 2026-10-29).
+// pages in view drawn sharp, its words fitted), 200 ms after the last step or as the fingers lift.
 const docOf = target => target.closest?.(".sp-doc");
 function docScroller(doc, axis) {                         // what scrolls it across (its panel) or down (its panel, or the page)
   for (let el = doc.parentElement; el; el = el.parentElement) {
@@ -115,7 +114,7 @@ function docScroller(doc, axis) {                         // what scrolls it acr
   return document.scrollingElement;
 }
 // how far a sheet zooms: five times, or a large picture (a map: 4,600-7,400 px) until one of its pixels is two CSS
-// pixels across (the maintainer, 2026-10-29: past 500%), 17 to 27 times in a column 540 px wide
+// pixels across (past 500%), 17 to 27 times in a column 540 px wide
 const docMax = doc => Math.max(5, 2 * (+doc.dataset.px || 0) / (doc.offsetWidth / (doc._k || 1)));
 function docSize(doc, k) {                                 // its width its zoom k, and its Back to its size
   doc._k = k;

@@ -389,7 +389,7 @@ function txKeydown(ev) {                                    // keys while typing
 // ↑ and ↓: the line above or below, wrapped or not and across paragraphs, at the same place across (the place the first
 // press left from, kept while they are pressed again); on the first line the text's start, on the last its end, as
 // Kate does. The browser's own move went by its layout of the copy's lines, each set where ours is: Firefox's took the
-// caret to the text's start (the maintainer's bug list, 2026-10-27).
+// caret to the text's start.
 function txVertical(d, extend) {
   const o = txObj();
   if (!o) return;
@@ -494,7 +494,7 @@ function txCeRender() {                                     // the lines as the 
       wordsBefore = "s" in r;
       if ("tex" in r) {                                     // (a formula: its box no height on the line, its drawing hung from the baseline
         const mb = mathsBox(r, sz);                         //  as the page draws it: one taller than the line moved its words down as
-                                                            //  typing began, the maintainer 2026-11-05)
+                                                            //  typing began)
         const place = `height:${mb ? mb.h + mb.d : sz}px;bottom:${-(mb?.d || 0)}px`, [before, after] = txFormulaFree(L.atoms, soft, s0);
         const edge = (side, free) => free ? `<b class="ed-cemb ${side}" style="${place}"></b>` : "";   // (where a click puts the caret: txCeEdge)
         return `${guard}<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="${place}">${mb?.svg || ""}</i>${edge("l", before)}${edge("r", after)}</span>`;
@@ -842,7 +842,7 @@ function txFormula(target) {                                // target: null (a n
   }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor failed to load. Edit the LaTeX below instead.</span>`; $(".ed-fxlatex", pop).open = true; });
   txFxKeys(pop);
 }
-// Where the formula editor stands (the maintainer, 2026-11-03). With a mouse: clear of the formula, under
+// Where the formula editor stands. With a mouse: clear of the formula, under
 // it where it fits, else over it; where neither holds it, the page scrolled to bring the formula up under the editor's
 // bar, then under it; beside it only where no height does. On a touch screen: over the page, from the editor's bar to
 // the keyboard (the system's, or MathLive's formula keyboard), as wide as the screen, the formula left under it.
@@ -918,7 +918,7 @@ function txFxInsLatex(t) {                                  // (the field not lo
   src.focus();
   txFxPreview();
 }
-// The formula as typed goes into the question at once (the maintainer's bug list, 2026-10-26), with each
+// The formula as typed goes into the question at once, with each
 // change that typesets: a new one placed (or put in at the caret) with its first, then changed in place; one left with
 // a gap or a mistake keeps its last good form. The session is one undo step (FX.snap0, FX.undo0: the question and its
 // undo list as it opened). Done, Enter, a click outside, another popover, the site's mode changing or leaving the page

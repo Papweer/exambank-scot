@@ -162,7 +162,7 @@ function lbDeleteNow(keys) {
     setActiveNav(); bdKeepNow(); redraw();
   }, "Undo", true);                                        // (the Undo stays until it is closed)
 }
-// A question of yours renamed (its ⋯'s Rename: the maintainer, 2026-11-05), as a paper is: in a window, empty for its
+// A question of yours renamed (its ⋯'s Rename), as a paper is: in a window, empty for its
 // name as made; the editor's copy of it, if it is the one last opened there, named with it
 function lbRenameQuestion(id) {
   const e = C.byId[id];

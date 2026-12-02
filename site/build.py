@@ -82,7 +82,7 @@ APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses
                                                                  #  nothing of a course (Practice's set, marking and results, About the same in every course).
                                                                  #  Not robots.txt: a blocked page already found stays in the results, its noindex unread
 LAUNCHED = True                                                  # launched 2026-11-13; before, every answer said noindex (X-Robots-Tag), so search
-                                                                 #  engines kept the first deploys out (the maintainer, 2026-10-26)
+                                                                 #  engines kept the first deploys out
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
 # the site's own scripts runs whatever a page holds (inline styles, the themes' and the drawings', and data
 # and blob pictures are the site's own), no MIME sniffing, the address kept to the site, and HTTPS only for a year, www
@@ -95,7 +95,7 @@ SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; s
 ROOT_HEADING = "Past paper questions for N5, Higher and Advanced Higher"   # the site's start page's words: the app's (SITE.start)
 ROOT_TEXT = "Sorted by topic, each with its marking scheme. Find them, practise them, or build your own papers."   # and start_page's
 DESCRIPTION = ("Past paper exam questions for Scottish National 5 (N5), Higher (H) and Advanced Higher (AH) courses. "
-               "Find questions by topic, practise and build custom papers from them.")   # (the site's description, for search results and shared links: the maintainer's words)
+               "Find questions by topic, practise and build custom papers from them.")   # (the site's description, for search results and shared links)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
 # outline, so no font is needed), on a 24-unit square: the sheet filled and outlined (2 units, round), the fold a line
 # in the background's colour carried past the sheet's edges, the e filled in it too. The bar draws it in the colour
@@ -121,7 +121,7 @@ MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts"
 QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
 PDFLIB = [("pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"), ("@pdf-lib/fontkit/dist/fontkit.umd.min.js", "fontkit.umd.min.js")]
 UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata",
-            "Comic Neue": "comic-neue", "IBM Plex Mono": "ibm-plex-mono"}   # (Comic Neue for Comic Sans, which is Microsoft's: the maintainer, 2026-10-27)
+            "Comic Neue": "comic-neue", "IBM Plex Mono": "ibm-plex-mono"}   # (Comic Neue for Comic Sans, which is Microsoft's)
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
@@ -868,7 +868,7 @@ def write_icons(out):
 
 # ---------- the cards a shared link shows (og:image): each course's, and the start page's for every other address (a
 # question's too: what shows a link reads no script). Dark as the logo, the course's name, what it holds and its
-# figures on the left, a stack of papers on the right (the maintainer's choice of mock-ups, 2026-11-14), drawn as an SVG
+# figures on the left, a stack of papers on the right, drawn as an SVG
 # with its words as outlines of IBM Plex Sans (the pages' first font), and made a PNG as the icons are
 CARD_W, CARD_H = 1200, 630
 CARD_FONT = ROOT / "node_modules" / "@fontsource" / "ibm-plex-sans" / "files"

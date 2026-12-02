@@ -10,8 +10,8 @@
 const bdFormat = () => C.profile.booklet;
 const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
 const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
-// a course's sheet in the paper: each in only when put in, by its own switch (a new paper is a test: the maintainer,
-// 2026-11-03). One the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is never
+// a course's sheet in the paper: each in only when put in, by its own switch (a new paper is a
+// test). One the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is never
 // in it: the covers name it, and the Print window offers it as a document of its own (bdDocs)
 const sheetOn = id => !!BD.L.sheets[id] && !C.sheets.find(s => s.id === id)?.separate;
 
@@ -862,13 +862,13 @@ function bdSchemePages() {
       const q = C.q[id], rows = bdSchemeRows(id), u = C.byId[id].unit;
       turn(bdWide(id));
       const head = rows.length ? parseFloat(bdScheme(id, { rows: [rows[0].k] })?.style.height || 0) - rows[0].h : 0;   // (its header row as drawn)
-      // a part's heading over the first of its questions where the course prints them (History's PART A — …: the
-      // maintainer's bug list, 2026-10-29), its parts lettered in the paper's order
+      // a part's heading over the first of its questions where the course prints them (History's PART A — …),
+      // its parts lettered in the paper's order
       if (!units.includes(u)) units.push(u);
       const part = F.msPart && u && u !== C.byId[written[qi - 1]]?.unit ? F.msPart(units.indexOf(u), C.tax.units[u] || u) : null;
       const sec = qi === 0 && !mc.length && sectioned() ? (F.msSection ? F.msSection(g) : bdSecName(g)) : "";   // (none where the papers name none)
       const heads = (sec ? 14 + 12 : 0) + (part ? 14 + 12 : 0);
-      // where the last ended when the whole of it fits there (the maintainer, 2026-10-27), its rows joining the question's
+      // where the last ended when the whole of it fits there, its rows joining the question's
       // above as one table (as Computing Science's print), else on a new page under its section's heading and its header
       const later = qi > 0 || gi > 0 || mc.length > 0, after = page.items.at(-1), follows = later && !!after?.item && !heads;
       const tall = sum(rows, r => r.h), whole = follows ? tall - after.gap : heads + head + tall;

@@ -7,10 +7,10 @@
 // cover.js, pdf.js).
 
 // A new paper is a test: the exam's pages (covers, the answer grid and its instructions, blank pages to a booklet's
-// fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question (the maintainer,
-// 2026-11-03); Exam pages in Layout turns the exam's on at once
+// fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question;
+// Exam pages in Layout turns the exam's on at once
 const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false, edges: false, relabel: true, source: false,
-                    grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
+                    grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page)
 const BD = {
   title: "Untitled paper",
   zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)

@@ -81,8 +81,8 @@
    as any thing: outlined when pointed at; picked, its outline, its name and its grip (dragged only then) ---------- */
 .ed-spink { position: absolute; left: 0; width: 100%; pointer-events: none; }
 /* a long one trimmed (Trim Answer Space): its top and foot, cut from its ruling, a fold between them, torn across; at
-   its middle its name and size, a click on them showing it whole, or on one shown whole trimming it again (.ed-spunfold:
-   the maintainer, 2026-11-06); the rest of the fold picks it as the rest of it does */
+   its middle its name and size, a click on them showing it whole, or on one shown whole trimming it again (.ed-spunfold);
+   the rest of the fold picks it as the rest of it does */
 .ed-spcut { position: absolute; left: 0; width: 100%; overflow: hidden; }
 .ed-spunfold { position: absolute; left: 50%; z-index: 1; display: flex; align-items: center; padding: 0; transform: translateX(-50%);
   border: 0; background: none; pointer-events: auto; cursor: pointer; }
@@ -92,14 +92,14 @@
 .ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first; */
 .ed-spaces:has(> .ed-sp.on) { z-index: 3; }                 /*  one picked, nothing else is: over it, its name never under a "Type here") */
 /* its outline and the place a click takes it start --sp-gap under its top, so neither touches the text over it, and
-   its name is inside it, never over that text (the maintainer, 2026-11-05: it touched and got in the way); the ruling
+   its name is inside it, never over that text (it touched and got in the way); the ruling
    in it where it prints */
 .ed-sp { --sp-gap: 8px; position: absolute; pointer-events: none; }
 .ed-sp::before { content: ""; position: absolute; left: 0; right: 0; top: var(--sp-gap); bottom: 0; pointer-events: auto; }   /* (where a click takes it) */
 .ed-sp.ed-spzero::before { top: -6px; bottom: auto; height: 12px; }   /* (none yet: a strip on its line) */
-.ed-sp::after { content: ""; position: absolute; inset: var(--sp-gap) -2px -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint, the maintainer) */
+.ed-sp::after { content: ""; position: absolute; inset: var(--sp-gap) -2px -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint) */
 .ed-sp.ed-spzero::after { inset: -2px; }
-/* striped inside, picked or not: a space kept free (the maintainer, 2026-11-05); on the outline's
+/* striped inside, picked or not: a space kept free; on the outline's
    layer, which takes no clicks; grey, the paper being light in every scheme */
 .ed-sp:not(.ed-spzero)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='%239ca0b0' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E"); }
 .ed-sp:hover:not(.on)::after { border-color: var(--overlay1); }
@@ -296,8 +296,7 @@ body.ed-dragging .ed-tag { display: none; }
 @media (pointer: coarse) { .ed-num input, .ed-details select { font-size: 16px; } .ed-num { height: var(--ctl); } }   /* (iOS zooms into smaller fields) */
 /* the editor's switch (a .tabs of choices): a small control's height, as the fields and buttons beside it are, each
    choice padded as the site's own small switch (.tabs.choice); across a panel its choices share the width, a long name
-   cut short where the panel is narrow. It had 2 px either side, which ran a switch sized to its words together (the
-   maintainer: "ugly with its margins") */
+   cut short where the panel is narrow. It had 2 px either side, which ran a switch sized to its words together) */
 .ed-seg { display: flex; width: 100%; }
 .ed-seg button { flex: 1; min-width: 0; height: calc(var(--ctl-sm) - 4px); padding-inline: calc(var(--ctl-sm) * .36); overflow: hidden; text-overflow: ellipsis; }
 .ed-nudge, .ed-align { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -314,7 +313,7 @@ body.ed-dragging .ed-tag { display: none; }
 
 /* ---------- the page: under the site's bar, the editor's bar and toolbar; the question; the panel ---------- */
 .main.ea-main-page { padding: 0; }
-/* the third row as far as the panel, which comes up beside it (the maintainer's bug list, 2026-11-10: the room on the
+/* the third row as far as the panel, which comes up beside it (the room on the
    right the panel's): the bar painted, and its rows taking clicks, all but there, so the panel shows and takes its own;
    the rows meet, a click between them never reaching the page under the bar */
 .ea { --ea-side: 300px; }
@@ -340,9 +339,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-group { display: inline-flex; align-items: center; gap: 1px; }
 .ea-tools .btn.ghost { color: var(--text); padding-left: 7px; padding-right: 8px; }
 .ea-bar :is(.btn, .iconbtn):disabled { opacity: .45; }
-/* the text's tools in the third row while a text is typed in, in place of what is picked (the maintainer, 2026-11-05: not
+/* the text's tools in the third row while a text is typed in, in place of what is picked (not
    the toolbar); typing, the tools for picked things out of the way and Undo and Redo the text's own, in the same place
-   (the maintainer's notes, 2026-11-04) */
+ */
 .ea-bar:not(.ea-typing) :is(.ea-text, .ed-tnote, .ea-typehint) { display: none; }
 .ea-bar.ea-typing .ea-pick { display: none; }
 .ea-typehint { color: var(--overlay1); white-space: nowrap; }
@@ -358,14 +357,14 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-alignpop { width: auto; min-width: 0; }
 .ed-wallsbtn { gap: 4px; }
 .ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
-/* Marking: a floating button at the page's lower right corner, in view as the page scrolls (the maintainer, 2026-11-05:
-   out of the toolbar), Trim Answer Space right of it (2026-11-06); a line of no height after the page, held above the window's
+/* Marking: a floating button at the page's lower right corner, in view as the page scrolls (out
+   of the toolbar), Trim Answer Space right of it; a line of no height after the page, held above the window's
    foot, the buttons over it */
 .ed-floatms { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: flex-end; gap: 8px; height: 0; padding-right: 14px; pointer-events: none; }
 .ed-floatms .ed-msbtn { pointer-events: auto; transform: translateY(calc(-100% - 12px)); background: var(--base); color: var(--text);
   box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ed-floatms .ed-msbtn[aria-pressed="false"] { color: var(--subtext0); }
-.ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone, the maintainer) */
+.ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone) */
 .ea-drawers { display: none; align-self: center; gap: 6px; }
 /* what is picked: its settings, the bars' third row (Layout ▾, Reset, Duplicate, Delete at its right) */
 /* its room one line, kept picked or not: the page under the bars never moves as something is picked, so a click again,
@@ -387,7 +386,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props .ed-alignseg .icon { width: 16px; height: 16px; }
 .ea-props .ed-pacts { padding: 0; border: 0; }
 .ea-props .hint { margin: 0; font-size: .86em; }
-.ea-props details.ed-fold { position: relative; }   /* (Layout's panel under its button, not the bar's corner: the maintainer, 2026-11-06) */
+.ea-props details.ed-fold { position: relative; }   /* (Layout's panel under its button, not the bar's corner) */
 .ea-props details.ed-fold > summary { display: inline-flex; align-items: center; gap: 4px; height: var(--ctl-sm); margin: 0; padding: 0 10px; border-radius: var(--r-btn); list-style: none;
                                       background: var(--surface0); color: var(--text); font-size: 13px; }
 .ea-props details.ed-fold > summary::-webkit-details-marker { display: none; }
@@ -400,14 +399,14 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .ea-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--ea-side); gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
 .ea-desk .desk { min-height: 60svh; padding: 18px 12px; }
-/* the question kept in its pane, the lighter ground (the maintainer, 2026-11-05): what is wider (zoomed in, a picture past
+/* the question kept in its pane, the lighter ground: what is wider (zoomed in, a picture past
    the paper) scrolled across in it, from its left; nothing drawn over the bars, the panel or the page's foot */
 .ed-desk { overflow-x: auto; overflow-y: hidden; }
 .ed-stack { align-items: safe center; }
 /* the column at the right, its top the third row's (edPageChrome's --ea-top-h): the details' panel over the parts'. The
    parts' as tall as the details leave room for, never under half the column, the details scrolled in their panel first
    (their height kept by edSideObs: a grid's rows share a column only of a height set, in Firefox): so a long part's
-   details never push the list away (the maintainer's bug list, 2026-11-10), and a long list never scrolls with room
+   details never push the list away, and a long list never scrolls with room
    under it (2026-11-11) */
 .ea-side { --ea-side-h: calc(100dvh - var(--under-nav) - var(--ea-top-h, 96px) - 16px);
            position: sticky; top: calc(var(--under-nav) + var(--ea-top-h, 96px)); margin-top: calc(var(--ea-top-h, 96px) - var(--ea-bar-h, 96px) - 16px);
@@ -461,7 +460,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-top .dt-topline { flex-wrap: wrap; }
 .dt-top .dt-topline > span:not(.dt-tmore) { order: 3; flex: 1 1 100%; white-space: normal; }   /* (the panel's width: its facts under it, whole) */
 .ea-side .ed-phead { flex-direction: row; align-items: center; gap: 8px; min-height: var(--ctl-sm); }   /* (its name as the site's panels' titles, its
-   marks at its right: the maintainer's bug list, 2026-11-10) */
+   marks at its right) */
 .ea-side .ed-phead b { flex: 1; min-width: 0; font-size: 1em; font-weight: 600; }
 .ea-side .ed-details { gap: 7px; }
 .ea-side .dt-fields { gap: 5px; }
@@ -507,7 +506,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-dt .stepper .iconbtn { flex: none; width: 24px; }
 .ed-dt .dt-more td { border-top: 0; padding-top: 0; }
 .dt-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 18px; padding: 4px 0 8px; }
-.dt-mgrid > .dt-mwide { grid-column: 1 / -1; }   /* (the skills across the row: the maintainer) */
+.dt-mgrid > .dt-mwide { grid-column: 1 / -1; }   /* (the skills across the row) */
 .dt-mgrid .dt-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 .dt-warn { display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--r-input); background: color-mix(in srgb, var(--warn) 14%, var(--base)); --icon: 17px; }
 .dt-warn > .icon { flex: none; margin-top: 1px; color: var(--warn); }
@@ -552,7 +551,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 
 /* ---------- the parts' list (edparts.js, in the panel under the part's details): a row a part, its whole name under
    its lead-in, its marks, its ↑ ↓ ⋯ always in view; the parts on the screen in a band of the accent, the part worked
-   on filled with it (the maintainer's choice of four, 2026-11-11: the accent's tint was a grey pill in the default
+   on filled with it (the accent's tint was a grey pill in the default
    schemes); what a change did ---------- */
 .ed-outline { display: flex; flex-direction: column; gap: 4px; }
 .ea-side .ed-outline { margin: 0 -4px; }
@@ -620,8 +619,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .ed-orow { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
-/* the tools for what is picked as icons, on a touch screen too (the maintainer, 2026-11-04,
-   in place of their names under them); a name for a screen reader (.ea-ico) */
+/* the tools for what is picked as icons, on a touch screen too (in place of
+   their names under them); a name for a screen reader (.ea-ico) */
 .ea-ico .lbl { display: none; }
 /* a picked block's walls, in Walls ▾'s menu: each a check and its thickness (tbWallsHtml) */
 .ed-walls { display: grid; gap: 4px; }

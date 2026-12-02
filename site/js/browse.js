@@ -103,7 +103,7 @@ function searchReady() {
 }
 document.addEventListener("focusin", ev => { if (ev.target.id === "b-q") searchReady(); });
 // The unit off the current course (every course's taxonomy puts what its current course lacks in a unit OFF) filters as
-// any topic does (the maintainer, 2026-10-26): with none of its topics chosen, questions wholly off the course are left
+// any topic does: with none of its topics chosen, questions wholly off the course are left
 // out and the off-course parts of the others hidden; with one chosen, they come in, and its parts that match show
 const offChosen = (st = B) => [...(st.sel.topic || [])].some(t => unitOfTopic(t) === "OFF");
 function passes(e, skip = null, st = B, withOff = offChosen(st)) {   // (withOff: questions wholly off the course counted in)
@@ -202,7 +202,7 @@ function chipsOf(list, st = B) {                           // the choices in use
 // ---------- the sidebar, and the All filters window ----------
 const allFiltersBtn = n => `<button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${n ? `<b class="badge">${n}</b>` : ""}</button>`;
 const othersInUse = (others, st = B) => others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, st)}</div></section>` : "";
-// the sidebar's filters: your starred questions first once you have starred one (the maintainer's bug list, 2026-10-27),
+// the sidebar's filters: your starred questions first once you have starred one,
 // then the main ones, the kinds' wide chips last but for your own questions once you have some
 const inSidebar = f => f.main || (f.id === "mine" && C.mine?.length > 0) || (f.id === "starred" && (B.starred.size > 0 || isOn(f)));
 const SIDE_ORDER = { starred: -1, kind: 1, mine: 2 };
@@ -388,7 +388,7 @@ document.addEventListener("click", ev => {
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it
-  // (as much height for the question as can be, the maintainer 2026-10-28: its tags one row under its title, the rest
+  // (as much height for the question as can be: its tags one row under its title, the rest
   //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
   //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,

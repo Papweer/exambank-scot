@@ -75,7 +75,7 @@ const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the se
 const prFiltered = () => { redraw(); renderMore(); };       // (a filter changed: the setup and the All filters window again)
 const prCandidates = () => PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Boolean) : prPool();
 // "Multiple choice first" is offered one at a time (a paper's sections already put it first), where the order is not
-// As sent and the set holds both types (the maintainer's orders, 2026-10-26)
+// As sent and the set holds both types
 const prMcOffered = () => PR.mode === "one" && PR.order !== "listed" && new Set(prCandidates().map(e => e.type)).size > 1;
 function prChosen() {                                      // the setup's questions in order, as many as asked for
   let list = prCandidates();
@@ -100,8 +100,8 @@ const prMatch = () => PR.src ? PR.src.match || null : filterMatch(PR);
 // whether parts off the current course are left out: as the setup's filters say, or as Browse's did for a set it sent
 const prOnCourse = () => PR.src ? PR.src.onCourse ?? true : filterOnCourse(PR);
 // a question's parts shown (partsShown, browse.js); a paper is practised as it was made, with the parts it keeps
-// (BD.keep: what Browse's filters or the course left out when it was added, or the parts chosen; the maintainer's bug
-// list, 2026-10-29: an off-course part left out of the paper was practised)
+// (BD.keep: what Browse's filters or the course left out when it was added, or the parts chosen: an
+// off-course part left out of the paper was practised)
 const prParts = (e, match) => PR.src?.parts ? (PR.src.parts[e.id] ? keptParts(e, PR.src.parts[e.id]) : null) : partsShown(e, match, prOnCourse());
 const shownMarks = (e, match) => keptMarks(e, prParts(e, match));
 function matchText(m) {
@@ -144,7 +144,7 @@ function prSource(src) {
 // of what those parts are worth
 const markParts = it => { const ls = itemLeaves(it); return ls.length ? ls : [{ label: "q", marks: itemMarks(it), topic: null }]; };
 // An either/or question's alternatives (e.alternatives) may both be marked: it takes the higher's marks, the other's bars
-// greyed (once one is marked, the other; once both, the lower: the maintainer, 2026-10-28)
+// greyed (once one is marked, the other; once both, the lower)
 // (each takes the set it is in: the one being done, or a past one)
 function prAlt(it, R = PR.run) {                           // the alternative counted: the higher marked (none marked: null)
   const e = C.byId[it.id], m = R.pgot[it.id] || {};
@@ -189,7 +189,7 @@ function prTally(R) {
   return { rows, bits };
 }
 // A mark's colour, by the grade it would be in the exam: A from 85% (band 1) and from 70%, B from 60%, C from 50%, then D
-// and below (the maintainer, 2026-11-26)
+// and below
 const prGrade = (got, of) => { const p = of ? got / of * 100 : 0; return p >= 85 ? "a1" : p >= 70 ? "a2" : p >= 60 ? "b" : p >= 50 ? "c" : "d"; };
 const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, got == null ? itemMarks(it) : prOf(it)); };
 
@@ -306,7 +306,7 @@ function renderPractice(main) {
   renderSheets();
 }
 // a phone's one button for the sheets panel, whose tabs choose: it opens the question's own sheet, else the course's
-// first, and shuts the panel (the maintainer, 2026-11-04)
+// first, and shuts the panel
 const sheetsBtn = () => { const first = ctxSupps()[0]?.id || C.sheets[0]?.id;
   return first ? btn(C.sheets.length ? "Sheets" : sidesName(ctxSupps()), "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${first}" data-all="" aria-pressed="${!!PR.sheet}"` }) : ""; };
 const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
@@ -789,7 +789,7 @@ function renderSheets() {
       ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
   sheetsTop();
 }
-// The panel's top: under the run bar, which keeps its width (the maintainer, 2026-10-26), following it as it sticks
+// The panel's top: under the run bar, which keeps its width, following it as it sticks
 // (a paper's bar starts under the page's head)
 function sheetsTop() {
   const box = $("#pr-sheets");

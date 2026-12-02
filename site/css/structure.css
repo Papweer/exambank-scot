@@ -28,9 +28,9 @@
   --sticky-top: var(--nav-h, 52px);                      /* (the navigation bar sets --nav-h) */
   --under-nav: calc(var(--sticky-top) - 1px);            /* (a bar held right under it: tucked under its 1 px border, as Firefox places each
                                                              sticky layer on its own while scrolling, and two only meeting can open a
-                                                             seam of a pixel, the page seen through it: the maintainer, 2026-11-04) */
+                                                             seam of a pixel, the page seen through it) */
 }
-@media (pointer: coarse) { :root:not(.bare) { --ctl: 40px; --ctl-sm: 36px; } }   /* (the editor's a computer's: .bare, the maintainer) */
+@media (pointer: coarse) { :root:not(.bare) { --ctl: 40px; --ctl-sm: 36px; } }   /* (the editor's a computer's: .bare) */
 @container app (max-width: 719px) { .app > * { --gutter: 16px; } }
 
 /* ---------- basics ---------- */
@@ -159,7 +159,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .panel-body.flush, .panel:not(:has(> .panel-head)) > .panel-body.flush { padding: 2px 0; }
 /* a panel that scrolls keeps its scrollbar off its rounded corners: a transparent border at its top and foot, as tall as
    the corners are round, holds the scrollbar to the straight part of its edge (in place of the head's and body's padding,
-   so never less than that: square corners, the maintainer's bug list 2026-10-27) */
+   so never less than that: square corners) */
 .panel.scrolls { border-block: max(var(--r-panel), var(--pad)) solid transparent; }
 .panel.scrolls > .panel-head { min-height: var(--ctl-sm); padding-top: 0; }
 .panel.scrolls > .panel-body { padding-bottom: 0; }
@@ -349,7 +349,7 @@ body.sheet-open { overflow: hidden; }
 /* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */
 .sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (a page's edge as a question's) */
 .sp-page { content-visibility: auto; }   /* (a page out of view not laid out or drawn again as the sheet zooms: its size its
-   aspect-ratio's; its words still found: the maintainer, 2026-10-29) */
+   aspect-ratio's; its words still found) */
 .sp-page .sp-img { position: absolute; }                                     /* (the page, moved and scaled to its crop: its picture and its text) */
 .sp-img > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 /* a page's text layer (app.js fillText): each run at its baseline and printed size, the page's words laid out once at

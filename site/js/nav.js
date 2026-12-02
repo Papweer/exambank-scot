@@ -19,8 +19,8 @@ const CATALOGUE = [
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
                             ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]]],
 ];
-// the areas in three columns, the same on every level, so nothing moves as the level changes (the
-// maintainer, 2026-11-05); an area a level has no course in left out of its column. Every area of CATALOGUE in
+// the areas in three columns, the same on every level, so nothing moves as the level
+// changes; an area a level has no course in left out of its column. Every area of CATALOGUE in
 // one (the site test counts each level's courses listed)
 const CP_COLUMNS = [["STEM"], ["Social studies", "Business"], ["Expressive arts", "Health and wellbeing"]];
 const SHORT_NAMES = {                                       // (the names timetables use)

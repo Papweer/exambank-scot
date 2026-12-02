@@ -451,7 +451,7 @@ function tbMenuItems() {                                    // the right-click m
   return `${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}
     ${item("delrow", "trash", "Delete the row", !s)}${item("delcol", "trash", "Delete the column", !s)}${item("merge", "group", "Merge the cells", !s || (s.r0 === s.r1 && s.c0 === s.c1))}${item("split", "ungroup", "Split the cell", !merged)}<div class="pop-sep"></div>`;
 }
-// The picked cells' walls, a menu from Walls ▾ (the maintainer, 2026-11-05: the four stacked made the bars' row tall),
+// The picked cells' walls, a menu from Walls ▾ (the four stacked made the bars' row tall),
 // open while they are changed (tbWallsSync)
 const tbWhat = s => s.r0 === s.r1 && s.c0 === s.c1 ? `the cell in row ${s.r0 + 1}, column ${s.c0 + 1}` : `${(s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)} cells`;
 function tbWallsHtml(o, s) {

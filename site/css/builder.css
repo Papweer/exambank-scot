@@ -220,7 +220,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
 .bd-unsaved { color: var(--bad-ink); font-weight: 600; }
 .bd-unsaved::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }   /* (unsaved: a red dot, as the editor's) */
 .bd-saveline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -9px 0 -7px; }   /* (close under the name, the summary close
-   under it: the maintainer, 2026-11-05, its gaps took too much height) */
+   under it: its gaps took too much height) */
 
 .bd-sharewin { width: min(440px, 100%); }
 .bd-qr { display: grid; place-items: center; min-height: 120px; }
