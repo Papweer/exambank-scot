@@ -4,27 +4,13 @@
 //     explains, both sides' ink (an ink primitive for words and letters)
 //   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter; a re-set text's
 //     lines' moves (LineMove)
-// A word printed in the house face at one size, on a frame in it, is compared whole: placed within SHIFT, TOL apart (ems
-// of its size), failing where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
-// placement's offset with the boxes' own, less what the formulas before it on its line moved it: carry, their widths
-// theirs to report); drawn regular where most of its letters printed bold, or bold where they printed regular (lw, the
-// print's own weight: by ink alone, a word losing its bold was missed half the time); or drawn WEIGHT
-// times heavier or lighter. Any other word letter by letter (a house word with
-// script letters too: under SCRIPT of its largest letter's size), each at its printed size (a re-set
-// text's, a scaled group's), within LETTER_SHIFT, TOL of its size apart: a letter in the design
-// the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
-// AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
-// by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
-// letter drawn in sqa-scheme along its line at POS_MS (its spacing as set, not as printed: design.ts' spacedAsSet).
-// A re-set text's words by their places against each other (re-setting moves whole blocks): each line's move from its
-// letters (down their median, along its first word's), a word in its own design off it down by POS_DOWN
-// (POS_DOWN_OTHER on a line mostly in another design) or along by POS_ALONG off the word before it (a jump, not
-// widths' drift; along only on a line of SAME_SHARE in their own design, not tracked, with nothing spaced as set).
-// Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
-// arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
-// foot). Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is accounted for at
-// both ends: printed letters past the last drawn one, or drawn letters past the last printed one, fail the text (but
-// one a patch changed; a last word deleted was flagged 0 times in 111).
+// A word in the house face at one size, on a frame in it, is compared whole; any other word letter by letter, each at
+// its printed size. Positions are checked only where the frame is printed in the site's face (nothing is re-set
+// there); a re-set text's words are checked by their places against each other, since re-setting moves whole blocks.
+// Each side's ink leaves out its own line art and, once placed, the other's, and counts only in its own box and where
+// both crops look. Circled numbers are not checked: sqa-font's rings are another size by design. Every letter is
+// accounted for at both ends: printed letters past the last drawn one, or drawn letters past the last printed one,
+// fail the text (unless a patch changed it).
 
 import { and, andNot, at, blobs, crop, dilate, inkRows, mask, or, overlap, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import type { Word } from "../../site/js/core/layout.js";
@@ -37,27 +23,26 @@ import { median } from "../core/stats.ts";
 const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
 const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
 const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in another design (the formula look's)
-export const SHIFT = [0.18, 0.061] as const, TOL = 0.061;   // em of the word's (a letter's) size: a word's placement across and
-                                    // down; ink this close explains ink (2 and 0.67 pt at the house body's 11 pt: in points, one
-                                    // digit's ink explained another's in a script)
-export const SCRIPT = 0.85;         // a letter printed under this share of its word's largest letter's size is a script's (in
-                                    // the empty gap: of 495,000 house letters of N5 Biology, Higher Chemistry and N5 Physics, as
-                                    // shares of their text's tallest, scripts' 0.66-0.78, none from 0.78 to 0.90, then 0.90 up)
+// em of the word's (a letter's) size: SHIFT is a word's placement search across and down; ink within TOL explains ink
+// (2 and 0.67 pt at the house body's 11 pt).
+export const SHIFT = [0.18, 0.061] as const, TOL = 0.061;
+// A letter printed under this share of its word's largest letter's size is a script's (measured: scripts' 0.66-0.78,
+// none from 0.78 to 0.90, then 0.90 up).
+export const SCRIPT = 0.85;
 const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
 const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
-export const POS_MS = 2;            // pt along its line: a letter drawn in sqa-scheme, its line spaced as set and not as printed
-                                    // (design.ts' spacedAsSet: a justified line's words up to a few points off, word by word)
+// pt along its line: a letter in sqa-scheme, whose line is spaced as set, not as printed (design.ts' spacedAsSet)
+export const POS_MS = 2;
 const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
 const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
-const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing (TOL at AH Physics 2019 Q11's 2 pt label is
-                                    // under a pixel; at a 6.6 pt script, 1 px, where 0.67 pt let one digit's ink explain another's)
+const TOL_PX = 1;            // px: the least tolerance, an edge's anti-aliasing
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
 const PAD = 3;                      // px round a box
 const LINE_PAD = 2;                 // px: line art, grown by this, is no word's ink
 type Box = [number, number, number, number];
 
 interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
-interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }   // (ink: darkness, px)
+interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }
 
 /** how dark a plane is where the mask is set: its grey's darkness summed (a stroke's weight, wherever its edge falls
  *  between pixels) */
@@ -77,16 +62,20 @@ function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [number, 
   const take = (p: Plane) => (r === 1 ? crop(p, [bx, by, bx + W, by + H]) : sample(p, bx, by, [1 / r, 0], [0, 1 / r], W, H));
   const artA = dilate(mask(crop(s.printedLines, [ax, ay, ax + W, ay + H])), LINE_PAD), artB = dilate(mask(take(s.drawnGraphics)), LINE_PAD);
   let inA = rect(W, H, a[0] - ax, a[1] - ay, pw, ph), inB0 = r === 1 ? rect(W, H, b[0] - bx, b[1] - by, dw, dh) : rect(W, H, PAD, PAD, dw, dh);
-  for (const n of o.besideA ?? []) inA = andNot(inA, rect(W, H, n[0] - ax, n[1] - ay, n[2] - n[0], n[3] - n[1]));   // (where a neighbour's box overlaps
-  for (const n of o.besideB ?? []) inB0 = andNot(inB0, r === 1 ? rect(W, H, n[0] - bx, n[1] - by, n[2] - n[0], n[3] - n[1])   //  this one's, a kerned pair: its
-    : rect(W, H, PAD + (n[0] - b[0]) * r, PAD + (n[1] - b[1]) * r, (n[2] - n[0]) * r, (n[3] - n[1]) * r));               //  ink is the neighbour's too)
+  // A neighbour's box overlapping this one's (a kerned pair) has its ink counted as the neighbour's too.
+  for (const n of o.besideA ?? []) inA = andNot(inA, rect(W, H, n[0] - ax, n[1] - ay, n[2] - n[0], n[3] - n[1]));
+  for (const n of o.besideB ?? []) inB0 = andNot(inB0, r === 1 ? rect(W, H, n[0] - bx, n[1] - by, n[2] - n[0], n[3] - n[1])
+    : rect(W, H, PAD + (n[0] - b[0]) * r, PAD + (n[1] - b[1]) * r, (n[2] - n[0]) * r, (n[3] - n[1]) * r));
   const pa = crop(s.printedText, [ax, ay, ax + W, ay + H]), pb = take(s.drawnText);
   const ma = andNot(mask(pa), artA), mb = andNot(mask(pb), artB);
-  const fit = o.own ? place(and(ma, dilate(inA, 1)), and(mb, dilate(inB0, 1)), { dx: o.search[0], dy: o.search[1], tol: o.tol })   // (a letter: placed by its own
-    : place(ma, mb, { dx: o.search[0], dy: o.search[1], tol: o.tol });                                                            //  ink, judged with all of it)
+  // A letter is placed by its own ink, then judged with all of it.
+  const fit = o.own ? place(and(ma, dilate(inA, 1)), and(mb, dilate(inB0, 1)), { dx: o.search[0], dy: o.search[1], tol: o.tol })
+    : place(ma, mb, { dx: o.search[0], dy: o.search[1], tol: o.tol });
   if (o.own) { fit.onlyA = andNot(ma, shift(dilate(mb, o.tol), fit.dx, fit.dy)); fit.onlyB = andNot(shift(mb, fit.dx, fit.dy), dilate(ma, o.tol)); }
-  let best = -1, ox = fit.dx, oy = fit.dy;             // (its place: the nearest offset that overlaps most, within tol of the
-  const scratch = new Uint32Array(ma.stride), ra = inkRows(ma), rb = inkRows(mb);   //  fit: the first that explains all may be tol off)
+  // Its place: the nearest offset that overlaps most, within tol of the fit (the first that explains all may be tol
+  // off).
+  let best = -1, ox = fit.dx, oy = fit.dy;
+  const scratch = new Uint32Array(ma.stride), ra = inkRows(ma), rb = inkRows(mb);
   for (let dy = fit.dy - o.tol; dy <= fit.dy + o.tol; dy++) for (let dx = fit.dx - o.tol; dx <= fit.dx + o.tol; dx++) {
     const v = overlap(ma, mb, dx, dy, scratch, ra, rb) - 1e-3 * (Math.abs(dx - fit.dx) + Math.abs(dy - fit.dy));
     if (v > best) { best = v; ox = dx; oy = dy; }
@@ -95,7 +84,7 @@ function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [number, 
   const unexplained = and(or(and(fit.onlyA, inA), and(fit.onlyB, inB)), keep), drawn = shift(mb, fit.dx, fit.dy);
   const most = Math.max(0, ...blobs(unexplained).map((x) => x.area));
   return { dx: fit.dx, dy: fit.dy, off: [bx - ax - ox, by - ay - oy], most, unexplained, printed: ma, drawn,
-    inkP: darkness(pa, andNot(inA, artA)), inkD: darkness(pb, andNot(inB0, artB)) };   // (each side's in its own box, its edges' grey with it)
+    inkP: darkness(pa, andNot(inA, artA)), inkD: darkness(pb, andNot(inB0, artB)) };
 }
 
 export interface TextInput {
@@ -127,12 +116,13 @@ interface WordBad { id: string; text: string; box: number[]; area?: number; why:
 export interface LineMove { l: number; n: number; size: number; move: [number, number]; same: boolean; along: boolean; base: number; s: number; text: string; box: number[]
   ends: [number, number] }          // (box: as drawn, the frame's pt; ends: its printed letters' first and last edge, the planes' px
                                     // over S; size: theirs, printed)
-export const POS_ALONG = 2;         // pt along its line: a re-set word off the word before it, or a line's start off its print
-                                    // (Times in sqa-serif drifts up to 1 pt by a line's tenth word); a line drawn in sqa-scheme
-                                    // not judged (spacedAsSet)
-export const POS_DOWN = 1;          // pt down: a re-set word off its line, or a line off its print where the frame keeps it
-export const POS_DOWN_OTHER = 1.5;  // pt down: on a re-set line mostly in another design than printed (an old paper's Times re-set
-                                    // in the house sans: its letters fitted 1.0-1.3 pt apart)
+// pt along its line: a re-set word off the word before it, or a line's start off its print (Times in sqa-serif drifts
+// up to 1 pt by a line's tenth word); a line drawn in sqa-scheme is not judged (spacedAsSet)
+export const POS_ALONG = 2;
+// pt down: a re-set word off its line, or a line off its print where the frame keeps it
+export const POS_DOWN = 1;
+// pt down, on a re-set line mostly in another design than printed (its letters fit 1.0-1.3 pt apart)
+export const POS_DOWN_OTHER = 1.5;
 
 /** a word drawn regular where most of its letters printed bold, or bold where most printed regular -> why (none without
  *  the print's weights, lw) */
@@ -163,10 +153,10 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     const letters = js.flatMap((k, i) => (k >= 0 && k < t.lh.length ? [{ k, ch: word.chars[i]! }] : []));
     if (!letters.length || CIRCLED.test(word.text)) continue;
     n++;
-    const carryPx = (t.carry?.[l]?.[wi] ?? 0) * S;     // (what the formulas before it moved it)
+    const carryPx = (t.carry?.[l]?.[wi] ?? 0) * S;
     const apart = (off: [number, number], along: number) => Math.abs(off[0]) >= along * S || Math.abs(off[1]) >= POS * S;
     const sizeOf = (k: number) => (t.lb[4 * k + 3]! - t.lb[4 * k + 1]!) / (t.A + t.D);
-    const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
+    const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));
     const big = Math.max(...letters.map((l) => sizeOf(l.k))), em = Math.max(MIN_EM, big) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
     const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
     last = { text: word.text, box: box.map(r2) };
@@ -184,7 +174,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       continue;
     }
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null, moved = false;
-    const ownX: number[] = [], ownY: number[] = [];   // (a re-set word's letters' moves)
+    const ownX: number[] = [], ownY: number[] = [];
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
       const x0 = Math.min(ch.x0, ch.x1 - layout.textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
@@ -206,7 +196,8 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
         const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], down: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2), ends: [pb[0], pb[2]], sz: [] }).get(l)!;   //  along
         const a: At = { x: ink.off[0] - carryPx - (sk - 1) * (pb[0] - ln.x0), y: ink.off[1] + (sk - 1) * t.A * psz * S, base: pb[1] + t.A * psz * S, s: sk };   //  from its line's
         ln.at.push(a); ln.ms ||= spacedAsSet(ch.f); if (same) ln.same++;
-        if (!"()[]{}".includes(ch.c)) ln.down.push(a.y);   // (a bracket stands on no baseline: printed stretched, its ink no measure of the line's move, N5 Physics 2017 scheme Q1's "(1)")
+        // A bracket stands on no baseline: printed stretched, its ink is no measure of the line's move.
+        if (!"()[]{}".includes(ch.c)) ln.down.push(a.y);
         ln.ends = [Math.min(ln.ends[0], pb[0]), Math.max(ln.ends[1], pb[2])]; ln.sz.push(psz);   //  first letter, at its size)
         if (ln.wi === wi) ln.first.push(a.x);
         ln.box = [Math.min(ln.box[0]!, box[0]!), Math.min(ln.box[1]!, box[1]!), Math.max(ln.box[2]!, box[2]!), Math.max(ln.box[3]!, box[3]!)].map(r2);
@@ -228,10 +219,11 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     const d = t.lh.length - j;
     out.push({ id: t.id, text: last.text, box: last.box, why: d > 0 ? `${d} printed letter${d > 1 ? "s" : ""} not drawn after "${last.text}"` : `${-d} drawn letter${d < -1 ? "s" : ""} not printed, to "${last.text}"` });
   }
-  const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)
+  const lines: LineMove[] = [];
   for (const [l, { at, down, first, same, ms, text, box, ends, sz }] of atLine) lines.push({ l, n: at.length, size: median(sz), move: [median(first) / S, median(down.length ? down : at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box, ends: [ends[0] / S, ends[1] / S] });
-  const before = new Map<number, number>();          // (along: each word against the word before it on its line, a jump; widths
-  for (const w of pending) {                          //  drawn a little apart drift, word by word)
+  // Along: each word against the word before it on its line, a jump (widths drawn a little apart drift, word by word).
+  const before = new Map<number, number>();
+  for (const w of pending) {
     const mv = lines.find((m) => m.l === w.l)!, x = w.x.length && mv.along ? median(w.x) - mv.move[0] * S : null, y = median(w.y) - mv.move[1] * S;
     const jump = x === null ? 0 : x - (before.get(w.l) ?? 0);
     if (x !== null) before.set(w.l, x);

@@ -22,28 +22,20 @@ export interface Series {
   layout: "current" | "old"; parts: number; mcq: number;
   label: string; name: string; short: string;
   tag?: string; long?: string; part_name?: string; halves?: boolean;
-  part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
+  part_names?: string[];                        // each part's name in its label, for {part}
   scheme_parts?: number[];                      // the order its scheme prints the parts in, part 1 first, where it is
-                                                // not the paper's (old AH History 2014: each field's Part 1 then its
-                                                // Part 2; the paper prints every field's Part 1 first)
+                                                // not the paper's
   calculator?: boolean | boolean[];
-  principles?: string;                          // the series whose marking principles its papers share, where not its own
-                                                // (N5 History 2014's are 2015-17's: tools/export-site.ts' principles.json)
-  written_after_mcq?: boolean;                  // with parts 2: part 1 runs on past its mcq questions, written (old Higher
-                                                // Mathematics' Paper 1: Section A's 20, Section B from 21)
-  mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
+  principles?: string;                          // the series whose marking principles it shares
+  written_after_mcq?: boolean;                  // with parts 2: part 1 runs on past its mcq questions, written
+  mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1
   answers?: string;                             // "booklet": answered in a separate booklet, where the course is not
-                                                // (old and revised AH Biology's answer book: tools/export-site.ts)
-  ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
+  ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the key in words
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; sections?: number[]; why: string };
-                                                // its questions the site leaves out, [part, q], every question of parts
-                                                // (old Higher History's Paper 1, essays, bound with Paper 2), those printed
-                                                // under a heading whose title says one of headings (History's essays,
-                                                // "HISTORICAL ISSUES": the index's context; subjects.md), those worth marks
-                                                // or more (Higher Sociology's essay, its number and section moving by
-                                                // year), or those of sections, the index's section (AH Business
-                                                // Management's Section 1, ending at a different question by year)
+                                                // its questions the site leaves out, [part, q], all of parts,
+                                                // those printed under a heading whose title says one of headings, those
+                                                // worth marks or more, or those of sections (the index's section)
   [key: string]: unknown;
 }
 
@@ -51,13 +43,13 @@ interface CourseConfig {
   id: string; name: string; level: string; subject: string; family: string;
   series: Series[];
   options?: string;                       // the multiple-choice letters, "ABCD" or "ABCDE": required where a series has
-                                          // multiple choice, the one source (Course.options)
+                                          // multiple choice (Course.options)
   formulas?: boolean;                     // false: the papers set no formulas
   unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
   code_faces?: string[];                  // the families an older series prints code in
   answer_space?: string;                  // "ruled": the papers rule their answer space
-  blank_answers?: boolean;                // true: they leave the writing space itself blank, unruled (Higher Environmental
-                                          // Science's): a blank down to a page's foot is answer space (assemble/frame.ts)
+  blank_answers?: boolean;                // true: the papers leave the writing space blank, unruled: a blank down to a
+                                          // page's foot is answer space (assemble/frame.ts)
   [key: string]: unknown;
 }
 
@@ -141,14 +133,14 @@ export class Course {
   }
 
   /** "<folder>_<year>" for every year with both a question paper and its scheme that a series takes, sorted (a folder
-   *  or a year no series names yet, N5 History 2014-17's, is no paper of the course's) */
+   *  or a year no series names yet is no paper of the course's) */
   papers(): PaperKey[] {
     const have = new Set(this.sources()), taken = (p: string) => { const m = /^(.+)_(\d{4})$/.exec(p)!; return this.config.series.some((e) => e.folder === m[1] && (e.from ?? 0) <= Number(m[2]) && Number(m[2]) <= (e.to ?? 9999)); };
     return [...have].filter((s) => s.endsWith("_paper") && have.has(s.slice(0, -"paper".length) + "ms"))
       .map((s) => s.slice(0, -"_paper".length)).filter(taken).sort();
   }
 
-  /** the newest paper in the current layout (what an old paper's re-set takes its spacing and grid from), null where there is none */
+  /** the newest paper in the current layout (what an old paper's re-set takes its spacing and grid from), or null */
   newest(): PaperKey | null {
     const year = (p: PaperKey) => Number(/_(\d{4})$/.exec(p)?.[1] ?? 0);
     return this.papers().filter((p) => this.series(p).layout === "current").reduce<PaperKey | null>((a, p) => (!a || year(p) > year(a) ? p : a), null);
@@ -188,13 +180,10 @@ export class Course {
     return this.merges;
   }
 
-  /** a question its series leaves out (course.json left_out: an essay under a heading, History's, or by its marks,
-   *  Higher Sociology's), or the index does
-   *  (one naming a map extract its paper has no file of: old Higher Geography's; one with no marks, its parts lost with
-   *  a page its only copy lacks: AH Biology 2020's Section 2 question 10; one printed without its picture, a copyright
-   *  notice in its place: index/removed.ts; one its cover says is answered on a computer: index/software.ts): indexed,
-   *  its marks in the paper's totals,
-   *  never converted, classified or exported */
+  /** a question its series leaves out (course.json left_out), or the index does (naming a map extract its paper has no
+   *  file of; no marks, its parts lost with a page its only copy lacks; printed without its picture, a copyright notice
+   *  in its place: index/removed.ts; answered on a computer: index/software.ts): indexed, its marks in the paper's
+   *  totals, never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
     if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
