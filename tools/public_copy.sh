@@ -13,6 +13,34 @@ case $(realpath -m "$out") in "$src"|"$src"/*) echo "the copy must be outside $s
 git clone --quiet --no-local --single-branch --no-tags --branch main "$src" "$out"
 cd "$out"
 git filter-repo --force --invert-paths --paths-from-file "$src/tools/public_exclude.txt"
+
+# Older versions of the files kept name audit ids and private notes, which point at files a reader can't open: taken out
+# of every version, in order (a bracket of ids alone, ids opening or closing a bracket, an id leading a line, any left).
+# This script and the exclude list name the patterns, so are left as they are; HEAD's files have none, so must come out
+# unchanged. (The commit messages were cleaned in this repository itself.)
+id='(?:audit )?\b(?:SHELL|PRJ|RCP|EDT|BRP|BLD|TXT|MTH|NC|PLT|SAS|RDX|QSC|BUG|SPC|REV|QTE|RD|PB|CRV|DOC|MAL|LIN|GIV|EXP|HST|FOB|SKL|DUP|TMS|CHK|CNV|FRM|WEB|ACC|REP|PIP|ANS)-[A-Z]?[0-9]+[a-z]?\b(?: \([a-z ]+\))?(?: rows? [0-9]+)?'
+ids="$id(?:(?:,| and| to) $id)*"
+rules=$(mktemp) && trap 'rm -f "$rules"' EXIT
+cat > "$rules" <<EOF
+regex:[ \t]*\(${ids}(?:'s [a-z ]+)?\)==>
+regex:\(${ids}(?:, |; )==>(
+regex:(?:, |; )${ids}(?=\))==>
+regex:(?m)^(\s*(?:- |// |# )?)${ids}: ==>\1
+regex:${ids}(?:'s)?==>
+regex:[ \t]*\((?:see )?(?:docs/)?audit/[A-Za-z0-9_./-]*\)==>
+regex:(?:docs/)?audit/[A-Za-z0-9_./-]*==>
+regex:[ \t]*\((?:docs/)?bugs-and-issues(?:\.md)?\)==>
+EOF
+tree=$(git rev-parse HEAD^{tree})
+git filter-repo --force --replace-text "$rules" --file-info-callback '
+  if filename in (b"tools/public_copy.sh", b"tools/public_exclude.txt"):
+    return (filename, mode, blob_id)
+  if blob_id not in value.data:
+    contents = value.get_contents_by_identifier(blob_id)
+    new = contents if value.is_binary(contents) else value.apply_replace_text(contents)
+    value.data[blob_id] = blob_id if new == contents else value.insert_file_with_contents(new)
+  return (filename, mode, value.data[blob_id])'
+[ "$(git rev-parse HEAD^{tree})" = "$tree" ] || { echo "taking the ids out changed HEAD's files: fix the rules" >&2; exit 1; }
 git reflog expire --expire=now --all && git gc --quiet --prune=now --aggressive
 
 # checks: no path the list names in any commit
