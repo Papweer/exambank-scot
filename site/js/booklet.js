@@ -65,8 +65,7 @@ function bdSharedSpace(id) {
   const [p] = spaced, top = p.label.split(".")[0], last = q.parts.filter(x => x.label === top || x.label.startsWith(`${top}.`)).at(-1);
   return top === alts.at(-1) && last === p ? p.label : null;
 }
-// how a space changes: a ruled one by its lines (the paper's pitch), any other by BD_LINE
-const bdUnit = key => { const [id, label] = key.split("|"), s = bdExamSpace(id, label).style; return s?.k === "lines" ? s.pitch : BD_LINE; };
+const bdSpaceStyle = key => bdExamSpace(...key.split("|")).style;   // (a space's ruling, as the exam printed it)
 // a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
 // and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
 // closed takes its note with it, as closeSpaces does)
@@ -681,7 +680,7 @@ const BD_AB = { x0: 59.8, x1: 564.3, num: 63, head: 76.6 };   // (an answer book
 const bdPartsName = parts => parts.length === 1 ? label(parts[0]) : parts.length === 2 ? `${label(parts[0])} and ${label(parts[1])}` : `${label(parts[0])}–${label(parts.at(-1))}`;   // ("(b)", "(a) and (b)", "(a)(i)–(b)")
 function bdLeftOut({ y, id, parts }, g, answers) {
   const name = `${bdRelabelled(id) ? "Original " : ""}${bdPartsName(parts)}`;   // (the parts kept relabelled: these are the paper's labels)
-  const marks = sum(bdLeaves(id).filter(p => parts.includes(p.label)), p => p.marks || 0);
+  const marks = keptMarks(C.byId[id], parts);
   return `<div class="bd-leftout" data-item="${id}" style="top:${y}px;left:${g.x}px;width:${(answers ? 532 : 540) - g.x}px"><span>${esc(name)} left out · ${plural(marks, "mark")}
     <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${parts.join(",")}">Add back</button></span></div>`;
 }

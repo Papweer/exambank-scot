@@ -113,7 +113,7 @@ function matchText(m) {
 
 // ---------- a set being done ----------
 const itemLeaves = it => leafParts(C.byId[it.id]).filter(p => !it.parts || it.parts.includes(p.label));
-const itemMarks = it => it.parts ? partsMarks(C.byId[it.id], itemLeaves(it)) : C.byId[it.id].marks;
+const itemMarks = it => keptMarks(C.byId[it.id], it.parts);
 const runMarks = () => sum(PR.run.items, itemMarks);
 function mainTopic(it) {                                   // the topic carrying most of what is shown
   const by = {};

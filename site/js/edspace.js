@@ -6,8 +6,8 @@
 // others get; a click picks it, its outline, its name and a grip on its foot shown only then, its settings in the
 // settings row (Blank, Lines or Box, its size in lines, Delete); only a space picked is dragged. Shift (or Pick several)
 // adds one to what is picked, things or spaces, or takes it away, and a rectangle drawn takes in those inside it
-// (`ED.spaces`, beside `ED.sels`); several picked, Delete takes them all away. Its grip makes it taller or shorter by whole lines (a
-// ruled space's pitch, else the paper builder's half line, BD_SNAP); the space itself dragged moves it up or down
+// (`ED.spaces`, beside `ED.sels`); several picked, Delete takes them all away. Its grip makes it taller or shorter by its lines, as
+// the builder's do (spaceSnap, paper.js); the space itself dragged moves it up or down
 // between the rows of its piece, its note with it (to place them in the middle of a
 // question): under the last row it is the part's own, anywhere else one inside, what is under it moved down by it
 // (spShift). ↑ and ↓ move it a place, Delete takes it away. More are added as any other thing (the toolbar's Answer
@@ -57,13 +57,7 @@ function spGet(ref, q = ED.q) {
 const spSame = (a, b) => !!a && !!b && a.key === b.key && a.i === b.i;
 const spIs = ref => ED.spaces.some(r => spSame(r, ref));
 const spOne = () => ED.spaces.length === 1 && !ED.sels.length ? ED.spaces[0] : null;   // (a space picked alone: its settings, ↑ and ↓)
-const spLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
-const spSize = (h, st) => { const n = spLines(h, st); return h ? `${n} line${n === 1 ? "" : "s"}` : "No space"; };
-function spSnap(h, st) {                                    // a height as the paper's lines allow it (0: none)
-  h = Math.max(0, Math.min(SP.max, h));
-  if (st?.k === "lines") { const n = Math.round((h - 2 * st.first) / st.pitch) + 1; return n < 1 ? 0 : round2(2 * st.first + (n - 1) * st.pitch); }
-  return round2(Math.round(h / BD_SNAP) * BD_SNAP);
-}
+const spSnap = (h, st) => spaceSnap(Math.min(SP.max, h), st);   // (a height as the paper's lines allow it, paper.js; 0: none)
 function spRuling(k, key, q) {                              // a new ruling, as the SQA's papers rule theirs
   if (k === "blank") return null;
   const piece = q.pieces[key] || {}, texts = (piece.objects || []).filter(o => o.t === "text");
@@ -138,8 +132,7 @@ function spSetH(ref, q, h) {                                // (one inside: what
 function spStep(d) {
   const ref = spOne(), sp = spGet(ref);
   if (!sp) return;
-  const st = sp.st, n = st?.k === "lines" ? Math.max(0, spLines(sp.h, st) + d) : null;
-  const h = st?.k === "lines" ? (n ? 2 * st.first + (n - 1) * st.pitch : 0) : spSnap(sp.h + d * BD_LINE, st);
+  const h = Math.min(SP.max, spaceStep(sp.h, sp.st, d));
   edChange(q => spSetH(ref, q, h), { merge: `sp:${ref.key}:${ref.i}` });
 }
 function spTakeAll(refs, q) {                              // (every one picked taken out, each piece's from the bottom up: its places hold)
@@ -162,7 +155,7 @@ function spPropsHtml() {
   return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
     ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="Ruling">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
-    <span class="ed-spstep">${iconbtn("minus", "Remove a line", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spSize(sp.h, sp.st))}</b>${iconbtn("plus", "Add a line", 'data-ed="spstep" data-d="1"')}</span>
+    <span class="ed-spstep">${iconbtn("minus", "Remove a line", `data-ed="spstep" data-d="-1" ${sp.h ? "" : "disabled"}`)}<b>${esc(spaceWords(sp.h, sp.st))}</b>${iconbtn("plus", "Add a line", 'data-ed="spstep" data-d="1"')}</span>
     <div class="ed-pacts">${book ? "" : btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
 }
 
@@ -197,21 +190,21 @@ function spPaint(el, h, st) {                               // (a part's own, at
   if (!e) return;
   e.style.height = `${vh * L.s}px`;
   e.classList.toggle("ed-spzero", !h);
-  e.querySelector(".ed-spgrip b").textContent = spSize(h, st);
+  e.querySelector(".ed-spgrip b").textContent = spaceWords(h, st);
   let f = e.querySelector(":scope > .ed-spunfold");         // (its name and size: on the fold, a click showing it whole; at the
   if (!keep && !spLong(h)) return f?.remove();             //  middle of one shown whole, a click trimming it again)
   if (!f) { f = document.createElement("button"); f.className = "ed-spunfold"; e.appendChild(f); }
   Object.assign(f.dataset, { ed: keep ? "spunfold" : "spfold" });
   f.title = keep ? "Show full answer space" : "Trim this answer space";
   Object.assign(f.style, { top: `${(keep ? keep[0] : (vh - SP_FOLD) / 2) * L.s}px`, height: `${SP_FOLD * L.s}px` });
-  f.innerHTML = `<span>Answer space · ${esc(spSize(h, st))}</span>`;
+  f.innerHTML = `<span>Answer space · ${esc(spaceWords(h, st))}</span>`;
 }
 function spMark() {                                         // (edOverlay: the space picked lit, whichever sheets were kept)
   ED.spaces = ED.spaces.filter(r => spGet(r));
   for (const sf of ED.surfaces) for (const e of sf.el.querySelectorAll(":scope > .ed-spaces > .ed-sp")) {
     const ref = { key: sf.el._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i }, on = spIs(ref);
     e.classList.toggle("on", on);
-    if (on) { const sp = spGet(ref); e.querySelector(".ed-spgrip b").textContent = spSize(sp.h, sp.st); }
+    if (on) { const sp = spGet(ref); e.querySelector(".ed-spgrip b").textContent = spaceWords(sp.h, sp.st); }
   }
 }
 

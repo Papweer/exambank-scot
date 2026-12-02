@@ -167,6 +167,7 @@ function partsMarks(e, parts) {                            // what some of a que
   const { "": rest = 0, ...alts } = by;
   return rest + Math.max(0, ...Object.values(alts));
 }
+const keptMarks = (e, keep) => keep ? partsMarks(e, (e.parts || []).filter(p => keep.includes(p.label))) : e.marks;   // (keep: the labels kept; none, all)
 // A search matches text as the papers print it: a middle dot as a point, a minus or a dash as a hyphen, no
 // spaces round a sign ("m s − 1" is "m s-1"), and a phrase in quotes one word
 const searchNorm = s => s.toLowerCase().replace(/·/g, ".").replace(/[−–]/g, "-").replace(/\s*([-+=×÷/^<>])\s*/g, "$1");

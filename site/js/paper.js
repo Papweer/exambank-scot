@@ -46,6 +46,13 @@ const BD = {
 };
 const BD_LINE = 21;                                        // a line of answer space, pt
 const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
+// An answer space's lines, and the heights it takes, in the builder and the editor alike: a ruled one's (st: its style,
+// {first, pitch}: its first line `first` down, as much room under its last) by whole lines, any other by half lines
+const spaceLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
+const spaceWords = (h, st) => { const n = spaceLines(h, st); return h ? `${n} line${n === 1 ? "" : "s"}` : "No space"; };
+const spaceRuled = (n, st) => n < 1 ? 0 : round2(2 * st.first + (n - 1) * st.pitch);
+const spaceSnap = (h, st) => st?.k === "lines" ? spaceRuled(Math.round((h - 2 * st.first) / st.pitch) + 1, st) : round2(Math.max(0, Math.round(h / BD_SNAP) * BD_SNAP));
+const spaceStep = (h, st, d) => st?.k === "lines" ? spaceRuled(Math.max(0, spaceLines(h, st) + d), st) : spaceSnap(h + d * BD_LINE, st);   // (a line more or less)
 // a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
 // x origin in the block)
 function bdSpaceInk(style, h, dx = 0) {
@@ -158,7 +165,7 @@ function paperItems() {
 const bdLeaves = id => leafParts(C.byId[id]);
 const bdKept = new WeakMap();                              // (a keep list -> what it draws, keptParts: its lead-ins and what its marks cover)
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); if (!k) return true; if (!bdKept.has(k)) bdKept.set(k, new Set(keptParts(C.byId[id], k))); return bdKept.get(k).has(label); };
-const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
+const bdMarks = id => keptMarks(C.byId[id], BD.keep.get(id));
 const bdMarksOf = ids => sum(ids, bdMarks);
 
 // ---------- each course's papers: a new course's paper put aside (its papers and the one being built), its own back;
@@ -216,7 +223,7 @@ onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = fa
 const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], [...BD.msbreaks], BD.L, BD.title, cvSaved()]);
 const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], msbreaks: [...BD.msbreaks], L: structuredClone(BD.L), cover: cvSaved() });
 const bdPaperList = () => bdPapers ||= [];
-const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? partsMarks(C.byId[id], bdLeaves(id).filter(p => kept.includes(p.label))) : C.byId[id]?.marks || 0); }, 0);
+const bdSnapMarks = sn => { const keep = new Map(sn.keep); return sum(sn.basket, id => C.byId[id] ? keptMarks(C.byId[id], keep.get(id)) : 0); };
 const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
 // A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
 // questions yet, its only way

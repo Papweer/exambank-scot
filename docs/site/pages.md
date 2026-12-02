@@ -440,8 +440,8 @@ cannot be unticked.
 desktop (`bdBarTools`).
 
 - **A question's tools.** Pointing outlines it and shows its tools above it. A click picks it.
-- **Answer spaces.** Shown dashed, in the builder only. A handle drags by half lines (`BD_SNAP`); − and + by lines or
-  `BD_LINE`; its size, a way back to the exam's, a new page after the part.
+- **Answer spaces.** Shown dashed, in the builder only. A handle drags and − and + step as the editor's do: a ruled space
+  by whole lines, any other by half lines (`spaceSnap`, `spaceStep`, paper.js); its size, a way back to the exam's, a new page after the part.
 - **Space limits.** A space grows to its page's foot; grown past the room under its question, a new page after its part
   is set (`bdOverflows`). Dragged to nothing, a dashed line stays. A part the exam gave no space has none (`bdNoSpace`).
 - **Alternatives' space.** A question answered by one of its alternatives, the last of which alone has a space under

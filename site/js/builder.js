@@ -13,11 +13,7 @@
 // A new paper is a test, its exam's pages off (BD_LAYOUT, paper.js); Exam pages in Layout turns them on at once
 const BD_EXAM = { cover: true, grid: true, gridHow: true, pad: true, edges: true, extra: 1 };   // (Exam pages on: the exam's, as printed)
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
-const bdLines = (pt, key = null) => {                     // (a ruled space: the lines it draws)
-  const s = key && bdExamSpace(...key.split("|")).style;
-  const n = s?.k === "lines" ? (pt - 1 >= s.first ? Math.floor((pt - 1 - s.first) / s.pitch) + 1 : 0) : Math.round(pt / BD_LINE * 2) / 2;
-  return `${n} line${n === 1 ? "" : "s"}`;
-};
+const bdLines = (pt, key) => spaceWords(pt, bdSpaceStyle(key));
 
 // the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
 function bdFit() {
@@ -610,7 +606,7 @@ function bdSpacesAgain(t) {                                // (the window's rows
 function bdSetSpace(key, pt) { bdKeepSpace(key, Math.max(0, Math.min(bdMaxSpace(), pt))); bdRedrawAt(key); }
 
 // resizing a space by its handle (the first button or one finger): it starts once the pointer has moved 3 px (a click
-// changes nothing, so a double-click can reset it), goes by half lines from where it was, from nothing up to as far
+// changes nothing, so a double-click can reset it), goes by its lines (spaceSnap), from nothing up to as far
 // as its page allows; the content under it on the page moves as it goes, the size shows on the handle, and the pages
 // re-flow on release. A space at nothing stays as a dashed line, to be pulled open again.
 let bdSpaceDrag = null;
@@ -621,9 +617,9 @@ document.addEventListener("pointerdown", ev => {
   const el = bdSpaceEl(h.dataset.key);
   if (!el) return;
   const top = parseFloat(el.style.top), h0 = parseFloat(el.style.height);
-  const style = bdExamSpace(...h.dataset.key.split("|")).style;
+  const style = bdSpaceStyle(h.dataset.key);
   bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, pt: h0, on: false, max: h0 + bdSpaceRoom(h.dataset.key), under: bdUnder(h.dataset.key),
-                  style, dx: +el.dataset.dx || 0, snap: style?.k === "lines" ? style.pitch : BD_SNAP,
+                  style, dx: +el.dataset.dx || 0,
                   after: $$(".bd-block, .bd-brkmark", el.parentElement).filter(b => b !== el && parseFloat(b.style.top) >= top + (h0 ? 0.5 : 0)) };
   h.setPointerCapture(ev.pointerId);
 });
@@ -635,7 +631,7 @@ document.addEventListener("pointermove", ev => {
     d.on = true;
     document.body.classList.add("bd-resizing");
   }
-  d.pt = Math.max(0, Math.min(d.max, d.h0 + Math.round((ev.clientY - d.y) / BD.z / d.snap) * d.snap));
+  d.pt = Math.min(d.max, spaceSnap(d.h0 + (ev.clientY - d.y) / BD.z, d.style));
   const dy = d.pt - d.h0;
   d.el.style.height = `${d.pt}px`;
   if (d.style) { for (const x of d.el.querySelectorAll(".bd-arule, .bd-abox")) x.remove(); d.el.insertAdjacentHTML("beforeend", bdSpaceInk(d.style, d.pt, d.dx)); }
@@ -1054,8 +1050,8 @@ document.addEventListener("click", ev => {
       }]]);
     case "bd-break": { const set = BD.scheme ? BD.msbreaks : BD.breaks; if (set.has(d.id)) set.delete(d.id); else set.add(d.id); return redraw(); }
     case "bd-remove": return bdRemove(d.id);
-    case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, unit = bdUnit(d.key);   // (a ruled space: a line of its own)
-      const grow = +d.d > 0 ? Math.min(unit, bdSpaceRoom(d.key)) : -unit;
+    case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, step = spaceStep(h, bdSpaceStyle(d.key), +d.d) - h;
+      const grow = +d.d > 0 ? Math.min(step, bdSpaceRoom(d.key)) : step;
       if (el) bdOverflows(d.key, grow, bdUnder(d.key));
       bdSetSpace(d.key, h + grow); return bdSpacesAgain(t); }
     case "bd-spreset": BD.space.delete(d.key); bdRedrawAt(d.key); return bdSpacesAgain(t);
