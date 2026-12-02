@@ -953,7 +953,7 @@ function edPointerDown(ev) {
   if (ev.target.closest(".ed-sp") && spPress(ev, base)) return;   // (an answer space: edspace.js)
   const sf = sheet._sf, at = edAt(sf, ev);
   const tb = tbPointerDown(ev, sf, at, base);               // (a picked table's lines, bars and cells first: edtables.js)
-  if (tb === true || tb === "button") return;
+  if (tb === true) return;
   const handle = ev.target.closest(".ed-h");
   if (handle && edOne()) { ev.preventDefault(); return edResizeStart(sf, at, handle.dataset.h, base); }
   const onSel = tb === "move" || (!!ev.target.closest(".ed-selbox") && !base.shift);

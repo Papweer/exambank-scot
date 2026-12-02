@@ -53,7 +53,7 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 | `_redirects` | The addresses moved since the launch, sent on for good (`REDIRECTS`): `/<course>/home` to `/<course>` | `write_headers` |
 | `robots.txt` | Every address open, and the sitemap. The app's own (`APP_ONLY`: the builder, My library, the editor, Practice's set, marking and results, About) are kept out of search results by `X-Robots-Tag: noindex` in `_headers`, not by robots.txt: a search engine must crawl a page to read its noindex, and a blocked page it already found stays in its results | `write_headers` |
 | `sitemap.xml`, `sitemaps/<course>.xml`, `sitemaps/start.xml` | An index of a sitemap per course: its pages and every question, each dated by the last commit changing the question's files (`question_dates`) | `write_sitemap` |
-| `app.<v>.js`, `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed. The same file twice: `app.js`, checked each visit, for question pages | `write_app`, `bundle_core`, `without_comments` |
+| `app.<v>.js`, `app.js` | `SITE`, the core bundled as `CORE`, the scripts in `SCRIPTS` order, comments removed. The same file twice: `app.js`, checked each visit, for question pages | `write_app`, `bundle_core`, `minified` |
 | `build.<v>.js`, `.css`; `edit.<v>.js`, `.css` | The builder's scripts in `BUILDER` order and the editor's in `EDITOR` order, each with its stylesheets (`builder.css` and `cover.css`; `editor.css`): `PARTS`, `SITE.parts` | `write_app` |
 | `app.<v>.css`, `app.css` | `@font-face` rules, then `STYLES`; twice, as `app.js` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)), each face two files on their `unicode-range`: `FONT_CORE`'s characters (Latin, punctuation, the two-width signs and the commonest others) and `-more`, the rest, fetched only for text that draws one. No kerning pair may span the two (the build stops) | `paper_fonts`, `font_part` |
@@ -93,8 +93,8 @@ Pitfalls:
 
 - `bundle_core` understands only `import { … } from "./x.js";` and `export function|const|let`. A module's name must be
   in `CORE`, in dependency order.
-- `without_comments` is a small lexer: a syntax it misreads breaks `app.js`, which `npm test` catches. Comments go
-  because some name the papers' fonts (`fontcheck.ts`).
+- esbuild's minifying (`minified`) takes out every comment, the page's inline scripts' too. Comments go because some
+  name the papers' fonts (`fontcheck.ts`).
 - A course is built only when `courses.json` lists it and its `index.json` exists.
 
 ## Addresses and routing

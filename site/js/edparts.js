@@ -76,7 +76,7 @@ function ptGrid(q) {
       if (o.t === "table") for (const cell of o.cells) for (const ch of cell.children || []) seen(ch, cell.c);
     }
   }
-  ms[0] ??= q.ms_grid?.ms[0] ?? null;                        // (a new question's first parts: the course's grid, bkNew's)
+  ms[0] ??= q.ms_grid?.ms[0] ?? null;                        // (a new question's first parts: the course's grid, edBlank's)
   num ??= q.ms_grid?.num ?? null;
   for (let d = 1; d <= PT_MAX; d++) ms[d] ??= q.ms_grid?.ms[d] ?? (ms[d - 1] && { ...ms[d - 1] });
   const mode = ys => { const n = new Map(); for (const y of ys) n.set(y, (n.get(y) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; };

@@ -16,7 +16,7 @@ const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
 
 // (a paragraph as atoms and its re-breaking: core/rebreak.js)
-const { TX_STYLE, txChars, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
+const { txChars, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txLineRanges, txRebreak, txReflow } = CORE.rebreak;
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
 // when the typing began, it takes back its lines as they were.

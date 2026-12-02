@@ -50,7 +50,6 @@ function bdExamSpace(id, label) {
   const p = bdPart(id, label);
   return { h: p?.space ?? 0, style: p?.space_style || null };
 }
-const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
 // A part whose answer goes in the question itself: the exam gives it no space, or too little for a line, so it has none
 const bdNoSpace = (id, label) => {
   const { h, style } = bdExamSpace(id, label);

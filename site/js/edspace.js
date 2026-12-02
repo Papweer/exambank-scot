@@ -35,7 +35,6 @@ function spKeeps(h, st) {
 }
 const SP_RULING = ["k", "first", "pitch", "top", "pad", "x0", "x1"];  // (a ruling's fields, as space_style has them)
 let spDrag = null;                                          // a picked space's grip or body being dragged
-const spInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
 const spBooklet = () => C.profile.answers === "booklet";    // (its own space in the answer booklet, never ruled there)
 // a piece that holds spaces: a part's, the question's (no source's, none printed in another's frame, no multiple choice's)
 const spPiece = (key, q = ED.q) => !!q?.pieces?.[key] && !q.pieces[key].same && !key.startsWith("source:") && q.type !== "mcq";
@@ -52,7 +51,7 @@ function spHolder(key, q = ED.q) {
 function spGet(ref, q = ED.q) {
   if (!ref || !q?.pieces?.[ref.key]) return null;
   if (ref.i === "own") { const o = spHolder(ref.key, q); return o ? { own: true, o, h: o.space || 0, st: o.space_style || null } : null; }
-  const s = spInner(q.pieces[ref.key])[ref.i];
+  const s = bdInner(q.pieces[ref.key])[ref.i];
   return s ? { own: false, o: s, h: s.h, st: s.k === "blank" ? null : s } : null;
 }
 const spSame = (a, b) => !!a && !!b && a.key === b.key && a.i === b.i;
@@ -170,7 +169,7 @@ function spPropsHtml() {
 // ---------- drawn on the sheet (edPieceSheet): a part's own under the piece's frame, the paper made as much taller,
 // its ink in the sheet's pt; over every space, unscaled, what picks it (its outline, name and grip shown when picked) ----------
 function spSheet(el, q, key, left, s) {
-  const holder = spHolder(key, q), inner = spInner(q.pieces[key]);
+  const holder = spHolder(key, q), inner = bdInner(q.pieces[key]);
   if (!holder && !inner.length) return el;
   const box = el.querySelector(":scope > .ed-sheet-inner"), frame = box.firstElementChild, piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0);
   el._sp = { key, s, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };

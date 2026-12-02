@@ -54,8 +54,8 @@ Each of yours gets an index entry like the bank's (`bkEntry`), with `meta.materi
 A copy shows a small faint line in the sheet's lower corner saying it is modified from an original © Qualifications
 Scotland (`isAdapted`, `ADAPTED`). A question made from scratch has none.
 
-**A new question** (`bkNew`) is kept at once and opened with its first text typed in, with the course's newest written
-question's `style`. Its stem holds the number slot and a text. Multiple choice has an option group per letter
+**A new question** (`edBlank`, edpage.js) is kept at once and opened with its first text typed in, with the course's
+newest written question's `style`. Its stem holds the number slot and a text. Multiple choice has an option group per letter
 (`optionKeys()`) and `marks: 1`. Written has no parts: a marks slot, `space: 150` and a marking row (`ms.q`) ruled from
 a recent question's scheme (`ptModelRow`, `ED_WORDS_COL`), keeping its `ms_head` and `ms_grid`. **Add parts** makes (a)
 and (b) (`PT_OPS.addParts`).

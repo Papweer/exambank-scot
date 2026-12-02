@@ -196,75 +196,13 @@ def css_without_comments(src):
 
 
 def minified(src):
-    """A script minified by esbuild (package.json's): its spaces out, its syntax shortened and its functions' own names
+    """A script minified by esbuild (package.json's): every comment out (what the site publishes: a module's notes name the
+    papers' fonts), its spaces out, its syntax shortened and its functions' own names
     shortened; its top level's names kept, since the site's scripts share one scope (app.js, build.js and edit.js) and the tests
     call them (the core's modules are function scopes, so theirs go short too). About 10% fewer bytes sent (Lighthouse,
     2026-11-04)."""
     return subprocess.run([str(ROOT / "node_modules" / ".bin" / "esbuild"), "--loader=js", "--minify", "--legal-comments=none"],
                           input=src, capture_output=True, text=True, check=True).stdout
-
-
-def without_comments(src):
-    """JavaScript without its comments (what the site publishes: a module's notes name the papers' fonts): strings,
-    template literals (their ${…} inside them too) and regular expressions kept as they are; a / starts a regular
-    expression where an operand cannot have ended just before it"""
-    out, i, n, depth = [], 0, len(src), []        # (depth: the template literals open, by the braces open inside each)
-    last = ""                                      # (the last significant character written: a / after it divides or not)
-    while i < n:
-        c = src[i]
-        if c == "/" and src.startswith("//", i):
-            j = src.find("\n", i)
-            i = n if j < 0 else j
-            continue
-        if c == "/" and src.startswith("/*", i):
-            j = src.find("*/", i + 2)
-            i = n if j < 0 else j + 2
-            out.append(" ")
-            continue
-        if c in "'\"" or c == "`" or (c == "}" and depth and depth[-1] == 0):
-            if c == "}":
-                depth.pop()                        # (back inside a template literal, after its ${…})
-                q = "`"
-            else:
-                q = c
-            j = i + 1
-            while j < n and src[j] != q:
-                if src[j] == "\\":
-                    j += 1
-                elif q == "`" and src.startswith("${", j):
-                    break
-                j += 1
-            if q == "`" and j < n and src[j] != "`":   # (a ${ opens: code until its closing brace)
-                depth.append(0)
-                out.append(src[i:j + 2])
-                i, last = j + 2, "{"
-                continue
-            out.append(src[i:j + 1])
-            i, last = j + 1, q
-            continue
-        if c == "/" and (not last or last in "(,=:[!&|?{};+-*%<>~^") or c == "/" and re.search(r"\b(?:return|typeof|case|in|of)\s*$", "".join(out[-12:])):
-            j = i + 1                              # (a regular expression: to its closing /, past classes and escapes)
-            klass = False
-            while j < n and (src[j] != "/" or klass):
-                if src[j] == "\\":
-                    j += 1
-                elif src[j] == "[":
-                    klass = True
-                elif src[j] == "]":
-                    klass = False
-                j += 1
-            out.append(src[i:j + 1])
-            i, last = j + 1, "/"
-            continue
-        if depth and c == "{":
-            depth[-1] += 1
-        elif depth and c == "}":
-            depth[-1] -= 1
-        out.append(c)
-        if not c.isspace():
-            last = c
-        i += 1
-    return re.sub(r"[ \t]+\n", "\n", re.sub(r"\n\s*\n+", "\n", "".join(out)))
 
 
 def drawings_of(obj, out):
@@ -790,7 +728,7 @@ def write_app(courses, out):
     faces, files = paper_fonts(out)
     parts = {}
     for part, (stem, scripts, styles) in PARTS.items():
-        js = minified("\n".join(without_comments((SITE / "js" / f).read_text()) for f in scripts)).encode()
+        js = minified("\n".join((SITE / "js" / f).read_text() for f in scripts)).encode()
         css = "\n".join(css_without_comments((SITE / "css" / f).read_text()) for f in styles).encode()
         parts[part] = {}
         for kind, data in (("js", js), ("css", css)):                     # (named by what they hold, as the data files are: a tab
@@ -806,8 +744,8 @@ def write_app(courses, out):
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
-                              *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)])).encode()
+    js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
+                              *((SITE / "js" / f).read_text() for f in SCRIPTS)])).encode()
     css = "\n".join([*faces, *ui_faces, *(css_without_comments((SITE / "css" / f).read_text()) for f in STYLES)]).encode()
     names = []
     for kind, data in (("js", js), ("css", css)):
@@ -1273,7 +1211,7 @@ def page_template(app=None, courses=()):
     those)"""
     template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME)
     colours, preload = re.findall(r"<script>(.*?)</script>", template, re.S)
-    small = lambda src: re.sub(r"\s*\n\s*", "", without_comments(src))
+    small = lambda src: minified(src).strip()
     colours_in = small(colours.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":"))))
     preload_in = small(preload.replace("/*COURSES*/", json.dumps({c["id"]: c["v"] for c in courses}, separators=(",", ":"))))
     js, css = app or ("app.js", "app.css")

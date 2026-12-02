@@ -56,6 +56,8 @@ function bdSpaceInk(style, h, dx = 0) {
   for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
   return out;
 }
+// the spaces inside a piece, top down (the builder's booklets and the editor's spaces)
+const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
 
 // ---------- the covers' words and layout, kept with the paper (cover.js draws them and edits them) ----------
 const CV_WORDS = { mast: "", date: "", time: "" };       // (the line beside the level is the school's: a prelim, a class test)

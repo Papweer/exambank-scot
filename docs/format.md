@@ -472,8 +472,8 @@ pictures are object URLs (`bkShort`). For the course shown, each of yours is giv
 (`bkEntry`), so every page takes it as it takes the bank's; one made from scratch has no `source` and is given
 `{paper: "local_<year>", section: "", q: 1, label: ""}` there.
 
-**A question made from scratch** (`bkNew`): `format`, `course`, `id`, `origin`, `created`, `modified`, `type`, `marks`,
-`meta` (`unit`, `topics`, `kind`, `formulas`, `commands`, `in_spec: "yes"`, `summary`), `parts`, `style` (and a written
+**A question made from scratch** (`edBlank`, edpage.js): `format`, `course`, `id`, `origin`, `created`, `modified`, `type`,
+`marks`, `meta` (`unit`, `topics`, `kind`, `formulas`, `commands`, `in_spec: "yes"`, `summary`), `parts`, `style` (and a written
 one's `ms_style`) copied from the course's newest written question, `pieces`, `ms` and an empty `maths`.
 
 **A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
