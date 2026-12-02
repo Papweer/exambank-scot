@@ -63,7 +63,7 @@ function txEdit(fn, merge = null) {                         // (the question cop
   if (JSON.stringify(o.paras) === was) return txDraw();
   txGrowCell(o, h0);
   edKeepRoom(feet);
-  if (!joins) { ED.undo.push(before); ED.redo = []; }
+  if (!joins) edKeep(before);
   ED.lastMerge = merge; ED.lastAt = now;
   txDraw(true);
 }
@@ -970,7 +970,7 @@ function txFxEnd(keep) {                                    // the session ended
   FX = null;
   edPopClose();
   ED.undo.length = Math.min(ED.undo.length, S.undo0);
-  if (edSnap() !== S.snap0) { if (keep) { ED.undo.push(S.snap0); ED.redo = []; ED.lastMerge = null; } else edRestore(S.snap0); }
+  if (edSnap() !== S.snap0) { if (keep) { edKeep(S.snap0); ED.lastMerge = null; } else edRestore(S.snap0); }
   ET?.ce?.focus({ preventScroll: true });
 }
 popHooks.push(() => { if (FX && !FX.pop.isConnected) txFxEnd(true); });   // (its popover gone with the site's: closePop)

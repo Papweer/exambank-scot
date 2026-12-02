@@ -135,11 +135,11 @@ function edChange(fn, { merge = null, keepRedo = false } = {}) {   // merge: a k
   }
   if (edSnap() === before) return;
   const now = Date.now();
-  if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); if (!keepRedo) ED.redo = []; }
+  if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) edKeep(before, keepRedo);
   ED.lastMerge = merge; ED.lastAt = now;
-  if (ED.undo.length > 200) ED.undo.shift();
   edRefresh();
 }
+const edKeep = (before, keepRedo) => undoKeep(ED.undo, ED.redo, before, 200, keepRedo);   // (a step to undo)
 const edBegin = () => { ED.gestBefore = edSnap(); ED.gestFeet = edFeetNow(); };        // a gesture changing the copy as it goes: one step at its end
 function edCommit() {
   const before = ED.gestBefore;
@@ -147,7 +147,7 @@ function edCommit() {
   edFitRows();
   if (ED.gestFeet) edKeepRoom(ED.gestFeet);
   ED.gestFeet = null;
-  if (before && edSnap() !== before) { ED.undo.push(before); ED.redo = []; ED.lastMerge = null; }
+  if (before && edSnap() !== before) { edKeep(before); ED.lastMerge = null; }
   edRefresh();
 }
 // A marking row is a box round what it holds: after each change each row of its table is its least height (as printed:
@@ -327,9 +327,9 @@ function edRestore(snap) {
   edRefresh();
 }
 function edStep(from, to) {                                // (undo: from the undo list onto redo's; redo the other way)
-  if (!from.length) return;
-  const was = edSnap(), now = from.pop();
-  to.push(was); ED.lastMerge = null; edRestore(now); edShowChange(was, now);
+  const was = edSnap(), now = undoMove(from, to, was);
+  if (now == null) return;
+  ED.lastMerge = null; edRestore(now); edShowChange(was, now);
 }
 const edUndo = () => edStep(ED.undo, ED.redo), edRedo = () => edStep(ED.redo, ED.undo);
 // a toast's Undo: the step it names, only while that step is still the last

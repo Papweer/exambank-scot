@@ -632,14 +632,13 @@ function bdStep() {
   const H = BD.hist, sig = bdSig();
   if (H.course !== C.id) Object.assign(H, { back: [], ahead: [], snap: null, sig: null, course: C.id });
   if (sig === H.sig) return;
-  if (H.snap) { H.back.push(H.snap); if (H.back.length > 100) H.back.shift(); H.ahead = []; }
+  if (H.snap) undoKeep(H.back, H.ahead, H.snap, 100);
   Object.assign(H, { sig, snap: bdSnap() });
 }
 function bdUndo(dir) {
   const H = BD.hist, [from, to] = dir < 0 ? [H.back, H.ahead] : [H.ahead, H.back];
-  if (!from.length) return toast(dir < 0 ? "Nothing to undo" : "Nothing to redo");
-  const sn = from.pop(), { savedSig, savedAt, zoom } = BD;
-  to.push(H.snap);
+  const sn = undoMove(from, to, H.snap), { savedSig, savedAt, zoom } = BD;
+  if (!sn) return toast(dir < 0 ? "Nothing to undo" : "Nothing to redo");
   bdLoad(sn, BD.current, BD.loadedAt);
   Object.assign(BD, { hist: H, savedSig, savedAt, zoom });
   Object.assign(H, { snap: sn, sig: bdSig() });

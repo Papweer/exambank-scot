@@ -205,6 +205,10 @@ function dayWord(t, time) {
   return time && ago < 2 ? `${day} at ${d.toTimeString().slice(0, 5)}` : day;
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (lo when hi is under it)
+// an undo history's two lists: a change keeps the state before it (at most `most` kept; what was undone dropped, unless
+// kept), and a step moves the state now onto one list and returns the other's last (null: nothing there)
+function undoKeep(back, ahead, before, most, keepAhead = false) { back.push(before); if (back.length > most) back.shift(); if (!keepAhead) ahead.length = 0; }
+const undoMove = (from, to, now) => { if (!from.length) return null; to.push(now); return from.pop(); };
 const capFirst = s => s && s[0].toUpperCase() + s.slice(1);
 
 // ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------

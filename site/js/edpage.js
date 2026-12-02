@@ -296,7 +296,7 @@ async function edDraftFlush(leaving = false) {              // (leaving: kept at
 function edDraftBack() {                                    // (edOpen: a draft from before, put back; Undo takes it out again)
   const d = bkDraft(ED.id, ED.course), was = d && bkShort(JSON.parse(d.snap));
   if (!was || bkSnapOf(was) === ED.saved) return;
-  ED.undo.push(ED.saved);
+  edKeep(ED.saved);
   edAddMaths(was.maths);
   Object.assign(ED.q, was, { maths: { ...ED.q.maths, ...was.maths } });
   if (ED.q.answer === null) delete ED.q.answer;
