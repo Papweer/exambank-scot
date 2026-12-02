@@ -1,6 +1,6 @@
 // The replay compares the print with the page model's items; a content glyph shows, so one printed twice, before and
-// after a white box, is held by its first copy. Lost ink is cached per document in the course's pipeline/cache/ink.sqlite
-// by the document's stamp, this code and what it imports, and the data the furniture reads.
+// after a white box, is held by its first copy. Lost ink is cached per document in the course's
+// pipeline/cache/ink.sqlite by the document's stamp, this code and what it imports, and the data the furniture reads.
 
 import path from "node:path";
 import * as mupdf from "mupdf";
@@ -65,8 +65,8 @@ export function pageInk(ctx: QuestionContext, source: SourceName, p: number, lef
     print = Uint8Array.from(pix[0]!.getPixels()); model = Uint8Array.from(pix[1]!.getPixels());
     const text = pix[2]!.getPixels();
     for (let i = 0; i < model.length; i++) if (text[i]! < model[i]!) model[i] = text[i]!;
-    // A character the reading assembled from pieces has no one glyph of the trace's: its box stands for it, and a ringed
-    // number's second digit is in its one character.
+    // A character the reading assembled from pieces has no one glyph of the trace's: its box stands for it, and a
+    // ringed number's second digit is in its one character.
     for (let k = 0; k < pg.glyphs.n; k++) {
       if ((pg.glyphs.raw[k]! >= 0 && pg.glyphs.ring[k]! < 0) || left.glyph(k)) continue;
       const gb = pg.glyphs.box.subarray(4 * k, 4 * k + 4);

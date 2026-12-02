@@ -111,9 +111,9 @@ export function borders(ctx: QuestionContext): StageFailure[] {
   return out;
 }
 
-/** a material number ("Q1A", "Q7") in the question's paper words that is another question's: a region given to the wrong
- *  question. The papers print a material number as plain text, so a Q whose number is set as a script is an index and
- *  one in the code face a program's output; and numbers running three on end, the question's own among them, number
+/** a material number ("Q1A", "Q7") in the question's paper words that is another question's: a region given to the
+ *  wrong question. The papers print a material number as plain text, so a Q whose number is set as a script is an index
+ *  and one in the code face a program's output; and numbers running three on end, the question's own among them, number
  *  something of its own: a question's material is numbered for it alone (Q8A, Q8B), so no misplaced region runs so */
 const MATERIAL = /(?<![\w.])Q(\d{1,2})[A-Z]?(?!\w)/g;
 export function foreignMaterial(q: Pick<ExportQuestion, "source" | "pieces">): StageFailure[] {

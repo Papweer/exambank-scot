@@ -298,6 +298,10 @@ def cmd_apply(_):
             written += 1
             before, after = comment_size(path, src), comment_size(path, out)
             print(f"{path}: kept {after / max(1, before):.0%} of its comment text ({before} -> {after} characters)")
+            for a, b, new in ranges:
+                for k, l in enumerate(new):
+                    if len(l) > 120:
+                        print(f"  line {a + k} of the new lines is {len(l)} columns: rewrap it to 120")
         prog["done"].append(path)
     save(PROGRESS, prog)
     os.remove(BATCH)
