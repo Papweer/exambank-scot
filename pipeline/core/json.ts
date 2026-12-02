@@ -86,6 +86,7 @@ export function writeIfChanged(file: string, text: string | Uint8Array): boolean
     const now = fs.readFileSync(file);
     if (typeof text === "string" ? now.toString("utf8") === text : Buffer.compare(now, text) === 0) return false;
   } catch {
+    // no file yet
   }
   writeAtomic(file, text);
   return true;

@@ -79,6 +79,7 @@ export const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", 
 
 export const isMathAlphanumeric = (c: string): boolean => { const o = c.codePointAt(0) ?? 0; return o >= 0x1d400 && o <= 0x1d7ff; };
 
+/** Null for the other mathematical styles (script, fraktur, double-struck, sans, monospace) and for other characters. */
 export function mathAlnum(c: string): { c: string; b: boolean; i: boolean } | null {
   const o = c.codePointAt(0)!, plain = () => c.normalize("NFKC");
   if (o === 0x210e) return { c: "h", b: false, i: true };   // (italic h: Planck's constant, the italic alphabet's gap)

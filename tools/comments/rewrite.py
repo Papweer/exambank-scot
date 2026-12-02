@@ -30,6 +30,10 @@ constraint, an edge case or a side effect a reader would otherwise miss. Delete 
 repeats a name, and never keep a person, a date, an audit id, a ticket, a session, or a decision and its history. A
 rewrite is short and plain: the why only. When the code shown is not enough to judge, keep the comment rather than open
 the file.
+Keep an exported function's edge cases its signature does not show: what it gives for empty, missing or other input.
+Keep a short reason in a block left empty on purpose (an empty catch).
+A kept or rewritten comment reads on its own: a sentence naming its subject, not a clause cut from a longer one, and not
+wrapped whole in (…).
 REPLY by writing {os.path.relpath(EDITS, ROOT)}, one line per comment you keep: `N =` keeps comment N as it is, `N: text`
 rewrites it (lines indented by two spaces carry on the text). Every id left out is deleted.
 Then run: python3 tools/comments/rewrite.py apply

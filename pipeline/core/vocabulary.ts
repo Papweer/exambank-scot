@@ -9,10 +9,10 @@ import { ROOT } from "./root.ts";
 
 export interface Fixed {
   text: string; where: "start" | "whole" | "anywhere"; until?: string;
-  // (a direction giving a choice: the question its first number names answered by one of its lettered parts, or those
-  // its numbers name by one of A and B)
+  // A direction giving a choice: the question its first number names is answered by one of its lettered parts, or the
+  // questions its numbers name by one of A and B.
   choice?: "lettered" | "named";
-  // (a direction sending the questions its numbers name to the answer pages after the paper's questions)
+  // A direction sending the questions its numbers name to the answer pages after the paper's questions.
   pages?: true;
 }
 interface VocabularyFile {

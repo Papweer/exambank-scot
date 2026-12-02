@@ -1,4 +1,4 @@
-// A value, not a global: one process can hold several courses (run --all-courses). Naming is the project's (common.py):
+// A course is a value, not a global: one process can hold several (run --all-courses). Naming is common.py's:
 // sources "<folder>_<year>_<paper|ms|supp>", papers "<folder>_<year>", questions "<folder>_<year>_p<part>_q<n>".
 // PIPELINE_OUT=<dir> puts a run's export, reports, snapshots and the comparison's captures in <dir>/<course>; its
 // caches stay the course's.
@@ -33,11 +33,8 @@ export interface Series {
   ticks?: boolean;
   scheme_columns?: { leave_out?: string[] };
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; sections?: number[]; why: string };
-                                                // its questions the site leaves out, [part, q]; every question of
-                                                // parts; those printed under a heading whose title says one of
-                                                // headings; those worth marks or more; or those of sections (a
-                                                // question's number and section move by year, so no one number names
-                                                // them)
+                                                // Questions can be named by heading, marks or section as well as
+                                                // [part, q], because a question's number and section move by year.
   [key: string]: unknown;
 }
 
@@ -131,7 +128,7 @@ export class Course {
     return path.join(this.path.papers, folder, `${year}_${kind}.pdf`);
   }
 
-  /** a folder or a year no series names yet is no paper of the course's */
+  /** A folder or a year that no series names yet is not one of the course's papers. */
   papers(): PaperKey[] {
     const have = new Set(this.sources()), taken = (p: string) => { const m = /^(.+)_(\d{4})$/.exec(p)!; return this.config.series.some((e) => e.folder === m[1] && (e.from ?? 0) <= Number(m[2]) && Number(m[2]) <= (e.to ?? 9999)); };
     return [...have].filter((s) => s.endsWith("_paper") && have.has(s.slice(0, -"paper".length) + "ms"))
@@ -211,7 +208,10 @@ export class Course {
     return this.idList;
   }
 
-  /** none before its first index; a classified paper without one is an error, or a convert would retire its exports */
+  /**
+   * A paper has no questions before its first index. A classified paper without one is an error, or a convert would
+   * retire its exports.
+   */
   indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; section?: number | null; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {
