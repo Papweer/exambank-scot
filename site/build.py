@@ -787,7 +787,7 @@ def paper_fonts(out):
 
 def font_part(woff2, unicodes):
     """a WOFF2 font cut to unicodes (its kerning and variation sequences among them kept) -> WOFF2"""
-    font = TTFont(io.BytesIO(woff2))
+    font = TTFont(io.BytesIO(woff2), recalcTimestamp=False)   # (else each build stamps the time, so the same font is new each deploy)
     opts = subset.Options()
     opts.layout_features, opts.name_IDs, opts.name_languages, opts.notdef_outline = ["*"], ["*"], ["*"], True
     sub = subset.Subsetter(opts)
