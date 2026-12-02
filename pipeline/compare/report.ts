@@ -1,16 +1,3 @@
-// The comparison's report (docs/converter/6_checks.md, "The comparison"): a question's frames as drawn against their
-// prints, failures only.
-//   checker(chromium) -> the stamp of what makes a comparison: this code and what it imports (the checks, the ink
-//     primitives, the planes by replay, the site's core), the comparison's page, the site's fonts, the data that code
-//     reads (sqa-font's sources, the face table, the character classes), MuPDF's and Chromium's versions; a report made
-//     with another is stale
-//   compareQuestion(ctx, meta, pngs, stamps, hooks?) -> CompareReport: {digest, checker, frames: {key: checks}, objects: {n, cleared}}
-// A frame's drawn planes are its clip of its column's capture; its printed ones are made by replay when a check
-// first wants them, from what the question writer kept in the work file (each region's selections, each letter's box
-// and face, each side's body): no structure and no page model here. A frame printed in the face the site draws (a
-// house paper) has its words checked by the area rule. Its text is laid out with its formulas' typeset boxes, from the
-// question's maths cache, as the site lays it out.
-
 import fs from "node:fs";
 import path from "node:path";
 import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
@@ -34,20 +21,19 @@ import { walk } from "../../site/js/core/frame.js";
 
 interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
+// A report made with another checker stamp is stale.
 export function checker(chromium: string): string {
   return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fontStamps(), fileStamp(SOURCES_FILE),
-    fileStamp(DATA.vocabulary), fileStamp(DATA.chars), MUPDF_VERSION, chromium).slice(0, 16);   // (the data its code reads: the face table, the character classes)
+    fileStamp(DATA.vocabulary), fileStamp(DATA.chars), MUPDF_VERSION, chromium).slice(0, 16);
 }
 
-/** how deep a frame's print runs (frame coordinates): its foot, or its last region's objects' print below it (a re-set
- *  frame shorter than its print: what moved up from below its foot is still in the printed planes) */
+/** a frame re-set shorter than its print still has what moved up from below its foot in the printed planes */
 function depthOf(frame: ExportFrame, work: Record<string, WorkObject>): number {
   const ext = printedExtents(frame, work), k = frame.source.length - 1, e = ext[k], r = frame.source[k];
   return e && r ? Math.max(frame.h, e[3] - r.at[1] + r.dy + FOOT) : frame.h;
 }
 
-/** a frame's formulas' printed inks, made together when the first is asked for (each page run once for them all), each
- *  kept: the comparison asks for one in its look and again in its rows */
+/** made together on first use, so each page runs once; kept, as the comparison asks for each formula twice */
 function frameInks(ctx: QuestionContext, doc: SourceName, frame: ExportFrame, work: Record<string, WorkObject>): (pf: WorkFormula) => Ink {
   let inks: Map<WorkFormula, Ink> | null = null;
   const printed = (fs: readonly WorkFormula[]) => printedInks(ctx, doc, fs.map((f) => ({ ...f, baseline: f.base })));
@@ -67,8 +53,9 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
   const dir = path.join(ctx.course.path.export, "q");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as ExportQuestion;
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as Work;
-  clearMaths();                                       // (its formulas as the site sets them: the layout measures each by
-  addMaths(q.maths);                                  //  its typeset box, as drawn, not its printed placeholder)
+  // The layout measures each formula by its typeset box, as the site draws it, not its printed placeholder.
+  clearMaths();
+  addMaths(q.maths);
   const columns = pngs.map((b) => (b.length ? planes(b) : null)), out: CompareReport = { digest: stamps.digest, checker: stamps.checker, frames: {}, objects: { n: 0, cleared: 0 } };
   const source = q.source;
   let fills: Map<string, string> | null = null;
@@ -79,7 +66,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     const col = columns[fm.column], face = work.face[side], doc = (side === "paper" ? source.paper : source.ms) as SourceName | undefined;
     if (!frame || frame.same !== undefined || !col || !face || !doc) continue;
     const style = (side === "paper" ? q.style : q.ms_style)!;
-    const clip = fm.clip.map((v) => v * SCALE) as [number, number, number, number], at: [number, number, number, number] = [clip[0], clip[1], clip[0] + clip[2], clip[1] + clip[3] + FOOT * SCALE];   // (as the print: FOOT past its foot)
+    const clip = fm.clip.map((v) => v * SCALE) as [number, number, number, number], at: [number, number, number, number] = [clip[0], clip[1], clip[0] + clip[2], clip[1] + clip[3] + FOOT * SCALE];
     const drawn = { graphics: crop(col.graphics, at), text: crop(col.text, at), formulas: crop(col.formulas, at) };
     if (side === "ms") fills ??= schemeFills(q);
     const rep = checkFrame({

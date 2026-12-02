@@ -1,11 +1,3 @@
-// A frame's printed planes for the comparison (docs/converter/6_checks.md, "How it runs"): what the exported frame was
-// converted from, by replay (render/layers.ts), of what render/selections.ts chose.
-//   printedExtents(frame, workObjects) -> per region, its objects' printed boxes' union (the review's original crop, the
-//     printed planes' depth)
-//   printedPlanes(ctx, doc, frame, selections, want, depth?) -> { text?, lines?, head? }   (frame: the export's, with its
-//     `source`; depth: how far its last region printed, past the frame's foot where it is re-set shorter; head: the lines
-//     printed just above its top, layers.ts')
-
 import type { Box } from "../core/geom.ts";
 import type { FrameIR } from "../assemble/ir.ts";
 import type { ExportFrame } from "../assemble/exported.ts";
@@ -15,9 +7,7 @@ import type { QuestionContext } from "../run/context.ts";
 import type { Plane } from "../look/ink.ts";
 
 type Walked = { id?: string; cells?: { children?: Walked[] }[]; children?: Walked[] };
-/** per region of an exported frame, its objects' printed boxes' union (page coordinates; null where it has none): what
- *  the original shows of it, however the converted frame came out (a re-set one shorter than its print; its marks past
- *  its width) */
+/** page coordinates, null for a region with none: what the original shows, however the converted frame came out */
 export function printedExtents(frame: { objects?: readonly Walked[]; source: readonly unknown[] }, work: Readonly<Record<string, { box?: readonly number[]; region?: number }>>): (Box | null)[] {
   const out: (Box | null)[] = frame.source.map(() => null);
   const walk = (os: readonly Walked[]): void => {

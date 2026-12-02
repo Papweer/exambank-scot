@@ -1,8 +1,4 @@
-// A capture's planes (docs/converter/6_checks.md, "The planes"): Chromium's PNG decoded into its three colour channels,
-// each a grey plane (255 white): red the graphics drawn, green the text, blue the formulas.
-//   planes(png) -> { w, h, graphics, text, formulas }   (Planes, look/ink.ts's)
-// All five PNG filters are undone in one pass; 8-bit RGB or RGBA (its alpha dropped: the page is opaque).
-
+// Red holds the graphics drawn, green the text, blue the formulas. Alpha is dropped: the page is opaque.
 import zlib from "node:zlib";
 import type { Plane } from "../look/ink.ts";
 
@@ -28,7 +24,7 @@ export function planes(png: Uint8Array): { w: number; h: number; graphics: Plane
   const [r, g, bl] = out;
   for (let y = 0; y < h; y++) {
     const at0 = y * (stride + 1) + 1, f = raw[at0 - 1]!;
-    switch (f) {                                      // (one loop per filter: Chromium writes Up)
+    switch (f) {
       case 0: for (let i = 0; i < stride; i++) cur[i] = raw[at0 + i]!; break;
       case 1:
         for (let i = 0; i < n; i++) cur[i] = raw[at0 + i]!;
@@ -40,7 +36,7 @@ export function planes(png: Uint8Array): { w: number; h: number; graphics: Plane
         for (let i = n; i < stride; i++) cur[i] = (raw[at0 + i]! + ((cur[i - n]! + prev[i]!) >> 1)) & 255;
         break;
       case 4:
-        for (let i = 0; i < n; i++) cur[i] = (raw[at0 + i]! + prev[i]!) & 255;   // (no left: Paeth is up)
+        for (let i = 0; i < n; i++) cur[i] = (raw[at0 + i]! + prev[i]!) & 255;
         for (let i = n; i < stride; i++) {
           const a = cur[i - n]!, up = prev[i]!, c = prev[i - n]!;
           let pa = up - c, pb = a - c, pc = pa + pb;
