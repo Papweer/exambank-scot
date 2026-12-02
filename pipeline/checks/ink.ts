@@ -1,15 +1,6 @@
-// Lost ink (docs/converter/6_checks.md, "Lost ink"): what a page prints that its page model does
-// not hold, so that no later stage, check or comparison sees it (the comparison's planes replay the page model's items
-// too: both sides agree on the loss). Each page is drawn by replay at SCALE: every op (the print), and the page model's
-// items (those furniture finds hidden left out, as a cover hides them): its drawings, pictures and paint-outs as
-// printed, its glyphs on their own laid over them (a content glyph shows: one printed twice, before and after a white
-// box, is held by its first copy, old Higher Physics 2010 Q9's "6 Ω"), and a character it assembled from pieces as its
-// box. Ink of the print with none of the model's within
-// a pixel, in a blob of MIN px or more, is lost; a blob names the characters the reading left out there.
-//   lostInk(ctx, source) -> Blob[][]: per page (once per document, cached in the course's pipeline/cache/ink.sqlite by
-//     the document's stamp (pdf/raw.ts docStamp), this code and what it imports, and the data the furniture reads)
-//   pageInk(ctx, source, p, left) -> Blob[]: one page's, the model's items `left` says out (furniture's hidden) left out
-//   inkFailures(ctx, side, pieces) -> StageFailure[]: a side's blobs, each in the piece whose region holds its middle
+// The replay compares the print with the page model's items; a content glyph shows, so one printed twice, before and
+// after a white box, is held by its first copy. Lost ink is cached per document in the course's pipeline/cache/ink.sqlite
+// by the document's stamp, this code and what it imports, and the data the furniture reads.
 
 import path from "node:path";
 import * as mupdf from "mupdf";
@@ -25,16 +16,16 @@ import { selectionOf } from "../render/svg.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 
-export const SCALE = 2;             // px/pt the pages are drawn at
-export const INK = 160;             // grey under this is ink in the print
-const KNOWN = 230;           // grey under this in the model's drawing explains the print's ink a pixel round
-export const MIN = 6;               // px: a blob smaller is anti-aliasing's
-export const JOIN = 2;              // px: lost ink this near is one blob
+export const SCALE = 2;
+export const INK = 160;
+const KNOWN = 230;
+export const MIN = 6;
+export const JOIN = 2;
 
 export interface Blob { box: [number, number, number, number]; area: number; chars: string }
 
-const CODE = new URL("./ink.ts", import.meta.url).href, MEASURES = new URL("../measures/document.ts", import.meta.url).href;   // (what is hidden: the furniture's)
-const stores = new Map<string, Store>(), held = new WeakMap<object, Blob[][]>();   // (held: a worker's, per document)
+const CODE = new URL("./ink.ts", import.meta.url).href, MEASURES = new URL("../measures/document.ts", import.meta.url).href;
+const stores = new Map<string, Store>(), held = new WeakMap<object, Blob[][]>();
 
 function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
   const doc = ctx.doc(source), have = held.get(doc);
@@ -58,7 +49,6 @@ function lostInk(ctx: QuestionContext, source: SourceName): Blob[][] {
   return out;
 }
 
-/** a page's lost ink: the print against the page model's items (but those `left` out), both replayed */
 export function pageInk(ctx: QuestionContext, source: SourceName, p: number, left: { glyph(k: number): boolean; drawing(d: number): boolean }): Blob[] {
   const pg = ctx.page(source, p), raw = ctx.doc(source).raw.pages[p]!;
   const b = raw.box, W = Math.ceil((b[2]! - b[0]!) * SCALE), H = Math.ceil((b[3]! - b[1]!) * SCALE);
@@ -74,10 +64,11 @@ export function pageInk(ctx: QuestionContext, source: SourceName, p: number, lef
     for (const d of devs) d.close();
     print = Uint8Array.from(pix[0]!.getPixels()); model = Uint8Array.from(pix[1]!.getPixels());
     const text = pix[2]!.getPixels();
-    for (let i = 0; i < model.length; i++) if (text[i]! < model[i]!) model[i] = text[i]!;   // (the glyphs laid over)
-    for (let k = 0; k < pg.glyphs.n; k++) {          // (a character the reading assembled from pieces, no one glyph of the
-      if ((pg.glyphs.raw[k]! >= 0 && pg.glyphs.ring[k]! < 0) || left.glyph(k)) continue;   //  trace's: its box, old AH Chemistry 2009 Q14's ⇌; a ringed number's
-                                                      //  second digit is in its one character, N5 Geography 2018's ⑫)
+    for (let i = 0; i < model.length; i++) if (text[i]! < model[i]!) model[i] = text[i]!;
+    // A character the reading assembled from pieces has no one glyph of the trace's: its box stands for it, and a ringed
+    // number's second digit is in its one character.
+    for (let k = 0; k < pg.glyphs.n; k++) {
+      if ((pg.glyphs.raw[k]! >= 0 && pg.glyphs.ring[k]! < 0) || left.glyph(k)) continue;
       const gb = pg.glyphs.box.subarray(4 * k, 4 * k + 4);
       for (let y = Math.max(0, Math.floor((gb[1]! - b[1]!) * SCALE)); y < Math.min(H, Math.ceil((gb[3]! - b[1]!) * SCALE)); y++)
         model.fill(0, y * W + Math.max(0, Math.floor((gb[0]! - b[0]!) * SCALE)), y * W + Math.min(W, Math.ceil((gb[2]! - b[0]!) * SCALE)));
@@ -112,7 +103,7 @@ export function pageInk(ctx: QuestionContext, source: SourceName, p: number, lef
     }
     if (area < MIN) continue;
     const box: Blob["box"] = [r1(x0 / SCALE + b[0]!), r1(y0 / SCALE + b[1]!), r1((x1 + 1) / SCALE + b[0]!), r1((y1 + 1) / SCALE + b[1]!)];
-    let chars = "";                                    // (the glyphs the reading left out whose pen, on the page, stands in it)
+    let chars = "";
     for (let r = 0; r < g.n; r++) {
       const op = g.op[r]!;
       if (glyphs.ops[op] === 1 || glyphs.glyphs?.[r] || g.ucs[r]! <= 0) continue;
@@ -126,7 +117,6 @@ export function pageInk(ctx: QuestionContext, source: SourceName, p: number, lef
 }
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** a side's lost ink: each blob in the piece whose region (on its page) holds its middle */
 export function inkFailures(ctx: QuestionContext, side: string, pieces: readonly PieceSpec[]): StageFailure[] {
   const out: StageFailure[] = [];
   for (const piece of pieces) for (const r of piece.regions) {
