@@ -355,7 +355,7 @@ test("a \"(continued)\" line of cells carried over is a band of furniture, its t
 test("lettering sheared onto a face drawn in perspective is drawn as printed; a fallback face's glyphs turned twice are not (N5 Applications 2023 P, AH Biology 2016 P)", () => {
   const a = loadCourse("n5-applications-of-mathematics"), doc = loadDoc(a, "modern_2023_paper", buildNames(a)), fu = furniture(doc, profile(doc)).pages[8]!, g = doc.page(8).glyphs;
   let drawn = "";
-  for (let k = 0; k < g.n; k++) if (g.sheared?.[k] && !/\s/.test(g.c[k]!)) { drawn += g.c[k]; assert.equal(fu.glyph[k], Furn.DRAWN_TEXT); }   // (its spaces left out, 5b4bb4716d)
+  for (let k = 0; k < g.n; k++) if (g.sheared?.[k] && !/\s/.test(g.c[k]!)) { drawn += g.c[k]; assert.equal(fu.glyph[k], Furn.DRAWN_TEXT); }   // (its spaces left out, b6eb3ceb51)
   assert.equal(drawn.replace(/ /g, "").split("").sort().join(""), "THISWAYUPTHISWAYUP".split("").sort().join(""));   // (Box A's and Box B's "THIS WAY UP")
   const b = loadCourse("ah-biology"), bio = loadDoc(b, "modern_2016_paper", buildNames(b)).page(4).glyphs;
   assert.ok(!bio.sheared?.some((v) => v), "Q9's 2D seated level, not sheared");
