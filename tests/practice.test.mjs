@@ -138,13 +138,22 @@ web("a shared set's link with a question's code damaged opens the rest and says 
   });
   assert.ok(link.kept === 2 && /1 of the set's questions is not on the site/.test(link.said), JSON.stringify(link));
 });
-web("the keyboard: M switches a question's tabs; a new page takes the focus on its heading; a letter or number answers (1 is A); M shows and hides the marking scheme, F gives full marks; a number opens its sheet and closes it; off in Settings, none does; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
+web("the keyboard: / goes to Browse's search, ? lists the keys; M switches a question's tabs, S stars it and again unstars it; a new page takes the focus on its heading; a letter or number answers (1 is A); M shows and hides the marking scheme, F gives full marks; a number opens its sheet and closes it; off in Settings, none does; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
+  await page.keyboard.press("/");
+  const search = await page.evaluate(() => document.activeElement?.id);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("?");
+  await until(page, () => document.querySelector("#layer .dialog .keys-table"));
+  await page.keyboard.press("Escape");
   await page.evaluate(() => { B.preview = results()[0].id; updateResults(); });
   await until(page, () => document.querySelector('.b-modal [data-act="b-tab"]'));
   await page.keyboard.press("m");
   const tab = await page.evaluate(() => B.previewTab);
   await page.keyboard.press("m");
-  assert.deepEqual([tab, await page.evaluate(() => B.previewTab)], ["scheme", "question"]);
+  await page.keyboard.press("s");
+  const starred = await page.evaluate(() => B.starred.has(B.preview));
+  await page.keyboard.press("s");
+  assert.deepEqual([search, tab, await page.evaluate(() => B.previewTab), starred, await page.evaluate(() => B.starred.has(B.preview))], ["b-q", "scheme", "question", true, false]);
   await page.keyboard.press("Escape");
   await page.focus('#navbar a.nb-link[data-go="practice"]');
   await page.keyboard.press("Enter");
@@ -154,11 +163,12 @@ web("the keyboard: M switches a question's tabs; a new page takes the focus on i
   const R = () => page.evaluate(() => { const R = PR.run, it = R.items[R.i]; return { chosen: R.chosen[it.id] ?? null, shown: !!(R.done[it.id] && !R.hid[it.id]), got: prScore(it) ?? null, of: prOf(it), sheet: PR.sheet }; });
   await until(page, () => document.querySelector('.pr-one [data-act="pr-choose"]'));
   await page.keyboard.press("b");
-  const b = (await R()).chosen;
+  await page.keyboard.press("s");
+  const b = (await R()).chosen, star = await page.evaluate(() => B.starred.has(PR.run.items[0].id) && $('[data-act="pr-star"]').getAttribute("aria-pressed"));
   await page.keyboard.press("ArrowRight");
   await until(page, () => PR.run.i === 1 && document.querySelector('.pr-one [data-act="pr-choose"]:not(:disabled)'));
   await page.keyboard.press("3");
-  assert.deepEqual([b, (await R()).chosen], ["B", "C"]);
+  assert.deepEqual([b, star, (await R()).chosen], ["B", "true", "C"]);
   await page.keyboard.press("ArrowRight");
   await until(page, () => document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
   await page.keyboard.press("f");

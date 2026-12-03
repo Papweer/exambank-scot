@@ -179,6 +179,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .dtable th { font-size: .86em; font-weight: 600; color: var(--subtext0); }
 .dtable .num { text-align: right; }
 .dtable tfoot td { border-bottom: 0; font-weight: 600; }
+.keys-table { table-layout: fixed; }
+.keys-table .keys-k { width: 10.5em; }   /* (the keyboard shortcuts' list: app.js shortcutsHtml) */
+kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border: 1px solid var(--surface0); border-bottom-width: 2px; border-radius: 5px; background: var(--base); }
 .details { margin: 0; display: grid; gap: 9px; }
 .details div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: center; }
 .details dt { color: var(--subtext0); }

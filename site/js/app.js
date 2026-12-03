@@ -799,6 +799,13 @@ document.addEventListener("click", ev => {
 const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
   return state.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.("input, select, textarea, [contenteditable]")
     && !$(".pop-layer") && (!win || !!scope?.contains(win)); };
+const shortcuts = (o = C ? optionKeys() : [..."ABCDE"]) => [["Practice", [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"], ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
+                                   ["S", "Star the question"], ["1, 2, 3…", "Open or close a sheet, on a question that is not multiple choice"], ["← →", "Previous or next question"]]],
+                   ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
+                   ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];
+const shortcutsHtml = () => shortcuts().map(([where, keys]) => `<table class="dtable keys-table"><colgroup><col class="keys-k"><col></colgroup><thead><tr><th colspan="2">${where}</th></tr></thead><tbody>${
+  keys.map(([k, does]) => `<tr><td><kbd>${k}</kbd></td><td>${does}</td></tr>`).join("")}</tbody></table>`).join("") + `<p class="hint">Turn them off in Settings.</p>`;
+document.addEventListener("keydown", ev => { if (ev.key === "?" && keysOn(ev)) { ev.preventDefault(); dialog("Keyboard shortcuts", shortcutsHtml()); } });
 document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape") return;
   if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }

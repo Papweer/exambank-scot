@@ -54,8 +54,9 @@ link as the browser does.
 - **Question size**, 75 % to 200 % (`ZOOMS`), for every question drawn at its own size, kept in `qb-zoom`. Never wider
   than its column (`fit`), so Larger greys where nothing could grow (`zoomRoom`).
 - **Keyboard shortcuts**, on unless turned off, kept in `qb-keys`. One key with no Ctrl, Alt or Cmd, typed outside a
-  box with no window or menu open (`keysOn`): Practice's letters, M, F and numbers, and M on a question's Question
-  and Marking scheme tabs.
+  box with no menu open and no window but the one they act in (`keysOn`): Practice's letters, M, F, S and numbers;
+  Browse's / for the search; M and S on a question opened from Browse and on its page; ? anywhere, listing them all
+  in a window (`shortcutsHtml`).
 - **Clear my practice record**, with Undo (`clearRecord`).
 - **About and privacy.**
 
@@ -231,7 +232,7 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
 - **A question opened over the results** (`modalHtml`), the bars staying in use:
   - under its label, other papers it was printed in (`alsoIn`);
   - its head one band: title, tags (`tagRow`), Edit a copy, Previous and Next (arrow keys too, through every result),
-    full screen, Close;
+    full screen, Close; S stars it, saying so (`starShown`);
   - floating at the foot (`.b-pv-float`): the Question and Marking scheme switch (Answer for multiple choice, boxing the
     answer in green: `optionBoxes`, `answeredInto`; M too), Open in new tab and Add to paper (`pvActs`);
   - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several. Below 1100 px under
@@ -338,7 +339,7 @@ carries them ([My library](#my-library)).
 ### One at a time (`renderOne`)
 
 - **The question**, only the parts that match, with Show for the rest, and credits.
-- **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`) and its marks (`qHeadHtml`).
+- **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`; S too) and its marks (`qHeadHtml`).
 - **The answer:**
   - multiple choice: a column of letters, and each option a button where printed (`optionBoxes`, `.q-opt`). A click or
     letter or number key marks it (1 is A), and the answer is boxed in green, a wrong choice in red. An option whose box runs into

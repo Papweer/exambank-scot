@@ -984,6 +984,7 @@ document.addEventListener("keydown", ev => {
   if (e?.type === "mcq" && (keys.includes(k) || keys[+k - 1])) return press(`[data-act="pr-choose"][data-v="${keys.includes(k) ? k : keys[+k - 1]}"]`);
   if (e?.type === "written" && k === "M") return press('[data-act="pr-hide"], [data-act="pr-reveal"]');
   if (e && k === "F") return press('[data-act="pr-full"]');
+  if (e && k === "S") return press('[data-act="pr-star"]');
   const sheet = [...C.sheets, ...ctxSupps()][+k - 1];      // (a number: the sheets panel's tab, in its order; its own number again closes it)
   if (e?.type !== "mcq" && /\d/.test(k) && sheet) {
     ev.preventDefault();

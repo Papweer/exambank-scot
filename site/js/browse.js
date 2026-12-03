@@ -63,6 +63,8 @@ const B = {
 };
 // the starred questions, kept in this browser for each course: {course: [id]}
 const starredQs = store.get("starred", {});
+// a question starred from Browse, its results and the pane's Starred with it
+function starShown(id) { toggleStar(id); if (isOn(FILTER.starred)) return update(); updateFilters(); updateResults(); }
 function toggleStar(id) {                                  // (on the stars as stored: another tab's kept)
   store.change("starred", {}, v => { const on = new Set(v[C.id] || []); if (on.has(id)) on.delete(id); else on.add(id); v[C.id] = [...on]; }, starredQs);
   B.starred = new Set(starredQs[C.id]);
@@ -803,7 +805,7 @@ document.addEventListener("click", ev => {
     }
     case "b-tab": B.previewTab = d.v; return renderModal();
     case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = pvSheetsHtml(C.byId[B.preview]); return;
-    case "b-star": toggleStar(d.id); if (isOn(FILTER.starred)) return update(); updateFilters(); return updateResults();   // (the pane's Starred with it)
+    case "b-star": return starShown(d.id);
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
   }
 });
@@ -837,11 +839,14 @@ document.addEventListener("keydown", ev => {
     if (b && !b.disabled) { ev.preventDefault(); b.click(); }
     return;
   }
-  if (ev.key.toLowerCase() === "m" && keysOn(ev, $(".b-modal")) && (state.page === "question" || (state.page === "browse" && B.preview))) {   // (M: the question's
-    const b = $(`[data-act="${state.page === "browse" ? "b-tab" : "tab"}"][aria-selected="false"]`);   //  other tab, its marking scheme or back)
-    if (b) { ev.preventDefault(); b.click(); }
-    return;
+  const k = ev.key.toLowerCase(), id = state.page === "browse" ? B.preview : state.page === "question" ? state.arg : null;
+  if (id && (k === "m" || k === "s") && keysOn(ev, $(".b-modal"))) {   // (the question opened: M its other tab, its marking scheme or
+    ev.preventDefault();                                   //  back; S its star, said, as the window and the page show none)
+    if (k === "m") return $(`[data-act="${state.page === "browse" ? "b-tab" : "tab"}"][aria-selected="false"]`)?.click();
+    if (state.page === "browse") starShown(id); else toggleStar(id);
+    return toast(B.starred.has(id) ? "Starred" : "Star removed");
   }
+  if (k === "/" && state.page === "browse" && !B.preview && keysOn(ev)) { ev.preventDefault(); return $("#b-q")?.focus(); }
   if (state.page !== "browse" || ev.key !== "Escape") return;
   if (B.preview) { B.preview = null; updateResults(); }
   else if (B.more) { B.more = false; renderMore(); }
