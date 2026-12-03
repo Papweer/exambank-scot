@@ -115,6 +115,31 @@ web("an iPad's pinch on a question: its box grows as it goes, the point between 
   assert.ok(r.k > 2 && r.off < 2 && r.down > 0 && r.tall, JSON.stringify(r));
 });
 
+web("a pinch round a question zooms the question, never the page; one started on the page stays the page's", { at: "higher-physics/browse" }, async page => {
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
+  const zoomed = () => page.evaluate(() => $(".main .desk > .sheet")._zm?.k ?? 1);
+  const nav = await page.locator("#navbar").boundingBox(), sheet = await page.locator(".main .desk > .sheet").boundingBox();
+  await page.evaluate(() => { window._noPageZoom = e => e.ctrlKey && e.preventDefault(); addEventListener("wheel", _noPageZoom, { passive: false }); });   // (the
+  await page.keyboard.down("Control");                     //  browser's own zoom held off after the site has let it be: the test's layout kept)
+  await page.mouse.move(nav.x + nav.width / 2, nav.y + nav.height / 2); await page.mouse.wheel(0, -100);   // (the page's: not taken)
+  await page.mouse.move(sheet.x + sheet.width / 2, sheet.y + 60); await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  await page.evaluate(() => removeEventListener("wheel", _noPageZoom));
+  assert.equal(await zoomed(), 1, "a pinch begun on the page stays the page's over the question");
+  const bar = await page.locator(".main .qbar").boundingBox();
+  await page.evaluate(() => { pageZoomTill = 0; });         // (a new gesture: the page's one ended)
+  await page.keyboard.down("Control"); await page.mouse.move(bar.x + bar.width - 10, bar.y + bar.height / 2); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
+  assert.ok(await zoomed() > 1.5, "Ctrl and the wheel beside the question, in its column: the question zoomed");
+  const k = await page.evaluate(() => {                    // (two fingers on its desk, round the question)
+    const s = $(".main .desk > .sheet"), desk = s.parentElement, r = desk.getBoundingClientRect(), y = r.top + 8, x = r.left + r.width / 2;
+    zmPlace(s).k = 1; zmWrite(s._zm);
+    const ptr = (type, id, dx) => desk.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
+    ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40); ptr("pointermove", 1, -80); ptr("pointermove", 2, 80); ptr("pointerup", 1, -80); ptr("pointerup", 2, 80);
+    return s._zm.k;
+  });
+  assert.ok(k > 1.5, `a pinch on its desk: the question zoomed (${k})`);
+});
+
 web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {
   const id = await page.evaluate(() => C.entries.find(e => suppsOf(e.id).length).id);
   await go(page, ["question", id], () => document.querySelector(".q-sheets .sp-doc img"));

@@ -59,6 +59,16 @@ function zmCarry(desk) {
   };
 }
 const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
+// A pinch round a question zooms it too, never the page: in what holds it (its desk, Practice's panel or a paper's
+// question, a question's page, Browse's window; structure.css keeps the browser's pinch off them), the first question
+// of the nearest that holds one (Practice's question before its scheme), but not over sheets beside it
+const ZM_AREA = ".desk, .pr-scroll, .pr-pq, .pr-onepage, .qmain, .b-pv-q, .b-modal-box";
+function zmAreaAt(target) {
+  if (!target.closest || target.closest(".b-pv-sheets")) return null;
+  let box = target.closest(ZM_ITEM);
+  for (let a = target.closest(ZM_AREA); !box && a; a = a.parentElement?.closest(ZM_AREA)) box = $(ZM_ITEM, a);
+  return box && zmPlace(box);
+}
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-zm]");
   if (!t) return;
@@ -155,12 +165,16 @@ function zgEnd() { const g = zg; zg = null; if (g) { clearTimeout(g.timer); g.z.
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
 const wheelZoom = ev => Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);   // (a step's factor)
-document.addEventListener("wheel", ev => {
-  if (!ev.ctrlKey) return;
-  const hit = zoomOf(ev.target), at = [ev.clientX, ev.clientY];
-  if (!hit) return;
+let pageZoomTill = 0;                                     // (the browser zooming the page: its gesture's, to its end)
+document.addEventListener("wheel", ev => {                 // (a gesture is one surface's or the page's to its end: the page
+  if (!ev.ctrlKey) return;                                 //  zoomed moves a question under the pointer, and a question's
+  const at = [ev.clientX, ev.clientY], now = performance.now();   //  zoom moves the pointer off it)
+  if (zg?.how !== "wheel") {
+    const hit = now < pageZoomTill ? null : zoomOf(ev.target);
+    if (!hit) { pageZoomTill = now + 200; return; }
+    zgStart("wheel", hit, at);
+  }
   ev.preventDefault();                                     // (not the browser's zoom of the page)
-  if (zg?.how !== "wheel" || zg.el !== hit.el) zgStart("wheel", hit, at);
   const g = zg;
   zgTo(g.f * wheelZoom(ev), at);
   clearTimeout(g.timer);
@@ -208,7 +222,7 @@ zoomable({ find: docOf,
   begin: (doc, at) => ({ doc, k0: docLiveK(doc), m: at }),
   live: (g, f, at) => { docLive(g.doc, g.m, g.k0 * f, [at[0] - g.m[0], at[1] - g.m[1]]); g.m = at; return docLiveK(g.doc) / g.k0; },
   end: g => docSettle(g.doc) });
-zoomable({ find: zmViewAt,
+zoomable({ find: zmAreaAt,
   begin: (v, at) => ({ v, k0: v.k, p: zmUnder(v, at) }),
   live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at); return g.v.k / g.k0; } });
 

@@ -107,7 +107,11 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
   zoom: the pointers do it.
 - **A question** zooms in place: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six times, about
-  the point under the pointer or the fingers. Its box grows with it at every step, to the zoomed size, as wide as its
+  the point under the pointer or the fingers. A pinch round the question zooms it too, never the page: in its desk,
+  Practice's panel or a paper's question, a question's page's column or Browse's window (`zmAreaAt`; the browser's
+  pinch is off there), not over sheets beside it. A gesture stays with what it began on, a surface or the page
+  (`pageZoomTill`), so the page zooming never moves a question under the pointer into the same gesture. Its box grows
+  with it at every step, to the zoomed size, as wide as its
   container lets it. Zoomed, the page (or the panel holding it,
   `zmScroller`) scrolls it down and the box scrolls it across (`.zm-on`: `overflow: auto hidden`), by the browser's own
   scrolling, so a finger's keeps its momentum; the mouse drags it both ways. Back to its size is at its top right,

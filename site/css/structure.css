@@ -382,7 +382,7 @@ body.sheet-open { overflow: hidden; }
    the doc's width its zoom, its panel scrolling both ways, its zoom at the panel's top left (sticky: in view as it
    scrolls; its room in the doc given back); a supplementary sheet's, zoomed, dragged by the mouse too. */
 .desk > .sheet { position: relative; }
-:is(.desk > .sheet, .sp-doc) { touch-action: pan-x pan-y; }
+:is(.desk > .sheet, .sp-doc, .desk, .pr-scroll, .pr-pq, .pr-onepage, .qmain, .b-pv-q, .b-modal-box) { touch-action: pan-x pan-y; }   /* (a pinch round a question its own: zoom.js ZM_AREA) */
 .sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
 .sp-doc { transform-origin: 0 0; }
 .sp-doc.sp-live { will-change: transform; }             /* (stretched while a zoom goes on: drawn once, scaled; zoom.js docLive) */
