@@ -42,7 +42,7 @@ function watch(page, base, allow) {
     if (m.type() !== "error" || /downloadable font/.test(m.text()) || allow?.test(m.text())) return;
     problems.push(`console: ${m.text()}`);
   });
-  page.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
+  page.on("response", r => { const p = `HTTP ${r.status()} ${r.url()}`; if (r.status() >= 400 && !allow?.test(p)) problems.push(p); });
   page.on("request", r => {
     const u = r.url();
     if (/\/data\/.+\.(json|png|jpg)/.test(u) && !/\?v=\w+/.test(u)) problems.push(`no version: ${u}`);

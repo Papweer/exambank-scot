@@ -71,8 +71,8 @@ On the way:
 - **Versions.** Every fetched file carries a hash (`?v=`, `version()`). Course files, `app.<v>.js` and the parts'
   (`build.<v>.js`, `edit.<v>.css`…) are named by it, so a tab from before a deploy asks for a file the host lacks and
   gets the page (`replaced`, `siteUpdated`). A question is fetched by its page with `?v=` and `cache: "force-cache"`,
-  so a browser that has that version never asks again; a page of another version, or the start page (the question
-  taken down), is asked once more without the cache, then is the site updated (`questionData`, `dataOf`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
+  so a browser that has that version never asks again; a page of another version, the start page (the question
+  taken down), or a copy that fails (an error kept, or a page cut short) is fetched once more, its copy replaced (`cache: "reload"`), then is the site updated (`questionData`, `dataOf`). Where a navigation asked for it (`arriving`: the address it goes to, until a key, click or wheel on
   the page) and nothing is unsaved (`unsavedChecks`), that address loads anew in the new version; otherwise a toast
   says the site was updated, with Reload. It reloads at most once a minute (`qb-reloaded` in sessionStorage), so a
   build missing a file cannot loop. MathJax, MathLive and the QR maker load without `?v=`.

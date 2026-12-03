@@ -253,8 +253,9 @@ const getJson = (url, what, at = arriving) => fetch(url).then(r => jsonOf(r, wha
 // A question in full ({q, figs, glyphs}): the data block of its page (/<course>/question/<id>, build.py write_questions),
 // of the version the course's file names: the page's own where this is that question's page, else its page fetched by
 // that version (?v=), the browser's copy taken without asking the host again (force-cache: a version's data is never
-// another's). A page of another version, or none (a question taken down: the host serves the start page), is asked of
-// the host again, so a copy kept from an earlier visit is never taken for it, and is then the site updated since
+// another's). A page of another version, or none (a question taken down: the host serves the start page), or a copy
+// that fails (an error kept, or a page cut short: force-cache would give it back for good) is fetched from the host
+// again, its copy replaced (reload: a page cut short can carry its whole page's date), and is then the site updated since
 const dataOf = (text, v) => {                              // (the block as build.py question_page writes it)
   const open = `<script type="application/json" id="q-data" data-v="${v}">`, at = text.indexOf(open);
   return at < 0 ? null : JSON.parse(text.slice(at + open.length, text.indexOf("</script>", at)));
@@ -264,7 +265,7 @@ function questionData(course, id, v, at) {
   if (own?.dataset.v === v) { own.remove(); return Promise.resolve(JSON.parse(own.textContent)); }
   const get = cache => fetch(`${course.id}/question/${encodeURIComponent(id)}?v=${v}`, { cache })
     .then(r => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.text(); }).then(text => dataOf(text, v));
-  return get("force-cache").then(data => data || get("no-cache")).then(data => {
+  return get("force-cache").catch(() => null).then(data => data || get("reload")).then(data => {
     if (data) return data;
     siteUpdated(at);
     throw new Error(`${id}: the site has been updated`);

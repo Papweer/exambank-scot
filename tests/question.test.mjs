@@ -64,6 +64,24 @@ web("a screen reader is told a formula as an image named in words, and a figure 
   assert.ok(figs.length && figs.every(f => /^img: Figure/.test(f)), figs.join("; "));
 });
 
+web("a question's copy that fails, an error or a page cut short, is fetched from the host again", { at: "higher-physics/browse", allow: /^HTTP 404 .*\/question\// }, async page => {
+  const id = await written(page);
+  for (const bad of [{ status: 404, body: "" }, { status: 200, cut: true }]) {
+    let first = true;
+    const its = u => u.pathname.endsWith(`/question/${id}`);
+    await page.route(its, async route => {
+      if (!first) return route.continue();
+      first = false;
+      if (!bad.cut) return route.fulfill(bad);
+      const r = await route.fetch(), text = await r.text();
+      return route.fulfill({ response: r, body: text.slice(0, text.indexOf('id="q-data"') + 200) });
+    });
+    const got = await page.evaluate(id => questionData(C, id, C.files[id]).then(d => !!d.q, e => String(e)), id);
+    await page.unroute(its);
+    assert.equal(got, true, `${JSON.stringify(bad)}: ${got}`);
+  }
+});
+
 web("zoom in place: a double click on words selects, not zooms; Ctrl and the wheel over a question zoom it, not the page, its box growing into the room beside it and as tall as it; Back to its size", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
   await page.dblclick(".main .desk > .sheet .text .run");
