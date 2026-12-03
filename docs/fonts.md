@@ -5,7 +5,7 @@ The site uses four font families: `sqa-font`, `sqa-scheme`, `sqa-code`, and `sqa
 Contents:
 
 - [The families](#the-families)
-- [Why fonts are traced](#why-fonts-are-traced)
+- [What is traced](#what-is-traced)
 - [Paper fonts in the project](#paper-fonts-in-the-project)
 - [Font sources](#font-sources)
 - [Tracing](#tracing)
@@ -30,9 +30,9 @@ Each family provides Regular, Bold, Italic, and BoldItalic styles with identical
 
 When a figure uses a typeface other than its document body that none of these families cover, the pipeline draws that text directly into the figure (`DRAWN_TEXT`). MathJax renders formulas using glyph data built by `tools/mathjax_glyphs.py` in `shared/mathjax/glyphs.json`.
 
-## Why fonts are traced
+## What is traced
 
-Every traced source is a typeface first sold before 2001, rendered as a bitmap and traced into new outlines rather than copied from a font file. Nothing is traced from Trebuchet 2010 (the papers' face since 2016) or Calibri (2007); instead, `sqa-font` measures Trebuchet 2010's advance widths and kerning directly from the papers. None of the generated fonts reuse third-party names, and all set unrestricted embedding (`fsType` 0).
+Each source typeface is rendered as a bitmap and traced into new outlines rather than copied from a font file. Nothing is traced from Trebuchet 2010 or Calibri; instead, `sqa-font` measures Trebuchet 2010's advance widths and kerning directly from the papers. None of the generated fonts reuse third-party names, and all set unrestricted embedding (`fsType` 0).
 
 ## Paper fonts in the project
 

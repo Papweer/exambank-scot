@@ -370,7 +370,7 @@ User questions and paper-builder state live in the `question-bank` IndexedDB dat
 | `drafts` | Question ID (bank ID for unsaved copies) | `{at, snap}` holding unsaved editor state, where `snap` is a JSON string of `{pieces, ms, parts, answer, meta, marks}` (`bkSnapOf`). |
 | `papers` | `course` | `{course, papers, hand}` holding saved papers (`{id, title, at, snap}`) and the active paper (`{snap, current, at, changed}`, where `current` links to the opened saved paper and `changed` tracks unsaved edits). |
 
-Practice sets live in a separate database, `practice-sets` (version 1), so adding them did not require upgrading `question-bank`, which blocks until all tabs on the old version close. Each tab closes its connection automatically if another tab requests a newer database version.
+Practice sets live in a separate database, `practice-sets` (version 1). Each tab closes its connection automatically if another tab requests a newer database version.
 
 | Store | Key | Record |
 |---|---|---|

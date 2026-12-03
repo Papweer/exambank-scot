@@ -32,7 +32,7 @@ The public repository omits the exam papers and all files generated from them. S
 | Symptom | Where to look |
 |---|---|
 | A question is split in the wrong place, a part is missing, or marks and labels are wrong. | [converter/2_index.md](converter/2_index.md) |
-| A character is wrong, missing, or rendered as ``, or a header or footer is confused with body content. | [converter/1_reading.md](converter/1_reading.md) |
+| A character is wrong, missing, or rendered as `�`, or a header or footer is confused with body content. | [converter/1_reading.md](converter/1_reading.md) |
 | Items are lost or duplicated, a table or figure is split incorrectly, or line breaks, spacing, and tracking are wrong. | [converter/3_structure.md](converter/3_structure.md) |
 | A formula is misread or renders differently from the printed paper. | [converter/4_formulas.md](converter/4_formulas.md) |
 | An element is misaligned relative to the print, re-set text overflows its space, marking scheme columns are wrong, or options are not boxed. | [converter/5_assembly.md](converter/5_assembly.md) |
@@ -48,5 +48,5 @@ The public repository omits the exam papers and all files generated from them. S
 - Only question classification runs an AI model, using the Batch API with a key read from the git-ignored `.env` file. The converter uses no models and flags any formula that its rules cannot parse.
 - Part trees are protected because paid labels are keyed by part label. Running `cli.ts index` will not write a changed part tree unless you pass `--accept-parts`.
 - The question editor preserves every per-item setting stored by the converter. Formula settings, tracking, and `kern: 0` remain hidden data, while all other settings can be edited.
-- The website never includes fonts traced from the exam papers ([fonts.md](fonts.md)), and `npm test` fails if the build or dataset references one.
+- The website never includes the exam papers' own fonts ([fonts.md](fonts.md)), and `npm test` fails if the build or dataset references one.
 - Run heavy operations on one course per call, because a worker retains the documents for every course it processes.
