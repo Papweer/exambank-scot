@@ -39,6 +39,25 @@ web("the setup: its filters are Browse's, chosen on either page, Browse's search
     { same: true, mcFirst: true, newest: true });
 });
 
+web("the filters are kept over a reload, those on what the browser keeps too, for each course; Browse has them, its address only those on the questions", { at: "higher-physics/practice" }, async page => {
+  await until(page, () => document.querySelector(".pr-sum"));
+  const chosen = () => page.evaluate(() => ({ hard: [...PR.sel.hard || []], practice: [...PR.sel.practice || []], topic: [...PR.sel.topic || []] }));
+  await page.evaluate(() => { selOf("hard", PR).add("yes"); selOf("practice", PR).add("new"); toggleTopics(["ODU.motion"], true, PR); });
+  const want = await chosen();
+  await page.reload();
+  await until(page, () => C && document.querySelector(".pr-sum"));
+  assert.deepEqual(await chosen(), want, "kept over a reload");
+  await go(page, "browse", () => document.querySelector("#b-count"));
+  await until(page, () => location.search === "?topic=ODU.motion&hard=yes", null, "the address: only the filters on the questions");
+  assert.ok(await page.evaluate(() => B.sel.practice.has("new") && B.units.has("ODU")), "Browse has them all, the topic's unit open");
+  await page.evaluate(() => loadCourse("n5-physics"));
+  assert.equal(await page.evaluate(() => activeFilters().length), 0, "another course: its own");
+  await page.evaluate(async () => { await loadCourse("higher-physics"); B.sel = {}; update(); });
+  await page.reload();
+  await until(page, () => C && document.querySelector("#b-count"));
+  assert.equal(await page.evaluate(() => activeFilters().length), 0, "cleared: none after a reload");
+});
+
 web("one at a time: a written question takes the whole width; with its marking scheme shown it fits the screen, question and answer in line", { at: "higher-physics/practice" }, async page => {
   await run(page, es => [es.find(e => e.type === "written")], { mode: "one", name: "One" });
   await until(page, () => document.querySelector(".pr-step") && document.querySelector(".main .sheet"));

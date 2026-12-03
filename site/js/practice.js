@@ -330,6 +330,7 @@ function renderSetup(main) {
   main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont + back)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
       <div class="pr-startrow">${startHtml(list, match)}</div></div>${pastHtml()}</div>`;   // (the set going: beside the heading; Start under How)
+  keepFilters();
 }
 function startHtml(list, match) {                          // the set in a line (what the timer gives, when there is one), Share, Start
   const marks = sum(list, e => shownMarks(e, match));

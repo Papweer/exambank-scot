@@ -187,6 +187,7 @@ As they change the address follows in place, at most every 400 ms, the last chan
 
 `browseFilters()` builds them per course. Practice uses the same, and the same choices: one chosen on either page is chosen on both (`PR.sel` is `B.sel`); Browse's search and order are its own. Each chip's count is what
 it would give with the other filters as they are (`counts`).
+The choices are kept in the browser for each course, so a reload finds them (`keepFilters`); an address with choices of its own still has them in their place.
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|

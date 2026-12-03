@@ -238,6 +238,7 @@ fetched from another site, and the tests fail if so.
 | | `zoom` | Question size |
 | | `practice` | Each course's set (`prKeep`) |
 | | `record` | Each question's last try |
+| | `filters` | Each course's filters, in the address's form with those on what the browser keeps (`keepFilters`) |
 | | `period` | The period whose sets Your practice counts |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
@@ -246,7 +247,7 @@ fetched from another site, and the tests fail if so.
 | | `written` | A stamp each IndexedDB write leaves, for the other tabs |
 | sessionStorage | `qb-reloaded` | When the tab last loaded itself anew after a deploy ([The build](#the-build)) |
 
-Filters are kept for the visit, in memory, the same for Browse and Practice.
+Filters are the same for Browse and Practice, kept for each course (`qb-filters`) and read when a course is first shown in a visit.
 
 `store` says nothing when storage is refused. A shared value is changed where it stands (`store.change`), so two tabs never
 wipe each other's, and a tab reads it again when it is back (`store.watch`, on `focus`). Without IndexedDB your questions last the visit and the

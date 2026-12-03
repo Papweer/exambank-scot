@@ -69,8 +69,9 @@ function toggleStar(id) {                                  // (on the stars as s
 }
 store.watch("starred", {}, v => { refill(starredQs, v); if (C) B.starred = new Set(starredQs[C.id]); });
 onCourse(browseFilters);
-perCourse(B, () => ({ q: "", sel: {}, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
-                      full: new Set(), starred: new Set(starredQs[C.id]), scrollY: 0 }));   // (a course's first time: nothing chosen)
+perCourse(B, () => { const sel = choicesOf(store.get("filters", {})[C.id] || "", true).sel;   // (a course's first time this visit: the filters kept)
+  return { q: "", sel, pageNo: 0, units: new Set([...sel.topic || []].map(unitOfTopic)), relQ: "", picked: new Set(), anchor: null, preview: null,
+           full: new Set(), starred: new Set(starredQs[C.id]), scrollY: 0 }; });
 onCourse(() => { B.starred = new Set(starredQs[C.id]); });   // (as stored: another tab may have starred since this course was last shown)
 const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
@@ -427,26 +428,27 @@ function relCodes() {
     REL_CODE[k] = code; REL_OF[code] = k;
   }
 }
-function choicesAddress(st = B) {                          // (choices as the address writes them: "?…", or "" for none)
+// (kept: the filters as this browser keeps them, those on what it keeps too, without the search and the order)
+function choicesAddress(st = B, kept = false) {            // (choices as the address writes them: "?…", or "" for none)
   const out = [];
-  for (const f of FILTERS) if (!f.dynamic && isOn(f, st)) {
+  for (const f of FILTERS) if ((kept || !f.dynamic) && isOn(f, st)) {
     const s = st.sel[f.id];
     out.push([keyOf(f), f.ctl === "range" ? `${s.lo}-${s.hi < f.hi ? s.hi : ""}` : f.ctl === "topics" ? topicsAddress(s).join(",")
       : [...s].map(v => f.ctl === "rels" ? REL_CODE[v] : v).join(",")]);
   }
-  if (st.q.trim()) out.push(["q", st.q.trim()]);
-  if (st.sort !== "new") out.push(["sort", st.sort]);
+  if (!kept && st.q.trim()) out.push(["q", st.q.trim()]);
+  if (!kept && st.sort !== "new") out.push(["sort", st.sort]);
   const query = new URLSearchParams(out).toString().replace(/%2C/g, ",");   // (its commas as they are)
   return query && `?${query}`;
 }
 // (a unit whose every topic is chosen by its own id, ODU, and a range to the course's highest open at that end,
 // year=2018-: a link keeps meaning that unit, those years on, as topics and papers come)
 const topicsAddress = s => [...new Set([...s].map(t => topicsOfUnit(unitOfTopic(t)).every(x => s.has(x)) ? unitOfTopic(t) : t))];
-function choicesOf(query) {                               // (an address's choices: {sel, q, sort}, what this course has not left out)
+function choicesOf(query, kept = false) {                 // (an address's choices: {sel, q, sort}, what this course has not left out)
   const p = new URLSearchParams(query), sel = {};
   for (const f of FILTERS) {
     const v = p.get(keyOf(f));
-    if (f.dynamic || v === null) continue;
+    if ((f.dynamic && !kept) || v === null) continue;
     if (f.ctl === "range") {
       const [lo, hi] = v.split("-").map((n, i) => n === "" ? [f.lo, f.hi][i] : Number(n)).map(n => clamp(n, f.lo, f.hi));
       if (lo <= hi) sel[f.id] = { lo, hi };
@@ -464,6 +466,12 @@ function choicesFromAddress() {
   if (choicesAddress(asked) === choicesAddress()) return;
   Object.assign(B, asked, { pageNo: 0, preview: null });
   for (const t of B.sel.topic || []) B.units.add(unitOfTopic(t));   // (their units open in the sidebar)
+}
+// The filters kept in this browser for each course ({course: "?topic=…&practice=new"}, as choicesAddress writes them),
+// so a reload or another visit finds them; read when a course is first shown in a visit
+function keepFilters() {
+  const s = choicesAddress(B, true);
+  if (s !== (store.get("filters", {})[C.id] || "")) store.change("filters", {}, v => { if (s) v[C.id] = s; else delete v[C.id]; });
 }
 // (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast. One at most every 400 ms, the
 // last written when its time comes; meanwhile the address is not read back, choicesFromAddress)
@@ -506,6 +514,7 @@ function updateResults(head = false) {                     // the results (and t
   fillDesks(res);
   renderModal();
   choicesToAddress();
+  keepFilters();
 }
 function updateFilters() {                                  // the sidebar again, keeping its scroll and the focused field
   const slot = $("#b-filters");
