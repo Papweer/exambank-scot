@@ -805,7 +805,7 @@ const shortcuts = (o = C ? optionKeys() : [..."ABCDE"]) => [["Practice", [[`${o[
                    ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
                    ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];
 const shortcutsHtml = () => shortcuts().map(([where, keys]) => `<table class="dtable keys-table"><colgroup><col class="keys-k"><col></colgroup><thead><tr><th colspan="2">${where}</th></tr></thead><tbody>${
-  keys.map(([k, does]) => `<tr><td><kbd>${k}</kbd></td><td>${does}</td></tr>`).join("")}</tbody></table>`).join("") + `<p class="hint">Turn them off in Settings.</p>`;
+  keys.map(([k, does]) => `<tr><td><kbd>${k}</kbd></td><td>${does}</td></tr>`).join("")}</tbody></table>`).join("") + `<p class="hint keys-off">Disable in Settings.</p>`;
 document.addEventListener("keydown", ev => {               // (over a menu, Settings' among them: the menu closed for it)
   if (ev.key !== "?" || !state.keys || ev.target.closest?.(TYPED_IN)) return;
   if ($(".pop-layer")) closePop();
