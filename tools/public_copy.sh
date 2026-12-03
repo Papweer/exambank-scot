@@ -99,7 +99,7 @@ def blob(sha):
 index = os.path.abspath(".git/public-copy-index")
 env = {**os.environ, "GIT_INDEX_FILE": index}
 git("read-tree", made, env=env)
-parent, tree = made, git("rev-parse", f"{made}^{{tree}}").strip()
+parent, tree = made.encode(), git("rev-parse", f"{made}^{{tree}}").strip()
 written = 0
 for c, p in commits:
     changes, entries = git("diff-tree", "-r", "-z", "--no-renames", p, c, at=src).split(b"\0"), []
