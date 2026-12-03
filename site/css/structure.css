@@ -381,7 +381,7 @@ body.sheet-open { overflow: hidden; }
    to its size. A sheet's pages zoom together as a PDF reader's:
    the doc's width its zoom, its panel scrolling both ways, its zoom at the panel's top left (sticky: in view as it
    scrolls; its room in the doc given back); a supplementary sheet's, zoomed, dragged by the mouse too. */
-:is(.desk:has(> .sheet), .desk > .sheet) { position: relative; }
+.desk > .sheet { position: relative; }
 :is(.desk > .sheet, .sp-doc) { touch-action: pan-x pan-y; }
 .sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
 .sp-doc { transform-origin: 0 0; }
@@ -392,6 +392,9 @@ body.sheet-open { overflow: hidden; }
 .src-desk { padding: 0; background: none; border-radius: 0; }   /* (a source, drawn as a question is: app.js fillSource) */
 .zm-on, .sp-drag.sp-zoomed { cursor: grab; }
 .zm-on { overflow: auto hidden; overscroll-behavior-x: none; scrollbar-width: none; }   /* (no swipe back at its edge) */
+.desk > .zm-reset { position: sticky; top: 6px; right: auto; order: -1; align-self: flex-end; margin: 6px 6px calc(-36px - var(--gap)) 0; }   /* (a question's: at its
+   top right, taking no room, held in view as what scrolls it, a window or a panel, goes down it) */
+.qmain > .desk > .zm-reset { top: calc(var(--sticky-top) + 6px); }   /* (the page: under its bar) */
 .zm-on:active, .sp-drag.sp-zoomed:active { cursor: grabbing; }
 .sp-drag.sp-zoomed .sp-page * { cursor: inherit; }      /* (a zoomed supplementary sheet's words dragged, not selected) */
 .zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px;

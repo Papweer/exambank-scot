@@ -81,14 +81,14 @@ web("zoom in place: a double click on words selects, not zooms; Ctrl and the whe
   assert.ok(await page.evaluate(() => !$(".main .desk > .sheet.zm-on") && !$(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width));
 });
 
-web("zoomed, the wheel scrolls the page through the question and a drag moves it both ways, Back to its size staying in its desk's corner", { at: "higher-physics/browse" }, async page => {
+web("zoomed, the wheel scrolls the page through the question and a drag moves it both ways, Back to its size held in view at its top right", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -400); await page.keyboard.up("Control");
   await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"), null, "zoomed");
-  const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), r = s.parentElement.getBoundingClientRect(), b = $(":scope > .zm-reset", s.parentElement).getBoundingClientRect();
-    return { across: s.scrollLeft, down: zmScroller(s).scrollTop, corner: [Math.round(r.right - b.right), Math.round(b.top - r.top)] }; });
+  const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), r = s.getBoundingClientRect(), b = $(":scope > .zm-reset", s.parentElement).getBoundingClientRect();
+    return { across: s.scrollLeft, down: zmScroller(s).scrollTop, corner: Math.round(r.right - b.right) === 6 && b.top >= $("#navbar").getBoundingClientRect().bottom && b.bottom <= innerHeight }; });
   const s0 = await state();
   await page.mouse.wheel(0, 300);
   await until(page, top => zmScroller($(".main .desk > .sheet")).scrollTop > top, s0.down, "the page scrolled");
@@ -97,7 +97,7 @@ web("zoomed, the wheel scrolls the page through the question and a drag moves it
   const b = await page.locator(".main .desk > .sheet").first().boundingBox(), x = b.x + b.width / 2, y = 400;
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 120, y - 120, { steps: 6 }); await page.mouse.up();
   const s2 = await state();
-  assert.ok(s2.across > s1.across && s2.down > s1.down && String(s2.corner) === String(s0.corner), `a drag: across in its box, down the page, Back to its size where it was in its desk: ${JSON.stringify([s0, s2])}`);
+  assert.ok(s2.across > s1.across && s2.down > s1.down && s1.corner && s2.corner, `a drag: across in its box, down the page, Back to its size in view at its top right: ${JSON.stringify([s1, s2])}`);
 });
 
 web("an iPad's pinch on a question: its box grows as it goes, the point between the fingers staying put, the page scrolled down to it", { at: "higher-physics/browse" }, async page => {

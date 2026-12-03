@@ -110,8 +110,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   the point under the pointer or the fingers. Its box grows with it at every step, to the zoomed size, as wide as its
   container lets it. Zoomed, the page (or the panel holding it,
   `zmScroller`) scrolls it down and the box scrolls it across (`.zm-on`: `overflow: auto hidden`), by the browser's own
-  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. Its desk's corner shows Back to its size,
-  outside the box, so the zoom never moves it. A double click zooms in or back, but on words or a formula, which it
+  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. Back to its size is at its top right,
+  outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A double click zooms in or back, but on words or a formula, which it
   selects.
   At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
   is zoomed by CSS `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
