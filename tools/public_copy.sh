@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
 # The public repository, made from this one: a fresh clone of main with every path tools/public_exclude.txt names
 # taken out of the whole history by git filter-repo (the SQA's files, generated data, working notes), then checked.
-# This repository is never touched and nothing is pushed: push the copy yourself once you have read the report.
+# This repository is never touched and nothing is pushed: push the copy yourself once you have read the report
+# (git -C <folder> push origin main; the report says whether it moves the public main on without a force).
 #
-#   tools/public_copy.sh <a new folder outside this repository, on a disk with about 4 GB free (never /tmp: RAM)>
+#   tools/public_copy.sh [folder]    (default ../public-copy, beside this repository: a disk with about 4 GB free,
+#                                     never /tmp: RAM)
+# The folder is made anew each time: one already there is replaced only if it is an earlier copy (its origin the public
+# repository); anything else there stops the script.
 set -euo pipefail
 src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-out=${1:?usage: tools/public_copy.sh <new folder>}
-[ -e "$out" ] && { echo "$out exists: name a new folder" >&2; exit 1; }
+public=https://github.com/Papweer/exambank-scot.git
+out=${1:-$(dirname "$src")/public-copy}
 case $(realpath -m "$out") in "$src"|"$src"/*) echo "the copy must be outside $src" >&2; exit 1;; esac
+if [ -e "$out" ]; then
+  [ "$(git -C "$out" remote get-url origin 2>/dev/null)" = "$public" ] || { echo "$out is there and is not an earlier copy: move it" >&2; exit 1; }
+  rm -rf "$out"
+fi
 
 git clone --quiet --no-local --single-branch --no-tags --branch main "$src" "$out"
 cd "$out"
@@ -91,3 +99,7 @@ for k, where in found.items():
 EOF
 echo "authors: $(git log --format='%an <%ae>' | sort -u | tr '\n' ';')"
 echo "history: $(git rev-list --count HEAD) commits, $(du -sh .git | cut -f1); main at $(git rev-parse --short HEAD)"
+git remote remove origin 2>/dev/null || true
+git remote add origin "$public" && git fetch --quiet origin main
+if git merge-base --is-ancestor origin/main HEAD; then echo "the public main ($(git rev-parse --short origin/main)) moves on to it without a force"
+else echo "NOT a fast-forward of the public main ($(git rev-parse --short origin/main)): a push would need a force"; fi
