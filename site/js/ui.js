@@ -612,8 +612,7 @@ function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
 }
 // a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit);
 // note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough for it;
-// zoom: its zoom's Back to its size (zoom.js), but on a thumbnail or the builder's preview
-function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = "", zoom = true } = {}) {
+function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = "" } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
@@ -624,7 +623,6 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
   if (note) inner.insertAdjacentHTML("beforeend", `<div class="q-adapted">${esc(ADAPTED[note])}</div>`);
   outer.appendChild(inner);
   outer.style.setProperty("--sw", w + 2 * pad);             // (its width at a point a pixel: its size in print, structure.css)
-  if (zoom) outer.insertAdjacentHTML("beforeend", zmBtns());
   outer._fit = { w: w + 2 * pad, h: h == null ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
   return outer;
 }

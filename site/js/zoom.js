@@ -2,7 +2,7 @@
 // questions goes full screen.
 // ---------- a question zooms in place ----------
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it in place, and a double click or tap zooms
-// in or back; zoomed, its corner shows its zoom as Back to its size. Zoomed, its box is as tall as the zoomed content
+// in or back; zoomed, its desk's corner shows its zoom as Back to its size. Zoomed, its box is as tall as the zoomed content
 // and as wide as its container lets it: the page (or the panel holding it) scrolls it down and the box scrolls it
 // across, by the browser's own scrolling (a finger's keeps its momentum), and the mouse drags it both ways. The box
 // grows at every step of a gesture, the point under the pointer or the fingers staying where it is. The content keeps
@@ -15,13 +15,14 @@ const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Res
 // An item's view: its box, the content zoomed in it (its first child) and the zoom k (1 to 6)
 const zmPlace = box => box._zm ||= { box, content: box.firstElementChild, k: 1 };
 const zmClamp = k => clamp(k, 1, 6);
-function zmWrite(v) {                                      // its zoom shown, the box sized to it (its grid column the
-  v.k = zmClamp(v.k);                                      //  zoomed width: Back to its size at its far right, held in
-  const on = v.k > 1.001, { box, content } = v, z = content._z || 1, px = n => on ? `${Math.ceil(n * z * v.k)}px` : "";   //  view as it scrolls across: structure.css)
-  Object.assign(box.style, { width: px(content.offsetWidth), height: px(content.offsetHeight), gridTemplateColumns: px(content.offsetWidth) });
+function zmWrite(v) {                                      // its zoom shown, the box sized to it; Back to its size in its desk's
+  v.k = zmClamp(v.k);                                      // corner, outside the box, which scrolls
+  const on = v.k > 1.001, { box, content } = v, z = content._z || 1, px = n => on ? `${Math.ceil(n * z * v.k)}px` : "";
+  Object.assign(box.style, { width: px(content.offsetWidth), height: px(content.offsetHeight) });
   content.style.scale = on ? String(v.k) : "";
   box.classList.toggle("zm-on", on);
-  const r = $(":scope > .zm-reset", box);
+  let r = $(":scope > .zm-reset", box.parentElement);
+  if (!r && on) { box.parentElement.insertAdjacentHTML("beforeend", zmBtns()); r = box.parentElement.lastElementChild; }
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
 }
 function zmScroller(box) {                                 // what scrolls it down: a panel, or the page
@@ -62,7 +63,7 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-zm]");
   if (!t) return;
   const act = t.dataset.zm;
-  if (act === "reset") { const v = zmPlace(t.parentElement); v.k = 1; zmWrite(v); }
+  if (act === "reset") { const box = $(":scope > .sheet", t.parentElement); if (box) { zmPlace(box).k = 1; zmWrite(box._zm); } else t.hidden = true; }
   else if (act === "docreset") { const doc = $(".sp-doc", t.parentElement), r = doc.getBoundingClientRect(); docAt(doc, [r.left, r.top], 1); }
   else if (act === "full") setFull(!fsOn());
 }, true);
@@ -261,9 +262,10 @@ function zmUp(ev) {
 }
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
-document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
-  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  words: the browser's, choosing one, but where
-  if (ev.target.closest("button:not(.q-opt), a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)
+document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (words, a
+  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  question's or a sheet's: the browser's, choosing
+  if (ev.target.closest("button:not(.q-opt), a, input") || (v && ev.target.closest(".text, .maths"))   //  one, but where a drag
+      || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;                               //  moves a sheet)
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
   if (doc) docAt(doc, [ev.clientX, ev.clientY], docLiveK(doc) > 1.001 ? 1 : 2);
