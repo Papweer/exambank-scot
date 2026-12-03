@@ -837,6 +837,11 @@ document.addEventListener("keydown", ev => {
     if (b && !b.disabled) { ev.preventDefault(); b.click(); }
     return;
   }
+  if (ev.key.toLowerCase() === "m" && keysOn(ev, $(".b-modal")) && (state.page === "question" || (state.page === "browse" && B.preview))) {   // (M: the question's
+    const b = $(`[data-act="${state.page === "browse" ? "b-tab" : "tab"}"][aria-selected="false"]`);   //  other tab, its marking scheme or back)
+    if (b) { ev.preventDefault(); b.click(); }
+    return;
+  }
   if (state.page !== "browse" || ev.key !== "Escape") return;
   if (B.preview) { B.preview = null; updateResults(); }
   else if (B.more) { B.more = false; renderMore(); }

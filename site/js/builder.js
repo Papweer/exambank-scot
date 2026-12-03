@@ -206,7 +206,6 @@ function bdApply(changes, resetSpaces = false) {
 }
 const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.map(([v, l, title]) =>
   `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
-const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 // The exam's pages that the paper has room for: each a tick box under Exam pages, whose box is ticked with all of them,
 // shows − with some, and ticks them all (or, all ticked, none); its name and count fold them, as last chosen (bdexam)
 function bdExamPieces() {
@@ -241,10 +240,10 @@ function bdLayout() {
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} set manually · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${bdExamHtml()}
-    ${inPaper.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${inPaper.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
-      ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? bdSwitch('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}`) : ""}
+    ${inPaper.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${inPaper.map(s => switchHtml(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+      ${L.space && paperItems().all.some(id => bdBackOf(id).length) ? switchHtml('data-bd-set="back"', L.back, "Additional graph paper and diagrams") : ""}`) : ""}
     ${group("Questions", `${bdFormat().numbering ? "" : row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
-      ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
+      ${switchHtml('data-bd-set="relabel"', L.relabel, "Relabel parts")}${switchHtml('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
 
 // ---------- keeping the paper (paper.js): saved when you choose (Save, Ctrl+S; the panel says when changes are not

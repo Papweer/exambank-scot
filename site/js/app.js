@@ -638,7 +638,8 @@ const state = {
   starred: new Set(store.get("starred-courses", [])),
   cpStarEdit: false,                                       // (the course pickers' Choose starred)
   popAnchor: null,
-  zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", fromBrowse: false,   // fromBrowse: a question's page opened from Browse
+  zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", fromBrowse: false,
+  keys: store.get("keys", true),                           // the one-key shortcuts (Settings' Keyboard shortcuts: keysOn)   // fromBrowse: a question's page opened from Browse
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (paper.js)
 };
@@ -793,6 +794,11 @@ document.addEventListener("click", ev => {
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }
 });
+// a one-key shortcut taken (Practice's letters, M, F and numbers; Browse's M): where they are on (Settings), a key with
+// no Ctrl, Alt or Cmd, typed outside a box, with no menu open and no window but the one it acts in (scope)
+const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
+  return state.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.("input, select, textarea, [contenteditable]")
+    && !$(".pop-layer") && (!win || !!scope?.contains(win)); };
 document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape") return;
   if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }

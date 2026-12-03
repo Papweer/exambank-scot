@@ -53,6 +53,9 @@ link as the browser does.
 
 - **Question size**, 75 % to 200 % (`ZOOMS`), for every question drawn at its own size, kept in `qb-zoom`. Never wider
   than its column (`fit`), so Larger greys where nothing could grow (`zoomRoom`).
+- **Keyboard shortcuts**, on unless turned off, kept in `qb-keys`. One key with no Ctrl, Alt or Cmd, typed outside a
+  box with no window or menu open (`keysOn`): Practice's letters, M, F and numbers, and M on a question's Question
+  and Marking scheme tabs.
 - **Clear my practice record**, with Undo (`clearRecord`).
 - **About and privacy.**
 
@@ -230,7 +233,7 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
   - its head one band: title, tags (`tagRow`), Edit a copy, Previous and Next (arrow keys too, through every result),
     full screen, Close;
   - floating at the foot (`.b-pv-float`): the Question and Marking scheme switch (Answer for multiple choice, boxing the
-    answer in green: `optionBoxes`, `answeredInto`), Open in new tab and Add to paper (`pvActs`);
+    answer in green: `optionBoxes`, `answeredInto`; M too), Open in new tab and Add to paper (`pvActs`);
   - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several. Below 1100 px under
     the question;
   - sources first in that column ([Sources](#sources)).
@@ -271,7 +274,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   engines link the same two (`build.py question_page`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
   `trail`, as its breadcrumbs for search engines say). Home is `/`, and opens the course picker: once a course is chosen, `/` is
   that course's start page. The browser's Back returns to wherever it was opened from.
-- **The tabs.** Question and Marking scheme (Answer for multiple choice).
+- **The tabs.** Question and Marking scheme (Answer for multiple choice); M switches.
 - **Supplementary sheets** beside the question, a tab each (`suppColHtml`); under it below 1100 px.
 - **The side panels:** Details; Parts; the relationships it uses.
 - **Credits** under its sheet, a supplementary sheet's under its pages (except those a page already prints:
@@ -338,13 +341,13 @@ carries them ([My library](#my-library)).
 - **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`) and its marks (`qHeadHtml`).
 - **The answer:**
   - multiple choice: a column of letters, and each option a button where printed (`optionBoxes`, `.q-opt`). A click or
-    letter key marks it, and the answer is boxed in green, a wrong choice in red. An option whose box runs into
+    letter or number key marks it (1 is A), and the answer is boxed in green, a wrong choice in red. An option whose box runs into
     another's is its letter alone.
   - a tick-box question (`ticks`) keeps its printed boxes: each option a button, drawing a ✓ in the box (`at`,
     `.q-tick`), marked as a letter is. Several ticks in one part stay self-marked.
-  - a written question takes the whole width, with Show the marking scheme: a column beside it (`oneCols`), with Your
+  - a written question takes the whole width, with Show the marking scheme (M shows and hides it): a column beside it (`oneCols`), with Your
     marks under it. On a phone, under the question, Your marks one line at the foot (`PR.marksOpen`).
-- **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks. A series' `halves` goes in halves.
+- **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). A series' `halves` goes in halves.
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "Question 1 of 10", Next, sheets,
@@ -379,7 +382,8 @@ The course's sheets and a question's supplementary sheets open in a side panel u
 width and what is under it moves over (`sheetsTop`).
 
 - **Pages.** Most of the margin cropped, all of a sheet's pages at one size.
-- **Tabs.** One per sheet, per supplementary sheet ("Sheet 1", or its own name).
+- **Tabs.** One per sheet, per supplementary sheet ("Sheet 1", or its own name). Away from a multiple-choice question,
+  a number key opens its tab, and closes it again.
 - **Supplementary sheets.** One at a time, a question's opens by itself (`suppFollow`); closed by hand it stays closed
   for the set. The panel closes on leaving the set's pages.
 - **Sources** are tabs of the same panel, first; the button is called by what it opens (`sidesName`).

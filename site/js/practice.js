@@ -978,10 +978,19 @@ document.addEventListener("keydown", ev => {
     if (j >= 0 && j < R.items.length) { ev.preventDefault(); $(`.pr-onebar [data-act="pr-go"][data-i="${j}"]`)?.click(); }
     return;
   }
-  const k = ev.key.toUpperCase();                          // (a letter answers only while an answer has the focus: WCAG 2.1.4)
-  if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k) || !ev.target.closest?.('[data-act="pr-choose"]')) return;
-  const e = C.byId[R.items[R.i].id];
-  if (e.type === "mcq" && !e.ticks && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
+  if (state.arg !== "do" || !R || R.finished || ev.key.length !== 1 || !keysOn(ev)) return;
+  const k = ev.key.toUpperCase(), e = R.mode === "one" ? C.byId[R.items[R.i].id] : null, keys = optionKeys();
+  const press = sel => { const b = $(sel); if (b) { ev.preventDefault(); b.click(); } };
+  if (e?.type === "mcq" && (keys.includes(k) || keys[+k - 1])) return press(`[data-act="pr-choose"][data-v="${keys.includes(k) ? k : keys[+k - 1]}"]`);
+  if (e?.type === "written" && k === "M") return press('[data-act="pr-hide"], [data-act="pr-reveal"]');
+  if (e && k === "F") return press('[data-act="pr-full"]');
+  const sheet = [...C.sheets, ...ctxSupps()][+k - 1];      // (a number: the sheets panel's tab, in its order; its own number again closes it)
+  if (e?.type !== "mcq" && /\d/.test(k) && sheet) {
+    ev.preventDefault();
+    if (PR.sheet !== sheet.id) return setSheet(sheet.id);
+    if (isSide(sheet.id)) R.suppClosed = true;
+    setSheet(null);
+  }
 });
 for (const type of ["click", "keydown", "change"]) document.addEventListener(type, () => { if (state.page === "practice") prKeep(); });   // (after the page's own)
 addEventListener("pagehide", () => { if (state.page === "practice") prKeep(); });

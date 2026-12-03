@@ -651,6 +651,7 @@ const panel = (title, body, { actions = "", cls = "", flush = false } = {}) =>
   `<section class="panel ${cls}">${title ? `<div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>` : ""}<div class="panel-body${flush ? " flush" : ""}">${body}</div></section>`;
 const tabs = (items, current, act, cls = "") =>
   `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic, title]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}"${title || /icons-only/.test(cls) ? ` title="${esc(title || l.replace(/<[^>]+>/g, ""))}"` : ""}>${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
+const switchHtml = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="check${cls ? ` ${cls}` : ""}"><input type="checkbox" ${attrs}><span class="box">${icon("check")}</span><span class="check-label">${labelHtml}</span>${extra}</label>`;
 
 // ---------- overlays ----------

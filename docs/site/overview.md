@@ -236,6 +236,7 @@ fetched from another site, and the tests fail if so.
 | localStorage (prefix `qb-`) | `course` | The course last shown |
 | | `starred-courses`, `starred` | Stars |
 | | `zoom` | Question size |
+| | `keys` | Keyboard shortcuts on or off (`keysOn`) |
 | | `practice` | Each course's set (`prKeep`) |
 | | `record` | Each question's last try |
 | | `filters` | Each course's filters, in the address's form with those on what the browser keeps (`keepFilters`) |

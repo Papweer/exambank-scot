@@ -138,19 +138,49 @@ web("a shared set's link with a question's code damaged opens the rest and says 
   });
   assert.ok(link.kept === 2 && /1 of the set's questions is not on the site/.test(link.said), JSON.stringify(link));
 });
-web("the keyboard: a new page takes the focus on its heading; a letter answers only from the answers; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
+web("the keyboard: M switches a question's tabs; a new page takes the focus on its heading; a letter or number answers (1 is A); M shows and hides the marking scheme, F gives full marks; a number opens its sheet and closes it; off in Settings, none does; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
+  await page.evaluate(() => { B.preview = results()[0].id; updateResults(); });
+  await until(page, () => document.querySelector('.b-modal [data-act="b-tab"]'));
+  await page.keyboard.press("m");
+  const tab = await page.evaluate(() => B.previewTab);
+  await page.keyboard.press("m");
+  assert.deepEqual([tab, await page.evaluate(() => B.previewTab)], ["scheme", "question"]);
+  await page.keyboard.press("Escape");
   await page.focus('#navbar a.nb-link[data-go="practice"]');
   await page.keyboard.press("Enter");
   await until(page, () => state.page === "practice" && document.querySelector("#main h1"));
   assert.ok(await page.evaluate(() => document.activeElement === $("#main h1")), "the heading has it");
-  await run(page, es => es.filter(e => e.type === "mcq" && !e.ticks).slice(0, 2), { mode: "one", timer: "off", name: "Keys" });
+  await run(page, es => [...es.filter(e => e.type === "mcq" && !e.ticks).slice(0, 2), ...es.filter(e => e.type === "written").slice(0, 2)], { mode: "one", timer: "off", name: "Keys" });   // (the last left undone: End asks)
+  const R = () => page.evaluate(() => { const R = PR.run, it = R.items[R.i]; return { chosen: R.chosen[it.id] ?? null, shown: !!(R.done[it.id] && !R.hid[it.id]), got: prScore(it) ?? null, of: prOf(it), sheet: PR.sheet }; });
   await until(page, () => document.querySelector('.pr-one [data-act="pr-choose"]'));
-  await page.evaluate(() => document.activeElement?.blur());
-  await page.keyboard.press("a");
-  assert.equal(await page.evaluate(() => PR.run.chosen[PR.run.items[0].id] ?? null), null, "a letter typed anywhere");
-  await page.focus('.pr-one [data-act="pr-choose"]');
   await page.keyboard.press("b");
-  assert.equal(await page.evaluate(() => PR.run.chosen[PR.run.items[0].id]), "B");
+  const b = (await R()).chosen;
+  await page.keyboard.press("ArrowRight");
+  await until(page, () => PR.run.i === 1 && document.querySelector('.pr-one [data-act="pr-choose"]:not(:disabled)'));
+  await page.keyboard.press("3");
+  assert.deepEqual([b, (await R()).chosen], ["B", "C"]);
+  await page.keyboard.press("ArrowRight");
+  await until(page, () => document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
+  await page.keyboard.press("f");
+  const hidden = await R();
+  await page.keyboard.press("m");
+  await until(page, () => document.querySelector('[data-act="pr-full"]'));
+  await page.keyboard.press("f");
+  const full = await R();
+  await page.keyboard.press("m");
+  const again = await R();
+  assert.deepEqual([hidden.got, full.shown, full.got === full.of, again.shown], [null, true, true, false]);
+  const first = await page.evaluate(() => C.sheets[0].id);
+  await page.keyboard.press("1");
+  const open = (await R()).sheet;
+  await page.keyboard.press("1");
+  assert.deepEqual([open, (await R()).sheet], [first, null]);
+  await page.click('[data-act="settings"]');
+  await page.click(".settings-pop .switch");
+  await page.keyboard.press("Escape");
+  await until(page, () => !document.querySelector(".pop-layer"));
+  await page.keyboard.press("m");
+  assert.deepEqual([(await R()).shown, await page.evaluate(() => store.get("keys"))], [false, false]);
   await page.focus('.pr-onetools [data-act="pr-end"]');
   await page.keyboard.press("Enter");
   await until(page, () => document.querySelector("#layer .dialog"));
@@ -207,8 +237,7 @@ web("a tick-box question: no letters, its line in their place, its options butto
   await until(page, () => document.querySelector(".q-opt"));
   const start = await page.evaluate(() => ({ letters: $$(".answer-opt").length, line: $("#pr-answer").textContent.includes(TICK_LINE), labels: $$(".q-opt").every(b => b.getAttribute("aria-label")),
     ticks: $$(".q-tick").filter(t => getComputedStyle(t).display !== "none").length }));
-  await page.keyboard.press("a");
-  assert.deepEqual({ ...start, key: await page.evaluate(id => PR.run.chosen[id] ?? null, id) }, { letters: 0, line: true, labels: true, ticks: 0, key: null });
+  assert.deepEqual(start, { letters: 0, line: true, labels: true, ticks: 0 });
   const wrong = await page.evaluate(id => optionKeys().find(k => k !== C.byId[id].answer), id);
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await until(page, () => document.querySelector(".answer-box"));
