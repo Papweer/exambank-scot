@@ -138,7 +138,7 @@ web("a shared set's link with a question's code damaged opens the rest and says 
   });
   assert.ok(link.kept === 2 && /1 of the set's questions is not on the site/.test(link.said), JSON.stringify(link));
 });
-web("the keyboard: / goes to Browse's search, ? lists the keys; M switches a question's tabs, S stars it and again unstars it; a new page takes the focus on its heading; a letter or number answers (1 is A); M shows and hides the marking scheme, F gives full marks; a number opens its sheet and closes it; off in Settings, none does; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
+web("the keyboard: / goes to Browse's search, ? lists the keys, over Settings too; M switches a question's tabs, S stars it and again unstars it; a new page takes the focus on its heading; a letter or number answers (1 is A); M shows and hides the marking scheme, F gives full marks; a number opens its sheet and closes it; off in Settings, none does; Esc gives the focus back to End", { at: "higher-physics/browse" }, async page => {
   await page.keyboard.press("/");
   const search = await page.evaluate(() => document.activeElement?.id);
   await page.evaluate(() => document.activeElement.blur());
@@ -186,6 +186,10 @@ web("the keyboard: / goes to Browse's search, ? lists the keys; M switches a que
   await page.keyboard.press("1");
   assert.deepEqual([open, (await R()).sheet], [first, null]);
   await page.click('[data-act="settings"]');
+  await page.keyboard.press("?");
+  await until(page, () => document.querySelector("#layer .dialog .keys-table") && !document.querySelector(".pop-layer"), null, "? over Settings: the list, the menu closed");
+  await page.keyboard.press("Escape");
+  await page.click('[data-act="settings"]');
   await page.click(".settings-pop .switch");
   await page.keyboard.press("Escape");
   await until(page, () => !document.querySelector(".pop-layer"));
@@ -197,6 +201,23 @@ web("the keyboard: / goes to Browse's search, ? lists the keys; M switches a que
   await page.keyboard.press("Escape");
   await until(page, () => !document.querySelector("#layer .dialog"));
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.act), "pr-end");
+});
+
+web("wide, ↑ ↓ and Page Down scroll the question's panel, the page never scrolling", { at: "higher-physics/practice", viewport: { width: 1400, height: 600 } }, async page => {
+  await run(page, es => es.filter(e => e.type === "written").slice(0, 1), { mode: "one", timer: "off", name: "Scroll" });
+  await until(page, () => document.querySelector(".pr-one .pr-desk .sheet"));
+  const top = () => page.evaluate(() => $('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll").scrollTop);
+  assert.ok(await page.evaluate(() => { const x = $('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll"); return x.scrollHeight > x.clientHeight * 2; }), "the question taller than its panel");
+  await page.evaluate(() => document.activeElement?.blur());
+  const moved = async (key, from, dir) => {                // (scrolled the way the key goes, from where it was)
+    await page.keyboard.press(key);
+    await until(page, ([from, dir]) => ($('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll").scrollTop - from) * dir > 0, [from, dir], key);
+    return top();
+  };
+  const down = await moved("ArrowDown", 0, 1), far = await moved("PageDown", down, 1);
+  await moved("ArrowUp", far, -1);
+  assert.ok(far - down > 100, `Page Down: ${far - down} px`);
+  assert.equal(await page.evaluate(() => scrollY), 0);
 });
 
 web("an either/or question is worth one alternative's marks; marking one greys the other's bars, marking both counts the higher; the builder shares its marks among them", { at: "higher-biology/practice" }, async page => {

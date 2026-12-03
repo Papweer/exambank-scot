@@ -794,18 +794,23 @@ document.addEventListener("click", ev => {
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }
 });
-// a one-key shortcut taken (Practice's letters, M, F and numbers; Browse's M): where they are on (Settings), a key with
-// no Ctrl, Alt or Cmd, typed outside a box, with no menu open and no window but the one it acts in (scope)
+// a one-key shortcut taken (Practice's letters, M, F, S and numbers; Browse's /, M and S; ?): where they are on (Settings),
+// a key with no Ctrl, Alt or Cmd, typed outside a box, with no menu open and no window but the one it acts in (scope)
+const TYPED_IN = 'input:not([type="checkbox"], [type="radio"]), select, textarea, [contenteditable]';
 const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
-  return state.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.("input, select, textarea, [contenteditable]")
+  return state.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.(TYPED_IN)
     && !$(".pop-layer") && (!win || !!scope?.contains(win)); };
 const shortcuts = (o = C ? optionKeys() : [..."ABCDE"]) => [["Practice", [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"], ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
-                                   ["S", "Star the question"], ["1, 2, 3…", "Open or close a sheet, on a question that is not multiple choice"], ["← →", "Previous or next question"]]],
+                                   ["S", "Star the question"], ["1, 2, 3…", "Open or close a sheet, on a question that is not multiple choice"], ["← →", "Previous or next question"], ["↑ ↓", "Scroll the question"]]],
                    ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
                    ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];
 const shortcutsHtml = () => shortcuts().map(([where, keys]) => `<table class="dtable keys-table"><colgroup><col class="keys-k"><col></colgroup><thead><tr><th colspan="2">${where}</th></tr></thead><tbody>${
   keys.map(([k, does]) => `<tr><td><kbd>${k}</kbd></td><td>${does}</td></tr>`).join("")}</tbody></table>`).join("") + `<p class="hint">Turn them off in Settings.</p>`;
-document.addEventListener("keydown", ev => { if (ev.key === "?" && keysOn(ev)) { ev.preventDefault(); dialog("Keyboard shortcuts", shortcutsHtml()); } });
+document.addEventListener("keydown", ev => {               // (over a menu, Settings' among them: the menu closed for it)
+  if (ev.key !== "?" || !state.keys || ev.target.closest?.(TYPED_IN)) return;
+  if ($(".pop-layer")) closePop();
+  if (keysOn(ev)) { ev.preventDefault(); dialog("Keyboard shortcuts", shortcutsHtml()); }
+});
 document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape") return;
   if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }

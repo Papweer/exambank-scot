@@ -973,10 +973,17 @@ document.addEventListener("keydown", ev => {
     else if (PR.showQ) closeQ();
     return;
   }
-  if (state.arg === "do" && R && !R.finished && R.mode === "one" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+  const one = state.arg === "do" && R && !R.finished && R.mode === "one";
+  if (one && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
     const j = R.i + (ev.key === "ArrowRight" ? 1 : -1);
     if (j >= 0 && j < R.items.length) { ev.preventDefault(); $(`.pr-onebar [data-act="pr-go"][data-i="${j}"]`)?.click(); }
     return;
+  }
+  const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[ev.key];   // (wide, where the page never scrolls: the question's
+  const box = one && step && $('.pr-one .pr-desk[data-draw="q"]')?.closest(".pr-scroll");   //  panel scrolls, as the page does on a phone,
+  if (box && getComputedStyle(box).overflowY === "auto" && !ev.target.closest?.('.pr-scroll, #pr-sheets, [role="radiogroup"], [aria-modal="true"], .pop-layer')) {
+    ev.preventDefault();                                   //  unless what has the focus scrolls or moves on its own)
+    return box.scrollBy({ top: step * (ev.key.startsWith("Page") ? box.clientHeight * .9 : 40) });
   }
   if (state.arg !== "do" || !R || R.finished || ev.key.length !== 1 || !keysOn(ev)) return;
   const k = ev.key.toUpperCase(), e = R.mode === "one" ? C.byId[R.items[R.i].id] : null, keys = optionKeys();

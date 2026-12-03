@@ -55,8 +55,8 @@ link as the browser does.
   than its column (`fit`), so Larger greys where nothing could grow (`zoomRoom`).
 - **Keyboard shortcuts**, on unless turned off, kept in `qb-keys`. One key with no Ctrl, Alt or Cmd, typed outside a
   box with no menu open and no window but the one they act in (`keysOn`): Practice's letters, M, F, S and numbers;
-  Browse's / for the search; M and S on a question opened from Browse and on its page; ? anywhere, listing them all
-  in a window (`shortcutsHtml`).
+  Browse's / for the search; M and S on a question opened from Browse and on its page; ? anywhere, over a menu too
+  (closing it), listing them all in a window (`shortcutsHtml`).
 - **Clear my practice record**, with Undo (`clearRecord`).
 - **About and privacy.**
 
@@ -353,7 +353,8 @@ carries them ([My library](#my-library)).
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "Question 1 of 10", Next, sheets,
   supplementary sheet, Share, End. On a phone a strip, with Previous, Sheets and Next at the foot (`.pr-onefoot`). Arrow
-  keys move too. The progress bar has a step per question, coloured by its mark; striped if skipped, dashed if partly
+  keys move too; from 1024 px, ↑ ↓ and Page Up and Down scroll the question's panel while nothing that scrolls or
+  moves by them has the focus. The progress bar has a step per question, coloured by its mark; striped if skipped, dashed if partly
   marked.
 - **Wide screens.** From 1024 px the page never scrolls; the question scrolls in its own panel.
 - **Finishing.** End goes to the results, asking first if questions are not done. Next and previous are loaded ahead.
