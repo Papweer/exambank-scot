@@ -106,13 +106,15 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   gesture ends, or 200 ms after the wheel's last step. A pinch starts again as a finger is added or lifts; while two
   fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
   zoom: the pointers do it.
-- **A question** zooms inside its own box: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six
-  times; the page stays still. During a gesture it zooms in its box as it was; at the end the box grows into the room
-  beside it, to its container's width, the page laid out once. Zoomed, it drags, and
-  its corner shows Back to its size. A drag and the wheel are one movement (`zmPan`): the question moves as far as its
-  content goes, and the rest scrolls what holds it (`zmScroller`), so its foot is reached either way. A double click zooms in or back. At its size a finger scrolls the page and the
-  mouse selects. The content keeps its own transform (`scaleBox`) and moves by CSS `translate` and `scale`, so nothing
-  is redrawn and it stays sharp. A Practice option is part of the question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
+- **A question** zooms in place: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six times, about
+  the point under the pointer or the fingers. During a gesture only its content moves; at the end its box grows to the
+  zoomed size, as wide as its container lets it, the page laid out once. Zoomed, the page (or the panel holding it,
+  `zmScroller`) scrolls it down and the box scrolls it across (`.zm-on`: `overflow: auto hidden`), by the browser's own
+  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. Its corner shows Back to its size, held in
+  view as it scrolls across (`position: sticky` in a grid column as wide as the zoom). A double click zooms in or back.
+  At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
+  is zoomed by CSS `translate` and `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
+  question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
 - **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, one to five times; a large picture until a pixel
   is two CSS pixels (`docMax`). It scrolls across in `.sp-scroll`. During a gesture it is only stretched (`docLive`),
   and settles at its end (`docSettle`). A page is the PDF's own vectors. Zoomed, a supplementary sheet or map

@@ -376,8 +376,9 @@ body.sheet-open { overflow: hidden; }
 .sp-spread { border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); overflow: hidden; }   /* (a spread's edge round both pages) */
 .sp-spread .sp-page { border-radius: 0; box-shadow: none; }
 
-/* looking closer (zoom.js). A question zooms in place: a pinch over it is its own (the page still scrolls); zoomed, a
-   drag moves it, and its zoom shows in its corner as Back to its size. A sheet's pages zoom together as a PDF reader's:
+/* looking closer (zoom.js). A question zooms in place: a pinch over it is its own (the page still scrolls); zoomed, its
+   box is as tall as it, scrolled across in the box and down by the page, and its zoom shows in its corner as Back to its
+   size. A sheet's pages zoom together as a PDF reader's:
    the doc's width its zoom, its panel scrolling both ways, its zoom at the panel's top left (sticky: in view as it
    scrolls; its room in the doc given back); a supplementary sheet's, zoomed, dragged by the mouse too. */
 .desk > .sheet { position: relative; }
@@ -390,7 +391,9 @@ body.sheet-open { overflow: hidden; }
 .sp-scroll { overflow: auto hidden; padding: 10px; margin: -10px; }   /* (across: its pages' edges' room inside it) */
 .src-desk { padding: 0; background: none; border-radius: 0; }   /* (a source, drawn as a question is: app.js fillSource) */
 .zm-on, .sp-drag.sp-zoomed { cursor: grab; }
-.zm-on { touch-action: none; }
+.zm-on { display: grid; overflow: auto hidden; overscroll-behavior-x: none; scrollbar-width: none; }   /* (no swipe back at its edge) */
+.zm-on > .sheet-inner { grid-area: 1 / 1; align-self: start; justify-self: start; }
+.zm-on > .zm-reset { grid-area: 1 / 1; position: sticky; align-self: start; justify-self: end; }   /* (its column the zoomed width: in its corner as it scrolls across) */
 .zm-on:active, .sp-drag.sp-zoomed:active { cursor: grabbing; }
 .sp-drag.sp-zoomed .sp-page * { cursor: inherit; }      /* (a zoomed supplementary sheet's words dragged, not selected) */
 .zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px;

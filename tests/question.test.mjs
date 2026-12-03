@@ -64,7 +64,7 @@ web("a screen reader is told a formula as an image named in words, and a figure 
   assert.ok(figs.length && figs.every(f => /^img: Figure/.test(f)), figs.join("; "));
 });
 
-web("zoom in place: Ctrl and the wheel over a question zoom it in its box, not the page, the box growing into the room beside and under it; Back to its size", { at: "higher-physics/browse" }, async page => {
+web("zoom in place: Ctrl and the wheel over a question zoom it, not the page, its box growing into the room beside it and as tall as it; Back to its size", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet > .zm-reset"));
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
@@ -72,30 +72,45 @@ web("zoom in place: Ctrl and the wheel over a question zoom it in its box, not t
   await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
   const z = await page.evaluate(() => { const s = $(".main .desk > .sheet"), inner = s.firstElementChild, k = inner._z, h = inner.offsetHeight * k;
     return { scale: +inner.style.scale, page: visualViewport.scale, w: s.offsetWidth, want: Math.min(roomOf(s.parentElement), Math.ceil(inner.offsetWidth * k * s._zm.k)), was: Math.round(inner.offsetWidth * k),
-             down: s.offsetHeight > h + 1 || h >= zmRoomUnder(s) }; });
+             tall: Math.abs(s.offsetHeight - Math.ceil(h * s._zm.k)) <= 1 }; });
   assert.ok(z.scale > 1.5 && z.page === 1, JSON.stringify(z));
-  assert.ok(z.w > z.was && Math.abs(z.w - z.want) <= 1 && z.down, `its box widened to its desk's room and under it: ${JSON.stringify(z)}`);
+  assert.ok(z.w > z.was && Math.abs(z.w - z.want) <= 1 && z.tall, `its box widened to its desk's room and as tall as it: ${JSON.stringify(z)}`);
   await page.click(".main .desk > .sheet > .zm-reset");
   assert.ok(await page.evaluate(() => !$(".main .desk > .sheet.zm-on") && !$(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width));
 });
 
-web("zoomed, the wheel and a drag are one movement: the question moves to its foot, then the page scrolls on", { at: "higher-physics/browse" }, async page => {
+web("zoomed, the wheel scrolls the page through the question and a drag moves it both ways, its zoom kept in its corner", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet > .zm-reset"));
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -400); await page.keyboard.up("Control");
   await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
-  const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), v = s._zm, t = v.t[1]; v.t[1] -= 50; zmWrite(v); const foot = v.t[1] === t; v.t[1] = t; zmWrite(v);
-    return { foot, scroll: zmScroller(s).scrollTop }; });
+  const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), r = s.getBoundingClientRect(), b = $(":scope > .zm-reset", s).getBoundingClientRect();
+    return { across: s.scrollLeft, down: zmScroller(s).scrollTop, corner: b.right <= r.right && b.right > r.right - 20 }; });
   const s0 = await state();
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 200);
+  await page.mouse.wheel(0, 300);
+  await until(page, top => zmScroller($(".main .desk > .sheet")).scrollTop > top, s0.down, "the page scrolled");
   const s1 = await state();
-  assert.ok(!s0.foot && s1.foot && s1.scroll > s0.scroll, `the wheel: the question to its foot, then the page: ${JSON.stringify([s0, s1])}`);
-  await page.evaluate(() => { const s = $(".main .desk > .sheet"); s._zm.t = [0, 0]; zmWrite(s._zm); zmScroller(s).scrollTop = 0; });
-  const b = await page.locator(".main .desk > .sheet").first().boundingBox(), x = b.x + b.width / 2, y = Math.min(b.y + b.height - 20, 780);
-  for (let i = 0; i < 8; i++) { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 300, { steps: 6 }); await page.mouse.up(); }
+  assert.equal(s1.across, s0.across, "the wheel: the page, not the question in its box");
+  const b = await page.locator(".main .desk > .sheet").first().boundingBox(), x = b.x + b.width / 2, y = 400;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 120, y - 120, { steps: 6 }); await page.mouse.up();
   const s2 = await state();
-  assert.ok(s2.foot && s2.scroll > 0, `a drag up: the question to its foot, then the page: ${JSON.stringify(s2)}`);
+  assert.ok(s2.across > s1.across && s2.down > s1.down && s2.corner, `a drag: across in its box, down the page, Back to its size in its corner: ${JSON.stringify([s1, s2])}`);
+});
+
+web("an iPad's pinch on a question: the point between the fingers stays put as it goes and once it ends, the page scrolled down to it", { at: "higher-physics/browse" }, async page => {
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet > .zm-reset"));
+  const r = await page.evaluate(() => {                    // (as Safari sends it: two touch pointers)
+    const s = $(".main .desk > .sheet"), v = zmPlace(s), b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight / 2);
+    const ptr = (type, id, dx) => s.firstElementChild.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
+    const p0 = zmUnder(v, [x, y]), off = p => Math.hypot(...zmUnder(v, [x, y]).map((q, i) => (q - p0[i]) * v.k));
+    ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40);
+    for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 10 * i); ptr("pointermove", 2, 40 + 10 * i); }
+    const live = off(), k = v.k, down0 = zmScroller(s).scrollTop;
+    ptr("pointerup", 1, -120); ptr("pointerup", 2, 120);
+    return { k, live, made: off(), down: zmScroller(s).scrollTop - down0, tall: s.offsetHeight > b.height * 2 };
+  });
+  assert.ok(r.k > 2 && r.live < 2 && r.made < 2 && r.down > 0 && r.tall, JSON.stringify(r));
 });
 
 web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {

@@ -58,7 +58,7 @@ web("multiple choice clicked where printed: one at a time marked as its letter i
     b.scrollIntoView({ block: "center" });
     zmAt(zmPlace(b.closest(".desk > .sheet")), mid(), 2);
     const p = mid(); return document.elementFromPoint(...p) === b ? p : null; }, v);
-  const zoom = () => page.evaluate(() => { const v = $(".desk > .sheet")._zm; return v && [v.k, ...v.t]; });
+  const zoom = () => page.evaluate(() => { const s = $(".desk > .sheet"), v = s._zm; return v && [v.k, s.scrollLeft, zmScroller(s).scrollTop]; });
   const before = await zoomAt(opts.wrong);
   assert.ok(before, "zoomed, the option is under the pointer");
   const shown = await zoom();
