@@ -4,29 +4,22 @@
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it in place, and a double click or tap zooms
 // in or back; zoomed, its corner shows its zoom as Back to its size. Zoomed, its box is as tall as the zoomed content
 // and as wide as its container lets it: the page (or the panel holding it) scrolls it down and the box scrolls it
-// across, by the browser's own scrolling (a finger's keeps its momentum), and the mouse drags it both ways. While a
-// gesture goes on only the content moves (live), the page laid out once at its end, the point under the pointer or the
-// fingers staying where it is. The content keeps its own transform (the sheet's size: scaleBox, about its top left)
-// and is zoomed by its CSS translate and scale, which act outside it: nothing is drawn again, and questions, drawn as
-// text and vector figures, stay sharp. A zoom goes with a redraw, except Practice's question drawn again as it is
+// across, by the browser's own scrolling (a finger's keeps its momentum), and the mouse drags it both ways. The box
+// grows at every step of a gesture, the point under the pointer or the fingers staying where it is. The content keeps
+// its own transform (the sheet's size: scaleBox, about its top left) and is zoomed by its CSS scale, which acts outside
+// it: nothing is drawn again, and questions, drawn as text and vector figures, stay sharp. A zoom goes with a redraw, except Practice's question drawn again as it is
 // answered (zmCarry).
 const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
 const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Reset zoom"></button>`;
 
-// An item's view: its box, the content zoomed in it (its first child), the zoom k (1 to 6), and while a gesture goes
-// on (live) the content's shift t (px)
-const zmPlace = box => box._zm ||= { box, content: box.firstElementChild, k: 1, t: [0, 0], live: false };
+// An item's view: its box, the content zoomed in it (its first child) and the zoom k (1 to 6)
+const zmPlace = box => box._zm ||= { box, content: box.firstElementChild, k: 1 };
 const zmClamp = k => clamp(k, 1, 6);
-function zmWrite(v) {                                      // its zoom shown: made, the box sized to it; live, the content moved
-  v.k = zmClamp(v.k);
-  const on = v.k > 1.001, { box, content } = v, z = content._z || 1;
-  if (!v.live) {
-    v.t = [0, 0];
-    const w = Math.ceil(content.offsetWidth * z * v.k);    // (its grid column the zoomed width: Back to its size at its
-    Object.assign(box.style, {                             //  far right, held in view as it scrolls across: structure.css)
-      width: on ? `${w}px` : "", height: on ? `${Math.ceil(content.offsetHeight * z * v.k)}px` : "", gridTemplateColumns: on ? `${w}px` : "" });
-  }
-  Object.assign(content.style, { translate: v.live ? `${v.t[0]}px ${v.t[1]}px` : "", scale: on ? String(v.k) : "" });
+function zmWrite(v) {                                      // its zoom shown, the box sized to it (its grid column the
+  v.k = zmClamp(v.k);                                      //  zoomed width: Back to its size at its far right, held in
+  const on = v.k > 1.001, { box, content } = v, z = content._z || 1, px = n => on ? `${Math.ceil(n * z * v.k)}px` : "";   //  view as it scrolls across: structure.css)
+  Object.assign(box.style, { width: px(content.offsetWidth), height: px(content.offsetHeight), gridTemplateColumns: px(content.offsetWidth) });
+  content.style.scale = on ? String(v.k) : "";
   box.classList.toggle("zm-on", on);
   const r = $(":scope > .zm-reset", box);
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
@@ -36,17 +29,17 @@ function zmScroller(box) {                                 // what scrolls it do
   while (el && el !== document.body && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
   return el && el !== document.body ? el : document.scrollingElement;
 }
-function zmOrigin(v) {                                     // the content's top left on the screen, unmoved and not scrolled across
+function zmOrigin(v) {                                     // the content's top left on the screen, the box not scrolled across
   const r = v.box.getBoundingClientRect();
   return [r.left + v.box.clientLeft + v.content.offsetLeft, r.top + v.box.clientTop + v.content.offsetTop];
 }
-const zmUnder = (v, at) => { const o = zmOrigin(v); return [0, 1].map(i => (at[i] - o[i] + (i ? 0 : v.box.scrollLeft) - v.t[i]) / v.k); };   // (the content's point there, unzoomed)
+const zmUnder = (v, at) => { const o = zmOrigin(v); return [(at[0] - o[0] + v.box.scrollLeft) / v.k, (at[1] - o[1]) / v.k]; };   // (the content's point there, unzoomed)
 function zmTo(v, k, p, at) {                               // zoomed to k, the content's point p at a point of the screen
   v.k = zmClamp(k);
-  if (!v.live) zmWrite(v);                                 // (the box sized first: where it now is)
-  const o = zmOrigin(v), off = [0, 1].map(i => o[i] + v.k * p[i] - at[i]);   // (how far past the point p lies, unmoved)
-  if (v.live) { v.t = [v.box.scrollLeft - off[0], -off[1]]; zmWrite(v); }
-  else { v.box.scrollLeft = off[0]; zmScroller(v.box).scrollTop += off[1]; }   // (as far as each goes)
+  zmWrite(v);                                              // (the box sized first: where it now is)
+  const o = zmOrigin(v);
+  v.box.scrollLeft = o[0] + v.k * p[0] - at[0];            // (as far as each goes)
+  zmScroller(v.box).scrollTop += o[1] + v.k * p[1] - at[1];
 }
 const zmAt = (v, at, k) => zmTo(v, k, zmUnder(v, at), at);   // zoomed to k about a point of the screen, which stays where it is
 // A desk's question drawn again (Practice's, its answer boxed once clicked) keeps its zoom and place, and what scrolls
@@ -209,15 +202,14 @@ document.addEventListener("gesturechange", ev => {
   if (zg?.how === "safari") zgTo(ev.scale, [ev.clientX, ev.clientY]);
 });
 document.addEventListener("gestureend", () => { if (zg?.how === "safari") zgEnd(); });
-// a sheet stretched as it goes, its zoom made at the end; a question zoomed in its box as it goes, the box grown at the end
+// a sheet stretched as it goes, its zoom made at the end; a question's box grown at every step
 zoomable({ find: docOf,
   begin: (doc, at) => ({ doc, k0: docLiveK(doc), m: at }),
   live: (g, f, at) => { docLive(g.doc, g.m, g.k0 * f, [at[0] - g.m[0], at[1] - g.m[1]]); g.m = at; return docLiveK(g.doc) / g.k0; },
   end: g => docSettle(g.doc) });
 zoomable({ find: zmViewAt,
-  begin: (v, at) => { v.live = true; return { v, k0: v.k, p: zmUnder(v, at), at }; },
-  live: (g, f, at) => { g.at = at; zmTo(g.v, g.k0 * f, g.p, at); return g.v.k / g.k0; },
-  end: g => { g.v.live = false; if (g.v.box.isConnected) zmTo(g.v, g.v.k, g.p, g.at); } });
+  begin: (v, at) => ({ v, k0: v.k, p: zmUnder(v, at) }),
+  live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at); return g.v.k / g.k0; } });
 
 // ---------- dragging what is zoomed by the mouse: a question, and a sheet that moves (.sp-drag); a finger scrolls them as
 // ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the question's, so a drag

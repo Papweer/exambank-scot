@@ -69,7 +69,7 @@ web("zoom in place: Ctrl and the wheel over a question zoom it, not the page, it
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
-  await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
+  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"), null, "zoomed");
   const z = await page.evaluate(() => { const s = $(".main .desk > .sheet"), inner = s.firstElementChild, k = inner._z, h = inner.offsetHeight * k;
     return { scale: +inner.style.scale, page: visualViewport.scale, w: s.offsetWidth, want: Math.min(roomOf(s.parentElement), Math.ceil(inner.offsetWidth * k * s._zm.k)), was: Math.round(inner.offsetWidth * k),
              tall: Math.abs(s.offsetHeight - Math.ceil(h * s._zm.k)) <= 1 }; });
@@ -84,7 +84,7 @@ web("zoomed, the wheel scrolls the page through the question and a drag moves it
   const box = await page.locator(".main .desk > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -400); await page.keyboard.up("Control");
-  await until(page, () => { const s = document.querySelector(".main .desk > .sheet.zm-on"); return s && !s._zm.live; }, null, "the zoom made, the gesture ended");
+  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"), null, "zoomed");
   const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), r = s.getBoundingClientRect(), b = $(":scope > .zm-reset", s).getBoundingClientRect();
     return { across: s.scrollLeft, down: zmScroller(s).scrollTop, corner: b.right <= r.right && b.right > r.right - 20 }; });
   const s0 = await state();
@@ -98,19 +98,19 @@ web("zoomed, the wheel scrolls the page through the question and a drag moves it
   assert.ok(s2.across > s1.across && s2.down > s1.down && s2.corner, `a drag: across in its box, down the page, Back to its size in its corner: ${JSON.stringify([s1, s2])}`);
 });
 
-web("an iPad's pinch on a question: the point between the fingers stays put as it goes and once it ends, the page scrolled down to it", { at: "higher-physics/browse" }, async page => {
+web("an iPad's pinch on a question: its box grows as it goes, the point between the fingers staying put, the page scrolled down to it", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet > .zm-reset"));
   const r = await page.evaluate(() => {                    // (as Safari sends it: two touch pointers)
     const s = $(".main .desk > .sheet"), v = zmPlace(s), b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight / 2);
     const ptr = (type, id, dx) => s.firstElementChild.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
-    const p0 = zmUnder(v, [x, y]), off = p => Math.hypot(...zmUnder(v, [x, y]).map((q, i) => (q - p0[i]) * v.k));
+    const p0 = zmUnder(v, [x, y]), off = () => Math.hypot(...zmUnder(v, [x, y]).map((q, i) => (q - p0[i]) * v.k)), down0 = zmScroller(s).scrollTop;
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40);
     for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 10 * i); ptr("pointermove", 2, 40 + 10 * i); }
-    const live = off(), k = v.k, down0 = zmScroller(s).scrollTop;
+    const r = { k: v.k, off: off(), down: zmScroller(s).scrollTop - down0, tall: s.offsetHeight > b.height * 2 };
     ptr("pointerup", 1, -120); ptr("pointerup", 2, 120);
-    return { k, live, made: off(), down: zmScroller(s).scrollTop - down0, tall: s.offsetHeight > b.height * 2 };
+    return r;
   });
-  assert.ok(r.k > 2 && r.live < 2 && r.made < 2 && r.down > 0 && r.tall, JSON.stringify(r));
+  assert.ok(r.k > 2 && r.off < 2 && r.down > 0 && r.tall, JSON.stringify(r));
 });
 
 web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {
