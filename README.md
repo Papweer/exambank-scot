@@ -10,8 +10,10 @@ The bank covers 69 courses across the sciences, maths, technologies, social subj
 font tooling, and the site build are Python (`tools/`, `site/`).
 
 This repository is mainly a public code archive and a place to report issues, though pull requests are welcome if you
-spot something to fix. Qualifications Scotland's exam PDFs, paper indexes, and generated site data (`site/data/`) are
-excluded from the public copy. See [docs/README.md](docs/README.md) for how everything fits together.
+spot something to fix. Qualifications Scotland's exam PDFs and course reports, anything extracted from them (paper
+indexes, report statistics, and answer spaces), the fonts traced from the papers, generated site data (`site/data/`),
+and working files such as the model's raw answers are excluded from the public copy. See
+[docs/README.md](docs/README.md) for how everything fits together.
 
 ## Quick start
 
@@ -23,17 +25,18 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 python3 site/serve.py               # serve locally on http://localhost:8100
 ```
 
-Node 26 runs the TypeScript files directly using type stripping, with no separate build step. Because `site/data/` is
-not included in this public repository, building the full site requires your own exported dataset.
+Node 26 runs the TypeScript files directly using type stripping, with no separate build step. Because `site/data/` and
+`site/fonts/` are not included in this public repository, building the full site requires your own exported dataset
+and the fonts `tools/sqa_font.py` builds from the papers.
 
 ## Layout
 
 ```
-courses/    per-course metadata, classification labels, reports, and manual overrides (PDFs and indexes excluded)
-shared/     shared font sources, glyph/character mappings, MathJax config, and classification schemas
+courses/    per-course metadata, classification labels, and manual overrides (PDFs, reports, and indexes excluded)
+shared/     glyph/character mappings, MathJax config, and classification schemas (font files excluded)
 pipeline/   TypeScript PDF-to-question converter and layout comparison tools
 tools/      Python scripts for classification, course reports, item stats, answer spaces, fonts, and the review UI
-site/       static website source, shared rendering core (js/core/), custom fonts, and build/deploy scripts
+site/       static website source, shared rendering core (js/core/), and build/deploy scripts (fonts and data excluded)
 tests/      browser tests for the site and question editor, plus layout regression cases
 docs/       architecture, converter internals, and workflow documentation
 ```
