@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The public repository, made from this one: main with every path tools/public_exclude.txt names taken out of the whole
-# history (the SQA's files, generated data, working notes) and working-note ids out of every older version, then checked.
+# history (the SQA's files, generated data, working notes) and working-note ids out of every older version, then checked:
+# the commits not yet public, or the whole history when what the checks look for (or the list) changed.
 # This repository is never touched and nothing is pushed: push the copy yourself once you have read the report
 # (git -C <folder> push origin main; the report says whether it moves the public main on without a force).
 #
@@ -36,12 +37,16 @@ regex:(?:docs/)?audit/[A-Za-z0-9_./-]*==>
 regex:[ \t]*\((?:docs/)?bugs-and-issues(?:\.md)?\)==>
 EOF
 how=$(cat "$src/tools/public_exclude.txt" "$rules" | sha256sum | cut -c1-16)   # (what the history is made by)
+# what the checks look for: the copy's commits not yet public are checked, the whole history when these change
+export SECRETS='sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)'
+export NOTES='\bPRJ-[0-9]|\b(?!UTF-|SHA-|ISO-)[A-Z]{2,4}-[0-9]{2,}\b|\baudit/|bugs-and-issues'
+seen=$(printf '%s\n' "$SECRETS" "$NOTES" | cat - "$src/tools/public_exclude.txt" | sha256sum | cut -c1-16)
 
 # the copy there brought up to main, or made again whole
 whole=yes
 if [ -e "$out" ]; then
   [ "$(git -C "$out" remote get-url origin 2>/dev/null)" = "$public" ] || { echo "$out is there and is not an earlier copy: move it" >&2; exit 1; }
-  read -r from made made_how 2>/dev/null < "$out/.git/public-copy-from" || true
+  read -r from made made_how made_seen 2>/dev/null < "$out/.git/public-copy-from" || true
   if [ "${made_how:-}" = "$how" ] && [ "$(git -C "$out" rev-parse -q --verify main)" = "${made:-}" ] \
      && git -C "$src" merge-base --is-ancestor "${from:-}" "$tip" 2>/dev/null && [ -z "$(git -C "$out" status --porcelain)" ]; then
     cd "$out"
@@ -159,31 +164,36 @@ git filter-repo --force --replace-text "$rules" --file-info-callback '
 git reflog expire --expire=now --all && git gc --quiet --prune=now
 fi
 
+git remote remove origin 2>/dev/null || true
+git remote add origin "$public" && git fetch --quiet origin main
+if [ "${made_seen:-}" = "$seen" ]; then range=origin/main..main; where="the $(git rev-list --count $range) commits not yet public"
+else range=main; where="the whole history"; fi
+
 # checks: no path the list names in any commit
-python3 - "$src/tools/public_exclude.txt" <<'EOF'
+python3 - "$src/tools/public_exclude.txt" "$range" "$where" <<'EOF'
 import re, subprocess, sys
 plain, rx = [], []
 for l in open(sys.argv[1]):
     l = l.strip()
     if l and not l.startswith("#"):
         (rx.append(re.compile(l[6:])) if l.startswith("regex:") else plain.append(l))
-paths = set(subprocess.run(["git", "log", "--all", "--name-only", "--format="], capture_output=True, text=True).stdout.split())
+paths = set(subprocess.run(["git", "log", sys.argv[2], "--name-only", "--format="], capture_output=True, text=True).stdout.split())
 left = sorted(p for p in paths if any(p == x or (x.endswith("/") and p.startswith(x)) for x in plain) or any(r.search(p) for r in rx))
-print(f"{len(paths)} paths in the copy's history; {len(left)} that the list names{': ' + ', '.join(left[:10]) if left else ''}")
+print(f"{len(paths)} paths in {sys.argv[3]}; {len(left)} that the list names{': ' + ', '.join(left[:10]) if left else ''}")
 sys.exit(1 if left else 0)
 EOF
 # every version of every file and every commit message, not only HEAD's: what was committed and later removed is
 # still published
-python3 - <<'EOF'
-import re, subprocess, collections
+python3 - "$range" "$where" <<'EOF'
+import os, re, subprocess, collections, sys
+rng, where = sys.argv[1:]
 KINDS = {
-    "credentials, LAN addresses, home folders, run machines": rb"sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)",
-    "audit ids and working notes": rb"\bPRJ-[0-9]|\b(?!UTF-|SHA-|ISO-)[A-Z]{2,4}-[0-9]{2,}\b|\baudit/|bugs-and-issues",
+    "credentials, LAN addresses, home folders, run machines": re.compile(os.environb[b"SECRETS"]),
+    "audit ids and working notes": re.compile(os.environb[b"NOTES"]),
 }
-KINDS = {k: re.compile(v) for k, v in KINDS.items()}
 SELF = ("tools/public_copy.sh", "tools/public_exclude.txt")       # (they name the patterns)
 path = {}
-for line in subprocess.run(["git", "rev-list", "--all", "--objects"], capture_output=True).stdout.splitlines():
+for line in subprocess.run(["git", "rev-list", "--objects", rng], capture_output=True).stdout.splitlines():
     sha, _, name = line.partition(b" ")
     if name: path.setdefault(sha.decode(), name.decode())
 head = set(subprocess.run(["git", "ls-tree", "-r", "--format=%(objectname)", "HEAD"], capture_output=True, text=True).stdout.split())
@@ -197,18 +207,16 @@ for sha, name in path.items():
     if kind != b"blob" or b"\0" in data[:8000]: continue
     for k, r in KINDS.items():
         if r.search(data): found[k]["HEAD" if sha in head else "older"].add(name)
-for rec in subprocess.run(["git", "log", "--all", "--format=%h%x00%B%x01"], capture_output=True).stdout.split(b"\x01"):
+for rec in subprocess.run(["git", "log", rng, "--format=%h%x00%B%x01"], capture_output=True).stdout.split(b"\x01"):
     h, _, body = rec.strip().partition(b"\0")
     for k, r in KINDS.items():
         if r.search(body): found[k]["messages"].add(h.decode())
-for k, where in found.items():
-    said = "; ".join(f"{len(v)} in {w} ({', '.join(sorted(v)[:5])}{', …' if len(v) > 5 else ''})" for w, v in where.items() if v)
-    print(f"{k} in the whole history: {said or 'none'}")
+for k, where_found in found.items():
+    said = "; ".join(f"{len(v)} in {w} ({', '.join(sorted(v)[:5])}{', …' if len(v) > 5 else ''})" for w, v in where_found.items() if v)
+    print(f"{k} in {where}: {said or 'none'}")
 EOF
-echo "authors: $(git log --format='%an <%ae>' | sort -u | tr '\n' ';')"
+echo "authors in $where: $(git log --format='%an <%ae>' $range | sort -u | tr '\n' ';')"
 echo "history: $(git rev-list --count HEAD) commits, $(du -sh .git | cut -f1); main at $(git rev-parse --short HEAD)"
-echo "$tip $(git rev-parse main) $how" > .git/public-copy-from   # (main's commit the copy is made to, the copy's, and how)
-git remote remove origin 2>/dev/null || true
-git remote add origin "$public" && git fetch --quiet origin main
+echo "$tip $(git rev-parse main) $how $seen" > .git/public-copy-from   # (main's commit the copy is made to, the copy's, how, what checked)
 if git merge-base --is-ancestor origin/main HEAD; then echo "the public main ($(git rev-parse --short origin/main)) moves on to it without a force"
 else echo "NOT a fast-forward of the public main ($(git rev-parse --short origin/main)): a push would need a force"; fi
