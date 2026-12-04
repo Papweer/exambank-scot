@@ -340,7 +340,9 @@ MathJax and MathLive load on first use (`edMathJax`, `edMathLive`). TeX extensio
 settings are MathJax-wide (`edTypesetting`).
 
 MathLive gives back the LaTeX of what is unchanged (`FX.shown`). "½" and `\prescript` go in and out converted (`fxInto`,
-`fxOutOf`).
+`fxOutOf`). The converter's own macros, `\tallint{em}`, `\symint{em}` and `\caret`, and `\dots`, are MathLive macros
+(`FX_MACROS`): shown as the sign they print and written back as they were, a tall ∫'s size kept. A "•", which MathLive
+writes as `\textbullet`, goes back as "•".
 
 **Its own settings** ([../format.md](../format.md#text)), the converter's (`FX_SETTINGS`), are kept through an edit and
 cannot be changed in the editor. A new formula in a marking row takes `eq: 1` where there are two styles.

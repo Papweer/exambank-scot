@@ -1,7 +1,8 @@
 // The editor's formulas: the visual editor (MathLive) and what it prints as (MathJax), placed clear of the formula,
 // live as typed, Done, a click outside and Cancel; a new formula typed as it looks, as big as the paper's, kept over a
 // reload; nuclides, an arrow's printed length and every setting kept through an edit; a scheme row printed for two
-// parts; and MathJax's extensions loaded each after those it needs.
+// parts; the converter's macros in the field and a tall ∫ drawn in its text typed in; and MathJax's extensions loaded
+// each after those it needs.
 import { web, frames, idle, assert } from "./site.mjs";
 import { edit, seen, inFrame, check, until, soon } from "./ed.mjs";
 
@@ -129,6 +130,27 @@ web("nuclides: one's number changed in the field, \\prescript kept; a scheme row
   await edit(page, "revised_higher_2014_p1_q29");           // ((b)'s marking printed in (a)'s row)
   const merged = await page.evaluate(() => ({ same: ED.q.ms?.b?.same ?? null, rows: [...document.querySelectorAll(".ed-msblock")].map(b => b.dataset.ms), objs: edObjects("ms:a").length }));
   check(merged.same === "a" && merged.rows.includes("a") && !merged.rows.includes("b") && merged.objs > 0, "a merged scheme row: edited under its first part", merged);
+});
+
+web("the converter's macros: a tall ∫ opened in the field with no unknown command, closed untouched, drawn whole in its text typed in; a • kept as •", { at: "higher-mathematics/browse", clock }, async page => {
+  await edit(page, "modern_2026_p1_q2");
+  const f = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") for (const [p, para] of b.o.paras.entries()) {
+    const i = txAtoms(para).atoms.findIndex(a => a.tex?.includes("\\tallint"));
+    if (i >= 0) { txOpenFormula({ ref: { fk: b.fk, id: b.id }, p, i }); return { fk: b.fk, id: b.id, p, i, tex: txAtoms(para).atoms[i].tex }; } } return null; });
+  assert.ok(f, "a tall ∫ in a text");
+  await opened(page);
+  assert.deepEqual(await page.evaluate(() => FX.mf.errors.map(e => e.arg)), [], "MathLive knows \\tallint");
+  const nested = await page.evaluate(() => [...ET.ce.querySelectorAll(".ed-cem svg svg")].map(s => s.getAttribute("width")));
+  check(nested.length && !nested.includes("100%"), "the ∫'s and brackets' pieces keep their own sizes in the text typed in", nested);
+  assert.equal(await page.evaluate(() => fxOutOf((FX.mf.value = fxInto("200e^{0•107t}"), FX.mf.getValue("latex")))), "200e^{0•107t}", "a • goes back as •");
+  await page.click('[data-fx="cancel"]');
+  await closed(page);
+  await page.evaluate(f => txOpenFormula({ ref: { fk: f.fk, id: f.id }, p: f.p, i: f.i }), f);
+  await opened(page);
+  await page.click('[data-fx="done"]');
+  await closed(page);
+  const now = await page.evaluate(f => txAtoms(edFind(edObjects(f.fk), f.id).paras[f.p]).atoms[f.i].tex, f);
+  assert.ok(now === f.tex && await page.evaluate(() => ED.undo.length) === 0, "opened and closed, it is untouched");
 });
 
 web("MathJax's extensions load each after those it needs: \\cancel typesets with the enclose it is built on arriving last", { at }, async page => {

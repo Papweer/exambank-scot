@@ -507,7 +507,7 @@ function txCeRender() {                                     // the lines as the 
     const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
   }).join("");
-  const svgs = ce.querySelectorAll(".ed-cem svg");
+  const svgs = ce.querySelectorAll(".ed-cem > i > svg");     // (MathJax draws a stretched ∫ or bracket as svgs inside its own)
   for (const s of svgs) { s.setAttribute("width", "100%"); s.setAttribute("height", "100%"); s.style.display = "block"; s.style.overflow = "visible"; }
   ce.style.height = `${Math.max(...G.lines.map(L => L.baseline + txDesc(st)), st.size)}px`;
   txCeSelect();
@@ -762,12 +762,20 @@ const TX_PAL = {
 // Into the field and back: the bank's ½ (one character, as printed) as a macro; a nuclide's \prescript{A}{Z}{X} (which
 // MathLive does not know) as scripts on an empty base, {}^{A}_{Z}X, whose numbers it edits, and back (in either order,
 // braced or not, as MathLive writes them; only before a symbol or a letter, as a nuclide is).
+// The converter's MathJax macros (core/mjtune.js) are macros here too, drawn as what they print and written back as
+// they were, a tall ∫'s size with them. MathLive reads a "•" as \textbullet, which MathJax cannot draw: written back as •.
+const FX_MACROS = {
+  half: { args: 0, def: "\\frac{1}{2}", expand: false },
+  tallint: { args: 1, def: "\\int", expand: false }, symint: { args: 1, def: "\\int", expand: false },
+  caret: { args: 0, def: "\\text{^}", expand: false },
+  textbullet: { args: 0, def: "\\bullet", expand: false }, dots: { args: 0, def: "\\ldots", expand: false },
+};
 const FX_ARG = "((?:[^{}]|\\{[^{}]*\\})*)", FX_SCR = "(\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\\\[a-zA-Z]+|[^\\\\{}\\s])";
 const FX_PRE = new RegExp(`\\\\prescript\\{${FX_ARG}\\}\\{${FX_ARG}\\}\\{${FX_ARG}\\}`, "g");
 const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR})(\\\\mathrm\\{[^{}]*\\}|\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[A-Za-z])`, "g");
 const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
-const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
+const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(/\\textbullet(?![a-zA-Z]) ?/g, "•").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
 let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, pop, snap0, undo0, shown}
 const FX_SETTINGS = ["ss", "ss2", "fs", "rel", "bin", "num", "n1", "d1", "arrow", "vec", "digits", "letters", "word", "sy", "dy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
@@ -820,7 +828,7 @@ function txFormula(target) {                                // target: null (a n
     const mf = new ML.MathfieldElement();
     mf.className = "ed-mf";
     $(".ed-mfbox", pop).replaceChildren(mf);                // (on the page before it is set up: MathLive's rule)
-    mf.macros = { ...mf.macros, half: { args: 0, def: "\\frac{1}{2}", expand: false } };
+    mf.macros = { ...mf.macros, ...FX_MACROS };
     mf.smartMode = false;
     mf.value = fxInto(tex);
     FX.mf = mf;
