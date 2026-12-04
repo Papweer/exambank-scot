@@ -746,9 +746,9 @@ function txToolsState() {                                   // what the text too
 // ---------- formulas: edited as they look (MathLive), what they print as beside it (MathJax), LaTeX on the side ----------
 // MathLive is the visual editor: a formula is typed and changed as it looks (a fraction with "/", a power with "^", the
 // keys below, or its own keyboard on a touch screen), without LaTeX. It keeps the LaTeX of whatever is not changed as it
-// was, so a formula opened and closed is untouched and an edit changes only what was edited (on the test set, 118 of
-// 119 formulas drawn as before but for the digit changed); \prescript (nuclides) and ½ are its macros, written back as
-// the bank has them. "Prints as" is MathJax's drawing (the field's own look is MathLive's); the LaTeX is a side option.
+// was, so a formula opened and closed is untouched; what an edit touches it writes its own way, which fxInto and
+// fxOutOf turn back where MathJax would draw it otherwise. "Prints as" is MathJax's drawing (the field's own look is
+// MathLive's). The LaTeX is a side option, put in as typed: MathLive never rewrites it.
 // A sign or a digit picked in the field (or at its caret) shows the formula's own setting for it, as the converter
 // fitted it to the paper: the space either side of its relations (= ≈ < →) or of its binary operators (+ − ×), its
 // arrows' length, its numbers' size (MathType's, smaller than its letters, or as big); a run's rel, bin, arrow and num
@@ -763,20 +763,66 @@ const TX_PAL = {
 // MathLive does not know) as scripts on an empty base, {}^{A}_{Z}X, whose numbers it edits, and back (in either order,
 // braced or not, as MathLive writes them; only before a symbol or a letter, as a nuclide is).
 // The converter's MathJax macros (core/mjtune.js) are macros here too, drawn as what they print and written back as
-// they were, a tall ∫'s size with them. MathLive reads a "•" as \textbullet, which MathJax cannot draw: written back as •.
+// they were, a tall ∫'s size with them.
+// What only the papers print, which MathLive would write as something MathJax draws otherwise, goes in whole as
+// \asprinted{…}: a decimal point "·" (with its variation selector), a \mathrm or \mathbf group holding Greek (upright,
+// where MathLive's \pi is italic) and \boldsymbol (bold italic, where MathLive's \mathbf is upright).
+// What MathLive writes its own way goes back as the bank writes it: • (its \textbullet), primes (its ^{\doubleprime}),
+// ″, * in a \text (where MathJax expands no macro), " in a \text (its ''), ~ (its \~). Its other commands MathJax
+// learns (edmaths.js).
 const FX_MACROS = {
   half: { args: 0, def: "\\frac{1}{2}", expand: false },
   tallint: { args: 1, def: "\\int", expand: false }, symint: { args: 1, def: "\\int", expand: false },
   caret: { args: 0, def: "\\text{^}", expand: false },
   textbullet: { args: 0, def: "\\bullet", expand: false }, dots: { args: 0, def: "\\ldots", expand: false },
+  asprinted: { args: 1, def: "#1", expand: false },
 };
+// the shortcuts that turn letters typed (dx, ee, ii) or ∂ into MathLive's upright d, e and i, where the papers print
+// what was typed
+const FX_NO_SHORTCUT = /\\(differentialD|exponentialE|imaginaryI|imaginaryJ)/;
+function fxGroupEnd(t, i) {                                 // the end of the {…} group opening at i, or -1
+  for (let depth = 0; i < t.length; i++) {
+    if (t[i] === "\\") i++;
+    else if (t[i] === "{") depth++;
+    else if (t[i] === "}" && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+function fxKeep(t) {
+  let out = "";
+  for (let i = 0; i < t.length;) {
+    const group = /^\\(mathrm|mathbf|boldsymbol)\{/.exec(t.slice(i, i + 12)), end = group ? fxGroupEnd(t, i + group[0].length - 1) : -1;
+    if (end > 0 && (group[1] === "boldsymbol" || /[Ͱ-Ͽµ]/.test(t.slice(i, end)))) { out += `\\asprinted{${t.slice(i, end)}}`; i = end; continue; }
+    const dot = /^·[︀-️]?/.exec(t.slice(i, i + 2));
+    if (dot) { out += `\\asprinted{${dot[0]}}`; i += dot[0].length; continue; }
+    const tok = /^\\(?:[a-zA-Z]+|.)|^[^]/.exec(t.slice(i, i + 40))[0];
+    out += tok; i += tok.length;
+  }
+  return out;
+}
+function fxUnkeep(t) {
+  let out = "", i = 0, k;
+  while ((k = t.indexOf("\\asprinted{", i)) >= 0) {
+    const end = fxGroupEnd(t, k + 10);
+    if (end < 0) break;
+    out += t.slice(i, k) + t.slice(k + 11, end - 1);
+    i = end;
+  }
+  return out + t.slice(i);
+}
+const FX_PRIMES = /\^(?:\{((?:\\(?:double)?prime(?![a-zA-Z]) ?)+)\}|(\\(?:double)?prime(?![a-zA-Z])))/g;
+const fxPrimes = t => t.replace(FX_PRIMES, (m, a, b) => "'".repeat((a ?? b).match(/\\(?:double)?prime/g).reduce((n, p) => n + (p.length > 6 ? 2 : 1), 0)))
+  .replace(/\\doubleprime(?![a-zA-Z]) ?/g, "″");
 const FX_ARG = "((?:[^{}]|\\{[^{}]*\\})*)", FX_SCR = "(\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\\\[a-zA-Z]+|[^\\\\{}\\s])";
 const FX_PRE = new RegExp(`\\\\prescript\\{${FX_ARG}\\}\\{${FX_ARG}\\}\\{${FX_ARG}\\}`, "g");
 const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR})(\\\\mathrm\\{[^{}]*\\}|\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[A-Za-z])`, "g");
 const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
-const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
-const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(/\\textbullet(?![a-zA-Z]) ?/g, "•").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
-let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, pop, snap0, undo0, shown}
+const fxInto = t => fxKeep(t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`));
+const fxOutOf = t => fxPrimes(fxUnkeep(t)).replace(/\\half ?/g, "½").replace(/\\textbullet(?![a-zA-Z]) ?/g, "•")
+  .replace(/\\textasteriskcentered(?![a-zA-Z]) ?/g, "*").replace(/\\~/g, "\\sim ")
+  .replace(/\\text\{([^{}]*)\}/g, (m, s) => `\\text{${s.replace(/''/g, '"')}}`).replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
+let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, pop, snap0, undo0, shown,
+                                                            //  typed: the LaTeX last changed, not the field}
 const FX_SETTINGS = ["ss", "ss2", "fs", "rel", "bin", "num", "n1", "d1", "arrow", "vec", "digits", "letters", "word", "sy", "dy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const fxParams = own => ED.q?.maths_styles?.[own.eq ?? 0] ?? null;   // (its document's equation style, {params, cdot?, point?}: absent eq, the paper's)
@@ -822,19 +868,21 @@ function txFormula(target) {                                // target: null (a n
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
     if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxEnd(false); }
   }, true);
-  $(".ed-fxsrc", pop).addEventListener("input", ev => { if (FX?.mf) { FX.mf.value = fxInto(ev.target.value); } txFxPreview(); });
+  $(".ed-fxsrc", pop).addEventListener("input", ev => { if (FX?.mf) { FX.mf.value = fxInto(ev.target.value); } FX.typed = true; txFxPreview(); });
   edMathLive().then(ML => {
     if (!FX || FX.pop !== pop) return;
     const mf = new ML.MathfieldElement();
     mf.className = "ed-mf";
     $(".ed-mfbox", pop).replaceChildren(mf);                // (on the page before it is set up: MathLive's rule)
     mf.macros = { ...mf.macros, ...FX_MACROS };
+    mf.inlineShortcuts = Object.fromEntries(Object.entries(mf.inlineShortcuts).filter(([, v]) => !FX_NO_SHORTCUT.test(typeof v === "string" ? v : v?.value ?? "")));
     mf.smartMode = false;
+    mf.smartFence = false;                                  // (on, it pairs brackets after \ln or \sin again, losing those inside)
     mf.value = fxInto(tex);
     FX.mf = mf;
     if (!txFxAgain.heard) { window.mathVirtualKeyboard?.addEventListener?.("geometrychange", txFxAgain); txFxAgain.heard = true; }
     if (at) FX.shown = JSON.stringify([txFxTex(), FX.own]);   // (as the field writes it: opening changes nothing)
-    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); });
+    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) { FX.typed = false; s.value = fxOutOf(mf.getValue("latex")); } txFxPreview(); });
     mf.focus();
     txFxPreview();
   }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor failed to load. Edit the LaTeX below instead.</span>`; $(".ed-fxlatex", pop).open = true; });
@@ -881,7 +929,7 @@ async function txFxKeys(pop) {                              // (the keys drawn b
     try { const r = await edTypeset(k.dataset.tex, 14); if (r.ok && k.isConnected) k.innerHTML = r.svg; } catch { k.textContent = k.dataset.tex; }
   }
 }
-const txFxTex = () => FX?.mf ? fxOutOf(FX.mf.getValue("latex")).trim() : $(".ed-fxsrc", FX.pop).value.trim();
+const txFxTex = () => FX?.mf && !FX.typed ? fxOutOf(FX.mf.getValue("latex")).trim() : $(".ed-fxsrc", FX.pop).value.trim();
 let fxTimer = null;
 function txFxPreview() {                                    // what the formula prints as, drawn by MathJax as it is typed
   clearTimeout(fxTimer);
@@ -906,6 +954,7 @@ function txFxIns(t) {                                       // a key: into the f
   if (!FX.mf) return txFxInsLatex(t);
   const k = t.indexOf("□");
   const ml = k < 0 ? t : t.slice(0, k) + "#@" + t.slice(k + 1).replace(/□/g, "#?");
+  FX.typed = false;
   FX.mf.executeCommand(["insert", fxInto(ml), { selectionMode: "placeholder", focus: true }]);
   FX.mf.focus();
 }

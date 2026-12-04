@@ -1,8 +1,8 @@
 // The editor's formulas: the visual editor (MathLive) and what it prints as (MathJax), placed clear of the formula,
 // live as typed, Done, a click outside and Cancel; a new formula typed as it looks, as big as the paper's, kept over a
 // reload; nuclides, an arrow's printed length and every setting kept through an edit; a scheme row printed for two
-// parts; the converter's macros in the field and a tall ∫ drawn in its text typed in; and MathJax's extensions loaded
-// each after those it needs.
+// parts; the converter's macros in the field and a tall ∫ drawn in its text typed in; what the papers print kept
+// through an edit in the field, and the LaTeX put in as typed; and MathJax's extensions loaded each after those it needs.
 import { web, frames, idle, assert } from "./site.mjs";
 import { edit, seen, inFrame, check, until, soon } from "./ed.mjs";
 
@@ -151,6 +151,34 @@ web("the converter's macros: a tall ∫ opened in the field with no unknown comm
   await closed(page);
   const now = await page.evaluate(f => txAtoms(edFind(edObjects(f.fk), f.id).paras[f.p]).atoms[f.i].tex, f);
   assert.ok(now === f.tex && await page.evaluate(() => ED.undo.length) === 0, "opened and closed, it is untouched");
+});
+
+web("formulas edited in the field print as before: primes, £, °, a decimal point, upright and bold Greek, \\boldsymbol, * and \" kept as the papers have them, brackets in a function's kept; dx typed stays dx; the LaTeX put in as typed", { at, clock }, async page => {
+  await edit(page, "modern_2025_p1_q25");
+  const f = await aFormula(page);
+  await open(page, f);
+  const kinds = ["A''\\left(r\\right)=4\\mathrm{π}", "f'''(0)=-46", "f″(x)=2e^{x}", "\\left(£\\right)24.︀50", "60°", "4{·︀}7=0+½\\times9{·︀}8",
+                 "\\boldsymbol{b}\\cdot\\boldsymbol{c}", "\\mathbf{π}=3.︁14", "=\\mathrm{x}\\ \\text{*}\\ 4", "\\text{\"}=0\\text{\"}", "\\ln(e^{\\sin x}(2+x)^{3})"];
+  const drawnOther = await page.evaluate(async kinds => {
+    const draw = async t => { const r = await edTypeset(t, 12); return r.ok ? r.svg.replace(/ (data-[\w-]+|id)="[^"]*"/g, "").replace(/<\/?g>/g, "") : `failed: ${t}`; };
+    const out = [];
+    for (const tex of kinds) {
+      FX.mf.value = fxInto(tex);
+      FX.mf.executeCommand("moveToMathfieldEnd"); FX.mf.insert("+1");
+      const back = fxOutOf(FX.mf.getValue("latex"));
+      if (await draw(back) !== await draw(`${tex}+1`)) out.push(`${tex} -> ${back}`);
+    }
+    return out;
+  }, kinds);
+  assert.deepEqual(drawnOther, [], "each kind prints as before after an edit");
+  await page.evaluate(() => { FX.mf.value = ""; FX.mf.focus(); });
+  await page.keyboard.type("dx");
+  assert.equal(await page.evaluate(() => txFxTex()), "dx", "dx typed stays the letters typed");
+  await page.click(".ed-fxlatex summary");
+  await page.fill(".ed-fxsrc", "\\mathrm{C}\\mathrm{H}_{3}");
+  await page.click('[data-fx="done"]');
+  await closed(page);
+  assert.equal(await texOf(page, f), "\\mathrm{C}\\mathrm{H}_{3}", "the LaTeX put in as typed, not as MathLive writes it");
 });
 
 web("MathJax's extensions load each after those it needs: \\cancel typesets with the enclose it is built on arriving last", { at }, async page => {

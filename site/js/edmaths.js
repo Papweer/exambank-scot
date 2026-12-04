@@ -17,6 +17,18 @@
 // components), then the papers' glyphs fetched and its tuning installed; a failure in either lets the next formula try
 // again, the startup itself only where its script never loaded
 let edMJ = null, edMJStart = null;
+// What MathLive writes from its keys and typing that MathJax has no macro for, drawn as MathLive shows it (the
+// converter never writes these: only a formula edited here holds one)
+const ED_ML_MACROS = {
+  degree: "°", pounds: "£", bm: ["\\boldsymbol{#1}", 1], slash: "/",
+  exponentialE: "\\mathrm{e}", imaginaryI: "\\mathrm{i}", imaginaryJ: "\\mathrm{j}", differentialD: "\\mathrm{d}",
+  Colon: "\\mathrel{∷}", questeq: "\\mathrel{≟}", roundimplies: "\\mathrel{⥰}", twoheadrightarrowtail: "\\mathrel{⤖}",
+  larr: "\\leftarrow", lArr: "\\Leftarrow", lrArr: "\\Leftrightarrow", biconditional: "\\leftrightarrow",
+  nsubset: "\\not\\subset", nsupset: "\\not\\supset",
+  intclockwise: "\\mathop{∱}", varointclockwise: "\\mathop{∲}", ointctrclockwise: "\\mathop{∳}", intctrclockwise: "\\mathop{⨑}",
+  overlinesegment: ["\\overline{#1}", 1], underlinesegment: ["\\underline{#1}", 1],
+  overgroup: ["\\overparen{#1}", 1], undergroup: ["\\underparen{#1}", 1],
+};
 // The TeX extensions loaded one after another, each after those it needs (MathJax's own dependency map), before MathJax
 // is made: its loader in a browser fetches an extension with the ones it needs, and runs whichever arrives first, so
 // \cancel came before the enclose it is built on and failed (13 of 25 loads with the files' timings varied).
@@ -40,6 +52,7 @@ function edMathJax() {
     const ext = config.loader.load.filter(n => n.startsWith("[tex]/"));
     window.MathJax = {
       ...config,
+      tex: { ...config.tex, macros: { ...config.tex.macros, ...ED_ML_MACROS } },
       loader: { ...config.loader, load: config.loader.load.filter(n => !ext.includes(n)) },
       startup: { typeset: false, ready() {
         edLoadInOrder(ext).then(() => { MathJax.startup.defaultReady(); return MathJax.startup.promise; })

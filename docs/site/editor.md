@@ -322,7 +322,7 @@ The editor:
 - **MathLive**: typed as it looks, with keys in three tabs (`TX_PAL`, `ed-fxtab`) and its keyboard on touch.
 - **Prints as**: drawn by MathJax, tuned as the converter's, in its document's style (`edTypeset`), 100 ms after each
   change.
-- **LaTeX**, folded: its source, in step.
+- **LaTeX**, folded: its source, in step. Changed last, it goes in as typed (`FX.typed`), never rewritten by MathLive.
 - **Remove**, **Cancel** (Esc), **Done** (Enter).
 
 **Where it stands** (`txFxPlace`). With a mouse clear of the formula, never past the screen's foot, scrolling inside if
@@ -339,10 +339,20 @@ MathJax and MathLive load on first use (`edMathJax`, `edMathLive`). TeX extensio
 (`edLoadInOrder`), since a browser loader could run one before what it needs. Formulas typeset one at a time, as
 settings are MathJax-wide (`edTypesetting`).
 
-MathLive gives back the LaTeX of what is unchanged (`FX.shown`). "½" and `\prescript` go in and out converted (`fxInto`,
-`fxOutOf`). The converter's own macros, `\tallint{em}`, `\symint{em}` and `\caret`, and `\dots`, are MathLive macros
-(`FX_MACROS`): shown as the sign they print and written back as they were, a tall ∫'s size kept. A "•", which MathLive
-writes as `\textbullet`, goes back as "•".
+MathLive gives back the LaTeX of what is unchanged (`FX.shown`); what an edit touches it writes its own way, and the
+way in and out (`fxInto`, `fxOutOf`) keeps it printing as before:
+
+| What | How |
+|---|---|
+| "½", `\prescript` | Converted in and out |
+| `\tallint{em}`, `\symint{em}`, `\caret`, `\dots` | MathLive macros (`FX_MACROS`), shown as the sign and written back as they were |
+| A decimal point "·", Greek in `\mathrm` or `\mathbf`, `\boldsymbol` | Go in whole as `\asprinted{…}` (`fxKeep`, `fxUnkeep`): replaced, not edited inside |
+| Primes, "″", "•", "*" and `"` in `\text`, "~" | MathLive's `^{\doubleprime}`, `\doubleprime`, `\textbullet`, `\textasteriskcentered`, `''`, `\~` written back as the bank has them |
+| MathLive's other commands (`\degree`, `\pounds`, `\bm`, its keys' arrows and integrals) | Macros of the editor's MathJax only (`ED_ML_MACROS`, edmaths.js) |
+
+MathLive's shortcuts that turn typed letters into an upright d, e or i (dx, ee, ii) are off (`FX_NO_SHORTCUT`), and so
+is its bracket pairing (`smartFence`), which re-pairs brackets after `\ln` or `\sin` and loses those inside.
+A merged run of upright letters (`\mathrm{C}\mathrm{H}` written `\mathrm{CH}`) is spaced a little differently.
 
 **Its own settings** ([../format.md](../format.md#text)), the converter's (`FX_SETTINGS`), are kept through an edit and
 cannot be changed in the editor. A new formula in a marking row takes `eq: 1` where there are two styles.
