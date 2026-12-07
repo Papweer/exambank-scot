@@ -525,13 +525,13 @@ const modeObs = new ResizeObserver(([en]) => {
 });
 // A page's foot: Qualifications Scotland's wording where the page shows its questions, the start page's own line about
 // the site's content, no wording where no question is shown (the wording is kept wherever
-// the original questions are shown); then About, the site's contact address (build.py's CONTACT) and who made it, linked
+// the original questions are shown); then About, the site's contact address (build.py's CONTACT), where to report an issue (ISSUES) and who made it, linked
 // to their GitHub (MAKER). The builder has no
 // foot (its paper carries the wording, as Practice's one-screen page does in its own scroll), and Browse's is under its
 // results, so the filters' column runs to the page's end and nothing pushes them up (browse.js)
 const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
 const makerLink = ([who, at]) => `<a class="sf-maker" href="${esc(at)}" target="_blank" rel="noopener">${esc(who)}</a>`;
-const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${C ? addressOf("about") : `${BASE_PATH}about`}" ${C ? 'data-go="about"' : 'data-act="root-about"'}>About and privacy</a>${SITE.contact ? `&nbsp;· <span class="sf-item">Contact: ${contactLink()}</span>` : ""}${SITE.maker ? `&nbsp;· <span class="sf-item">Made by ${makerLink(SITE.maker)}</span>` : ""}</p></div>`;   // (no course yet: About at /about, rootRoute; each item kept on one line, a dot with the one before it)
+const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${C ? addressOf("about") : `${BASE_PATH}about`}" ${C ? 'data-go="about"' : 'data-act="root-about"'}>About and privacy</a>${SITE.contact ? `&nbsp;· <span class="sf-item">Contact: ${contactLink()}</span>` : ""}${SITE.issues ? `&nbsp;· <span class="sf-item"><a href="${esc(SITE.issues)}" target="_blank" rel="noopener">Report an issue</a></span>` : ""}${SITE.maker ? `&nbsp;· <span class="sf-item">Made by ${makerLink(SITE.maker)}</span>` : ""}</p></div>`;   // (no course yet: About at /about, rootRoute; each item kept on one line, a dot with the one before it)
 function pageFoot() {                                      // the page's wording: QS_WORDS, SITE_WORDS, "" (none) or null (no foot)
   switch (state.page) {
     case "home": return SITE_WORDS;

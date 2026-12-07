@@ -76,6 +76,7 @@ OUT = SITE / "build"
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
+ISSUES = "https://github.com/Papweer/exambank-scot/issues"       # where to report an issue (the public repo's): every page's foot
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 WORKERS_HOST = "scot.exambank.workers.dev"                       # its copy on workers.dev (wrangler.jsonc's workers_dev), for networks blocking the domain
 APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses kept out of search results (noindex in _headers): the app's own, which show
@@ -735,7 +736,7 @@ def write_app(courses, out):
             name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
             (out / name).write_bytes(data)                                  #  siteUpdated)
             parts[part][kind] = f"{name}?v={version(data)}"
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "maker": MAKER, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)

@@ -292,7 +292,7 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 `LAUNCHED = True` in `site/build.py`: no noindex, and `sitemap.xml` (an index of a sitemap per course, each course's
 pages and every question at `DOMAIN`), named in `robots.txt`. A question taken down leaves the sitemap with it.
-`CONTACT` is the contact address; the foot ends with `MAKER`.
+`CONTACT` is the contact address; the foot then links `ISSUES` (the public repo's issues) and ends with `MAKER`.
 
 ## Qualifications Scotland's wording and credits
 
