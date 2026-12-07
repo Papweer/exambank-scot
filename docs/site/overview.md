@@ -24,7 +24,7 @@ Contents:
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/build.py` | Builds into `site/build/` (needs `npm install`) |
+| `.venv/bin/python site/build.py [--full]` | Builds into `site/build/` (needs `npm install`); `--full` builds every course again |
 | `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build]` | Serves the build; listens on every address by default, so a tablet can reach it |
 | `npm test` | Every test ([below](#tests)) |
 | `.venv/bin/python site/publish.py [--dry-run]` | Builds into a temporary folder and deploys ([Hosting](#hosting)) |
@@ -39,7 +39,19 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 ## The build
 
 `site/build.py` empties its output folder and writes everything from `site/data/`, `js/`, `css/`, `fonts/`, `licences/`,
-`page.html`, `hidden.json` and `node_modules/`. `site/data/` is in git; `site/build/` is not.
+`page.html`, `settings.py`, `hidden.json` and `node_modules/`. `site/data/` is in git; `site/build/` is not.
+
+A course's part (`data/<course>/`, `<course>/question/`, `<course>/course.json`: `build_course`) is kept in
+`cache/site/courses/<course>/` with a hash of what it was made from (`course_key`): `build.py` itself, the course's entry
+in `courses.json` and in `hidden.json`, its `site/data/<course>/` files and `courses/<course>/additional.json` (by size
+and time written), `fonts/metrics.json`, the question pages' template, and `NAME` and `DOMAIN`. Where the hash is
+unchanged, the build hard-links the kept part into its output (a copy on another disk) instead of building it again
+(`course_built`), so a change to the app's scripts, styles or `settings.py` builds no course again. `--full` builds every
+course again; `publish.py` always does. The paper fonts' cut files are kept in `cache/site/fonts/` by the font, its
+characters, `font_part`'s code and fontTools' version.
+
+`site/settings.py` holds the site's own settings: its name, addresses, start page words, logo, the foot's links
+(`CONTACT`, `ISSUES`, `MAKER`), `LAUNCHED`, `APP_ONLY` and the security headers.
 
 | Output | What it is | Made by |
 |---|---|---|
@@ -290,7 +302,7 @@ Wrangler is pinned in `package.json`; `site/.wrangler/` is ignored.
 
 ## Going live
 
-`LAUNCHED = True` in `site/build.py`: no noindex, and `sitemap.xml` (an index of a sitemap per course, each course's
+`LAUNCHED = True` in `site/settings.py`: no noindex, and `sitemap.xml` (an index of a sitemap per course, each course's
 pages and every question at `DOMAIN`), named in `robots.txt`. A question taken down leaves the sitemap with it.
 `CONTACT` is the contact address; the foot then links `ISSUES` (the public repo's issues) and ends with `MAKER`.
 

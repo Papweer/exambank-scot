@@ -1,5 +1,5 @@
 """Publishes the website on Cloudflare Workers: builds it (build.py) into a folder of its own, so site/build and a
-build under way there are left alone, and deploys that with Wrangler (site/wrangler.jsonc: the Worker, the page at
+build under way there are left alone, every course built again, and deploys that with Wrangler (site/wrangler.jsonc: the Worker, the page at
 every address without a file, the domain). The new version takes over at once, never half uploaded.
     .venv/bin/python site/publish.py [--dry-run] [--unchecked]
 Once, before the first: npx wrangler login (or CLOUDFLARE_API_TOKEN in the environment). --dry-run builds and checks
@@ -54,7 +54,7 @@ def main():
         print("Going on anyway: " + ("a dry run" if args.dry_run else "--unchecked"))
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "site"
-        build.main(out)
+        build.main(out, fresh=True)                        # (every course built again: nothing taken from a last build)
         sys.stdout.flush()                                 # (the build's lines before Wrangler's)
         deploy = ["npx", "wrangler", "deploy", "-c", str(CONFIG), "--assets", str(out), *(["--dry-run"] if args.dry_run else [])]
         if subprocess.run(deploy, cwd=build.ROOT).returncode:

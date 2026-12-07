@@ -23,7 +23,7 @@ Contents:
 
 `navbar()` draws the bar, always in view. Left to right:
 
-- **The logo and site name**, leading to the site's start page (`/`). `LOGO` from build.py, in the scheme's accent.
+- **The logo and site name**, leading to the site's start page (`/`). `LOGO` from settings.py, in the scheme's accent.
 - **The course, as one menu.** The full name, or the short form ("H Physics") where it would be cut (`fitCourse`).
 - **The page links:** Browse and Practice, then Paper builder (with a badge counting the paper's questions) and My
   library. The current one is solid. A question's page counts as Browse.
