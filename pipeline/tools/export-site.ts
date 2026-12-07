@@ -6,7 +6,7 @@
 //                                      each converter made (run/reports.ts converterStamp; the run machine's tree is
 //                                      synced, not checked out, so a stamp names the code, not a commit)
 //   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
-//   site/data/<c>/search.json          {id: plain text} for free-text search: its words and its supplementary sheets'
+//   site/data/<c>/search.json          {id: plain text} for free-text search: its words, its marking scheme's and its supplementary sheets'
 //   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
 //                                      relationships sheet prints them (the course's relationships.json)
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)

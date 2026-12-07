@@ -154,6 +154,11 @@ web("a word printed only on a supplementary sheet finds its question, whose wind
             "the page: beside the question, no tab of its own");
 });
 
+web("words printed only in a question's marking scheme find it", { at: "higher-physics/browse" }, async page => {
+  await page.fill("#b-q", '"which angle applies"');        // (2015 Q1's scheme, in no question's own text)
+  await until(page, () => C.searchIn && results().some(e => e.id === "modern_2015_p2_q1"), null, "the scheme's question found");
+});
+
 web("the keyboard: the question's window and All filters take the focus and give it back; a redraw keeps it on the control pressed", { at: "higher-physics/browse" }, async page => {
   await until(page, () => document.querySelector("#b-list .card-ref a"));
   const id = await page.evaluate(() => document.querySelector("#b-list .card-ref a").dataset.id);

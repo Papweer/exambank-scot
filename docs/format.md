@@ -345,7 +345,7 @@ Running `node pipeline/run/cli.ts export-site --course C` (`pipeline/tools/expor
 | `site/data/courses.json` | Array of `{id, name, level, subject}` for every exported and fully classified course, sorted by level then subject. |
 | `site/data/manifest.json` | Provenance record `{course: {runs, stamps}}`; not published to the live site. |
 | `site/data/<course>/index.json` | Per-question index entries used for filtering in Browse, Practice, and the paper builder (detailed below). |
-| `site/data/<course>/search.json` | Map of `{id: words}` containing text runs, formula characters, and text from linked supplementary sheets for full-text search (with variation selectors stripped so queries like `"90°"` match). |
+| `site/data/<course>/search.json` | Map of `{id: words}` containing the text runs and formula characters of the question and its marking scheme rows (not `ms_head`), and text from linked supplementary sheets, for full-text search (with variation selectors stripped so queries like `"90°"` match). |
 | `site/data/<course>/taxonomy.json` | Course taxonomy containing `units` (overridden by `unit_names` in `course.json`), `topics`, `kinds`, `formulas` (grouped relationships from `taxonomy.md`), and `relationships` (rendered as `{svg}` from `relationships.json` or `{text}`). |
 | `site/data/<course>/profile.json` | Course configuration copied from `course.json` (`family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `exam_format`, `sample`, `answers`, `formulas` where `false` treats `$…$` in `given` as plain text) plus sheet IDs. |
 | `site/data/<course>/principles.json` | Marking principles `{sets: [{id, papers, ms_style, general, types}]}` grouped by course revision, where `general` and each entry in `types` (keyed by slug) are formula-free pieces carrying `title`, `from` (newest source paper), and `ms_style`. |
@@ -357,7 +357,7 @@ Running `node pipeline/run/cli.ts export-site --course C` (`pipeline/tools/expor
 
 Each entry in `index.json` includes `id`, `source`, `also_in`, `type`, `section` (`mcq`, `written`, `calc`, `noncalc`, or a course-named section), `marks`, question `meta` fields (`unit`, `topics`, `kind`, `routine`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, optional `alternatives`, `parts` (with `label`, `parent`, `marks`, `space`, `meta`, `depends_on`, and `given`), and `supp` (numbers of linked supplementary sheets).
 
-During the site build, `site/build.py` bundles each course into a single `course.json` (containing the index, search text, taxonomy, relationships, profile, sheets, supplementary sheets, and question hashes) plus individual full question files and figures. The bundled index trims unused fields and adds `v`, a hash of the question file that `derived_from` compares against to detect updates ([site/overview.md](site/overview.md#the-build)).
+During the site build, `site/build.py` bundles each course into a `course.json` (containing the index, taxonomy, relationships, profile, sheets, supplementary sheets, and question hashes), a `search.<v>.json` of its search text fetched when Browse's search is first used, plus individual full question files and figures. The bundled index trims unused fields and adds `v`, a hash of the question file that `derived_from` compares against to detect updates ([site/overview.md](site/overview.md#the-build)).
 
 <a id="what-the-browser-keeps-the-bank-format"></a>
 ## Browser storage and the bank format

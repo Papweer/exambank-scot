@@ -218,7 +218,7 @@ function bkEntry(q) {                                       // an index entry, a
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
   if (!C) return;
   const rec = BK.recs.get(id);
-  if (rec && rec.q.course === C.id) { C.byId[id] = bkEntry(rec.q); C.q[id] = bkShort(structuredClone(rec.q)); C.search[id] = bkWords(rec.q); }
+  if (rec && rec.q.course === C.id) { C.byId[id] = bkEntry(rec.q); C.q[id] = bkShort(structuredClone(rec.q)); C.search[id] = `${bkWords(rec.q)} ${bkWords({ pieces: rec.q.ms })}`.trim(); }
   else if (C.byId[id]?.local) { delete C.byId[id]; delete C.q[id]; delete C.search[id]; }
   if (listed) bkList();
 }

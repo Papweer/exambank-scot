@@ -433,7 +433,7 @@ out, and the kept one lists them (`also_in`).
 |---|---|
 | `site/data/courses.json` | `[{id, name, level, subject}]`: courses whose questions are all classified |
 | `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, parts, `supp` |
-| `search.json` | `{id: its words}` (`plainText`, `texWords`), with its sheets' words |
+| `search.json` | `{id: its words}` (`plainText`, `texWords`): the question's, then its marking scheme's rows' (not its header), with its sheets' words |
 | `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format, sample, answers, formulas`, and the sheets' ids |
 | `principles.json` | `{sets: [{id, papers, ms_style, general, types}]}` ([../format.md](../format.md#the-sites-dataset)) |

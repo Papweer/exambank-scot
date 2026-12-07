@@ -260,7 +260,8 @@ function runWords(runs: readonly Json[]): string {
   return out;
 }
 
-/** a question's words, for search: its text runs and its formulas as words (texWords), stem and parts in order */
+/** a question's words, for search: its text runs and its formulas as words (texWords), stem and parts in order, then
+ *  its marking scheme's rows (not its header) */
 export function plainText(q: Json): string {
   const out: string[] = [];
   const walk = (objs: readonly Json[]) => {
@@ -270,6 +271,6 @@ export function plainText(q: Json): string {
       for (const cell of o.cells ?? []) walk(cell.children);
     }
   };
-  for (const key of pieceOrder(q, q.pieces)) walk(q.pieces[key].objects ?? []);
+  for (const frames of [q.pieces, q.ms ?? {}]) for (const key of pieceOrder(q, frames)) walk(frames[key].objects ?? []);
   return out.join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
 }
