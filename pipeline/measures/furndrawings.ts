@@ -115,20 +115,22 @@ export function revisionBars(pg: PageModel, dmark: Uint8Array): void {
 }
 const BAR_CLEAR = 3;                // pt: a revision bar stands this far left of all else
 
-/** a side of a box: an upright in a side band with a level rule from the page's body ending on each of its ends. However many
+/** a side of a box: a rule in a band with a rule across it from the page's body ending on each of its ends. However many
  *  pages print it at one place it is the box's (AH History 2026's sources, drawn as four lines, boxed at one place on every
- *  sheet): a margin's rule ends on no such rules */
+ *  sheet; Higher Graphic Communication 2021 Q2's answer boxes, their feet just inside the bottom band): a margin's rule
+ *  ends on no such rules */
 function boxSide(pg: PageModel, d: number): boolean {
-  const ds = pg.drawings, pc = pg.rules().pieces, x = (ds.box[4 * d]! + ds.box[4 * d + 2]!) / 2;
-  if (ds.kind[d] !== DrawKind.V) return false;
-  const ruled = (y: number) => {
+  const ds = pg.drawings, pc = pg.rules().pieces, b = ds.box.subarray(4 * d, 4 * d + 4), upright = ds.kind[d] === DrawKind.V;
+  if (!upright && ds.kind[d] !== DrawKind.H) return false;
+  const across = upright ? 0 : 1, mid = upright ? (b[0]! + b[2]!) / 2 : (b[1]! + b[3]!) / 2;
+  const ruled = (end: number) => {
     for (let p = 0; p < pc.n; p++) {
-      if (pc.axis[p] !== 0 || Math.abs(pc.at[p]! - y) > CORNER || (Math.abs(pc.from[p]! - x) > CORNER && Math.abs(pc.to[p]! - x) > CORNER)) continue;
+      if (pc.axis[p] !== across || Math.abs(pc.at[p]! - end) > CORNER || (Math.abs(pc.from[p]! - mid) > CORNER && Math.abs(pc.to[p]! - mid) > CORNER)) continue;
       if (!inBands(pc.box.subarray(4 * p, 4 * p + 4), pg)) return true;
     }
     return false;
   };
-  return ruled(ds.box[4 * d + 1]!) && ruled(ds.box[4 * d + 3]!);
+  return upright ? ruled(b[1]!) && ruled(b[3]!) : ruled(b[0]!) && ruled(b[2]!);
 }
 const CORNER = 1;                   // pt: a box's rules meet this close
 

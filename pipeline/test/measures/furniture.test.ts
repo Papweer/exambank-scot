@@ -247,6 +247,15 @@ test("a box's side in the margin band, printed at one place on every sheet, is t
   assert.ok(sides.length >= 2 && sides.every((d) => !fu.pages[15]!.drawing[d]), JSON.stringify(sides));
 });
 
+test("a box's foot in the bottom band, printed at one place on three pages, is the box's (Higher Graphic Communication 2021 Q2 (a), (b))", { skip: !fs.existsSync(loadCourse("higher-graphic-communication").pdf("modern_2021_paper")) }, () => {
+  const c = loadCourse("higher-graphic-communication"), doc = loadDoc(c, "modern_2021_paper", buildNames(c)), fu = furniture(doc, profile(doc));
+  for (const p of [6, 7]) {
+    const ds = doc.page(p).drawings;
+    const feet = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.kind[d] === DrawKind.H && ds.box[4 * d + 1]! > 757 && ds.box[4 * d + 1]! < 760 && ds.box[4 * d + 2]! - ds.box[4 * d]! > 300);
+    assert.ok(feet.length === 1 && !fu.pages[p]!.drawing[feet[0]!], JSON.stringify(feet));
+  }
+});
+
 test("a table nested in one column runs on under the header: its top rule is no header's (N5 Health and Food Technology 2014 MS)", () => {
   const titles: [number, number, number, number][] = [[56, 58, 634, 69]], shades: typeof titles = [[51.6, 57, 127.6, 84.7], [128, 57, 326, 84.7], [326.6, 57, 394, 84.7], [394.5, 57, 779.4, 84.7]];
   const own: typeof titles = [[51, 84.74, 127, 85.22], [128, 84.74, 326, 85.22], [326, 84.74, 394, 85.22], [394, 84.74, 779, 85.22]], nested: typeof titles = [[399, 85.22, 488, 85.7], [488, 85.22, 772, 85.7]];

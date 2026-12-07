@@ -687,8 +687,9 @@ Then:
   rules just over and under them, and adjoining empty shading. A box or table starting beside the titles is not such a
   rule. Titles side by side within one column's shading are a table nested in that cell.
 - **Drawings**: inside a band and across the header → header, but a small bar centred in a content line, or anything
-  starting under the header's closing rule, stays content. Repeated in the bands → repeated, unless a rule's piece, or
-  on a scheme the table under the header. A paper's margin rule → repeated, with an upright at its place running down
+  starting under the header's closing rule, stays content. Repeated in the bands → repeated, unless a rule's piece, a
+  box's side (a rule with a rule from the page's body ending on each of its ends: `boxSide()`), or on a scheme the
+  table under the header. A paper's margin rule → repeated, with an upright at its place running down
   from part way, or just under the page's own margin heading (`underMargin`). On an old series, a thin upright in the
   middle third no level rule crosses → column rule, with the rule across the page its ends meet. A short level rule
   between margin rules → margin.
