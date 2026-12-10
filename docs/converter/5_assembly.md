@@ -431,7 +431,7 @@ out, and the kept one lists them (`also_in`).
 
 | File | What it holds |
 |---|---|
-| `site/data/courses.json` | `[{id, name, level, subject}]`: courses whose questions are all classified |
+| `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported |
 | `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, parts, `supp` |
 | `search.json` | `{id: its words}` (`plainText`, `texWords`): the question's, then its marking scheme's rows' (not its header), with its sheets' words |
 | `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
@@ -479,8 +479,8 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
 - **The part marks in the question file are the index's**; the dataset's are the classification's.
 - **A re-set document's style is the target's.** The work file's `face` keeps the printed size.
 - **Options are made after re-setting**, so the report names texts later in groups.
-- **The site export needs the classification.** A missing question stops it; an unclassified one keeps the course out of
-  `courses.json`.
+- **The site export needs the classification.** A missing question stops it; an unclassified one goes out with no unit,
+  topics or kind.
 - **A course with `"answers": "booklet"`, its own or a series', and no `answer_space.json`** stops the site export.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
   drawer stamp, so the next `compare` redraws everything, and `npm test` covers it.

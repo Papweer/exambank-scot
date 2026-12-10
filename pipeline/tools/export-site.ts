@@ -1,7 +1,7 @@
 // The site's dataset for a course (docs/converter/5_assembly.md, "The site export"; format
 // 1: docs/format.md), from the development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the
 // index files, the classification (classification/<paper>.json, identical.json) and course.json:
-//   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level
+//   site/data/courses.json             [{id, name, level, subject}] of every course exported, by level
 //   site/data/manifest.json            {course: {runs, stamps}}: the convert runs its questions are from, and how many
 //                                      each converter made (run/reports.ts converterStamp; the run machine's tree is
 //                                      synced, not checked out, so a stamp names the code, not a commit)
@@ -511,9 +511,9 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   writeIfChanged(cacheFile, JSON.stringify(cache) + "\n");
   const removed = out.prune();
   const listed = readJsonOr<Json[]>(path.join(SITE_DATA, "courses.json"), []).filter((c) => c.id !== courseId);
-  const unlabelled = index.filter((x) => x.topics === null).length;
-  if (unlabelled) console.log(`${unlabelled} questions not classified yet: the course stays out of site/data/courses.json`);
-  else listed.push({ id: courseId, name: course.config.name, level: course.config.level, subject: course.config.subject });
+  const unlabelled = index.filter((x) => x.unit === null).length;
+  if (unlabelled) console.log(`${unlabelled} questions not classified yet`);
+  listed.push({ id: courseId, name: course.config.name, level: course.config.level, subject: course.config.subject });
   const lv = (c: Json) => { const i = LEVELS.indexOf(c.level); return i < 0 ? LEVELS.length : i; };
   listed.sort((a, b) => lv(a) - lv(b) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
   writeIfChanged(path.join(SITE_DATA, "courses.json"), JSON.stringify(listed, null, 1) + "\n");

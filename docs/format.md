@@ -342,7 +342,7 @@ Running `node pipeline/run/cli.ts export-site --course C` (`pipeline/tools/expor
 
 | File | Description |
 |---|---|
-| `site/data/courses.json` | Array of `{id, name, level, subject}` for every exported and fully classified course, sorted by level then subject. |
+| `site/data/courses.json` | Array of `{id, name, level, subject}` for every exported course, sorted by level then subject. |
 | `site/data/manifest.json` | Provenance record `{course: {runs, stamps}}`; not published to the live site. |
 | `site/data/<course>/index.json` | Per-question index entries used for filtering in Browse, Practice, and the paper builder (detailed below). |
 | `site/data/<course>/search.json` | Map of `{id: words}` containing the text runs and formula characters of the question and its marking scheme rows (not `ms_head`), and text from linked supplementary sheets, for full-text search (with variation selectors stripped so queries like `"90°"` match). |
