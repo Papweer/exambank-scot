@@ -571,7 +571,7 @@ function renderQuestion(main, id) {
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
   const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${e.local ? "" : paperSteps(e)}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
-      <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
+      <div><dt>Unit</dt><dd>${e.unit ? unitTag(e.unit, true) : "No unit yet"}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       ${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}

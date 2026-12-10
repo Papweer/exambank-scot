@@ -159,7 +159,7 @@ function bdTally() {
   for (const id of paperItems().all) {
     const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
     for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind, routine: e.routine }]) {
-      const t = p.topic || e.topics[0], u = unitOfTopic(t) ?? e.unit, k = p.kind || e.kind, n = p.label && altOf(e, p.label) ? p.marks / e.alternatives.length : p.marks;
+      const t = p.topic || e.topics[0], u = unitOfTopic(t) ?? e.unit, k = p.kind || e.kind || "", n = p.label && altOf(e, p.label) ? p.marks / e.alternatives.length : p.marks;
       (units[u] ||= { marks: 0, topics: {} }).marks += n;
       units[u].topics[t] = (units[u].topics[t] || 0) + n;
       kinds[k] = (kinds[k] || 0) + n;
