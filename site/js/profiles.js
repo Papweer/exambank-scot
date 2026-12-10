@@ -2,7 +2,7 @@
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
 // family's (FAMILIES: the technologies, computing, Mathematics, Geography, History, business, the other social subjects,
-// food and textiles, the expressive arts; a family answered in the paper by some courses and in an answer booklet by
+// food and textiles, the expressive arts, English; a family answered in the paper by some courses and in an answer booklet by
 // others has the second's booklets as bookletAnswers) over BASE, what every
 // course of the SQA sciences shares: the command words, the kinds' names and how the booklets print. BASE's booklets
 // follow the SQA's 2025 National 5 booklets (the 2027 single sitting: a question paper, and a question and answer
@@ -279,7 +279,7 @@ const SOCIAL_BOOKLET = {
   ...APART, ...both([SOCIAL_PAPER]), answerBooks: both([ANSWER_BOOK]),
   cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, WRITE_APART, INK_LINE, LEAVE_APART], answers: ANSWERS_COVER },
 };
-// The written courses' families (business, the other social subjects, food and textiles, the expressive arts): most
+// The written courses' families (business, the other social subjects, food and textiles, the expressive arts, English): most
 // are answered apart, a paper and an answer booklet as Geography's, with a paper's sheets (Administration and IT's, AH
 // Economics') a booklet of their own and an answer grid for the few multiple choice questions in such a course (Higher
 // Philosophy's); some in the paper, one question and answer booklet (National 5 Philosophy, Food and Textiles and
@@ -421,6 +421,13 @@ const FAMILIES = {
                ["analyse", "Analyse"], ["evaluate", "Evaluate"]],
     kinds: { recall: "Recall", describe: "Describe", explain: "Explain", comment: "Comment on a work", studied: "Works studied",
              analyse: "Analyse", evaluate: "Evaluate" },
+    ...WRITTEN_BOOKLETS,
+  },
+  english: {
+    commands: [["identify", "Identify"], ["summarise", "Summarise"], ["explain", "Explain"], ["analyse", "Analyse"],
+               ["evaluate", "Evaluate"], ["discuss", "Discuss"]],
+    kinds: { understanding: "Understanding", analysis: "Analysis", link: "Link", evaluation: "Evaluation",
+             comparison: "Compare the passages", wider_text: "Wider text", essay: "Critical essay" },
     ...WRITTEN_BOOKLETS,
   },
 };

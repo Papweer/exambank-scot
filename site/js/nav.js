@@ -14,6 +14,7 @@ const CATALOGUE = [
                               "Graphic Communication"]]]],
   ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies"]],
                       ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
+  ["Languages", [["Literacy and English", ["English"]]]],
   ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]]],
   ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance"]], ["Media", ["Media"]]]],
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
@@ -22,7 +23,7 @@ const CATALOGUE = [
 // the areas in three columns, the same on every level, so nothing moves as the level
 // changes; an area a level has no course in left out of its column. Every area of CATALOGUE in
 // one (the site test counts each level's courses listed)
-const CP_COLUMNS = [["STEM"], ["Social studies", "Business"], ["Expressive arts", "Health and wellbeing"]];
+const CP_COLUMNS = [["STEM"], ["Social studies", "Business"], ["Languages", "Expressive arts", "Health and wellbeing"]];
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",

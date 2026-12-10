@@ -741,6 +741,14 @@
     ["comment", "comment"],
     ["analyse", "analyse"],
     ["evaluate", "evaluate"]
+   ]},
+   "english": {"verbs": [
+    ["identify", "identify"],
+    ["summarise", "summarise"],
+    ["explain", "explain"],
+    ["analyse", "analyse"],
+    ["evaluate", "evaluate"],
+    ["discuss", "discuss"]
    ]}
   }
  }
