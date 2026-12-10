@@ -18,18 +18,25 @@
    "folder": "modern",
    "from": 2019,
    "layout": "current",
-   "parts": 1,
+   "parts": 2,
    "mcq": 0,
-   "label": "Higher {year} Q{q}",
+   "label": "Higher {year} Paper {part} Q{q}",
    "name": "Higher (2019 on)",
    "short": "Higher 2019–",
    "sections": [
     "arguments",
     "knowledge",
-    "moral"
+    "moral",
+    "knowledge_essay",
+    "moral_essay"
    ],
    "paper_numbers": [
-    2
+    2,
+    1
+   ],
+   "part_names": [
+    "2",
+    "1"
    ]
   },
   {
@@ -44,8 +51,8 @@
    "short": "Higher 2015–18",
    "sections": [
     "arguments",
-    "knowledge",
-    "moral"
+    "knowledge_essay",
+    "moral_essay"
    ]
   }
  ],
@@ -53,6 +60,18 @@
   "modern"
  ],
  "exam": {
+  "knowledge_essay": {
+   "name": "Knowledge and doubt essay",
+   "short": "Knowledge essay",
+   "marks": 30,
+   "minutes": 68
+  },
+  "moral_essay": {
+   "name": "Moral philosophy essay",
+   "short": "Moral essay",
+   "marks": 30,
+   "minutes": 67
+  },
   "arguments": {
    "name": "Arguments in action",
    "short": "Arguments",
@@ -85,5 +104,10 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "Paper 1"
+  }
+ }
 }

@@ -527,5 +527,53 @@
   "type": "written",
   "on_course": "yes",
   "course_note": ""
+ },
+ {
+  "part": 2,
+  "q": 1,
+  "type": "written",
+  "marks": 30,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 30
+   }
+  ]
+ },
+ {
+  "part": 2,
+  "q": 2,
+  "type": "written",
+  "marks": 30,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 30
+   }
+  ]
+ },
+ {
+  "part": 2,
+  "q": 3,
+  "type": "written",
+  "marks": 30,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 30
+   }
+  ]
+ },
+ {
+  "part": 2,
+  "q": 4,
+  "type": "written",
+  "marks": 30,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 30
+   }
+  ]
  }
 ]
