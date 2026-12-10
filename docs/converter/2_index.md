@@ -247,9 +247,9 @@ on a cover or contents page, ending in a page reference, or a "(continued)" head
 section heading whose parts print no heading, a bold line alone at the margin over a question's number, ending in no
 stop, is its part's title (old Higher History's Paper 1). A mark in the marks column on a heading's line is no part
 of its title. In a paper with part headings, each question records the
-titles it is printed under in its own printed paper, its `context`: the classification's unit by rule, and
-`left_out.headings`. The printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its
-section's rubric puts in neither part has its section only.
+titles it is printed under in its own printed paper, its `context`: the classification's unit by rule. The
+printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its section's rubric puts
+in neither part has its section only.
 
 **Choices (G14).** Where a candidate answers some of the questions, the totals read the choice:
 

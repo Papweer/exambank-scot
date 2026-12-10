@@ -39,7 +39,7 @@ export interface Series {
                                                 // (old and revised AH Biology's answer book: tools/export-site.ts)
   ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; sections?: number[]; why: string };
+  left_out?: { q: [number, number][]; sections?: number[]; why: string };
                                                 // its questions the site leaves out, [part, q], every question of parts
                                                 // (old Higher History's Paper 1, essays, bound with Paper 2), those printed
                                                 // under a heading whose title says one of headings (History's essays,
@@ -210,8 +210,8 @@ export class Course {
     return this.merges;
   }
 
-  /** a question its series leaves out (course.json left_out: an essay under a heading, History's, or by its marks,
-   *  Higher Sociology's), or the index does
+  /** a question its series leaves out (course.json left_out: by number, or its section, Higher Physical Education's), or
+   *  the index does
    *  (one naming a map extract its paper has no file of: old Higher Geography's; one with no marks, its parts lost with
    *  a page its only copy lacks: AH Biology 2020's Section 2 question 10; one printed without its picture, a copyright
    *  notice in its place: index/removed.ts; one its cover says is answered on a computer: index/software.ts): indexed,
@@ -219,11 +219,9 @@ export class Course {
    *  never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
-    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
+    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q)) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
-    if (e?.unmapped || e?.removed || e?.software || e?.marks === 0) return true;
-    if ((lo?.marks && (e?.marks ?? 0) >= lo.marks) || (e?.section != null && lo?.sections?.includes(e.section))) return true;
-    return headed(e?.context, lo?.headings ?? []);
+    return !!(e?.unmapped || e?.removed || e?.software || e?.marks === 0 || (e?.section != null && lo?.sections?.includes(e.section)));
   }
 
   kept(id: QuestionId): QuestionId {
