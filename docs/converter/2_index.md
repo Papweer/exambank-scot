@@ -39,7 +39,7 @@ node pipeline/run/cli.ts index --all-courses [--check]
 | Option | Effect |
 |---|---|
 | `papers…` | paper keys (`modern_2023`); default every paper with a question paper and a scheme |
-| `--check` | writes nothing and exits 1 on any change |
+| `--check` | writes nothing, names each paper whose index would change, and exits 1 on any |
 | `--accept-parts` | writes papers whose part trees or marked labels changed |
 
 Each paper is one task on the pool (`indexPaper()`, `index/run.ts`). The main thread then, paper by paper:
@@ -115,7 +115,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17) |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -504,8 +504,11 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
 
 - **Booklets.** A "Supplementary source booklet" is named like a sheet; "Paper 1 — Supplementary source booklet" on its
   cover gives it to every question of that paper. A booklet titled "Case Study" on its cover goes to every question of
-  each section whose rubric says to read "the information in the case study". Either, printing no sheet headings, is
-  one sheet with the booklet's name.
+  each section whose rubric says to read "the information in the case study". A booklet whose cover title ends "— Text"
+  goes to every question of the paper whose cover prints the same title (Higher English's reading booklet, "Reading for
+  Understanding, Analysis and Evaluation — Text"): the longest run of the words before "— Text" that a paper's cover also
+  prints, since the order of a cover's words varies. Any of these, printing no sheet headings, is one sheet with the
+  booklet's name ("Text" for the last).
 - **Pages.** A cover (a paper code on page 0), a blank page and the acknowledgements are no sheet's (`paintText()`).
 - **Turn**: the direction most of a page's letters run.
 - **Headings** start sheets: number, title and parts from `refs()`. A page with two headings is two sheets; a
@@ -519,6 +522,35 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   naming one by title joins it.
 
 A sheet: `{n, title, pages: [{page, turn, head?}], for: [{part?, q, parts}], spread, text}`.
+
+## Line references
+
+`readLines()` reads a question's references to lines of its passage ("Read lines 6–23", "(a) By referring to lines
+6—15", "(line 12)") from its stem and each of its parts, else from its own text. The passage is the question's own
+extract (its `case` source), else its sheet. A question left out as `removed` has none.
+
+`numbered()` numbers the passage's lines from the numbers printed in its margin, every fifth line:
+
+- **A margin number** is a line's first word, all digits, ending left of where most of the passage's lines start. One
+  alone on its line is the nearest line's.
+- **Lines** are the passage's words grouped by baseline (`linesOf()`), with these exceptions:
+  - lines a brace joins are one ("Lily and } Maggie: (together)");
+  - a line of asterisks, a break between scenes, is none;
+  - ". . ." is a line.
+- **Runs.** Each restart of the numbering begins a run, as each passage in a booklet starts again from 1. A line is
+  numbered from the margin number above it. The lines above a run's first number are counted back from it, down to 1.
+- **Which run.** A booklet's run goes to the questions its lead names ("Read the passage below and attempt questions 1
+  to 8"). The lead is the words between the run before and its first number. A sheet with a single run gives it to every
+  question.
+
+A reference becomes `{from, to, part?, sheet?, regions}`:
+- `part` is the part printing it.
+- `sheet` is the sheet whose pages the regions are on; without one, they are on the paper's pages.
+- `regions` run on each page from the first line's top to the last line's foot, as wide as the run.
+
+These are problems:
+- a reference its passage does not number;
+- a reference starting or ending between two margin numbers whose lines do not count up to them.
 
 ## Maps
 

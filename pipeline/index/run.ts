@@ -19,6 +19,7 @@ import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, pictured, readCredits } from "./credits.ts";
 import { empty, ixDoc, linesOf, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
+import { readLines } from "./lines.ts";
 import { readMaps, unmapped } from "./maps.ts";
 import { GENERAL_N, readPrinciples } from "./principles.ts";
 import { indexOverrides, keysAt, marksFixes, topsAt, typesAt } from "./overrides.ts";
@@ -100,8 +101,9 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
   const named = mentioned(p.ix, questions);
-  if (supp) wholePaper(supp, questions, named, sections(p.ix));
-  const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
+  if (supp) wholePaper(p.ix, supp, questions, named, sections(p.ix));
+  const suppMeasures = supp ? docMeasures(supp, names) : null;
+  const sheets = supp ? readSupplements(supp, suppMeasures!.furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   for (const s of sheets) if (STUDY_REMOVED.test(s.text)) for (const f of s.for) gone.left.add(`${f.part ?? 1}_${f.q}`);   // (a case study
                                                     // removed from its booklet: its questions have nothing to work from, AH Business Management 2019's)
@@ -113,6 +115,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     const part = parts.get(`${q.part}_${q.q}`)?.parts.find((x) => named.test(x.regions.map((r) => wordsIn(p.ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ")));
     if (part && (parts.get(`${q.part}_${q.q}`)?.parts.length ?? 0) > 1) src.part = part.label;
   }
+  const lines = readLines(p.ix, supp ? ixDoc(supp, suppMeasures!) : null, questions, parts, sheets, gone.left);
   const maps = readMaps(course, paper, questions);
   const lo = course.series(paper).left_out, out = (w: { part: number; q: number }) =>
     (lo?.q ?? []).some(([pt, n]) => pt === w.part && n === w.q), kept = written.findIndex((w) => !out(w));   // (the series' left-out
@@ -132,7 +135,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     const k = `${q.part}_${q.q}`, u = principles?.used.get(k), by = given.get(k);
     if (by) q.principles = [...(u ?? []).filter((n) => n === GENERAL_N), ...by]; else if (u) q.principles = u;
   }
-  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
+  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps, lines: lines.refs,
     principles: types.length ? types : undefined,
     credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
@@ -145,7 +148,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

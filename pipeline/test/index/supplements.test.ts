@@ -57,7 +57,7 @@ test("refs: a worksheet's heading names its question and parts (AH Engineering S
 test("AH Business Management 2024: a Case Study booklet is one sheet, for every question of the section whose rubric says to read it", () => {
   const c = loadCourse("ah-business-management"), names = buildNames(c), paper = loadDoc(c, "modern_2024_paper", names);
   const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2024_supp", names), { questions } = findQuestions(ix), asked = mentioned(ix, questions);
-  wholePaper(supp, questions, asked, sections(ix));
+  wholePaper(ix, supp, questions, asked, sections(ix));
   const sheets = readSupplements(supp, docMeasures(supp, names).furniture, asked);
   assert.deepEqual(sheets.map((s) => `${s.title} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`), ["Case study p1+2+3+4+5+6+7 for 1,2,3,4,5,6"]);
 });

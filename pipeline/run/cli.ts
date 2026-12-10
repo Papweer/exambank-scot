@@ -167,6 +167,7 @@ async function index(values: Values, names: string[]): Promise<number> {
       try { now = fs.readFileSync(file, "utf8"); } catch { /* (none yet) */ }
       if (now === got.text) return;
       changed++;
+      if (values.check) report.push(`${r.course} ${r.key}: changed`);
       if (got.changes.length && !values["accept-parts"]) {
         refused++;
         report.push(`${r.course} ${r.key}: not written, ${got.changes.length} part trees or labels changed (--accept-parts after a look):`);

@@ -12,6 +12,7 @@ import type { Box } from "../core/geom.ts";
 import { canonical, readJsonOr } from "../core/json.ts";
 import { roundEven } from "../core/geom.ts";
 import type { Credit } from "./credits.ts";
+import type { LineRef } from "./lines.ts";
 import type { QuestionFacts } from "./facts.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
@@ -31,6 +32,7 @@ interface IndexQuestion {
   context?: { section?: string; part?: string };   // the section's and part's titles it is printed under (G15)
   sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names: its block's regions, the part naming it (G16)
   principles?: string[];            // the scheme's marking principles by type its parts take (principles.ts)
+  lines?: LineRef[];                // the lines of its passage it names, and where they are printed (lines.ts)
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
   answer_pages?: number;            // its share of the answer pages after the paper's questions, a direction sending it there (G17)
   part_totals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions, no
@@ -62,6 +64,7 @@ interface Readings {
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; maps?: MapSheet[]; principles?: Principle[];
   credits: Record<string, Credit[]>;
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
+  lines?: ReadonlyMap<string, LineRef[]>;   // each question's line references (by "part_q")
   removed?: ReadonlySet<string>;    // the questions printed without their picture, a copyright notice in its place (removed.ts)
   unmapped?: ReadonlySet<string>;   // the questions naming a map extract the paper has no file of ("part_q")
   software?: ReadonlySet<string>;   // the questions answered on a computer, as the cover says (software.ts)
@@ -80,7 +83,8 @@ export function indexFile(x: Readings): IndexFile {
     const out: IndexQuestion = { part: e.part, q: e.q, type: f?.type ?? "written", marks: f?.marks ?? 0, page: e.page, box: box(e.box), regions: regions(e.regions),
       text: e.text, section: e.section, ...(e.title ? { title: e.title } : {}), ...(e.context ? { context: e.context } : {}),
       ...(e.sources?.length ? { sources: e.sources.map((x) => ({ n: x.n, regions: regions(x.regions), ...(x.part ? { part: x.part } : {}) })) } : {}),
-      ...(e.principles?.length ? { principles: e.principles } : {}), ...(e.alternatives ? { alternatives: true } : {}),
+      ...(e.principles?.length ? { principles: e.principles } : {}),
+      ...(x.lines?.get(k) ? { lines: x.lines.get(k)!.map((l) => ({ ...l, regions: regions(l.regions) })) } : {}), ...(e.alternatives ? { alternatives: true } : {}),
       ...(e.answerPages ? { answer_pages: e.answerPages } : {}),
       ...(f?.partTotals?.length ? { part_totals: f.partTotals.map((t) => ({ page: t.page, box: box(t.box), value: t.value })) } : {}), ...(f?.apart ? { marks_apart: true } : {}) };
     if (p && p.parts.length) {
@@ -117,8 +121,8 @@ export function indexFile(x: Readings): IndexFile {
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "principles", "credits"],
   sources: ["paper", "ms", "supp", "n", "regions", "part"], numbers: ["style", "x"], style: ["face", "bold"],
-  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "answer_pages", "part_totals", "marks_apart", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
-  part_totals: ["page", "box", "value"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "lines", "alternatives", "answer_pages", "part_totals", "marks_apart", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
+  part_totals: ["page", "box", "value"], lines: ["from", "to", "part", "sheet", "regions"],
   context: ["section", "part"],
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
