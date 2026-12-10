@@ -59,7 +59,7 @@ async function readCourse(meta) {                         // (a question's page 
   let slot = 0;
   const offUsed = entries.some(e => e.in_spec === "no" || e.topics.some(t => t.split(".")[0] === "OFF"));
   course.units = Object.entries(data.taxonomy.units).filter(([uid]) => uid !== "OFF" || offUsed).map(([uid, name]) => {
-    const off = uid === "OFF" || !entries.some(e => e.in_spec !== "no" && e.topics.some(t => t.split(".")[0] === uid));
+    const off = uid === "OFF" || !entries.some(e => e.in_spec !== "no" && (e.topics.length ? e.topics.some(t => t.split(".")[0] === uid) : e.unit === uid));
     return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
   });
   course.unit = Object.fromEntries(course.units.map(u => [u.id, u]));

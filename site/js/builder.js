@@ -117,7 +117,7 @@ function bdRow(id, num) {
   const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${refs.length
     ? `<span class="bd-cflag bd-crefs" title="Mentions ${esc(refs.join(", "))} from the original paper. Check they match this paper, or edit a copy.">${icon("info")}</span>` : ""}`;
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
-    <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
+    <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id)) ?? e.unit}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
 }
 function bdContents() {                                   // Add questions first, the builder's main step, then the rows
@@ -159,7 +159,7 @@ function bdTally() {
   for (const id of paperItems().all) {
     const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
     for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind, routine: e.routine }]) {
-      const t = p.topic || e.topics[0], u = unitOfTopic(t), k = p.kind || e.kind, n = p.label && altOf(e, p.label) ? p.marks / e.alternatives.length : p.marks;
+      const t = p.topic || e.topics[0], u = unitOfTopic(t) ?? e.unit, k = p.kind || e.kind, n = p.label && altOf(e, p.label) ? p.marks / e.alternatives.length : p.marks;
       (units[u] ||= { marks: 0, topics: {} }).marks += n;
       units[u].topics[t] = (units[u].topics[t] || 0) + n;
       kinds[k] = (kinds[k] || 0) + n;
@@ -785,7 +785,7 @@ function bdRemove(id) {
 }
 function bdArrange(by) {                                   // each section sorted (or shuffled) on its own
   const { groups } = paperItems(), unitOrder = C.units.map(u => u.id);
-  const key = { topic: e => [unitOrder.indexOf(unitOfTopic(bdTopic(e.id))), bdTopic(e.id), year(e), e.source.q], year: e => [year(e), e.source.paper, e.source.q], marks: e => [e.marks, year(e), e.source.q] }[by];
+  const key = { topic: e => [unitOrder.indexOf(unitOfTopic(bdTopic(e.id)) ?? e.unit), bdTopic(e.id), year(e), e.source.q], year: e => [year(e), e.source.paper, e.source.q], marks: e => [e.marks, year(e), e.source.q] }[by];
   const cmp = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1; return 0; };
   const sort = ids => {
     if (by !== "shuffle") return [...ids].sort((a, b) => cmp(key(C.byId[a]), key(C.byId[b])));
