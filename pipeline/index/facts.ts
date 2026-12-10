@@ -7,6 +7,7 @@
 import type { Box } from "../core/geom.ts";
 import type { IxDoc } from "./doc.ts";
 import { marksColumn, paperMarks, paperNumbers, partTotal, schemeNumbers, type MarkWord } from "./marks.ts";
+import { headings } from "./headings.ts";
 import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
@@ -16,6 +17,7 @@ interface PartFacts { label: string; marks: number | null }
 export interface QuestionFacts {
   part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[];
   partTotals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions (H)
+  apart?: true;                     // its regions print no mark: its rubric's or its section heading's
 }
 export type Fixes = Record<string, Record<string, Record<string, number | null>>>;
 
@@ -89,7 +91,8 @@ function printedTotals(ix: IxDoc, parts: number[]): Map<number, number> {
 
 /** what a rubric says each question is worth ("Answer ONE question. Each question is worth 20 marks.": old Higher
  *  History's Paper 1, old AH History's Part 1 essays, whose numbers print none), for each question of the part it is
- *  printed in, under it: "part_q" -> marks */
+ *  printed in, under it; and a section's heading's marks for its one question ("SECTION 2 — KNOWLEDGE AND DOUBT — 20
+ *  marks": Higher Philosophy 2016's essays): "part_q" -> marks */
 function worthEach(ix: IxDoc, questions: readonly Question[]): Map<string, number> {
   const said: { page: number; y: number; marks: number }[] = [], out = new Map<string, number>();
   for (let p = 0; p < ix.pages; p++) for (const w of ix.page(p).words) if (/^Each$/.test(w.text)) {
@@ -102,6 +105,11 @@ function worthEach(ix: IxDoc, questions: readonly Question[]): Map<string, numbe
     const after = before && questions.find((o) => o.page > before.page || (o.page === before.page && o.box[1] > before.y));
     if (before && after?.part === q.part) out.set(`${q.part}_${q.q}`, before.marks);   // (its own part's rubric only)
   }
+  const heads = headings(ix).filter((h) => h.kind === "section"), after = (q: Question, h: { page: number; y: number }) => q.page > h.page || (q.page === h.page && q.box[1] > h.y);
+  heads.forEach((h, i) => {
+    const next = heads[i + 1], mine = questions.filter((q) => after(q, h) && (!next || !after(q, next)));
+    if (h.marks && mine.length === 1 && !out.has(`${mine[0]!.part}_${mine[0]!.q}`)) out.set(`${mine[0]!.part}_${mine[0]!.q}`, h.marks);
+  });
   return out;
 }
 
@@ -205,6 +213,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       });
     };
     const result: PartFacts[] = [];
+    let apart = false;
     for (const label of marked) {
       const fixed = Object.hasOwn(fixing, label) ? fixing[label]! : undefined;
       let onPaper = paperNumbers(ix, own(label), column);
@@ -212,7 +221,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (!onPaper.length && up && !marked.includes(up) && indexed.find((p) => p.parent === up)?.label === label) onPaper = paperNumbers(ix, regions.get(up) ?? [], column);
       const inScheme = ms ? schemeNumbers(ms, label === "q" ? scheme(e) : rows.get(label) ?? []) : [];
       if (label === "q" && !onPaper.length && totals) onPaper = totals;
-      if (label === "q" && !onPaper.length && worth.has(key)) onPaper = [worth.get(key)!];   // (its rubric's, "Each question is worth 20 marks")
+      if (label === "q" && !onPaper.length && worth.has(key)) { onPaper = [worth.get(key)!]; apart = true; }   // (its rubric's, "Each question is worth 20 marks")
       if (!modern && !onPaper.length && isAlternative(label) && !label.includes(".")) {   // (an alternative marked whole: the total
         const rs = own(label);                       //  printed in its own region, never the next one's just under it,
         onPaper = paperMarks(ix, rs, column, true).filter((m) => rs.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])).map((m) => m.value);
@@ -234,7 +243,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     const tops = new Map<string, number>();         // (G14: a question answered by one of its lettered parts, (a) or (b))
     if (lettered.has(key)) for (const r of result) { const t = r.label === "q" ? "q" : r.label.split(".")[0]!; tops.set(t, (tops.get(t) ?? 0) + (r.marks ?? 0)); }
     if (tops.size > 1 && new Set(tops.values()).size > 1) problems.push(`${paper} ${key}: its alternatives (a) and (b) are of ${[...tops].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
-    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: tops.size > 1 ? Math.max(...tops.values()) : answered(result), parts: result };
+    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: tops.size > 1 ? Math.max(...tops.values()) : answered(result), parts: result, ...(apart ? { apart: true as const } : {}) };
     const alts = alternativeMarks(result);
     if (alts.size > 1 && new Set(alts.values()).size > 1) problems.push(`${paper} ${key}: its alternatives are of ${[...alts].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
     if (!f.marks) problems.push(`${paper} ${key}: no marks read`);   // (old AH Biology 2012 Q3's essay, its "(5)" missed, was

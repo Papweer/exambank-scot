@@ -115,7 +115,7 @@ takes a correction.
 | `origin` | Two scheme rows of one page start `ORIGIN` apart |
 | `slots` | The paper side has no number slot |
 | `options` | Options were not found |
-| `marks` | A leaf part with no marks on the paper, or in a scheme with a Max mark column. A part with no classification marks needs none |
+| `marks` | A leaf part with no marks on the paper, or in a scheme with a Max mark column. A part with no classification marks needs none; a question `marks_apart` none on the paper |
 | `parts` | A leaf part with no marking row, own, ancestor's or `q` |
 | `sheets` | It names a sheet its paper lacks |
 

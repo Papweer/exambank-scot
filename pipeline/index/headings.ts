@@ -3,10 +3,12 @@
 //     from its "SECTION n" heading; headings(ix) -> its section and part headings with their titles
 
 import { strip } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
 import { linesOf, type IxDoc } from "./doc.ts";
-import { COVER_TOTAL, NUM, PAGE_REF } from "./numbers.ts";
+import { inMarksColumn, marksColumn } from "./marks.ts";
+import { COVER_TOTAL, DIGITS, NUM, PAGE_REF } from "./numbers.ts";
 
 /** where the paper's sections start: each "SECTION n" heading after the cover, n in order, or 1 again after a later
  *  paper's cover (a page printing its "Total marks —": Higher Geography's Paper 2), numbered on through the papers;
@@ -54,8 +56,12 @@ export function sections(ix: IxDoc): SectionStart[] {
  *  Independence, 1286–1328", "PART B ― HISTORICAL SOURCES ― 40 marks"), each with its title (its marks left off) and
  *  its rubric (the lines under it before the next question or heading); never a cover's or a contents page's (a line
  *  ending in a page reference); a running head repeating the last is no new one */
-export interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
-const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+export interface Heading {
+  kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string;
+  mark?: Box;                       // a mark in the marks column on its line: the question's before it (Higher History 2021 Paper 1 Q32's "22")
+  marks?: number;                   // the marks its title ends in ("SECTION 2 — KNOWLEDGE AND DOUBT — 20 marks")
+}
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*(\p{Nd}+)\s*marks\s*$/u;
 const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
 const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, STUDY_HEAD = /^HISTORICAL\s+STUDY\s*:\s*(.+)$/iu, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
 /** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's Paper 2, a part),
@@ -75,21 +81,22 @@ type Line = ReturnType<typeof linesOf>[number];
 const titleOver = (line: Line, next: Line | undefined, x0: number, margin: number) => !!next && line.words.every((w) => w.bold && !w.furn)
   && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
 export function headings(ix: IxDoc): Heading[] {
-  const out: Heading[] = [];
+  const out: Heading[] = [], column = marksColumn(ix);
   let headed = false;                               // (a section heading read since the paper's cover, its parts' headings none)
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p))) { headed = false; continue; }
     if (contents(ix, p)) continue;
     const lines = linesOf(ix.page(p)), W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
     lines.forEach((line, i) => {
-      const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER && !(w.furn === Furn.REPEATED && w.box[0] > W * MARGIN_SIDE));   // (not the
+      const words = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER && !(w.furn === Furn.REPEATED && w.box[0] > W * MARGIN_SIDE));   // (not the
+      const inColumn = words.filter((w) => DIGITS.test(strip(w.text)) && inMarksColumn(p, w.box, column)), own = words.filter((w) => !inColumn.includes(w));
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), x0 = line.words[0]!.box[0];   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
       const printed = headingOf(text), titled = !printed && headed && titleOver(line, lines[i + 1], x0, margin);
       const h = printed ?? (titled ? { kind: "part" as const, key: text.toUpperCase(), title: text } : null);
       const centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
       if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
                                                     // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
-      const { kind, key } = h, title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      const { kind, key } = h, marks = HEAD_MARKS.exec(h.title)?.[1], title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
       if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
       if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
@@ -97,7 +104,8 @@ export function headings(ix: IxDoc): Heading[] {
       if (h.alone && !centred && x0 - margin > AT_MARGIN) return;   // (a name standing in from the margin labels something: N5 Design and Manufacture 2018 Q8's drawing's "Part A")
       const under: string[] = [];
       for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
-      out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });
+      out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" "), ...(inColumn.length === 1 ? { mark: [...inColumn[0]!.box] as Box } : {}),
+        ...(marks ? { marks: Number(marks) } : {}) });
       if (!titled) headed = kind === "section";
     });
   }

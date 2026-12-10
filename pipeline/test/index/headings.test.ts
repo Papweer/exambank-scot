@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { headingOf, headings } from "../../index/headings.ts";
 import { ixDoc } from "../../index/doc.ts";
+import { indexPaper } from "../../index/run.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -31,4 +32,15 @@ test("a bold title over a question's number under a section heading with no part
   const parts = hs.filter((h) => h.kind === "part").map((h) => h.title);
   assert.equal(parts[0], "Church, State and Feudal Society");
   assert.equal(parts.length, 14 + 5);              // (its contexts, then Paper 2's special topics)
+});
+
+test("a mark in the marks column on a heading's line is the question's before it, never the heading's title (Higher History 2021 Paper 1 Q32)", () => {
+  const germany = headsOf("higher-history", "modern_2021").find((h) => h.kind === "part" && h.title.startsWith("Germany"))!;
+  assert.equal(germany.title, "Germany, 1815−1939");
+  assert.ok(germany.mark);
+  const c = loadCourse("higher-history"), { file, facts } = indexPaper(c, "modern_2021", buildNames(c));
+  const q = file.questions.find((e) => e.part === 2 && e.q === 32)!;
+  assert.ok(q.regions.some((r) => r.page === germany.page && r.rect[1] <= germany.mark![1] && germany.mark![3] <= r.rect[3]));
+  assert.equal(facts.find((f) => f.part === 2 && f.q === 32)?.marks, 22);
+  assert.equal(q.marks_apart, undefined);
 });

@@ -232,7 +232,9 @@ its extensions; a group holding either is dropped. White heads do not count, so 
 **A scheme's frame** (`frameOf`): borders across `BORDER` of the uprights' span and joints where three or more uprights
 end; uprights reaching two borders or more, each piece reaching one itself (`tables.unreached`: a modulus bar in line
 with a column stays its formula's). A group holding the frame and rules in a cell is split. A grid of only frame rules
-is marked `frame`. `grids(…).frame` lists the frame's rules, uprights and junctions: the scheme's to draw.
+is marked `frame`. `grids(…).frame` lists the frame's rules, uprights and junctions: the scheme's to draw. A junction
+is a drawing `JUNCTION` thin at most and too short for a rule touching two rules, a junction already taken counting as
+one (a joint drawn as dots side by side).
 
 **Claiming** (`claimTables`):
 

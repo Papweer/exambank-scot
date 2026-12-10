@@ -27,6 +27,8 @@ export interface SchemeQuestion {
   ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
 }
 
+const HEAD_LINES = 4;                // lines at most a part's heading at a page's top prints over its first question
+const PART_LINE = /^Part\s+\p{Nd}{1,2}$/u;
 const STRIP = 60;                    // pt: at most this over the next question's header on a page of its own: its heading, no run-on
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
 const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
@@ -297,7 +299,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
           c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y });   // before's last, old AH History 2014)
           const cut = c[0]?.regions[0];
           if (!cut) break;
-          stop = { page: cut.page, y: cut.rect[1] };
+          const lines = linesOf(ms.page(cut.page)).filter((l) => l.y < cut.rect[1]);   // (a page opening with the part's heading,
+          const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
+          stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
         }
         b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
           .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))

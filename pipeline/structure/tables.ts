@@ -523,10 +523,17 @@ function gridsWith(pg: PageModel, rect: Box, take: (d: number) => boolean, inReg
     const rulesAt: number[][] = [];                   // (any of the region's rules, as the junctions take them)
     for (let d = 0; d < ds.n; d++) if ((ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) && inRegion(d) && Math.max(ds.box[4 * d + 2]! - ds.box[4 * d]!, ds.box[4 * d + 3]! - ds.box[4 * d + 1]!) > 2 * JUNCTION) rulesAt.push([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!]);
     const touch = (a: number[], b: number[]) => a[0]! <= b[2]! + 0.1 && b[0]! <= a[2]! + 0.1 && a[1]! <= b[3]! + 0.1 && b[1]! <= a[3]! + 0.1;
-    for (let d = 0; d < ds.n; d++) {
-      const b = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-      const w = b[2]! - b[0]!, h = b[3]! - b[1]!;
-      if (!own.has(d) && take(d) && Math.min(w, h) <= JUNCTION && Math.max(w, h) < MIN_RULE && rulesAt.filter((r) => touch(b, r)).length >= 2) own.add(d);
+    const dots = Array.from({ length: ds.n }, (_, d) => d).filter((d) => {
+      const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
+      return !own.has(d) && take(d) && Math.min(w, h) <= JUNCTION && Math.max(w, h) < MIN_RULE;
+    });
+    for (let grown = true; grown;) {                  // (a joint drawn as dots side by side, one doubled: each beside a
+      grown = false;                                  //  taken one counts it a rule, Higher Sociology 2023 MS Q6's)
+      for (const d of dots) {
+        const b = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+        if (own.has(d) || rulesAt.filter((r) => touch(b, r)).length < 2) continue;
+        own.add(d); rulesAt.push(b); grown = true;
+      }
     }
     out.frame = [...own].sort((a, b) => a - b);
   }

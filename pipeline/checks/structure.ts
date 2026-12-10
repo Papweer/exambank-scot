@@ -60,7 +60,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     const parents = new Set(spec.parts.map((p) => p.parent).filter(Boolean)), leaves = spec.parts.map((p) => p.label).filter((l) => !parents.has(l));
     const units = new Set(spec.parts.filter((p) => p.marks).map((p) => p.label)), hasMs = spec.msPieces.length > 0;
     for (const side of ["paper", "ms"] as const) {
-      if (side === "ms" && (!hasMs || !column)) continue;
+      if (side === "ms" ? !hasMs || !column : spec.marksApart) continue;
       const marked = marksOf[side], where = side === "ms" ? "scheme" : "paper";
       if (!spec.parts.length || !units.size) {
         if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });

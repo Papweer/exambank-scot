@@ -115,7 +115,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `removed`, `part_totals`, `answer_pages` (G17) |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -227,7 +227,8 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 - **Pages.** "BLANK PAGE" is skipped. A part's last question ends where a page matches `ends` or `pageEnds`, or has
   fewer than 8 words, and never runs onto the page the next part starts on.
 - **Sections and parts.** A question ends at the next section's or part's heading: what a section prints before its
-  first question is no question's.
+  first question is no question's. A mark in the marks column on the heading's line is the question's before it, a
+  region of its own (Higher History 2021 Paper 1 Q32's "22").
 - **Empty regions (G4).** A continuation region with nothing outside furniture is dropped.
 - **Widened.** On a two-column page a region at the outer edge reaches glyphs up to 30 pt past it.
 - **Reach (B4).** A drawing or picture centred in the region but printing past its sides or foot widens it.
@@ -244,7 +245,8 @@ a later cover the numbering may restart (`sections` in `course.json` names them 
 on a cover or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
 "(n) …" or "HISTORICAL STUDY: …"; a part heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
 section heading whose parts print no heading, a bold line alone at the margin over a question's number, ending in no
-stop, is its part's title (old Higher History's Paper 1). In a paper with part headings, each question records the
+stop, is its part's title (old Higher History's Paper 1). A mark in the marks column on a heading's line is no part
+of its title. In a paper with part headings, each question records the
 titles it is printed under in its own printed paper, its `context`: the classification's unit by rule, and
 `left_out.headings`. The printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its
 section's rubric puts in neither part has its section only.
@@ -314,7 +316,9 @@ neighbours holding five or more.
   text size is none. A scheme heading three questions so has no question by a number alone, except where it heads the
   first row under its own heading.
 - Three parts or more: each further part on the first page whose running head or heading names another part, or at its
-  restart at 1 in the order `scheme_parts` gives, or after its own "Section" heading.
+  restart at 1 in the order `scheme_parts` gives, or after its own "Section" heading. At a restart, a page opening with
+  a "Part n" line among its first `HEAD_LINES` over the part's first question is none of the part before's (old AH
+  History 2014's field titles).
 
 **Written areas** (`writtenRows()`): numbers in the left 16%, at the page's text size, under no notes' heading
 (`inNotes()`), nothing to their left, from the expected one to 2 past it, never past the part's last question.
@@ -476,8 +480,8 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   the scheme's first number or sum, or the scheme prints none; several are summed when they equal its sum. A paper mark
   is a first sub-part's when the scheme prints there its parent's total, or the total with later unprinted rows. A
   parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. Otherwise the part is null
-  with a problem. "q" with no mark takes the printed total or its rubric's worth (`worthEach()`). A `marks` override
-  wins.
+  with a problem. "q" with no mark takes the printed total, else its rubric's worth or, alone in its section, its
+  section heading's marks (`worthEach()`), and is recorded `marks_apart`. A `marks` override wins.
 - **The question's marks**: its parts' sum, or one alternative's (`answered()`). Alternatives of different marks, and a
   written question of no marks, are problems.
 - **Totals**: in the old layout, totals printed under each question must equal its marks, in each part printing any. A

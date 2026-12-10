@@ -11,7 +11,7 @@ import { median } from "../core/stats.ts";
 import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { headings, paperOf, sections } from "./headings.ts";
+import { headings, paperOf, sections, type Heading } from "./headings.ts";
 import { candidates, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
@@ -111,12 +111,15 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   for (const a of anchors) (zones.get(a.page) ?? zones.set(a.page, new Set()).get(a.page)!).add(a.zone);
   const starts = sections(ix), heads = headings(ix);
   const stops = [...starts, ...heads.filter((h) => h.kind === "part")].sort((s, t) => s.page - t.page || s.y - t.y);
+  const marksOver = new Map<Question, Heading>();
   const questions: Question[] = anchors.map((a, i) => {
     const nxt = anchors[i + 1] ?? null, cut = stops.find((s) => (s.page > a.page || (s.page === a.page && s.y > a.box[3]))
       && (!nxt || s.page < nxt.page || (s.page === nxt.page && s.y < nxt.box[1]))) ?? null;   // (the next section's or part's heading before the next question)
-    return { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
+    const q: Question = { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
       ...(a.title ? { title: a.title } : {}) };
+    if (cut && "mark" in cut && cut.mark) marksOver.set(q, cut);
+    return q;
   });
   const parted = heads.some((h) => h.kind === "part"), paperAt = paperOf(ix, questions);
   for (const q of questions) {                     // (G15: its section's and part's titles, in a paper organised in parts; its own paper's)
@@ -130,6 +133,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   setUp(ix, questions, anchors);
   leadIns(ix, questions);
   for (const q of questions) { q.regions = widened(ix, q.regions); for (const r of q.regions) reach(ix, r, true); }   // (rule B4)
+  for (const [q, h] of marksOver) q.regions.push({ page: h.page, rect: [h.mark![0] - 1, h.mark![1], h.mark![2] + 1, h.mark![3]] });
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   giveStudies(ix, questions, studies, starts);
   readSources(ix, questions, heads);               // (G16: the sources cut out of the questions' regions)

@@ -31,3 +31,14 @@ test("a scheme's marks are never its graph's axis numbers under the Max mark col
   const q = indexed("ah-physics", "revised_ah_2013").file.questions.find((e) => e.part === 1 && e.q === 15)!;
   for (const rs of Object.values(q.scheme!.rows)) assert.ok(!schemeMarks(ms, rs).some((m) => m.value === 30));
 });
+
+test("an essay whose mark only its rubric prints is marked apart, its mark the rubric's (old AH History 2014 Field 1 Q1)", () => {
+  const q = indexed("ah-history", "old_ah_2014").file.questions.find((e) => e.part === 1 && e.q === 1)!;
+  assert.equal(q.marks, 25);
+  assert.equal(q.marks_apart, true);
+});
+
+test("a part's last scheme row stops before the page its next part's heading opens (old AH History 2014 Field 1 Q5)", () => {
+  const { file } = indexed("ah-history", "old_ah_2014"), q5 = file.questions.find((e) => e.part === 1 && e.q === 5)!, next = file.questions.find((e) => e.part === 12 && e.q === 1)!;
+  assert.ok(q5.scheme!.regions.every((r) => r.page < next.scheme!.regions[0]!.page));
+});
