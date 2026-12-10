@@ -102,7 +102,6 @@ function tableAfter(ix: IxDoc, cover: number): number | null {
   return null;
 }
 
-const SECOND_SECTION = /^Section\s+(?:2|Two)\b/i;
 
 /** the first page from a place on that says "Paper 2" */
 function headedPaper(ix: IxDoc, from: number): number | null {
@@ -262,66 +261,77 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
   } else {
     const begins: number[] = [], principles: number[] = [];
     for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }
-    const start = begins.length ? begins[0]! : principles.length ? principles[principles.length - 1]! + 1 : 0;
-    written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
-    first = begins.length || !written.length ? { page: start, y: Infinity } : { page: written[0]!.page, y: written[0]!.y };
-    if (ms.series.parts >= 3) {                     // (each further part numbered from 1 again from the page its own
-      const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b|SPECIAL TOPIC\s+(\p{Nd}{1,2})\b/u;   //  running head or
-      const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? m[3] ?? `${m[1]}${m[2]}` : null; };   // heading names:
-                                                    // "Section 1, Context B", N5 History 2014-17; "SPECIAL TOPIC 2", old Higher History)
-      const headY = (p: number): number | null => {   // (the top of the line naming the part)
-        const ws = textWords(ms.page(p));
-        for (const w of ws) {
-          const line = ws.filter((o) => sameLine(o.box, w.box)).sort((a, b) => a.box[0] - b.box[0]);
-          if (PART_HEAD.test(line.map((o) => o.text).join(" "))) return Math.min(...line.map((o) => o.box[1]));
-        }
-        return null;
-      };
-      const order = ms.series.scheme_parts ?? Array.from({ length: ms.series.parts }, (_, i) => i + 1);   // (the scheme's
+    const v = vocabulary(ms.course).index, paperTwo = new RegExp(v.paperTwo), ends = new RegExp(v.ends);
+    const order = ms.series.scheme_parts ?? Array.from({ length: ms.series.parts }, (_, i) => i + 1);   // (the scheme's
                                                     // order of the parts, its first part 1: old AH History 2014's each field's
                                                     // Part 1 then its Part 2, its paper's every Part 1 first)
-      const headed = Array.from({ length: ms.pages }, (_, p) => p).some((p) => headOf(p) !== null);
-      for (const part of order.slice(1)) {
-        const b = written[written.length - 1];
-        if (!b) break;
-        let c: SchemeQuestion[], stop: { page: number; y: number };
-        if (headed) {
-          const was = headOf(b.page);
-          let from = -1;
-          for (let p = b.page + 1; p < ms.pages && from < 0; p++) { const h = headOf(p); if (h && h !== was) from = p; }
-          if (from < 0) break;
-          c = writtenRows(ms, 1, last.get(part) ?? 0, from, part);
-          const cut = c[0]?.regions[0];
-          if (!cut) break;
-          const at = headY(from);
-          stop = at !== null && (from < cut.page || at < cut.rect[1]) ? { page: from, y: at - 2 } : { page: cut.page, y: cut.rect[1] };
-        } else {                                     // (a scheme naming no part: each numbered from 1 again after the one
-          c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y });   // before's last, old AH History 2014)
-          const cut = c[0]?.regions[0];
-          if (!cut) break;
-          const lines = linesOf(ms.page(cut.page)).filter((l) => l.y < cut.rect[1]);   // (a page opening with the part's heading,
-          const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
-          stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
-        }
-        b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
-          .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))
-          .filter((r, i) => i === 0 || r.rect[3] - r.rect[1] > 3);   // before ends over this one's heading, old Higher History's
-        written = written.concat(c);                 // "SPECIAL TOPIC 2" printed under Special Topic 1's last question)
-      }
-    } else if (two) {
+    const printed = (part: number) => ms.series.paper_numbers?.[part - 1] ?? (ms.series.parts === 2 ? part : 1);
+    const papers = [...new Set(order.map(printed))];   // (the printed papers whose schemes the file binds, in its order)
+    const startIn = (a: number, b: number) => {     // (where a paper's rows begin: its first question table, else its
+      const t = tableAfter(ms, a - 1);              //  instructions' heading, else after its general principles)
+      if (t !== null && t < b) return t;
+      const e = begins.find((p) => a <= p && p < b);
+      if (e !== undefined) return e;
+      const own = principles.filter((p) => a <= p && p < b);
+      return own.length ? own[own.length - 1]! + 1 : a;
+    };
+    const covers = [0];                             // (each paper's first page: the next's scheme cover, a page naming
+    for (let k = 1; k < papers.length; k++) {       //  it and "Marking", else the page after the one before's END
+      const from = covers[k - 1]!;                  //  phrase, "Global Issues and Geographical Skills", Higher Geography)
       let cover = -1;
-      const v = vocabulary(ms.course).index, paperTwo = new RegExp(v.paperTwo);
-      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes(v.schemeCover)) cover = p;
-      const ends = new RegExp(v.ends);   // (else the page after the first paper's END phrase: a
-      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;   // cover naming the paper,
-                                                    // "Global Issues and Geographical Skills", Higher Geography)
-      const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? tableAfter(ms, cover) ?? cover + 1 : undefined);   // (its rows after its cover
-                                                    // where no heading opens them, old Higher Geography 2008-12; from its first
-                                                    // table, past principles printed again, Higher Mathematics 2015 MS's Paper 2)
-      const onCover = cover >= 0 ? writtenRows(ms, 1, last.get(2) ?? 0, cover, 2)[0] : undefined;   // (no cover: the section's heading over its
-      const headed = onCover?.q === 1 && onCover.page === cover && linesOf(ms.page(cover)).some((l) => SECOND_SECTION.test(l.text.trim()) && l.y < onCover.y);   // first question, old Higher Business Management's)
-      if (cover >= 0 && (headed || begin !== undefined)) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, headed ? cover : begin!, 2));
+      for (let p = from + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes(v.schemeCover)) cover = p;
+      for (let p = startIn(from, ms.pages) + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;
+      if (cover < 0) break;
+      covers.push(cover);
     }
+    const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b|SPECIAL TOPIC\s+(\p{Nd}{1,2})\b/u;   // (a part named
+    const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? m[3] ?? `${m[1]}${m[2]}` : null; };   // by its
+                                                    // page's running head or heading: "Section 1, Context B", N5 History 2014-17;
+                                                    // "SPECIAL TOPIC 2", old Higher History)
+    const headY = (p: number): number | null => {   // (the top of the line naming the part)
+      const ws = textWords(ms.page(p));
+      for (const w of ws) {
+        const line = ws.filter((o) => sameLine(o.box, w.box)).sort((a, b) => a.box[0] - b.box[0]);
+        if (PART_HEAD.test(line.map((o) => o.text).join(" "))) return Math.min(...line.map((o) => o.box[1]));
+      }
+      return null;
+    };
+    const headed = ms.series.parts >= 3 && Array.from({ length: ms.pages }, (_, p) => p).some((p) => headOf(p) !== null);
+    written = [];
+    for (const [i, part] of order.entries()) {
+      const k = papers.indexOf(printed(part)), b = written[written.length - 1];
+      if (k >= covers.length) break;
+      let c: SchemeQuestion[], stop: { page: number; y: number } | null = null;
+      if (i === 0 || printed(order[i - 1]!) !== printed(part)) {   // (a paper's first part: from its rows' start, the
+        c = writtenRows(ms, 1, last.get(part) ?? 0, startIn(covers[k]!, covers[k + 1] ?? ms.pages), part);   // part before
+        if (b) stop = { page: covers[k]!, y: 0 };    //  ending at its cover)
+      } else if (!b) break;
+      else if (headed) {                            // (each further part numbered from 1 again from the page its own
+        const was = headOf(b.page);                 //  running head or heading names)
+        let from = -1;
+        for (let p = b.page + 1; p < ms.pages && from < 0; p++) { const h = headOf(p); if (h && h !== was) from = p; }
+        if (from < 0) break;
+        c = writtenRows(ms, 1, last.get(part) ?? 0, from, part);
+        const cut = c[0]?.regions[0];
+        if (!cut) break;
+        const at = headY(from);
+        stop = at !== null && (from < cut.page || at < cut.rect[1]) ? { page: from, y: at - 2 } : { page: cut.page, y: cut.rect[1] };
+      } else {                                      // (a scheme naming no part: each numbered from 1 again after the one
+        c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y });   // before's last, old AH History 2014)
+        const cut = c[0]?.regions[0];
+        if (!cut) break;
+        const lines = linesOf(ms.page(cut.page)).filter((l) => l.y < cut.rect[1]);   // (a page opening with the part's heading,
+        const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
+        stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
+      }
+      if (b && stop) b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
+        .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))
+        .filter((r, j) => j === 0 || r.rect[3] - r.rect[1] > 3);   // before ends over this one's heading, old Higher History's
+      written = written.concat(c);                  // "SPECIAL TOPIC 2" printed under Special Topic 1's last question)
+    }
+    const heading = begins.find((p) => p < (covers[1] ?? ms.pages));
+    first = heading !== undefined ? { page: heading, y: Infinity } : written.length ? { page: written[0]!.page, y: written[0]!.y }
+      : { page: startIn(0, covers[1] ?? ms.pages), y: Infinity };
   }
   return { key: [...key].sort((a, b) => a[0] - b[0]), written, start: first };
 }

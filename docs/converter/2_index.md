@@ -308,14 +308,16 @@ neighbours holding five or more.
 
 - Multiple choice, two parts: after the key's last page. One part: from its first page. `written_after_mcq`: part 1 from
   `mcq` + 1, part 2 from the first page saying "Paper 2".
-- No multiple choice: the first page whose opening words match "Instruction(s) for each question" or "Sample answer and
-  mark allocation", else after the last "General Marking Principles", else page 0. Paper 2 from the next such heading
-  after a page printing "Paper 2" and "Marking", or after the first paper's END phrase, or the first table after that
-  cover (`tableAfter()`).
+- No multiple choice: the scheme is cut into the printed papers it binds, the parts' `paper_numbers` (a series of two
+  parts is two papers). Each paper after the first starts at the next page printing the course's `paperTwo` words and
+  "Marking", else after the paper before's END phrase. A paper's rows begin at its first question table ("Question" in
+  the number column, "Max" on its line, `tableAfter()`), else the first page whose opening words match "Instruction(s)
+  for each question" or "Sample answer and mark allocation", else after its last "General Marking Principles", else its
+  first page. The part before a paper's first ends at its cover.
 - A number may be a heading's, "Question 6", "Question 16.", "Question79", "Questions 73ab"; one far under the page's
   text size is none. A scheme heading three questions so has no question by a number alone, except where it heads the
   first row under its own heading.
-- Three parts or more: each further part on the first page whose running head or heading names another part, or at its
+- A further part of the same paper: on the first page whose running head or heading names another part, or at its
   restart at 1 in the order `scheme_parts` gives, or after its own "Section" heading. At a restart, a page opening with
   a "Part n" line among its first `HEAD_LINES` over the part's first question is none of the part before's (old AH
   History 2014's field titles).
