@@ -106,6 +106,7 @@ as `profile.json`.
 | `dates` | `true`: the model flags answers that date. Set before the batch |
 | `answer_space_like` | The course whose answer spaces a mark it takes (its own, where only some series are answered in a booklet) |
 | `vocabulary` | Additions to the shared vocabulary |
+| `essays` | `[{"series"?, "years"?: [from, to], "marks", "criteria": [{"name"?, "marks", "bands"?: [[low, high], …]}]}]`: how a whole question of `marks` is marked, typed from the scheme's general grid. A single bar is one criterion without a name. The export gives it to each question it matches and stops where criteria do not add up to `marks`, bands do not run from 0 to their criterion's marks, two entries match a question, a matched question has parts, or an entry matches none |
 
 A series:
 

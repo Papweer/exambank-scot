@@ -428,12 +428,14 @@ out, and the kept one lists them (`also_in`).
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A piece holding a formula stops the export.
+- **Essays** (`essays`): a whole question matching a `course.json` `essays` entry by marks, series and years gets its
+  `criteria`, as does its index entry ([../courses/adding_a_course.md](../courses/adding_a_course.md#2-coursejson)).
 - `credits`: its and its copies', each once. `maths`: SVG drawing from the glyph sheet.
 
 | File | What it holds |
 |---|---|
 | `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported |
-| `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, parts, `supp` |
+| `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, `alternatives`, `criteria`, parts, `supp` |
 | `search.json` | `{id: its words}` (`plainText`, `texWords`): the question's, then its marking scheme's rows' (not its header), with its sheets' words |
 | `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format, sample, answers, formulas`, and the sheets' ids |

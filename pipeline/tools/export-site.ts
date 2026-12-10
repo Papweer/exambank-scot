@@ -29,7 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as mupdf from "mupdf";
-import { headed, loadCourse, type Course } from "../core/course.ts";
+import { headed, loadCourse, type Course, type Essay } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
@@ -453,6 +453,34 @@ function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<str
   });
 }
 
+/** course.json's essays: of(paper, q) the criteria its entry marks a whole question by; unused() the entries no question
+ *  took. Criteria not adding up to their entry's marks, bands not running from 0 to their criterion's marks without a
+ *  gap, a question two entries take, or one an entry's marks take that has parts, stops the export */
+export function essays(course: Course): { of: (paper: string, q: Json) => Essay["criteria"] | undefined; unused: () => number[] } {
+  const all = course.config.essays ?? [], used = new Set<number>();
+  all.forEach((x, i) => {
+    const sum = x.criteria.reduce((a, c) => a + c.marks, 0);
+    if (sum !== x.marks) throw new Error(`course.json essays[${i}]: its criteria add up to ${sum}, not ${x.marks}`);
+    for (const c of x.criteria) {
+      const b = c.bands;
+      if (b && (!b.every(([lo, hi], k) => lo <= hi && lo === (k ? b[k - 1]![1] + 1 : 0)) || b.at(-1)![1] !== c.marks))
+        throw new Error(`course.json essays[${i}]: ${c.name ?? "its"} bands do not run from 0 to ${c.marks}`);
+    }
+  });
+  return {
+    of(paper, q) {
+      const s = course.series(paper).id, y = yearOf(paper.replace(/_paper$/, ""));
+      const hits = all.flatMap((x, i) => (x.marks === q.marks && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) ? [i] : []));
+      if (hits.length > 1) throw new Error(`${q.id}: course.json essays ${hits.join(" and ")} both take it`);
+      if (!hits.length) return undefined;
+      if ((q.parts as Json[]).length) throw new Error(`${q.id}: course.json essays[${hits[0]}] takes it, but it has parts`);
+      used.add(hits[0]!);
+      return all[hits[0]!]!.criteria;
+    },
+    unused: () => all.map((_, i) => i).filter((i) => !used.has(i)),
+  };
+}
+
 export async function exportSite(courseId: string, { mixed = false } = {}): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
@@ -466,7 +494,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
                                                     // old and revised AH Biology's, answered in an answer book)
   const booklet = course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
-  const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>();
+  const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>(), graded = essays(course);
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
@@ -477,6 +505,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     if (at?.answer_pages) q.answer_pages = at.answer_pages;   // (its answer pages after the paper's questions: the site draws them)
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
                                                     // revision's set, kept once in principles.json)
+    const criteria = graded.of(e.paper, q);
+    if (criteria) q.criteria = criteria;
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;
@@ -490,6 +520,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     search[e.id] = plainText(q);
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
+  if (graded.unused().length) throw new Error(`course.json essays ${graded.unused().join(", ")} take no question`);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   let nameTable: NameTable | null = null;
   const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)

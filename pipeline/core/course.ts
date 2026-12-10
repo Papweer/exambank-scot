@@ -71,7 +71,15 @@ interface CourseConfig {
   answer_space?: string;                  // "ruled": the papers rule their answer space
   blank_answers?: boolean;                // true: they leave the writing space itself blank, unruled (Higher Environmental
                                           // Science's): a blank down to a page's foot is answer space (assemble/frame.ts)
+  essays?: Essay[];                       // how its essays are marked, from the schemes' general grids (tools/export-site.ts)
   [key: string]: unknown;
+}
+
+/** a whole question worth marks, in series and years where given, is marked by criteria: each its marks, a name where
+ *  there are several, and the grid's mark ranges [low, high] where it prints them */
+export interface Essay {
+  series?: string[]; years?: [number, number]; marks: number;
+  criteria: { name?: string; marks: number; bands?: [number, number][] }[];
 }
 
 interface CoursePaths {
