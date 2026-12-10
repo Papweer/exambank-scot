@@ -17,3 +17,5 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - Principles by type: N5 Geography links 193 of 200 questions, Higher 151 of 162. Old Higher Geography 2014-15's are not
   read; AH History 2022 prints none.
 - Contexts are recorded only in papers with part headings.
+- Old AH History 2014's scheme regions run on past a field's last question into the title printed before the next part
+  of the scheme: each field's Q5 essay and Field 10's last source question end in a field's title.

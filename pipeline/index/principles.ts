@@ -23,7 +23,7 @@ export interface Principle { n: string; title: string; regions: Region[] }
 const ASK = /^(?:(?:([A-H])|[ivx]+\.)\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;   // (N5 Classical Studies numbers them "i.")
 const TYPE_TABLE = /^Question\s+type\b/i;             // (AH Classical Studies: a table a type, "Question type —" over its name (2016-19, none), its
 const COMMAND = /^Questions\s+that\s+(?:begin|ask\s+candidates\s+to)\s+[‘'“"]([^’'”".…]+)/i;   //  command under them, its grid beside: the command says which questions)
-const ESSAYS = /^(?:Section\s+\p{Nd}|Part\s+[A-Z])\s*[—–-]\s*(?:\p{Nd}+\s+marks?\s+)?essay\b/iu;   // (the types' tables end there: AH Classical Studies' Part B, left out)
+const ESSAYS = /^(?:Section\s+\p{Nd}|Part\s+[A-Z])\s*[—–-]\s*(?:\p{Nd}+\s+marks?\s+)?essay\b/iu;   // (the types' tables end there: AH Classical Studies' Part B)
 const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+(?:questions?|items?)(?:\s*\(\d+\s*marks?\))?$/;   // (four
                                     // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question";
                                     // an old scheme's "Source Evaluation items")
