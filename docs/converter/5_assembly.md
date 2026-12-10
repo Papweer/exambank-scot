@@ -408,7 +408,8 @@ over them (`paintsIn`). A tile takes its cell whole.
 - all come from one converter stamp (unless `--mixed`);
 - every file drawn is in its folder (`sources`);
 - `course.json`'s `exam` gives each section the marks of the newest paper (`examMismatches`), unless `exam_format` names
-  a later format.
+  a later format. Each choice counts within each section as it falls there: AH History's one field of ten leaves one
+  field's issues and one field's sources.
 
 `site/data/manifest.json` records each course's runs and stamps; it is not published. Then `.venv/bin/python
 site/build.py` builds the site.

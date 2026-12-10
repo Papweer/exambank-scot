@@ -44,7 +44,17 @@ export interface Series {
                                                 // or more (Higher Sociology's essay, its number and section moving by
                                                 // year), or those of sections, the index's section (AH Business
                                                 // Management's Section 1, ending at a different question by year)
+  heading_sections?: Record<string, string>;   // the exam's section of a question printed under a heading whose title
+                                                // says the key (AH History's "HISTORICAL ISSUES": "issues"), where its
+                                                // sections are parts of one printed section
   [key: string]: unknown;
+}
+
+/** whether a question is printed under a heading whose title says one of words, in any case: its index context's
+ *  section or part title */
+export function headed(context: { section?: string; part?: string } | undefined, words: string[]): boolean {
+  const titles = [context?.section, context?.part].filter(Boolean).map((t) => t!.toUpperCase());
+  return words.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
 }
 
 interface CourseConfig {
@@ -201,9 +211,7 @@ export class Course {
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
     if (e?.unmapped || e?.removed || e?.software || e?.marks === 0) return true;
     if ((lo?.marks && (e?.marks ?? 0) >= lo.marks) || (e?.section != null && lo?.sections?.includes(e.section))) return true;
-    if (!lo?.headings?.length) return false;
-    const titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
-    return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
+    return headed(e?.context, lo?.headings ?? []);
   }
 
   kept(id: QuestionId): QuestionId {

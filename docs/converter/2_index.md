@@ -250,7 +250,7 @@ question records the titles it is printed under, its `context`: the classificati
 - A section's "Attempt (any) TWO …" is that many of the section's questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections.
 - History's (G15): a part's "Attempt TWO questions"; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
-  marks are its answered ones.
+  marks are its answered ones, a choice as wide as the group inside it.
 - "[Now attempt either question 29(a) OR 29(b)]" and "Questions 9 and 10 each contain a choice" make alternatives, fixed
   phrases marked `choice` (`choiceNamed()`). Alternatives of different marks are a problem.
 

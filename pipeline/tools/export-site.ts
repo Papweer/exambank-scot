@@ -29,7 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as mupdf from "mupdf";
-import { loadCourse, type Course } from "../core/course.ts";
+import { headed, loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
@@ -121,11 +121,12 @@ function credits(course: Course, indexes: Map<string, IndexFile>): Map<string, C
 }
 
 /** the exam's section a question is from, a course.json "exam" key: a calculator paper's ("calc", "noncalc"), the section
- *  it is printed in where its series names them ("sections": Computing Science's "core", then "database" or "web"), the
+ *  it is printed in where its series names them ("sections": Computing Science's "core", then "database" or "web"), or the
+ *  heading it is printed under does ("heading_sections": AH History's issues and sources, parts of each field's section), the
  *  section taking its unit where one does (an older paper's database questions, printed among the rest; one off the
  *  course, the section naming its main off-the-course topic, else the one naming OFF), or its type's
  *  (the sciences' "mcq", "written"; a course of named sections, its first) */
-function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: number | null): string {
+function sectionOf(course: Course, e: Entry, unit: string | undefined, at: { section?: number | null; context?: { section?: string; part?: string } } | undefined): string {
   const exam = (course.config.exam ?? {}) as Record<string, { units?: string[] }>, s = course.series(e.paper);
   if ("calc" in exam) {
     const c = s.calculator ?? true;
@@ -134,7 +135,9 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
   const papers = s.paper_sections as string[] | undefined;   // (a course of two papers both with a calculator: AH Statistics')
   if (papers) return papers[e.part - 1]!;
   const named = s.sections as string[] | undefined;
-  if (named && printed) return named[printed - 1]!;
+  if (named && at?.section) return named[at.section - 1]!;
+  const byHeading = Object.entries(s.heading_sections ?? {}).find(([h]) => headed(at?.context, [h]))?.[1];
+  if (byHeading) return byHeading;
   const off = new Map<string, number>();             // (a question off the course: its off-the-course topic with most marks, which a
   for (const p of e.parts) if (p.topic?.startsWith("OFF.")) off.set(p.topic, (off.get(p.topic) ?? 0) + p.marks);   //  section may name: Higher
   const offTopic = unit === "OFF" && off.size ? [...off].sort((a, b) => b[1] - a[1])[0]![0] : undefined;   //  Geography's old limestone, physical)
@@ -145,8 +148,8 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
 }
 
 /** the exam's sections that disagree with the newest paper of the current series: each section's marks the paper's
- *  marks filed under it as the site files them (sectionOf), an alternative ("or") section its own, the questions its
- *  choices leave unanswered left out (the index file's choices: Geography's "any TWO", History's "ONE part"). An exam set to a
+ *  marks filed under it as the site files them (sectionOf), an alternative ("or") section its own, the questions the
+ *  choices leave unanswered within it left out (the index file's choices: Geography's "any TWO", History's "ONE part"). An exam set to a
  *  later year's format (course.json exam_format: the 2027 sciences, one sitting with fewer marks) has no paper yet */
 function examMismatches(course: Course, indexes: Map<string, IndexFile>): string[] {
   const exam = (course.config.exam ?? {}) as Record<string, { marks?: number }>, current = course.config.series[0]!.id;
@@ -156,15 +159,15 @@ function examMismatches(course: Course, indexes: Map<string, IndexFile>): string
   const sums: Record<string, number> = {}, paper = `${newest}_paper`, of = new Map<string, string>(), marks = new Map<string, number>();
   for (const e of readJson<Entry[]>(path.join(course.path.classification, `${paper}.json`))) {
     if (course.leftOut(newest, e.part, e.q)) continue;   // (a question the site leaves out: History's essays)
-    const printed = indexes.get(newest)?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
-    const sec = sectionOf(course, { ...e, paper }, labelsOf(e).unit, printed);
+    const at = indexes.get(newest)?.questions.find((x) => x.part === e.part && x.q === e.q);
+    const sec = sectionOf(course, { ...e, paper }, labelsOf(e).unit, at);
     sums[sec] = (sums[sec] ?? 0) + (e.marks ?? 0);
     of.set(`${e.part}_${e.q}`, sec); marks.set(`${e.part}_${e.q}`, e.marks ?? 0);
   }
-  for (const sec of Object.keys(sums)) {           // (the paper's choices, each within its section: the questions a candidate
-    const mine = (indexes.get(newest)?.choices ?? []).map((c) => ({ ...c, of: c.of.map((g) => g.filter((q) => of.has(`${c.part}_${q}`))).filter((g) => g.length) }))   // leaves
-      .filter((c) => c.of.length > c.k && c.of.flat().every((q) => of.get(`${c.part}_${q}`) === sec));   // (its kept questions: AH's fields' sources)
-    sums[sec]! -= [...unanswered(mine, (part, q) => marks.get(`${part}_${q}`) ?? 0).values()].reduce((a, b) => a + b, 0);   //  unanswered)
+  for (const sec of Object.keys(sums)) {           // (the paper's choices as they fall in each section: the questions a candidate
+    const mine = (indexes.get(newest)?.choices ?? []).map((c) => ({ ...c, of: c.of.map((g) => g.filter((q) => of.get(`${c.part}_${q}`) === sec)).filter((g) => g.length) }))
+      .filter((c) => c.of.length > c.k);           //  leaves unanswered there: AH History's one field of ten, in its issues and in its sources)
+    sums[sec]! -= [...unanswered(mine, (part, q) => marks.get(`${part}_${q}`) ?? 0).values()].reduce((a, b) => a + b, 0);
   }
   return Object.keys({ ...exam, ...sums }).filter((k) => exam[k]?.marks !== sums[k]).map((k) => `${k}: exam ${exam[k]?.marks ?? "none"}, ${newest} ${sums[k] ?? 0}`);
 }
@@ -483,7 +486,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     const have = fs.existsSync(files) ? fs.readdirSync(files).sort() : [];
     for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
     for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
-    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, at?.section ?? null)));
+    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, at)));
     search[e.id] = plainText(q);
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);

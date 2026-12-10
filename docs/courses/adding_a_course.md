@@ -128,6 +128,7 @@ A series:
 | `marks` | The paper's total where it prints none |
 | `paper_numbers` | The printed paper each part is, where they differ |
 | `sections`, `paper_sections` | Sections printed as headings; the section each part is |
+| `heading_sections` | `{"words in a heading's title": "exam section"}`: the section of a question printed under that heading, where the exam's sections are parts of one printed section (AH History's issues and sources) |
 | `principles` | The series whose marking principles its papers share |
 | `answers` | `"booklet"`: this series is answered apart, where the course is not (old and revised AH Biology's answer book) |
 

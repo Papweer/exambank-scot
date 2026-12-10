@@ -38,13 +38,13 @@ export function unanswered(choices: readonly Choice[], marks: (part: number, q: 
   const all = (part: number, g: readonly number[]) => g.reduce((s, q) => s + marks(part, q), 0);
   /** a choice's marks unanswered: its groups not chosen whole, the chosen ones' own choices' */
   const lost = (c: Choice): number => {
-    const each = c.of.map((g) => ({ all: all(c.part, g), answered: answeredIn(c.part, g) })).sort((a, b) => b.answered - a.answered);
+    const each = c.of.map((g) => ({ all: all(c.part, g), answered: answeredIn(c, g) })).sort((a, b) => b.answered - a.answered);
     return each.reduce((s, g, i) => s + (i < c.k ? g.all - g.answered : g.all), 0);
   };
-  const answeredIn = (part: number, g: readonly number[]): number => {
-    const inner = choices.filter((c) => c.part === part && within(c, g) && c.of.flat().length < g.length);   // (strictly inside)
+  const answeredIn = (outer: Choice, g: readonly number[]): number => {   // (a choice as wide as g is inside it: AH History's two
+    const inner = choices.filter((c) => c !== outer && c.part === outer.part && within(c, g));   //  essays of five, their field's issues)
     const top = inner.filter((c) => !inner.some((o) => o !== c && within(c, o.of.flat()) && !within(o, c.of.flat())));
-    return all(part, g) - top.reduce((s, c) => s + lost(c), 0);
+    return all(outer.part, g) - top.reduce((s, c) => s + lost(c), 0);
   };
   const parts = new Set(choices.map((c) => c.part));
   for (const part of parts) {
