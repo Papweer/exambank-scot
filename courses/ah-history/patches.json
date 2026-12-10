@@ -7,7 +7,8 @@
    "runs": [
     {
      "b": 1,
-     "s": "Question 8"
+     "s": "Question 8",
+     "font": "scheme"
     }
    ],
    "why": "the scheme heads question 8's instructions (Sources C and D, the Viking conversion) with question 7's number and wording, a second time (index_overrides.json places the question)"
@@ -19,7 +20,8 @@
    "runs": [
     {
      "b": 1,
-     "s": "How much do Sources C and D reveal about differing interpretations of the"
+     "s": "How much do Sources C and D reveal about differing interpretations of the",
+     "font": "scheme"
     }
    ],
    "why": "the same heading's first line: question 8's own words (the paper's), broken to fit the line's width"
@@ -31,10 +33,101 @@
    "runs": [
     {
      "b": 1,
-     "s": "nature of the Viking conversion to Christianity?"
+     "s": "nature of the Viking conversion to Christianity?",
+     "font": "scheme"
     }
    ],
    "why": "the same heading's second line"
+  }
+ ],
+ "modern_2024_p1_q26": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "EEvidence which supports the view that the limited success was due to other factors:",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": "Evidence which supports the view that the limited success was due to other factors:"
+    }
+   ],
+   "why": "the scheme prints the heading's \"E\" twice, the second mostly over the first"
+  },
+  {
+   "side": "ms",
+   "page": 57,
+   "box": [
+    36,
+    303.34,
+    479.09,
+    316.97
+   ],
+   "move": [
+    6.26,
+    0
+   ],
+   "why": "the line stands where the print's \"Evidence\" does, after the hidden \"E\""
+  }
+ ],
+ "modern_2024_p1_q44": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "EEvidence which supports the view that Hitler’s rule was, to a degree, efficient:",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": "Evidence which supports the view that Hitler’s rule was, to a degree, efficient:"
+    }
+   ],
+   "why": "the scheme prints the heading's \"E\" twice, the second mostly over the first"
+  },
+  {
+   "side": "ms",
+   "page": 96,
+   "box": [
+    36,
+    377.86,
+    453.77,
+    391.49
+   ],
+   "move": [
+    6.26,
+    0
+   ],
+   "why": "the line stands where the print's \"Evidence\" does, after the hidden \"E\""
+  }
+ ],
+ "modern_2024_p1_q61": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "EEvidence which supports the view that there were other reasons for the Purges and Terror:",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": "Evidence which supports the view that there were other reasons for the Purges and Terror:"
+    }
+   ],
+   "why": "the scheme prints the heading's \"E\" twice, the second mostly over the first"
+  },
+  {
+   "side": "ms",
+   "page": 132,
+   "box": [
+    36,
+    329.74,
+    518.27,
+    343.37
+   ],
+   "move": [
+    6.26,
+    0
+   ],
+   "why": "the line stands where the print's \"Evidence\" does, after the hidden \"E\""
   }
  ]
 }

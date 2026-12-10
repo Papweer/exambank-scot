@@ -33,6 +33,8 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
   AH History 16, Higher Philosophy 14, Higher History 8 questions); a Word table's rules drawn where the comparison's
   print has none (old Higher History 2013-14's Paper 1, Higher Sociology 2018 Q5, 2019 Q8 and 2023 Q6, AH Classical
   Studies 3, 20 questions in all). Not read one by one.
+- A patched text's letters are paired with its print's one for one, so a letter taken out fails every word after it:
+  AH History 2024 Q26, Q44 and Q61, whose scheme prints "Evidence" after an "E" its cell clips to a sliver.
 - A hidden line counts: revised Higher Biology 2013 Q8's clipped hatching counts at full length.
 
 ## Verdicts

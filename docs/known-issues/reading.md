@@ -39,7 +39,7 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   in a stray MyriadPro does too: nothing parts it from handwriting drawn on purpose.
 - Schemes' "6. (continued)" rows: the words go with the furniture and the row's band stays, empty (Higher Mathematics 2023
   P2 Q6). A fix moves every course's regions.
-- AH History's schemes: 2024 Q26, Q44 and Q61 read "EEvidence", 2022 Q20 "considere", 2017 Q66 "tat?". Not traced.
+- AH History's schemes: 2022 Q20 reads "considere", 2017 Q66 "tat?". Not traced.
 - Dots where a scheme's rules meet stay figures in 212 questions (769 dots), drawn where printed: one beside a rule
   outside the question's region (Higher History 2015 Q20's, the header row's upright above it), joints over a point wide
   (old Higher Mathematics' 1.44 pt). Not read one by one.
