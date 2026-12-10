@@ -39,6 +39,9 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   in a stray MyriadPro does too: nothing parts it from handwriting drawn on purpose.
 - Schemes' "6. (continued)" rows: the words go with the furniture and the row's band stays, empty (Higher Mathematics 2023
   P2 Q6). A fix moves every course's regions.
+- A scheme's column titles under a section's heading: their wrapped second line ("type of question") stays content, in a
+  shaded strip at the top of the question's scheme (Higher Sociology 2015 Q5).
+- A half-point square printed twice where a scheme's rules meet is kept as a figure (Higher Sociology 2023 Q6, 2024 Q10).
 
 ## Measures
 

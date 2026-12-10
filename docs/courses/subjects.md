@@ -15,8 +15,7 @@ a course left with a third of its exam or less:
   AH Business Management's Case Study; N5 Drama's Section 2;
 - essays marked as a whole against a grid or bands: English's critical essay and AH Literary Study; the languages'
   writing; Higher History's Paper 1 and AH's essays; Higher and AH Modern Studies' and RMPS's; Politics'; Higher
-  Philosophy's Paper 1; Higher Sociology's essay; Higher and AH Classical Studies' essays; all of Higher Media and
-  Higher Drama;
+  Philosophy's Paper 1; Higher and AH Classical Studies' essays; all of Higher Media and Higher Drama;
 - whole-passage translations;
 - papers done on a computer: N5 Administration and IT, and Higher Applications of Mathematics' spreadsheet and R
   questions;

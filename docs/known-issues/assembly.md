@@ -25,7 +25,7 @@ is a misreading.
   Mathematics 2024).
 - Formula place misses are along the line and in width, hardly ever in level, and drawn narrower about three times as often
   as wider: digits and closing brackets carry it.
-- Papers printed partly kerned: Higher Care 23, Higher Sociology 9, AH Business Management 8.
+- Papers printed partly kerned: Higher Care 23, Higher Sociology 10, AH Business Management 8.
 
 ## Single questions
 

@@ -25,14 +25,9 @@
    "short": "H 2019–",
    "sections": [
     "human",
-    "later",
-    "later"
-   ],
-   "left_out": {
-    "q": [],
-    "marks": 20,
-    "why": "the paper's essay, the only question of 20 marks or more, 25 marks from 2019: one answered whole by a candidate's own theories and study (subjects.md); it moves between sections and numbers from year to year"
-   }
+    "culture",
+    "issues"
+   ]
   },
   {
    "id": "first",
@@ -46,14 +41,9 @@
    "short": "H 2015–18",
    "sections": [
     "human",
-    "later",
-    "later"
-   ],
-   "left_out": {
-    "q": [],
-    "marks": 20,
-    "why": "the paper's essay, the only question of 20 marks or more, 25 marks from 2019: one answered whole by a candidate's own theories and study (subjects.md); it moves between sections and numbers from year to year"
-   }
+    "culture",
+    "issues"
+   ]
   }
  ],
  "share_codes": [
@@ -66,9 +56,15 @@
    "marks": 30,
    "minutes": 60
   },
-  "later": {
-   "name": "Culture and identity, and social issues",
-   "short": "Culture and issues",
+  "culture": {
+   "name": "Culture and identity",
+   "short": "Culture and identity",
+   "marks": 25,
+   "minutes": 50
+  },
+  "issues": {
+   "name": "Social issues",
+   "short": "Social issues",
    "marks": 25,
    "minutes": 50
   }
