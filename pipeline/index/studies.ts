@@ -5,7 +5,7 @@
 import { strip } from "../core/chars.ts";
 import { pastMark } from "./aftermarks.ts";
 import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
-import type { SectionStart } from "./headings.ts";
+import { covers, type SectionStart } from "./headings.ts";
 import { marksColumn, paperMarks, type MarksColumn } from "./marks.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { COVER_TOTAL, PAGE_REF } from "./numbers.ts";
@@ -72,19 +72,22 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
   studies.forEach((b, i) => {
     const firstQ = questions.find((q) => after(q, b.to ?? b.from!));
     if (!firstQ) return;
-    const to = b.to ?? { page: firstQ.page, y: firstQ.box[1] - 2 }, from = b.from ?? underLastMark(ix, questions, to, studies[i - 1]?.to ?? null);
-    if (!from) return;
-    const regions: Region[] = [];
+    const to = b.to ?? { page: firstQ.page, y: firstQ.box[1] - 2 }, under = b.from ?? underLastMark(ix, questions, to, studies[i - 1]?.to ?? null);
+    if (!under) return;
+    const cover = covers(ix).filter((c) => c > 0 && c >= under.page && c < to.page).at(-1);   // (never over the cover of its paper, the
+    const from = cover == null ? under : { page: cover + 1, y: ix.page(cover + 1).top };    //  last mark the other paper's: Higher English's first Scottish text)
+    const span: Region[] = [];
     for (let p = from.page; p <= to.page; p++) {
       const page = ix.page(p), top = p === from.page ? from.y : page.top, bottom = p === to.page ? to.y : page.bottom;
-      if (bottom > top + 1) regions.push({ page: p, rect: [24, top, page.w - 24, bottom] });
+      if (bottom > top + 1) span.push({ page: p, rect: [24, top, page.w - 24, bottom] });
     }
+    const regions = span.filter((r) => !empty(ix, r.page, r.rect));
     if (!regions.length) return;
     if (regions.some((r) => STUDY_REMOVED.test(wordsIn(ix.page(r.page), r.rect, { all: true }).map((w) => w.text).join(" ")))) return;   // (a passage removed: its questions stand alone, old Higher Business Management 2013's)
     const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
     const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case") && !(leads && q !== firstQ && printsOver(q)));   // (one printing its own: Higher Economics 2019 Q2, N5 Economics 2018 Q2's chart)
     for (const q of questions) {
-      q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
+      q.regions = q.regions.flatMap((r) => span.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
     }
     const first = served[0], top = first?.regions[0];
     if (b.closed && first && top?.page === to.page && top.rect[1] > to.y) {   // (the hand-over line: its first question's, and left by the one before)

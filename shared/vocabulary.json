@@ -269,6 +269,11 @@
    "where": "start"
   },
   {
+   "text": "[OPEN OUT",
+   "where": "start",
+   "until": "]"
+  },
+  {
    "text": "[END OF",
    "where": "start",
    "until": "]"

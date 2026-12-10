@@ -258,6 +258,8 @@ in neither part has its section only.
 - A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
   questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections.
+- "Choose ONE text": the part's questions on each extract (their `case` source) are a group, one answered (Higher
+  English's Scottish texts).
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
   one of its questions; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
   marks are its answered ones, a choice as wide as the group inside it.
@@ -282,7 +284,10 @@ cut out and given as a source, `n: "case"`, to the questions after it up to the 
 - What a section prints between its rubric and first question, words no fixed phrase explains, is a study too
   (`sectionLeads()`), from the frame or picture over its first words (`leadTop()`), unless its first question names it
   ("the diagram above"): then it is that question's.
-- A study after a question starts under its last mark. One whose passage is removed goes to nobody.
+- A study after a question starts under its last mark, but never before its own paper's cover: past a cover it starts on
+  the page after (Higher English's first Scottish text, after Paper 1's last question). The span's slice of a page with
+  nothing but furniture on it is cut from the questions but kept out of the study. One whose passage is removed goes to
+  nobody.
 - A passage for one question stays in it (`leadIns()`), as does a picture's line over its number, a line under its
   picture, and a list of options.
 - A line past the question before's last mark, naming the next question by number alone, is that question's lead ("In

@@ -10,6 +10,7 @@ import type { Choice, Question, Region } from "./questions.ts";
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
 const OR_REACH = 60;                // pt: an "or" over a choice's second heading stands this near it
 const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;
+const ONE_TEXT = /\bChoose\s+ONE\s+text\b/i;
 const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
 export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;   // (a title after a number: Higher Psychology's "Question 3 — depression OR Question 4 — memory …")
@@ -134,6 +135,16 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
         last.text = last.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
       }
     }
+  }
+  for (let p = 0; p < ix.pages; p++) {           // "Choose ONE text": the questions on each extract (their case study) answered
+    if (!ONE_TEXT.test(text[p]!) || scopes.has(`t${partAt(p)}`)) continue;   //  together, one extract's (Higher English's Scottish texts)
+    const part = partAt(p), by = new Map<string, number[]>();
+    scopes.add(`t${part}`);
+    for (const q of questions) {
+      const r = q.part === part ? q.sources?.find((s) => s.n === "case")?.regions[0] : undefined;
+      if (r) (by.get(`${r.page} ${r.rect[1]}`) ?? by.set(`${r.page} ${r.rect[1]}`, []).get(`${r.page} ${r.rect[1]}`)!).push(q.q);
+    }
+    if (by.size > 1) out.push({ part, k: 1, of: [...by.values()] });
   }
   for (let p = 0; p < ix.pages; p++) {           // "Attempt EITHER Section 2 OR Section 3" (a cover's too): those two, the others all answer
     const m = EITHER_SECTION.exec(ix.text(p));
