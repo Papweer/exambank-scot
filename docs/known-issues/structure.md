@@ -29,6 +29,7 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 ## Figures
 
 - A label can join a figure: N5 Applications 2016 P2 Q5's "Card 3: NY Town Pass".
+- A level axis title nearer the next paragraph than its axis is left out of its figure (N5 Physics 2025 Q18).
 - A turned label's one printed space, 2.8 pt across the page, is read as two (N5 Computing Science 2024 Q20's "16th
   October", patched); cause not traced.
 - Figures hold pieces they should not: Higher Fashion and Textile Technology 2019 Q2's scheme keeps 25 dots of 0.48 pt; pieces
