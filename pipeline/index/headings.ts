@@ -20,7 +20,11 @@ import { COVER_TOTAL, DIGITS, NUM, PAGE_REF } from "./numbers.ts";
 const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/iu.test(l.text.trim())).length > 1; };
 
 /** the covers: page 0 and each later paper's (a page printing its "Total marks —") */
-export const covers = (ix: IxDoc) => Array.from({ length: ix.pages }, (_, p) => p).filter((p) => p === 0 || COVER_TOTAL.test(ix.text(p)));
+/** a cover, its list of options numbering nothing: a page printing the paper's total under no column of marks (a paper
+ *  opening on its first question prints both: N5 Sociology's "Total marks — 70", then "Question 1"; Higher English's
+ *  first page repeats its cover's total over "Passage 1") */
+export const coverPage = (ix: IxDoc, p: number) => COVER_TOTAL.test(ix.text(p)) && !/\bMARKS\b/.test(ix.text(p));
+export const covers = (ix: IxDoc) => Array.from({ length: ix.pages }, (_, p) => p).filter((p) => p === 0 || coverPage(ix, p));
 /** the printed paper a page is in: its part's in the series' paper_numbers (the part of the next question on), else the
  *  cover it follows (old Higher History's Paper 2 prints no total on its cover) */
 export function paperOf(ix: IxDoc, questions: readonly { page: number; part: number }[]): (p: number) => number {
@@ -35,7 +39,7 @@ export function sections(ix: IxDoc): SectionStart[] {
                                                     // small capitals, "SEcTion 1", as its text maps them)
   let printed = 0, afresh = false;
   for (let p = 1; p < ix.pages; p++) {
-    if (COVER_TOTAL.test(ix.text(p))) { afresh = out.length > 0; continue; }
+    if (coverPage(ix, p)) { afresh = out.length > 0; continue; }
     if (contents(ix, p)) continue;
     const lines = linesOf(ix.page(p));
     lines.forEach((line, i) => {
@@ -82,9 +86,9 @@ const titleOver = (line: Line, next: Line | undefined, x0: number, margin: numbe
   && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
 export function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [], column = marksColumn(ix);
-  let headed = false;                               // (a section heading read since the paper's cover, its parts' headings none)
+  let headed = true;                                // (no heading since the paper's cover, or a section's, its parts' headings none)
   for (let p = 1; p < ix.pages; p++) {
-    if (COVER_TOTAL.test(ix.text(p))) { headed = false; continue; }
+    if (coverPage(ix, p)) { headed = true; continue; }
     if (contents(ix, p)) continue;
     const lines = linesOf(ix.page(p)), W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
     lines.forEach((line, i) => {

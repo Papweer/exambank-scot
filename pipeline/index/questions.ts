@@ -11,7 +11,7 @@ import { median } from "../core/stats.ts";
 import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { headings, paperOf, sections, type Heading } from "./headings.ts";
+import { coverPage, headings, paperOf, sections, type Heading } from "./headings.ts";
 import { candidates, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
@@ -19,7 +19,7 @@ import { reach } from "./regions.ts";
 import { readSources } from "./sources.ts";
 import { byMarks } from "./aftermarks.ts";
 import { marksColumn } from "./marks.ts";
-import { afterLastMarks, caseStudies, coverPage, giveStudies, leadIns, sectionLeads, within } from "./studies.ts";
+import { afterLastMarks, caseStudies, giveStudies, leadIns, sectionLeads, within } from "./studies.ts";
 
 export interface Region { page: number; rect: [number, number, number, number] }
 export interface Question {
@@ -138,7 +138,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   giveStudies(ix, questions, studies, starts);
   readSources(ix, questions, heads);               // (G16: the sources cut out of the questions' regions)
   if (ix.series.layout === "current" && byMarks(ix.course)) afterLastMarks(ix, questions, marksColumn(ix));
-  giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts, true);
+  giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies, heads), [...starts, ...heads.filter((h) => h.kind === "part")], true);
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);

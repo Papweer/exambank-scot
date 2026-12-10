@@ -3,8 +3,8 @@
 
 import { strip } from "../core/chars.ts";
 import { empty, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { headingOf, type Heading } from "./headings.ts";
-import { COVER_TOTAL, LABEL_START, NUM } from "./numbers.ts";
+import { coverPage, headingOf, type Heading } from "./headings.ts";
+import { LABEL_START, NUM } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 
 /** G16: History's sources. A source's block starts at its label at the line's start ("Source A", "Source B is from …",
@@ -45,7 +45,7 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
   };
   let open: Block | null = null;
   for (let p = 1; p < ix.pages; p++) {
-    if (COVER_TOTAL.test(ix.text(p))) { open = null; continue; }
+    if (coverPage(ix, p)) { open = null; continue; }
     const page = ix.page(p), W = page.w, lines = linesOf(page).filter((l) => l.words.some((w) => !w.furn) && l.y >= page.top - 1 && l.y < page.bottom);
     let top: number | null = open ? page.top : null;
     const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };

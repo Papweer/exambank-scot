@@ -5,10 +5,10 @@
 import { strip } from "../core/chars.ts";
 import { pastMark } from "./aftermarks.ts";
 import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
-import { covers, type SectionStart } from "./headings.ts";
+import { coverPage, covers, type Heading, type SectionStart } from "./headings.ts";
 import { marksColumn, paperMarks, type MarksColumn } from "./marks.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { COVER_TOTAL, PAGE_REF } from "./numbers.ts";
+import { PAGE_REF } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 import { STUDY_REMOVED } from "./removed.ts";
 import { cutRegion } from "./sources.ts";
@@ -53,10 +53,6 @@ export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[]
   return out;
 }
 
-/** a cover, its list of options numbering nothing: a page printing the paper's total under no column of marks (a paper
- *  opening on its first question prints both: N5 Sociology's "Total marks — 70", then "Question 1") */
-export const coverPage = (ix: IxDoc, p: number) => COVER_TOTAL.test(ix.text(p)) && !/\bMARKS\b/.test(ix.text(p));
-
 /** a place in a study its numbers are no questions' */
 export function within(b: Study, p: number, y: number): boolean {
   if (!b.from || !b.to) return false;
@@ -66,7 +62,7 @@ export function within(b: Study, p: number, y: number): boolean {
 
 /** each study's block cut out of the questions round it and given, as a source, to those it serves: the questions
  *  after it, up to the next study or section -> whether there was any */
-export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly SectionStart[], leads = false): boolean {
+export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly { page: number; y: number }[], leads = false): boolean {
   const after = (q: Question, at: { page: number; y: number }) => q.page > at.page || (q.page === at.page && q.box[1] >= at.y);
   let any = false;
   studies.forEach((b, i) => {
@@ -119,18 +115,24 @@ export function afterLastMarks(ix: IxDoc, questions: Question[], column: MarksCo
   });
 }
 
-/** what a section prints between its rubric and its first question, words a line's furniture does not explain (Higher
- *  Philosophy's "Read the following passage.", Higher Physical Education's table): a study its questions share, or that
- *  question's own, as printed, where it says so ("the diagram above": N5 Business Management 2021 Q3) */
-export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: readonly SectionStart[], studies: readonly Study[]): Study[] {
+/** what a section or part prints between its heading (and rubric) and its first question, up to the next heading, words a
+ *  line's furniture does not explain (Higher Philosophy's "Read the following passage.", Higher Physical Education's
+ *  table, Higher English's guidance under each genre of essay): a study its questions share, or that question's own, as
+ *  printed, where it says so ("the diagram above": N5 Business Management 2021 Q3) */
+export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: readonly SectionStart[], studies: readonly Study[], heads: readonly Heading[]): Study[] {
   const out: Study[] = [], held = questions.flatMap((q) => (q.sources ?? []).flatMap((x) => x.regions));
-  for (const s of starts) {
-    const first = questions.find((q) => q.section === s.n), r = first?.regions[0];
+  const under = (q: Question, h: { page: number; y: number }) => q.page > h.page || (q.page === h.page && q.box[1] > h.y);
+  const parts = heads.filter((h) => h.kind === "part");
+  const leads = [...starts.map((s) => ({ ...s, first: questions.find((q) => q.section === s.n) })),
+    ...parts.map((h) => ({ ...h, first: questions.find((q) => q.partKey === h.key && under(q, h)) }))];
+  for (const s of leads) {
+    const first = s.first, r = first?.regions[0];
     if (!r || r.page < s.page) continue;
+    const stop = Math.min(...[...starts, ...parts].filter((h) => h.page === s.page && h.y > s.y + 1).map((h) => h.y));   // (the next heading's: its own lead)
     const later = r.page > s.page;                  // (the lead fills the heading's page, its question on a later one: N5
                                                     //  Environmental Science 2018-19's Section 2 introduction)
     if (studies.some((b) => b.to && (b.to.page > s.page || (b.to.page === s.page && s.y <= b.to.y)) && (b.to.page < r.page || (b.to.page === r.page && b.to.y <= r.rect[3])))) continue;
-    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && (later || l.y < r.rect[1] - 1) && l.words.some((w) => !w.furn && strip(w.text))
+    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && l.y < stop - 1 && (later || l.y < r.rect[1] - 1) && l.words.some((w) => !w.furn && strip(w.text))
       && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]) && (later || !l.words.some((w) => w.box[3] > first!.box[1])));   // (never its number's line, a title taller than the number)
     if (!lines.length || (later && lines.some((l) => PAGE_REF.test(l.text.trim())))) continue;   // (a page listing the section's
                                                     // questions by page is no lead: N5 Geography 2014-17's Section 3)

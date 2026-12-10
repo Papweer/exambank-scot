@@ -242,10 +242,12 @@ part's question 1 matching `ahead` starts that question.
 a later cover the numbering may restart (`sections` in `course.json` names them all). Each heading keeps its rubric.
 
 **Headings and contexts (G15).** Section and part headings, at the left half or centred, with a title and rubric. Never
-on a cover or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
+on a cover (a page printing its paper's "Total marks — N" with no "MARKS" column heading: a paper's first page repeating
+its cover's total is no cover) or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
 "(n) …" or "HISTORICAL STUDY: …"; a part heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
-section heading whose parts print no heading, a bold line alone at the margin over a question's number, ending in no
-stop, is its part's title (old Higher History's Paper 1). A mark in the marks column on a heading's line is no part
+section heading whose parts print no heading, or before any heading in its paper, a bold line alone at the margin over
+a question's number, ending in no stop, is its part's title (old Higher History's Paper 1, Higher English's "Passage 1"
+and "Question on both passages"). A mark in the marks column on a heading's line is no part
 of its title. In a paper with part headings, each question records the
 titles it is printed under in its own printed paper, its `context`: the classification's unit by rule. The
 printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its section's rubric puts
@@ -281,8 +283,9 @@ such a question no space on its own pages. A paper printed without the pages giv
 start to the line handing over to its questions, else the next question. Numbers inside are no question's. Its block is
 cut out and given as a source, `n: "case"`, to the questions after it up to the next study or section.
 
-- What a section prints between its rubric and first question, words no fixed phrase explains, is a study too
-  (`sectionLeads()`), from the frame or picture over its first words (`leadTop()`), unless its first question names it
+- What a section or part prints between its heading (and rubric) and first question, up to the next heading, words no
+  fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`; Higher English's
+  guidance under each genre of essay), from the frame or picture over its first words (`leadTop()`), unless its first question names it
   ("the diagram above"): then it is that question's.
 - A study after a question starts under its last mark, but never before its own paper's cover: past a cover it starts on
   the page after (Higher English's first Scottish text, after Paper 1's last question). The span's slice of a page with

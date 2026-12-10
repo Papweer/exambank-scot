@@ -3,8 +3,7 @@
 //   questions" (the questions answered by one of their alternatives are the fixed list's choice phrases: findQuestions)
 
 import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { covers, paperOf, type Heading, type SectionStart } from "./headings.ts";
-import { COVER_TOTAL } from "./numbers.ts";
+import { coverPage, covers, paperOf, type Heading, type SectionStart } from "./headings.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
@@ -25,7 +24,7 @@ export const ALL_ON = /^Attempt\s+ALL\s+questions\s+on\s+(?:either\s+)?(.+?)\s+o
 export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads: Heading[]): Choice[] {
   const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>(), scopes = new Set<string>();   // (scopes: what a
                                                     // rule has read, "n2" a section, "p1" a paper)
-  const text = Array.from({ length: ix.pages }, (_, p) => (COVER_TOTAL.test(ix.text(p)) ? "" : ix.text(p)));
+  const text = Array.from({ length: ix.pages }, (_, p) => (coverPage(ix, p) ? "" : ix.text(p)));
   const partAt = (p: number) => (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part ?? 1;
   const listed = (p: number, k: number, ns: number[]) => {   // (a choice naming its questions, a cover's too: each list once)
     const part = partAt(p), key = `${part}|${ns.join("|")}`;
