@@ -350,6 +350,8 @@ carries them ([My library](#my-library)).
   - a written question takes the whole width, with Show the marking scheme (M shows and hides it): a column beside it (`oneCols`), with Your
     marks under it. On a phone, under the question, Your marks one line at the foot (`PR.marksOpen`).
 - **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). A series' `halves` goes in halves.
+- **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
+  criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "Question 1 of 10", Next, sheets,
@@ -367,6 +369,7 @@ carries them ([My library](#my-library)).
 - **Marking** (`/practice/mark`) sets out the scheme as the papers do. Section 1's answers are one table. Each written
   question has each part's mark bar beside its row (`placeGutter`, `rowOf`), with a button showing the part's question.
   A part no row draws has its bar under the one before: none is hidden.
+  An essay's bars, or a whole question's of more than 12 marks, go across above its scheme instead (`.pr-mabove`).
 - **The rail.** Numbered dots follow the question being marked (`spy`). A bar counts parts left, with See the results.
 
 ### The results (`renderResults`)

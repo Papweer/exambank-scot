@@ -119,9 +119,17 @@
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
 .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--base) 80%, transparent); }   /* (a light line between the marks) */
 .pr-nums.halves .pr-num { min-width: 20px; padding: 0 3px; }   /* (half marks: twice as many numbers) */
+.pr-nums.banded { display: flex; flex-wrap: wrap; gap: 6px; }   /* (an essay's bands: a short bar each, a gap between) */
+.pr-band { display: inline-flex; }
+.pr-nums.banded .pr-num { flex: none; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; border-top: 1px solid var(--surface1); }
+.pr-pmarks.named { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: end; }   /* (criteria: names in a column, the bars' 0s lined up) */
+.pr-pmarks.named .pr-pmark:not(.pr-total) { display: contents; }
+.pr-pmarks.named .pr-plabel { padding-bottom: 5px; }
+.pr-pmarks.named .pr-nums { justify-self: start; }
+.pr-pmarks.named .pr-total { grid-column: 1 / -1; }
 .pr-plabel { min-width: 58px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-total { font-variant-numeric: tabular-nums; }
 
@@ -181,6 +189,8 @@
 .pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 31px + 112px); }   /* (the joined bar, then the Question button) */
 .pr-gitem { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; visibility: hidden; }   /* (shown once placed by its row) */
 .pr-gitem .pr-nums { flex-wrap: nowrap; }
+.pr-mabove { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px; margin-bottom: 10px; }   /* (an essay's bars, across over its scheme) */
+.pr-macol { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; }
 .pr-shownq { display: flex; flex-direction: column; gap: 8px; }
 .pr-shownq-head { display: flex; align-items: center; gap: 10px; }
 .pr-shownq-head .iconbtn { margin-left: auto; }

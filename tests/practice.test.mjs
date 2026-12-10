@@ -378,3 +378,15 @@ web("a case study's booklet: shuffled, the questions sharing it go one after ano
   });
   assert.deepEqual(got, { wider: true, full: true });
 });
+
+web("an essay is marked by its scheme's criteria, each band of a bar its own; marking the paper, its bars go over the scheme", { at: "ah-classical-studies/practice" }, async page => {
+  await page.evaluate(() => { startRun([C.byId.modern_2024_p1_q5], { mode: "paper", timer: "off", name: "Essay" }); PR.run.finished = true; go("practice", "mark"); });
+  await until(page, () => $(".pr-mabove .pr-num"));
+  await page.click('.pr-num[data-part="c2"][data-v="6"]');
+  const got = await page.evaluate(() => {
+    const e = C.byId.modern_2024_p1_q5, it = PR.run.items[0], bars = $$(".pr-mabove .pr-nums");
+    return { bars: bars.length === e.criteria.length, bands: bars.every((b, k) => $$(".pr-band", b).length === e.criteria[k].bands.length),
+             marked: PR.run.pgot[e.id], score: prScore(it), of: prOf(it), above: !$(".pr-gutter") && bars[0].getBoundingClientRect().bottom < $(".pr-msdesk").getBoundingClientRect().top };
+  });
+  assert.deepEqual(got, { bars: true, bands: true, marked: { c2: 6 }, score: 6, of: 8, above: true });
+});
