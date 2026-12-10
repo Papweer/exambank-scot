@@ -79,10 +79,11 @@ const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: 
 const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
 const values = (f, e) => f.dynamic || e.local ? asList(f.get(e)) : ((f.cache ||= {})[e.id] ||= asList(f.get(e)));   // (cached: the bank's never change)
+const unitChosen = (u, s) => { const ts = topicsOfUnit(u); return ts.length > 0 && ts.every(t => s.has(t)); };
 function test(f, e, st = B) {
   const s = st.sel[f.id];
   if (f.ctl === "range") return values(f, e).some(v => v >= s.lo && v <= s.hi);
-  if (f.ctl === "topics") return e.topics.some(t => s.has(t));
+  if (f.ctl === "topics") return e.topics.length ? e.topics.some(t => s.has(t)) : unitChosen(e.unit, s);
   return values(f, e).some(v => s.has(v));
 }
 let wordsOf = ["", []];
@@ -151,7 +152,7 @@ function controlHtml(f, st = B) {
   const c = counts(f, st), s = selOf(f.id, st);
   if (f.ctl === "range") return rangeHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
   if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c,   // (the unit off the course: 0 until one of its topics is chosen)
-    unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => e.topics.some(t => unitOfTopic(t) === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
+    unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => (e.topics.length ? e.topics.some(t => unitOfTopic(t) === u) : e.unit === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
                                             acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s, st);
   return chipsHtml(f, c, s);

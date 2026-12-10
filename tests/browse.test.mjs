@@ -180,3 +180,13 @@ web("the keyboard: the question's window and All filters take the focus and give
   assert.deepEqual(await page.evaluate(() => [document.activeElement?.dataset?.act, document.activeElement?.dataset?.v]), ["pr-count", "5"]);
 });
 
+
+web("a question with no topic yet passes the topic filter when its whole unit is chosen, and only then", { at: "higher-physics/browse" }, async page => {
+  const got = await page.evaluate(() => {
+    const e = { ...C.entries[0], topics: [] }, ts = topicsOfUnit(e.unit);
+    const other = C.units.find(u => u.id !== e.unit && topicsOfUnit(u.id).length).id;
+    const on = chosen => test(FILTER.topic, e, { sel: { topic: new Set(chosen) } });
+    return [on(ts), on(ts.slice(1)), on(topicsOfUnit(other)), on([...ts, ...topicsOfUnit(other)]), test(FILTER.topic, { ...e, unit: "NONE" }, { sel: { topic: new Set(ts) } })];
+  });
+  assert.deepEqual(got, [true, false, false, true, false]);
+});
