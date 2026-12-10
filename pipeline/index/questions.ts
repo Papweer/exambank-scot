@@ -11,7 +11,7 @@ import { median } from "../core/stats.ts";
 import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { headings, sections } from "./headings.ts";
+import { headings, paperOf, sections } from "./headings.ts";
 import { candidates, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
@@ -118,10 +118,10 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
       ...(a.title ? { title: a.title } : {}) };
   });
-  const parted = heads.some((h) => h.kind === "part");
-  for (const q of questions) {                     // (G15: its section's and part's titles, in a paper organised in parts)
+  const parted = heads.some((h) => h.kind === "part"), paperAt = paperOf(ix, questions);
+  for (const q of questions) {                     // (G15: its section's and part's titles, in a paper organised in parts; its own paper's)
     if (!parted) break;
-    const before = heads.filter((h) => h.page < q.page || (h.page === q.page && h.y <= q.box[1]));
+    const before = heads.filter((h) => (h.page < q.page || (h.page === q.page && h.y <= q.box[1])) && paperAt(h.page) === paperAt(q.page));
     const sec = before.filter((h) => h.kind === "section").at(-1), part = before.filter((h) => h.kind === "part" && (!sec || h.page > sec.page || (h.page === sec.page && h.y > sec.y))).at(-1);
     if (sec || part) q.context = { ...(sec ? { section: sec.title } : {}), ...(part ? { part: part.title } : {}) };
     if (sec) q.sectionKey = sec.key;

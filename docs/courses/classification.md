@@ -165,7 +165,8 @@ from `.env`.
             "routine": true, "challenging": false}, …]}
 ```
 
-- Facts are the index's, written when first indexed.
+- Facts are the index's, written the first time a question is indexed (a paper bound in later added to its file in
+  order), from a paper with no index problems.
 - `fixed`, on a question or part: fields set by hand, which `merge` never overwrites.
 - `identical.json`, `{"merged": {dropped id: kept id}}`: the same question printed again with the same marks and parts,
   by hand, never two of one paper. The newest series' copy is kept.

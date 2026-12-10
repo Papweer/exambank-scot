@@ -17,6 +17,15 @@ import { COVER_TOTAL, NUM, PAGE_REF } from "./numbers.ts";
  *  listing its six issues under its heading, opens the section) */
 const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/iu.test(l.text.trim())).length > 1; };
 
+/** the covers: page 0 and each later paper's (a page printing its "Total marks —") */
+export const covers = (ix: IxDoc) => Array.from({ length: ix.pages }, (_, p) => p).filter((p) => p === 0 || COVER_TOTAL.test(ix.text(p)));
+/** the printed paper a page is in: its part's in the series' paper_numbers (the part of the next question on), else the
+ *  cover it follows (old Higher History's Paper 2 prints no total on its cover) */
+export function paperOf(ix: IxDoc, questions: readonly { page: number; part: number }[]): (p: number) => number {
+  const numbers = ix.series.paper_numbers, pages = covers(ix);
+  return numbers ? (p) => numbers[((questions.find((q) => q.page >= p) ?? questions.at(-1))?.part ?? 1) - 1]! : (p) => pages.filter((c) => c <= p).at(-1)!;
+}
+
 export interface SectionStart { page: number; y: number; n: number; rubric: string }
 export function sections(ix: IxDoc): SectionStart[] {
   if (!ix.series.sections) return [];
@@ -48,25 +57,36 @@ export function sections(ix: IxDoc): SectionStart[] {
 export interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
 const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
 const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
-const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
-/** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's, a part), old AH
- *  History's "(1)  Northern Britain from the Romans to AD 1000" (a section, its field), and a part's name alone, "Part 2"
- *  or "Part B" (2021's maths papers, "Attempt EITHER Part A OR Part B"): at the margin or centred, where a heading stands (headings) */
+const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, STUDY_HEAD = /^HISTORICAL\s+STUDY\s*:\s*(.+)$/iu, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
+/** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's Paper 2, a part),
+ *  "HISTORICAL STUDY: BRITISH HISTORY" (its Paper 1, a section), old AH History's "(1)  Northern Britain from the Romans
+ *  to AD 1000" (a section, its field), and a part's name alone, "Part 2" or "Part B" (2021's maths papers, "Attempt EITHER
+ *  Part A OR Part B"): at the margin or centred, where a heading stands (headings) */
 export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string; alone?: true } | null {
   let m = SECTION_HEAD.exec(text) ?? FIELD_HEAD.exec(text);
   if (m) return { kind: "section", key: m[1]!, title: m[2]! };
+  if ((m = STUDY_HEAD.exec(text))) return { kind: "section", key: m[1]!.toUpperCase(), title: m[1]! };
   if ((m = PART_ALONE.exec(text))) return { kind: "part", key: m[1]!, title: text, alone: true };
   return (m = PART_HEAD.exec(text)) ? { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! } : null;
 }
+type Line = ReturnType<typeof linesOf>[number];
+/** a part's title alone, under a section heading of its paper: a line in bold at the margin, no furniture, set over a
+ *  question's number, ending in no stop (old Higher History's Paper 1, "Church, State and Feudal Society" over Q1) */
+const titleOver = (line: Line, next: Line | undefined, x0: number, margin: number) => !!next && line.words.every((w) => w.bold && !w.furn)
+  && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
 export function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [];
+  let headed = false;                               // (a section heading read since the paper's cover, its parts' headings none)
   for (let p = 1; p < ix.pages; p++) {
-    if (COVER_TOTAL.test(ix.text(p)) || contents(ix, p)) continue;
+    if (COVER_TOTAL.test(ix.text(p))) { headed = false; continue; }
+    if (contents(ix, p)) continue;
     const lines = linesOf(ix.page(p)), W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
     lines.forEach((line, i) => {
       const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER && !(w.furn === Furn.REPEATED && w.box[0] > W * MARGIN_SIDE));   // (not the
-      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
-      const x0 = line.words[0]!.box[0], centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
+      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), x0 = line.words[0]!.box[0];   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
+      const printed = headingOf(text), titled = !printed && headed && titleOver(line, lines[i + 1], x0, margin);
+      const h = printed ?? (titled ? { kind: "part" as const, key: text.toUpperCase(), title: text } : null);
+      const centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
       if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
                                                     // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
       const { kind, key } = h, title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
@@ -78,6 +98,7 @@ export function headings(ix: IxDoc): Heading[] {
       const under: string[] = [];
       for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
       out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });
+      if (!titled) headed = kind === "section";
     });
   }
   return out;

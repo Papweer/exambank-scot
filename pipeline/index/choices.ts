@@ -3,7 +3,7 @@
 //   questions" (the questions answered by one of their alternatives are the fixed list's choice phrases: findQuestions)
 
 import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import type { Heading, SectionStart } from "./headings.ts";
+import { covers, paperOf, type Heading, type SectionStart } from "./headings.ts";
 import { COVER_TOTAL } from "./numbers.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 
@@ -56,32 +56,33 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }   // (its section
   });                                                                                                          //  read: no other rule's)
   // (G15) each question's heading above it, of a kind, by its place in the heads list
-  const at = (q: Question, kind: Heading["kind"]) => heads.filter((h) => h.kind === kind && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
+  const coverPages = covers(ix), paperAt = paperOf(ix, questions);
+  const at = (q: Question, kind: Heading["kind"]) => heads.filter((h) => h.kind === kind && paperAt(h.page) === paperAt(q.page) && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
   const groupsBy = (qs: Question[], kind: Heading["kind"]) => {
     const g = new Map<Heading | undefined, number[]>();
     for (const q of qs) (g.get(at(q, kind)) ?? g.set(at(q, kind), []).get(at(q, kind))!).push(q.q);
     return [...g].filter(([h]) => h).map(([, ns]) => ns);
   };
-  heads.forEach((h, i) => {
-    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b/i.exec(h.rubric);
-    if (h.kind !== "part" || !m) return;
-    const next = heads.slice(i + 1).find((x) => x.kind === "part" || x.kind === "section");
-    const qs = questions.filter((q) => at(q, "part") === h && (!next || q.page < next.page || (q.page === next.page && q.box[1] < next.y)));
+  heads.forEach((h, i) => {                        // ("Attempt ONE question" under a part's heading; "Answer ONE question" under a
+    const m = /\b(?:Attempt|Answer)\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b(?!\s+from\b)/i.exec(h.rubric);   //  section's,
+    if (!m || (h.kind === "section" && starts.length)) return;   //  its questions, where no "SECTION n" rule reads them: old Higher History's Paper 1)
+    const next = heads.slice(i + 1).find((x) => x.kind === "section" || (h.kind === "part" && x.kind === "part"));
+    const qs = questions.filter((q) => at(q, h.kind) === h && (!next || q.page < next.page || (q.page === next.page && q.box[1] < next.y)));
     const k = COUNTS[m[1]!.toUpperCase()]!;
     if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
   });
   for (let p = 0; p < ix.pages; p++) {           // "Attempt ONE part" (a cover's too: N5 History prints it only there,
     if (!ONE_PART.test(ix.text(p))) continue;     //  under each section), or "EITHER Part A OR Part B": its section's parts, the
-    const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));   // section named on the line above it
-    lines.forEach((line, i) => {                  //  or printed before it, else the paper's
-      if (!ONE_PART.test(line.text) || !/^Attempt\b/i.test(line.text.trim())) return;
+    const cover = coverPages.includes(p), lines = linesOf(ix.page(p)), mine = (h: { page: number }) => paperAt(h.page) === paperAt(p);   // section
+    lines.forEach((line, i) => {                  //  named on the line above it or printed before it, else the paper's (its
+      if (!ONE_PART.test(line.text) || !/^Attempt\b/i.test(line.text.trim())) return;   //  own: Higher History's Paper 2, bound before Paper 1's sections)
       const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
-      const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
-      if (!named && !sec && heads.some((h) => h.kind === "section")) return;   // (a cover's line above its sections' list: the
-      const key = named ? `n${named}` : sec ? `n${sec.key}` : "paper";            //  sections' own rubrics say, Higher 2015)
+      const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && mine(h) && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
+      if (!named && !sec && heads.some((h) => h.kind === "section" && mine(h))) return;   // (a cover's line above its sections' list:
+      const key = named ? `n${named}` : sec ? `n${sec.key}` : `paper${paperAt(p)}`;          //  the sections' own rubrics say, Higher 2015)
       if (scopes.has(key)) return;
       scopes.add(key);
-      const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
+      const inSection = (q: Question) => (key.startsWith("paper") ? mine(q) : at(q, "section")?.key === key.slice(1));
       const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];   // (N5 Modern Studies': either part, and the question all answer,
       for (const q of questions) if (inSection(q) && String(q.q) === shared) { delete q.context?.part; delete q.partKey; }   //  in neither part, though printed after the last)
       const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)) && String(q.q) !== shared);

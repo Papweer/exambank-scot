@@ -19,3 +19,6 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - Contexts are recorded only in papers with part headings.
 - Old AH History 2014's scheme regions run on past a field's last question into the title printed before the next part
   of the scheme: each field's Q5 essay and Field 10's last source question end in a field's title.
+- A question ends at the next part's heading even where its mark is printed level with that heading: Higher History
+  2021 Paper 1 Q32's "22" (its marks set by hand, `index_overrides.json`; the converter's marks check failing, and
+  coverage's for the other questions on its page, the "22" in none).

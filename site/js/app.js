@@ -80,7 +80,8 @@ const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.folder}_
 const halves = e => !!seriesOf(e).halves;                 // its scheme gives half marks (the old schemes' "(½)": course.json)
 const markStr = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);   // a mark as the schemes print it: 1½, ½
 function partOf(e, long) {                                 // " P1", " Paper 1" (" S2", " Section 2": as the series names its parts, " SC
-  const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), name = s.part_name || "Paper";   //  Biotechnology" by its
+  const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), kind = s.part_name || "Paper";   //  Biotechnology" by its
+  const name = Array.isArray(kind) ? kind[n - 1] || kind.at(-1) : kind;   // (one for all its parts, or each part's: old Higher History's "Paper 1")
   return n && s.parts >= 2 ? ` ${long ? `${name} ` : name[0]}${s.part_names?.[n - 1] || n}` : "";       //  part_names; one part: "")
 }
 function shortLabel(e) {                                   // "2026 P1 Q20", "CfE 2018 S2 Q3", "Old 2010 Q4" (yours: bank.js)

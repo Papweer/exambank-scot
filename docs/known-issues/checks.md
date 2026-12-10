@@ -30,7 +30,8 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
   rule is on the paper, missing from the comparison's copy of the print (Higher Fashion and Textile Technology 2019). Not
   read one by one.
 - An essay whose paper gives its mark only in a heading or rubric ("Each question is worth 25 marks", "SECTION 2 — 20
-  marks") fails `marks` with "no marks in the paper": old AH History 2014's Part 1 (55), Higher Philosophy 2016 Q6 and Q7.
+  marks") fails `marks` with "no marks in the paper": old AH History 2014's Part 1 (55), Higher Philosophy 2016 Q6 and Q7,
+  old Higher History 2013–14's Paper 1 (84).
   The index reads the mark right; the check looks only beside the question.
 - A hidden line counts: revised Higher Biology 2013 Q8's clipped hatching counts at full length.
 

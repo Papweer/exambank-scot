@@ -209,8 +209,10 @@ another weight only when expected. Accepted numbers run from the expected one to
 the last is a step inside a question.
 
 **Paper 2 (G3).** A series with `parts: 2` starts Paper 2 at a page (fifth or later) whose text holds `paperTwo` and
-`paperTwoWith` once Paper 1's `mcq` questions are seen, or at a restart at "1." once half of `mcq` are seen. `parts: 3`
-or more starts each part at the next restart. `course.isMcq()` says which numbers are multiple choice.
+`paperTwoWith` once Paper 1's `mcq` questions are seen, or at a restart at "1." once half of `mcq` are seen. A file
+binding its printed Paper 1 second names that cover's words in the course's vocabulary, `paperTwo` (Higher Philosophy's
+"Paper 1", Higher History's "British, European and"), for the paper and the scheme alike; its `paper_numbers` and
+`part_names` say which printed paper each part is. `parts: 3` or more starts each part at the next restart. `course.isMcq()` says which numbers are multiple choice.
 
 **Covers.** Before the first number, a page matching `cover` is skipped, and so is an answer grid's page of instructions
 (`grid`).
@@ -239,9 +241,13 @@ part's question 1 matching `ahead` starts that question.
 a later cover the numbering may restart (`sections` in `course.json` names them all). Each heading keeps its rubric.
 
 **Headings and contexts (G15).** Section and part headings, at the left half or centred, with a title and rubric. Never
-on a cover or contents page, ending in a page reference, or a "(continued)" head. In a paper with part headings, each
-question records the titles it is printed under, its `context`: the classification's unit by rule, and
-`left_out.headings`. A question its section's rubric puts in neither part has its section only.
+on a cover or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
+"(n) …" or "HISTORICAL STUDY: …"; a part heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
+section heading whose parts print no heading, a bold line alone at the margin over a question's number, ending in no
+stop, is its part's title (old Higher History's Paper 1). In a paper with part headings, each question records the
+titles it is printed under in its own printed paper, its `context`: the classification's unit by rule, and
+`left_out.headings`. The printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its
+section's rubric puts in neither part has its section only.
 
 **Choices (G14).** Where a candidate answers some of the questions, the totals read the choice:
 
@@ -249,7 +255,8 @@ question records the titles it is printed under, its `context`: the classificati
   Question 1 and ONE other from…", "any THREE from the following FOUR".
 - A section's "Attempt (any) TWO …" is that many of the section's questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections.
-- History's (G15): a part's "Attempt TWO questions"; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
+- History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
+  one of its questions; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
   marks are its answered ones, a choice as wide as the group inside it.
 - "[Now attempt either question 29(a) OR 29(b)]" and "Questions 9 and 10 each contain a choice" make alternatives, fixed
   phrases marked `choice` (`choiceNamed()`). Alternatives of different marks are a problem.

@@ -15,6 +15,12 @@ test("a course's sources, papers and series", () => {
   assert.equal(c.paperOf("modern_2023_p2_q4"), "modern_2023");
 });
 
+test("a label names each part by its own name where the series gives one for each (old Higher History)", () => {
+  const c = loadCourse("higher-history");
+  assert.equal(c.sourceLabel("old_higher_2013", 1, 3), "Higher (old) 2013 Paper 1 Q3");
+  assert.equal(c.sourceLabel("old_higher_2013", 2, 3), "Higher (old) 2013 Special Topic 1 Q3");
+});
+
 test("question ids come from the index, merged questions left out", () => {
   const c = loadCourse("higher-chemistry");
   const ids = c.ids();

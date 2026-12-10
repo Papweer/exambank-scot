@@ -119,7 +119,7 @@ A series:
 | `written_after_mcq`, `mcq_marks` | Part 1 runs on past its `mcq`; a question's worth where not 1 |
 | `ticks` | `true`: ticks printed boxes; the key is matched by words, a picture by a `key` override |
 | `label`, `name`, `short`, `tag`, `long` | Where a question is from; its name in filters; its label words |
-| `part_name`, `part_names` | What parts are called; each part's name |
+| `part_name`, `part_names` | What parts are called (one name, or each part's); each part's name. A `label` may name it, `{part_name}` |
 | `scheme_parts` | The order the scheme prints parts in, where not the paper's |
 | `halves` | Half marks |
 | `calculator` | One value or one per part; absent, allowed |

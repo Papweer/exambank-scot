@@ -127,7 +127,7 @@ interface Indexed { text: string; changes: { q: string; was: string; now: string
 
 async function index(values: Values, names: string[]): Promise<number> {
   const { indexPath } = await import("../index/write.ts");
-  const { readJson, writeIfChanged, canonical } = await import("../core/json.ts");
+  const { writeIfChanged, canonical } = await import("../core/json.ts");
   const tasks: Task[] = [], wanted = new Set(names);
   for (const c of courses(values)) {
     const course = loadCourse(c);
@@ -149,14 +149,20 @@ async function index(values: Values, names: string[]): Promise<number> {
       const course = loadCourse(r.course), got = r.detail as Indexed, file = indexPath(course, r.key);
       problems += got.problems.length;
       for (const p of got.problems) report.push(`${r.course} ${r.key}: ${p}`);
-      // the facts against the classification: its marks (its labels are the gate's), or the first write
+      // the facts against the classification: its marks (its labels are the gate's), or the first write, a question's
+      // facts written the first time it is indexed (a paper bound in later: Higher History's Paper 1)
       const classified = path.join(course.path.classification, `${r.key}_paper.json`);
-      if (fs.existsSync(classified)) {
-        for (const c of readJson<Indexed["facts"]>(classified)) {
-          const f = got.facts.find((x) => x.part === c.part && x.q === c.q);
-          if (f && shape(f) !== shape(c) && f.parts.map((p) => p.label).join() === c.parts.map((p) => p.label).join()) { factsDiffer++; report.push(`${r.course} ${r.key} ${c.part}_${c.q}: facts ${shape(f)}, the classification ${shape(c)}`); }
-        }
-      } else if (!values.check && !got.problems.length) writeIfChanged(classified, canonical(got.facts, { indent: 1 }) + "\n");
+      const was = fs.existsSync(classified) ? fs.readFileSync(classified, "utf8") : null, have: Indexed["facts"] = was === null ? [] : JSON.parse(was);
+      for (const c of have) {
+        const f = got.facts.find((x) => x.part === c.part && x.q === c.q);
+        if (f && shape(f) !== shape(c) && f.parts.map((p) => p.label).join() === c.parts.map((p) => p.label).join()) { factsDiffer++; report.push(`${r.course} ${r.key} ${c.part}_${c.q}: facts ${shape(f)}, the classification ${shape(c)}`); }
+      }
+      const added = got.facts.filter((f) => !have.some((c) => c.part === f.part && c.q === f.q));
+      if (added.length && !values.check && !got.problems.length) {
+        const all = [...have, ...added].sort((a, b) => a.part - b.part || a.q - b.q);   // (the file's own layout kept: the
+        writeIfChanged(classified, was === null ? canonical(all, { indent: 1 }) + "\n"     //  classifier's, tools/common.py save_json)
+          : JSON.stringify(all, null, 1) + (was.endsWith("\n") ? "\n" : ""));
+      }
       let now = "";
       try { now = fs.readFileSync(file, "utf8"); } catch { /* (none yet) */ }
       if (now === got.text) return;

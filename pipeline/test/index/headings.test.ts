@@ -24,3 +24,11 @@ test("a part named alone is a heading at the margin (AH Mathematics 2021) or cen
   assert.ok(headsOf("ah-history", "old_ah_2014").some((h) => h.kind === "part" && h.key === "2"));
   assert.deepEqual(headsOf("n5-design-and-manufacture", "modern_2018").filter((h) => h.kind === "part"), []);
 });
+
+test("a bold title over a question's number under a section heading with no part headings is its part's (old Higher History 2013's Paper 1)", () => {
+  const hs = headsOf("higher-history", "old_higher_2013");
+  assert.deepEqual(hs.filter((h) => h.kind === "section").map((h) => h.key), ["BRITISH HISTORY", "EUROPEAN AND WORLD"]);
+  const parts = hs.filter((h) => h.kind === "part").map((h) => h.title);
+  assert.equal(parts[0], "Church, State and Feudal Society");
+  assert.equal(parts.length, 14 + 5);              // (its contexts, then Paper 2's special topics)
+});

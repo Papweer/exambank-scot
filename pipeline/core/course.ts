@@ -21,8 +21,11 @@ export interface Series {
   id: string; folder: string; from?: number; to?: number;
   layout: "current" | "old"; parts: number; mcq: number;
   label: string; name: string; short: string;
-  tag?: string; long?: string; part_name?: string; halves?: boolean;
+  tag?: string; long?: string; part_name?: string | string[]; halves?: boolean;   // (part_name: one for all, or each part's)
   part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
+  paper_numbers?: number[];                     // the printed paper each part is, where they differ (Higher History's parts
+                                                // 1 and 2 its Paper 2 and Paper 1; old Higher's part 1 its Paper 1, the rest
+                                                // Paper 2's special topics)
   scheme_parts?: number[];                      // the order its scheme prints the parts in, part 1 first, where it is
                                                 // not the paper's (old AH History 2014: each field's Part 1 then its
                                                 // Part 2; the paper prints every field's Part 1 first)
@@ -186,7 +189,8 @@ export class Course {
   sourceLabel(paper: PaperKey, part: number, q: number): string {
     const year = /_(\d{4})$/.exec(paper)?.[1] ?? "";
     const s = this.series(paper);
-    return s.label.replaceAll("{year}", year).replaceAll("{part}", s.part_names?.[part - 1] ?? String(part)).replaceAll("{q}", String(q));
+    const name = Array.isArray(s.part_name) ? s.part_name[part - 1] : s.part_name;
+    return s.label.replaceAll("{year}", year).replaceAll("{part_name}", name ?? "Paper").replaceAll("{part}", s.part_names?.[part - 1] ?? String(part)).replaceAll("{q}", String(q));
   }
 
   /** identical questions merged: dropped id -> the id kept (classification/identical.json, stage 0's data) */

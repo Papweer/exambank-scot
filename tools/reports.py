@@ -274,7 +274,7 @@ def entries(paper, index, kept):
                 which = "1"                               # (a component's number is no paper's: AH's "Component 2:
                                                           #  question paper", its project being component 1)
             numbers = series(paper + "_paper").get("paper_numbers")   # (the printed paper each part is: Higher History's
-            if numbers:                                               #  part 1 its Paper 2, its Paper 1's essays none)
+            if numbers:                                               #  part 1 its Paper 2, part 2 its Paper 1)
                 which = str(numbers.index(int(which)) + 1) if int(which) in numbers else None
                 if which is None:
                     continue

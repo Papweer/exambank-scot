@@ -1066,7 +1066,9 @@ def question_name(e, series):
     n = (e["source"].get("section") or "").removeprefix("p")
     names = s.get("part_names") or []                      # (a part named, "Section C Biotechnology"; else numbered)
     own = names[int(n) - 1] if n.isdigit() and 0 < int(n) <= len(names) else n
-    part = f" {s.get('part_name') or 'Paper'} {own}" if n and (s.get("parts") or 1) >= 2 else ""
+    kind = s.get("part_name") or "Paper"                   # (one for all its parts, or each part's: old Higher History's
+    kind = (kind[int(n) - 1] if n.isdigit() and 0 < int(n) <= len(kind) else kind[-1]) if isinstance(kind, list) else kind   #  "Paper 1")
+    part = f" {kind} {own}" if n and (s.get("parts") or 1) >= 2 else ""
     return f"{y}{part} Question {e['source']['q']}" + (f" ({s.get('long') or s['tag']})" if s.get("tag") else "")
 
 
