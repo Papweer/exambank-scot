@@ -328,7 +328,11 @@ sections whose model carries on to it:
   first line breaks soft to its second at any step under `WRAPPED` em, with words either side of the break and a third
   line following at that step: the break shows they are one paragraph, the run that the step is a line's. Its `lf` is
   the run's mean step, so the first step's rounding does not drift down the lines (old Higher Mathematics schemes' notes, 1.5 em apart,
-  a step the text profile never counts as a line's; not a paragraph's gap after a line ending near the edge);
+  a step the text profile never counts as a line's; not a paragraph's gap after a line ending near the edge). A text's
+  lines of one size printed at exactly one step (`EVEN_STEPS` steps within `EVEN`), at least `OWN_MIN` off the
+  document's (past half its grid's rounding), keep it as their `lf`: while joining, ahead of a line at the document's
+  (a play extract's tighter lines), else once the text is whole. Its paragraphs' gaps as exact, less their lines' step,
+  set its own `ps`;
 - it starts at the section's left within `STEP_TOL`, or at its hang;
 - nothing is printed between the two lines;
 - in a multiple-choice piece, neither is a lone option letter, and the new line is not beside one.
@@ -399,6 +403,7 @@ A word space after code is the text's. A space after a script takes its base's s
   a word space is as printed.
 - **As printed** (`asPrinted`): a single space `WIDER` off a word space, beyond tracking, in an unjustified paragraph.
 - **Stray spaces.** Under `STRAY` of its letters' size, or with under `NO_ROOM` between them, it is none.
+- **Spaces together** in less room than `NARROW` of a word space: the first stands for the gap, the rest are none.
 
 ### Characters
 

@@ -24,20 +24,6 @@
    "why": "(b)'s structures printed as atoms in Times with drawn bonds between them, read as lines of letters a space apart, so the atoms stood off their bonds: each atom at its printed place (S, C, H 18.8 and 20.3 pt apart, the CH3S ion's H over and under C; H, C, S, H 16.6, 18.75, 18.7 pt apart, its H over C), the hidden hyphen before S left out (the maintainer's review of 2026-11-06)"
   }
  ],
- "old_ah_2010_p2_q7": [
-  {
-   "side": "ms",
-   "piece": "a",
-   "text": "  COOCH",
-   "runs": [
-    {
-     "font": "serif",
-     "s": "COOCH"
-    }
-   ],
-   "why": "the ester's formula, \"CH₃COOCH₂CH₃\": two space characters the scheme prints between CH₃ and COO, drawn as a 5.4 pt gap where the print shows none"
-  }
- ],
  "old_ah_2010_p2_q4": [
   {
    "side": "paper",

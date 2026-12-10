@@ -221,11 +221,17 @@ function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
 const WRAPPED = 2.0;                 // em: a soft break's next line at most this far under it (further: a gap)
 const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it
+const EVEN = 0.02;                   // pt: this many of a text's steps in a row this near each other are printed exactly, a step of
+const EVEN_STEPS = 3;                //  its own (a text's lines, of one size; its paragraphs)
+const OWN_MIN = 0.1;                 // pt: and this far from the document's, past half its grid (Higher English 2023's play extracts,
+                                     // 13.0 pt lines and 18.67 pt speeches against its 13.2 and 18.85, 4 pt adrift a page)
+const even = (v: readonly number[], n = EVEN_STEPS) => (v.length >= n && Math.max(...v) - Math.min(...v) <= EVEN ? median(v) : null);
 
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
   const style = ctx.style, letters = ctx.mcq ? recs.filter((r) => letter(r, ctx.options)) : [];
   const beside = (rec: Rec) => letters.some((l) => l !== rec && Math.abs(l.base - rec.base) <= BESIDE && l.x1 <= rec.x0 + 1);
-  type Sec = Section & { _x: number; _model: number; _ps?: number; _lf?: number };
+  type Sec = Section & { _x: number; _model: number; _ps?: number; _lf?: number; _steps: [number, number][]; _paras: [number, number][] };
+                                                      // (each printed line step and paragraph gap, with its line's size)
   const between = (a: Rec, b: Rec) => {               // (something printed between two lines over their extent)
     const x0 = Math.min(a.x0, b.x0), x1 = Math.max(a.x1, b.x1);
     if (recs.some((r) => r !== a && r !== b && a.base < r.base && r.base < b.base && r.x0 < x1 && r.x1 > x0)) return true;
@@ -261,6 +267,12 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   };
   const ownStep = (st: number, size: number) => style.steps?.find((s) => Math.abs(st - s * size) <= STEP_TOL);
   const own = (sec: Sec, rec: Rec, pred: number) => (sec._lf === undefined ? pred : layout.step(rec.runs, { ...style, lf: sec._lf }));
+  const kept = (steps: readonly [number, number][]) => {   // (the step lines of one size keep, printed exactly, off the document's)
+    const st = even(steps.map(([g]) => g)), size = steps[0]?.[1] ?? 0;
+    return st !== null && steps.every(([, s]) => s === size) && Math.abs(st - style.lf * size) >= OWN_MIN ? st / size : null;
+  };
+  const held = (sec: Sec, rec: Rec, size: number) =>   // (so from here: a paragraph's third line on would fall STEP_TOL out at the document's)
+    sec._lf === undefined && sec._steps.length ? kept([...sec._steps, [rec.base - sec.lines[sec.lines.length - 1]!.base, size]]) : null;
   const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | "own" | null => {
     const last = sec.lines[sec.lines.length - 1]!;
     if (!last.alone || last.dir !== rec.dir || last.cell !== rec.cell) return null;   // (lines in two of a table's cells are
@@ -268,7 +280,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)) || beside(rec))) return null;   // (an option's letter
                                                       // alone; an option's value starts on its letter's line: revised AH Chemistry 2013 Q10's equations)
     const st = rec.base - sec._model, at = own(sec, rec, pred), size = layout.lineSize(rec.runs, style);
-    const kind = Math.abs(st - at) <= STEP_TOL ? "line" : Math.abs(st - at - (sec._ps ?? style.ps)) <= STEP_TOL ? "para"
+    const kind = held(sec, rec, size) !== null ? "own" : Math.abs(st - at) <= STEP_TOL ? "line" : Math.abs(st - at - (sec._ps ?? style.ps)) <= STEP_TOL ? "para"
       : sec.lines.length === 1 && sec._lf === undefined && (ownStep(st, size) !== undefined || (size <= st && st < WRAPPED * size && wrapped(last, rec) && soft(sec, last, rec) && runStep(rec, st) !== null)) ? "own" : null;
     if (kind === null) return null;
     const item = rec.hang !== undefined;
@@ -289,9 +301,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         if (!kind) continue;
         if (kind === "own") {                         // (its own step from here)
           const st = rec.base - sec._model, size = layout.lineSize(rec.runs, style);
-          sec._lf = ownStep(st, size) ?? roundEven(runStep(rec, st)! / size, 4);
+          sec._lf = held(sec, rec, size) ?? ownStep(st, size) ?? roundEven(runStep(rec, st)! / size, 4);
         }
-        const fresh = kind === "para" || rec.hang !== undefined;
+        const fresh = kind === "para" || rec.hang !== undefined, gap = rec.base - sec.lines[sec.lines.length - 1]!.base;
+        if (kind === "para") sec._paras.push([gap, layout.lineSize(rec.runs, style)]);
+        else if (!fresh) sec._steps.push([gap, layout.lineSize(rec.runs, style)]);
         if (fresh) { sec._ps = kind === "line" ? 0 : style.ps; sec.paras.push(para(rec)); }
         else {
           const p = sec.paras[sec.paras.length - 1]!, isSoft = soft(sec, sec.lines[sec.lines.length - 1]!, rec);
@@ -305,13 +319,16 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         joined = true;
       }
     }
-    if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base });
+    if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base, _steps: [], _paras: [] });
   }
   for (const sec of secs) for (const l of sec.lines) if (l.own !== undefined) l.base = l.own;   // (joined by their line's
                                                       //  baseline, set on their own: a bullet 0.5 pt over its formula's no line of the text above)
   return secs.flatMap((sec) => {
     const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
+    sec._lf ??= kept(sec._steps) ?? undefined;       // (its lines all a step of their own)
+    const ps = even(sec._paras.map(([gap, size]) => gap - (sec._lf ?? style.lf) * size));
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
+    else if (ps !== null && Math.abs(ps - style.ps) >= OWN_MIN) out.ps = r2(ps);
     if (sec._lf !== undefined) out.lf = roundEven(sec._lf, 4);   // (its lines a step of their own)
     const own = out.lf === undefined ? style : { ...style, lf: out.lf };   // (its first line placed as the site sets it: at its own
     out.y = r2(first.base - layout.first(first.runs, own));               //  step, half its leading over the first line)

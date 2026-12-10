@@ -259,11 +259,16 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     for (let j = i + 1; j < chunk.length; j++) if (!sp(chunk[j]!)) { after = chunk[j]!; break; }
     const near = before !== NONE ? before : after;
     if (near !== NONE && g.size[k]! < STRAY * v.size(near)) return "";   // (a stray space set tiny: "d ays", Higher CS 2022 Q13's notes)
+    const gap = before !== NONE && after !== NONE ? (v.a0(after) - v.a1(before)) / em : null;   // (in the em it is drawn at, not its
+                                                      //  glyph's: N5 GC 2021 Q1's "Ø 20", its space printed at 5 pt)
+    if (gap !== null && gap < NO_ROOM) return "";     // (a space that takes no room: a stray one, "d ays" in 6 pt notes)
     if (!ctx.spaces || isCode(k)) return " ";
-    if (before === NONE || after === NONE || sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) return " ";
-    const gap = (v.a0(after) - v.a1(before)) / em, spaces = { ...ctx.spaces, ...(sign(before, after) ? ctx.wide ?? {} : {}) };
-                                    // (in the em it is drawn at, not its glyph's: N5 GC 2021 Q1's "Ø 20", its space printed at 5 pt)
-    if (gap < NO_ROOM) return "";                     // (a space that takes no room: a stray one, "d ays" in 6 pt notes)
+    if (gap === null) return " ";
+    if (sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) {     // (spaces together in less room than a word space's: as printed, the first
+      if (gap >= NARROW * ctx.space) return " ";      //  for all, Higher English 2023 Q9's "1–  19", two in 0.08 em)
+      return sp(chunk[i - 1]!) ? "" : spacesFor(gap, ctx.spaces) ?? "";
+    }
+    const spaces = { ...ctx.spaces, ...(sign(before, after) ? ctx.wide ?? {} : {}) };
     let best: string | null = null;
     for (const c of Object.keys(spaces)) if (best === null || Math.abs(spaces[c]! - gap) < Math.abs(spaces[best]! - gap)) best = c;
     if (best !== null && Math.abs(spaces[best]! - gap) <= SPACE_KIND) return best;
