@@ -12,7 +12,7 @@ a course left with a third of its exam or less:
 - every listening paper;
 - questions whose marks come from reading a passage or case study. The marking scheme decides, not the passage's length:
   English's RUAE, Scottish text and AH Textual Analysis; the languages' reading papers; Latin's Literary Appreciation;
-  AH Business Management's Case Study; N5 Drama's Section 2;
+  N5 Drama's Section 2;
 - essays marked as a whole against a grid or bands: English's critical essay and AH Literary Study; the languages'
   writing; Higher History's Paper 1 and AH's essays; Higher and AH Modern Studies' and RMPS's; Politics'; Higher
   Philosophy's Paper 1; Higher and AH Classical Studies' essays; all of Higher Media and Higher Drama;
@@ -45,6 +45,7 @@ Kept:
   use; a picture with its question;
 - a case study or passage that sets the scene for questions marked on the course's knowledge: N5 and Higher Business
   Management's Section 1, AH Economics' Section 1, Environmental Science's case studies, AH Biology's passage question;
+- AH Business Management's Case Study, its own booklet shown beside its questions (2019's lost for copyright);
 - extended answers marked point by point;
 - courses left with more than a third: Higher History (Paper 2), AH History, Higher Philosophy (Paper 2), AH Classical
   Studies.

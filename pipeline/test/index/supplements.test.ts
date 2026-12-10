@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { findQuestions } from "../../index/questions.ts";
-import { mentioned, missingSheets, readSupplements, refs } from "../../index/supplements.ts";
+import { sections } from "../../index/headings.ts";
+import { mentioned, missingSheets, readSupplements, refs, wholePaper } from "../../index/supplements.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -51,4 +52,12 @@ test("refs: a worksheet's heading names its question and parts (AH Engineering S
   const r = (t: string) => refs(t).map(([q, ps]) => `${q}:${ps.join(",")}`).join(" ");
   assert.equal(r("Worksheet for question 2"), "2:");
   assert.equal(r("Worksheet for question 10 (c)"), "10:c");
+});
+
+test("AH Business Management 2024: a Case Study booklet is one sheet, for every question of the section whose rubric says to read it", () => {
+  const c = loadCourse("ah-business-management"), names = buildNames(c), paper = loadDoc(c, "modern_2024_paper", names);
+  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2024_supp", names), { questions } = findQuestions(ix), asked = mentioned(ix, questions);
+  wholePaper(supp, questions, asked, sections(ix));
+  const sheets = readSupplements(supp, docMeasures(supp, names).furniture, asked);
+  assert.deepEqual(sheets.map((s) => `${s.title} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`), ["Case study p1+2+3+4+5+6+7 for 1,2,3,4,5,6"]);
 });

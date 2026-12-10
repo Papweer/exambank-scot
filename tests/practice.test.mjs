@@ -1,6 +1,6 @@
 // Practice: its setup (filters, orders, the shuffle), one at a time and as a paper, multiple choice clicked where it is
 // printed (zoomed too), the clock, marking, a set kept over a reload and shared by a link, End, the keyboard, either/or
-// questions, tick boxes and material that sets the scene.
+// questions, tick boxes, material that sets the scene and a case study's booklet.
 import { web, visit, go, until, idle, assert, openContext } from "./site.mjs";
 
 const run = (page, pick, opts) => page.evaluate(([pick, opts]) => startRun(eval(pick)(C.entries), opts), [String(pick), opts]);
@@ -362,4 +362,19 @@ web("past sets: a set marked is kept, after a reload too; Your practice counts t
   await until(page, () => BK.sets.size === 0 && !document.querySelector(".pr-past"));
   await page.click("#toasts .toast .btn");
   await until(page, () => BK.sets.size === 2 && document.querySelector(".pr-past"));
+});
+
+web("a case study's booklet: shuffled, the questions sharing it go one after another; wide, its panel takes the room the question leaves at its size, the question kept at it", { at: "ah-business-management/practice", viewport: { width: 1400, height: 900 } }, async page => {
+  const order = await page.evaluate(() => {
+    const ids = ["modern_2024_p1_q1", "modern_2024_p1_q8", "modern_2023_p1_q1", "modern_2024_p1_q2", "modern_2023_p1_q2"];
+    return together(ids.map(id => C.byId[id])).map(e => e.id);
+  });
+  assert.deepEqual(order, ["modern_2024_p1_q1", "modern_2024_p1_q2", "modern_2024_p1_q8", "modern_2023_p1_q1", "modern_2023_p1_q2"]);
+  await page.evaluate(() => startRun([C.byId.modern_2024_p1_q1], { mode: "one", name: "Case study" }));
+  await until(page, () => PR.sheet && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-sheet-fit"));
+  const got = await page.evaluate(() => {
+    const q = $(".pr-desk > .sheet"), base = Math.min(540, Math.max(340, innerWidth * 0.34));
+    return { wider: $("#pr-sheets").offsetWidth > base + 50, full: Math.abs(q.firstChild._z - state.zoom * PRINT) < 0.01 };
+  });
+  assert.deepEqual(got, { wider: true, full: true });
 });

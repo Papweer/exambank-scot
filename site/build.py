@@ -476,13 +476,14 @@ def write_sheets(course, data, order, out, off=()):
 
 def write_supps(course, data, out, off=(), gone=()):
     """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied
-    beside the course's sheets: {paper: [{n, title, for, spread, map, pages: [{src: url?v=, full, text, crop, aspect,
+    beside the course's sheets: {paper: [{n, title, for, spread, map, pages: [{src: url?v=, full, text, crop, aspect, w,
     turn, head, size}], credits}]}, but for a sheet only hidden questions use (gone: (paper, n)), and a page taken off the site (off)
     drawn as a grey box. A page's crop is what is printed with a little margin round it, as fractions of the page (a
     page of a spread keeps its edge at the fold, so its picture meets the other page's); head, where its printed
     heading is (fractions of the page: the builder prints its own over it, the paper's numbers being its own). A page
-    that is a large picture is shown from a smaller copy (src; full, the picture: view_copy); a map's (Geography's
-    Ordnance Survey maps) has its printed size in pt, for the builder's PDF of it."""
+    that is a large picture is shown from a smaller copy (src; full, the picture: view_copy); w, its crop's width as read
+    (turned upright) in pt; a map's (Geography's Ordnance Survey maps) has its printed size in pt, for the builder's PDF
+    of it."""
     out.mkdir(parents=True, exist_ok=True)
     found = {}
     for path in sorted((data / "res").glob("*-supp.json")):
@@ -512,6 +513,7 @@ def write_supps(course, data, out, off=(), gone=()):
                 pages.append({"src": url(view or name), **({"full": url(name), "px": across} if view else {}), **({"text": text} if text else {}),
                               "crop": [round(v, 4) for v in crop], **({"page": pg["page"]} if "page" in pg else {}),
                               "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
+                              "w": round((crop[3] - crop[1]) * h if (pg["turn"] or 0) % 180 else (crop[2] - crop[0]) * w, 1),
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
                                            round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {}),
                               **({"size": [pg["w"], pg["h"]]} if s.get("map") else {})})

@@ -2,7 +2,8 @@
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
 //   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)
-//   wholePaper(supp, questions, asked): a booklet its cover gives a whole paper, named by each of its questions
+//   wholePaper(supp, questions, asked, starts): a booklet its cover gives a whole paper, or a case study the sections
+//     reading it, named by each of their questions
 //   readSupplements(supp, furniture, asked) -> Sheet[] (furniture: the supplement's own, per page; asked: mentioned's)
 //   missingSheets(asked, sheets) -> each question's sheets named that the paper lacks (the index records them)
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
@@ -22,6 +23,7 @@ import { wordsIn, type IxDoc } from "./doc.ts";
 import { LETTERS, ROMANS } from "./labels.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
 import type { Credit } from "./credits.ts";
+import type { SectionStart } from "./headings.ts";
 import type { Question } from "./questions.ts";
 
 interface SheetPage { page: number; turn: number; head?: Box }
@@ -32,6 +34,8 @@ export interface Sheet { n: string; title: string; pages: SheetPage[]; for: Shee
 
 const HEADING = /^\s*(?:supplementary\s+sheets?|worksheet\s+for\s+questions?)\b/i;   // (AH Engineering Science's worksheets)
 const BOOKLET = /\b(?:Paper\s+(\d)\s*[—–-]\s*)?Supplementary\s+source\s+booklet\b/i;   // (Environmental Science's: "Paper 1 —" the whole paper's)
+const CASE_STUDY = /^\s*Case\s+Study\s*$/im, READ_STUDY = /\binformation\s+in\s+the\s+case\s+study\b/i;   // (a booklet titled so, for the sections
+                                                    // whose rubric says to read it: AH Business Management's Section 1)
 const ACK = /acknowledge?ments?\b/i;
 const CONTENTS = /\bset\s+of\s+(?:\S+\s+)?documents\s*:/i, ENTRY = /^\s*(\d+)\.\s+(\S.*?)\s*$/;   // (a pre-release booklet's cover lists its
                                                     // documents, "1. Deductions from salaries": Higher Applications of Mathematics)
@@ -229,11 +233,21 @@ function uprightOrder(ls: { text: string; box: Box }[], t: number): { text: stri
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
-/** a booklet whose cover gives it a whole paper ("Paper 1 — Supplementary source booklet"): each of that paper's questions
- *  names it, whatever its words say: they work from its case study throughout (Higher Environmental Science) */
-export function wholePaper(supp: DocModel, questions: readonly Question[], asked: Map<string, (string | null)[]>): void {
-  const paper = BOOKLET.exec(paintText(supp.page(0)))?.[1];
-  if (paper) for (const q of questions) if (q.part === Number(paper)) (asked.get(`${q.part}_${q.q}`) ?? asked.set(`${q.part}_${q.q}`, []).get(`${q.part}_${q.q}`)!).push(null);
+/** a booklet whose cover gives it a whole paper ("Paper 1 — Supplementary source booklet") or the sections whose rubric
+ *  says to read it (a "Case Study"): each of their questions names it, whatever its words say, since they work from it
+ *  throughout (Higher Environmental Science, AH Business Management) */
+export function wholePaper(supp: DocModel, questions: readonly Question[], asked: Map<string, (string | null)[]>, starts: readonly SectionStart[]): void {
+  const cover = paintText(supp.page(0)), paper = BOOKLET.exec(cover)?.[1];
+  const read = CASE_STUDY.test(cover) ? new Set(starts.filter((s) => READ_STUDY.test(s.rubric)).map((s) => s.n)) : new Set<number>();
+  for (const q of questions) {
+    if (q.part !== Number(paper) && !(q.section != null && read.has(q.section))) continue;
+    (asked.get(`${q.part}_${q.q}`) ?? asked.set(`${q.part}_${q.q}`, []).get(`${q.part}_${q.q}`)!).push(null);
+  }
+}
+
+/** an untitled sheet's title: its booklet's */
+function bookletTitle(cover: string): string {
+  return BOOKLET.test(cover) ? "Supplementary source booklet" : CASE_STUDY.test(cover) ? "Case study" : "Supplementary sheet";
 }
 
 export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], asked: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
@@ -249,7 +263,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     if (!heads.length) {
       const last = sheets[sheets.length - 1];
       if (last) { last.pages.push({ page: p, turn: t }); texts[texts.length - 1]!.push(text); }
-      else { sheets.push({ n: "1", title: BOOKLET.test(paintText(supp.page(0))) ? "Supplementary source booklet" : "Supplementary sheet", pages: [{ page: p, turn: t }], for: [], spread: false, text: "" }); texts.push([text]); }
+      else { sheets.push({ n: "1", title: bookletTitle(paintText(supp.page(0))), pages: [{ page: p, turn: t }], for: [], spread: false, text: "" }); texts.push([text]); }
       continue;
     }
     heads.forEach((head, i) => {                     // (two sheets printed on one page, each under its heading: AH 2024's 3

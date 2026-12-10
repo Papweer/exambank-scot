@@ -301,8 +301,9 @@ the setup's, as does a past set not kept.
   exam" chips. A shared set is practised whole.
 - **The timer**, as a paper: No timer (default), Less time (−20 %), Exam pace, Extra time (+25 %), from the exam's
   minutes per mark.
-- **The order**, behind More options: As sent, Shuffled (`hashOf`, `newSeed`) or Newest paper first (`newestFirst`). One
-  at a time, a mixed set offers "Multiple choice first".
+- **The order**, behind More options: As sent, Shuffled (`hashOf`, `newSeed`) or Newest paper first (`newestFirst`).
+  Shuffled, the questions chosen that share a case study or booklet go one after another where the first falls
+  (`together`). One at a time, a mixed set offers "Multiple choice first".
 - **The start bar:** the set in a line, Share and Start; held at the foot below 1024 px.
 - **Carry on.** A set left part-way is kept in `qb-practice`, written after every change and when the page is hidden
   (`prKept`, `prKeep`). A timed paper returns with its clock stopped.
@@ -383,12 +384,17 @@ Each try goes in the practice record (`noteTry`).
 The course's sheets and a question's supplementary sheets open in a side panel under the run bar; the bar keeps its
 width and what is under it moves over (`sheetsTop`).
 
+- **Width.** At least `--pr-sheet-base`. From 1024 px a supplementary sheet's panel takes the room the questions leave
+  drawn at their size, up to its pages' own width at that size (`sheetsWidth`, each page's `w` from the build). One at a
+  time it is measured with the scheme hidden and kept while the scheme shows.
+
 - **Pages.** Most of the margin cropped, all of a sheet's pages at one size.
 - **Tabs.** One per sheet, per supplementary sheet ("Sheet 1", or its own name). Away from a multiple-choice question,
   a number key opens its tab, and closes it again.
 - **Supplementary sheets.** One at a time, a question's opens by itself (`suppFollow`); closed by hand it stays closed
   for the set. The panel closes on leaving the set's pages.
-- **Sources** are tabs of the same panel, first; the button is called by what it opens (`sidesName`).
+- **Sources** are tabs of the same panel, first; the button is called by what it opens (`sidesName`): a booklet titled
+  "Case study" is "Case study".
 
 ### Sources
 

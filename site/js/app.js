@@ -364,8 +364,9 @@ const sidesOf = (id, keep = null) => {
 };
 const isSide = id => /^(supp|src):/.test(id || "");
 // what they are called together: "Sources", "Case study", "Supplementary sheet", "Sources and sheets"
-const sidesName = list => { const src = list.filter(s => s.key).flatMap(s => s.keys), n = list.filter(s => !s.key).length;
-  return src.length && n ? "Sources and sheets" : src.length ? (src.length > 1 ? "Sources" : src[0] === "source:case" ? "Case study" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
+const sidesName = list => { const src = list.filter(s => s.key).flatMap(s => s.keys), sheets = list.filter(s => !s.key), n = sheets.length;
+  return src.length && n ? "Sources and sheets" : src.length ? (src.length > 1 ? "Sources" : src[0] === "source:case" ? "Case study" : "Source")
+    : n > 1 ? "Supplementary sheets" : sheets[0].title === "Case study" ? "Case study" : "Supplementary sheet"; };   // (a case study's booklet: AH Business Management's)
 // a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
 // (a sheet's name where it has one of its own, as its questions call it: Higher Applications of Mathematics' "Honeybees")
 const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n

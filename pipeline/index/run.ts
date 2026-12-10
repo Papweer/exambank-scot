@@ -25,7 +25,8 @@ import { indexOverrides, keysAt, marksFixes, topsAt, typesAt } from "./overrides
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, handTops, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
-import { removals, startUnder } from "./removed.ts";
+import { removals, startUnder, STUDY_REMOVED } from "./removed.ts";
+import { sections } from "./headings.ts";
 import { strayNames } from "./studies.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
@@ -97,9 +98,11 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
   const named = mentioned(p.ix, questions);
-  if (supp) wholePaper(supp, questions, named);
+  if (supp) wholePaper(supp, questions, named, sections(p.ix));
   const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
+  for (const s of sheets) if (STUDY_REMOVED.test(s.text)) for (const f of s.for) gone.left.add(`${f.part ?? 1}_${f.q}`);   // (a case study
+                                                    // removed from its booklet: its questions have nothing to work from, AH Business Management 2019's)
   for (const q of questions) if (SHOWN_HERE.test(q.text) && pictured(p.doc, q)) missing.delete(`${q.part}_${q.q}`);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets);
   for (const s of sheets) { const cs = credits.sheets.get(s.n); if (cs?.length) s.credits = cs; }

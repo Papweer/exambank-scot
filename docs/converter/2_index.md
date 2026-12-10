@@ -492,7 +492,9 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
 `readSupplements(supp, paper, questions)` reads a `_supp` source:
 
 - **Booklets.** A "Supplementary source booklet" is named like a sheet; "Paper 1 — Supplementary source booklet" on its
-  cover gives it to every question of that paper.
+  cover gives it to every question of that paper. A booklet titled "Case Study" on its cover goes to every question of
+  each section whose rubric says to read "the information in the case study". Either, printing no sheet headings, is
+  one sheet with the booklet's name.
 - **Pages.** A cover (a paper code on page 0), a blank page and the acknowledgements are no sheet's (`paintText()`).
 - **Turn**: the direction most of a page's letters run.
 - **Headings** start sheets: number, title and parts from `refs()`. A page with two headings is two sheets; a
@@ -583,6 +585,7 @@ due to copyright" or "removed for copyright":
 | a picture | The question an "Image for Q9" above names, else the question holding it | Keeps its index entry and marks in the totals, marked `removed`: left out, never converted, classified or exported. A notice reaching no question is a problem |
 | questions | Nothing: no number is printed | Its part has no printed total to check and no fault in a gap in its numbers. A credit naming the gone question is none. The notice belongs to no region (`startUnder()`) |
 | neither (a passage, a case study) | Nothing: its questions stand alone | |
+| a case study, filling a supplementary booklet's sheet | The questions given the sheet | Marked `removed`, as a picture's |
 
 A scheme keeping a gone question's rows reads them as an area for no question. The phrases are constants beside the
 rule, not vocabulary, whose edits re-measure everything.

@@ -25,7 +25,7 @@ is a misreading.
   Mathematics 2024).
 - Formula place misses are along the line and in width, hardly ever in level, and drawn narrower about three times as often
   as wider: digits and closing brackets carry it.
-- Papers printed partly kerned: Higher Care 23, Higher Sociology 10, AH Business Management 8.
+- Papers printed partly kerned: Higher Care 23, Higher Sociology 10, AH Business Management 20 (2024's and 2026's schemes).
 
 ## Single questions
 
@@ -41,4 +41,6 @@ is a misreading.
   every figure, and here the print paints the bubble's white over the rule. Wants a figure marked as painted over rules.
 - AH Physics 2008 Q8's `F(E)`: the F is a separate text run at full size.
 - N5 Philosophy 2019 Q2's `layout` and Higher PE 2016 Q3's `layout` are not traced.
+- AH Business Management 2025 Q1's scheme line "the information from the case study." set 1.2 pt narrower, and 2016 Q6's
+  first line 0.6 pt wider (`layout`), not traced.
 - N5 Applications: 2019 P1 Q10's bars, 2017 P2 Q7's lost "2".

@@ -70,6 +70,16 @@ function ctxSupps() {
 }
 
 const prShuffled = (list, seed) => [...list].sort(shuffledBy(seed));
+// a set's questions sharing a case study or booklet one after another, where the first of them falls: its pages read once
+const sharedOf = e => e.sources?.includes("case") ? `case:${e.source?.paper}:${e.sources_h}` : e.supp?.length ? `supp:${e.source?.paper}:${e.supp[0]}` : null;
+function together(list) {
+  const groups = new Map(), out = [];
+  for (const e of list) {
+    const k = sharedOf(e), g = k != null && groups.get(k);
+    if (g) g.push(e); else { const fresh = [e]; out.push(fresh); if (k != null) groups.set(k, fresh); }
+  }
+  return out.flat();
+}
 
 const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the setup's filters give (Browse's filters, Practice's own choices)
 const prFiltered = () => { redraw(); renderMore(); };       // (a filter changed: the setup and the All filters window again)
@@ -91,6 +101,7 @@ function prChosen() {                                      // the setup's questi
     }
     list = list.filter(e => keep.has(e));
   } else if (+PR.count) list = list.slice(0, +PR.count);
+  if (PR.order === "shuffle") list = together(list);
   if (PR.mode === "paper") list = bySection(list);
   else if (PR.mcFirst && prMcOffered()) list = [...list.filter(e => e.type === "mcq"), ...list.filter(e => e.type !== "mcq")];   // (after choosing: the same mix)
   return list;
@@ -249,6 +260,7 @@ function drawDesk(desk) {
     fit(desk);
     zoomed();
     widthObs.observe(desk);
+    if (kind === "q") sheetsWidth();
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
   }, () => loadFailed(desk));
 }
@@ -766,7 +778,7 @@ function pastHtml() {
 function renderSheets() {
   let box = $("#pr-sheets");
   const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
-  if (!s) { box?.remove(); document.body.classList.remove("pr-sheets-open"); return; }
+  if (!s) { box?.remove(); document.body.classList.remove("pr-sheets-open"); sheetsWidth(); return; }
   if (!box) { box = document.createElement("div"); box.id = "pr-sheets"; box.className = "pr-sheets-side"; $("#app").appendChild(box); }
   document.body.classList.add("pr-sheets-open");             // (what is under the run bar moves over for it, where there is room)
   const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
@@ -782,8 +794,24 @@ function sheetsTop() {
   if (!box) return;
   const bar = $(".main .pr-runbar")?.getBoundingClientRect(), nav = $("#navbar").getBoundingClientRect().bottom;
   box.style.top = `${Math.round(Math.max(nav + 8, bar ? bar.bottom + 12 : 0))}px`;
+  sheetsWidth();
 }
 for (const type of ["scroll", "resize"]) addEventListener(type, () => { if ($("#pr-sheets")) requestAnimationFrame(sheetsTop); }, { passive: true });
+// The panel's width where the page holds both: the room the questions leave drawn at their size, up to the sheet's
+// pages at that size, never under --pr-sheet-base (a case study or a landscape sheet beside a question narrower than its
+// column). Measured from what the questions need, not the room they have, so the panel's own move changes nothing;
+// one at a time, with the scheme hidden, kept as it shows
+function sheetsWidth() {
+  const root = document.documentElement.style, box = $("#pr-sheets"), s = box && sheetOf(PR.sheet), col = $(".main :is(.pr-one, .pr-paper)");
+  if (!s?.pages?.every(p => p.w) || !col || $(".app").offsetWidth < 1024) return root.removeProperty("--pr-sheet-fit");
+  if (col.matches(".pr-one:not(.solo)")) return;
+  const qs = $$(".desk:not(.pr-msdesk) > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
+  if (!qs.length) return;
+  const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - roomOf(q.parentElement) + q._fit.w * z(q)));
+  const room = box.getBoundingClientRect().right - at.left - need - parseFloat(getComputedStyle(col).getPropertyValue("--gutter"));
+  const most = Math.max(...s.pages.map(p => p.w)) * z(qs[0]) + box.offsetWidth - $(".sp-scroll", box).clientWidth;
+  root.setProperty("--pr-sheet-fit", `${Math.floor(Math.min(room, most))}px`);
+}
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
 function sheetNote(s) {

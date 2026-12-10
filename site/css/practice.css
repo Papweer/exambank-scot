@@ -1,6 +1,7 @@
 /* The Practice page (practice.js): the setup, one question at a time, a paper with its clock, its marking against the
    marking instructions, the results, the data and relationships sheets beside the questions. */
-:root { --pr-sheet-w: clamp(340px, 34vw, 540px); }        /* the sheets panel */
+:root { --pr-sheet-base: clamp(340px, 34vw, 540px); --pr-sheet-w: max(var(--pr-sheet-base), var(--pr-sheet-fit, 0px)); }   /* the sheets panel
+   (--pr-sheet-fit: practice.js sheetsWidth) */
 
 /* ---------- the setup: what and how side by side, centred, Start in a bar under How; the set going beside the
    heading (no row of their own: the setup fits a tablet's screen) ---------- */
