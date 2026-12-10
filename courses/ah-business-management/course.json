@@ -24,20 +24,19 @@
    "sections": [
     "case",
     "knowledge"
-   ],
-   "left_out": {
-    "q": [],
-    "sections": [
-     1
-    ],
-    "why": "Section 1's questions rest on the 12-page case-study booklet, its scheme crediting points related to the case study (subjects.md)"
-   }
+   ]
   }
  ],
  "share_codes": [
   "modern"
  ],
  "exam": {
+  "case": {
+   "name": "Case study",
+   "short": "Case study",
+   "marks": 40,
+   "minutes": 85
+  },
   "knowledge": {
    "name": "Knowledge and understanding",
    "short": "Knowledge",
