@@ -255,7 +255,8 @@ in neither part has its section only.
 
 - Named lists anywhere in the paper: "EITHER Question a OR Question b", "Attempt ONE question from Q2, Q3…", "Attempt
   Question 1 and ONE other from…", "any THREE from the following FOUR".
-- A section's "Attempt (any) TWO …" is that many of the section's questions. "Attempt EITHER Section 2 OR Section 3" is
+- A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
+  questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections.
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
   one of its questions; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
@@ -321,6 +322,9 @@ neighbours holding five or more.
   restart at 1 in the order `scheme_parts` gives, or after its own "Section" heading. At a restart, a page opening with
   a "Part n" line among its first `HEAD_LINES` over the part's first question is none of the part before's (old AH
   History 2014's field titles).
+- A further part with no rows: the block under its own heading, its printed name opening a line ("Section 2 – CRITICAL
+  ESSAY", `ownHeading()`), to its paper's end, is one scheme for all its questions (`shared`). It ends the part before
+  there, and is kept as a marking principle titled by the heading that each of the part's questions takes.
 
 **Written areas** (`writtenRows()`): numbers in the left 16%, at the page's text size, under no notes' heading
 (`inNotes()`), nothing to their left, from the expected one to 2 past it, never past the part's last question.
@@ -482,8 +486,9 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   the scheme's first number or sum, or the scheme prints none; several are summed when they equal its sum. A paper mark
   is a first sub-part's when the scheme prints there its parent's total, or the total with later unprinted rows. A
   parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. Otherwise the part is null
-  with a problem. "q" with no mark takes the printed total, else its rubric's worth or, alone in its section, its
-  section heading's marks (`worthEach()`), and is recorded `marks_apart`. A `marks` override wins.
+  with a problem. "q" with no mark takes the printed total, else its rubric's worth, else its section heading's marks
+  (`worthEach()`): a section of one question, or each question of a section a choice of k spans, its marks over k. It
+  is recorded `marks_apart`. A `marks` override wins.
 - **The question's marks**: its parts' sum, or one alternative's (`answered()`). Alternatives of different marks, and a
   written question of no marks, are problems.
 - **Totals**: in the old layout, totals printed under each question must equal its marks, in each part printing any. A
@@ -556,7 +561,7 @@ Every line is placed or listed as a problem.
 - **References**: a line starting left of 0.2 W with a reference starts an entry, read by one grammar (`reference()`):
   - locators: "Paper 1", "Section 2", "Part D";
   - what it names: a question ("Question 9B", "Q4B"); material by its question's number ("Diagram Q5"); material of its
-    own label ("Source A", "Document 2"); a sheet;
+    own label ("Source A", "Document 2", "Passage 1"); a sheet;
   - parts ("(b) and (c)"), a picture's place ("(Top image)"), and a label before a tab, dash or colon. The rest is the
     credit.
 
@@ -572,7 +577,8 @@ Every line is placed or listed as a problem.
   no question holds it, material is the sheet's. Nothing found is a problem, except a question lost for copyright.
 - **Which question, where several**: the one whose words the credit shares most; then the one printing a picture for a
   picture's credit; then the section the page closes. A tie is a problem. Named parts must be the question's. A picture
-  credit on a question with no picture (`pictured()`) is a problem.
+  credit (one naming an image or photo outside a quoted title) on a question with no picture (`pictured()`) is a
+  problem.
 - `credit_overrides.json` moves a credit the paper numbers wrongly, or places one printed without its number or
   reference: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13", "why": "…"}}}`. An entry without its why stops the index;
   one moving nothing is a problem.

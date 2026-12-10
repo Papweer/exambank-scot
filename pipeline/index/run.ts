@@ -48,17 +48,19 @@ export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questio
   return out;
 }
 
-/** the written questions no scheme area was found for: nothing else tells (old Higher Mathematics 2009 lost all of its,
- *  each still with its marks from the paper) */
-export function unschemed(course: Pick<Course, "isMcq">, paper: string, questions: readonly { part: number; q: number }[], written: readonly { part: number; q: number; regions: readonly unknown[] }[]): string[] {
-  return questions.filter((q) => !course.isMcq(paper, q.part, q.q) && !written.some((w) => w.part === q.part && w.q === q.q && w.regions.length)).map((q) => `${paper} ${q.part}_${q.q}: no scheme found`);
+/** the written questions no scheme area was found for, their part's shared one neither: nothing else tells (old Higher
+ *  Mathematics 2009 lost all of its, each still with its marks from the paper) */
+export function unschemed(course: Pick<Course, "isMcq">, paper: string, questions: readonly { part: number; q: number }[], written: readonly { part: number; q: number; regions: readonly unknown[] }[],
+  shared: readonly { part: number; regions: readonly unknown[] }[] = []): string[] {
+  return questions.filter((q) => !course.isMcq(paper, q.part, q.q) && !written.some((w) => w.part === q.part && w.q === q.q && w.regions.length)
+    && !shared.some((x) => x.part === q.part && x.regions.length)).map((q) => `${paper} ${q.part}_${q.q}: no scheme found`);
 }
 
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
-  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], start: { page: 0, y: Infinity } };
+  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], shared: [], start: { page: 0, y: Infinity } };
   const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
   if (gone.notices.length) {                         // (a removed question's notice is no region's: those it opens start under it)
     const above = (r: Region, y: number) => wordsIn(p.ix.page(r.page), [r.rect[0], r.rect[1], r.rect[2], y - 1]).some((w) => strip(w.text) && !w.furn);
@@ -118,13 +120,20 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     from: { page: written[kept - 1]!.regions.at(-1)!.page, y: written[kept - 1]!.regions.at(-1)!.rect[3] },        //  the index file is
     to: { page: written[kept]!.regions[0]!.page, y: written[kept]!.regions[0]!.rect[1] } } : undefined;            //  being written)
   const principles = ms && !course.series(paper).mcq ? readPrinciples(ms.ix, scheme.start, questions, new Map([...parts].map(([k, v]) => [k, v.parts])), p.ix, after) : null;
-  const given = typesAt(indexOverrides(course), paper);
+  const given = typesAt(indexOverrides(course), paper), types = [...principles?.types ?? []];
+  for (const x of scheme.shared) {                   // (a part's scheme printed once: a principle each of its questions takes)
+    let c = 65;
+    while (types.some((t) => t.n === String.fromCharCode(c))) c++;
+    const n = String.fromCharCode(c);
+    types.push({ n, title: x.title, regions: x.regions });
+    for (const q of questions) if (q.part === x.part) principles?.used.set(`${q.part}_${q.q}`, [...principles.used.get(`${q.part}_${q.q}`) ?? [], n]);
+  }
   for (const q of questions) {
     const k = `${q.part}_${q.q}`, u = principles?.used.get(k), by = given.get(k);
     if (by) q.principles = [...(u ?? []).filter((n) => n === GENERAL_N), ...by]; else if (u) q.principles = u;
   }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
-    principles: principles?.types,
+    principles: types.length ? types : undefined,
     credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
@@ -136,7 +145,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

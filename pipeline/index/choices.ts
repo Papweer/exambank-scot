@@ -48,7 +48,7 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }
       return;
     }
-    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b)/i.exec(s.rubric);   // (not History's
+    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b(?!\s+the\s+following\b))/i.exec(s.rubric);   // (not History's
                                                     // "one question from the Part you have chosen": its own rule, below)
     if (!m) return;
     const qs = questions.filter((q) => q.section === s.n && !paired.has(`${q.part}|${q.q}`));
@@ -64,7 +64,7 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     return [...g].filter(([h]) => h).map(([, ns]) => ns);
   };
   heads.forEach((h, i) => {                        // ("Attempt ONE question" under a part's heading; "Answer ONE question" under a
-    const m = /\b(?:Attempt|Answer)\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b(?!\s+from\b)/i.exec(h.rubric);   //  section's,
+    const m = /\b(?:Attempt|Answer)\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b(?!\s+from\b(?!\s+the\s+following\b))/i.exec(h.rubric);   //  section's,
     if (!m || (h.kind === "section" && starts.length)) return;   //  its questions, where no "SECTION n" rule reads them: old Higher History's Paper 1)
     const next = heads.slice(i + 1).find((x) => x.kind === "section" || (h.kind === "part" && x.kind === "part"));
     const qs = questions.filter((q) => at(q, h.kind) === h && (!next || q.page < next.page || (q.page === next.page && q.box[1] < next.y)));

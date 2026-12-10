@@ -92,8 +92,9 @@ function printedTotals(ix: IxDoc, parts: number[]): Map<number, number> {
 /** what a rubric says each question is worth ("Answer ONE question. Each question is worth 20 marks.": old Higher
  *  History's Paper 1, old AH History's Part 1 essays, whose numbers print none), for each question of the part it is
  *  printed in, under it; and a section's heading's marks for its one question ("SECTION 2 — KNOWLEDGE AND DOUBT — 20
- *  marks": Higher Philosophy 2016's essays): "part_q" -> marks */
-function worthEach(ix: IxDoc, questions: readonly Question[]): Map<string, number> {
+ *  marks": Higher Philosophy 2016's essays), or for each of its questions where the candidate chooses k of them all, its
+ *  marks over k ("SECTION 2 — CRITICAL ESSAY — 20 marks / Attempt ONE question": Higher English): "part_q" -> marks */
+function worthEach(ix: IxDoc, questions: readonly Question[], choices: readonly Choice[]): Map<string, number> {
   const said: { page: number; y: number; marks: number }[] = [], out = new Map<string, number>();
   for (let p = 0; p < ix.pages; p++) for (const w of ix.page(p).words) if (/^Each$/.test(w.text)) {
     const line = ix.page(p).words.filter((o) => Math.abs((o.box[1] + o.box[3]) / 2 - (w.box[1] + w.box[3]) / 2) < 3 && o.box[0] >= w.box[0]).sort((a, b) => a.box[0] - b.box[0]).map((o) => o.text).join(" ");
@@ -108,7 +109,9 @@ function worthEach(ix: IxDoc, questions: readonly Question[]): Map<string, numbe
   const heads = headings(ix).filter((h) => h.kind === "section"), after = (q: Question, h: { page: number; y: number }) => q.page > h.page || (q.page === h.page && q.box[1] > h.y);
   heads.forEach((h, i) => {
     const next = heads[i + 1], mine = questions.filter((q) => after(q, h) && (!next || !after(q, next)));
-    if (h.marks && mine.length === 1 && !out.has(`${mine[0]!.part}_${mine[0]!.q}`)) out.set(`${mine[0]!.part}_${mine[0]!.q}`, h.marks);
+    if (!h.marks || !mine.length) return;
+    const ns = mine.map((q) => q.q), c = mine.length === 1 ? { k: 1 } : choices.find((c) => c.part === mine[0]!.part && c.of.length === ns.length && c.of.every((g) => g.length === 1 && ns.includes(g[0]!)));
+    if (c && h.marks % c.k === 0) for (const q of mine) if (!out.has(`${q.part}_${q.q}`)) out.set(`${q.part}_${q.q}`, h.marks / c.k);
   });
   return out;
 }
@@ -135,7 +138,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
   const lastOf = new Map(questions.map((q) => [q.part, q.q])), alone = (q: Question) => questions.filter((o) => o.part === q.part).length === 1;
   const totalled = new Set(questions.filter((q) => !modern && (q.q !== lastOf.get(q.part) || alone(q)) && paperNumbers(ix, q.regions, column, true).length).map((q) => q.part));   // (the
                                                     // sections printing totals under their questions: old Higher Biology's C, not its B)
-  const worth = worthEach(ix, questions), out: QuestionFacts[] = [];
+  const worth = worthEach(ix, questions, choices), out: QuestionFacts[] = [];
   for (const e of questions) {
     if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { const m = ix.series.mcq_marks ?? 1; out.push({ part: e.part, q: e.q, type: "mcq", marks: m, parts: [{ label: "q", marks: m }] }); continue; }
     const key = `${e.part}_${e.q}`, entry = parts.get(key), indexed = entry?.parts ?? [], labels = indexed.map((p) => p.label);

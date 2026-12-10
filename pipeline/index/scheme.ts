@@ -1,6 +1,6 @@
 // A marking scheme's multiple-choice key and each written question's scheme area
 // (docs/converter/2_index.md, "The scheme").
-//   readScheme(ms, paperQuestions) -> { key: [n, letter][], written: SchemeQuestion[] }
+//   readScheme(ms, paperQuestions) -> { key: [n, letter][], written: SchemeQuestion[], shared: Shared[] }
 // The key: a page's "N." followed on its line by a lone option letter; the page holding most of it, and the pages
 // either side of it while it is incomplete and they hold five or more. Written rows begin at the page heading the vocabulary names ("Marking
 // Instructions for each Question"), or after the general principles; each question's area runs from its number in the
@@ -26,6 +26,9 @@ export interface SchemeQuestion {
   part: number; q: number; page: number; y: number; regions: Region[]; head: Region | null;
   ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
 }
+
+/** a part's scheme printed once for all its questions, under the part's own heading */
+export interface Shared { part: number; title: string; regions: Region[] }
 
 const HEAD_LINES = 4;                // lines at most a part's heading at a page's top prints over its first question
 const PART_LINE = /^Part\s+\p{Nd}{1,2}$/u;
@@ -102,6 +105,20 @@ function tableAfter(ix: IxDoc, cover: number): number | null {
   return null;
 }
 
+
+/** a part's own heading after a place and before a page, its printed name opening a line ("Section 2 – CRITICAL ESSAY"):
+ *  its place and the title after the name, sentence case */
+function ownHeading(ix: IxDoc, part: number, after: { page: number; y: number }, end: number): { page: number; y: number; title: string } | null {
+  const s = ix.series, word = Array.isArray(s.part_name) ? s.part_name[part - 1] : s.part_name;
+  if (!word) return null;
+  const name = new RegExp(`^${word}\\s+${s.part_names?.[part - 1] ?? part}\\s*[—–−-]\\s*(.+?)(?:\\s*[—–−-]\\s*\\p{Nd}+\\s+marks)?$`, "iu");
+  for (let p = after.page; p < end; p++) for (const l of linesOf(ix.page(p))) {
+    const m = name.exec(l.text.trim());
+    if (!m || (p === after.page && l.y <= after.y) || l.words[0]!.box[0] > ix.page(p).w * 0.5) continue;
+    return { page: p, y: l.y, title: m[1]![0]!.toUpperCase() + m[1]!.slice(1).toLowerCase() };
+  }
+  return null;
+}
 
 /** the first page from a place on that says "Paper 2" */
 function headedPaper(ix: IxDoc, from: number): number | null {
@@ -237,12 +254,13 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
 
 /** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
  *  else the first question's number (the principles before it: principles.ts) */
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean }[]): { key: [number, string][]; written: SchemeQuestion[]; start: { page: number; y: number } } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && alternativesOf(ms.course, q)).map((q) => q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
   let written: SchemeQuestion[], first = { page: 0, y: Infinity };
+  const shared: Shared[] = [];
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
     const mixed = two && ms.series.written_after_mcq;   // (Paper 1 runs on written: Paper 2's rows after its last, as a further section's)
@@ -319,10 +337,21 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       } else {                                      // (a scheme naming no part: each numbered from 1 again after the one
         c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y });   // before's last, old AH History 2014)
         const cut = c[0]?.regions[0];
-        if (!cut) break;
-        const lines = linesOf(ms.page(cut.page)).filter((l) => l.y < cut.rect[1]);   // (a page opening with the part's heading,
-        const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
-        stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
+        if (cut) {
+          const lines = linesOf(ms.page(cut.page)).filter((l) => l.y < cut.rect[1]);   // (a page opening with the part's heading,
+          const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
+          stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
+        } else {                                    // (no rows: the block under its own heading to its paper's end, the
+          const end = covers[k + 1] ?? ms.pages, own = ownHeading(ms, part, { page: b.page, y: b.y }, end);   //  scheme of each of its
+          if (!own) break;                          //  questions, Higher English's essays' grid)
+          stop = { page: own.page, y: own.y - 2 };
+          const regions: Region[] = [];
+          for (let p = own.page; p < end; p++) {
+            const pg = ms.page(p), r: Region = { page: p, rect: [0, p === own.page ? stop.y : pg.top, pg.w, pg.bottom] };
+            if (!empty(ms, p, r.rect, false)) regions.push(r);
+          }
+          shared.push({ part, title: own.title, regions });
+        }
       }
       if (b && stop) b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
         .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))
@@ -333,6 +362,6 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     first = heading !== undefined ? { page: heading, y: Infinity } : written.length ? { page: written[0]!.page, y: written[0]!.y }
       : { page: startIn(0, covers[1] ?? ms.pages), y: Infinity };
   }
-  return { key: [...key].sort((a, b) => a[0] - b[0]), written, start: first };
+  return { key: [...key].sort((a, b) => a[0] - b[0]), written, shared, start: first };
 }
 

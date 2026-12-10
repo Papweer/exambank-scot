@@ -30,6 +30,7 @@ test("credits: a reference read by one grammar, its locators, what it names and 
   assert.deepEqual(read("Question 10.A – Water Footprint"), { q: 10, letter: "A", qText: "Question 10.A", end: " – Water Footprint" });
   assert.equal(read("Question 1\tImage 1: Image is taken")!.material, undefined);   // (never across the tab: the credit's own label)
   assert.equal(read("Case Study — Logo — Monzo")!.material!.kind, "case study");
+  assert.deepEqual(read("Passage 1 – Article is adapted")!.material, { kind: "passage", label: "1", text: "Passage 1" });
   assert.equal(read("Case study of a business"), null);                           // (material without a label needs a separator)
   assert.equal(read("Image 2: George Sultan/Pexels.com"), null);                  // (an image opens no reference)
   assert.equal(read("question paper, and seek permissions."), null);
