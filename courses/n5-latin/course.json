@@ -1,0 +1,54 @@
+{
+ "id": "n5-latin",
+ "name": "National 5 Latin",
+ "level": "National 5",
+ "subject": "Latin",
+ "family": "languages",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "N5 {year} Paper {part} Q{q}",
+   "name": "N5 (2017 on)",
+   "short": "N5 2017–",
+   "paper_sections": [
+    "literary",
+    "translating"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "Translating"
+  }
+ },
+ "exam": {
+  "literary": {
+   "name": "Literary appreciation",
+   "short": "Literary appreciation",
+   "marks": 40,
+   "minutes": 80
+  },
+  "translating": {
+   "name": "Translating",
+   "short": "Translating",
+   "marks": 40,
+   "minutes": 60
+  }
+ },
+ "exam_format": 2027
+}

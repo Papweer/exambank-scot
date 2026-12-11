@@ -27,7 +27,7 @@ cannot give whole (`Course.leftOut`):
 | Accounting (N5, Higher, AH) | As above |
 | Dance (N5, Higher) | The candidate's own dancing and chosen works |
 
-Not in the bank yet: Latin (N5, Higher, AH); the languages (French, German, Spanish, Italian, Chinese
+Not in the bank yet: the languages (French, German, Spanish, Italian, Chinese
 Languages, Urdu, Gaelic (Learners), ESOL, Gàidhlig), their listening left out; Higher and AH Modern Studies and RMPS;
 Politics; Drama (N5, Higher); Higher Media.
 
@@ -40,8 +40,10 @@ Kept:
 - a case study or passage the questions are marked on, its own booklet shown beside them: AH Business Management's Case
   Study (2019's lost for copyright); N5 and Higher English's reading passages and Scottish text extracts, with the lines
   each question names (Higher's 2017 and 2018 reading passages lost for copyright; N5's printed in its paper), AH
-  English's Textual Analysis texts;
+  English's Textual Analysis texts; N5, Higher and AH Latin's prescribed texts, a sheet each author, with the lines
+  each question names;
 - extended answers marked point by point;
+- a passage translated whole, the scheme's blocks its parts: N5, Higher and AH Latin's Translating;
 - essays marked against a grid or bands, each criterion its own mark (`essays` in `course.json`), or the question's
   marks where the grid sets no split: Higher History's Paper 1, AH History, Higher Philosophy's Paper 1, Higher and AH
   Classical Studies, Higher Sociology, N5 and Higher English's critical essays, AH English's Literary Study.

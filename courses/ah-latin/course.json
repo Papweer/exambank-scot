@@ -1,0 +1,53 @@
+{
+ "id": "ah-latin",
+ "name": "Advanced Higher Latin",
+ "level": "Advanced Higher",
+ "subject": "Latin",
+ "family": "languages",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "AH {year} Paper {part} Q{q}",
+   "name": "AH (2018 on)",
+   "short": "AH 2018–",
+   "paper_sections": [
+    "literary",
+    "translating"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "Translating"
+  }
+ },
+ "exam": {
+  "literary": {
+   "name": "Literary appreciation",
+   "short": "Literary appreciation",
+   "marks": 60,
+   "minutes": 105
+  },
+  "translating": {
+   "name": "Translating",
+   "short": "Translating",
+   "marks": 60,
+   "minutes": 90
+  }
+ }
+}

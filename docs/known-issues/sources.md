@@ -29,6 +29,7 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
 | N5 Practical Cookery | 2015-17 |
 | N5 Media | 2015 |
 | Higher Photography | 2021's supplementary sheet (its paper prints the pictures) |
+| N5, Higher and AH Latin | N5 2014-16, Higher 2016 and 2018, AH 2016-17 (only their schemes). Higher 2015's paper cites an older edition of the prescribed text: its Virgil, Pliny and Cicero page numbers stand 1-3 pages off the booklet's |
 
 ## Pages and questions lost
 
@@ -50,6 +51,7 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
 - None before 2022 for the Biology and Chemistry courses, Higher and AH Computing Science, Graphic Communication, and N5 and AH
   Design and Manufacture; none for the old and Revised series but old Higher Physics 2007 and old AH Mathematics 2014. Old Higher
   Geography has none before 2015.
+- None before 2023 for N5 and AH Latin, nor for Higher Latin but 2019.
 - 2026's are not published for physics, Computing Science, AH Mathematics, Geography, History, Environmental Science, Classical
   Studies and Higher Administration and IT.
 - N5 Computing Science's 2016-2019 reports are not yet read into `reports/prose.json`. The Biology reports of 2022-2023 are
