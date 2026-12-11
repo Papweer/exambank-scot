@@ -61,12 +61,11 @@ const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sec
 const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("src:") ? sourceById(id) : C.sheets.find(s => s.id === id);
 // the sources and supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's
 // (as a paper)
+const prShown = () => { const R = PR.run; return !R || state.arg !== "do" ? [] : (R.mode === "one" ? [R.items[R.i]] : R.items).filter(Boolean).map(it => ({ id: it.id, keep: withRevealed(it.id, it.parts) })); };
 function ctxSupps() {
-  const R = PR.run;
-  if (!R || state.arg !== "do") return [];
-  const seen = new Set(), its = R.mode === "one" ? [R.items[R.i]] : R.items;   // (a case study several share, one's copy: the
+  const seen = new Set();                                  // (a case study several share, one's copy: the
   const same = s => s.n === "case" ? `${s.paper}:${C.byId[s.q].sources_h}` : s.id;   //  paper's, each question holding it)
-  return its.filter(Boolean).flatMap(it => sidesOf(it.id, withRevealed(it.id, it.parts))).filter(s => !seen.has(same(s)) && seen.add(same(s)));
+  return prShown().flatMap(it => sidesOf(it.id, it.keep)).filter(s => !seen.has(same(s)) && seen.add(same(s)));
 }
 
 const prShuffled = (list, seed) => [...list].sort(shuffledBy(seed));
@@ -797,7 +796,7 @@ function renderSheets() {
   const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs([...C.sheets.map(x => [x.id, esc(x.title)]), ...supps.map(x => [x.id, esc(suppShort(x, years))])], PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
+      ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s, prShown())}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
   sheetsTop();
 }
 // The panel's top: under the run bar, which keeps its width, following it as it sticks

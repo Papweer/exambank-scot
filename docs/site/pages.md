@@ -410,6 +410,10 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
   of whose parts has `material` has it open.
+- **The lines a question names** (its `lines`, the parts drawn's) are marked on its passage with a highlighter band,
+  on a sheet's pages or its extract, once the question is in (`lineBoxes`, `fillLines`, `fillSource`), and what scrolls
+  the passage brings the first a quarter of the way down (`toLines`): Practice's panel (the question shown, or every
+  question of a paper), Browse's window and the question's page in full screen.
 - **Drawn as printed** (`drawSource`), zooming as a question does.
 - **In a built paper** each question's sources print above it; one a part names (`part`) prints above that part and goes
   with it.

@@ -1,6 +1,6 @@
 // Practice: its setup (filters, orders, the shuffle), one at a time and as a paper, multiple choice clicked where it is
 // printed (zoomed too), the clock, marking, a set kept over a reload and shared by a link, End, the keyboard, either/or
-// questions, tick boxes, material that sets the scene and a case study's booklet.
+// questions, tick boxes, material that sets the scene, a case study's booklet and the lines a question names in its passage.
 import { web, visit, go, until, idle, assert, openContext } from "./site.mjs";
 
 const run = (page, pick, opts) => page.evaluate(([pick, opts]) => startRun(eval(pick)(C.entries), opts), [String(pick), opts]);
@@ -389,4 +389,13 @@ web("an essay is marked by its scheme's criteria, each band of a bar its own; ma
              marked: PR.run.pgot[e.id], score: prScore(it), of: prOf(it), above: !$(".pr-gutter") && bars[0].getBoundingClientRect().bottom < $(".pr-msdesk").getBoundingClientRect().top };
   });
   assert.deepEqual(got, { bars: true, bands: true, marked: { c2: 6 }, score: 6, of: 8, above: true });
+});
+web("the lines a question names are marked on its passage, a sheet's page or its extract, and scrolled to", { at: "higher-english/practice" }, async page => {
+  for (const id of ["modern_2015_p1_q8", "modern_2015_p2_q14"]) {
+    await page.evaluate(id => startRun([C.byId[id]], { mode: "one" }), id);
+    await until(page, id => PR.run?.items[0]?.id === id && document.querySelector("#pr-sheets .ln-mark"), id, "the lines marked");
+    await idle(page);
+    assert.deepEqual(await page.evaluate(() => { const b = $(".pr-sheets-body").getBoundingClientRect(), m = $("#pr-sheets .ln-mark").getBoundingClientRect();
+      return { marks: $$("#pr-sheets .ln-mark").length, shown: m.top >= b.top && m.bottom <= b.bottom, moved: $(".pr-sheets-body").scrollTop > 0 }; }), { marks: 1, shown: true, moved: id.includes("_p1_") }, id);
+  }
 });

@@ -363,6 +363,40 @@ const sidesOf = (id, keep = null) => {
   return open ? list.map(s => ({ ...s, closed: open === 1 })) : [];
 };
 const isSide = id => /^(supp|src):/.test(id || "");
+// The lines the questions shown name in a passage beside them (a question's `lines`: those of the parts drawn, shown:
+// [{id, keep}]), as boxes on it: on a sheet's page ({page, rect}, fractions of the page) or on a source's extract
+// ({piece, rect}, its pt)
+const lineBoxes = (shown, s) => shown.flatMap(({ id, keep }) => {
+  const e = C.byId[id], drawn = l => !l.part || !keep || keep.some(k => k === l.part || k.startsWith(`${l.part}.`) || l.part.startsWith(`${k}.`));
+  if (s.key ? s.q !== id : e?.source?.paper !== s.paper) return [];
+  return (C.q[id]?.lines || []).filter(drawn).flatMap(l => l.boxes.filter(b => s.key ? s.keys.includes(b.piece) : b.sheet === s.n));
+});
+const lineMark = r => `<i class="ln-mark" style="left: ${100 * r[0]}%; top: ${100 * r[1]}%; width: ${100 * (r[2] - r[0])}%; height: ${100 * (r[3] - r[1])}%"></i>`;
+// a sheet's pages drawn (sheetPages): its lines marked once the questions shown are in, and scrolled to
+function fillLines(frame) {
+  const shown = JSON.parse(frame.dataset.shown), s = suppById(frame.dataset.sheet);
+  delete frame.dataset.shown;
+  need(shown.map(x => x.id)).then(() => {
+    const imgs = $$(".sp-img", frame);
+    if (!frame.isConnected) return;
+    for (const m of lineBoxes(shown, s)) imgs[m.page]?.querySelector("img").insertAdjacentHTML("afterend", lineMark(m.rect));
+    toLines(frame);
+  }, () => {});
+}
+// The first of them in view in what scrolls the passage, a quarter of the way down, and kept there as the passage is
+// sized again (a panel fitting its width), until the reader moves it
+function toLines(root) {
+  const m = $(".ln-mark", root);
+  let box = m?.parentElement;
+  while (box && box !== document.body && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  if (!box || box === document.body) return;
+  const put = () => { box.scrollTop += m.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 4; };
+  const held = new ResizeObserver(put), moves = ["wheel", "pointerdown", "touchstart", "keydown"];
+  const free = () => { held.disconnect(); for (const t of moves) box.removeEventListener(t, free); };
+  held.observe(root);
+  for (const t of moves) box.addEventListener(t, free, { passive: true });
+  put();
+}
 // what they are called together: "Sources", "Case study", "Supplementary sheet", "Sources and sheets"
 const sidesName = list => { const src = list.filter(s => s.key).flatMap(s => s.keys), sheets = list.filter(s => !s.key), n = sheets.length;
   return src.length && n ? "Sources and sheets" : src.length ? (src.length > 1 ? "Sources" : src[0] === "source:case" ? "Case study" : "Source")
@@ -405,6 +439,7 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
   for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l);
   for (const img of n.querySelectorAll("img[data-full]")) fullObs.observe(img);
   for (const d of n.matches(".src-desk") ? [n] : n.querySelectorAll(".src-desk")) fillSource(d);
+  for (const f of n.matches(".sp-frame[data-shown]") ? [n] : n.querySelectorAll(".sp-frame[data-shown]")) fillLines(f);
 } }).observe(document.body, { childList: true, subtree: true });
 // a source's desk (sheetPages') drawn once its question is in, at the questions' zoom within its width, fitted again
 // as that changes
@@ -416,11 +451,16 @@ function fillSource(desk) {
   const s = sourceById(desk.dataset.src);
   if (!s || desk.firstChild) return;
   need([s.q]).then(() => {
-    const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]);
+    const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]), marks = lineBoxes(JSON.parse(desk.dataset.shown || "[]"), s);
     if (!desk.isConnected || desk.firstChild || !keys.length) return;
-    for (const k of keys) sheetInto(desk, drawSource(q, k), { pad: 16 });   // (one after another: SRC_STACK)
+    for (const k of keys) {                                // (one after another: SRC_STACK)
+      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0);
+      d.el.insertAdjacentHTML("beforeend", marks.filter(m => m.piece === k).map(({ rect: [a, b, c, e] }) => lineMark([(a - x0) / d.w, b / d.h, (c - x0) / d.w, e / d.h])).join(""));
+      sheetInto(desk, d, { pad: 16 });
+    }
     fit(desk);
     srcObs.observe(desk);
+    toLines(desk);
   }, () => loadFailed(desk, "source"));
 }
 // A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
@@ -455,10 +495,12 @@ const sheetPage = s => (pg, k) => {
 // their words. A large picture's pixels across (px) let it zoom further (zoom.js docMax). Its zoom, Back to its size,
 // is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be.
 // Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
-// ("Source B" and its photograph's licence)
-const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-frame"><button class="zm-reset" data-zm="docreset" hidden title="Reset zoom"></button>
+// ("Source B" and its photograph's licence). On it, the lines the questions shown name (shown: [{id, keep}]: fillLines,
+// fillSource)
+const sheetPages = (s, shown = []) => { const lines = shown.length ? ` data-shown="${esc(JSON.stringify(shown))}"` : "";
+  return s.key ? `<div class="desk src-desk" data-src="${s.id}"${lines}></div>` : `<div class="sp-frame"${s.id?.startsWith("supp:") ? ` data-sheet="${s.id}"${lines}` : ""}><button class="zm-reset" data-zm="docreset" hidden title="Reset zoom"></button>
   <div class="sp-scroll"><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
-  s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`;
+  s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`; };
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);

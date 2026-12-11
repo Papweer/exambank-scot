@@ -429,6 +429,9 @@ out, and the kept one lists them (`also_in`).
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A piece holding a formula stops the export.
+- **Line references** (`lineBoxes`): the index's `lines` as boxes on the passage the site draws: on its extract
+  (`source:case`, the piece's pt through its `source`) or on a page of its sheet (fractions of the page). One on neither
+  stops the export.
 - **Essays** (`essays`): a whole question matching a `course.json` `essays` entry by marks, series and years gets its
   `criteria`, as does its index entry ([../courses/adding_a_course.md](../courses/adding_a_course.md#2-coursejson)).
 - `credits`: its and its copies', each once. `maths`: SVG drawing from the glyph sheet.

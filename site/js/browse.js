@@ -345,9 +345,9 @@ function bulkHtml(items) {                                 // the selection's ba
 }
 // A question's supplementary sheets beside it (Browse's window, the question's page): a tab for each where it has
 // several, the one chosen drawn as printed (its pages open full size)
-function suppColHtml(supps, cur, act) {
+function suppColHtml(supps, cur, act, shown) {
   const s = supps.find(x => x.id === cur) || supps[0];
-  return `${supps.length > 1 ? `<div class="b-sheets-bar">${tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, act)}</div>` : ""}<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>`;
+  return `${supps.length > 1 ? `<div class="b-sheets-bar">${tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, act)}</div>` : ""}<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s, shown)}</div>`;
 }
 // A question's material where it only sets the scene (sidesOf's closed): a tab in the question's bar, its panel opened
 // by a click (Browse's window, the question's page). Open otherwise: nothing to press
@@ -380,10 +380,11 @@ function modalHtml() {                                     // a question opened 
 //  question's again: browse.css shows the one in place)
 const questionTabs = (e, cur, act, cls) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], cur, act, cls);
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("external")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
-const pvSides = e => sidesOf(e.id, withRevealed(e.id, browseKeep(e)));   // (for the parts the window draws)
+const pvShown = e => [{ id: e.id, keep: withRevealed(e.id, browseKeep(e)) }];   // (the parts the window draws)
+const pvSides = e => sidesOf(e.id, pvShown(e)[0].keep);
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
   const supps = pvSides(e), s = supps.find(x => x.id === B.previewSheet) || supps[0];
-  return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>
+  return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s, pvShown(e))}</div>
     <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
 }
 // The question's window takes the keyboard's focus as it opens and keeps it as it steps; closed, the focus goes back to
@@ -559,9 +560,10 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest('[data-act="q-sheet"]');
   if (!t || state.page !== "question") return;
   qSheet = t.dataset.v;
-  $(".q-sheets").innerHTML = suppColHtml(qSides(C.byId[state.arg]), qSheet, "q-sheet");
+  $(".q-sheets").innerHTML = suppColHtml(qSides(C.byId[state.arg]), qSheet, "q-sheet", qShown(C.byId[state.arg]));
 });
-const qSides = e => sidesOf(e.id, withRevealed(e.id, partsShown(e, null, filterOnCourse())));   // (for the parts the page draws)
+const qShown = e => [{ id: e.id, keep: withRevealed(e.id, partsShown(e, null, filterOnCourse())) }];   // (the parts the page draws)
+const qSides = e => sidesOf(e.id, qShown(e)[0].keep);
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
@@ -591,7 +593,7 @@ function renderQuestion(main, id) {
         <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
         <div class="desk" id="desk"></div>${tab === "question" ? schemeWords(e, q) : ""}
       </section>
-      <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
+      <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet", qShown(e))}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" role="img" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}

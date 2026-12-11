@@ -36,6 +36,7 @@ import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { escaped, vocabulary } from "../core/vocabulary.ts";
 import { unanswered } from "../index/facts.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
+import type { LineRef } from "../index/lines.ts";
 import { Reports } from "../run/reports.ts";
 import type { Credit } from "../index/credits.ts";
 import { startMathJax, STYLE, typeset, type Style } from "../maths/mathjax.ts";
@@ -236,9 +237,12 @@ function sheets(course: Course, out: Out, cache: Rendered, names: () => NameTabl
 /** each paper's supplementary sheets (its index file's) a kept question uses, as resources, each sheet's pages as images
  *  with its heading, the questions it serves, each page's turn and whether its pages make one picture across the fold ->
  *  {paper: {"part_q" ("_q" for a sheet any part's question q uses): sheet numbers}} for the index (a sheet only a
- *  left-out question uses is none: AH Biology's passage sheets) */
-function supplements(course: Course, out: Out, cache: Rendered, kept: readonly { paper: string; part: number; q: number }[], indexes: Map<string, IndexFile>, names: () => NameTable): Map<string, Map<string, string[]>> {
-  const found = new Map<string, Map<string, string[]>>();
+ *  left-out question uses is none: AH Biology's passage sheets), and {paper: {sheet number: its pages, the PDF's page
+ *  and its size in pt}} */
+type SheetPages = Map<string, { page: number; w: number; h: number }[]>;
+function supplements(course: Course, out: Out, cache: Rendered, kept: readonly { paper: string; part: number; q: number }[], indexes: Map<string, IndexFile>, names: () => NameTable):
+  { found: Map<string, Map<string, string[]>>; pages: Map<string, SheetPages> } {
+  const found = new Map<string, Map<string, string[]>>(), pages = new Map<string, SheetPages>();
   for (const paper of [...new Set(kept.map((e) => e.paper))].sort()) {
     const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
     const used = (f: { part?: number; q: number }) => kept.some((e) => e.paper === paper && e.q === f.q && (f.part === undefined || e.part === f.part));
@@ -272,11 +276,39 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
       }
       return { files, json: { format: 1, course: course.id, paper, title: live.length ? "Supplementary sheets" : "Ordnance Survey map", sheets: sheetsOut } };
     });
-    const qs = new Map<string, string[]>();
-    for (const s of (JSON.parse(json!) as Json).sheets as Json[]) for (const f of s.for) { const k = `${f.part ?? ""}_${f.q}`; qs.set(k, [...(qs.get(k) ?? []), s.n]); }
+    const qs = new Map<string, string[]>(), sized: SheetPages = new Map();
+    for (const s of (JSON.parse(json!) as Json).sheets as Json[]) {
+      for (const f of s.for) { const k = `${f.part ?? ""}_${f.q}`; qs.set(k, [...(qs.get(k) ?? []), s.n]); }
+      const read = live.find((x) => x.n === s.n);
+      if (read) sized.set(s.n, (s.pages as Json[]).map((pg, k) => ({ page: read.pages[k]!.page, w: pg.w, h: pg.h })));
+    }
     found.set(paper, qs);
+    pages.set(paper, sized);
   }
-  return found;
+  return { found, pages };
+}
+
+/** a question's line references as the site draws them, each region a box on its passage: on the extract it draws
+ *  (piece "source:case", in the piece's pt, through where the piece's parts are on the paper's pages) or on a page of
+ *  its sheet (sheet, page: the page's place in the sheet, rect: fractions of the page) -> the references, and those a
+ *  region of which is on neither */
+function lineBoxes(refs: readonly LineRef[], q: Json, sheets: SheetPages | undefined): { lines: Json[]; unplaced: number } {
+  const r2 = (v: number) => Math.round(v * 100) / 100, r4 = (v: number) => Math.round(v * 10000) / 10000;
+  let unplaced = 0;
+  const lines = refs.map((ref) => {
+    const boxes = ref.regions.flatMap(({ page, rect: [x0, y0, x1, y1] }): Json[] => {
+      if (ref.sheet) {
+        const all = sheets?.get(ref.sheet) ?? [], k = all.findIndex((p) => p.page === page), p = all[k];
+        return p ? [{ sheet: ref.sheet, page: k, rect: [x0 / p.w, y0 / p.h, x1 / p.w, y1 / p.h].map(r4) }] : [];
+      }
+      const from = ((q.pieces["source:case"]?.source ?? []) as { at: [number, number]; dy: number; page: number; rect: number[] }[])
+        .find((x) => x.page === page && x.rect[1]! <= y1 && y0 <= x.rect[3]!);
+      return from ? [{ piece: "source:case", rect: [x0 - from.at[0], y0 - from.at[1] + from.dy, x1 - from.at[0], y1 - from.at[1] + from.dy].map(r2) }] : [];
+    });
+    if (boxes.length < ref.regions.length) unplaced++;
+    return { from: ref.from, to: ref.to, ...(ref.part ? { part: ref.part } : {}), boxes };
+  });
+  return { lines, unplaced };
 }
 
 const MAP_PPI = 250;          // an Ordnance Survey map's picture: spot heights and six-figure work need more than a sheet's
@@ -496,7 +528,11 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     : course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
   const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>(), graded = essays(course);
-  let figures = 0;
+  const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
+  let nameTable: NameTable | null = null;
+  const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)
+  const supp = supplements(course, out, cache, kept, indexes, names);
+  let figures = 0, unplaced = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
     const at = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q);
@@ -504,6 +540,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     for (const x of at?.sources ?? []) if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part
                                                     // naming it: the site places it there)
     if (at?.answer_pages) q.answer_pages = at.answer_pages;   // (its answer pages after the paper's questions: the site draws them)
+    if (at?.lines?.length) { const got = lineBoxes(at.lines, q, supp.pages.get(e.paper)); q.lines = got.lines; unplaced += got.unplaced; }
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
                                                     // revision's set, kept once in principles.json)
     const criteria = graded.of(e.paper, q);
@@ -522,12 +559,9 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   if (graded.unused().length) throw new Error(`course.json essays ${graded.unused().join(", ")} take no question`);
-  const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
-  let nameTable: NameTable | null = null;
-  const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)
-  const supp = supplements(course, out, cache, kept, indexes, names);
+  if (unplaced) throw new Error(`${unplaced} line references are not on their question's extract or sheet`);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
-    const s = supp.get(e.paper)?.get(`${e.part}_${e.q}`) ?? supp.get(e.paper)?.get(`_${e.q}`);
+    const s = supp.found.get(e.paper)?.get(`${e.part}_${e.q}`) ?? supp.found.get(e.paper)?.get(`_${e.q}`);
     if (!s?.length) return;
     index[i]!.supp = s;
     const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];

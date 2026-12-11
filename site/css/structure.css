@@ -366,6 +366,7 @@ body.sheet-open { overflow: hidden; }
    aspect-ratio's; its words still found) */
 .sp-page .sp-img { position: absolute; }                                     /* (the page, moved and scaled to its crop: its picture and its text) */
 .sp-img > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
+.ln-mark { position: absolute; pointer-events: none; background: rgba(255, 214, 0, .38); mix-blend-mode: multiply; border-radius: 2px; }   /* (the lines a question names: app.js lineBoxes) */
 /* a page's text layer (app.js fillText): each run at its baseline and printed size, the page's words laid out once at
    its own size (a point a pixel: .sp-words, contained) and scaled to the page (textFit), stretched to its printed
    width; unseen but selected, copied, found and read */
