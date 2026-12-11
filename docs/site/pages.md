@@ -261,7 +261,8 @@ Practice and the builder show the same parts.
 
 **Marking principles.** `principles.json` holds a social subject's general principles and question types once per
 revision; each question names its set and types (`q.principles`, `loadPrinciples`, `rulesOf`). Wherever a scheme is
-shown its types fold into a dashed line with Show (`drawScheme`, `principlesShown`). The general principles are the
+shown its types fold into a dashed line with Show (`drawScheme`, `principlesShown`); a question with no rows of its own
+(an essay marked by its grid alone, Higher English's) shows them open, with no line. The general principles are the
 builder's alone.
 
 ## A question's page

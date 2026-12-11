@@ -501,7 +501,7 @@ function answeredInto(desk, q, answer, opts = {}) {
 // printed in a row left out, or the question's number, goes on the first row drawn under it, on that row's label's line
 // ("(b)" with "(ii)", where "(b) (i)" shared a row). The marking principles for its types of question (a social
 // subject's, its set's: rulesOf) are folded into a like line over it, with Show, and drawn
-// under that line once shown.
+// under that line once shown; a question with no rows of its own (an essay marked by its grid alone) has them open.
 // A question's marking principles (its course revision's set: principles.json, app.js loadPrinciples): {set, general,
 // types}, each {key ("principle:…"), piece (a frame as a scheme's), style (its scheme style)}; null where its course
 // prints none. Drawn as a scheme's rows are (ruleEl)
@@ -516,20 +516,21 @@ const ruleEl = (r, piece = r.piece) => renderScheme({ ms: { [r.key]: piece }, ms
 const principlesShown = new Set();                         // (the questions whose principles are shown, for this visit)
 function drawScheme(q, keep = null, opts = {}) {
   addMaths(q.maths);
-  const d = drawRows(q, keep, opts), types = rulesOf(q)?.types || [], dated = C.byId[q.id]?.dated_note;   // (its types': the general ones are the builder's)
-  if (!d) return d;
+  const types = rulesOf(q)?.types || [], dated = C.byId[q.id]?.dated_note;   // (its types': the general ones are the builder's)
+  const bare = types.length > 0 && !CORE.scheme.schemeRows(q).length, d = bare ? null : drawRows(q, keep, opts);
+  if (!d && !bare) return d;
   if (!types.length) return { ...d, dated };
-  const open = principlesShown.has(q.id), titles = types.map(r => r.piece.title);
+  const open = bare || principlesShown.has(q.id), titles = types.map(r => r.piece.title);
   const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : types.length > 1 ? "these types of question" : "this type of question"}`;
-  const bar = cutBar(words, open ? "Hide" : "Show", open, `data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}"`);
+  const bar = bare ? null : cutBar(words, open ? "Hide" : "Show", open, `data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}"`);
   const rules = open ? types.map(r => { const el = ruleEl(r); return [el, schemeLeft([r.piece]), parseFloat(el.style.width)]; }) : [];
-  const parts = [...rules, [d.el, d.left, d.w]];          // (each principle, then the scheme, a gap under each)
+  const parts = [...rules, ...d ? [[d.el, d.left, d.w]] : []];   // (each principle, then the scheme, a gap under each)
   const left = Math.min(...parts.map(([, l]) => l)), w = Math.max(...parts.map(([, l, pw]) => pw + l - left)), el = document.createElement("div");
-  Object.assign(bar.style, { width: `${Math.ceil(w)}px`, height: `${CUT_H}px`, margin: "0 0 6px" });
-  for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d.el && { marginBottom: "12px" }) });
-  el.append(bar, ...parts.map(([p]) => p));
+  if (bar) Object.assign(bar.style, { width: `${Math.ceil(w)}px`, height: `${CUT_H}px`, margin: "0 0 6px" });
+  for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d?.el && p !== parts.at(-1)[0] && { marginBottom: "12px" }) });
+  el.append(...bar ? [bar] : [], ...parts.map(([p]) => p));
   el.style.width = `${w}px`;
-  return { el, w, note: d.note, dated };
+  return { el, w, note: d ? d.note : isAdapted(q) ? "ms" : null, dated };
 }
 // the frames' origin (a frame printing left of its rule reaches further left), as renderScheme lines them up
 const schemeLeft = frames => Math.min(0, ...frames.filter(Boolean).map(f => f.x0 || 0));
