@@ -1,0 +1,86 @@
+{
+ "id": "n5-english",
+ "name": "National 5 English",
+ "level": "National 5",
+ "subject": "English",
+ "family": "english",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 3,
+   "mcq": 0,
+   "label": "N5 {year} {part_name} {part} Q{q}",
+   "name": "N5 (2014 on)",
+   "short": "N5 2014–",
+   "part_name": [
+    "Paper",
+    "Section",
+    "Section"
+   ],
+   "part_names": [
+    "1",
+    "1",
+    "2"
+   ],
+   "paper_numbers": [
+    1,
+    2,
+    2
+   ],
+   "paper_sections": [
+    "ruae",
+    "scottish",
+    "essay"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "Critical Reading"
+  }
+ },
+ "exam": {
+  "ruae": {
+   "name": "Reading for understanding, analysis and evaluation",
+   "short": "Reading",
+   "marks": 30,
+   "minutes": 60
+  },
+  "scottish": {
+   "name": "Scottish text",
+   "short": "Scottish text",
+   "marks": 20,
+   "minutes": 45
+  },
+  "essay": {
+   "name": "Critical essay",
+   "short": "Critical essay",
+   "marks": 20,
+   "minutes": 45
+  }
+ },
+ "essays": [
+  {
+   "marks": 20,
+   "criteria": [
+    {
+     "marks": 20,
+     "bands": [[0, 4], [5, 9], [10, 13], [14, 17], [18, 20]]
+    }
+   ]
+  }
+ ]
+}
