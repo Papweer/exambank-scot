@@ -37,6 +37,7 @@ const OWN_RUNS = 3;                 // runs: a step this many runs of three line
 const NEAR_STEP = 0.025;            // em: a run's step this near lf is lf's, no other step of the document's (a 300 dpi grid's
                                     // unit at 11 pt, and half a bin)
 const BIN = 0.005;                  // em: the line gaps' mode's bin
+const PS_BIN = 0.05;                // pt: the paragraph steps' mode's bin
 export const KERN_MIN = 0.005;      // em: a document's own kerning pair is at least this
 export const KERN_AGREE = 0.8;      // the share of a pair's occurrences that agree with its median
 export const KERN_TOL = 0.01;       // em: a pair this near its letters' advances is printed unkerned (structure/runs.ts's)
@@ -140,7 +141,9 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
   const bin = roundEven(near / BIN), exact = runs.filter((r) => r.gaps.some((g) => roundEven(g / BIN) === bin)).flatMap((r) => r.gaps.map(() => r.step));
   const lf = exact.length ? roundEven(median(exact), 4) : near;
   const others = clusters(runAt.filter((v) => 1.0 <= v && v <= 1.4 && Math.abs(v - lf) > NEAR_STEP), OWN_CLUSTER).filter((c) => c.length >= OWN_RUNS).map((c) => roundEven(median(c), 4));
-  const ps = mode(paras.map(([st, sz]) => st - lf * sz).filter((v) => v > 1.0), 0.05) || 0.0;
+  // (as exact as the gaps in its mode's bin: a long list set a paragraph a line would drift by up to the bin's width a line)
+  const extra = paras.map(([st, sz]) => st - lf * sz).filter((v) => v > 1.0), modal = mode(extra, PS_BIN);
+  const ps = modal === null ? 0.0 : roundEven(median(extra.filter((v) => roundEven(v / PS_BIN) === roundEven(modal / PS_BIN))), 4);
   // (the widest word space: what nearly all prose lines (95%) stretch theirs to, and a little more; at least a tenth
   // of an em over the plain space)
   const widest = lineGaps.length ? roundEven(Math.min(Math.max(quantile(lineGaps, 0.95) + 0.05, space + 0.1), WIDEST_MAX), 4) : space + 0.3;
