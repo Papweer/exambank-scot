@@ -1315,9 +1315,9 @@ def main(out=OUT, fresh=False):
         write_sitemap(out, courses)
     for meta, info in built:
         write_pages(out, template, meta, info, cards[meta["id"]])
-    check_limits(out)
     (out / "index.html").write_text(start_page(template, courses, cards[""]))   # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, build.js {next(out.glob('build.*.js')).stat().st_size / 1e6:.2f} MB, edit.js {next(out.glob('edit.*.js')).stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
+    check_limits(out)                                      # (after the page: a build over them still serves here, publish.py stops)
 
 
 if __name__ == "__main__":

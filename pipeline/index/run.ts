@@ -108,7 +108,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   for (const s of sheets) if (STUDY_REMOVED.test(s.text)) for (const f of s.for) gone.left.add(`${f.part ?? 1}_${f.q}`);   // (a case study
                                                     // removed from its booklet: its questions have nothing to work from, AH Business Management 2019's)
   for (const q of questions) if (SHOWN_HERE.test(q.text) && pictured(p.doc, q)) missing.delete(`${q.part}_${q.q}`);
-  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets);
+  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0, sheets, (r) => wordsIn(p.ix.page(r.page), r.rect).map((w) => w.text).join(" "));
   for (const s of sheets) { const cs = credits.sheets.get(s.n); if (cs?.length) s.credits = cs; }
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
     const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)

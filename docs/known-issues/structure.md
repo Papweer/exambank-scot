@@ -52,3 +52,6 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
   band: patched where it showed (AH Classical Studies' principle B, old Higher Geography 2013 and 2014, AH Mechanics 2021
   Q14). The header's column rules the table's run on into stay in the comparison's print, flagged as not drawn (AH
   Mechanics 2021 Q14, old Higher Geography 2013 and 2014: 8 questions).
+- A scheme row running on under a repeated column header, with no "(continued)" line, is no run-on: the table is closed at
+  the page's foot and opened again under the header, rules the print does not have there (N5 English 2022 Q19, Q20 and
+  2026 Q19's schemes: 18 lines).

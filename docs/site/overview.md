@@ -274,7 +274,7 @@ library says so and offers a backup.
 ## Hosting
 
 Cloudflare Workers, static assets only: no Worker script, so every request is a file, free and unlimited. The free plan
-takes 20,000 files per version, each up to 25 MiB (`check_limits` guards). `_headers` takes up to 100 rules.
+takes 20,000 files per version, each up to 25 MiB (`check_limits` guards, after the build is written: a build over them serves locally, `publish.py` stops). `_headers` takes up to 100 rules.
 
 `site/wrangler.jsonc`:
 

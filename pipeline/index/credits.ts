@@ -20,7 +20,8 @@
 // credit_overrides.json moves a credit the paper numbers wrongly to its question, each with its why: {paper: {"Q14
 // (a)": {to: "Q13", why}}}, or places one the paper prints without its number ({"Section 1 Question": {to: "Q2", why}});
 // one that moves no credit is a problem. One to its own question confirms it, where the picture check cannot see the art
-// (line art; vector art read as outlines).
+// (line art; vector art read as outlines). One with prints in place of to gives material to the questions whose
+// passage prints those words ({"Article": {prints: "Random acts of kindness", why}}).
 //   creditOverrides(course) -> CreditOverrides (a missing why is an error)
 
 import path from "node:path";
@@ -34,18 +35,18 @@ import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
 import type { QuestionParts } from "./parts.ts";
-import type { Question } from "./questions.ts";
+import type { Question, Region } from "./questions.ts";
 import { paintText, refs, SPACES, type Sheet } from "./supplements.ts";
 
 export interface Credit { text: string; parts?: string[]; what?: string }
-type CreditOverrides = Record<string, Record<string, { to: string; why: string }>>;
+type CreditOverrides = Record<string, Record<string, { to?: string; prints?: string; why: string }>>;
 
 const TO = /^(?:Paper (\d) )?Q(\d+)\s*(.*)$/s;      // an override's question: "Q13", "Q3 (b) (iii)", "Paper 2 Q1" (where each paper numbers afresh)
 export function creditOverrides(course: Course): CreditOverrides {
   const ov = readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {});
   for (const [paper, moves] of Object.entries(ov)) {
     for (const [said, m] of Object.entries(moves)) {
-      if (!TO.test(m?.to ?? "") || !m.why?.trim()) throw new PipelineError(Code.BAD_INPUT, `credit_overrides.json: ${paper} '${said}': {to: "[Paper <p>] Q<n> …", why} wanted`);
+      if (!(m?.prints?.trim() ? m.to === undefined : TO.test(m?.to ?? "")) || !m.why?.trim()) throw new PipelineError(Code.BAD_INPUT, `credit_overrides.json: ${paper} '${said}': {to: "[Paper <p>] Q<n> …" | prints, why} wanted`);
     }
   }
   return ov;
@@ -64,7 +65,7 @@ const STOCK = /\/\s*(shutterstock|pexels|pixabay)(\.com)?$/i;      // (a stock p
 const CONTROL = /[\x00-\x08\x0b-\x1f]/g;                           // (a stray \x07 before a line: AH GC 2022)
 const HYPHENS = /[‐‑]/g;                                // (an address's hyphens set unbreakable: H GC 2023)
 const PICTURE = /shutterstock|image|photo|picture|logo|pexels|pixabay/i;   // (a credit for a picture)
-const TITLED = /“[^”]*”|‘[^’]*’/g;   // (a work's title in its credit, quoted)
+const TITLED = /“[^”]*”|‘(?:[^’]|’(?=\p{L}))*’/gu;   // (a work's title in its credit, quoted: ’ before a letter its apostrophe)
 export const GAP = 20;              // pt: text further right than this on a line is another column (the credit beside its reference)
 const SAME_LINE = 3;                // pt: pieces whose middles lie this close are one line
 const COLUMN = 2;                   // pt: a line starting this near its entry's reference starts in the reference column
@@ -78,6 +79,7 @@ const TOKEN = {
   paper: /paper\s+(\d)(?!\w)/iy,
   section: /section\s+(\d{1,2}|one|two|three|four|five|[A-H])(?!\w)/iy,
   part: /part\s+([A-H])(?!\w)/iy,
+  bare: /(?:paper|section|part)\s+(?=(?:paper|section|part)\s)/iy,   // (one printed without its number before another, read past: Higher English's "Section Part C Text 1")
   sheet: /supplementary\s+sheets?(?:\s+(\d{1,2}[a-z]?)(?!\w))?(?:\s+for\s+use\s+with\s+questions?\s+(\d{1,2})(?!\d))?/iy,
   question: /(?:questions?|q)\s*(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?(?!\w)/iy,
   named: /(?:diagram|figure|fig\.?|table|map|graph|reference\s+photograph|photograph)\s*(?:(?:q\s*)?(\d{1,2})([A-Z])?(?!\w)|(?=questions?\s*\d))/iy,
@@ -114,6 +116,7 @@ export function reference(t: string): Ref | null {
     if ((m = at(TOKEN.paper))) r.paper = Number(m[1]);
     else if ((m = at(TOKEN.section))) { const k = m[1]!.toLowerCase(); r.section = SECTIONS[k] ?? (/^\d/.test(k) ? Number(k) : k.charCodeAt(0) - 96); }
     else if ((m = at(TOKEN.part))) r.part = m[1]!.toUpperCase();
+    else if (at(TOKEN.bare)) continue;
     else if ((m = at(TOKEN.sheet))) { r.sheet = m[1] ?? null; if (m[2]) { r.q = Number(m[2]); r.sheetQ = true; } }
     else if ((m = at(TOKEN.named))) {
       r.material = { kind: "named", text: m[0].trim() };
@@ -367,6 +370,28 @@ export function pictured(doc: DocModel, e: Question): boolean {
   return false;
 }
 
+const AUTHOR = /\bby\s+(\p{Lu}(?:\.|[\p{L}’'-]*)(?:\s+(?:\p{Lu}(?:\.|[\p{L}’'-]*)|d[aeiu]|de[ln]?|van|von|la|le))*)/u;   // ("‘Home’ by Iain Crichton Smith", "by Ann Marie di Mambro", "by D H Lawrence": to a sentence's end)
+const CAPS = /\bfrom\s+(\p{Lu}{2,}(?:\s+\p{Lu}{2,})*)\b/u;   // (a title set in capitals: "Excerpt from BOLD GIRLS ©")
+
+const flat = (t: string) => t.toLowerCase().replace(/[^\p{L}]+/gu, "");   // (letters only: "D. H. Lawrence" printed)
+const passage = (e: Question, read: (r: Region) => string) => flat((e.sources ?? []).filter((x) => x.n === "case").flatMap((x) => x.regions).map(read).join(" "));
+
+/** material's credit naming its work ("‘Title’ by Author"): the questions holding it whose passage prints the author's
+ *  name, as its heading's "Title by Author" does (one English Scottish text's extract, never the essays' guidance in its
+ *  part); none printing it, those printing its title (a name misspelt, an editor's); none, all */
+function byHeading(hits: Question[], given: readonly { text: string }[], read: (r: Region) => string): Question[] {
+  if (hits.length < 2) return hits;
+  const text = given.map((c) => c.text).join(" "), quoted = text.match(TITLED)?.[0];
+  const title = quoted?.slice(1, -1) ?? CAPS.exec(text)?.[1];
+  const name = AUTHOR.exec(quoted ? text.slice(text.indexOf(quoted) + quoted.length) : text)?.[1];   // (after its title: "… Species by Means of …")
+  const passages = hits.map((e) => passage(e, read));
+  for (const want of [name, title]) {
+    const kept = want ? hits.filter((_, i) => passages[i]!.includes(flat(want))) : [];
+    if (kept.length) return kept;
+  }
+  return hits;
+}
+
 /** where a credit goes: its questions, or a supplementary sheet; else why it goes nowhere. A question's number names
  *  it, in the paper, section and part named; material of its own names the questions holding it (a source by its
  *  letter, a case study's exhibits the section's questions holding the case study, else the section's one question),
@@ -410,7 +435,7 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
 }
 
 export function readCredits(paper: DocModel, supp: DocModel | null, questions: readonly Question[], parts: ReadonlyMap<string, QuestionParts>,
-  overrides: CreditOverrides, cut = false, sheets: readonly Sheet[] = []): { credits: Record<string, Credit[]>; sheets: Map<string, Credit[]>; problems: string[] } {
+  overrides: CreditOverrides, cut = false, sheets: readonly Sheet[] = [], read: (r: Region) => string = () => ""): { credits: Record<string, Credit[]>; sheets: Map<string, Credit[]>; problems: string[] } {
   const name = paper.source, key = name.replace(/_paper$/, ""), docs = supp ? [paper, supp] : [paper];
   const out: Record<string, Credit[]> = {}, onSheets = new Map<string, Credit[]>(), problems: string[] = [], fixes = overrides[name] ?? {}, used = new Set<string>();
   for (const doc of docs) {
@@ -430,9 +455,12 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         if (f.ref.broken && !fixed) { problems.push(`${at}: a reference without its number, placed nowhere`); continue; }
         if (!given.length) { problems.push(`${at} credits nothing`); continue; }
         let q = f.ref.q, lead = f.lead;
-        const to = fixed ? TO.exec(fixes[f.said]!.to)! : null;
-        if (to) { q = Number(to[2]); lead = to[3]!; used.add(f.said); }
-        const place = placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}));
+        const prints = fixed ? fixes[f.said]!.prints : undefined, to = fixed && !prints ? TO.exec(fixes[f.said]!.to!)! : null;
+        if (to) { q = Number(to[2]); lead = to[3]!; }
+        if (fixed) used.add(f.said);
+        const place = prints ? questions.filter((e) => passage(e, read).includes(flat(prints)))
+          : placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}));
+        if (prints && !place.length) { problems.push(`${at}: no question's passage prints '${prints}'`); continue; }
         if (typeof place === "string") { if (!(cut && q !== undefined)) problems.push(`${at}: ${place}`); continue; }   // (a paper that
                                                     // lost a question for copyright still credits it: N5 Business Management 2021's Q1)
         const material = f.ref.material?.text ?? "";
@@ -447,7 +475,8 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         const picture = given.some((c) => PICTURE.test(c.text.replace(TITLED, ""))) || null;   // (a picture's credit: its question prints one; a
                                                     // title's word none, the poem "War Photographer")
         const closes = doc === paper ? questions.filter((x) => x.page <= p).sort((a, b) => a.page - b.page).at(-1)?.part ?? null : null;
-        const targets = q !== undefined && place.length > 1 ? [namedBy(place, lines, name, problems, (x) => (picture && doc === paper ? pictured(doc, x) : null), closes)] : place;
+        const targets = q !== undefined && place.length > 1 ? [namedBy(place, lines, name, problems, (x) => (picture && doc === paper ? pictured(doc, x) : null), closes)]
+          : q === undefined && !prints ? byHeading(place, given, read) : place;
         const onSheet = f.ref.sheet !== undefined || doc !== paper;   // (the sheets' own page: their pictures')
         for (const e of targets) {
           const known = new Set((parts.get(`${e.part}_${e.q}`)?.parts ?? []).map((x) => x.label)), what: string[] = [onSheet ? "Supplementary sheet" : "", material];

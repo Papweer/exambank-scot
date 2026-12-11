@@ -618,7 +618,8 @@ Every line is placed or listed as a problem.
   - parts ("(b) and (c)"), a picture's place ("(Top image)"), and a label before a tab, dash or colon. The rest is the
     credit.
 
-  A reference word without its number is a problem. A line of locators heads the credits under it.
+  A reference word without its number is a problem. A locator printed without its number before another ("Section
+  Part C Text 1") is read past. A line of locators heads the credits under it.
 - **Labels**: a wrapped label belongs to its line's credit. A line opening with a picture's place is the next picture's
   credit.
 - **The setter's note** is known by its first sentence and left out to the end of its address or last sentence.
@@ -628,12 +629,15 @@ Every line is placed or listed as a problem.
 - **Where it goes**: a question's number names it, in the paper, section and part named. Material names the questions
   holding it: a source by its letter, else the section's case-study holders or its one question. In a booklet, or where
   no question holds it, material is the sheet's. Nothing found is a problem, except a question lost for copyright.
+  Material crediting a work ("‘Title’ by Author", a title in capitals after "from") goes to those of its questions
+  whose passage prints the author's name; none printing it, those printing the title; none, all of them.
 - **Which question, where several**: the one whose words the credit shares most; then the one printing a picture for a
   picture's credit; then the section the page closes. A tie is a problem. Named parts must be the question's. A picture
   credit (one naming an image or photo outside a quoted title) on a question with no picture (`pictured()`) is a
   problem.
 - `credit_overrides.json` moves a credit the paper numbers wrongly, or places one printed without its number or
-  reference: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13", "why": "…"}}}`. An entry without its why stops the index;
+  reference: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13", "why": "…"}}}`. One with `prints` in place of `to`
+  gives the credit to the questions whose passage prints those words. An entry without its why stops the index;
   one moving nothing is a problem.
 
 A credit: `{text, parts?, what?}`, under the question's id. One on both paper and sheets is the paper's. A sheet's are
