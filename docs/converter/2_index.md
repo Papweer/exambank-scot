@@ -266,8 +266,8 @@ in neither part has its section only.
 - A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
   questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections.
-- "Choose ONE text": the part's questions on each extract (their `case` source) are a group, one answered (Higher
-  English's Scottish texts).
+- "Choose ONE text", a cover's too: the part's questions on each extract (their `case` source) are a group, one
+  answered (the English Scottish texts). On a cover, the part is the one its first question is in.
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
   one of its questions; "Attempt ONE part", "Attempt ONLY Part A OR Part B OR …"; "Attempt ONE Section". Choices nest: a group's
   marks are its answered ones, a choice as wide as the group inside it.

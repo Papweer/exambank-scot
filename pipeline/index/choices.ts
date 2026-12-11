@@ -135,8 +135,8 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
       }
     }
   }
-  for (let p = 0; p < ix.pages; p++) {           // "Choose ONE text": the questions on each extract (their case study) answered
-    if (!ONE_TEXT.test(text[p]!) || scopes.has(`t${partAt(p)}`)) continue;   //  together, one extract's (Higher English's Scottish texts)
+  for (let p = 0; p < ix.pages; p++) {           // "Choose ONE text" (a cover's too: N5 English's): the questions on each extract
+    if (!ONE_TEXT.test(ix.text(p)) || scopes.has(`t${partAt(p)}`)) continue;   //  (their case study) answered together, one extract's
     const part = partAt(p), by = new Map<string, number[]>();
     scopes.add(`t${part}`);
     for (const q of questions) {

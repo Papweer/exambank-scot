@@ -5,6 +5,7 @@
 import { strip } from "../core/chars.ts";
 import { pastMark } from "./aftermarks.ts";
 import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
+import { Furn } from "../measures/furn.ts";
 import { coverPage, covers, type Heading, type SectionStart } from "./headings.ts";
 import { marksColumn, paperMarks, type MarksColumn } from "./marks.ts";
 import { vocabulary } from "../core/vocabulary.ts";
@@ -45,7 +46,8 @@ export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[]
       if (!STUDY_CLOSES.test(t) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
       const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
       const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
-      if (!own && !heard && !open) continue;                   // (a hand-over in furniture closes only a study its rubric opened)
+      if (!own && !heard && !open && !line.words.every((w) => w.furn === Furn.REPEATED)) continue;   // (a hand-over in furniture closes only
+                                                    //  a study its rubric opened, or one repeated over its pages: N5 English 2026's "Questions")
       out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : heard), to: at, closed: own });
       open = null; heard = null; closedAt = at;
     }
