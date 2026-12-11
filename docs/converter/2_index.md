@@ -481,7 +481,7 @@ group or a list's "5,". A region repeating an earlier one word for word counts o
 totals "(9)"; a total right under another is its section's.
 
 **In the scheme** (`schemeMarks(ms, regions)`): 1-2 digit words centred in the "Max mark" column, none set against
-another digit group, stacked (a fraction's part), beside "×" or "÷", or with a fraction's bar on it. A cap under points'
+another digit group or a dash (a range's end, "15 - 13"), stacked (a fraction's part), beside "×" or "÷", or with a fraction's bar on it. A cap under points'
 marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
 
 **The facts** (`readFacts()`), per question:
@@ -580,8 +580,8 @@ printed before the schemes' questions.
   title's first words open its part's text earliest, or its command from under the heading (`ASK_LINES`). A question
   with none takes its whole text's. A type no question opens with goes to unlinked questions holding its title's longest
   word's stem.
-- **Conversion**: a scheme piece `principle:A`. The export keeps each type once for the course revision
-  (`principles.json`).
+- **Conversion**: a scheme piece `principle:A`, also for a question with no scheme of its own (an essay marked by its
+  grid). The export keeps each type once for the course revision (`principles.json`).
 - Not read in a series with multiple choice. Where the first questions are left out, they are read between the last
   left-out scheme and the first kept one.
 

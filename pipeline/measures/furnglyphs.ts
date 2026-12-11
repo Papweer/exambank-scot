@@ -111,7 +111,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);
     return before.every((o) => o.words.every((w) => f.cellLabel.test(textOf(pg, w)))) ? before : [];
   };
-  for (const [i, { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside }] of page.segs.entries()) {
+  for (const [i, { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside, labels }] of page.segs.entries()) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
     if (paper && (acknowledged || v.re.acknowledgements.test(c)) && b[1] < fy) { acknowledged = true; set(row, Furn.ACKNOWLEDGEMENTS); continue; }
@@ -175,7 +175,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
         && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText() && !ownHeading()) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
-    } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
+    } else if (titles && !lone && !labels && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
     choosing = why === Furn.CHOICE || (why === Furn.FIXED && c === EITHER) ? b[3] : null;
     if (why === Furn.FIXED && TO_MATERIAL.test(c)) section = null;   // (a rubric sending the reader on: what follows is the passage, its title first)

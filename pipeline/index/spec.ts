@@ -83,10 +83,10 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     rows.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
     for (const [l, rs] of rows) msPieces.push({ key: l, regions: on(msDoc, rs), labels: [] });
     place(msPieces, Object.entries(e.scheme.labs));
-    for (const n of e.principles ?? []) {            // (the scheme's marking principles for its parts' types: principles.ts)
-      const t = file.principles?.find((x) => x.n === n);
-      if (t?.regions.length) msPieces.push({ key: `principle:${n}`, regions: on(msDoc, t.regions), labels: [] });
-    }
+  }
+  if (e.type === "written" && msDoc) for (const n of e.principles ?? []) {   // (the scheme's marking principles for its parts'
+    const t = file.principles?.find((x) => x.n === n);                      //  types, principles.ts: an essay's grid, where it
+    if (t?.regions.length) msPieces.push({ key: `principle:${n}`, regions: on(msDoc, t.regions), labels: [] });   //  has no scheme of its own)
   }
   const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined, rest = file.questions.filter((x) => x !== e);
   return {

@@ -664,7 +664,9 @@ the bands, drawing boxes near the bands, and on papers margin and column rules.
 9. repeated: a row at its place on `REPEATS` pages in a band, or a running heading in the top band. Not when the body
    prints it too, a scheme's sentence in its table, a row in a paper's top band under the page's text, a row going on
    with a kept sentence (`continues()`), or a question's heading (`questionRow()`);
-10. header: a title run (`matchTitles()`, on schemes only), starting with a capital, unless a lone title lower down.
+10. header: a title run (`matchTitles()`, on schemes only), starting with a capital, unless a lone title lower down, or
+    a one-word title printed over every column of its row, the row's only titles (a grid's "Marks" over its bands:
+    `labels`).
 
 Then word by word on the rest: "MARKS" in the top or the right band (papers); the margin note's capitals, only where the
 page prints the heading's words together (`marginHeading()`), never on a scheme; "continued" with its labels and a lone

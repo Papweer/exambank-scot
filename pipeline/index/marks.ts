@@ -34,6 +34,13 @@ function grouped(words: readonly IxWord[], w: IxWord): boolean {
       || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= 0.6 * h && /\p{Nd},$/u.test(o.text))));   // (a list's, "5, 3": old AH
 }                                                   // Biology 2013 MS's family tree in the Max mark column)
 
+/** a dash right beside it on its line: a range's end ("15 - 13": Higher English's grid) or a sign, never a mark */
+function dashed(words: readonly IxWord[], w: IxWord): boolean {
+  const h = w.box[3] - w.box[1];
+  return words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < 2 && /^[-–—−]$/u.test(o.text.trim())
+    && ((0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] <= 0.6 * h) || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= 0.6 * h)));
+}
+
 /** a number stacked over or under another word of its line: a fraction's numerator or denominator ("−8/3" set in
  *  the notes running across a scheme's "Max mark" column) */
 const stacked = (words: readonly IxWord[], w: IxWord) => words.some((o) => o !== w && o.row === w.row
@@ -220,7 +227,7 @@ export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
     if (!col) continue;
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
-      if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
+      if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w) && !dashed(ms.page(r.page).words, w)
         && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w) && !barred(ms.page(r.page).model, w)
         && !scaled(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });   // (a graph's axis under the
                                                     // column: revised AH Physics 2013 Q13's and Q15's 30, old AH Biology 2013 Q4's 3)

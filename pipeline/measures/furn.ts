@@ -88,7 +88,8 @@ export interface Row { ids: number[]; box: Box }
 /** a font's name without its style and foundry suffixes: "Arial-BoldMT" and "ArialMT" are both "arial" */
 export const stem = (name: string): string => name.toLowerCase().replace(/[-,].*$/, "").replace(/(?:psmt|mt|std|pro)$/, "");
 
-export interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean }
+export interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean; labels: boolean }   // (labels: one title over
+                                                         //  every column of its row, a grid's band labels, no header)
 export interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
 export type Band = [number, number, number, number, number, number];   // (a header band: top, bottom, left, right, its foot:
                                                          //  the rule under its titles, or their shading's or their own foot, and

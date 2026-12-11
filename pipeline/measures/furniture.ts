@@ -180,11 +180,12 @@ function counted(f: DocCtx): Counts {
       const ss = segments(pg, ids).map((sids) => {   // (each row's segments, whether a run of column titles, and whether
         const t = strip(textOf(pg, sids)), sbox = boxOf(pg.glyphs.box, sids), words = wordsOf(pg, sids);   // others stand beside it)
         return { ids: sids, t, c: compact(t), box: sbox, words, key: `${t}\u0000${roundEven(sbox[0])}\u0000${roundEven(sbox[1])}`,
-          titles: titled(pg, words, paper, v), beside: false };
+          titles: titled(pg, words, paper, v), beside: false, labels: false };
       });
-      const beside = ss.filter((x) => x.titles).length >= 2;
+      const named = ss.filter((x) => x.titles), beside = named.length >= 2, labels = beside && named.every((x) => x.words.length === 1 && x.c === named[0]!.c);
       for (const x of ss) {
         x.beside = beside;
+        x.labels = labels;
         segs.push(x);
         if (x.titles && (beside || x.box[1] < BANDS[0] * pg.h)) n.known.add(x.c);
       }
