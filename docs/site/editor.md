@@ -46,8 +46,8 @@ What a save does (`edSave`, `bkSave`):
 - **What is missing** is said in the toast, listed over the question and badged on the card. Nothing is required to
   save.
 
-Each of yours gets an index entry like the bank's (`bkEntry`), with `meta.material`, `alternatives`, sources and
-`sources_h`, and a copy's supplementary sheets.
+Each of yours gets an index entry like the bank's (`bkEntry`), with `meta.material`, `alternatives`, sources,
+`sources_h` and `case_at`, and a copy's supplementary sheets.
 
 A copy shows a small faint line in the sheet's lower corner saying it is modified from an original © Qualifications
 Scotland (`isAdapted`, `ADAPTED`). A question made from scratch has none.

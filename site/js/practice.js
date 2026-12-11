@@ -64,13 +64,14 @@ const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("s
 const prShown = () => { const R = PR.run; return !R || state.arg !== "do" ? [] : (R.mode === "one" ? [R.items[R.i]] : R.items).filter(Boolean).map(it => ({ id: it.id, keep: withRevealed(it.id, it.parts) })); };
 function ctxSupps() {
   const seen = new Set();                                  // (a case study several share, one's copy: the
-  const same = s => s.n === "case" ? `${s.paper}:${C.byId[s.q].sources_h}` : s.id;   //  paper's, each question holding it)
+  const same = s => s.n === "case" ? `${s.paper}:${caseOf(C.byId[s.q])}` : s.id;   //  paper's, each question holding it)
   return prShown().flatMap(it => sidesOf(it.id, it.keep)).filter(s => !seen.has(same(s)) && seen.add(same(s)));
 }
 
 const prShuffled = (list, seed) => [...list].sort(shuffledBy(seed));
 // a set's questions sharing a case study or booklet one after another, where the first of them falls: its pages read once
-const sharedOf = e => e.sources?.includes("case") ? `case:${e.source?.paper}:${e.sources_h}` : e.supp?.length ? `supp:${e.source?.paper}:${e.supp[0]}` : null;
+const caseOf = e => e.case_at ?? e.sources_h;              // (a case study's: where it is printed, else how tall it is)
+const sharedOf = e => e.sources?.includes("case") ? `case:${e.source?.paper}:${caseOf(e)}` : e.supp?.length ? `supp:${e.source?.paper}:${e.supp[0]}` : null;
 function together(list) {
   const groups = new Map(), out = [];
   for (const e of list) {

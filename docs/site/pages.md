@@ -303,7 +303,7 @@ the setup's, as does a past set not kept.
   minutes per mark.
 - **The order**, behind More options: As sent, Shuffled (`hashOf`, `newSeed`) or Newest paper first (`newestFirst`).
   Shuffled, the questions chosen that share a case study or booklet go one after another where the first falls
-  (`together`). One at a time, a mixed set offers "Multiple choice first".
+  (`together`): a case study by where it is printed (the index entry's `case_at`, build.py). One at a time, a mixed set offers "Multiple choice first".
 - **The start bar:** the set in a line, Share and Start; held at the foot below 1024 px.
 - **Carry on.** A set left part-way is kept in `qb-practice`, written after every change and when the page is hidden
   (`prKept`, `prKeep`). A timed paper returns with its clock stopped.

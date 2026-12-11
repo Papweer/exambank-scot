@@ -108,7 +108,7 @@ UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' o
 HASHED = ["app.*.js", "edit.*", "build.*", "app.*.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches by its hash: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
-              "faces", "criteria"]
+              "case_at", "faces", "criteria"]
 # The characters each face's first file holds, the one a page fetches with the face: Latin, punctuation and spaces, the
 # signs printed at two widths (each with its variation selectors: a sequence's two in one file) and the commonest others
 # (questions using them, 2026-11-14: → 2.8%, Ω 1.9%, ℓ 1.1%, ✓ 0.7%, μ 0.6%; Δ θ λ ∙ also for their kerning). The rest
@@ -316,6 +316,8 @@ def write_questions(data, index, out, sheet, page, gone=(), missing=None):
         if letters := sorted(k[7:] for k in q.get("pieces", {}) if k.startswith("source:")):
             e["sources"] = letters                       # (and how tall they are together, pt: short ones shown one after
             e["sources_h"] = round(sum(q["pieces"][f"source:{n}"].get("h", 0) for n in letters))   #  another, app.js)
+            if at := case_at(q["pieces"].get("source:case")):
+                e["case_at"] = at                        # (where its case study or extract is printed: the questions sharing it)
         if q.get("ticks"):
             e["ticks"] = True
         e["faces"] = faces_of(q)
@@ -472,6 +474,13 @@ def write_sheets(course, data, order, out, off=()):
                           "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4), **({"text": text} if text else {})})
         sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}, **({"separate": True} if apart else {})})
     return sheets
+
+
+def case_at(piece):
+    """Where a question's case study or extract is printed ("13:216": its paper's page, its top's y), the same for every
+    question sharing it, or None"""
+    src = (piece or {}).get("source") or []
+    return f'{src[0]["page"]}:{round(src[0]["at"][1])}' if src else None
 
 
 def write_supps(course, data, out, off=(), gone=()):

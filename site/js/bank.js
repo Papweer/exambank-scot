@@ -214,7 +214,8 @@ function bkEntry(q) {                                       // an index entry, a
            ...(q.criteria && !q.parts?.length && sum(q.criteria, c => c.marks) === q.marks ? { criteria: q.criteria } : {}),   // (an essay's, while its marks are the scheme's)
            ...(bank?.supp ? { supp: bank.supp } : {}),          // (a copy's supplementary sheets, its paper's: the bank question's)
            answer: q.answer ?? null, ...(q.ticks ? { ticks: true } : {}), parts,
-           sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)), faces: bkFaces(q) };
+           sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)), faces: bkFaces(q),
+           ...(q.pieces["source:case"]?.source?.length ? { case_at: `${q.pieces["source:case"].source[0].page}:${Math.round(q.pieces["source:case"].source[0].at[1])}` } : {}) };
 }
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
   if (!C) return;
