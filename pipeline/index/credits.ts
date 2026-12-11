@@ -72,7 +72,7 @@ const COLUMN = 2;                   // pt: a line starting this near its entry's
 // A reference, read by one grammar: locators (paper, section, part), then what it names, in any order: a question
 // ("Question 9B", "Q4B", "Question 10.A", "Question 17b"), material named by its question's number (Geography's
 // "Diagram Q5", "Diagram 10B", "Table Question 6"), material of its own label ("Source A", "Document 2", "Exhibit 3",
-// "Text A", "Passage 1", a "Case Study"), or a supplementary sheet ("Supplementary sheet 2", "… for use with question 2"); then the
+// "Text A", "Passage 1", a "Case Study", an "Article"), or a supplementary sheet ("Supplementary sheet 2", "… for use with question 2"); then the
 // parts it names ("(b) and (c)"), a picture's place ("(Top image)"), and a label before a separator ("Backpack A –").
 const TOKEN = {
   paper: /paper\s+(\d)(?!\w)/iy,
@@ -81,9 +81,9 @@ const TOKEN = {
   sheet: /supplementary\s+sheets?(?:\s+(\d{1,2}[a-z]?)(?!\w))?(?:\s+for\s+use\s+with\s+questions?\s+(\d{1,2})(?!\d))?/iy,
   question: /(?:questions?|q)\s*(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?(?!\w)/iy,
   named: /(?:diagram|figure|fig\.?|table|map|graph|reference\s+photograph|photograph)\s*(?:(?:q\s*)?(\d{1,2})([A-Z])?(?!\w)|(?=questions?\s*\d))/iy,
-  material: /(case\s+study|source|document|exhibit|text|passage|graphic|image|insert)(?!\w)(?:\s+(\d{1,2}|[A-Z])(?!\w))?/iy,
+  material: /(case\s+study|source|document|exhibit|text|passage|article|graphic|image|insert)(?!\w)(?:\s+(\d{1,2}|[A-Z])(?!\w))?/iy,
 };
-const OPENS = /^(?:case\s+study|source|document|exhibit|text|passage)$/i;   // (material that can open a line: the rest only after a locator)
+const OPENS = /^(?:case\s+study|source|document|exhibit|text|passage|article)$/i;   // (material that can open a line: the rest only after a locator)
 const BETWEEN = /[ ,]*(?:and\s+)?/y;   // (never across a tab: the column the credit stands in)
 const SEP_NEXT = /\s*(?:[–—:]|-\s|\t|$)/y;         // (material named without a label: a separator follows it)
 const KEYWORD = /^(?:questions?|section|part|paper)\b/i;   // (one left unread: a reference missing its number)

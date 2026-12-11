@@ -82,7 +82,11 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
         if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && anchors.length && p > anchors[anchors.length - 1]!.page) { part++; expected = 1; }   // (a third section
                                                     // numbered from 1 again: old Higher Biology's Section C)
         const last = anchors[anchors.length - 1];
-        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand) && c.x - last.x > INDENT && !(c.heading && Math.abs(c.x - anchors[0]!.x) <= HOME)) continue;   // (one
+        const at = (q: number) => placed.some((o) => o.q === q && Math.abs(o.x - c.x) <= HOME);
+        const setRight = c.q === expected && last !== undefined && last.page < p && at(c.q + 1) && !at(c.q - 1);   // (a page of questions set right round a
+                                                    // passage's line numbers, N5 English 2016's Q33-36: the page's first, the next under it at its x, no list
+                                                    // counting up to it: Higher Biology 2026 Q2's statements "1." to "4.")
+        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand || setRight) && c.x - last.x > INDENT && !(c.heading && Math.abs(c.x - anchors[0]!.x) <= HOME)) continue;   // (one
                                                     // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right; a
                                                     // heading where the first stood is no step of a list: N5 Modern Studies 2026 sets Q7's sources' page 14 pt left,
                                                     // and Q8 after it stands back at the margin; N5 Geography's indented rubric list of its headings stays out)

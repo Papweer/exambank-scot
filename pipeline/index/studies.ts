@@ -8,6 +8,7 @@ import { empty, linesOf, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import { coverPage, covers, type Heading, type SectionStart } from "./headings.ts";
 import { marksColumn, paperMarks, type MarksColumn } from "./marks.ts";
 import { vocabulary } from "../core/vocabulary.ts";
+import { numbered } from "./lines.ts";
 import { PAGE_REF } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 import { STUDY_REMOVED } from "./removed.ts";
@@ -124,7 +125,7 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
   const under = (q: Question, h: { page: number; y: number }) => q.page > h.page || (q.page === h.page && q.box[1] > h.y);
   const parts = heads.filter((h) => h.kind === "part");
   const leads = [...starts.map((s) => ({ ...s, first: questions.find((q) => q.section === s.n) })),
-    ...parts.map((h) => ({ ...h, first: questions.find((q) => q.partKey === h.key && under(q, h)) }))];
+    ...parts.map((h) => ({ ...h, first: questions.find((q) => q.partKey === h.key && under(q, h)) })), ...paperLeads(ix, questions, [...starts, ...heads])];
   for (const s of leads) {
     const first = s.first, r = first?.regions[0];
     if (!r || r.page < s.page) continue;
@@ -141,6 +142,20 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
     else out.push({ from: { page: s.page, y: top }, to: { page: r.page, y: r.rect[1] }, closed: false });
   }
   return out;
+}
+
+const PASSAGE_LINES = 10;           // the fewest numbered lines that make a passage
+
+/** a paper heading nothing before its first question, printed past the page after its cover: the pages between are its
+ *  lead, as a heading's, where they are a passage numbering its lines in the margin (N5 English's reading passage; never
+ *  a data sheet or formulae list) */
+function paperLeads(ix: IxDoc, questions: readonly Question[], heads: readonly { page: number; y: number }[]): { page: number; y: number; first: Question | undefined }[] {
+  return covers(ix).flatMap((c) => {
+    const first = questions.find((q) => q.page >= c), r = first?.regions[0];
+    if (!first || !r || r.page <= c + 1 || heads.some((h) => h.page > c && (h.page < r.page || (h.page === r.page && h.y < r.rect[1])))) return [];
+    const span = Array.from({ length: r.page - c - 1 }, (_, i): Region => ({ page: c + 1 + i, rect: [0, ix.page(c + 1 + i).top, ix.page(c + 1 + i).w, ix.page(c + 1 + i).bottom] }));
+    return numbered(ix, span).some((run) => run.lines.length >= PASSAGE_LINES && !run.doubt.length) ? [{ page: c + 1, y: ix.page(c + 1).top - 2, first }] : [];
+  });
 }
 
 /** where a section's lead starts: at its first line, or at the frame or picture printed over that line, under the

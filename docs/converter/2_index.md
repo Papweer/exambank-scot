@@ -206,7 +206,8 @@ is a multiple- choice number and none is past them. Elsewhere only the left zone
 **Style (G2) and sequence.** The first three consecutive numbers in one face and kind set the style; a number of the
 other kind is never one. A number in another face counts only when it is the expected one and a part label follows; in
 another weight only when expected. Accepted numbers run from the expected one to 3 past it. A number `INDENT` right of
-the last is a step inside a question.
+the last is a step inside a question, unless it is the expected one, first on a later page, with the next number under it
+at its x and none counting up to it (a page set right round a passage's line numbers, N5 English 2016).
 
 **Paper 2 (G3).** A series with `parts: 2` starts Paper 2 at a page (fifth or later) whose text holds `paperTwo` and
 `paperTwoWith` once Paper 1's `mcq` questions are seen, or at a restart at "1." once half of `mcq` are seen. A file
@@ -287,6 +288,9 @@ cut out and given as a source, `n: "case"`, to the questions after it up to the 
   fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`; Higher English's
   guidance under each genre of essay), from the frame or picture over its first words (`leadTop()`), unless its first question names it
   ("the diagram above"): then it is that question's.
+- A paper printing no heading before its first question, which starts past the page after its cover: the pages between
+  are a study too, where they hold a passage numbering at least `PASSAGE_LINES` lines in its margin (`paperLeads()`; N5
+  English's reading passage, never a data sheet).
 - A study after a question starts under its last mark, but never before its own paper's cover: past a cover it starts on
   the page after (Higher English's first Scottish text, after Paper 1's last question). The span's slice of a page with
   nothing but furniture on it is cut from the questions but kept out of the study. One whose passage is removed goes to
@@ -331,7 +335,8 @@ neighbours holding five or more.
   a "Part n" line among its first `HEAD_LINES` over the part's first question is none of the part before's (old AH
   History 2014's field titles).
 - A further part with no rows: the block under its own heading, its printed name opening a line ("Section 2 – CRITICAL
-  ESSAY", `ownHeading()`), to its paper's end, is one scheme for all its questions (`shared`). It ends the part before
+  ESSAY", `ownHeading()`) or the title its paper prints over each of its questions alone ("Critical Essay"), to its
+  paper's end, is one scheme for all its questions (`shared`). It ends the part before
   there, and is kept as a marking principle titled by the heading that each of the part's questions takes.
 
 **Written areas** (`writtenRows()`): numbers in the left 16%, at the page's text size, under no notes' heading
@@ -543,7 +548,7 @@ extract (its `case` source), else its sheet. A question left out as `removed` ha
   alone on its line is the nearest line's.
 - **Lines** are the passage's words grouped by baseline (`linesOf()`), with these exceptions:
   - lines a brace joins are one ("Lily and } Maggie: (together)");
-  - a line of asterisks, a break between scenes, is none;
+  - a line of asterisks, a break between scenes, is none, as is a number alone outside the margin, a poem's section;
   - ". . ." is a line.
 - **Runs.** Each restart of the numbering begins a run, as each passage in a booklet starts again from 1. A line is
   numbered from the margin number above it. The lines above a run's first number are counted back from it, down to 1.
@@ -601,7 +606,7 @@ Every line is placed or listed as a problem.
 - **References**: a line starting left of 0.2 W with a reference starts an entry, read by one grammar (`reference()`):
   - locators: "Paper 1", "Section 2", "Part D";
   - what it names: a question ("Question 9B", "Q4B"); material by its question's number ("Diagram Q5"); material of its
-    own label ("Source A", "Document 2", "Passage 1"); a sheet;
+    own label ("Source A", "Document 2", "Passage 1", "Article" alone before a dash); a sheet;
   - parts ("(b) and (c)"), a picture's place ("(Top image)"), and a label before a tab, dash or colon. The rest is the
     credit.
 

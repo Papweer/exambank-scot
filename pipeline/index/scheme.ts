@@ -106,14 +106,15 @@ function tableAfter(ix: IxDoc, cover: number): number | null {
 }
 
 
-/** a part's own heading after a place and before a page, its printed name opening a line ("Section 2 – CRITICAL ESSAY"):
- *  its place and the title after the name, sentence case */
-function ownHeading(ix: IxDoc, part: number, after: { page: number; y: number }, end: number): { page: number; y: number; title: string } | null {
+/** a part's own heading after a place and before a page, its printed name opening a line ("Section 2 – CRITICAL ESSAY"),
+ *  or the title its paper prints over it alone ("Critical Essay", N5 English): its place and the title, sentence case */
+function ownHeading(ix: IxDoc, part: number, after: { page: number; y: number }, end: number, printed: string | null): { page: number; y: number; title: string } | null {
   const s = ix.series, word = Array.isArray(s.part_name) ? s.part_name[part - 1] : s.part_name;
   if (!word) return null;
   const name = new RegExp(`^${word}\\s+${s.part_names?.[part - 1] ?? part}\\s*[—–−-]\\s*(.+?)(?:\\s*[—–−-]\\s*\\p{Nd}+\\s+marks)?$`, "iu");
+  const alone = (t: string) => printed !== null && t.replace(/\s+/gu, " ").toLowerCase() === printed.replace(/\s+/gu, " ").toLowerCase();
   for (let p = after.page; p < end; p++) for (const l of linesOf(ix.page(p))) {
-    const m = name.exec(l.text.trim());
+    const t = l.text.trim(), m = name.exec(t) ?? (alone(t) ? [t, t] : null);
     if (!m || (p === after.page && l.y <= after.y) || l.words[0]!.box[0] > ix.page(p).w * 0.5) continue;
     return { page: p, y: l.y, title: m[1]![0]!.toUpperCase() + m[1]!.slice(1).toLowerCase() };
   }
@@ -254,7 +255,14 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
 
 /** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
  *  else the first question's number (the principles before it: principles.ts) */
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
+/** the section title its paper prints over every question of a part, if one */
+function printedTitle(questions: readonly { part: number; context?: { section?: string } }[], part: number): string | null {
+  const ts = new Set(questions.filter((q) => q.part === part).map((q) => q.context?.section ?? null));
+  const [t] = ts;
+  return ts.size === 1 && t ? t : null;
+}
+
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean; context?: { section?: string } }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && alternativesOf(ms.course, q)).map((q) => q.q));
@@ -342,7 +350,7 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
           const opens = lines.length <= HEAD_LINES && lines.some((l) => PART_LINE.test(l.text.trim()));   //  "Part 2" under its field's
           stop = { page: cut.page, y: opens ? ms.page(cut.page).top : cut.rect[1] };   //  title: none of the part before's)
         } else {                                    // (no rows: the block under its own heading to its paper's end, the
-          const end = covers[k + 1] ?? ms.pages, own = ownHeading(ms, part, { page: b.page, y: b.y }, end);   //  scheme of each of its
+          const end = covers[k + 1] ?? ms.pages, own = ownHeading(ms, part, { page: b.page, y: b.y }, end, printedTitle(questions, part));   //  scheme of each of its
           if (!own) break;                          //  questions, Higher English's essays' grid)
           stop = { page: own.page, y: own.y - 2 };
           const regions: Region[] = [];

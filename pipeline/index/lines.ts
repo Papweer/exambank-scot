@@ -40,6 +40,7 @@ export function numbered(ix: IxDoc, regions: readonly Region[]): Run[] {
   for (const { words } of read) lefts.set(Math.round(words[0]!.box[0]), (lefts.get(Math.round(words[0]!.box[0])) ?? 0) + 1);
   const left = [...lefts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;   // (where most lines start: the text's edge)
   const margin = (w: IxWord) => /^\p{Nd}+$/u.test(w.text) && w.box[2] < left - GUTTER;
+  for (const l of read) if (l.words.length === 1 && /^\p{Nd}+$/u.test(l.words[0]!.text) && !margin(l.words[0]!)) l.words = [];   // (a poem's section number, no line)
   for (const l of read.filter((l) => l.words.length === 1 && margin(l.words[0]!))) {
     const near = read.filter((o) => o !== l && o.page === l.page && o.words.length && !margin(o.words[0]!))
       .sort((a, b) => Math.abs(midY(a.words[0]!.box) - midY(l.words[0]!.box)) - Math.abs(midY(b.words[0]!.box) - midY(l.words[0]!.box)))[0];
