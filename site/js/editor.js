@@ -859,7 +859,7 @@ function edAfterLabel(fk) {
   }
   const own = edObjects(fk).find(o => o.t === "slot" && o.k === "label" && o.part === key);
   if (!own) return g.t[d];
-  return round2(own.x + CORE.layout.width([{ s: `(${key.split(".").pop()})` }], st) + (g.t[d] - g.r[d]));
+  return round2(own.x + CORE.layout.width([{ s: labelOf(key.split(".").pop()) }], st) + (g.t[d] - g.r[d]));
 }
 function edTextEdge(fk, skip = new Set(), col = null) {   // a piece's text edge: the left edge most of its texts share (col: in [l, r))
   const xs = edObjects(fk).filter(o => o.t === "text" && !o.rot && !skip.has(o.id) && (!col || (o.x >= col[0] && o.x < col[1]))).map(o => o.x);

@@ -2,7 +2,7 @@
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
 // family's (FAMILIES: the technologies, computing, Mathematics, Geography, History, business, the other social subjects,
-// food and textiles, the expressive arts, English; a family answered in the paper by some courses and in an answer booklet by
+// food and textiles, the expressive arts, English, languages; a family answered in the paper by some courses and in an answer booklet by
 // others has the second's booklets as bookletAnswers, and a course answered on lined paper, its booklet giving no part a
 // space (course.json answer_booklet "lined"), its family's question paper as lined) over BASE, what every
 // course of the SQA sciences shares: the command words, the kinds' names and how the booklets print. BASE's booklets
@@ -271,9 +271,9 @@ const HISTORY_MS = {
   msPart: (i, name) => C.levelId === "ah" ? `Section ${i + 1} — ${name}` : `PART ${String.fromCharCode(65 + i)} — ${name}`,
 };
 const SOCIAL_BOOKLET = { ...APART, ...both([SOCIAL_PAPER]), cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, WRITE_LINED, INK_LINE, LEAVE_LINED] } };
-// The written courses' families (business, the other social subjects, food and textiles, the expressive arts, English): most
-// are answered on lined paper, a question paper as Geography's, with a paper's sheets (Administration and IT's, AH
-// Economics') a booklet of their own; some in the paper, one question and answer booklet (National 5 Philosophy, Food
+// The written courses' families (business, the other social subjects, food and textiles, the expressive arts, English,
+// languages): most are answered on lined paper, a question paper as Geography's, with a paper's sheets (Administration
+// and IT's, AH Economics') a booklet of their own; some in the paper, one question and answer booklet (National 5 Philosophy, Food
 // and Textiles and Practical Cookery, Higher Photography)
 const WRITTEN_BOOKLETS = {
   booklet: {
@@ -412,6 +412,13 @@ const FAMILIES = {
                ["evaluate", "Evaluate"], ["discuss", "Discuss"]],
     kinds: { understanding: "Understanding", analysis: "Analysis", link: "Link", evaluation: "Evaluation",
              comparison: "Compare the passages", wider_text: "Wider text", essay: "Critical essay" },
+    ...WRITTEN_BOOKLETS,
+  },
+  languages: {
+    commands: [["identify", "Identify or give"], ["describe", "Describe"], ["explain", "Explain"], ["suggest", "Suggest"],
+               ["analyse", "Analyse"], ["evaluate", "Evaluate"], ["discuss", "Discuss"], ["translate", "Translate"]],
+    kinds: { understanding: "Understanding", analysis: "Analysis", evaluation: "Evaluation", background: "The Roman world",
+             extended: "Extended response", translation: "Translation" },
     ...WRITTEN_BOOKLETS,
   },
 };

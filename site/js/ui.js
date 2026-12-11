@@ -78,7 +78,8 @@ const hashOf = s => {
   return h >>> 0;
 };
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];   // (a shuffle's seed: another every visit)
-const label = key => key.split(".").map(k => `(${k})`).join("");   // a part's label as printed: "a.ii" -> "(a)(ii)"
+const labelOf = k => (/^\p{Nd}+$/u.test(k) ? `${k}.` : `(${k})`);   // one letter of a label as printed: "(a)", a passage's block "1."
+const label = key => key.split(".").map(labelOf).join("");   // a part's label as printed: "a.ii" -> "(a)(ii)"
 const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 // what a load gives, kept for whoever asks again; one that failed forgotten, so the next asks afresh
 const once = (loads, key, load) => {
@@ -276,7 +277,7 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
         const was = q.source?.q;
         if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: shown(was) }], st) - CORE.layout.width([run], st);
       }
-      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(o.i && { i: 1 }) };   // (italic where its letter printed so)
+      else if (o.k === "label") run = { s: labelOf(String(labels?.[o.part] ?? o.part).split(".").pop()), ...(o.i && { i: 1 }) };   // (italic where its letter printed so)
       else if (o.k === "marks" && marks && own(o.part) != null) {
         if (o.steps) steps ??= printedSteps(q);
         run = { s: o.steps && steps[o.part ?? ""] === own(o.part) ? o.steps.join(",") : String(own(o.part)), b: 1 };
