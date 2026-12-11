@@ -60,6 +60,9 @@ const SAYS_WHAT = /(?:excerpt|extract)s?below/;   // (a row's compact text)
 /** a passage's headline under a section's rubric, bold like its instructions: three words or more in capitals (N5
  *  Economics 2018's "HIGHLAND SPRING RISES TO TOP OF UK MARKET"); instructions in capitals are fixed phrases */
 const headline = (c: string, words: number, t: string) => words >= 3 && c !== "" && !/\p{Ll}/u.test(t);
+/** or a part's title in capitals centred under them (N5 English's "DRAMA" over its genre's essays) */
+const CENTRED = 0.05;               // of the page's width: a row's middle this near the page's
+const centredTitle = (pg: PageModel, b: Box, t: string) => /\p{Lu}{2}/u.test(t) && !/\p{Ll}/u.test(t) && Math.abs((b[0] + b[2]) / 2 - pg.w / 2) < pg.w * CENTRED;
 
 /** a frame opening between a section's instructions and the row: a level rule, or a stroked frame's top edge, across the
  *  row and under the instructions' foot. The row is the frame's (N5 Business Management's case studies, each in a box
@@ -164,7 +167,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
     else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !besideNumber(b)
-        && !setsUp(ws) && !headline(c, ws.length, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section))) {
+        && !setsUp(ws) && !headline(c, ws.length, t) && !centredTitle(pg, b, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section))) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
                                                // its first question's row, or a row beside its number: old Higher Biology
                                                // schemes' Section C, "1A"; N5 Geography's "Question 8" heading; N5
@@ -200,13 +203,13 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     kept = ws.length >= SENTENCE ? { box: b, t } : null;
     if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
     else if (!paper) under.push(row);          // (on a scheme, a line no title, if in a header right under its titles)
-    for (const w of ws) {                      // header and margin words, word by word
-      const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
-      if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
+    ws.forEach((w, i) => {                     // header and margin words, word by word (a count's "marks", "— 20 marks", none:
+      const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");   //  AH English 2022's heading)
+      if ((paper && low === "marks" && !(i > 0 && /^\p{Nd}+$/u.test(textOf(pg, ws[i - 1]!))) && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
           || (ws.length === 1 && (wb[0] + wb[2]) / 2 > pg.w * BANDS[3])))   // (alone on its row, over the marks column: old
                                                                         //  Higher Physics Section B's, from x 505)
         || heading.has(w[0]!)) set(w, Furn.HEADER);
-    }
+    });
     const says = (w: readonly number[]) => stripDots(textOf(pg, w).toLowerCase(), ".") === v.continued;   // (or "Continued.": N5
     if (!paper && ws.some(says)) {                                                                            //  Mathematics 2025 MS)
       let lead: number[][] = [];               // "12. (b) continued": the label of a row continued from a page before

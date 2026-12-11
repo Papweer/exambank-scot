@@ -111,7 +111,7 @@ takes a correction.
 
 | Code | Fails when |
 |---|---|
-| `cell` | A cell's child past its cell by `CELL_OUT`; on the right, by as far as it printed past it and half `CELL_OUT.x` more, if that is more |
+| `cell` | A cell's child past its cell by `CELL_OUT`; at either side, by as far as it printed past it and half `CELL_OUT.x` more, if that is more |
 | `origin` | Two scheme rows of one page start `ORIGIN` apart |
 | `slots` | The paper side has no number slot |
 | `options` | Options were not found |

@@ -34,7 +34,7 @@ const HEAD_LINES = 4;                // lines at most a part's heading at a page
 const PART_LINE = /^Part\s+\p{Nd}{1,2}$/u;
 const STRIP = 60;                    // pt: at most this over the next question's header on a page of its own: its heading, no run-on
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
-const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
+const EACH = /Instructions? for (?:each question|all questions)|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;   // ("Marking instructions for all questions": AH English's grid)
 const SCRIPT = 0.75;                // of the page's text size: a raised digit, no number of a question
 const COLUMN = 4;                   // pt: numbers this far apart along stand in one column
 const BLANK = /\bPAGE\s+INTENTIONALLY\s+BLANK\b/i;   // (a page between a question's rows, no end of them: N5 Mathematics 2026 MS's Q13)
@@ -255,6 +255,16 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
 
 /** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
  *  else the first question's number (the principles before it: principles.ts) */
+/** the pages from one up to another, the first from a height on, what each prints */
+function pagesOf(ms: IxDoc, from: number, end: number, y?: number): Region[] {
+  const out: Region[] = [];
+  for (let p = from; p < end; p++) {
+    const pg = ms.page(p), r: Region = { page: p, rect: [0, p === from && y !== undefined ? y : pg.top, pg.w, pg.bottom] };
+    if (!empty(ms, p, r.rect, false)) out.push(r);
+  }
+  return out;
+}
+
 /** the section title its paper prints over every question of a part, if one */
 function printedTitle(questions: readonly { part: number; context?: { section?: string } }[], part: number): string | null {
   const ts = new Set(questions.filter((q) => q.part === part).map((q) => q.context?.section ?? null));
@@ -329,8 +339,10 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       if (k >= covers.length) break;
       let c: SchemeQuestion[], stop: { page: number; y: number } | null = null;
       if (i === 0 || printed(order[i - 1]!) !== printed(part)) {   // (a paper's first part: from its rows' start, the
-        c = writtenRows(ms, 1, last.get(part) ?? 0, startIn(covers[k]!, covers[k + 1] ?? ms.pages), part);   // part before
-        if (b) stop = { page: covers[k]!, y: 0 };    //  ending at its cover)
+        const from = startIn(covers[k]!, covers[k + 1] ?? ms.pages), title = printedTitle(questions, part);   // part before
+        c = writtenRows(ms, 1, last.get(part) ?? 0, from, part);   //  ending at its cover;
+        if (b) stop = { page: covers[k]!, y: 0 };    //  no rows: its pages one scheme for all its questions, AH English's grid)
+        if (!c.length && title && last.has(part)) shared.push({ part, title: title[0]! + title.slice(1).toLowerCase(), regions: pagesOf(ms, from, covers[k + 1] ?? ms.pages) });
       } else if (!b) break;
       else if (headed) {                            // (each further part numbered from 1 again from the page its own
         const was = headOf(b.page);                 //  running head or heading names)
@@ -353,12 +365,7 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
           const end = covers[k + 1] ?? ms.pages, own = ownHeading(ms, part, { page: b.page, y: b.y }, end, printedTitle(questions, part));   //  scheme of each of its
           if (!own) break;                          //  questions, Higher English's essays' grid)
           stop = { page: own.page, y: own.y - 2 };
-          const regions: Region[] = [];
-          for (let p = own.page; p < end; p++) {
-            const pg = ms.page(p), r: Region = { page: p, rect: [0, p === own.page ? stop.y : pg.top, pg.w, pg.bottom] };
-            if (!empty(ms, p, r.rect, false)) regions.push(r);
-          }
-          shared.push({ part, title: own.title, regions });
+          shared.push({ part, title: own.title, regions: pagesOf(ms, own.page, end, stop.y) });
         }
       }
       if (b && stop) b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part

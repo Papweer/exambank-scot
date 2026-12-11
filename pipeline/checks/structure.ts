@@ -38,8 +38,8 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
               x0 = ch.x + Math.min(...xs); x1 = ch.x + Math.max(...xs); y0 = ch.y + Math.min(...ys);
             }
             const tb = work.objects[o.id]?.box, cb = work.objects[ch.id]?.box;
-            const printedPast = tb && cb ? cb[2]! - (tb[0]! + xs[c.c + (c.cs ?? 1)]!) : 0;
-            if (x0 < -CELL_OUT.x || y0 < -CELL_OUT.y || x1 > w + Math.max(CELL_OUT.x, printedPast + CELL_OUT.x / 2))
+            const printedPast = tb && cb ? cb[2]! - (tb[0]! + xs[c.c + (c.cs ?? 1)]!) : 0, printedBefore = tb && cb ? tb[0]! + xs[c.c]! - cb[0]! : 0;
+            if (x0 < -Math.max(CELL_OUT.x, printedBefore + CELL_OUT.x / 2) || y0 < -CELL_OUT.y || x1 > w + Math.max(CELL_OUT.x, printedPast + CELL_OUT.x / 2))
               failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
           }
         }

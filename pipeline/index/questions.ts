@@ -38,6 +38,7 @@ export interface Question {
 }                                                   // sending it there (G17)
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
+const PART_LETTER = /^PART\s+([A-Z])\s*[—–―-]/u;
 const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
 const HOME = 2;                     // pt: a heading this near the paper's first stands at the margin
 export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; lettered: Set<string>; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
@@ -46,12 +47,23 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const restarts = ix.series.parts >= 2, mcq = ix.series.mcq;
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
+  let letter: string | null = null;                 // (the last part heading's letter, its lone "Question" not yet seen)
   for (let p = 0; p < ix.pages; p++) {
     const page = ix.page(p), cands = candidates(page, v.questionWord, coverPage(ix, p));
     for (const [q, op, x, y] of overrides) {
       if (op !== p) continue;
       for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.q === q) cands.splice(i, 1);
       cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false, hand: true });
+    }
+    if (!coverPage(ix, p)) for (const l of linesOf(page)) {   // (a part's one question, numbered by none: its "Question"
+      const t = l.text.trim(), w = l.words[0]!;      //  heading alone at the margin, numbered by the part's letter, AH
+      const head = PART_LETTER.exec(t);              //  English's Textual Analysis)
+      if (head) letter = head[1]!;
+      else if (letter && t === v.questionWord && w.box[0] < page.w * 0.16 && !w.furn) {
+        const q = letter.charCodeAt(0) - 64;
+        cands.push({ q, x: w.box[0], y: w.box[1], box: w.box, face: "", bold: w.bold, label: false, hand: true, heading: true });
+        letter = null;
+      }
     }
     const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
     pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans ?? numberedBand(page, cands) : null });   // "4." elsewhere)

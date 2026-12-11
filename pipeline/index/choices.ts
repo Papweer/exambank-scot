@@ -8,7 +8,7 @@ import type { Choice, Question, Region } from "./questions.ts";
 
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
 const OR_REACH = 60;                // pt: an "or" over a choice's second heading stands this near it
-const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;
+const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z]|ONLY\s+Part\s+[A-Z](?:\s+OR\s+Part\s+[A-Z])+)\b/iu;   // ("Attempt ONLY Part A OR Part B OR …": AH English)
 const ONE_TEXT = /\bChoose\s+ONE\s+text\b/i;
 const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;

@@ -197,7 +197,8 @@ or nothing within 100 pt, or the number is bold. "1. (continued)" is none. A `qu
 **Headings (G13).** "Question 3" at a line's start in the zone is a number when nothing follows but a mark, or a title
 after a dash or colon, kept as `title`. Never a "(continued)" line, a contents line ending in a page reference, an
 acknowledgement, a rubric's list of choices, or a line of a cover. The number's box is the two words; the slot keeps the
-printed form ([../format.md](../format.md#slot), `form`).
+printed form ([../format.md](../format.md#slot), `form`). "Question" alone at the margin after a "PART X —" heading is
+that part's one question, numbered by its letter (AH English's Textual Analysis).
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where a right-column candidate
 is a multiple- choice number and none is past them. Elsewhere only the left zone counts. With no drawn divider,
@@ -245,10 +246,14 @@ a later cover the numbering may restart (`sections` in `course.json` names them 
 **Headings and contexts (G15).** Section and part headings, at the left half or centred, with a title and rubric. Never
 on a cover (a page printing its paper's "Total marks — N" with no "MARKS" column heading: a paper's first page repeating
 its cover's total is no cover) or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
-"(n) …" or "HISTORICAL STUDY: …"; a part heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
+"(n) …", "HISTORICAL STUDY: …" or a title in capitals with its marks alone, printed once in its paper (AH English's
+"LITERARY STUDY — 20 marks"; Higher History's "SCOTTISH HISTORY — 36 marks" over each part is a running head); a part
+heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
 section heading whose parts print no heading, or before any heading in its paper, a bold line alone at the margin over
 a question's number, ending in no stop, is its part's title (old Higher History's Paper 1, Higher English's "Passage 1"
-and "Question on both passages"). A mark in the marks column on a heading's line is no part
+and "Question on both passages"). So is a line in bold capitals centred, ending in no stop, whose first word the rubric of
+its section names (N5 English's "DRAMA" under "Attempt ONE question from the following genres — Drama, Prose, …").
+A mark in the marks column on a heading's line is no part
 of its title. In a paper with part headings, each question records the
 titles it is printed under in its own printed paper, its `context`: the classification's unit by rule. The
 printed paper is the part's in `paper_numbers`, else the cover the page follows. A question its section's rubric puts
@@ -264,7 +269,7 @@ in neither part has its section only.
 - "Choose ONE text": the part's questions on each extract (their `case` source) are a group, one answered (Higher
   English's Scottish texts).
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
-  one of its questions; "Attempt ONE part"; "Attempt ONE Section". Choices nest: a group's
+  one of its questions; "Attempt ONE part", "Attempt ONLY Part A OR Part B OR …"; "Attempt ONE Section". Choices nest: a group's
   marks are its answered ones, a choice as wide as the group inside it.
 - "[Now attempt either question 29(a) OR 29(b)]" and "Questions 9 and 10 each contain a choice" make alternatives, fixed
   phrases marked `choice` (`choiceNamed()`). Alternatives of different marks are a problem.
@@ -325,7 +330,7 @@ neighbours holding five or more.
   parts is two papers). Each paper after the first starts at the next page printing the course's `paperTwo` words and
   "Marking", else after the paper before's END phrase. A paper's rows begin at its first question table ("Question" in
   the number column, "Max" on its line, `tableAfter()`), else the first page whose opening words match "Instruction(s)
-  for each question" or "Sample answer and mark allocation", else after its last "General Marking Principles", else its
+  for each question" (or "for all questions") or "Sample answer and mark allocation", else after its last "General Marking Principles", else its
   first page. The part before a paper's first ends at its cover.
 - A number may be a heading's, "Question 6", "Question 16.", "Question79", "Questions 73ab"; one far under the page's
   text size is none. A scheme heading three questions so has no question by a number alone, except where it heads the
@@ -337,7 +342,9 @@ neighbours holding five or more.
 - A further part with no rows: the block under its own heading, its printed name opening a line ("Section 2 – CRITICAL
   ESSAY", `ownHeading()`) or the title its paper prints over each of its questions alone ("Critical Essay"), to its
   paper's end, is one scheme for all its questions (`shared`). It ends the part before
-  there, and is kept as a marking principle titled by the heading that each of the part's questions takes.
+  there, and is kept as a marking principle titled by the heading that each of the part's questions takes. A paper's
+  first part with no rows whose questions all print under one section title takes its paper's pages from where rows
+  would begin as that scheme, likewise (AH English's grid).
 
 **Written areas** (`writtenRows()`): numbers in the left 16%, at the page's text size, under no notes' heading
 (`inNotes()`), nothing to their left, from the expected one to 2 past it, never past the part's last question.
@@ -500,7 +507,8 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   is a first sub-part's when the scheme prints there its parent's total, or the total with later unprinted rows. A
   parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. Otherwise the part is null
   with a problem. "q" with no mark takes the printed total, else its rubric's worth, else its section heading's marks
-  (`worthEach()`): a section of one question, or each question of a section a choice of k spans, its marks over k. It
+  (`worthEach()`): a section of one question, or each question of a section a choice of k spans, its marks over k; in a
+  paper none of whose questions prints a mark, its cover's total over the questions its choices leave answered. It
   is recorded `marks_apart`. A `marks` override wins.
 - **The question's marks**: its parts' sum, or one alternative's (`answered()`). Alternatives of different marks, and a
   written question of no marks, are problems.
@@ -508,7 +516,7 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   total right under another is its section's (`underTotal`), and the one a part's last question prints is its part's
   when it is the part's marks or more than the question's own (`partTotal`). They are recorded as `part_totals`:
   furniture the coverage check expects. Each part's sum must equal its cover's "Total marks — N" (`either()` for what
-  the cover leaves out), else its sections', else the series' `marks`, leaving out what a choice leaves unanswered. A
+  the cover leaves out; its total printed again with no question between is no other cover), else its sections', else the series' `marks`, leaving out what a choice leaves unanswered. A
   choice whose groups differ in marks is a problem.
 
 ## Supplementary sheets

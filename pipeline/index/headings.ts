@@ -68,40 +68,60 @@ export interface Heading {
 const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*(\p{Nd}+)\s*marks\s*$/u;
 const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
 const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, STUDY_HEAD = /^HISTORICAL\s+STUDY\s*:\s*(.+)$/iu, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
+const TITLE_MARKS = /^(\p{Lu}[\p{Lu}\s’'-]*\p{Lu})\s*[—–―-]\s*\p{Nd}+\s+marks$/u;   // (a paper's own heading: AH English's "LITERARY STUDY — 20 marks")
 /** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's Paper 2, a part),
  *  "HISTORICAL STUDY: BRITISH HISTORY" (its Paper 1, a section), old AH History's "(1)  Northern Britain from the Romans
  *  to AD 1000" (a section, its field), and a part's name alone, "Part 2" or "Part B" (2021's maths papers, "Attempt EITHER
- *  Part A OR Part B"): at the margin or centred, where a heading stands (headings) */
-export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string; alone?: true } | null {
+ *  Part A OR Part B"), and a title in capitals with its marks alone (AH English's "LITERARY STUDY — 20 marks", a
+ *  section, printed once in its paper: Higher History's "SCOTTISH HISTORY — 36 marks" over each part is a running head):
+ *  at the margin or centred, where a heading stands (headings) */
+export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string; alone?: true; once?: true } | null {
   let m = SECTION_HEAD.exec(text) ?? FIELD_HEAD.exec(text);
   if (m) return { kind: "section", key: m[1]!, title: m[2]! };
   if ((m = STUDY_HEAD.exec(text))) return { kind: "section", key: m[1]!.toUpperCase(), title: m[1]! };
   if ((m = PART_ALONE.exec(text))) return { kind: "part", key: m[1]!, title: text, alone: true };
-  return (m = PART_HEAD.exec(text)) ? { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! } : null;
+  if ((m = PART_HEAD.exec(text))) return { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! };
+  return (m = TITLE_MARKS.exec(text)) ? { kind: "section", key: m[1]!, title: text, once: true } : null;
 }
 type Line = ReturnType<typeof linesOf>[number];
 /** a part's title alone, under a section heading of its paper: a line in bold at the margin, no furniture, set over a
  *  question's number, ending in no stop (old Higher History's Paper 1, "Church, State and Feudal Society" over Q1) */
 const titleOver = (line: Line, next: Line | undefined, x0: number, margin: number) => !!next && line.words.every((w) => w.bold && !w.furn)
   && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
+/** or a line in bold capitals centred, no furniture, ending in no stop, its first word one its section's rubric names
+ *  (N5 English's "DRAMA", "PROSE" over each genre's guidance and essays, "Attempt ONE question from the following
+ *  genres — Drama, Prose, …"; 2026's "FILM AND TV DRAMA" for "Film and Television Drama") */
+const titleCentred = (line: Line, centred: boolean, rubric: string | undefined) => centred && !!rubric && line.words.every((w) => w.bold && !w.furn)
+  && !/[.?:]$/.test(line.text.trim()) && /\p{Lu}{2}/u.test(line.text) && !/\p{Ll}/u.test(line.text)
+  && new RegExp(`\\b${line.words[0]!.text.replace(/[^\p{L}]/gu, "")}\\b`, "iu").test(rubric);
 export function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [], column = marksColumn(ix);
   let headed = true;                                // (no heading since the paper's cover, or a section's, its parts' headings none)
+  let rubric: string | undefined;                   // (the rubric of the paper's last section heading)
+  const pages = Array.from({ length: ix.pages }, (_, p) => p === 0 ? null : coverPage(ix, p) ? "cover" : contents(ix, p) ? null : linesOf(ix.page(p)));
+  const titles = new Map<string, number>();         // (each paper's capitals titles with marks, how often printed)
+  let paper = 0;
+  for (const lines of pages) {
+    if (lines === "cover") paper++;
+    else for (const l of lines ?? []) { const m = TITLE_MARKS.exec(l.text.trim()); if (m) titles.set(`${paper} ${m[1]}`, (titles.get(`${paper} ${m[1]}`) ?? 0) + 1); }
+  }
+  paper = 0;
   for (let p = 1; p < ix.pages; p++) {
-    if (coverPage(ix, p)) { headed = true; continue; }
-    if (contents(ix, p)) continue;
-    const lines = linesOf(ix.page(p)), W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
+    const lines = pages[p]!;
+    if (lines === "cover") { headed = true; rubric = undefined; paper++; continue; }
+    if (!lines) continue;
+    const W = ix.page(p).w, margin = Math.min(...lines.flatMap((l) => l.words.filter((w) => !w.furn).slice(0, 1).map((w) => w.box[0])));
     lines.forEach((line, i) => {
       const words = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER && !(w.furn === Furn.REPEATED && w.box[0] > W * MARGIN_SIDE));   // (not the
       const inColumn = words.filter((w) => DIGITS.test(strip(w.text)) && inMarksColumn(p, w.box, column)), own = words.filter((w) => !inColumn.includes(w));
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), x0 = line.words[0]!.box[0];   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
-      const printed = headingOf(text), titled = !printed && headed && titleOver(line, lines[i + 1], x0, margin);
-      const h = printed ?? (titled ? { kind: "part" as const, key: text.toUpperCase(), title: text } : null);
       const centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
+      const printed = headingOf(text), titled = !printed && headed && (titleOver(line, lines[i + 1], x0, margin) || titleCentred(line, centred, rubric));
+      const h = printed ?? (titled ? { kind: "part" as const, key: text.toUpperCase(), title: text } : null);
       if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
                                                     // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
       const { kind, key } = h, marks = HEAD_MARKS.exec(h.title)?.[1], title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
-      if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
+      if (!/\p{L}{2}/u.test(title) || (h.once && titles.get(`${paper} ${key}`)! > 1)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
       if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
                                                     // running head, its dash set otherwise: AH History's "1249−1334")
@@ -111,6 +131,7 @@ export function headings(ix: IxDoc): Heading[] {
       out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" "), ...(inColumn.length === 1 ? { mark: [...inColumn[0]!.box] as Box } : {}),
         ...(marks ? { marks: Number(marks) } : {}) });
       if (!titled) headed = kind === "section";
+      if (kind === "section") rubric = under.join(" ");
     });
   }
   return out;

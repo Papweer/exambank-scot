@@ -660,7 +660,8 @@ the bands, drawing boxes near the bands, and on papers margin and column rules.
 7. a section heading's end (papers: `headingEnd`);
 8. bold rows within 3 em under a section heading or its instructions, not titles, question-number rows, set-up rows
    (`setUpNumbers()`) or a row a frame holds. The instructions run on through fixed phrases and such rows, up to a
-   rubric sending the reader on, and never over a headline in capitals;
+   rubric sending the reader on, and never over a headline in capitals or a title in capitals centred (N5 English's
+   "DRAMA");
 9. repeated: a row at its place on `REPEATS` pages in a band, or a running heading in the top band. Not when the body
    prints it too, a scheme's sentence in its table, a row in a paper's top band under the page's text, a row going on
    with a kept sentence (`continues()`), or a question's heading (`questionRow()`);
@@ -668,7 +669,7 @@ the bands, drawing boxes near the bands, and on papers margin and column rules.
     a one-word title printed over every column of its row, the row's only titles (a grid's "Marks" over its bands:
     `labels`).
 
-Then word by word on the rest: "MARKS" in the top or the right band (papers); the margin note's capitals, only where the
+Then word by word on the rest: "MARKS" in the top or the right band (papers), never a count's ("— 20 marks"); the margin note's capitals, only where the
 page prints the heading's words together (`marginHeading()`), never on a scheme; "continued" with its labels and a lone
 repeated mark (`repeatedMarks`, schemes); "(n)" at the totals column (papers, kept as `totals`).
 

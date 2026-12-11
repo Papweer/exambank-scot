@@ -141,7 +141,7 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
     if (!later && NAMED_ABOVE.test(first!.text)) r.rect[1] = top;
     else out.push({ from: { page: s.page, y: top }, to: { page: r.page, y: r.rect[1] }, closed: false });
   }
-  return out;
+  return out.sort((a, b) => a.from!.page - b.from!.page || a.from!.y - b.from!.y);   // (in printed order: each study's questions run to the next)
 }
 
 const PASSAGE_LINES = 10;           // the fewest numbered lines that make a passage
