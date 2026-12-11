@@ -9,8 +9,11 @@ import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { pathToFileURL } from "node:url";
 import { SCALE } from "../render/layers.ts";
+import { encodePng } from "../core/png.ts";
+import { planes } from "./planes.ts";
 
 export const PAGES = 2, BROWSERS = 3, MAX_PX = 8000;
+const CAPTURE_PX = 16384;           // device px: the tallest capture Chromium draws whole; past it, blank
 const HOST = "http://pieces.local";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
@@ -98,12 +101,17 @@ export class Pieces {
       let meta: DrawMeta | null = null;
       for (const [k, [, , w, h]] of columns.entries()) {
         if (!(w! > 0 && h! > 0)) { pngs.push(new Uint8Array(0)); continue; }
-        await cdp.send("Browser.setWindowBounds", { windowId, bounds: { width: w!, height: h! } });
-        meta = await page.evaluate((kk) => (globalThis as unknown as { show(k: number): Promise<DrawMeta | null> }).show(kk), k) ?? meta;
-        const png = Buffer.from((await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true })).data, "base64");
-        if (png.readUInt32BE(16) !== w! * SCALE || png.readUInt32BE(20) !== h! * SCALE)
-          throw new Error(`column ${k} captured ${png.readUInt32BE(16)}×${png.readUInt32BE(20)} px, not ${w! * SCALE}×${h! * SCALE}`);
-        pngs.push(new Uint8Array(png));
+        const strip = h! * SCALE > CAPTURE_PX ? Math.floor(CAPTURE_PX / SCALE) : h!, strips: Buffer[] = [];
+        for (let top = 0; top < h!; top += strip) {
+          const sh = Math.min(strip, h! - top);
+          await cdp.send("Browser.setWindowBounds", { windowId, bounds: { width: w!, height: sh } });
+          meta = await page.evaluate(([kk, t, hh]) => (globalThis as unknown as { show(k: number, top: number, height: number): Promise<DrawMeta | null> }).show(kk, t, hh), [k, top, sh] as const) ?? meta;
+          const png = Buffer.from((await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true })).data, "base64");
+          if (png.readUInt32BE(16) !== w! * SCALE || png.readUInt32BE(20) !== sh * SCALE)
+            throw new Error(`column ${k} captured ${png.readUInt32BE(16)}×${png.readUInt32BE(20)} px, not ${w! * SCALE}×${sh * SCALE}`);
+          strips.push(png);
+        }
+        pngs.push(new Uint8Array(strips.length === 1 ? strips[0]! : stacked(strips)));
       }
       return { meta: meta ?? { columns, frames: [] }, pngs };
     } finally {
@@ -114,4 +122,12 @@ export class Pieces {
   version(): string { return this.browsers[0]!.version(); }
 
   async close(): Promise<void> { await Promise.all(this.browsers.map((b) => b.close())); }
+}
+
+/** captures one under another, as one PNG of their planes */
+function stacked(pngs: Buffer[]): Buffer {
+  const ps = pngs.map((b) => planes(b)), w = ps[0]!.w, h = ps.reduce((n, p) => n + p.h, 0), rgb = new Uint8Array(w * h * 3);
+  let at = 0;
+  for (const p of ps) for (let i = 0; i < p.w * p.h; i++, at += 3) { rgb[at] = p.graphics.data[i]!; rgb[at + 1] = p.text.data[i]!; rgb[at + 2] = p.formulas.data[i]!; }
+  return encodePng(w, h, rgb);
 }

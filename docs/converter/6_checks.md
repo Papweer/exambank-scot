@@ -182,7 +182,8 @@ the site draws it, captured, and compared frame by frame with what it was conver
    `tools/devsite/pieces.html`; files are served by Playwright's routing.
 3. **Drawing** (`compare/browser.ts`). `window.pack(q, opts)` packs the paper's pieces, scheme frames and header, at
    whole CSS pixels, in columns of up to `MAX_PX`. Each column is shown, the window sized to it, and captured whole by
-   CDP. `show` returns each frame's clip, origin, objects' boxes, slots' texts and formula boxes.
+   CDP; a column past `CAPTURE_PX`, the tallest capture Chromium draws (one frame taller than `MAX_PX`: a long drama
+   extract), is captured in strips, scrolled, and joined into one PNG. `show` returns each frame's clip, origin, objects' boxes, slots' texts and formula boxes.
 4. **Comparing.** The capture is saved (`cache/captures/`) and goes to a worker as a `compare` task: planes decoded,
    printed planes replayed on first want, frame checks run (`compare/frame.ts`), report and review entry returned. With
    formulas, MathJax runs and the maths cache is emptied per question.

@@ -98,8 +98,8 @@ window.pack = async (q, opts) => {
   return columns;
 };
 
-window.show = async (k) => {
-  const { frames, columns } = held, [x, , w, h] = columns[k];
+window.show = async (k, top = 0, height) => {             // (a column too tall for one capture: in strips, the
+  const { frames, columns } = held, [x, , w] = columns[k], h = height ?? columns[k][3];   //  window a strip's height)
   for (let i = 0; innerWidth !== w || innerHeight !== h; i++) {   // (the window sized to the column by the caller)
     if (i === 100) throw new Error(`the window is ${innerWidth}×${innerHeight}, not ${w}×${h}`);
     await new Promise(r => requestAnimationFrame(r));
@@ -112,9 +112,9 @@ window.show = async (k) => {
     await document.fonts.ready;
     await Promise.all([...sheet.querySelectorAll("img")].map(i => i.decode().catch(() => null)));
   }
-  scrollTo(x, 0);                                              // (no frame waited for: the capture's own redraw commits
+  scrollTo(x, top);                                              // (no frame waited for: the capture's own redraw commits
                                                                // this, and its tiles are rastered before it is drawn)
-  if (scrollX !== x || scrollY !== 0) throw new Error(`scrolled to ${scrollX}, ${scrollY}, not ${x}, 0`);
+  if (scrollX !== x || scrollY !== top) throw new Error(`scrolled to ${scrollX}, ${scrollY}, not ${x}, ${top}`);
   if (held.meta) return null;
   return held.meta = { columns, frames: frames.map(({ key, el, column, clip }) => {
     const col = columns[column], at = (el.frame || el).getBoundingClientRect(), ox = at.left + scrollX - col[0], oy = at.top + scrollY;
