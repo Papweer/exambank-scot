@@ -69,6 +69,7 @@ interface CourseConfig {
   unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
   code_faces?: string[];                  // the families an older series prints code in
   answer_space?: string;                  // "ruled": the papers rule their answer space
+  answer_booklet?: string;                // "lined": answered in a booklet of lined paper, no part given a space of its own
   blank_answers?: boolean;                // true: they leave the writing space itself blank, unruled (Higher Environmental
                                           // Science's): a blank down to a page's foot is answer space (assemble/frame.ts)
   essays?: Essay[];                       // how its essays are marked, from the schemes' general grids (tools/export-site.ts)

@@ -1,5 +1,5 @@
-"""Each part's answer space in the separate answer booklet a course is answered in (course.json "answers": "booklet":
-AH Mathematics, Higher and AH Design and Manufacture, AH Computing Science; or a series': old and revised AH Biology),
+"""Each part's answer space in the separate answer booklet a course is answered in (course.json "answers": "booklet",
+one whose booklet is not lined paper: the mathematics courses; or a series': old and revised AH Biology),
 read from the SQA's own booklets where they are published, papers/<folder>/<year>_booklet.pdf (each paper's booklet in
 turn, as its question paper): a page's QUESTION NUMBER margin prints where each answer
 starts ("4.(a)", "13.(a)" over "(i)", "14."), and a page carrying one on, "12." over "(cont)". A part's space runs from
@@ -9,16 +9,14 @@ its number to the next one on the page or the foot of the writing area, with the
       {"spaces": {"<question id>": {"<part label>": pt}}, "per_mark": pt}: per_mark, the booklets' median space a mark
       over every part they give, for the questions of papers whose booklets are not published (pipeline/tools/export-site.ts)
 
-A course none of whose booklets is published (Higher and AH Design and Manufacture, AH Computing Science) takes per_mark
-from the course course.json "answer_space_like" names, one answered in its papers: the median space a mark of its
-exported parts (its development export, courses/<that course>/pipeline/export/q/; N5 Design and Manufacture's answer
-spaces, the same subject's writing). A course only some of whose series are answered in a booklet (a series' own
-"answers": "booklet": old and revised AH Biology) is its own like course, its other series' parts.
+A course none of whose booklets is published, only some of its series answered in one (a series' own "answers":
+"booklet": old and revised AH Biology), takes per_mark from its other series: the median space a mark of their exported
+parts (its development export, courses/<course>/pipeline/export/q/).
 """
 import json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, CONFIG, SERIES, SHARED_DIR, ROOT, question_id, save_json
+from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, EXPORT_DIR, SERIES, SHARED_DIR, question_id, save_json
 
 with open(os.path.join(SHARED_DIR, "vocabulary.json")) as _fh:
     ROMAN = json.load(_fh)["labels"]["roman"]           # a sub-part's roman numeral (i-viii), the pipeline's pattern
@@ -108,23 +106,16 @@ def main():
                         per_mark.append(pt / mk)
             print(f"{paper}: {sum(len(v) for k, v in spaces.items() if k.startswith(paper[:-6]))} parts"
                   + (f"; not in the booklet: {missing}" if missing else ""))
-    like = CONFIG.get("answer_space_like")
-    if not per_mark and like:                               # (no booklet published: the like course's answer spaces)
-        folder = os.path.join(ROOT, "courses", like, "pipeline", "export", "q")
-        with open(os.path.join(ROOT, "courses", like, "course.json")) as fh:
-            like_series = json.load(fh)["series"]
-
+    if not per_mark:                                        # (no booklet published: its series answered on the paper)
         def on_paper(qid):
-            """a question of a series answered on its paper: not one answered in a booklet of its own (AH Biology like
-            itself, its old and revised papers answered in an answer book)"""
             folder, year = re.match(r"^(.+)_(\d{4})_p\d+_q\d+$", qid).groups()
-            s = next(s for s in like_series if s["folder"] == folder and s.get("from", 0) <= int(year) <= s.get("to", 9999))
+            s = next(s for s in SERIES if s["folder"] == folder and s.get("from", 0) <= int(year) <= s.get("to", 9999))
             return s.get("answers") != "booklet"
 
-        for f in sorted(f for f in os.listdir(folder) if f.endswith(".json") and not f.endswith(".work.json") and on_paper(f[:-5])):
-            per_mark += [p["space"] / p["marks"] for p in json.load(open(os.path.join(folder, f))).get("parts", [])
+        for f in sorted(f for f in os.listdir(EXPORT_DIR) if f.endswith(".json") and not f.endswith(".work.json") and on_paper(f[:-5])):
+            per_mark += [p["space"] / p["marks"] for p in json.load(open(os.path.join(EXPORT_DIR, f))).get("parts", [])
                          if p.get("marks") and p.get("space")]
-        print(f"no booklet published: {len(per_mark)} parts of {like}")
+        print(f"no booklet published: {len(per_mark)} parts of its papers")
     rate = round(statistics.median(per_mark), 1) if per_mark else None
     save_json(OUT, {"spaces": spaces, "per_mark": rate})
     print(f"{sum(len(v) for v in spaces.values())} parts; median {rate} pt a mark -> {OUT}")

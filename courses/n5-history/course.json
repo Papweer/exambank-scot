@@ -8,7 +8,7 @@
  "formulas": false,
  "unknown_faces": "drawn",
  "answers": "booklet",
- "answer_space_like": "n5-design-and-manufacture",
+ "answer_booklet": "lined",
  "vocabulary": {"fixed": [{"text": "Answer the following", "where": "start", "until": "appropriate."}]},
  "series": [
   {"id": "current", "folder": "modern", "from": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",

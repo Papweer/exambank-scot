@@ -195,10 +195,10 @@ Conventions:
 `profileOf(own)` builds the profile in three layers:
 
 1. **The course's own** (`profile.json`): `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `sample`,
-   `answers`, `unlabelled`, `sheets`.
+   `answers`, `answer_booklet`, `unlabelled`, `sheets`.
 2. **Its family's** (`FAMILIES`): command words, kinds' names, booklets, and the sections its schemes print under a
-   part's marking (`sections`, the mathematics courses': [editor.md](editor.md#tables-and-options)). `bookletAnswers` is picked by `answers:
-   "booklet"`.
+   part's marking (`sections`, the mathematics courses': [editor.md](editor.md#tables-and-options)). `lined` is picked by `answer_booklet:
+   "lined"` (else `booklet`), `bookletAnswers` by `answers: "booklet"`.
 3. **`BASE`**: the sciences' command words, booklets, covers, notice, end markers.
 
 | Function | What it decides |

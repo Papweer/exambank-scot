@@ -321,7 +321,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
 .bd-abcol { position: absolute; left: 59.8px; top: 48.2px; width: 31.2px; height: 711.5px; border: 0 solid #000; border-width: 0 .5px; }
 .bd-abcol span, .bd-abmargin span { display: block; height: auto; margin-top: -1.5px; border: 0; font-size: 6px; line-height: 7.2px; text-align: center; }
 .bd-abspace.bd-abrule { border-top: .5px solid #000; }
-.bd-abnum { position: absolute; left: 3.3px; font-size: 11px; line-height: 13.6px; white-space: nowrap; }
+.bd-abnum { position: absolute; left: 3.3px; top: 6px; font-size: 11px; line-height: 13.6px; white-space: nowrap; }
 .bd-extra.bd-abextra { top: 54px; left: 0; width: 100%; }
 .bd-markshead { position: absolute; right: 33.1px; top: calc(30px - var(--lift, 0px)); font-size: 10px; line-height: 12px; }   /* (over the marks, as printed: 530.5 to 562.2 pt) */
 .bd-marker { position: absolute; left: 163.2px; top: 168.6px; width: 268.9px; border-collapse: collapse; font-size: 10px; letter-spacing: .1em; }

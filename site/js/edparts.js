@@ -719,7 +719,7 @@ function ptToWhole(q, roots, part) {
   }
   (q.ms ||= {}).q = rest;
   q.marks = part?.marks || 0;
-  q.space = part?.space ?? (roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r.p]; })[0]?.space ?? 150);
+  if (!bdLined()) q.space = part?.space ?? (roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r.p]; })[0]?.space ?? 150);
   const m = q.meta ||= {}, pm = part?.meta || {};             // (its details the question's: its topic and skills, kind, …)
   m.topics = [pm.topic, ...(pm.skills || [])].filter(Boolean);
   for (const f of ["kind", "formulas", "routine", "challenging"]) if (pm[f] != null) m[f] = pm[f]; else if (part) delete m[f];

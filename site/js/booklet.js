@@ -9,7 +9,9 @@
 
 const bdFormat = () => C.profile.booklet;
 const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
-const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
+const bdMaxSpace = () => { const g = bdFormat().page.answers, h = g.bottom - g.top; return bdFormat().answerBooks ? 4 * h : h - 40; };   // (the tallest a part's answer space can be, pt: in an answer booklet, carried on over pages)
+const BD_CARRY = { start: 40, slack: 2 };                  // pt: the least room left on an answer booklet's page that a space
+                                                           //  starts in; how far past the foot one ends rather than carry on
 // a course's sheet in the paper: each in only when put in, by its own switch (a new paper is a
 // test). One the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is never
 // in it: the covers name it, and the Print window offers it as a document of its own (bdDocs)
@@ -232,28 +234,27 @@ const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"
 
 // The paper's supplementary sheets (Graphic Communication's layouts, renders and larger drawings, AH Biology's passage:
 // what a question uses printed apart, suppsOf in app.js), in the order of the questions using them, each with the paper's numbers of those
-// questions and its name as the paper prints it ("Supplementary sheet 2", or "Supplementary sheet" where it has one):
-// [{s, nums, name, label}]
+// questions and its name as the paper prints it ("Supplementary sheet 2", or "Supplementary sheet" where it has one),
+// and its worksheets (w: bdWorksheets), each named by the part it serves: [{s, nums, name, label, w}]
 function bdSupps() {
-  const nums = bdNumbers(), out = new Map();
-  for (const id of paperItems().all) for (const s of suppsOf(id)) {
-    if (isWorksheet(s) && bdAnswerBooks()) continue;       // (in the answer booklet: bdWorksheets)
-    if (!out.has(s.id)) out.set(s.id, { s, nums: [] });
-    out.get(s.id).nums.push(nums[id]);
+  const nums = bdNumbers(), out = new Map(), sheets = bdWorksheets();
+  for (const id of paperItems().all) {
+    for (const s of suppsOf(id).filter(s => !isWorksheet(s))) {
+      if (!out.has(s.id)) out.set(s.id, { s, nums: [] });
+      out.get(s.id).nums.push(nums[id]);
+    }
+    for (const w of sheets.filter(w => w.id === id)) out.set(`${w.s.id}|${id}`, { s: w.s, w, name: `Worksheet for question ${w.name}` });
   }
-  const list = [...out.values()];
-  list.forEach((x, k) => {
-    x.name = `Supplementary sheet${list.length > 1 ? ` ${k + 1}` : ""}`;
-    x.label = `${x.name} for use with question${x.nums.length > 1 ? "s" : ""} ${bdAnd(x.nums)}`;
-  });
+  const list = [...out.values()], plain = list.filter(x => !x.w);
+  plain.forEach((x, k) => { x.name = `Supplementary sheet${plain.length > 1 ? ` ${k + 1}` : ""}`; });
+  for (const x of list) x.label = x.w ? x.name : `${x.name} for use with question${x.nums.length > 1 ? "s" : ""} ${bdAnd(x.nums)}`;
   return list;
 }
 const bdAnd = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : `${l[0]}`;
-// The paper's worksheets, where it has an answer booklet (else they are supplementary sheets): each is answered on, so it
-// prints in that booklet in place of the spaces of the parts it serves, at the first kept, under the paper's numbers (a
-// part left out takes its sheet with it): [{id, s, parts (their labels), name ("3 (a)")}]
+// The paper's worksheets (AH Engineering Science's): each answered on, printed with the supplementary sheets under the
+// paper's number of the first part it serves that is kept (a part left out takes its sheet with it): [{id, s, parts
+// (their labels), name ("3 (a)")}]
 function bdWorksheets() {
-  if (!bdAnswerBooks()) return [];
   const nums = bdNumbers(), out = [];
   for (const id of paperItems().all) for (const s of suppsOf(id).filter(isWorksheet)) {
     const served = s.for.filter(f => f.q === C.byId[id].source.q).flatMap(f => f.parts);
@@ -467,27 +468,23 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     g.ids.forEach(id => { place(id, isWritten); if (isWritten && L.space && book.def.answers) ownGraph.push(...bdOwnGraph(id), ...bdOwnAnswers(id)); });
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"; a question marked as a
-  // whole, "3."), as tall as set
+  // whole, "3."), as tall as set, carried on over the page's foot as the SQA's are, its number again over "(cont)" at
+  // the top of the next
   const spaces = g => {
     if (!g) return;
-    const sheets = bdWorksheets(), done = new Set();
     for (const id of g.ids) {
       const leaves = bdLeaves(id).length ? bdLeaves(id).filter(p => bdKeeps(id, p.label)) : C.byId[id].type === "written" ? [{ label: "q" }] : [];
       leaves.forEach((p, k) => {
-        const sheet = sheets.find(w => w.id === id && w.parts.includes(p.label));
-        if (sheet) {
-          if (sheet.parts[0] === p.label) sheet.s.pages.forEach((pg, j) => {
-            if (pg.page != null && done.has(`${sheet.paper}|${pg.page}`)) return;   // (a page two share: once)
-            done.add(`${sheet.paper}|${pg.page}`);
-            own("supp", { pg, label: `Worksheet for question ${sheet.name}${j ? " (continued)" : ""}`, alt: sheet.s.title, more: bdOnPage(sheet, pg, sheets) });
-          });
-          if (sheet.parts[0] === p.label) book.sheets.push({ s: sheet.s, name: `Worksheet for question ${sheet.name}` });   // (its acknowledgements at the booklet's end)
-          return;
+        const num = `${nums[id]}.${p.label === "q" ? "" : bdShown(id, p.label)}`;
+        let h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace()), cont = false;
+        if (!page || (G.bottom - y + BD_CARRY.slack < Math.min(h, BD_CARRY.start) && y > G.top)) newPage(true, { spaces: true });
+        for (;;) {
+          const here = h <= G.bottom - y + BD_CARRY.slack ? h : G.bottom - y;
+          page.blocks.push({ el: null, y, h: here, item: id, part: p.label, first: k === 0 && !cont, num, cont });
+          y += here; h -= here;
+          if (h <= 0) break;
+          newPage(true, { spaces: true }); cont = true;
         }
-        const h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace());
-        if (!page || (y + h > G.bottom && y > G.top)) newPage(true, { spaces: true });
-        page.blocks.push({ el: null, y, h, item: id, part: p.label, first: k === 0, num: `${nums[id]}.${p.label === "q" ? "" : bdShown(id, p.label)}` });
-        y += h;
       });
     }
   };
@@ -498,7 +495,18 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const { src } of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
     sections: () => { for (const k of held()) section(groupOf(k)); },   // (every section it holds, in order)
     spaces: () => { for (const k of held()) spaces(groupOf(k)); },
-    supps: () => { for (const x of bdSupps()) { x.s.pages.forEach((pg, k) => own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title })); book.sheets.push(x); } },
+    supps: () => {                                         // (a page two worksheets share: once, each with its heading)
+      const done = new Set(), sheets = bdWorksheets();
+      for (const x of bdSupps()) {
+        x.s.pages.forEach((pg, k) => {
+          const at = `${x.s.paper}|${pg.page}`;
+          if (x.w && pg.page != null && done.has(at)) return;
+          done.add(at);
+          own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title, more: x.w ? bdOnPage(x.w, pg, sheets) : [] });
+        });
+        book.sheets.push(x);
+      }
+    },
     mcqHow: () => { if (gridded().length && L.gridHow) own("mcqhow"); },
     grid: () => { const ids = gridded(); for (let k = 0; k < ids.length; k += BD_GRID_ROWS) own("grid", { ids: ids.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (Math.ceil(gridded().length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
@@ -672,9 +680,8 @@ const bdEndnote = changed => html(`<div class="bd-notice bd-endnote">${changed ?
 // space ruled off under its number, and the margin); a written question paper's MARKS over its marks (Mathematics'); a
 // cover opens the cover editor (on hover it lights up with a pencil)
 const BD_END = { gap: 34, near: 8, h: 13.5, foot: 17.5 };   // (the end mark, pt: its gap under the last question, the nearest it comes, its line, its reach past the page's foot)
-const BD_AB = { x0: 59.8, x1: 564.3, num: 63, head: 76.6 };   // (an answer booklet's spaces: from its margin's left rule
-                                                              // to the right one's, the numbers in the margin, the first
-                                                              // under its heading; the SQA's AH Mathematics booklets, pt)
+const BD_AB = { x0: 59.8, x1: 564.3 };                     // (an answer booklet's spaces: from its margin's left rule to the
+                                                           //  right one's; the SQA's AH Mathematics booklets, pt)
 // The parts of a question left out (place's gone and trail), marked where they were, on the screen only: their labels
 // as printed, their marks, and Add back (builder.js's bd-pkeep)
 const bdPartsName = parts => parts.length === 1 ? label(parts[0]) : parts.length === 2 ? `${label(parts[0])} and ${label(parts[1])}` : `${label(parts[0])}–${label(parts.at(-1))}`;   // ("(b)", "(a) and (b)", "(a)(i)–(b)")
@@ -707,7 +714,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
       else if (b.style && !pg.spaces) wrap.insertAdjacentHTML("beforeend", bdSpaceInk(b.style, b.h, b.dx));   // (ruled, boxed)
       if (b.given) wrap.insertAdjacentHTML("beforeend", `<button class="bd-givenedit" title="Edit the stated result">Edit</button>`);   // (on the screen only: its click is the block's, bdGivenPop)
       if (b.style) wrap.dataset.dx = b.dx || 0;
-      if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum" style="top:${Math.max(6, BD_AB.head - b.y)}px">${esc(b.num)}</b>`);
+      if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum">${esc(b.num)}${b.cont ? "<br>(cont)" : ""}</b>`);
       a4.appendChild(wrap);
     }
     if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));

@@ -474,6 +474,10 @@ desktop (`bdBarTools`).
   by whole lines, any other by half lines (`spaceSnap`, `spaceStep`, paper.js); its size, a way back to the exam's, a new page after the part.
 - **Space limits.** A space grows to its page's foot; grown past the room under its question, a new page after its part
   is set (`bdOverflows`). Dragged to nothing, a dashed line stays. A part the exam gave no space has none (`bdNoSpace`).
+  An answer booklet's space carries on over the page's foot (`BD_CARRY`, its number again over "(cont)" on the next
+  page): − and + have no limit, a drag goes to the foot of its last page, and its size is all of it (`bdSpaceH`).
+- **Lined paper.** A course answered on lined paper (`bdLined`) has no Answer space setting and never a space; the
+  editor offers none.
 - **Alternatives' space.** A question answered by one of its alternatives, the last of which alone has a space under
   it ("Attempt either A or B. Write your answer in the space below", Biology's), has it after whichever is kept last
   (`bdSharedSpace`).
@@ -489,7 +493,7 @@ for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as l
 |---|---|---|
 | Time allowed | Stepper in 5 min | From the marks at the exam's pace (`bdMarksTime`) until changed. Of two chosen sections, the longer |
 | Booklets | Two or One | Not for a family printed as one (`single`) |
-| Answer space | As in the exam, or None | Asks first with spaces changed by hand |
+| Answer space | As in the exam, or None | Asks first with spaces changed by hand. Not for a course answered on lined paper |
 | Exam pages: Covers | On/off, Edit | Opens the cover editor |
 | Exam pages: Blank pages for booklet printing | On/off | Pads to a multiple of 4 |
 | Exam pages: Grey edges | On/off | On answer booklets |
@@ -566,7 +570,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `sheets` | The course's sheets that are on. One issued as its own booklet (`separate`) is never in the paper: the cover names it, and the Print window offers it |
 | `section:<k>` | A section's heading and questions (`ownNameOf`) |
 | `sections` | Every section the booklet holds: `of`, or all |
-| `spaces` | A separate answer booklet's spaces, under each number in the margin |
+| `spaces` | A separate answer booklet's spaces, under each number in the margin, carried on over a page's foot |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions, the grid (`BD_GRID_ROWS` a page), a blank back |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on the left |
 | `end:<key>` | The end marker, 34 pt under the last question, nearer on a short page, at last in the foot's "[Turn over" spot (`BD_END`) |
@@ -574,7 +578,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `graph`, `additional` | Pages a question's lines name, with space and a part asking. A question's own graph paper (`BD_OWN_LINE`) right after it; additional paper (`BD_MORE_LINE`) at the back. A copy of a question's diagram where the paper offers one again: its hand-set `additional` (`bdAdditional`). The question prints this paper's page (`bdRepaged`, `BD.backAt`). Elsewhere the additional paper's line is taken out (`noMoreLines`), and a diagram's line is written by the builder (`bdLineOf`). Many PDFs stop before these pages, so none comes from print |
 | `extra` | Additional space pages (`plain` name, `bdNameOf`) |
 | `marker` | The marker's grid |
-| `supps` | Supplementary sheets, each headed by the paper's own line. A map is never one |
+| `supps` | Supplementary sheets, each headed by the paper's own line, and worksheets, each "Worksheet for question 3 (a)" (`bdWorksheets`; a page two share once, both headings on it, `bdOnPage`). A map is never one |
 | `pad` | Blank pages to a multiple of 4, then the acknowledgements |
 
 | Family (`profiles.js`) | Booklets |
@@ -582,14 +586,17 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `BASE` (sciences) | Two: Section 1 — Questions, and Section 1 — Answer grid and Section 2 (Section 2 without the grid), the builder calling them so (`named`, `bdBookName`). One: all together. A supplementary sheets booklet when used (`SUPPS_BOOK`) |
 | `SCIENCE_PAPERS` (`paper1` in its exam) | Paper 1 and Paper 2, each a question and answer booklet, or one |
 | `technologies` | One booklet, numbered throughout, sections by number (`sectionNames: false`) |
-| `technologies.bookletAnswers` | A question paper without space and an answer booklet. A worksheet prints in that booklet in place of its parts' spaces, the cover naming them (`bdWorksheets`, `bdOnPage`); with no space, as supplementary sheets |
+| `technologies.lined` | A question paper, the cover naming its worksheets |
 | `computing` | One booklet: Section 1, then Database and Web |
+| `computing.lined` | A question paper |
 | `mathematics` | Paper 1 and Paper 2, answered in the paper, or one |
 | `mathematics.bookletAnswers` | Paper 1 and Paper 2, or one, each with its own answer booklet |
-| `geography`, `history` (`SOCIAL_BOOKLET`) | A question paper without space, numbered throughout, sections named as printed, and an answer booklet |
+| `geography`, `history` (`SOCIAL_BOOKLET`) | A question paper, numbered throughout, sections named as printed |
+| the written families' `lined` (`WRITTEN_BOOKLETS`) | A question paper |
 
 Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 pt; text 54-778 pt on a question page,
-74-758 on an answer page.
+74-758 on an answer page. A separate answer booklet's (`APART`): spaces 70-760 pt, each number 6 pt under its
+space's top, as the SQA's are measured, so the SQA's spaces fill its pages as they did.
 
 ### Placing the questions (`place` in `bdBooklets`)
 

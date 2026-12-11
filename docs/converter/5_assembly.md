@@ -424,7 +424,8 @@ out, and the kept one lists them (`also_in`).
   formula), typeset into `maths` (`givenMaths`).
 - **Command words** (`commandWords`): task verbs a part asks with; else its nearest ancestor's.
 - **A booklet course** (`"answers": "booklet"`, or a series' own: old and revised AH Biology's): each part's space is
-  the booklet's (`answer_space.json`, else marks at `per_mark`, up to a page), no `space_style`.
+  the booklet's (`answer_space.json`, else marks at `per_mark`, up to a page), no `space_style`; a booklet of lined
+  paper (`"answer_booklet": "lined"`) gives none.
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A piece holding a formula stops the export.
@@ -484,7 +485,8 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
 - **Options are made after re-setting**, so the report names texts later in groups.
 - **The site export needs the classification.** A missing question stops it; an unclassified one goes out with no unit,
   topics or kind.
-- **A course with `"answers": "booklet"`, its own or a series', and no `answer_space.json`** stops the site export.
+- **A course with `"answers": "booklet"`, its own or a series', and no `answer_space.json`** stops the site export,
+  unless its booklet is lined paper.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
   drawer stamp, so the next `compare` redraws everything, and `npm test` covers it.
 - **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/answer_space.py`). A

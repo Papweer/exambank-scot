@@ -10,7 +10,7 @@
  "formulas": false,
  "unknown_faces": "drawn",
  "answers": "booklet",
- "answer_space_like": "n5-design-and-manufacture",
+ "answer_booklet": "lined",
  "materials": true,
  "series": [
   {

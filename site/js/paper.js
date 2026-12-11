@@ -11,6 +11,8 @@
 // Exam pages in Layout turns the exam's on at once
 const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false, edges: false, relabel: true, source: false,
                     grid: false, gridHow: false };   // (Section 1's answer grid and its instructions page)
+// A course answered on lined paper (course.json answer_booklet): its papers give no part a space, so a paper has none
+const bdLined = () => C.profile?.answer_booklet === "lined";
 const BD = {
   title: "Untitled paper",
   zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
@@ -259,7 +261,7 @@ function bdAskToSave(then) {                               // (changes not saved
 // any other (new, shared) not saved yet; a question no longer on the site left out
 function bdLoad(sn, current, at, changed = false) {
   Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
-                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, zoom: null });
+                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L), ...bdLined() ? { space: false } : {} }, current, loadedAt: at, sel: null, hov: null, sp: null, zoom: null });
   state.basket = sn.basket.filter(id => C.byId[id]);
   cvLoad(sn.cover);
   Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
@@ -308,7 +310,7 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
   return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
            keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BK_KEY.test(l))),
            given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
-           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, clamp(v, 0, PAGE.h)]),
+           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, clamp(v, 0, 4 * PAGE.h)]),
            breaks: listOf(raw.breaks).filter(id => basket.includes(id)), pbreaks: listOf(raw.pbreaks).filter(key), msbreaks: listOf(raw.msbreaks).filter(id => basket.includes(id)),
            L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
 }

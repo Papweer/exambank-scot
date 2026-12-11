@@ -15,7 +15,7 @@
    "name": "N5 (2014–17)", "short": "N5 2014–17", "sections": ["physical", "human", "global"]}
  ],
  "units_short": {"PHY": "Physical", "HUM": "Human", "GLO": "Global issues", "SKILLS": "Skills", "OFF": "Old course"},
- "answer_space_like": "n5-design-and-manufacture",
+ "answer_booklet": "lined",
  "share_codes": ["modern"],
  "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 30, "minutes": 52},
           "human": {"name": "Human environments", "short": "Human", "marks": 30, "minutes": 53},

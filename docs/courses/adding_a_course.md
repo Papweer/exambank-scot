@@ -37,7 +37,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `taxonomy.md`, `relationships.json` | The classification vocabulary; relationships as printed | hand | yes |
 | `reports/prose.json`, `reports/intended.json`, `reports/dynamicmaths.json` | Prose reports read by hand; what parts were meant to be; a check of routine labels | hand | yes |
 | `course_reports.json`, `item_stats.json` | What the reports and item statistics say | `tools/reports.py`, `tools/itemstats.py` | yes |
-| `answer_space.json` | A booklet course's space per part | `tools/answer_space.py` | yes |
+| `answer_space.json` | A booklet course's space per part, where the booklet is not lined paper | `tools/answer_space.py` | yes |
 | `index_overrides.json`, `credit_overrides.json` | What the index cannot read | hand | yes |
 | `patches.json`, `outlines.json` | One-off fixes and accepted readings | hand, the review page | yes |
 | `review.json` | Verdicts | the review server | yes, on its own |
@@ -47,8 +47,8 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 
 A year counts only when both `<year>_paper.pdf` and `<year>_ms.pdf` are there (`Course.papers()`). Two papers a year go
 in one file, Paper 1 first; supplementary sheets in `<year>_supp.pdf`; an answer booklet printing question content
-(worksheets) in `<year>_supp.pdf` too, the course taking its space from a like course (`answer_space_like`). Scans have
-no text layer and cannot be read.
+(worksheets) in `<year>_supp.pdf` too, the booklet otherwise lined paper (`answer_booklet`). Scans have no text layer and
+cannot be read.
 
 | Tool | Use |
 |---|---|
@@ -101,10 +101,10 @@ as `profile.json`.
 | `answer_space` | `"ruled"`: what follows a part's ruled space is the next part's |
 | `blank_answers` | `true`: a ruled course whose papers leave the writing space itself unruled (Higher Environmental Science): a blank to a page's foot is answer space |
 | `unknown_faces` | `"drawn"`: every course sets it |
-| `answers` | `"booklet"`: answered apart; the export needs `answer_space.json` |
+| `answers` | `"booklet"`: answered apart; the export needs `answer_space.json`, unless the booklet is lined paper |
+| `answer_booklet` | `"lined"`: the answer booklet is lined paper, its pages giving no part a space: no part gets one, and the builder makes a question paper only |
 | `materials` | `true`: the model says what each part does with shared material. Set before the batch |
 | `dates` | `true`: the model flags answers that date. Set before the batch |
-| `answer_space_like` | The course whose answer spaces a mark it takes (its own, where only some series are answered in a booklet) |
 | `vocabulary` | Additions to the shared vocabulary |
 | `essays` | `[{"series"?, "years"?: [from, to], "marks", "criteria": [{"name"?, "marks", "bands"?: [[low, high], …]}]}]`: how a whole question of `marks` is marked, typed from the scheme's general grid. A single bar is one criterion without a name. The export gives it to each question it matches and stops where criteria do not add up to `marks`, bands do not run from 0 to their criterion's marks, two entries match a question, a matched question has parts, or an entry matches none |
 

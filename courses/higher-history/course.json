@@ -8,7 +8,7 @@
  "formulas": false,
  "unknown_faces": "drawn",
  "answers": "booklet",
- "answer_space_like": "n5-design-and-manufacture",
+ "answer_booklet": "lined",
  "series": [
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 0, "label": "Higher {year} Paper {part} Q{q}",
    "name": "Higher (2019 on)", "short": "H 2019–", "part_names": ["2", "1"], "paper_numbers": [2, 1],

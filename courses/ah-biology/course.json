@@ -5,7 +5,6 @@
  "subject": "Biology",
  "family": "sciences",
  "answer_space": "ruled",
- "answer_space_like": "ah-biology",
  "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 20, "label": "AH {year} Section {part} Q{q}",

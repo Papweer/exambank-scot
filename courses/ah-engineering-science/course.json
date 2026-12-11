@@ -7,7 +7,7 @@
  "unknown_faces": "drawn",
  "answer_space": "ruled",
  "answers": "booklet",
- "answer_space_like": "higher-engineering-science",
+ "answer_booklet": "lined",
  "series": [
   {
    "id": "current",

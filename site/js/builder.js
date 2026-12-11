@@ -237,7 +237,7 @@ function bdLayout() {
                       L.time == null && !typed ? "" : `${typed ? "Set manually on the cover" : "Set manually"} · <button class="bd-link" data-act="bd-time" data-d="0" title="Work out the time from the marks, at the exam's pace">Use the marks</button>`)}
       ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
-      ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
+      ${bdLined() ? "" : row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} set manually · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${bdExamHtml()}
     ${inPaper.length || (L.space && paperItems().all.some(id => bdBackOf(id).length)) ? group("For the questions", `${inPaper.map(s => switchHtml(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
@@ -433,26 +433,32 @@ function bdQuestionAt(ev) {                                // the question at th
 }
 const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(C.byId[id]))}">Q${bdNumbers()[id]}</span>${bdActs(id).map(([act, l, ic, ok, danger, word, on]) =>
   `<button class="btn sm ghost${danger ? " danger" : ""}" ${bdActAttrs(id, act)} title="${l}" ${ok ? "" : "disabled"}${on == null ? "" : ` aria-pressed="${on}"`}>${icon(ic)}<span class="lbl">${word}</span></button>`).join("")}`;
-const bdSpaceEl = key => { const [id, part] = key.split("|"); return $(`.bd-space[data-item="${id}"][data-part="${part}"]`); };
+// a space's blocks: one, or an answer booklet's carried on over pages; its element, the last (its foot, where its handle is)
+const bdSpaceEls = key => { const [id, part] = key.split("|"); return $$(`.bd-space[data-item="${id}"][data-part="${part}"]`); };
+const bdSpaceEl = key => bdSpaceEls(key).at(-1) || null;
+const bdSpaceH = key => sum(bdSpaceEls(key), el => parseFloat(el.style.height));
+const bdCarried = el => el.classList.contains("bd-abspace");
 // how much more a space can take: down to the foot of its page, the parts after it then going to the next page
 // (bdOverflows); a working space inside a part only down to the rest of its
-// question there (a part is not split)
+// question there (a part is not split); an answer booklet's any amount, carried on over pages
 const bdUnder = key => {                                   // the room under its question's blocks on its page
   const el = bdSpaceEl(key), id = el.dataset.item;
   return +el.parentElement.dataset.bottom - Math.max(...$$(`.bd-block[data-item="${id}"]`, el.parentElement).map(b => parseFloat(b.style.top) + parseFloat(b.style.height)));
 };
+const bdPageRoom = el => Math.max(0, +el.parentElement.dataset.bottom - parseFloat(el.style.top) - parseFloat(el.style.height));
 function bdSpaceRoom(key) {
   const el = bdSpaceEl(key);
   if (!el) return 0;
+  if (bdCarried(el)) return Infinity;
   return Math.max(0, key.includes("@") ? bdUnder(key) : +el.parentElement.dataset.bottom - parseFloat(el.style.top) - parseFloat(el.style.height));
 }
 // a space grown past the room under its question (under: bdUnder before it grew): a new page after its part, so the
 // parts after it go to the next page and the question stays (place in booklet.js keeps it whole only to that break)
-const bdOverflows = (key, grow, under) => { if (!key.includes("@") && grow > under + 0.5) BD.pbreaks.add(key); };
+const bdOverflows = (key, grow, under) => { if (!key.includes("@") && grow > under + 0.5 && !bdCarried(bdSpaceEl(key))) BD.pbreaks.add(key); };
 const bdSpaceSteps = (key, pt, room) => stepper(`data-act="bd-sp" data-key="${key}"`, `<span class="bd-slabel">${bdLines(pt, key)}</span>`, ["Remove a line", pt > 0], ["Add a line", room >= 1], null)   // (a line less or more,
   + iconbtn("undo", "Reset to the exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`);                     //  the exam's size)
 function bdSpaceHtml(key) {
-  const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? parseFloat(el.style.height) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
+  const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? bdSpaceH(key) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
   const first = $(`.bd-block[data-item="${id}"][data-first]`), page = el?.parentElement;
   const canBreak = !BD.breaks.has(id) && first?.parentElement === page && $$(".bd-block[data-item]", page).some(b => b.dataset.item !== id && parseFloat(b.style.top) < parseFloat(first.style.top));
   const whose = part === "q" ? `question ${bdNumbers()[id]}` : bdShown(id, part.split("@")[0]), inner = part.includes("@");
@@ -474,7 +480,7 @@ function bdTools() {                                       // what the tools sho
   }
   s.hidden = !key || !bdSpaceEl(key);
   for (const el of $$(".bd-space.on")) el.classList.remove("on");
-  if (!s.hidden) bdSpaceEl(key).classList.add("on");
+  if (!s.hidden) for (const el of bdSpaceEls(key)) el.classList.add("on");
   if (!s.hidden && s.dataset.key !== key) { s.innerHTML = bdSpaceHtml(key); s.dataset.key = key; s.classList.toggle("full", bdSpaceRoom(key) < 1); }
   const t = $(".bd-pticks");                               // (the question picked: its parts' tick boxes)
   if (t) t.innerHTML = BD.sel && !BD.scheme ? bdTicksHtml(BD.sel) : "";
@@ -535,7 +541,7 @@ function bdKeepSpace(key, pt) {                            // (a space as set, o
 function bdSpacesHtml(id) {
   const keys = [...new Set($$(`.bd-space[data-item="${id}"]`).map(el => `${id}|${el.dataset.part}`))];
   return keys.map(key => {
-    const part = key.split("|")[1], pt = parseFloat(bdSpaceEl(key)?.style.height) || 0, inner = part.includes("@");
+    const part = key.split("|")[1], pt = bdSpaceH(key), inner = part.includes("@");
     return `<div class="bd-sprow"><span>${part === "q" ? "The question" : esc(bdShown(id, part.split("@")[0]))}${inner ? " (working space)" : ""}</span><span class="stepper">${bdSpaceSteps(key, pt, bdSpaceRoom(key))}</span></div>`;
   }).join("");
 }
@@ -558,9 +564,9 @@ document.addEventListener("pointerdown", ev => {
   ev.preventDefault();
   const el = bdSpaceEl(h.dataset.key);
   if (!el) return;
-  const top = parseFloat(el.style.top), h0 = parseFloat(el.style.height);
+  const top = parseFloat(el.style.top), h0 = parseFloat(el.style.height), before = bdSpaceH(h.dataset.key) - h0;   // (before: on the pages before, carried on)
   const style = bdSpaceStyle(h.dataset.key);
-  bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, pt: h0, on: false, max: h0 + bdSpaceRoom(h.dataset.key), under: bdUnder(h.dataset.key),
+  bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, before, pt: h0, on: false, max: h0 + Math.min(bdSpaceRoom(h.dataset.key), bdPageRoom(el)), under: bdUnder(h.dataset.key),
                   style, dx: +el.dataset.dx || 0,
                   after: $$(".bd-block, .bd-brkmark", el.parentElement).filter(b => b !== el && parseFloat(b.style.top) >= top + (h0 ? 0.5 : 0)) };
   h.setPointerCapture(ev.pointerId);
@@ -580,8 +586,8 @@ document.addEventListener("pointermove", ev => {
   d.el.classList.toggle("bd-zero", !d.pt);
   for (const b of d.after) b.style.transform = dy ? `translateY(${dy}px)` : "";
   const s = $(".bd-stools");
-  for (const lbl of $$(".bd-slabel, .bd-shsize", s)) lbl.textContent = bdLines(d.pt, d.key);
-  s.classList.toggle("full", d.pt >= d.max - 0.5);
+  for (const lbl of $$(".bd-slabel, .bd-shsize", s)) lbl.textContent = bdLines(d.before + d.pt, d.key);
+  s.classList.toggle("full", d.pt >= d.max - 0.5 && !bdCarried(d.el));
   bdPlaceTools();
 });
 // However the drag ends (released, cancelled, the pointer lost), the pages are drawn again from the sizes kept, once
@@ -593,7 +599,7 @@ function bdSpaceDone(ev, commit) {
   if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
   dragEnded();
-  if (commit && d.pt !== d.h0) { bdOverflows(d.key, d.pt - d.h0, d.under); bdKeepSpace(d.key, d.pt); }
+  if (commit && d.pt !== d.h0) { bdOverflows(d.key, d.pt - d.h0, d.under); bdKeepSpace(d.key, d.before + d.pt); }
   requestAnimationFrame(() => bdRedrawAt(d.key));
 }
 document.addEventListener("pointerup", ev => bdSpaceDone(ev, true));
@@ -989,7 +995,7 @@ document.addEventListener("click", ev => {
       }]]);
     case "bd-break": { const set = BD.scheme ? BD.msbreaks : BD.breaks; if (set.has(d.id)) set.delete(d.id); else set.add(d.id); return redraw(); }
     case "bd-remove": return bdRemove(d.id);
-    case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, step = spaceStep(h, bdSpaceStyle(d.key), +d.d) - h;
+    case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? bdSpaceH(d.key) : 0, step = spaceStep(h, bdSpaceStyle(d.key), +d.d) - h;
       const grow = +d.d > 0 ? Math.min(step, bdSpaceRoom(d.key)) : step;
       if (el) bdOverflows(d.key, grow, bdUnder(d.key));
       bdSetSpace(d.key, h + grow); return bdSpacesAgain(t); }

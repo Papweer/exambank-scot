@@ -3,7 +3,8 @@
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
 // family's (FAMILIES: the technologies, computing, Mathematics, Geography, History, business, the other social subjects,
 // food and textiles, the expressive arts, English; a family answered in the paper by some courses and in an answer booklet by
-// others has the second's booklets as bookletAnswers) over BASE, what every
+// others has the second's booklets as bookletAnswers, and a course answered on lined paper, its booklet giving no part a
+// space (course.json answer_booklet "lined"), its family's question paper as lined) over BASE, what every
 // course of the SQA sciences shares: the command words, the kinds' names and how the booklets print. BASE's booklets
 // follow the SQA's 2025 National 5 booklets (the 2027 single sitting: a question paper, and a question and answer
 // booklet holding the answer grid and Section 2), measured from shared/booklet_reference/ (pt, on A4).
@@ -43,25 +44,19 @@ const ANSWER_BOOK = { key: "answers", name: "Answer booklet", answers: true, tab
 const IN_PAPER = { single: true, numbering: "throughout", end: { answers: "[END OF QUESTION PAPER]" }, extra: "ADDITIONAL SPACE FOR ANSWERS" };   // (answered in the paper)
 const APART = {                                            // (answered in an answer booklet, each question's space under its number)
   single: true, numbering: "throughout", end: { paper: "[END OF QUESTION PAPER]" }, extra: "ADDITIONAL SPACE FOR ANSWERS",
-  page: { questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 }, answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 } },   // (an answer booklet's writing area: within its columns' rules)
+  page: { questions: { x: 63.7, top: 54, bottom: 778, right: 538, marks: 552.8 }, answers: { x: 60, top: 70, bottom: 760, right: 536 } },   // (an answer booklet's spaces: from under its columns' heading, each number 6 pt down, to their foot, as the SQA's are measured: tools/answer_space.py)
 };
 const ON_PAPER = "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
 const SCIENCE_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : ON_PAPER;
 const WRITE_HERE = ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : ON_PAPER];
-const WRITE_APART = ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting." : ON_PAPER];
+const WRITE_LINED = ["write", "Where to write", () => "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."];
 const FILL_IN = ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`];
 const INK_LINE = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
 const LEAVE_HERE = ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."];
 const LEAVE_APART = ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`];
+const LEAVE_LINED = ["leave", "Handing in", () => "Before leaving the examination room you must give your answer booklet to the Invigilator; if you do not, you may lose all the marks for this paper."];
 const TOTAL_LINE = ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`];
 const PAPER_SHEETS = ["sheets", sheetsName, c => c.sheets("")];
-const ANSWERS_COVER = [                                    // (an answer booklet of the written courses')
-  FILL_IN,
-  ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
-  ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
-  INK_LINE,
-  LEAVE_HERE,
-];
 
 const BASE = {
   // A question's id reads <folder>_<year>_p<part>_q<question> (the converter's). The course's versions (series), newest
@@ -227,7 +222,7 @@ const SCIENCE_PAPERS = {
 };
 // Computing Science (its papers from 2021): one question and answer booklet, Section 1 and then a choice of Section 2
 // (Database design and development) or Section 3 (Web design and development), each section's name in its heading
-// (course.json's exam); the commands its family's (pipeline/tools/sitequestion.ts), the kinds' names
+// (course.json's exam), Advanced Higher's a question paper answered on lined paper; the commands its family's (pipeline/tools/sitequestion.ts), the kinds' names
 // shared/classification/kinds/computing.md's
 const csTotal = c => Object.entries(c.marks).reduce((s, [k, m]) => {      // (a choice counted once: its larger option)
   const alt = C.profile.exam?.[k]?.or;
@@ -242,9 +237,9 @@ const csSections = c => {                                  // (each section's li
 // The technologies (Graphic Communication and Design and Manufacture, their papers from 2014): one question and answer
 // booklet, its questions numbered on through its sections (Design and Manufacture's Section 1 and Section 2, their
 // headings without names, as printed), Graphic Communication's cover saying what its drawings use; a course answered
-// in a separate answer booklet (Higher and Advanced Higher Design and Manufacture: course.json "answers") a question
-// paper and an answer booklet, as Mathematics'; a paper whose questions use supplementary sheets (Graphic
-// Communication's layouts and drawings) has them as a booklet of their own, each sheet under the paper's heading
+// on lined paper (Higher and Advanced Higher Design and Manufacture, AH Engineering Science) a question paper; a paper
+// whose questions use supplementary sheets (Graphic Communication's layouts and drawings, AH Engineering Science's
+// worksheets) has them as a booklet of their own, each sheet under the paper's heading
 const techGC = () => C.subject === "Graphic Communication";
 const TECH_GC = [                                          // (what Graphic Communication's covers say of its drawings)
   ["calculator", "Calculator", "You may use a calculator."],
@@ -256,8 +251,8 @@ const TECH_GC = [                                          // (what Graphic Comm
 const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>")
                                       : "Attempt ALL questions.";
 // The social subjects (Geography and History, their papers from 2014): a question paper, its sections named as printed
-// ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks"), its questions numbered on through them, answered in an answer
-// booklet (each question's space under its number, as Higher Design and Manufacture's); the choices a paper gives
+// ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks"), its questions numbered on through them, answered on lined paper;
+// the choices a paper gives
 // (EITHER Question 1 OR Question 2, any TWO of six) are not modelled: a built paper's sections are attempted in full.
 // Each family's commands and kinds are its own (pipeline/tools/sitequestion.ts, shared/classification/kinds/)
 const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1}${ownNameOf(k) ? ` — ${ownNameOf(k).toUpperCase()}` : ""} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
@@ -275,31 +270,19 @@ const HISTORY_MS = {
   msSection: msNamed,
   msPart: (i, name) => C.levelId === "ah" ? `Section ${i + 1} — ${name}` : `PART ${String.fromCharCode(65 + i)} — ${name}`,
 };
-const SOCIAL_BOOKLET = {
-  ...APART, ...both([SOCIAL_PAPER]), answerBooks: both([ANSWER_BOOK]),
-  cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, WRITE_APART, INK_LINE, LEAVE_APART], answers: ANSWERS_COVER },
-};
+const SOCIAL_BOOKLET = { ...APART, ...both([SOCIAL_PAPER]), cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, WRITE_LINED, INK_LINE, LEAVE_LINED] } };
 // The written courses' families (business, the other social subjects, food and textiles, the expressive arts, English): most
-// are answered apart, a paper and an answer booklet as Geography's, with a paper's sheets (Administration and IT's, AH
-// Economics') a booklet of their own and an answer grid for the few multiple choice questions in such a course (Higher
-// Philosophy's); some in the paper, one question and answer booklet (National 5 Philosophy, Food and Textiles and
-// Practical Cookery, Higher Photography)
-const WRITTEN_ANSWERS = { ...ANSWER_BOOK, pages: ["cover", "grid", "gridBack", "spaces", "extra", "marker", "pad"] };
+// are answered on lined paper, a question paper as Geography's, with a paper's sheets (Administration and IT's, AH
+// Economics') a booklet of their own; some in the paper, one question and answer booklet (National 5 Philosophy, Food
+// and Textiles and Practical Cookery, Higher Photography)
 const WRITTEN_BOOKLETS = {
   booklet: {
     ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]),
     cover: { answers: [FILL_IN, TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, ["write", "Where to write", SCIENCE_WRITE], INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
   },
-  bookletAnswers: {
-    ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]), answerBooks: both([WRITTEN_ANSWERS]),
-    cover: {
-      paper: [
-        TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS,
-        ["grid", "Where to record the answers", c => c.gridFor() ? "Record your answers to the multiple choice questions on the answer grid in the answer booklet." : ""],
-        WRITE_APART, INK_LINE, LEAVE_APART,
-      ],
-      answers: ANSWERS_COVER, supps: SUPPS_COVER,
-    },
+  lined: {
+    ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]),
+    cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, WRITE_LINED, INK_LINE, LEAVE_LINED], supps: SUPPS_COVER },
   },
 };
 const FAMILIES = {
@@ -313,15 +296,15 @@ const FAMILIES = {
       ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]), sectionNames: false,
       cover: { answers: [FILL_IN, TOTAL_LINE, ["sections", "The sections", techSections], ...TECH_GC, PAPER_SHEETS, WRITE_HERE, INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
     },
-    bookletAnswers: {                                    // (Higher and AH Design and Manufacture: as Mathematics')
-      ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]), answerBooks: both([ANSWER_BOOK]), sectionNames: false,
+    lined: {                                             // (Higher and AH Design and Manufacture, AH Engineering Science)
+      ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]), sectionNames: false,
       cover: {
         paper: [
-          TOTAL_LINE, ["sections", "The sections", techSections], PAPER_SHEETS, WRITE_APART,
-          ["worksheets", "Worksheets", c => c.worksheets ? `For ${c.worksheets}, write your answers clearly in the worksheets provided in the answer booklet.` : ""],
-          INK_LINE, LEAVE_APART,
+          TOTAL_LINE, ["sections", "The sections", techSections], PAPER_SHEETS, WRITE_LINED,
+          ["worksheets", "Worksheets", c => c.worksheets ? `For ${c.worksheets}, write your answers clearly in the worksheets provided.` : ""],
+          INK_LINE, LEAVE_LINED,
         ],
-        answers: ANSWERS_COVER, supps: SUPPS_COVER,
+        supps: SUPPS_COVER,
       },
     },
   },
@@ -336,6 +319,7 @@ const FAMILIES = {
       ...both([{ ...BOTH_BOOK, pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] }]),
       cover: { answers: [FILL_IN, TOTAL_LINE, ["sections", "The sections", csSections], ["working", "Show all workings", () => "Show all workings."], WRITE_HERE, INK_LINE, LEAVE_HERE] },
     },
+    lined: { ...APART, ...both([PAPER_BOOK]), cover: { paper: [TOTAL_LINE, ["sections", "The sections", csSections], WRITE_LINED, INK_LINE, LEAVE_LINED] } },   // (AH)
   },
   mathematics: {
     // the sections its schemes print under a part's marking, each headed by its name: the editor adds them (edparts.js).
@@ -436,7 +420,8 @@ const FAMILIES = {
 // level down
 const profileOf = (own = {}) => {
   const fam = FAMILIES[own.family] || {};
-  const book = own.answers === "booklet" && fam.bookletAnswers ? fam.bookletAnswers                  // (a family answered both ways)
+  const book = own.answer_booklet === "lined" ? fam.lined || fam.booklet
+    : own.answers === "booklet" && fam.bookletAnswers ? fam.bookletAnswers                           // (a family answered both ways)
     : fam.booklet || (own.exam?.paper1 ? SCIENCE_PAPERS : null);                                      // (a science of two papers)
   return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...book, ...own.booklet } };
 };

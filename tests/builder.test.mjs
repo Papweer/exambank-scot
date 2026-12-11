@@ -263,3 +263,19 @@ web("the builder's pages zoom with Ctrl and the wheel about the pointer; an iPad
   const p1 = await pt();
   assert.ok(still && p1[2] > p0[2] * 1.5 && Math.abs(p1[0] - p0[0]) < 1 && Math.abs(p1[1] - p0[1]) < 1, JSON.stringify({ still, p0, p1 }));
 });
+
+web("an answer booklet's space carries on over its page's foot, its number again at the top of the next", { at: "ah-mathematics/browse" }, async page => {
+  const key = await page.evaluate(() => { const e = C.entries.find(x => x.type === "written" && x.in_spec !== "no" && leafParts(x).length >= 2), k = `${e.id}|${leafParts(e)[0].label}`;
+    state.basket = [e.id]; BD.space.set(k, 1000); BD.answers = true; go("build"); return k; });
+  await until(page, k => bdSpaceEls(k).length > 1, key, "the space carried on");
+  assert.deepEqual(await page.evaluate(k => { const els = bdSpaceEls(k);
+    return { h: Math.round(bdSpaceH(k)), cont: els.map(el => !!el.querySelector(".bd-abnum br")), pages: new Set(els.map(el => el.parentElement)).size }; }, key),
+                   { h: 1000, cont: [false, true], pages: 2 });
+});
+web("a course answered on lined paper has a question paper with no answer space, its worksheets printed with the supplementary sheets", { at: "ah-engineering-science/browse" }, async page => {
+  await page.evaluate(() => { state.basket = [C.entries.find(e => suppsOf(e.id).some(isWorksheet)).id]; go("build"); });
+  await until(page, () => document.querySelector(".bd-book .bd-page"));
+  assert.deepEqual(await page.evaluate(() => ({ books: bdAnswerBooks(), setting: /data-k="space"/.test(bdLayout()), spaces: $$(".bd-space").length,
+    worksheets: bdSupps().filter(x => x.w).length, pages: bdBooklets(false).some(b => b.pages.some(p => p.kind === "supp")) })),
+                   { books: false, setting: false, spaces: 0, worksheets: 1, pages: true });
+});

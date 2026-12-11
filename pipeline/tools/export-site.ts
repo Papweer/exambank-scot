@@ -331,7 +331,7 @@ async function relationships(course: Course, codes: Set<string>, glyphs: GlyphSh
 
 /** what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults) */
 function profile(course: Course, sheetIds: string[]): Json {
-  const c = course.config as Json, keys = ["family", "unlabelled", "series", "share_codes", "options", "units_short", "exam", "exam_format", "sample", "answers", "formulas"];
+  const c = course.config as Json, keys = ["family", "unlabelled", "series", "share_codes", "options", "units_short", "exam", "exam_format", "sample", "answers", "answer_booklet", "formulas"];
   return { ...Object.fromEntries(keys.filter((k) => k in c).map((k) => [k, c[k]])), sheets: sheetIds };
 }
 
@@ -492,7 +492,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
   const booked = (paper: string) => (course.series(paper).answers ?? course.config.answers) === "booklet";   // (a series of its own:
                                                     // old and revised AH Biology's, answered in an answer book)
-  const booklet = course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
+  const booklet = course.config.answer_booklet === "lined" ? { spaces: {}, per_mark: null }   // (lined paper: no space of its own)
+    : course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
   const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>(), graded = essays(course);
   let figures = 0;

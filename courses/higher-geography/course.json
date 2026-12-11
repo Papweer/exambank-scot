@@ -17,7 +17,7 @@
    "name": "Old Higher (2008–15)", "short": "Old H 2008–15", "tag": "Old", "long": "Old Higher"}
  ],
  "units_short": {"PHY": "Physical", "HUM": "Human", "GLO": "Global issues", "SKILLS": "Skills", "OFF": "Old course"},
- "answer_space_like": "n5-design-and-manufacture",
+ "answer_booklet": "lined",
  "share_codes": ["modern", "old_higher"],
  "vocabulary": {"fixed": [{"text": "SECTION @:", "where": "start"}]},
  "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55, "units": ["PHY", "OFF.limestone", "OFF.succession"]},
