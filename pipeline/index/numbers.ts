@@ -14,7 +14,7 @@ import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import type { IxDoc, IxPage, IxWord } from "./doc.ts";
 
-export interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string }
+export interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string; whole?: true }
 export interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
 
 export const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;

@@ -35,7 +35,9 @@ export interface Question {
   alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: a "lettered" choice phrase)
   either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: a "named" choice phrase)
   answerPages?: number;                             // its share of the answer pages after the paper's questions, a direction
-}                                                   // sending it there (G17)
+                                                    // sending it there (G17)
+  whole?: true;                                     // a passage translated whole, numbered by none: its parts the scheme's blocks
+}
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
 const PART_LETTER = /^PART\s+([A-Z])\s*[—–―-]/u;
@@ -48,6 +50,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
   let letter: string | null = null;                 // (the last part heading's letter, its lone "Question" not yet seen)
+  let section = 1;                                  // (the paper's last "SECTION n" heading's number)
+  const translate = new RegExp(v.translate);
   for (let p = 0; p < ix.pages; p++) {
     const page = ix.page(p), cands = candidates(page, v.questionWord, coverPage(ix, p));
     for (const [q, op, x, y] of overrides) {
@@ -55,10 +59,16 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.q === q) cands.splice(i, 1);
       cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false, hand: true });
     }
-    if (!coverPage(ix, p)) for (const l of linesOf(page)) {   // (a part's one question, numbered by none: its "Question"
+    const covered = coverPage(ix, p);
+    if (covered) section = 1;
+    for (const l of linesOf(page)) {                // (a part's one question, numbered by none: its "Question"
       const t = l.text.trim(), w = l.words[0]!;      //  heading alone at the margin, numbered by the part's letter, AH
-      const head = PART_LETTER.exec(t);              //  English's Textual Analysis)
-      if (head) letter = head[1]!;
+      const head = PART_LETTER.exec(t);              //  English's Textual Analysis; a passage to translate whole, by its section's,
+      const sec = /^SECTION\s+(\p{Nd}{1,2})\b/u.exec(t);   //  on a page repeating its cover's total too)
+      if (sec && !covered) section = Number(sec[1]);
+      if (translate.test(t) && !w.furn) cands.push({ q: section, x: w.box[0], y: w.box[1], box: [w.box[0] - 12, w.box[1], w.box[0] - 4, w.box[3]], face: "", bold: false, label: false, hand: true, heading: true, whole: true });
+      else if (covered) continue;
+      else if (head) letter = head[1]!;
       else if (letter && t === v.questionWord && w.box[0] < page.w * 0.16 && !w.furn) {
         const q = letter.charCodeAt(0) - 64;
         cands.push({ q, x: w.box[0], y: w.box[1], box: w.box, face: "", bold: w.bold, label: false, hand: true, heading: true });
@@ -133,7 +143,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       && (!nxt || s.page < nxt.page || (s.page === nxt.page && s.y < nxt.box[1]))) ?? null;   // (the next section's or part's heading before the next question)
     const q: Question = { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
-      ...(a.title ? { title: a.title } : {}) };
+      ...(a.title ? { title: a.title } : {}), ...(a.whole ? { whole: true as const } : {}) };
     if (cut && "mark" in cut && cut.mark) marksOver.set(q, cut);
     return q;
   });

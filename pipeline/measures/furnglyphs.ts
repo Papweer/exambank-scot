@@ -102,6 +102,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
   const numbered = page.rows.filter((r) => questionRow(pg, wordsOf(pg, r.ids), v));
   const besideNumber = (b: Box) => numbered.some((r) => r.box[2] < b[0]
     && Math.min(r.box[3], b[3]) - Math.max(r.box[1], b[1]) >= 0.5 * Math.min(r.box[3] - r.box[1], b[3] - b[1]));
+  const opens = new RegExp(`${v.index.translate}|${v.index.leadIn}`);   // (a passage's rubric or a lead-in: its question's own)
   /** the row sets up questions, as the index's setUp reads it ("In your answers to Questions 8, 9 and 10 you …"):
    *  content, so no section's instructions */
   const setsUp = (ws: readonly (readonly number[])[]) => { const t = ws.map((w) => textOf(pg, w)); return t.some((_, k) => setUpNumbers(v, t.slice(k)) !== null); };
@@ -167,12 +168,13 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
     else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !besideNumber(b)
-        && !setsUp(ws) && !headline(c, ws.length, t) && !centredTitle(pg, b, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section))) {
+        && !setsUp(ws) && !headline(c, ws.length, t) && !centredTitle(pg, b, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section)) && !(paper && opens.test(ws.map((w) => textOf(pg, w)).join(" ")))) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
                                                // its first question's row, or a row beside its number: old Higher Biology
                                                // schemes' Section C, "1A"; N5 Geography's "Question 8" heading; N5
                                                // Economics 2023's "UK Inflation"; nor a line setting up questions, nor
-                                               // one a frame opening under the instructions holds)
+                                               // one a frame opening under the instructions holds, nor the rubric opening a
+                                               // passage to translate or a lead-in over a question, its question's own: AH Latin's)
     } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable() && !goesOn() && !underText() && !ownHeading()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6

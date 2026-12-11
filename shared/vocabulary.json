@@ -618,7 +618,9 @@
   "grid": "\\bSample [Qq]uestion\\b[\\s\\S]*\\bThe correct answer is\\b",
   "maxMark": "^max(?:imum|\\.)?marks?$",
   "innerMargin": "^innermargin$",
-  "schemeCover": "Marking"
+  "schemeCover": "Marking",
+  "translate": "^Read the following passage carefully\\b.*\\btranslate\\b",
+  "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–-]|and)\\s*\\d+)?\\)\\.?$"
  },
  "stamp": {
   "about": "The copy's stamp in a page's bottom margin (scotpapers.com's, on the papers taken from it): its first words, the site it names and its last word; furniture, never a sheet's words, cut from what the site shows of a sheet",
@@ -749,6 +751,16 @@
     ["analyse", "analyse"],
     ["evaluate", "evaluate"],
     ["discuss", "discuss"]
+   ]},
+   "languages": {"verbs": [
+    ["identify", "identify|give|find"],
+    ["describe", "describe"],
+    ["explain", "explain"],
+    ["suggest", "suggest"],
+    ["analyse", "analyse|in what ways"],
+    ["evaluate", "evaluate|to what extent|how successful"],
+    ["discuss", "discuss"],
+    ["translate", "translate"]
    ]}
   }
  }

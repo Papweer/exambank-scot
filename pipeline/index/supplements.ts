@@ -23,7 +23,7 @@ import { wordsIn, type IxDoc } from "./doc.ts";
 import { LETTERS, ROMANS } from "./labels.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
 import type { Credit } from "./credits.ts";
-import { covers, paperOf, type SectionStart } from "./headings.ts";
+import { covers, headings, paperOf, type SectionStart } from "./headings.ts";
 import type { Question } from "./questions.ts";
 
 interface SheetPage { page: number; turn: number; head?: Box }
@@ -38,6 +38,9 @@ const CASE_STUDY = /^\s*Case\s+Study\s*$/im, READ_STUDY = /\binformation\s+in\s+
                                                     // whose rubric says to read it: AH Business Management's Section 1)
 const TEXT = /(\p{Lu}[\p{L},' ]+?)\s*[—–-]\s*Text\b/u;   // (a booklet of passages, titled as its paper's cover is: Higher English's
                                                     // "Reading for Understanding, Analysis and Evaluation — Text")
+const PRESCRIBED = /\bPrescribed\s+Text\b/i, TEXT_SECTION = /^(?:Text\s+)?Section\s+(\p{Nd}+)\s*:\s*(.+)$/iu;   // (a booklet of set texts, a
+                                                    // sheet each of its sections, for the paper's section of that text: Latin's
+                                                    // "Text Section 1: The Poems of Catullus", for "SECTION 1 — CATULLUS")
 const ACK = /acknowledge?ments?\b/i;
 const CONTENTS = /\bset\s+of\s+(?:\S+\s+)?documents\s*:/i, ENTRY = /^\s*(\d+)\.\s+(\S.*?)\s*$/;   // (a pre-release booklet's cover lists its
                                                     // documents, "1. Deductions from salaries": Higher Applications of Mathematics)
@@ -211,13 +214,17 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
   return out;
 }
 
-const TITLED = "title:";
+const TITLED = "title:", SECTION_NAMED = "section:";
 /** the image a question names on a sheet, printed here too: no sheet is wanted where its page shows it (Higher Photography 2021's resource paper) */
 export const SHOWN_HERE = /\bthis\s+image\s+on\s+the\s+supplementary\s+sheet\b/i;
 
 /** the sheet a question's name means: a number, or a document's title, its own or a heading inside it (2023's "Scottish
  *  Tax Bands 2022/23", in its "Deductions from salaries") */
 function named(sheets: readonly Sheet[], n: string): Sheet | undefined {
+  if (n.startsWith(SECTION_NAMED)) {               // (a paper's section heading: the sheet whose title holds its first word)
+    const word = n.slice(SECTION_NAMED.length).split(/[^\p{L}]+/u).find((w) => w.length >= 4);
+    return word ? sheets.find((s) => new RegExp(`\\b${word}\\b`, "iu").test(s.title)) : undefined;
+  }
   if (!n.startsWith(TITLED)) return sheets.find((s) => s.n === n);
   const title = n.slice(TITLED.length).replace(SPACES, " ").toLowerCase();
   return sheets.find((s) => s.title.toLowerCase().endsWith(title)) ?? sheets.find((s) => s.text.toLowerCase().includes(title));
@@ -246,6 +253,13 @@ export function wholePaper(ix: IxDoc, supp: DocModel, questions: readonly Questi
   let at: number | undefined;                       //  before it a paper's cover prints too: their order on a cover varies)
   for (let i = 0; at == null && i < words.length - 1; i++) at = covers(ix).find((p) => flat(ix.text(p)).includes(words.slice(i).join(" ")));
   const titled = at == null ? null : paperAt(at);
+  if (PRESCRIBED.test(cover)) {                    // (a booklet of set texts: each question its section's text, named by its heading)
+    const heads = headings(ix).filter((h) => h.kind === "section");
+    for (const q of questions) {
+      const h = heads.filter((h) => paperAt(h.page) === paperAt(q.page) && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
+      if (h) (asked.get(`${q.part}_${q.q}`) ?? asked.set(`${q.part}_${q.q}`, []).get(`${q.part}_${q.q}`)!).push(`${SECTION_NAMED}${h.title}`);
+    }
+  }
   for (const q of questions) {
     if (q.part !== Number(paper) && !(q.section != null && read.has(q.section)) && paperAt(q.page) !== titled) continue;
     (asked.get(`${q.part}_${q.q}`) ?? asked.set(`${q.part}_${q.q}`, []).get(`${q.part}_${q.q}`)!).push(null);
@@ -259,11 +273,13 @@ function bookletTitle(cover: string): string {
 
 export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], asked: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
   const sheets: Sheet[] = [], texts: string[][] = [], blank = new RegExp(vocabulary(supp.course).index.blank), docs = documents(supp);
-  for (let p = 0; p < supp.pages; p++) {
+  const prescribed = PRESCRIBED.test(paintText(supp.page(0)));
+  for (let p = prescribed ? 1 : 0; p < supp.pages; p++) {
     const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg), blank);
     if (k === "cover" || k === "blank") continue;
     const t = turn(supp, pg, furniture[p]!), ordered = uprightOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
-    const heads = ordered.filter((l, i) => (HEADING.test(l.text) || docs.has(l.text)) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements
+    const heads = ordered.filter((l, i) => (HEADING.test(l.text) || docs.has(l.text) || (prescribed && TEXT_SECTION.test(l.text))) && (k !== "acknowledgements" || i < ack));
+    if (prescribed && !heads.length && !sheets.length) continue;   // (its contents page, before the first text)   // (on an acknowledgements
     if (k === "acknowledgements" && !heads.length) continue;   // page, a heading read before its title: the sheet printed over its
                                                                // acknowledgements, AH GC 2021's sheet 4; after it, a credit line
                                                                // naming the sheet, Higher GC 2015's)
@@ -276,8 +292,8 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     heads.forEach((head, i) => {                     // (two sheets printed on one page, each under its heading: AH 2024's 3
       const at: SheetPage = { page: p, turn: t, head: head.box.map((v) => roundEven(v, 2)) as unknown as Box }, last = sheets[sheets.length - 1];   // and 4)
       if (i === 0 && last && (/\(continued\)/i.test(head.text) || head.text === last.title)) { last.pages.push(at); texts[texts.length - 1]!.push(text); return; }
-      const num = NUMBER.exec(head.text) ?? ENTRY.exec(head.text);
-      sheets.push({ n: num ? num[1]! : String(sheets.length + 1), title: head.text, pages: [at], for: refs(head.text).map(([q, parts]) => ({ q, parts })), spread: false, text: "" });
+      const section = prescribed ? TEXT_SECTION.exec(head.text) : null, num = NUMBER.exec(head.text) ?? ENTRY.exec(head.text) ?? section;
+      sheets.push({ n: num ? num[1]! : String(sheets.length + 1), title: section ? section[2]! : head.text, pages: [at], for: refs(head.text).map(([q, parts]) => ({ q, parts })), spread: false, text: "" });
       texts.push([text]);
     });
   }
@@ -306,6 +322,7 @@ export function missingSheets(asked: ReadonlyMap<string, readonly (string | null
   const out = new Map<string, string[]>();
   for (const [key, ns] of asked) for (const n of ns) {
     const [part, q] = key.split("_").map(Number);
+    if (n?.startsWith(SECTION_NAMED)) continue;     // (a section no text serves: AH Latin's prose translation)
     if (n === null ? sheets.some((s) => s.for.some((f) => f.q === q && (f.part === undefined || f.part === part))) : named(sheets, n)) continue;
     const list = out.get(key) ?? out.set(key, []).get(key)!;
     if (!list.includes(n ?? "?")) list.push(n ?? "?");

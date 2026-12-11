@@ -53,7 +53,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     if (!first) origins.set(r.page, [name, r.at[0]]);
     else if (Math.abs(first[1] - r.at[0]) > ORIGIN) failures.push({ code: "origin", side: "ms", piece: name, ids: [], message: `${name} starts ${(r.at[0] - first[1]).toFixed(1)} pt along from ${first[0]} on page ${r.page}` });
   }
-  if (!num) failures.push({ code: "slots", side: "paper", message: "no question number" });
+  if (!num && !spec.whole) failures.push({ code: "slots", side: "paper", message: "no question number" });
   if (spec.type === "mcq" && !work.options?.kind)
     failures.push({ code: "options", side: "paper", message: `no options found (letters read: ${work.options?.keys.join(" ") || "none"})` });
   if (spec.type === "written") {

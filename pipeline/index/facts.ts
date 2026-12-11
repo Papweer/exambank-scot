@@ -249,6 +249,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme) || 2 * onPaper[0]! === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;   // (a total printed with its breakdown, N5 Art and Design's 8, 2 and 10)
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
       else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
+      else if (!onPaper.length && e.whole && inScheme.length === 1) { marks = inScheme[0]!; apart = true; }   // (a passage's block: the scheme's alone)
       else if (onPaper.length === 1 && inScheme.length === 1 && up && shared(label, inScheme[0]!)) marks = onPaper[0]!;   // (a run's total
                                                     // at its first row: Higher Biology 2023 Q15 A (i) and (ii), N5 Philosophy 2024 Q1 (d)'s threes)
       else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }

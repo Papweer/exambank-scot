@@ -166,7 +166,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
   const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), [, sec, qn] = /_p(\d+)_q(\d+)$/.exec(spec.id)!, q = Number(qn), seen = new Set<string>(), parents: Slot[] = [];
   const body = bodySize(ctx.measures(doc)), same = LINE * body;   // (a number set lower than its row's first line: N5 2017's "1.")
   ctx.docWork(doc, () => ix.maxColumns());
-  for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
+  if (!spec.whole) for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
     const pg = ctx.ixPage(doc, r.page), column = questionColumn(pg);   // (a number stands under its header: a part with no number has its row's top word out in a column, AH 2024 Q1 (b)'s power's ½, Higher 2026 Q4 (b)(i)'s 4/5)
     const words = pg.words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);

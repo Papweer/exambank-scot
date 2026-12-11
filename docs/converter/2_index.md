@@ -115,7 +115,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17) |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17), `whole` (a passage translated whole) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -198,7 +198,11 @@ or nothing within 100 pt, or the number is bold. "1. (continued)" is none. A `qu
 after a dash or colon, kept as `title`. Never a "(continued)" line, a contents line ending in a page reference, an
 acknowledgement, a rubric's list of choices, or a line of a cover. The number's box is the two words; the slot keeps the
 printed form ([../format.md](../format.md#slot), `form`). "Question" alone at the margin after a "PART X —" heading is
-that part's one question, numbered by its letter (AH English's Textual Analysis).
+that part's one question, numbered by its letter (AH English's Textual Analysis). A rubric telling the candidate to
+translate the passage under it (`translate`: "Read the following passage carefully, … then translate all the Latin
+sections into English"), on any page, even one repeating its cover's total, is a question of its own, `whole`: numbered
+by the "SECTION n" heading above it in its paper, else 1, with no number box. Its parts are the scheme's blocks
+([Parts and scheme rows](#parts-and-scheme-rows)).
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where a right-column candidate
 is a multiple- choice number and none is past them. Elsewhere only the left zone counts. With no drawn divider,
@@ -238,7 +242,9 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 **Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, then a `setupVerbs` word) above the first named
 question goes with it; the others named take a first region from there to its number line, and the question before ends
 above the line. On a two-column page a block running over the gutter (`overGutter()`) spans the page. A line above a
-part's question 1 matching `ahead` starts that question.
+part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`: "Consider Letter 6 by Cicero (Prescribed
+Text, page 05).", naming its material's pages) on the line over a question's number, or wrapped over the two, starts
+that question, and the question before ends above it.
 
 **Sections.** Where the series has `sections`, "SECTION n" headings give each question the latest at or above it. After
 a later cover the numbering may restart (`sections` in `course.json` names them all). Each heading keeps its rubric.
@@ -265,11 +271,12 @@ in neither part has its section only.
   Question 1 and ONE other from…", "any THREE from the following FOUR".
 - A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
   questions. "Attempt EITHER Section 2 OR Section 3" is
-  one of those sections.
+  one of those sections, of the paper printing it.
 - "Choose ONE text", a cover's too: the part's questions on each extract (their `case` source) are a group, one
   answered (the English Scottish texts). On a cover, the part is the one its first question is in.
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
-  one of its questions; "Attempt ONE part", "Attempt ONLY Part A OR Part B OR …"; "Attempt ONE Section". Choices nest: a group's
+  one of its questions; "Attempt ONE part", "Attempt ONLY Part A OR Part B OR …"; "Attempt ONE Section", "Choose TWO
+  sections" (a cover's too: Latin's), that many of its paper's sections. Choices nest: a group's
   marks are its answered ones, a choice as wide as the group inside it.
 - "[Now attempt either question 29(a) OR 29(b)]" and "Questions 9 and 10 each contain a choice" make alternatives, fixed
   phrases marked `choice` (`choiceNamed()`). Alternatives of different marks are a problem.
@@ -409,6 +416,12 @@ its part's region at its ink top less 2 pt, or 3 pt above the label; a label in 
 
 `readParts(paper, ms, question, scheme, overrides)`, for each written question:
 
+A passage translated whole (`whole`) has the scheme's blocks for parts (`blocks()`): numbers in the number column
+("1.", "12"), in order from 1, each a part labelled by its number, its row from the rule over its number to the next
+one's. The paper prints none of them: the passage is the stem. A part of such passages has its scheme cut at the
+scheme's own section headings ("Section 2 - Verse"), one a passage (`passages()`); a single passage's starts at its first
+row.
+
 1. **Labels** read, with overrides in place; filtered and made a tree.
 2. **Regions**: each part from its label's line to the next's; the stem from the top to the first label. A parent on its
    first child's line has none.
@@ -505,7 +518,8 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
 - **Each part's marks**, read twice, on the paper and in the scheme. A single paper mark is the part's when it equals
   the scheme's first number or sum, or the scheme prints none; several are summed when they equal its sum. A paper mark
   is a first sub-part's when the scheme prints there its parent's total, or the total with later unprinted rows. A
-  parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. Otherwise the part is null
+  parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. A passage's block, the paper
+  printing no mark, takes the scheme's one number. Otherwise the part is null
   with a problem. "q" with no mark takes the printed total, else its rubric's worth, else its section heading's marks
   (`worthEach()`): a section of one question, or each question of a section a choice of k spans, its marks over k; in a
   paper none of whose questions prints a mark, its cover's total over the questions its choices leave answered. It
@@ -530,6 +544,10 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   Understanding, Analysis and Evaluation — Text"): the longest run of the words before "— Text" that a paper's cover also
   prints, since the order of a cover's words varies. Any of these, printing no sheet headings, is one sheet with the
   booklet's name ("Text" for the last).
+- **Set texts.** A booklet whose cover says "Prescribed Text" is a sheet for each of its sections ("Text Section 1: The
+  Poems of Catullus", "Section 2: Ovid and Latin Love-poetry"), numbered and titled by it, its cover and contents no
+  sheet's. Each question of the paper takes the sheet whose title holds the first word of its section heading's title
+  ("SECTION 1 — CATULLUS"); a section no sheet's title names takes none (AH's prose translation).
 - **Pages.** A cover (a paper code on page 0), a blank page and the acknowledgements are no sheet's (`paintText()`).
 - **Turn**: the direction most of a page's letters run.
 - **Headings** start sheets: number, title and parts from `refs()`. A page with two headings is two sheets; a
@@ -560,8 +578,12 @@ extract (its `case` source), else its sheet. A question left out as `removed` ha
   - ". . ." is a line.
 - **Runs.** Each restart of the numbering begins a run, as each passage in a booklet starts again from 1. A line is
   numbered from the margin number above it. The lines above a run's first number are counted back from it, down to 1.
-- **Which run.** A booklet's run goes to the questions its lead names ("Read the passage below and attempt questions 1
-  to 8"). The lead is the words between the run before and its first number. A sheet with a single run gives it to every
+- **Which run.** A reference naming a text ("Refer to Poem 6, lines 15−19", "lines 19–22 of Letter 2": "Poem", "Extract"
+  or "Letter" and its number, after the reference, else the last named before it in the question) takes the run headed
+  by it: its head is every word printed over its first line from the run before's last number, furniture too (a
+  booklet's headings repeat at its pages' tops). Else a booklet's run goes to the questions its lead names ("Read the
+  passage below and attempt questions 1 to 8"). The lead is the words between the run before and its first number. A
+  sheet with a single run gives it to every
   question.
 
 A reference becomes `{from, to, part?, sheet?, regions}`:
@@ -635,6 +657,8 @@ Every line is placed or listed as a problem.
   picture's credit; then the section the page closes. A tie is a problem. Named parts must be the question's. A picture
   credit (one naming an image or photo outside a quoted title) on a question with no picture (`pictured()`) is a
   problem.
+- **A booklet's own.** On a supplementary booklet, the lines no reference names credit each of its sheets (Latin's
+  prescribed text, "Acknowledgement is made to Oxford University Press …").
 - `credit_overrides.json` moves a credit the paper numbers wrongly, or places one printed without its number or
   reference: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13", "why": "…"}}}`. One with `prints` in place of `to`
   gives the credit to the questions whose passage prints those words. An entry without its why stops the index;

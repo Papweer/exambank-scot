@@ -274,7 +274,29 @@ function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][]
   });
 }
 
+/** a passage translated whole: its parts the scheme's blocks, each numbered at its row's start ("1.", "12"), in order
+ *  from 1, its row from the rule over its number to the next one's; the paper prints none of them */
+function blocks(ms: IxDoc, scheme: SchemeQuestion, stem: Region[]): QuestionParts {
+  const rows = new Map<string, Region[]>(), msLab = new Map<string, { page: number; rect: Box; text: string }>(), starts: { si: number; y: number; n: number; box: Box; text: string }[] = [];
+  scheme.regions.forEach((s, si) => {
+    const pg = ms.page(s.page);
+    for (const w of wordsIn(pg, s.rect).filter((w) => w.box[0] < pg.w * 0.16).sort((a, b) => a.box[1] - b.box[1])) {
+      const m = /^(\p{Nd}{1,2})\.?$/u.exec(strip(w.text));
+      if (!m || Number(m[1]) !== (starts.at(-1)?.n ?? 0) + 1) continue;
+      const r = rowRuleAbove(pg, w.box[1], SNAP, (w.box[0] + w.box[2]) / 2);
+      starts.push({ si, y: r !== null ? r + 0.5 : inkTop(ms, pg, w.box[1], s.rect[0], s.rect[2]) - 2, n: Number(m[1]), box: [...w.box] as Box, text: w.text });
+    }
+  });
+  starts.forEach((b, i) => {
+    const next = starts[i + 1];
+    rows.set(String(b.n), between(scheme.regions, [b.si, b.y], next ? [next.si, next.y] : null));
+    msLab.set(String(b.n), { page: scheme.regions[b.si]!.page, rect: b.box, text: b.text });
+  });
+  return { stem, ms: rows, msLab, parts: starts.map((b) => ({ label: String(b.n), parent: null, regions: [], lab: null })) };
+}
+
 export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: LabelFixes): QuestionParts {
+  if (q.whole && ms && scheme) return blocks(ms, scheme, q.regions);
   const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? { inject: [], ms_inject: [] };
   const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q);
   let found: Found[] = [];

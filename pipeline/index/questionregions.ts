@@ -14,6 +14,7 @@ import { divider, empty, inkTop, linesOf, type IxDoc, type IxPage, type IxWord }
 import type { Anchor, Candidate } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 
+const LEAD_REACH = 48;              // pt: a lead-in's line stands this near its question's number at most
 const WORD_APART = 12;              // pt: wider than a word space, narrower than a gutter (two columns' lines stand 20 pt or more apart)
 const marksHeaders = new WeakMap<IxDoc, [number, number][][]>();   // (per page: its MARKS headers' left and right edges)
 /** (x0, x1) of a question's region on a page */
@@ -167,6 +168,17 @@ export function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void
       const ws = line.words.filter((w) => x0 - 40 <= w.box[0] && w.box[0] < x1 && w.box[3] <= y0);
       if (ws.length && ahead.test(ws.map((w) => w.text).join(" "))) { s.rect = [Math.min(x0, Math.min(...ws.map((w) => w.box[0])) - 2), line.y - 3, x1, s.rect[3]]; break; }
     }
+  }
+  const lead = new RegExp(v.leadIn);               // (a lead-in over a question's number, on its line or wrapped over two, starts
+  for (const q of questions) {                     //  it, the question before ending above: AH Latin's "Consider Letter 6 by
+    const s = q.regions[0];                        //  Cicero (Prescribed Text, page 05).")
+    if (!s || s.page !== q.page) continue;
+    const above = linesOf(ix.page(s.page)).filter((l) => l.y < q.box[1] - 1 && q.box[1] - l.y < LEAD_REACH && l.words[0]!.box[0] >= s.rect[0] - 2).slice(-2);
+    const at = [...above].reverse().find((l, i) => lead.test(l.text.trim()) && (i === 0 || above.at(-1)!.y - l.y < LEAD_REACH / 2));
+    if (!at) continue;
+    const y = at.y;
+    for (const o of questions) if (o !== q) o.regions = o.regions.map((r): Region => (r.page === s.page && r.rect[1] < y && y < r.rect[3] ? { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y - 4] } : r));
+    s.rect[1] = Math.min(s.rect[1], y - 3);
   }
 }
 

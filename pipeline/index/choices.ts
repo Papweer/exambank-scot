@@ -10,7 +10,7 @@ const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
 const OR_REACH = 60;                // pt: an "or" over a choice's second heading stands this near it
 const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z]|ONLY\s+Part\s+[A-Z](?:\s+OR\s+Part\s+[A-Z])+)\b/iu;   // ("Attempt ONLY Part A OR Part B OR …": AH English)
 const ONE_TEXT = /\bChoose\s+ONE\s+text\b/i;
-const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
+const SECTIONS = /\b(?:Attempt|Choose)\s+(ONE|TWO)\s+Sections?\b/i;
 export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
 export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;   // (a title after a number: Higher Psychology's "Question 3 — depression OR Question 4 — memory …")
 const EITHER_RUN = /\beither\s+questions\s+(\p{Nd}{1,2})\s*\(a\)\s*[-–—]\s*(?:\p{Nd}{1,2})?\s*\([a-z]\)\s+or\s+(?:questions\s+)?(\p{Nd}{1,2})\s*\(a\)/giu;   // (each way a run of its parts: N5 Philosophy 2022's "either questions 3(a) – 3(c) or 4(a) – 4(c)")
@@ -20,7 +20,7 @@ export const ALL_ON = /^Attempt\s+ALL\s+questions\s+on\s+(?:either\s+)?(.+?)\s+o
 /** G14: the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
  *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's (G15): a part
  *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
- *  paper, printed under no section), "Attempt ONE Section" (the cover's too) over the paper's sections */
+ *  paper, printed under no section), "Attempt ONE Section" or "Choose TWO sections" (the cover's too) over the first part's sections */
 export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads: Heading[]): Choice[] {
   const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>(), scopes = new Set<string>();   // (scopes: what a
                                                     // rule has read, "n2" a section, "p1" a paper)
@@ -148,12 +148,13 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
   for (let p = 0; p < ix.pages; p++) {           // "Attempt EITHER Section 2 OR Section 3" (a cover's too): those two, the others all answer
     const m = EITHER_SECTION.exec(ix.text(p));
     if (!m) continue;
-    const of = [m[1]!, m[2]!].map((key) => questions.filter((q) => at(q, "section")?.key === key).map((q) => q.q));
-    if (of.every((g) => g.length)) { out.push({ part: questions[0]!.part, k: 1, of }); break; }
+    const part = partAt(p), of = [m[1]!, m[2]!].map((key) => questions.filter((q) => q.part === part && at(q, "section")?.key === key).map((q) => q.q));
+    if (of.every((g) => g.length)) { out.push({ part, k: 1, of }); break; }   // (its own paper's: AH Latin's Translating numbers its sections too)
   }
-  if (ONE_SECTION.test(ix.text(0)) || text.some((t) => ONE_SECTION.test(t))) {   // (AH Classical Studies' cover: "Choose ONE section.")
-    const of = groupsBy(questions, "section");
-    if (of.length > 1) out.push({ part: questions[0]!.part, k: 1, of });
+  const at0 = SECTIONS.test(ix.text(0)) ? 0 : text.findIndex((t) => SECTIONS.test(t));   // (AH Classical Studies' cover: "Choose ONE
+  if (at0 >= 0) {                                   //  section."; Latin's, "Choose TWO sections": its part's)
+    const part = partAt(at0), of = groupsBy(questions.filter((q) => q.part === part), "section"), k = COUNTS[SECTIONS.exec(ix.text(at0))![1]!.toUpperCase()]!;
+    if (of.length > k) out.push({ part, k, of });
   }
   return out;
 }

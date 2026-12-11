@@ -44,6 +44,8 @@ interface VocabularyFile {
     maxMark: string; innerMargin: string;         // a scheme's Max mark column's title, compact (index/doc.ts, schemegrid.ts);
                                                   // old Higher Physics' "Inner margin", its marks by part (doc.ts)
     schemeCover: string;                          // a word of Paper 2's scheme cover, beside paperTwo (scheme.ts)
+    translate: string;                            // a rubric whose passage is one question, translated whole (questions.ts)
+    leadIn: string;                               // a line over a question's number leading into it, its material's pages named (questionregions.ts)
   };                                              // (docs/converter/2_index.md, "Questions")
   stamp: { start: string; site: string; end: string };   // the copy's stamp in a page's margin (scotpapers.com's): its
                                                   // first words, the site it names, its last word

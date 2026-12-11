@@ -11,13 +11,18 @@ import type { Question, Region } from "./questions.ts";
 import type { Sheet } from "./supplements.ts";
 
 interface Line { page: number; box: [number, number, number, number]; text: string; n: number | null }
-interface Run { lines: Line[]; lead: string; doubt: [number, number][] }   // (lead: the words between the run before and its
-                                                    // first number; doubt: printed numbers its lines between do not count up to)
+interface Run { lines: Line[]; lead: string; head: string; doubt: [number, number][] }   // (lead: the words between the run before
+                                                    // and its first number; head: every word printed over its first line, from
+                                                    // the run before's last number, furniture too, a booklet's headings repeated at its
+                                                    // pages' tops; doubt: printed numbers its lines between do not count up to)
 export interface LineRef { from: number; to: number; part?: string; sheet?: string; regions: Region[] }
 
 const REF = /\blines?\s+(\p{Nd}+)(?:\s*[—–−-]\s*(\p{Nd}+))?/giu;
 const ASKED = /\battempt\s+questions?\s+(\p{Nd}+)(?:\s+to\s+(\p{Nd}+))?/iu;   // (a passage's lead naming the questions on it:
                                                     // "Read the passage below and attempt questions 1 to 8")
+const NAMED = /\b(Poem|Extract|Letter)s?\s+(\p{Nd}+)\b/gu, OF_NAMED = /^\s*(?:\([^)]*\)\s*)?of\s+(Poem|Extract|Letter)\s+(\p{Nd}+)\b/u;   // (a
+                                                    // booklet's texts, each numbering its lines afresh: Latin's "Refer to Poem 6,
+                                                    // lines 15−19", "lines 19–22 of Letter 2")
 const GUTTER = 3;                                   // pt: a margin number ends this far left of the text at least
 const PAD = 2;                                      // pt: a highlight's margin round its lines' ink
 
@@ -64,7 +69,9 @@ export function numbered(ix: IxDoc, regions: readonly Region[]): Run[] {
       lines.push({ ...all[i]!, n: a == null ? first - (g[0]! - i) : all[a]!.n! + i - a });
     }
     const doubt = g.slice(1).map((j, i) => [g[i]!, j] as const).filter(([a, b]) => b - a !== all[b]!.n! - all[a]!.n!).map(([a, b]): [number, number] => [all[a]!.n!, all[b]!.n!]);
-    return { lines, lead: all.slice(prev + 1, g[0]!).map((l) => l.text).join(" "), doubt };
+    const top = lines[0], before = prev < 0 ? undefined : all[prev], region = top && regions.find((r) => r.page === top.page);
+    const head = top && region ? wordsIn(ix.page(top.page), [region.rect[0], before?.page === top.page ? before.box[3] : 0, region.rect[2], top.box[1]], { all: true }).map((w) => w.text).join(" ") : "";
+    return { lines, lead: all.slice(prev + 1, g[0]!).map((l) => l.text).join(" "), head, doubt };
   });
 }
 
@@ -82,7 +89,8 @@ function cover(run: Run, from: number, to: number): Region[] | null {
 }
 
 /** each question's line references, read where printed (its stem, its parts, else its own regions), in the passage it
- *  reads: its own extract (a "case" source) or its sheet's, the run whose lead names it or the sheet's only one */
+ *  reads: its own extract (a "case" source) or its sheet's, the run headed by the text it names ("Poem 6", printed after
+ *  the reference or last before it), else the run whose lead names the question, else the sheet's only one */
 export function readLines(ix: IxDoc, supp: IxDoc | null, questions: Question[], parts: ReadonlyMap<string, QuestionParts>, sheets: readonly Sheet[], removed: ReadonlySet<string>): { refs: Map<string, LineRef[]>; problems: string[] } {
   const refs = new Map<string, LineRef[]>(), problems: string[] = [], runs = new Map<string, Run[]>();
   const words = (doc: IxDoc, rs: readonly Region[]) => rs.map((r) => wordsIn(doc.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ");
@@ -93,7 +101,17 @@ export function readLines(ix: IxDoc, supp: IxDoc | null, questions: Question[], 
       if (got.stem.length) at.push({ text: words(ix, got.stem) });
       for (const p of got.parts) at.push({ part: p.label, text: words(ix, p.regions) });
     } else at.push({ text: q.text });
-    const asked = at.flatMap((a) => [...a.text.matchAll(REF)].map((m) => ({ part: a.part, from: Number(m[1]), to: Number(m[2] ?? m[1]) })));
+    const said = at.map((a) => a.text).join(" ");
+    let offset = 0;
+    const asked = at.flatMap((a) => {
+      const out = [...a.text.matchAll(REF)].map((m) => {
+        const after = OF_NAMED.exec(a.text.slice(m.index! + m[0].length)), before = [...said.slice(0, offset + m.index!).matchAll(NAMED)].at(-1);
+        const name = after ?? before;
+        return { part: a.part, from: Number(m[1]), to: Number(m[2] ?? m[1]), ...(name ? { name: `${name[1]} ${name[2]}` } : {}) };
+      });
+      offset += a.text.length + 1;
+      return out;
+    });
     if (!asked.length) continue;
     const study = q.sources?.find((s) => s.n === "case"), sheet = study ? undefined : sheets.find((s) => s.for.some((f) => (f.part ?? 1) === q.part && f.q === q.q));
     const key = study ? `case ${study.regions[0]?.page} ${study.regions[0]?.rect[1]}` : `sheet ${sheet?.n}`;
@@ -101,9 +119,10 @@ export function readLines(ix: IxDoc, supp: IxDoc | null, questions: Question[], 
       ? numbered(supp, sheet.pages.map((p) => { const pg = supp.page(p.page); return { page: p.page, rect: [0, pg.top, pg.w, pg.bottom] as Region["rect"] }; })) : []);
     const rs = runs.get(key)!;
     if (!rs.length) continue;                       // (no passage numbering its lines: "line 7" of a program, a table's)
-    const run = rs.find((r) => { const m = ASKED.exec(r.lead); return m && q.q >= Number(m[1]) && q.q <= Number(m[2] ?? m[1]); }) ?? (rs.length === 1 ? rs[0] : undefined);
+    const led = rs.find((r) => { const m = ASKED.exec(r.lead); return m && q.q >= Number(m[1]) && q.q <= Number(m[2] ?? m[1]); }) ?? (rs.length === 1 ? rs[0] : undefined);
     const out: LineRef[] = [];
-    for (const a of asked) {
+    for (const a of asked) {                       // (the run whose lead heads it with the text named, else the one asked)
+      const run = (a.name ? rs.find((r) => new RegExp(`\\b${a.name}\\b`, "u").test(`${r.head} ${r.lead}`)) : undefined) ?? led;
       const regions = run ? cover(run, a.from, a.to) : null, doubt = run?.doubt.find(([x, y]) => [a.from, a.to].some((n) => n > x && n < y));
       if (!regions) { problems.push(`Q${k} names lines ${a.from}–${a.to}, which its passage does not number`); continue; }
       if (doubt) { problems.push(`Q${k} names lines ${a.from}–${a.to}; its passage's lines from ${doubt[0]} to ${doubt[1]} do not count up to the numbers printed`); continue; }

@@ -253,6 +253,22 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   return out;
 }
 
+/** a part of passages translated whole, each a question whose rows are its blocks: the scheme cut at its own section
+ *  headings ("Section 2 - Verse"), one a passage; a single passage's from its first row on, as any question's */
+function passages(ms: IxDoc, from: number, end: number, part: number, qs: readonly number[]): SchemeQuestion[] {
+  const heads: { page: number; y: number }[] = [];
+  for (let p = from; p < end; p++) for (const l of linesOf(ms.page(p))) if (/^Section\s+\p{Nd}+\s*[—–-]/iu.test(l.text.trim()) && l.words[0]!.box[0] < ms.page(p).w * 0.16) heads.push({ page: p, y: l.y });
+  if (qs.length < 2 || heads.length !== qs.length) return writtenRows(ms, 1, 1, from, part).map((w) => ({ ...w, q: qs[0] ?? w.q }));
+  return qs.map((q, i) => {
+    const a = heads[i]!, b = heads[i + 1], regions: Region[] = [];
+    for (let p = a.page; p <= (b ? b.page : end - 1); p++) {
+      const pg = ms.page(p), rect: Region["rect"] = [0, p === a.page ? a.y - 2 : pg.top, pg.w, b && p === b.page ? b.y - 2 : pg.bottom];
+      if (rect[3] - rect[1] > 3 && !empty(ms, p, rect, false)) regions.push({ page: p, rect });
+    }
+    return { part, q, page: a.page, y: a.y, regions, head: null, ruled: false };
+  });
+}
+
 /** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
  *  else the first question's number (the principles before it: principles.ts) */
 /** the pages from one up to another, the first from a height on, what each prints */
@@ -272,7 +288,7 @@ function printedTitle(questions: readonly { part: number; context?: { section?: 
   return ts.size === 1 && t ? t : null;
 }
 
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean; context?: { section?: string } }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean; whole?: true; context?: { section?: string } }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && alternativesOf(ms.course, q)).map((q) => q.q));
@@ -340,7 +356,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       let c: SchemeQuestion[], stop: { page: number; y: number } | null = null;
       if (i === 0 || printed(order[i - 1]!) !== printed(part)) {   // (a paper's first part: from its rows' start, the
         const from = startIn(covers[k]!, covers[k + 1] ?? ms.pages), title = printedTitle(questions, part);   // part before
-        c = writtenRows(ms, 1, last.get(part) ?? 0, from, part);   //  ending at its cover;
+        const mine = questions.filter((q) => q.part === part);
+        c = mine.length && mine.every((q) => q.whole) ? passages(ms, from, covers[k + 1] ?? ms.pages, part, mine.map((q) => q.q))
+          : writtenRows(ms, 1, last.get(part) ?? 0, from, part);   //  ending at its cover;
         if (b) stop = { page: covers[k]!, y: 0 };    //  no rows: its pages one scheme for all its questions, AH English's grid)
         if (!c.length && title && last.has(part)) shared.push({ part, title: title[0]! + title.slice(1).toLowerCase(), regions: pagesOf(ms, from, covers[k + 1] ?? ms.pages) });
       } else if (!b) break;

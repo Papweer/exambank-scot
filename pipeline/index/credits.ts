@@ -16,7 +16,8 @@
 // label of its own where the entry's first did ("Pay icon: …"). The setter's note ("SQA has made every effort to trace
 // the owners … Please contact …") is known by its first sentence wherever it falls on a line, and left out to the end
 // of its address (or of its last sentence, where none follows). Every line is placed or a problem: a line following no
-// reference, a reference missing its number, an entry crediting nothing, one naming no question or sheet.
+// reference, a reference missing its number, an entry crediting nothing, one naming no question or sheet. On a
+// supplementary booklet, the lines no reference names are the booklet's own, each of its sheets'.
 // credit_overrides.json moves a credit the paper numbers wrongly to its question, each with its why: {paper: {"Q14
 // (a)": {to: "Q13", why}}}, or places one the paper prints without its number ({"Section 1 Question": {to: "Q2", why}});
 // one that moves no credit is a problem. One to its own question confirms it, where the picture check cannot see the art
@@ -443,7 +444,13 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
       const pg = doc.page(p);
       if (!ACK.test(paintText(pg))) continue;        // (most pages: their plain text is enough to pass over)
       const { found, orphans, edge: right } = entries(pg);
+      const own = doc !== paper && sheets.length ? orphans.filter((o) => !(o.t in fixes)) : [];   // (a booklet's lines naming nothing:
+      for (const s of own.length ? sheets : []) {    //  the booklet's own, each sheet's, Latin's prescribed text's to Oxford University Press)
+        const list = onSheets.get(s.n) ?? onSheets.set(s.n, []).get(s.n)!;
+        for (const c of joined(own, right)) list.push({ text: c.text });
+      }
       for (const o of orphans) {                     // (a line no reference names, placed by credit_overrides.json where it says
+        if (own.includes(o)) continue;
         if (!(o.t in fixes)) { problems.push(`${doc.source}: acknowledgements line '${o.t.slice(0, 60)}' follows no reference`); continue; }   //  where it goes)
         found.push({ ref: { end: 0 }, under: {}, lead: "", x0: o.x0, placed: false, groups: [{ what: [], lines: [o], labels: [], open: false }], said: o.t });
       }
@@ -460,7 +467,7 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         if (fixed) used.add(f.said);
         const place = prints ? questions.filter((e) => passage(e, read).includes(flat(prints)))
           : placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}));
-        if (prints && !place.length) { problems.push(`${at}: no question's passage prints '${prints}'`); continue; }
+        if (prints && Array.isArray(place) && !place.length) { problems.push(`${at}: no question's passage prints '${prints}'`); continue; }
         if (typeof place === "string") { if (!(cut && q !== undefined)) problems.push(`${at}: ${place}`); continue; }   // (a paper that
                                                     // lost a question for copyright still credits it: N5 Business Management 2021's Q1)
         const material = f.ref.material?.text ?? "";
