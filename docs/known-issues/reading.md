@@ -8,6 +8,9 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   heavy ✘, ♂, ♀, ᵥ, and three combining marks (a 3′ end, an é set across runs, a logic bar).
 - N5 German 2018's scheme maps its "©" to a control character: one unnamed glyph in Q1 of its Writing.
 - sqa-serif Bold has no heavier ±: the old physics schemes' bold ± draw plain.
+- `sqa_font.py` names a glyph by its text layer, not by `glyph_keys.json`: the small letters a paper calls capitals
+  (Higher French 2017's "où", Higher Spanish 2017's "países", N5 Spanish 2016's italic "heladería") give sqa-font's Ù
+  and Í their widths (1161 against Ú's 1327, 506 against I's 520; italic Í 492).
 - Some documents' Trebuchet MS is another version than the one traced: letters a few pixels off (Higher Business
   Management 2019 and 2021 schemes, N5 History's principles, AH History 2022's em dash), and advances about 1.5% off
   (Higher Physics 2015). Wants a reading of each document's own glyph against the traced one.
