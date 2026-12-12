@@ -45,8 +45,8 @@ The public repository omits the exam papers and all files generated from them. S
 - Questions match the printed exam papers. The converter wraps structure around the original content without re-flowing text, and MathJax renders formulas from LaTeX using settings tuned to match MathType.
 - Converter code targets general document patterns such as typefaces, layouts, and editor conventions rather than single questions. Fixes for individual papers belong in that course's `patches.json` ([converter/5_assembly.md](converter/5_assembly.md#patches)).
 - Saved data stays backward-compatible. When you change browser storage formats, file schemas, or URLs, the code must continue to read older formats or report what it dropped.
-- Only question classification runs an AI model, using the Batch API with a key read from the git-ignored `.env` file. The converter uses no models and flags any formula that its rules cannot parse.
-- Part trees are protected because paid labels are keyed by part label. Running `cli.ts index` will not write a changed part tree unless you pass `--accept-parts`.
+- The converter uses no models and flags any formula that its rules cannot parse.
+- Part trees are protected because labels are keyed by part label. Running `cli.ts index` will not write a changed part tree unless you pass `--accept-parts`.
 - The question editor preserves every per-item setting stored by the converter. Formula settings, tracking, and `kern: 0` remain hidden data, while all other settings can be edited.
 - The website never includes the exam papers' own fonts ([fonts.md](fonts.md)), and `npm test` fails if the build or dataset references one.
 - Run heavy operations on one course per call, because a worker retains the documents for every course it processes.

@@ -4,7 +4,7 @@
 //   indexPaper(course, paper, names) -> { file, facts, problems }: questions, scheme, parts, marks, supplementary
 //     sheets and credits as the paper's index file; its facts checked
 //   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the
-//     committed index's, or whose marked labels differ from the classification's: part labels key the paid
+//     committed index's, or whose marked labels differ from the classification's: part labels key the
 //     classification, so a changed one is written only with --accept-parts
 
 import fs from "node:fs";

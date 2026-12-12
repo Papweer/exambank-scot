@@ -4,7 +4,7 @@
 and measures of [1_reading.md](1_reading.md), and writes one committed file a paper, `courses/<c>/index/<paper>.json`:
 its questions and their regions, the multiple-choice key, each written question's scheme area and rows, its part tree
 with labels and marks, the sheets and the credits. The converter converts exactly those regions. Part labels key the
-paid classification, so a run that would change a part tree writes nothing for that paper without `--accept-parts`.
+classification, so a run that would change a part tree writes nothing for that paper without `--accept-parts`.
 
 Contents:
 
@@ -56,7 +56,7 @@ It exits 1 when a task failed, `--check` found a change, or a paper was refused.
 not fail it.
 
 **The gate.** `treeChanges()` compares each question's tree with the committed index, and its marked labels with the
-classification file's. Any difference changes the paid classification's keys.
+classification file's. Any difference changes the classification's keys.
 
 ## Files
 

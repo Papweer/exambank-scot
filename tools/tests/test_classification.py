@@ -1,37 +1,14 @@
-"""The classification's data tools, on fixture JSON where they write: which questions a run asks (never
-one waiting in a batch, never one answered), what merge keeps (a maintainer's fixed fields, the labels a course leaves
-out) and challenging --apply sets; the course reports' bands and the item statistics as read; and the catalogue and
+"""The classification's data tools, on fixture JSON where they write: what merge keeps (a maintainer's fixed fields,
+the labels a course leaves out) and challenging --apply sets; the course reports' bands and the item statistics as read; and the catalogue and
 taxonomy as Python builds them against the site export's (pipeline/tools/export-site.ts), which keeps the same logic
-in TypeScript (the paid path runs before the export, so each keeps its own, and this test keeps them one)."""
+in TypeScript (the classification runs before the export, so each keeps its own, and this test keeps them one)."""
 import argparse, json, os, subprocess, sys
 import pytest
-import batches, classify, itemstats, reports
+import classify, itemstats, reports
 from common import ROOT
 
 PY = sys.executable
 NODE_COURSES = ["n5-physics", "ah-biology", "higher-history"]   # (merged copies, relationships; left-out questions and parts)
-
-
-@pytest.fixture(autouse=True)
-def no_paid_calls(monkeypatch):
-    def paid(*_, **__):
-        raise AssertionError("a test reached the Batch API")
-    monkeypatch.setattr(batches, "http", paid)
-    monkeypatch.setattr(batches, "submit", paid)
-
-
-def entry(qid, labels=("a",)):
-    return {"id": qid, "type": "written", "marks": len(labels), "parts": [{"label": l, "marks": 1} for l in labels]}
-
-
-def test_a_run_asks_no_question_twice_nor_one_answered():
-    st = {"parts": {"q1:a": {}}, "runs": [{"batch": "b1", "questions": ["q2"]}, {"batch": "b0", "questions": ["q3"], "answers": {"q3:a": {}}}]}
-    qs = [entry("q1"), entry("q2"), entry("q3", ("a", "b")), entry("q4")]
-    todo, waiting = classify.to_ask(qs, st, done={"q4"})
-    assert [e["id"] for e in todo] == ["q3"]          # (q1 answered, q2 in a batch not collected, q4 labelled)
-    assert waiting == ["b1"]
-    todo, _ = classify.to_ask(qs, st, done={"q4"}, force=True)
-    assert [e["id"] for e in todo] == ["q1", "q3", "q4"]   # (forced: but never a question waiting in a batch)
 
 
 def _paper(tmp_path, entries):
@@ -80,13 +57,13 @@ def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch
     assert (a["skills"], b["skills"]) == (["SKILLS.data"], ["SKILLS.numeracy", "SKILLS.data"])   # (its skill as its topic too)
 
 
-def test_a_field_asked_alone_is_merged_alone_and_touches_no_paid_label(tmp_path, monkeypatch):
+def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_path, monkeypatch):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
         {"label": "a", "marks": 1, "topic": "HAND", "fixed": ["topic"]},
-        {"label": "b", "marks": 2, "topic": "PAID", "material": "context", "fixed": ["material"]},
+        {"label": "b", "marks": 2, "topic": "MODEL", "material": "context", "fixed": ["material"]},
         {"label": "c", "marks": 1, "topic": "NEVER_ASKED"}]}])
     (tmp_path / "review.json").write_text("{}")
-    st = {"parts": {"modern_2024_p1_q1:a": {"topic": "PAID"}, "modern_2024_p1_q1:b": {"topic": "PAID"}}, "runs": [],
+    st = {"parts": {"modern_2024_p1_q1:a": {"topic": "MODEL"}, "modern_2024_p1_q1:b": {"topic": "MODEL"}}, "runs": [],
           "only": {"material": {"modern_2024_p1_q1:a": {"material": "helps"}, "modern_2024_p1_q1:b": {"material": "uses"},
                                 "modern_2024_p1_q1:c": {"material": "uses"}}}}
     monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
@@ -97,67 +74,8 @@ def test_a_field_asked_alone_is_merged_alone_and_touches_no_paid_label(tmp_path,
     classify.merge()
     a, b, c = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
     assert (a["topic"], a["material"]) == ("HAND", "helps")          # (a hand fix stays; the new field lands)
-    assert (b["topic"], b["material"]) == ("PAID", "context")        # (the field fixed by hand stays)
+    assert (b["topic"], b["material"]) == ("MODEL", "context")        # (the field fixed by hand stays)
     assert (c["topic"], c["material"]) == ("NEVER_ASKED", "uses")    # (a part labelled by hand, no model answer, takes it)
-
-
-def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch):
-    monkeypatch.setattr(classify, "vocabulary", lambda: (["T"], ["k"], []))
-    assert "material" not in json.dumps(classify.schema()) and "dated" not in json.dumps(classify.schema())
-    monkeypatch.setattr(classify, "MATERIALS", True)
-    monkeypatch.setattr(classify, "DATES", True)
-    s = classify.schema()
-    assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["uses", "helps", "context", "none"]
-    assert {"dated", "dated_note"} <= set(s["required"])
-    only = classify.only_schema()
-    assert set(only["required"]) == {"parts"} and set(only["properties"]["parts"]["items"]["properties"]) == {"label", "material"}
-
-
-def test_a_field_asked_alone_goes_to_questions_with_material_not_yet_answered(monkeypatch):
-    qs = {"q1": {"pieces": {"stem": {}}}, "q2": {"pieces": {"source:A": {}}}, "q3": {"pieces": {"stem": {}}}, "q4": {"pieces": {"stem": {}}}}
-    monkeypatch.setattr(classify, "load_question", lambda i: qs[i])
-    es = [{"id": "q1", "type": "written", "parts": [], "marks": 1}, {"id": "q2", "type": "written", "parts": [], "marks": 1},
-          {"id": "q3", "type": "written", "parts": [], "marks": 1, "supp": [1]}, {"id": "q4", "type": "written", "parts": [], "marks": 1, "supp": [1]}]
-    st = {"parts": {}, "runs": [{"batch": "b", "questions": ["q4"]}], "only": {"material": {}}}   # (q4 waits in a batch)
-    assert [e["id"] for e in classify.only_todo(es, st, "material")] == ["q2", "q3"]
-    st = {"parts": {}, "runs": [], "only": {"material": {"q2:q": {"material": "uses"}}}}
-    assert [e["id"] for e in classify.only_todo(es, st, "material")] == ["q3", "q4"]
-
-
-def test_corrections_are_laid_on_the_labels_and_one_that_does_not_fit_is_held(tmp_path, monkeypatch, capsys):
-    K = classify.KEEP
-    same = {"skills": [], "relationships": [], "depends_on": [], "given": "", "routine": True, "challenging": False}
-    q = lambda n, *parts: {"part": 2, "q": n, "type": "written", "marks": 2 * len(parts), "on_course": "yes", "course_note": "",
-                           "parts": [{"label": l, "marks": 2, "topic": "ELEC.power", "kind": "formula", **same} for l in parts]}
-    d = _paper(tmp_path, [q(1, "a", "b"), q(2, "a"), q(3, "a"), q(4, "a")])
-    ids = [f"modern_2024_p2_q{n}" for n in (1, 2, 3, 4)]
-    store = tmp_path / "runs.json"
-    store.write_text(json.dumps({"parts": {f"{ids[0]}:a": {"routine": False, "sure": True, "why": "kept"}},
-                                 "runs": [{"batch": "b1", "questions": ids, "review": True, "lean": True, "corrections": True}]}))
-    keep = {"topic": K, "skills": [K], "kind": K, "relationships": [K], "depends_on": [K], "given": K}
-    answer = lambda on, *changed: json.dumps({"on_course": on, "course_note": "", "review_note": "why", "changed": list(changed)})
-    replies = {ids[0]: answer("yes", {**keep, "label": "b", "kind": "explanation", "depends_on": ["a"], "given": "P = 1.44 W"}),
-               ids[1]: answer("yes", {**keep, "label": "z", "kind": "explanation"}),     # (no part z)
-               ids[2]: answer("no"),                                                     # (no, its part's topic on the course)
-               ids[3]: "{not json"}
-    monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
-    monkeypatch.setattr(classify, "STORE", str(store))
-    monkeypatch.setattr(classify, "catalogue", lambda: [{"id": i, **q(0, *("ab" if i == ids[0] else "a"))} for i in ids])
-    monkeypatch.setattr(batches, "wait", lambda *_, **__: {"id": "b1"})
-    monkeypatch.setattr(batches, "results", lambda _: {i: (t, {"output_tokens": 1}) for i, t in replies.items()})
-    classify.collect("b1", req={"params": {}})
-    st = json.loads(store.read_text())
-    a, b = st["parts"][f"{ids[0]}:a"], st["parts"][f"{ids[0]}:b"]
-    assert (a["kind"], a["routine"], a["why"]) == ("formula", False, "kept")    # (kept; routine the store's, a lean review's)
-    assert (b["kind"], b["depends_on"], b["given"], b["topic"]) == ("explanation", ["a"], "P = 1.44 W", "ELEC.power")
-    assert set(st["runs"][0]["held"]) == set(ids[1:]) and f"{ids[1]}:a" not in st["parts"]
-    classify.held(argparse.Namespace(batch=None, accept=None, drop=None))
-    out = capsys.readouterr().out
-    assert "'z' not a part" in out and "on_course against the parts' topics" in out and "unreadable" in out
-    classify.held(argparse.Namespace(batch=None, accept=[ids[2]], drop=[ids[1], ids[3]]))
-    st = json.loads(store.read_text())
-    assert "held" not in st["runs"][0] and st["parts"][ids[2]]["on_course"] == "no"   # (a reading's decision, the contradiction too)
-    assert {i: r["decision"] for i, r in st["runs"][0]["read"].items()} == {ids[1]: "dropped", ids[2]: "accepted", ids[3]: "dropped"}
 
 
 def test_challenging_apply_sets_what_the_reports_settle_and_leaves_the_doubtful(tmp_path, monkeypatch, capsys):

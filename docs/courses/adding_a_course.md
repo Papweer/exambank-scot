@@ -31,7 +31,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `course.json` | What the course is | hand | yes |
 | `index/<folder>_<year>.json` | A paper's index file | `cli.ts index` | yes |
 | `classification/<folder>_<year>_paper.json` | Each question's facts and labels | `cli.ts index` (facts, once), `classify.py merge`, hand (`fixed`) | yes |
-| `classification/runs.json` | Every model answer, paid for | `classify.py` | yes |
+| `classification/runs.json` | A model's answers, where a course has them | none | yes |
 | `classification/identical.json` | Questions set again: `{"merged": {dropped id: kept id}}` | hand | yes |
 | `additional.json` | Diagrams a paper offers again: `{question id: [{part, from, object, kind, line}]}`. `site/build.py` checks each | hand | yes |
 | `taxonomy.md`, `relationships.json` | The classification vocabulary; relationships as printed | hand | yes |
@@ -191,8 +191,9 @@ The Python tools take `COURSE=<course>`, required. Tools, files and checks: [cla
    `SKILLS`; relationships, a code a line, with LaTeX or words in `relationships.json`.
 2. Course reports: `tools/reports.py`, prose reports by hand, `tools/itemstats.py`.
 3. `identical.json`, the newest kept.
-4. `classify.py run --dry`, a test run of a few papers, `report`.
-5. The full run, `merge`, `itemstats.py`, `challenging --apply --stats` (`--set`, `--keep`), `check.py`.
+4. Each part's judged fields by hand in the classification files, each listed in `fixed` (`review_run.py read` prints
+   a question with its labels and what `check.py` finds).
+5. `challenging --apply --stats` (`--set`, `--keep`), `check.py`.
 
 ## 6. Export and the site
 

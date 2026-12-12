@@ -4,7 +4,7 @@
 //   node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N]
 //     each paper's index file (docs/converter/2_index.md, "The command"), written only when its bytes change; a paper
 //     whose part trees or marked labels differ from the committed index's or the classification's is listed and not
-//     written without --accept-parts (the labels key the paid classification); --check writes nothing and fails on any
+//     written without --accept-parts (the labels key the classification); --check writes nothing and fails on any
 //     change
 //   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --failed [stage]]
 //                                    [--stages a,b] [--limit S] [--workers N] [--verbose]

@@ -492,5 +492,5 @@ Traced: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part`, `re
   unless its booklet is lined paper.
 - **The core is shared with the site and editor.** A change to a module the comparison draws with also changes its
   drawer stamp, so the next `compare` redraws everything, and `npm test` covers it.
-- **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/answer_space.py`). A
+- **The classification reads the development export** (`tools/classify.py` `question_text`, `tools/review_run.py`, `tools/answer_space.py`). A
   renamed field changes there too. A converter change reclassifies nothing.

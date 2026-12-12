@@ -96,7 +96,7 @@ def main():
             problem(f"identical.json: {dropped} and {kept} are one paper's (its alternative sections each print it)")
     unlabelled = [e["id"] for e in catalogue() if not labelled[e["id"]]]
     if unlabelled:
-        problem(f"{len(unlabelled)} questions on the site without every label (tools/classify.py run, then merge): "
+        problem(f"{len(unlabelled)} questions on the site without every label (by hand, or classify.py merge): "
                 f"{' '.join(unlabelled[:5])}")
 
     for p in problems:

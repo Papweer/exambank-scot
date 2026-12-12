@@ -41,7 +41,7 @@ LINE = re.compile(r"(\S+) (\S+) (keep|= (.*?))\s*(?:#\s*(.*))?$")
 def latest():
     run = classify.store()["runs"][-1]
     if "answers" not in run:
-        sys.exit(f"{run['batch']} not collected yet: python tools/classify.py collect {run['batch']}")
+        sys.exit(f"{run['batch']} holds no answers")
     return run
 
 
