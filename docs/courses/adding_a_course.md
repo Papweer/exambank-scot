@@ -192,7 +192,7 @@ The Python tools take `COURSE=<course>`, required. Tools, files and checks: [cla
 2. Course reports: `tools/reports.py`, prose reports by hand, `tools/itemstats.py`.
 3. `identical.json`, the newest kept.
 4. Each part's judged fields by hand in the classification files, each listed in `fixed` (`review_run.py read` prints
-   a question with its labels and what `check.py` finds).
+   a question with its labels and what `check.py` finds). `classify.py prompt` writes the prompts for a model.
 5. `challenging --apply --stats` (`--set`, `--keep`), `check.py`.
 
 ## 6. Export and the site

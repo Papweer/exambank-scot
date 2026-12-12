@@ -83,7 +83,7 @@ Committed outputs: `courses/<c>/index/<paper>.json`, the classification facts th
 (`classification/<paper>_paper.json`), and the site's dataset `site/data/<c>/` (`cli.ts export-site`).
 
 The converter is not the only reader of its outputs. The Python classification tools read the index files
-(`tools/common.py`'s loaders, `tools/check.py`) and the development export (`tools/classify.py` prints a question's
+(`tools/common.py`'s loaders, `tools/check.py`) and the development export (`tools/classify.py` builds each prompt's
 text from `export/q/<id>.json`; `tools/answer_space.py` reads another course's export), so a change to either format
 is followed there too ([2_index.md](2_index.md#pitfalls), [5_assembly.md](5_assembly.md#pitfalls)).
 

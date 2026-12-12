@@ -5,6 +5,12 @@ whether it is on the course. The definitions: shared/classification/fields.md (e
 kinds (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
 (courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging).
 
+  python tools/classify.py prompt [ids…] [--papers P…] [--all] [--force] [--review [--lean]] --out DIR
+                                  DIR/instructions.md (the definitions and the task), DIR/schema.json (the answer's form)
+                                  and DIR/q/<id>.txt (each question as text with its marking instructions; --review: its
+                                  current labels and what check.py finds wrong with them, to keep or correct, --lean
+                                  leaving routine and challenging as they stand): the questions not labelled nor
+                                  answered in every part, unless --force
   python tools/classify.py select [--sample F]   the questions a review reads, the course's: an older series' papers,
                                   those not on the course, both copies of a repeat whose labels disagree, a fixed share
                                   of the rest
@@ -41,11 +47,12 @@ as they are.
 """
 import argparse, glob, hashlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, series, question_id, load_json, save_json, load_supplements, \
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series, question_id, load_json, save_json, load_supplements, \
     catalogue, load_question, load_paper_index, stamp_pattern
 import taxonomy
 
 STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
+SHARED = os.path.join(ROOT, "shared", "classification")
 
 # What the course reports say a part was meant to be: {"<id>:<label>": routine or not} (reports/intended.json)
 STATED = {k: v["routine"] for k, v in load_json(os.path.join(COURSE_DIR, "reports", "intended.json"), {}).items()
@@ -84,6 +91,151 @@ DATES = bool(CONFIG.get("dates"))                      # (course.json: law, advi
 LEAN_DROPS = {"routine", "sure", "why", "challenging", "challenging_sure", "challenging_why"}   # (a lean review leaves them)
 DROPPED = {f for g in UNLABELLED for f in {"routine": ("routine", "sure", "why"),
                                            "challenging": ("challenging", "challenging_sure", "challenging_why")}[g]}
+
+
+def schema(review=False, lean=False):
+    """the answer's form; a course without skills topics or relationships (Computing Science has no relationships
+    sheet) is asked for neither, and its answers take them empty; one leaving routine or challenging out is
+    not asked for them; a review says what it changed (review_note)"""
+    topics, kind_codes, codes = vocabulary()
+    skills = [t for t in topics if t.startswith("SKILLS.")]
+    part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
+            **({"skills": {"type": "array", "items": {"type": "string", "enum": skills}}} if skills else {}),
+            "kind": {"type": "string", "enum": kind_codes},
+            **({"relationships": {"type": "array", "items": {"type": "string", "enum": codes}}} if codes else {}),
+            "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
+            "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
+            "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
+    part = {k: v for k, v in part.items() if k not in DROPPED and not (lean and k in LEAN_DROPS)}
+    if MATERIALS:
+        part["material"] = {"type": "string", "enum": ["uses", "helps", "context", "none"]}
+    off = any(t.startswith("OFF.") for t in topics)      # (no off-the-course code: every question on it, fields.md; History's)
+    question = {"on_course": {"type": "string", "enum": ["yes", "partial", "no"] if off else ["yes"]}, "course_note": {"type": "string"},
+                **({"dated": {"type": "boolean"}, "dated_note": {"type": "string"}} if DATES else {}),
+                **({"review_note": {"type": "string"}} if review else {})}
+    return {"type": "object", "additionalProperties": False, "required": [*question, "parts"],
+            "properties": {**question, "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                                                            "required": list(part), "properties": part}}}}
+
+
+def system(lean=False):
+    """the instructions; for a lean review (prompt --review --lean), without routine and challenging, which it leaves
+    as they stand"""
+    unl = UNLABELLED | ({"routine", "challenging"} if lean else set())
+    fields = open(os.path.join(SHARED, "fields.md")).read()
+    vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
+    printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
+                           for k, v in taxonomy.relationships().items())
+    name = CONFIG["name"]
+    _, _, codes = vocabulary()
+    skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
+    rels = f"""Relationships:
+
+{section(vocab, "Relationships")}
+
+The relationships as the course's relationships sheet prints them:
+{printed_as}
+
+""" if codes else ""                                    # (none: Computing Science)
+    answer = ("topic: one code; skills: the skills codes it also tests (none: an empty list); kind: one code; "
+              if skills else "topic: one code; kind: one code;" + (" " if codes else "")) \
+        + ("relationships: the codes the part uses (none: an empty list);" if codes else "")
+    if not codes:                                        # (the fields' section on relationships, which it has none of)
+        fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
+    for g, h in (("routine", "Routine or non-routine"), ("challenging", "Challenging")):
+        if g in unl:                              # (and those on the labels it leaves out)
+            fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
+    for on, h in ((MATERIALS, "Material"), (DATES, "Dated")):
+        if not on:                                       # (and those on what the course is not asked)
+            fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
+    if unl >= {"routine", "challenging"}:
+        fields = fields.replace(" Routine and challenging stay the parts' own: the site finds a question by its parts and "
+                                "shows which match.", "").replace(" what routine and challenging look like in it,", "")
+    asks = " and ".join(f"whether it is {g}" for g in ("routine", "challenging") if g not in unl)
+    labels = "".join(f"{h} in {name}:\n\n{section(vocab, h)}\n\n" for g, h in (("routine", "Routine or non-routine"),
+                     ("challenging", "Challenging")) if g not in unl)
+    judge = "".join(t for g, t in (("both", JUDGE_BOTH), ("routine", JUDGE_ROUTINE), ("challenging", JUDGE_CHALLENGING))
+                    if (not unl if g == "both" else g not in unl))
+    answers = [t for g, t in (("routine", ANSWER_ROUTINE), ("challenging", ANSWER_CHALLENGING)) if g not in unl]
+    if MATERIALS:
+        answers.append(ANSWER_MATERIAL)
+    spec_path = os.path.join(COURSE_DIR, "reference", "course_spec.txt")   # (the current specification's assessed content:
+    spec = open(spec_path).read().strip() if os.path.exists(spec_path) else ""   #  what on_course is judged against)
+    spec = f"""The current course specification's skills, knowledge and understanding for the course assessment, as the \
+SQA prints it (what on_course and the off-the-course codes are judged against: content it does not list is off the course, \
+content it lists is on it, whatever the paper's age):
+
+{spec}
+
+""" if spec else ""
+    head = f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
+bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
+{"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out{", " + asks if asks else ""}; \
+for the whole question whether it is on the current course. Teachers filter \
+by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
+the course, its past papers and the SQA's course reports would.
+
+THE FIELDS (every course of the bank)
+
+{fields.split(chr(10), 1)[1].strip()}
+
+KINDS OF TASK ({CONFIG["family"]})
+
+{taxonomy.kinds()[1]}
+
+THIS COURSE: {name}
+
+Topics:
+
+{section(vocab, "Topics")}
+
+{rels}{spec}{labels}THE QUESTION
+
+You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
+marks; formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and \
+multiple-choice options by their letters. Its marking instructions follow, part by part: the expected answer, the \
+working that earns each mark and what else is accepted. Read them to see what each part really requires ({"which relationships, " if codes else ""}how many steps, what reasoning, what earns each mark). The question's paper and course version are \
+given at the top.
+
+How to judge:
+- Work out what a candidate actually has to do for each part's marks, step by step, using the marking instructions.
+- {"Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the relationships used." if codes else "Topic and kind follow from what the marks are for."}
+- A part depends on an earlier one when it needs that part's result (a "show that" part's value included) or asks \
+about that part's working; its given states what it needs as the paper would, with the value from the marking \
+instructions' answer to that part.
+{judge}- Judge each marked part given what the parts before it have set up.
+- On the course: judge the whole question against the current course (the topics' off-the-course codes, and what is \
+still on the course).
+
+"""
+    return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
+for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed under "Parts to label", using exactly those labels:
+- {answer}
+- depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
+stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
+
+
+ANSWER_MATERIAL = "material: uses, helps or context (none: the question has no material)"
+ANSWER_DATED = "dated (true where its answers rest on law, advice or current affairs that a learner should no longer rely " \
+    "on) and dated_note (one short sentence saying what has changed; empty for false), "
+# (system's lines on the labels, each left out with its label)
+JUDGE_BOTH = "- Each label is decided on its own definition: routine and challenging are separate.\n"
+JUDGE_ROUTINE = """- Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
+expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a step \
+or insight particular to this question that it does not lead to, effects to combine, reasoning to build rather than \
+recall, an unfamiliar situation (non-routine). Whatever this kind of question needs every time it is set is routine, \
+pointed out or not, however often candidates miss it. A familiar topic does not make a part routine either: look for \
+a step beyond what the kind of question always needs. A long calculation the question leads the candidate through is \
+routine. Only when the definitions leave a part borderline, decide by how candidates do on that kind of task.
+"""
+JUDGE_CHALLENGING = """- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
+challenging kinds or its marks turn on one of the traps named, otherwise not.
+"""
+ANSWER_ROUTINE = """- routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
+true; why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
+the method, the reasoning), not a summary of the topic"""
+ANSWER_CHALLENGING = """- challenging: true or false; challenging_sure: false when the definitions leave it borderline, otherwise true; \
+challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it"""
 
 
 # ---------- the question as plain text ----------
@@ -267,8 +419,62 @@ def finding(e):
     return ""
 
 
-# ---------- the run ----------
+def review_text(qid, lean=False):
+    """a question's current labels and the finding against them, for a review (prompt --review; --lean: routine and
+    challenging neither shown nor asked)"""
+    e = current(qid)
+    if e is None:
+        return ""
+    fields = ["on_course", "course_note"] + (["dated", "dated_note"] if DATES else [])
+    out = ["", "", "THE CURRENT LABELS (from an earlier classification)",
+           "Question: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in fields)]
+    shown = [f for f in LABELS if not (lean and f in LEAN_DROPS)]
+    for p in e["parts"]:
+        out.append(f"Part {p['label']}: " + "; ".join(f"{f}: {json.dumps(p[f], ensure_ascii=False)}" for f in shown if f in p))
+    found = finding(e)
+    out += ["", "WHAT IS WRONG WITH THEM: " + found if found else "No contradiction was found in them by rule.",
+            "", "Review every label against the question, its marking instructions and the instructions: keep each one that "
+            "is right and correct each one that is wrong, judging afresh where in doubt. Answer every field as it should stand, "
+            "and in review_note say which labels you changed and why (empty if none)."]
+    return "\n".join(out)
 
+
+# ---------- the prompts ----------
+
+
+def chosen(args, index):
+    if args.all:
+        return index
+    ids = set(args.ids)
+    for paper in args.papers or []:
+        ids |= {e["id"] for e in index if e["source"]["paper"] == paper} or sys.exit(f"no paper {paper}")
+    unknown = ids - {e["id"] for e in index}
+    if unknown:
+        sys.exit(f"not in the dataset: {sorted(unknown)}")
+    return [e for e in index if e["id"] in ids]
+
+
+def prompt(args):
+    """the instructions, the answer's form and each chosen question's text, as files in args.out: those not labelled
+    nor answered in every part, unless forced"""
+    if args.lean and not args.review:
+        sys.exit("--lean is a review's: give --review too")
+    st, done = store(), labelled()
+    todo = [e for e in chosen(args, catalogue()) if args.force or (e["id"] not in done and
+            any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e)))]
+    os.makedirs(os.path.join(args.out, "q"), exist_ok=True)
+    instructions = system(args.lean)
+    with open(os.path.join(args.out, "instructions.md"), "w") as fh:
+        fh.write(instructions + "\n")
+    save_json(os.path.join(args.out, "schema.json"), schema(args.review, args.lean))
+    chars = 0
+    for e in todo:
+        text = question_text(e, load_question(e["id"])) + (review_text(e["id"], args.lean) if args.review else "")
+        chars += len(text)
+        with open(os.path.join(args.out, "q", e["id"] + ".txt"), "w") as fh:
+            fh.write(text + "\n")
+    print(f"{len(todo)} questions, {sum(len(units(e)) for e in todo)} parts in {args.out}: their text ~{chars / 3.5:.0f} "
+          f"tokens, the instructions ~{len(instructions) / 3.5:.0f}")
 
 def store():
     return load_json(STORE, {"parts": {}, "runs": []})
@@ -655,6 +861,14 @@ def report(args):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("prompt", help="the instructions, the answer's form and each question's text, as files")
+    r.add_argument("ids", nargs="*")
+    r.add_argument("--papers", nargs="*")
+    r.add_argument("--all", action="store_true")
+    r.add_argument("--force", action="store_true", help="labelled or answered questions too")
+    r.add_argument("--review", action="store_true", help="each question with its current labels and what check.py finds wrong")
+    r.add_argument("--lean", action="store_true", help="a review leaving routine and challenging as they stand")
+    r.add_argument("--out", required=True)
     p = sub.add_parser("report")
     p.add_argument("--papers", nargs="*")
     sub.add_parser("merge")
@@ -668,7 +882,9 @@ def main():
     off = sub.add_parser("offcheck", help="a review's off-the-course calls whose words the whole specification prints")
     off.add_argument("--batch")
     args = ap.parse_args()
-    if args.cmd == "merge":
+    if args.cmd == "prompt":
+        prompt(args)
+    elif args.cmd == "merge":
         merge()
     elif args.cmd == "challenging":
         challenging(args)

@@ -1,4 +1,4 @@
-"""The classification's data tools, on fixture JSON where they write: what merge keeps (a maintainer's fixed fields,
+"""The classification's data tools, on fixture JSON where they write: the answer's form a course is asked for, what merge keeps (a maintainer's fixed fields,
 the labels a course leaves out) and challenging --apply sets; the course reports' bands and the item statistics as read; and the catalogue and
 taxonomy as Python builds them against the site export's (pipeline/tools/export-site.ts), which keeps the same logic
 in TypeScript (the classification runs before the export, so each keeps its own, and this test keeps them one)."""
@@ -76,6 +76,16 @@ def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_pa
     assert (a["topic"], a["material"]) == ("HAND", "helps")          # (a hand fix stays; the new field lands)
     assert (b["topic"], b["material"]) == ("MODEL", "context")        # (the field fixed by hand stays)
     assert (c["topic"], c["material"]) == ("NEVER_ASKED", "uses")    # (a part labelled by hand, no model answer, takes it)
+
+
+def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch):
+    monkeypatch.setattr(classify, "vocabulary", lambda: (["T"], ["k"], []))
+    assert "material" not in json.dumps(classify.schema()) and "dated" not in json.dumps(classify.schema())
+    monkeypatch.setattr(classify, "MATERIALS", True)
+    monkeypatch.setattr(classify, "DATES", True)
+    s = classify.schema()
+    assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["uses", "helps", "context", "none"]
+    assert {"dated", "dated_note"} <= set(s["required"])
 
 
 def test_challenging_apply_sets_what_the_reports_settle_and_leaves_the_doubtful(tmp_path, monkeypatch, capsys):

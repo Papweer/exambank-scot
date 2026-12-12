@@ -21,7 +21,8 @@ The Python tools take `COURSE=<course>`, required.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python tools/classify.py report [--papers P…]` | Shares, checks, disagreements, labels judged wrong |
+| `.venv/bin/python tools/classify.py prompt [ids…] [--papers P…] [--all] [--force] [--review [--lean]] --out DIR` | The instructions, the answer's form and each question's text, as files |
+| `… classify.py report [--papers P…]` | Shares, checks, disagreements, labels judged wrong |
 | `… classify.py merge` | The newest answers into `classification/<paper>_paper.json` |
 | `… classify.py challenging [--apply] [--stats] [--set KEY=yes\|no …] [--keep KEY …]` | Challenging against statistics and reports |
 | `… classify.py select [--sample F]` | The questions a review reads |
@@ -113,8 +114,20 @@ paper", stopping at coursework.
 each record (`batch`, `when`, `model`, `effort`, `prompt`, `questions`, `usage`, `answers`), in git. `merge` writes the
 latest into the classification files. A course with no answers is labelled by hand, each field in `fixed`.
 
-- **The questions** are the development export's (convert first), listed by `catalogue()`; `question_text` prints one
-  with its marking instructions.
+- **The prompts** (`prompt --out DIR`): `instructions.md`, `schema.json` and `q/<id>.txt` for each question not labelled
+  nor answered in every part (`--force`: those too).
+  - **The instructions** (`system()`): the task, `fields.md`, kinds, Topics, Relationships, the specification's assessed
+    content (`reference/course_spec.txt`: the key areas, not the support notes), Routine, Challenging.
+  - **The answer's form** (`schema()`) fixes the vocabulary. A course without `SKILLS` is not asked for skills, nor one
+    without relationships. Per part: labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
+    `challenging_sure` and `challenging_why`; `material` where the course has `materials`; per question `on_course`,
+    `course_note`, and `dated`, `dated_note` where content dates.
+  - **A question as text** (`question_text`): source label, series, type, marks; its context and unit by rule
+    (`context_unit`); its sheets' words, each cut at `SUPP_TEXT`; sources; stem and parts with labels and marks,
+    formulas as `$LaTeX$`, a diagram by its labels, tables by row, a picture as `[picture]`; the marking instructions;
+    the parts to label.
+  - **A review** (`--review`): each question also carries its labels and what `check.py` finds wrong, answering every
+    field with a `review_note`. `--lean` leaves routine and challenging out, keeping each part's.
 - **Which questions a review reads** (`select`): older series, those off the course, repeats whose labels disagree
   (`REPEAT`), and a fixed `SAMPLE`; never one labelled by hand or already reviewed.
 - **Checking off-the-course calls** (`offcheck`): each partial or no in a review run, the rarer words of its note the
@@ -176,7 +189,7 @@ not tagged; a given's number in the answer it depends on; `depends_on` earlier o
 - every kept question labelled;
 - every identical copy has its kept copy's facts and is never of one paper.
 
-`.venv/bin/python -m pytest tools/tests`: what `merge` keeps, what `--apply` sets, bands and statistics on fixtures, and
+`.venv/bin/python -m pytest tools/tests`: the answer's form a course is asked for, what `merge` keeps, what `--apply` sets, bands and statistics on fixtures, and
 the catalogue and taxonomy against the site export's.
 
 ## Review and fixes by hand

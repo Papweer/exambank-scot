@@ -3,7 +3,8 @@
 What each question and each marked part of it is labelled with, in every course of the bank. A course's own vocabulary
 (its topics, its relationships, what routine and challenging look like in it, from its papers and course reports) is
 its `courses/<course>/taxonomy.md`; its kinds of task are its subject family's (`kinds/<family>.md` here, the family
-named in its `course.json`). `docs/courses/classification.md` says how a course is classified, a new one included.
+named in its `course.json`). `tools/classify.py prompt` gives these sections with the course's;
+`docs/courses/classification.md` says how a course is classified, a new one included.
 
 A multiple-choice question, or a written question not split into parts, is one marked part. Each marked part is
 judged on its own, given what the parts before it have set up. A question's labels follow from its parts' (its topics
