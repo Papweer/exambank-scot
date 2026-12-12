@@ -7,7 +7,7 @@
 import type { Box } from "../core/geom.ts";
 import type { IxDoc } from "./doc.ts";
 import { marksColumn, paperMarks, paperNumbers, partTotal, schemeNumbers, type MarkWord } from "./marks.ts";
-import { headings } from "./headings.ts";
+import { headings, type Heading } from "./headings.ts";
 import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
@@ -87,6 +87,18 @@ function printedTotals(ix: IxDoc, questions: readonly Question[]): Map<number, n
     return out;
   }
   for (const m of pages.join(" ").matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks/g)) out.set(Number(m[1]), Number(m[2]));
+  if (out.size) return out;
+  const marked = headings(ix).filter((h) => h.kind === "section" && h.marks !== undefined);
+  const headed = (part: number) => {               // (a part printing its marks in its section's heading over its first question)
+    const i = questions.findIndex((q) => q.part === part), first = questions[i]!, prev = questions[i - 1];
+    const after = (h: Heading) => !prev || h.page > prev.page || (h.page === prev.page && h.y > prev.box[1]);
+    return marked.some((h) => after(h) && (h.page < first.page || (h.page === first.page && h.y < first.box[1])));
+  };
+  covers.forEach(([pi, total], i) => {              // (fewer totals than parts: each its paper's one part not heading its own marks,
+    const end = covers[i + 1]?.[0] ?? pages.length;   //  old Higher French's Directed Writing beside its Writing; a paper of two
+    const held = [...new Set(questions.filter((q) => q.page >= pi && q.page < end).map((q) => q.part))].filter((part) => !headed(part));   //  parts
+    if (covers.length < parts.length && held.length === 1 && !out.has(held[0]!)) out.set(held[0]!, total);   //  heading theirs, none:
+  });                                               //  Higher English's Paper 2)
   if (out.size) return out;
   const marks = ix.series.marks;
   if (typeof marks === "number" && parts.length === 1) out.set(parts[0]!, marks);

@@ -52,6 +52,7 @@ const TEXT_HEAD = /^section\p{Nd}{1,2}[—–-]text[a-z]$/u;   // (a row's compa
 const TWO_NAMED = /^attemptallquestionson(?:either)?.+?orallquestionson(.+?)\.?$/;   // (a row's compact text: the second name's heading, and an "or" over it, are a choice's, Higher Philosophy's "HUME")
 const OR_REACH = 60;                // pt: an "or" stands this near the heading under it
 const OWN_NUMBER = /^\p{Nd}{1,2}\./u;   // (a row's stripped text: a question's own number under an "OR", N5 Philosophy 2023's "4. HUME", no entry in a list)
+const HEADED = /^\p{L}+\s+\p{Nd}{1,2}\s*[:—–-]/u;   // (a question's heading: "SCENARIO 2: Learning")
 const EITHER = "attempteither", LISTED = /^question\p{Nd}{1,2}[—–-]/u;   // (a row's compact text: "Attempt EITHER" over "Question 2 — Personality", "OR", …)
 const TO_MATERIAL = /^(?:read|study).*(?:follow|below).*\.$/;   // (a row's compact text: the whole rubric, its full stop on this line)
 /** a rubric saying what the material under it is, where a "scenario" or "sources" says nothing: the material's first line
@@ -139,8 +140,9 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     if (row.every((k) => isSpace(g.c[k]!) || doc.fonts[g.font[k]!]!.family === "barcode")) why = Furn.BARCODE;
     else if (paper && c === v.choice.toLowerCase() && allBold(pg, row) && page.rows.some((r) => {
       const d = r.box[1] - b[3];
-      return 0 < d && d < 4 * sz && QUESTION_START.test(strip(textOf(pg, r.ids)));
-    })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
+      return 0 < d && d < 4 * sz && (QUESTION_START.test(strip(textOf(pg, r.ids))) || (allBold(pg, r.ids) && HEADED.test(strip(textOf(pg, r.ids)))));
+    })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between, the next numbered or
+                                               // headed: Higher French's "SCENARIO 2: Learning")
     else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c) && !OWN_NUMBER.test(t)) why = Furn.CHOICE;   // (the list itself, the question it
                                                                   // names in regular type, its bold heading printed below: N5 Psychology's)
     else if (b[1] >= fy && v.re.footer.test(t)) {
@@ -182,7 +184,9 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && !labels && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
-    choosing = why === Furn.CHOICE || (why === Furn.FIXED && c === EITHER) ? b[3] : null;
+    choosing = (why === Furn.CHOICE && (c !== v.choice.toLowerCase() || choosing !== null)) || (why === Furn.FIXED && c === EITHER) ? b[3] : null;   // (an
+                                               // "OR" goes on with a list it is in, and starts none: over its question's start, Higher
+                                               // French's "SCENARIO 2: Culture")
     if (why === Furn.FIXED && TO_MATERIAL.test(c)) section = null;   // (a rubric sending the reader on: what follows is the passage, its title first)
     else if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
     else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions

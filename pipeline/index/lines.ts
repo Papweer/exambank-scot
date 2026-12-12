@@ -113,9 +113,12 @@ export function readLines(ix: IxDoc, supp: IxDoc | null, questions: Question[], 
       return out;
     });
     if (!asked.length) continue;
-    const study = q.sources?.find((s) => s.n === "case"), sheet = study ? undefined : sheets.find((s) => s.for.some((f) => (f.part ?? 1) === q.part && f.q === q.q));
-    const key = study ? `case ${study.regions[0]?.page} ${study.regions[0]?.rect[1]}` : `sheet ${sheet?.n}`;
-    if (!runs.has(key)) runs.set(key, study ? numbered(ix, study.regions) : sheet && supp
+    const own = q.sources?.find((s) => s.n === "case"), ownKey = own ? `case ${own.regions[0]?.page} ${own.regions[0]?.rect[1]}` : "";
+    if (own && !runs.has(ownKey)) runs.set(ownKey, numbered(ix, own.regions));
+    const study = own && runs.get(ownKey)!.length ? own : undefined;   // (a study numbering no lines, a section's lead: its sheet's,
+    const sheet = study ? undefined : sheets.find((s) => s.for.some((f) => (f.part ?? 1) === q.part && f.q === q.q));   //  Higher Latin's
+    const key = study ? ownKey : `sheet ${sheet?.n}`;                                                                       //  "Turn to PAGE 10")
+    if (!runs.has(key)) runs.set(key, sheet && supp
       ? numbered(supp, sheet.pages.map((p) => { const pg = supp.page(p.page); return { page: p.page, rect: [0, pg.top, pg.w, pg.bottom] as Region["rect"] }; })) : []);
     const rs = runs.get(key)!;
     if (!rs.length) continue;                       // (no passage numbering its lines: "line 7" of a program, a table's)

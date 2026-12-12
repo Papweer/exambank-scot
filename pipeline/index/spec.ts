@@ -30,6 +30,7 @@ export interface QuestionSpec {
   partTotals?: { page: number; box: Box }[];   // its part's totals printed in its regions: no slot of its (H)
   marksApart?: true;                // its regions print no mark (its rubric's or its section heading's)
   whole?: true;                     // a passage translated whole: its scheme prints no number of its
+  unnumbered?: true;                // a piece of writing: no number printed
   answerPages?: number;             // the answer pages after the paper's questions it is answered on (G17)
   others: { paper: SpecRegion[]; ms: SpecRegion[] };   // the paper's other questions' regions, each side's (membership's edge
 }                                                      // never takes from them)
@@ -99,6 +100,7 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     ...(e.part_totals?.length ? { partTotals: e.part_totals.map((t) => ({ page: t.page, box: t.box })) } : {}),
     ...(e.marks_apart ? { marksApart: true as const } : {}),
     ...(e.whole ? { whole: true as const } : {}),
+    ...(e.unnumbered ? { unnumbered: true as const } : {}),
     ...(e.answer_pages ? { answerPages: e.answer_pages } : {}),
     others: { paper: rest.flatMap((x) => on(paperDoc, x.regions)), ms: msDoc ? rest.flatMap((x) => (x.scheme ? on(msDoc, x.scheme.regions) : [])) : [] },
   };

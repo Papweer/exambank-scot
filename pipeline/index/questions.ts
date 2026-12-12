@@ -12,7 +12,7 @@ import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import { coverPage, headings, paperOf, sections, type Heading } from "./headings.ts";
-import { candidates, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
+import { candidates, CHOOSE, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
 import { reach } from "./regions.ts";
@@ -37,12 +37,14 @@ export interface Question {
   answerPages?: number;                             // its share of the answer pages after the paper's questions, a direction
                                                     // sending it there (G17)
   whole?: true;                                     // a passage translated whole, numbered by none: its parts the scheme's blocks
+  unnumbered?: true;                                // a piece of writing numbered by none (its task's length)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
 const PART_LETTER = /^PART\s+([A-Z])\s*[—–―-]/u;
 const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
 const HOME = 2;                     // pt: a heading this near the paper's first stands at the margin
+const TOTAL_ANY = /^Total marks\s*[—–―-]\s*\p{Nd}/iu;
 export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; lettered: Set<string>; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
   const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
@@ -51,7 +53,9 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
   let letter: string | null = null;                 // (the last part heading's letter, its lone "Question" not yet seen)
   let section = 1;                                  // (the paper's last "SECTION n" heading's number)
-  const translate = new RegExp(v.translate);
+  const translate = new RegExp(v.translate), writeTask = new RegExp(v.writeTask, "u"), paperTwo = new RegExp(v.paperTwo);
+  let task = 0, numbered = false, open: { p: number; x: number; y: number; h: number } | null = null;   // (writing tasks since the
+                                                    // last cover, a number seen since, the first line after the last task's end)
   for (let p = 0; p < ix.pages; p++) {
     const page = ix.page(p), cands = candidates(page, v.questionWord, coverPage(ix, p));
     for (const [q, op, x, y] of overrides) {
@@ -60,7 +64,21 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false, hand: true });
     }
     const covered = coverPage(ix, p);
-    if (covered) section = 1;
+    if (covered) { section = 1; task = 0; numbered = false; open = null; }
+    numbered ||= !covered && cands.some((c) => c.x < page.w * 0.16);
+    for (const l of linesOf(page)) {                // (a writing task numbered by none, its length its last line: from the first
+      const t = l.text.trim(), w = l.words[0]!;      //  line after a cover's total, a section heading, a rubric's "Choose one of the
+      const sec = /^SECTION\s+\p{Nd}/u.test(t);     //  following", an "OR" or the last task; numbered by its place after the cover
+      if (sec) task = 0;                             //  or section heading)
+      if (sec || TOTAL_ANY.test(t) || CHOOSE.test(t) || t === "OR") { open = null; continue; }   // (its total in capitals too: N5 Spanish
+                                                    //  2015's "TOTAL MARKS – 20" under its cover's)
+      if (w.furn) continue;
+      open ??= { p, x: w.box[0], y: w.box[1], h: w.box[3] - w.box[1] };
+      if (!writeTask.test(t) || numbered) continue;
+      const c: Candidate = { q: ++task, x: open.x, y: open.y, box: [open.x - 12, open.y, open.x - 4, open.y + open.h], face: "", bold: false, label: false, hand: true, heading: true, unnumbered: true };
+      (open.p === p ? cands : pageCands[open.p]!.cands).push(c);
+      open = null;
+    }
     for (const l of linesOf(page)) {                // (a part's one question, numbered by none: its "Question"
       const t = l.text.trim(), w = l.words[0]!;      //  heading alone at the margin, numbered by the part's letter, AH
       const head = PART_LETTER.exec(t);              //  English's Textual Analysis; a passage to translate whole, by its section's,
@@ -85,7 +103,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     let expected = 1, part = 1;
     for (let p = 0; p < ix.pages; p++) {
       const txt = ix.text(p), page = ix.page(p), { cands, two, spans } = pageCands[p]!;
-      if (restarts && txt.includes(v.paperTwo) && p > 3 && expected > coverAfter && part === 1 && txt.includes(v.paperTwoWith)) { part = 2; expected = 1; }
+      if (restarts && paperTwo.test(txt) && p > 3 && expected > coverAfter && part === 1 && txt.includes(v.paperTwoWith)) { part = 2; expected = 1; }
       if (!anchors.length && cover.test(txt)) continue;   // (an old cover numbers its instructions too)
       if (grid.test(txt)) continue;                    // (so does an answer grid's page of instructions, wherever it is
                                                     //  bound: AH Biology 2017's booklet after Section 1)
@@ -143,7 +161,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       && (!nxt || s.page < nxt.page || (s.page === nxt.page && s.y < nxt.box[1]))) ?? null;   // (the next section's or part's heading before the next question)
     const q: Question = { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
-      ...(a.title ? { title: a.title } : {}), ...(a.whole ? { whole: true as const } : {}) };
+      ...(a.title ? { title: a.title } : {}), ...(a.whole ? { whole: true as const } : {}), ...(a.unnumbered ? { unnumbered: true as const } : {}) };
     if (cut && "mark" in cut && cut.mark) marksOver.set(q, cut);
     return q;
   });

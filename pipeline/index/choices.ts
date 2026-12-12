@@ -4,6 +4,7 @@
 
 import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import { coverPage, covers, paperOf, type Heading, type SectionStart } from "./headings.ts";
+import { CHOOSE } from "./numbers.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
@@ -40,6 +41,14 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     for (const m of t.matchAll(FROM_LIST)) listed(p, COUNTS[m[1]!.toUpperCase()]!, numbers(m[2]!));
     const rest = ANY_OF_REST.exec(t);               // (N5 Health and Food Technology's: the paper's others, its questions those all answer)
     if (rest) { const must = numbers(rest[1]!), part = partAt(p); listed(p, COUNTS[rest[2]!.toUpperCase()]!, questions.filter((q) => q.part === part && !must.includes(q.q)).map((q) => q.q)); }
+    for (const line of linesOf(ix.page(p))) {      // ("Choose one of the following two scenarios" over a part's questions, before
+      const m = CHOOSE.exec(line.text.trim());      //  any of them: Higher French's Directed Writing)
+      const after = (q: Question) => q.page > p || (q.page === p && q.box[1] > line.y), first = m && questions.find(after);
+      if (!m || !first?.unnumbered || questions.some((q) => q.part === first.part && !after(q))) continue;   // (over unnumbered tasks: never a
+                                                    // list of texts, each with questions of its own, N5 Media's)
+      const mine = questions.filter((q) => q.part === first.part).map((q) => q.q);
+      if (mine.length > COUNTS[m[1]!.toUpperCase()]!) listed(p, COUNTS[m[1]!.toUpperCase()]!, mine);
+    }
   }
   starts.forEach((s) => {                         // ("Attempt Question 5 and ONE other question": the rest of its section
     const plus = /\bAttempt\s+Question\s+(\p{Nd}{1,2})\s+and\s+(ONE|TWO|THREE)\s+others?\b/iu.exec(s.rubric);   //  but the one all answer)

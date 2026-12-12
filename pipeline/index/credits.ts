@@ -80,7 +80,9 @@ const TOKEN = {
   paper: /paper\s+(\d)(?!\w)/iy,
   section: /section\s+(\d{1,2}|one|two|three|four|five|[A-H])(?!\w)/iy,
   part: /part\s+([A-H])(?!\w)/iy,
-  bare: /(?:paper|section|part)\s+(?=(?:paper|section|part)\s)/iy,   // (one printed without its number before another, read past: Higher English's "Section Part C Text 1")
+  bare: /(?:paper|section|part)\s+(?=(?:paper|section|part)\s)|(?:images?|photo(?:graph)?s?|pictures?)\s+(?:in|for|on)\s+(?=(?:text|passage|source)\s+\w)|reading\s*,?\s*(?=text\s)/iy,   // (one printed
+                                                  // without its number before another, read past: Higher English's "Section Part C Text 1"; so is a
+                                                  // picture's place in its material, N5 French's "Image in Text 1", and the paper's name, its 2015 "Reading, Text 1")
   sheet: /supplementary\s+sheets?(?:\s+(\d{1,2}[a-z]?)(?!\w))?(?:\s+for\s+use\s+with\s+questions?\s+(\d{1,2})(?!\d))?/iy,
   question: /(?:questions?|q)\s*(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?(?!\w)/iy,
   named: /(?:diagram|figure|fig\.?|table|map|graph|reference\s+photograph|photograph)\s*(?:(?:q\s*)?(\d{1,2})([A-Z])?(?!\w)|(?=questions?\s*\d))/iy,
@@ -126,6 +128,7 @@ export function reference(t: string): Ref | null {
       r.q = Number(m[1]); r.letter = m[2] ?? m[3]; r.qText = m[0];
       if (namedAt >= 0) { r.material!.text = t.slice(namedAt, i).replace(/\s+/g, " "); namedAt = -1; }
     } else if ((m = at(TOKEN.material)) && (any || OPENS.test(m[1]!.replace(/\s+/g, " "))) && (m[2] || (SEP_NEXT.lastIndex = i, SEP_NEXT.test(t)))) {
+      if (r.material && !m[2] && /^(?:image|graphic)$/i.test(m[1]!)) continue;   // (its picture, after the material: N5 French's "Text 1 Image")
       r.material = { kind: m[1]!.toLowerCase().replace(/\s+/g, " "), ...(m[2] ? { label: m[2] } : {}), text: m[0].replace(/\s+/g, " ") };
     } else { i = was; break; }
     any = true;
@@ -427,8 +430,11 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
   const m = f.ref.material, label = m?.label;
   const booklet = sheets.find((s) => label !== undefined && s.n === label) ?? (sheets.length === 1 ? sheets[0]! : null);
   if (booklet && inSupp) return booklet;
-  if (unchecked.length) return `${unchecked.join(" and ")} not recorded in the paper's index`;
-  const holding = m?.kind === "source" && label ? pool.filter((e) => e.sources?.some((s) => s.n === label)) : pool.filter((e) => e.sources?.some((s) => s.n === "case"));
+  let holding = m?.kind === "source" && label ? pool.filter((e) => e.sources?.some((s) => s.n === label)) : pool.filter((e) => e.sources?.some((s) => s.n === "case"));
+  if (!holding.length && label && /^(?:text|passage)$/.test(m!.kind)) holding = pool.filter((e) => new RegExp(`^${m!.kind}\\s+${label}\\b`, "iu").test(e.text.trim()));   // (a
+                                                    // question headed by it, its own passage: N5 French's "Text 2")
+  if (unchecked.length && !holding.length) return `${unchecked.join(" and ")} not recorded in the paper's index`;   // (one its
+                                                    // material places all the same: AH French 2016's "Section 1 Reading – Article")
   const own = holding.length || m?.kind === "source" || (section === undefined && part === undefined) || pool.length !== 1 ? holding : pool;   // (a
                                                     // section's material no question holds: its one question's, N5 Media's "Section 2 Text A")
   if (booklet && !own.length) return booklet;

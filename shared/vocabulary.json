@@ -295,6 +295,18 @@
    "where": "start"
   },
   {
+   "text": "[Questions # to # are on Page #",
+   "where": "start"
+  },
+  {
+   "text": "[Questions # and # are on Page #",
+   "where": "start"
+  },
+  {
+   "text": "[Question # is on Page #",
+   "where": "start"
+  },
+  {
    "text": "Turn over",
    "where": "whole"
   },
@@ -439,6 +451,14 @@
    "where": "start"
   },
   {
+   "text": "Choose one of the following two scenarios.",
+   "where": "whole"
+  },
+  {
+   "text": "Choose one from the following two scenarios.",
+   "where": "whole"
+  },
+  {
    "text": "Attempt ONE question",
    "where": "start"
   },
@@ -466,6 +486,14 @@
    "text": "(An additional",
    "where": "start",
    "until": ")"
+  },
+  {
+   "text": "ANSWER SPACE",
+   "where": "whole"
+  },
+  {
+   "text": "ANSWER SPACE (continued)",
+   "where": "whole"
   },
   {
    "text": "ADDITIONAL SPACE FOR ANSWERS",
@@ -620,6 +648,7 @@
   "innerMargin": "^innermargin$",
   "schemeCover": "Marking",
   "translate": "^Read the following passage carefully\\b.*\\btranslate\\b",
+  "writeTask": "\\b\\d{2,3}\\s*[–-]\\s*\\d{2,3}\\s*(?:words|mots|Wörter|palabras|parole)\\b",
   "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–-]|and)\\s*\\d+)?\\)\\.?$"
  },
  "stamp": {
@@ -760,7 +789,8 @@
     ["analyse", "analyse|in what ways"],
     ["evaluate", "evaluate|to what extent|how successful"],
     ["discuss", "discuss"],
-    ["translate", "translate"]
+    ["translate", "translate"],
+    ["write", "write"]
    ]}
   }
  }

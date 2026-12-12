@@ -128,6 +128,8 @@ function headedPaper(ix: IxDoc, from: number): number | null {
   return null;
 }
 
+const BAND_COLUMN = 15;             // pt: a number this near a "Mark" column title's left is in its column
+const SCHEME_COVER = /^(?:Page \S+\s+)?National Qualifications\s+20\d\d\b[\s\S]{0,200}\bMarking Instructions\b/i;   // (a paper's scheme's cover)
 function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null,
   choice: ReadonlySet<number> = new Set()): SchemeQuestion[] {
   const v = vocabulary(ix.course).index, ends = new RegExp(v.ends), paperTwo = new RegExp(v.paperTwo), wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
@@ -143,6 +145,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
     const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && HEAD_NUMBER.test(strip(o.text)));   // ("Question 1: Atmosphere", old Higher Geography; "Questions 4ab", "Question 5a", N5 Applications 2026 MS)
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
+    const bands = ws.filter((w) => /^Marks?$/.test(strip(w.text)) && w.box[0] < W * 0.16);
     const found: Omit<Found, "under" | "firstRow">[] = [], body = median(ws.map((w) => w.size));
     for (const w of ws) {
       if (w.box[0] > W * 0.16) continue;
@@ -157,6 +160,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       const c = CODED.exec(strip(w.text)), m = c ? null : NUM.exec(strip(w.text));
       if (c ? Number(c[1]) !== part : !m) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) || inNotes(pg, w)) continue;
+      if (!c && bands.some((h) => h.box[3] < w.box[1] && Math.abs(h.box[0] - w.box[0]) < BAND_COLUMN) && !head.some((h) => h.box[0] - 2 <= w.box[0] && w.box[0] <= h.box[2])) continue;   // (a
+                                                    // grid's band, under its "Mark" column's title: Higher French's 10, 8 … 2, 0)
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
       found.push({ page: p, y: w.box[1], n: Number(c ? c[2] : m![1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: !!m && /[A-Z]$/.test(m[0]), heading: false, coded: !!c });
     }
@@ -331,6 +336,8 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     for (let k = 1; k < papers.length; k++) {       //  it and "Marking", else the page after the one before's END
       const from = covers[k - 1]!;                  //  phrase, "Global Issues and Geographical Skills", Higher Geography)
       let cover = -1;
+      for (let p = from + 1; p < ms.pages && cover < 0; p++) if (SCHEME_COVER.test(ms.text(p))) cover = p;   // (its own cover:
+                                                    // old Higher French's Writing, after Directed Writing's grid)
       for (let p = from + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes(v.schemeCover)) cover = p;
       for (let p = startIn(from, ms.pages) + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;
       if (cover < 0) break;
@@ -355,7 +362,7 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       if (k >= covers.length) break;
       let c: SchemeQuestion[], stop: { page: number; y: number } | null = null;
       if (i === 0 || printed(order[i - 1]!) !== printed(part)) {   // (a paper's first part: from its rows' start, the
-        const from = startIn(covers[k]!, covers[k + 1] ?? ms.pages), title = printedTitle(questions, part);   // part before
+        const from = startIn(covers[k]!, covers[k + 1] ?? ms.pages), title = printedTitle(questions, part) ?? ms.series.part_names?.[part - 1] ?? null;   // part before
         const mine = questions.filter((q) => q.part === part);
         c = mine.length && mine.every((q) => q.whole) ? passages(ms, from, covers[k + 1] ?? ms.pages, part, mine.map((q) => q.q))
           : writtenRows(ms, 1, last.get(part) ?? 0, from, part);   //  ending at its cover;

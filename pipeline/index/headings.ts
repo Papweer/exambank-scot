@@ -65,7 +65,8 @@ export interface Heading {
   mark?: Box;                       // a mark in the marks column on its line: the question's before it (Higher History 2021 Paper 1 Q32's "22")
   marks?: number;                   // the marks its title ends in ("SECTION 2 — KNOWLEDGE AND DOUBT — 20 marks")
 }
-const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*(\p{Nd}+)\s*marks\s*$/u;
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―−-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―−-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―−-]\s*(\p{Nd}+)\s*marks\s*$/u;   // (a dash
+                                                    // read as a minus sign: old Higher French 2015's "SECTION 2 − WRITING − 10 marks")
 const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
 const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, STUDY_HEAD = /^HISTORICAL\s+STUDY\s*:\s*(.+)$/iu, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
 const TITLE_MARKS = /^(\p{Lu}[\p{Lu}\s’'-]*\p{Lu})\s*[—–―-]\s*\p{Nd}+\s+marks$/u;   // (a paper's own heading: AH English's "LITERARY STUDY — 20 marks")
@@ -123,8 +124,11 @@ export function headings(ix: IxDoc): Heading[] {
       const { kind, key } = h, marks = HEAD_MARKS.exec(h.title)?.[1], title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
       if (!/\p{L}{2}/u.test(title) || (h.once && titles.get(`${paper} ${key}`)! > 1)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
-      if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
-                                                    // running head, its dash set otherwise: AH History's "1249−1334")
+      const bare = (t: string) => t.replace(/[^\p{L}\p{Nd}]/gu, "").toLowerCase(), same = (a: string, b: string) => bare(a).startsWith(bare(b)) || bare(b).startsWith(bare(a));   // (a
+                                                    // running head's title may wrap short: AH History's "… Enlightenment,")
+      if (last && last.key === key && (kind === "section" ? same(last.title, title) || /continued/i.test(title) : last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section"))) return;   // (a
+                                                    // running head, its dash set otherwise: AH History's "1249−1334"; a section of the
+                                                    // same number titled otherwise is the next paper's, its cover cut: AH French's "DISCURSIVE WRITING")
       if (h.alone && !centred && x0 - margin > AT_MARGIN) return;   // (a name standing in from the margin labels something: N5 Design and Manufacture 2018 Q8's drawing's "Part A")
       const under: string[] = [];
       for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }

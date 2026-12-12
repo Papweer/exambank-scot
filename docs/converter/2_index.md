@@ -115,7 +115,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17), `whole` (a passage translated whole) |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17), `whole` (a passage translated whole), `unnumbered` (a piece of writing numbered by none) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -196,13 +196,21 @@ or nothing within 100 pt, or the number is bold. "1. (continued)" is none. A `qu
 
 **Headings (G13).** "Question 3" at a line's start in the zone is a number when nothing follows but a mark, or a title
 after a dash or colon, kept as `title`. Never a "(continued)" line, a contents line ending in a page reference, an
-acknowledgement, a rubric's list of choices, or a line of a cover. The number's box is the two words; the slot keeps the
+acknowledgement, a rubric's list of choices, or a titled line of a cover (one alone on its line counts: N5 French 2023's
+"Text 1" under its paper's total). No number or heading under an "ACKNOWLEDGEMENTS" title is one. The word is the
+course's `questionWord` (N5 French's "Text"). The number's box is the two words; the slot keeps the
 printed form ([../format.md](../format.md#slot), `form`). "Question" alone at the margin after a "PART X —" heading is
 that part's one question, numbered by its letter (AH English's Textual Analysis). A rubric telling the candidate to
 translate the passage under it (`translate`: "Read the following passage carefully, … then translate all the Latin
 sections into English"), on any page, even one repeating its cover's total, is a question of its own, `whole`: numbered
 by the "SECTION n" heading above it in its paper, else 1, with no number box. Its parts are the scheme's blocks
 ([Parts and scheme rows](#parts-and-scheme-rows)).
+
+A piece of writing with no number, where none has been printed since the last cover and none follows on its page, is a
+question of its own: its length (`writeTask`, "approximately 120–150 words", "Ecris 120–150 mots") ends it, and it
+starts at the first line after a cover's "Total marks — N", a "SECTION n" heading, a "Choose one of the following"
+rubric, an "OR" line or the task before. It is numbered by its place after the last cover or section heading (N5
+French's Writing; Higher French's two scenarios, one chosen), and recorded `unnumbered`.
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where a right-column candidate
 is a multiple- choice number and none is past them. Elsewhere only the left zone counts. With no drawn divider,
@@ -214,7 +222,7 @@ another weight only when expected. Accepted numbers run from the expected one to
 the last is a step inside a question, unless it is the expected one, first on a later page, with the next number under it
 at its x and none counting up to it (a page set right round a passage's line numbers, N5 English 2016).
 
-**Paper 2 (G3).** A series with `parts: 2` starts Paper 2 at a page (fifth or later) whose text holds `paperTwo` and
+**Paper 2 (G3).** A series with `parts: 2` starts Paper 2 at a page (fifth or later) whose text matches `paperTwo` and
 `paperTwoWith` once Paper 1's `mcq` questions are seen, or at a restart at "1." once half of `mcq` are seen. A file
 binding its printed Paper 1 second names that cover's words in the course's vocabulary, `paperTwo` (Higher Philosophy's
 "Paper 1", Higher History's "British, European and"), for the paper and the scheme alike; its `paper_numbers` and
@@ -251,7 +259,10 @@ a later cover the numbering may restart (`sections` in `course.json` names them 
 
 **Headings and contexts (G15).** Section and part headings, at the left half or centred, with a title and rubric. Never
 on a cover (a page printing its paper's "Total marks — N" with no "MARKS" column heading: a paper's first page repeating
-its cover's total is no cover) or contents page, ending in a page reference, or a "(continued)" head. A section heading is "SECTION n — …",
+its cover's total is no cover) or contents page, ending in a page reference, or a "(continued)" head. A section heading repeating the last's number is a running head
+when its title's letters and digits are the same, else the next paper's (AH French's "SECTION 2 — DISCURSIVE WRITING",
+its paper's cover cut, after Paper 1's "SECTION 2 — TRANSLATION"). A section heading is "SECTION n — …" (its dash may
+read as a minus sign: old Higher French 2015),
 "(n) …", "HISTORICAL STUDY: …" or a title in capitals with its marks alone, printed once in its paper (AH English's
 "LITERARY STUDY — 20 marks"; Higher History's "SCOTTISH HISTORY — 36 marks" over each part is a running head); a part
 heading is "PART A — …", "SPECIAL TOPIC n: …" or a part's name alone. Under a
@@ -272,6 +283,8 @@ in neither part has its section only.
 - A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
   questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections, of the paper printing it.
+- "Choose ONE of the following" before any of its part's questions: that many of the part's questions (Higher
+  French's scenarios).
 - "Choose ONE text", a cover's too: the part's questions on each extract (their `case` source) are a group, one
   answered (the English Scottish texts). On a cover, the part is the one its first question is in.
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
@@ -293,20 +306,24 @@ such a question no space on its own pages. A paper printed without the pages giv
 2012's). Biology's "in the space below and on pages 26 and 27", in the question's own words, is the site's to read.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), from a rubric or section
-start to the line handing over to its questions, else the next question. Numbers inside are no question's. Its block is
+start to the line handing over to its questions, else the next question. The rubric is "Read the following …", or "Read
+the whole article" (or passage, or text), which a cover may print too (Higher French's, under its paper's total). Numbers inside are no question's. Its block is
 cut out and given as a source, `n: "case"`, to the questions after it up to the next study or section.
 
 - What a section or part prints between its heading (and rubric) and first question, up to the next heading, words no
   fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`; Higher English's
   guidance under each genre of essay), from the frame or picture over its first words (`leadTop()`), unless its first question names it
-  ("the diagram above"): then it is that question's.
+  ("the diagram above"): then it is that question's. A section heading counts so where the series records no sections
+  and it starts its page's questions, none numbered above it (AH French's "Write an essay in French … discussing one of
+  the following statements", over the titles; never an answer grid's heading, nor a question's numbered statement).
 - A paper printing no heading before its first question, which starts past the page after its cover: the pages between
   are a study too, where they hold a passage numbering at least `PASSAGE_LINES` lines in its margin (`paperLeads()`; N5
   English's reading passage, never a data sheet).
 - A study after a question starts under its last mark, but never before its own paper's cover: past a cover it starts on
   the page after (Higher English's first Scottish text, after Paper 1's last question). The span's slice of a page with
   nothing but furniture on it is cut from the questions but kept out of the study. One whose passage is removed goes to
-  nobody.
+  nobody, and so does one opened by no rubric that holds a question's number: the passage is that question's own (N5
+  French's "Text 2" heading over its article and its "Questions" line).
 - A passage for one question stays in it (`leadIns()`), as does a picture's line over its number, a line under its
   picture, and a list of options.
 - A line past the question before's last mark, naming the next question by number alone, is that question's lead ("In
@@ -334,20 +351,23 @@ neighbours holding five or more.
 - Multiple choice, two parts: after the key's last page. One part: from its first page. `written_after_mcq`: part 1 from
   `mcq` + 1, part 2 from the first page saying "Paper 2".
 - No multiple choice: the scheme is cut into the printed papers it binds, the parts' `paper_numbers` (a series of two
-  parts is two papers). Each paper after the first starts at the next page printing the course's `paperTwo` words and
-  "Marking", else after the paper before's END phrase. A paper's rows begin at its first question table ("Question" in
+  parts is two papers). Each paper after the first starts at its own cover, the next page opening "National
+  Qualifications" and its year with "Marking Instructions" under it, else at the next page printing the course's
+  `paperTwo` words and "Marking", else after the paper before's END phrase. A paper's rows begin at its first question table ("Question" in
   the number column, "Max" on its line, `tableAfter()`), else the first page whose opening words match "Instruction(s)
   for each question" (or "for all questions") or "Sample answer and mark allocation", else after its last "General Marking Principles", else its
   first page. The part before a paper's first ends at its cover.
 - A number may be a heading's, "Question 6", "Question 16.", "Question79", "Questions 73ab"; one far under the page's
   text size is none. A scheme heading three questions so has no question by a number alone, except where it heads the
-  first row under its own heading.
+  first row under its own heading. A number under a "Mark" column's title, and no "Question" title, is a grid's band, no
+  question's (Higher French's 10, 8 … 2, 0).
 - A further part of the same paper: on the first page whose running head or heading names another part, or at its
   restart at 1 in the order `scheme_parts` gives, or after its own "Section" heading. At a restart, a page opening with
   a "Part n" line among its first `HEAD_LINES` over the part's first question is none of the part before's (old AH
   History 2014's field titles).
 - A further part with no rows: the block under its own heading, its printed name opening a line ("Section 2 – CRITICAL
-  ESSAY", `ownHeading()`) or the title its paper prints over each of its questions alone ("Critical Essay"), to its
+  ESSAY", `ownHeading()`) or the title its paper prints over each of its questions alone ("Critical Essay", else the
+  part's name in `part_names`: Higher French's "Directed writing"), to its
   paper's end, is one scheme for all its questions (`shared`). It ends the part before
   there, and is kept as a marking principle titled by the heading that each of the part's questions takes. A paper's
   first part with no rows whose questions all print under one section title takes its paper's pages from where rows
@@ -530,7 +550,10 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   total right under another is its section's (`underTotal`), and the one a part's last question prints is its part's
   when it is the part's marks or more than the question's own (`partTotal`). They are recorded as `part_totals`:
   furniture the coverage check expects. Each part's sum must equal its cover's "Total marks — N" (`either()` for what
-  the cover leaves out; its total printed again with no question between is no other cover), else its sections', else the series' `marks`, leaving out what a choice leaves unanswered. A
+  the cover leaves out; its total printed again with no question between is no other cover), else its sections'; with
+  fewer covers than parts, each cover's is that of the one part in its paper whose section heading prints no marks over
+  its first question (old Higher French's Directed Writing, its Writing heading its own; none of Higher English's Paper
+  2, both its sections heading theirs); else the series' `marks`, leaving out what a choice leaves unanswered. A
   choice whose groups differ in marks is a problem.
 
 ## Supplementary sheets
@@ -566,7 +589,8 @@ A sheet: `{n, title, pages: [{page, turn, head?}], for: [{part?, q, parts}], spr
 
 `readLines()` reads a question's references to lines of its passage ("Read lines 6–23", "(a) By referring to lines
 6—15", "(line 12)") from its stem and each of its parts, else from its own text. The passage is the question's own
-extract (its `case` source), else its sheet. A question left out as `removed` has none.
+extract (its `case` source) where it numbers lines, else its sheet (Higher Latin's section lead, "Turn to PAGE 10", over
+its prescribed text's sheet). A question left out as `removed` has none.
 
 `numbered()` numbers the passage's lines from the numbers printed in its margin, every fifth line:
 
@@ -641,7 +665,9 @@ Every line is placed or listed as a problem.
     credit.
 
   A reference word without its number is a problem. A locator printed without its number before another ("Section
-  Part C Text 1") is read past. A line of locators heads the credits under it.
+  Part C Text 1") is read past, and so are a picture's place in its material ("Image in Text 1", "Image for Text 2")
+  and the paper's name before its text ("Reading, Text 1", "Reading Text 1"). "Image" after material is its picture's
+  place ("Text 1 Image"). A line of locators heads the credits under it.
 - **Labels**: a wrapped label belongs to its line's credit. A line opening with a picture's place is the next picture's
   credit.
 - **The setter's note** is known by its first sentence and left out to the end of its address or last sentence.
@@ -649,7 +675,9 @@ Every line is placed or listed as a problem.
   dash, a bare scheme, or inside a quotation. Any other line ends a credit, as does a line after the note or a stock
   library's name, or one opening with its own label. A broken address joins without a space.
 - **Where it goes**: a question's number names it, in the paper, section and part named. Material names the questions
-  holding it: a source by its letter, else the section's case-study holders or its one question. In a booklet, or where
+  holding it: a source by its letter, else the section's case-study holders, else for a numbered text or passage the
+  question it heads ("Text 2", N5 French), else its one question. A section the index does not record places nothing
+  unless the material does (AH French 2016's "Section 1 Reading – Article"). In a booklet, or where
   no question holds it, material is the sheet's. Nothing found is a problem, except a question lost for copyright.
   Material crediting a work ("‘Title’ by Author", a title in capitals after "from") goes to those of its questions
   whose passage prints the author's name; none printing it, those printing the title; none, all of them.

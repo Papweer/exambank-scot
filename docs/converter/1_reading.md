@@ -637,7 +637,7 @@ index sees furniture; it is never converted as content.
 | `TOTAL` | a question's "(9)" at the totals column (papers) |
 | `HIDDEN` | white text on no fill; text and drawings under a later cover |
 | `DRAWN_TEXT` | text in a face the site has nothing like, drawn into its figure; sheared lettering; a tick or cross a stroke crosses |
-| `CHOICE` | a bold "OR" over a question's first line, or the list under "Attempt EITHER" (papers) |
+| `CHOICE` | a bold "OR" over a question's first line or its bold heading ("SCENARIO 2: Learning"), or the list under "Attempt EITHER" (papers) |
 | `ACKNOWLEDGEMENTS` | a paper's acknowledgements, from their heading to the footer |
 | `COLUMN_RULE` | the rule between two columns, and the rule across the page its band ends on (old series) |
 | `MARGIN` | a short rule between two margin rules (papers) |
