@@ -34,6 +34,8 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   wrong: Higher Mathematics 2025 P1 Q6's scheme has a print artefact as `\sin_{<}`.
 - N5 Geography 2018 Q6's circled numbers are outlines, not yet accepted.
 - Text drawn as outlines in figures is not read (Higher Geography's 3,136 words).
+- A rule just outside its clip draws in print, whose renderer rounds the clip to whole pixels, and not on the site: AH
+  History 2024 Q19's scheme table's right rule (0.12 pt outside, two figures drawn empty).
 
 ## Furniture and faces in figures
 
