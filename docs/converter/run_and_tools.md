@@ -296,9 +296,10 @@ census](#convert-and-census).
 
 ### verdicts
 
-`node pipeline/tools/verdicts.ts (--course C… | --all-courses) [--shown 5] [--gate [--strict]]` counts paper and scheme
+`node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]` counts paper and scheme
 verdicts: **holds**, **changed**, **not converted**, **unknown**. `--gate` lists Wrong verdicts and malformed sides no
-holding OK clears; `--strict` exits 1 on any. It reads `review.json` and reports, so it runs where those are.
+holding OK clears, of the questions the site shows (with a topic, not hidden); `--strict` exits 1 on any. It reads
+`review.json` and reports, so it runs where those are.
 
 ### The development server
 

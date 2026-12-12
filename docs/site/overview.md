@@ -41,7 +41,8 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 `site/build.py` empties its output folder and writes everything from `site/data/`, `js/`, `css/`, `fonts/`, `licences/`,
 `page.html`, `settings.py`, `hidden.json` and `node_modules/`. `site/data/` is in git; `site/build/` is not. A course
 in which no question has a topic is not built: the picker shows it as coming soon (`SITE.coming`), with the courses in
-`nav.js` `COMING` that have no data yet.
+`nav.js` `COMING` that have no data yet. In a course that is built, a question with no topic is left out as a hidden
+one is.
 
 A course's part (`data/<course>/`, `<course>/question/`, `<course>/course.json`: `build_course`) is kept in
 `cache/site/courses/<course>/` with a hash of what it was made from (`course_key`): `build.py` itself, the course's entry
@@ -292,7 +293,7 @@ takes 20,000 files per version, each up to 25 MiB (`check_limits` guards, after 
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate on the courses the build shows, not those it lists as coming (`verdicts.ts --course C… --gate --strict`); `--unchecked` goes past them. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
+| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate on the questions the site shows (`verdicts.ts --all-courses --gate --strict`); `--unchecked` goes past them. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing |
 | `npx wrangler login` (once) | Or an API token in `CLOUDFLARE_API_TOKEN` |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | The versions |

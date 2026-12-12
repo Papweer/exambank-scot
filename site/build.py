@@ -606,8 +606,9 @@ def build_course(course, out, template):
     out = out / "data" / cid
     out.mkdir(parents=True)
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
-    off, pages_off = set(hidden.get("questions", {})), set(hidden.get("pages", {}))
     full = json.loads((data / "index.json").read_text())
+    unclassified = {e["id"] for e in full if not e.get("topics")}          # (left out like a hidden question until classified)
+    off, pages_off = set(hidden.get("questions", {})) | unclassified, set(hidden.get("pages", {}))
     index = [e for e in full if e["id"] not in off]
     uses = lambda es: {(e["source"]["paper"], n) for e in es for n in e.get("supp", [])}   # (the sheets questions use)
     taxonomy = json.loads((data / "taxonomy.json").read_text())
@@ -644,7 +645,8 @@ def build_course(course, out, template):
     (root / cid / "course.json").write_bytes(text)
     print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
           + f", {len(body['sheets'])} sheets"
-          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
+          + (f"; not classified: {plural(len(unclassified), 'question')}" if unclassified else "")
+          + (f"; hidden: {plural(len(hidden.get('questions', {})), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}, {plural(len(pages_off), 'sheet page')}" if hidden else "")
           + ("; no glyph in its face (drawn in a fallback): " + ", ".join(f"{ch} U+{ord(ch):04X} ×{n} ({face})" for (face, ch), n in sorted(missing.items(), key=lambda x: -x[1])) if missing else ""))
     years = [year_of(e) for e in index]
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text),
