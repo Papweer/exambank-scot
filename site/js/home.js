@@ -67,6 +67,8 @@ function renderAbout(main) {
         published. For other years, the labels are estimated based on similar questions with a report available.</p>
 </section>
     ${SITE.contact ? `<section class="ab-sec"><h2>Contact</h2><p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p></section>` : ""}
+    ${SITE.donate ? `<section class="ab-sec"><h2>Support</h2><p>${esc(SITE.name)} is free, with no adverts. If it helps you or your class, you can support it on
+      <a href="${esc(SITE.donate[1])}" target="_blank" rel="noopener">${esc(SITE.donate[0])}</a>. The money helps pay for hosting and development.</p></section>` : ""}
     <section class="ab-sec"><h2>Privacy</h2>
       <p>This website has no accounts, cookies, adverts or tracking.</p>
       <p>Your practice record, starred questions, custom questions, saved papers and all other data is stored on this device and never sent anywhere. To

@@ -24,10 +24,11 @@ Contents:
 `navbar()` draws the bar, always in view. Left to right:
 
 - **The logo and site name**, leading to the site's start page (`/`). `LOGO` from settings.py, in the scheme's accent.
-- **The course, as one menu.** The full name, or the short form ("H Physics") where it would be cut (`fitCourse`).
+- **The course, as one menu.** The full name, or the short form ("H Physics") where it would be cut (`fitBar`).
 - **The page links:** Browse and Practice, then Paper builder (with a badge counting the paper's questions) and My
   library. The current one is solid. A question's page counts as Browse.
-- **On the right:** the theme menu and settings.
+- **On the right:** Support, a link to `DONATE` in settings.py (none when it is empty), then the theme menu and
+  settings. Where the course's short form is still cut, Support shows only its heart (`fitBar`).
 
 Three modes by width (`MODES`): desktop from 1024 px, tablet from 720 px (short labels), phone (links become tabs at the
 bottom, `#bottomnav`). `measureNav()` sets `--nav-h` and `--bottom-h`. Toasts rise from the foot, clear of any bar a
@@ -167,7 +168,7 @@ The cards and units take a card's ground in every scheme (`TH_FLIPPED`, structur
 ## About
 
 Code: `renderAbout` in home.js (classes `ab-`). Address: `/<course>/about`. One column: what it is; where the questions
-come from; contact; privacy (no accounts, cookies, adverts or tracking; what the browser keeps; Cloudflare; nothing
+come from; contact; support (`DONATE`, when set); privacy (no accounts, cookies, adverts or tracking; what the browser keeps; Cloudflare; nothing
 fetched from another site); fonts with licences.
 
 ## Browse

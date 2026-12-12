@@ -1,6 +1,7 @@
 // The navigation bar and its course picker. The bar: the logo, a line, the course as one menu (in full; short where
-// cut: fitCourse), the page links in two groups (Browse, Practice | Paper builder with its count, My library), the
-// current page solid, a line under the bar, which stays in view; on the right a theme menu and a settings gear; short
+// cut: fitBar), the page links in two groups (Browse, Practice | Paper builder with its count, My library), the
+// current page solid, a line under the bar, which stays in view; on the right Support (its heart alone where space is
+// tight: fitBar), a theme menu and a settings gear; short
 // labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH),
 // starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
 // course loads when picked. The site's start page (/) is the same picker, drawn as the page (home.js renderRoot).
@@ -61,13 +62,14 @@ const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-div
 const shortCourse = () => `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}`;   // ("H Physics", as timetables write it)
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="${C ? "Change course" : "Choose a subject"}"><span class="cname">${esc(!C
   ? "Choose a subject" : phone ? shortCourse() : courseName())}</span>${icon("down", "chev")}</button>`;
-function fitCourse() {                                     // the course in full; short where that would be cut; then, still cut,
-  const c = $(".nb-course .cname"), name = $(".brand-name");   // the site's name left to its mark (as on phones)
-  if (!c || !C || state.mode === "phone") return;
-  c.textContent = courseName();
-  if (name) name.hidden = false;
-  if (c.scrollWidth > c.clientWidth) c.textContent = shortCourse();
-  if (c.scrollWidth > c.clientWidth && name) name.hidden = true;
+function fitBar() {                                       // the course in full; short where that would be cut; then, still cut,
+  const c = $(".nb-course .cname"), name = $(".brand-name"), word = $(".nb-support .lbl");   // Support left to its heart,
+  if (!c) return;                                          // then the site's name to its mark (as on phones)
+  const full = C && state.mode !== "phone", cut = () => c.scrollWidth > c.clientWidth;
+  if (word) word.hidden = false;
+  if (full) { c.textContent = courseName(); if (name) name.hidden = false; if (cut()) c.textContent = shortCourse(); }
+  if (word && cut()) word.hidden = true;
+  if (full && name && cut()) name.hidden = true;
 }
 
 const barHooks = [], onBar = fn => barHooks.push(fn);   // (a page's own tools in the bar, put back as the bar is made again)
@@ -76,7 +78,7 @@ function navbar() {
   head.className = `navbar mode-${state.mode}`;
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
-    <div class="nb-right"><span class="nb-tools" id="nb-tools"></span>${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (no course yet: the pages and settings greyed)
+    <div class="nb-right"><span class="nb-tools" id="nb-tools"></span>${SITE.donate ? `<a class="nb-link nb-support" href="${esc(SITE.donate[1])}" target="_blank" rel="noopener" title="Support the site" aria-label="Support the site">${icon("heart")}<span class="lbl">Support</span></a>` : ""}${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (no course yet: the pages and settings greyed)
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
@@ -93,7 +95,7 @@ function setBare(on) {
   measureNav();
 }
 function measureNav() {                                   // (after the bar is drawn, and as the site's width changes)
-  fitCourse();
+  fitBar();
   const root = document.documentElement.style;
   root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
   root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);

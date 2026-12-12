@@ -9,7 +9,7 @@ web("a first visit: the site's start page, the picker as the page listing every 
   await until(page, () => document.querySelector(".rt .cp-page .cp-boxes.on"));
   assert.equal(await page.evaluate(() => !!document.querySelector(".pop")), false, "no window over it");
   assert.deepEqual(await page.evaluate(() => {
-    const links = [...document.querySelectorAll("#navbar .nb-link")];
+    const links = [...document.querySelectorAll("#navbar .nb-center .nb-link")];
     return { course: C, at: location.pathname, linked: !!document.querySelector("#navbar [data-go].nb-link"), greyed: links.length > 0 && links.every(l => l.classList.contains("nb-off")),
              settings: document.querySelector('[data-act="settings"]').disabled, starred: state.starred.size, kept: localStorage.getItem("qb-course") };
   }), { course: null, at: "/", linked: false, greyed: true, settings: true, starred: 0, kept: null });

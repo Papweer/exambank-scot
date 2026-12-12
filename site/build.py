@@ -77,7 +77,7 @@ from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-from settings import NAME, CONTACT, MAKER, ISSUES, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO
+from settings import NAME, CONTACT, MAKER, ISSUES, DONATE, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO
 
 SITE = Path(__file__).parent
 ROOT = SITE.parent
@@ -776,7 +776,7 @@ def write_app(courses, coming, out):
             name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
             (out / name).write_bytes(data)                                  #  siteUpdated)
             parts[part][kind] = f"{name}?v={version(data)}"
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "logo": LOGO, "courses": courses, "coming": coming, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "donate": DONATE, "logo": LOGO, "courses": courses, "coming": coming, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)

@@ -651,8 +651,9 @@ function bdUndo(dir) {
 function bdBarTools() {
   const box = $("#nb-tools");
   if (!box) return;
-  const H = BD.hist, on = state.page === "build" && state.mode !== "phone";
+  const H = BD.hist, on = state.page === "build" && state.mode !== "phone", had = box.childElementCount > 0;
   box.innerHTML = on ? `${iconbtn("undo", "Undo (Ctrl+Z)", `data-act="bd-undo" data-d="-1" ${H.back.length ? "" : "disabled"}`)}${iconbtn("redo", "Redo (Ctrl+Y)", `data-act="bd-undo" data-d="1" ${H.ahead.length ? "" : "disabled"}`)}<span class="nb-sep" aria-hidden="true"></span>` : "";
+  if (on !== had) fitBar();                                // (the bar's room changed)
 }
 onRender(bdBarTools);
 onBar(bdBarTools);

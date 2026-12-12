@@ -5,6 +5,7 @@ NAME = "ExamBank Scot"                                           # the site's na
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
 MAKER = ["Papweer", "https://github.com/Papweer"]                # who made it, linked to their GitHub: every page's foot
 ISSUES = "https://github.com/Papweer/exambank-scot/issues"       # where to report an issue (the public repo's): every page's foot
+DONATE = ["Ko-fi", "https://ko-fi.com/exambankscot"]             # where to support the site, and the service's name: the bar, About
 DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 WORKERS_HOST = "scot.exambank.workers.dev"                       # its copy on workers.dev (wrangler.jsonc's workers_dev), for networks blocking the domain
 APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses kept out of search results (noindex in _headers): the app's own, which show
