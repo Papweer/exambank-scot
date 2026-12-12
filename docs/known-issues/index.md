@@ -17,3 +17,6 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - Principles by type: N5 Geography links 193 of 200 questions, Higher 151 of 162. Old Higher Geography 2014-15's are not
   read; AH History 2022 prints none.
 - Contexts are recorded only in papers with part headings.
+- A lead holds one study: AH English Paper 2's rubric ("Your answer should take the form of a CRITICAL ANALYSIS …"),
+  printed once over its section's parts, is in no question (`outside` on each Part A question's page).
+- A passage's footnote printed under its question is in no question: AH English 2023 Paper 2 Q4's "navvy".

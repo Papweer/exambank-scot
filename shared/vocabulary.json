@@ -593,6 +593,7 @@
    "until": "."
   },
   {"text": "Attempt EITHER Part @", "where": "start"},
+  {"text": "Attempt ONLY Part @", "where": "start"},
   {"text": "Attempt EITHER Section # OR Section #", "where": "start"},
   {"text": "Attempt EITHER", "where": "whole"},
   {"text": "Attempt this question", "where": "start"},

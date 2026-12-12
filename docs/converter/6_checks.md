@@ -58,7 +58,7 @@ can a `side`, `piece`, `ids`, `text` or `box`, so it is marked where found. Any 
 | `unnamed` | A glyph set as text whose character is U+FFFD |
 | `furniture` | A drawing wholly inside a figure's box taken as page furniture: furniture runs across a figure, never inside. Malformed |
 | `ms_empty` | A scheme side showing only slots |
-| `outside` | Paper: text on a question's page in no question's regions, except a part's own heading |
+| `outside` | Paper: text on a question's page in no question's regions, except a part's own heading and a paper's title with its marks ("LITERARY STUDY — 20 marks") |
 | `border` | Paper: two pieces meeting across a printed upright (`UPRIGHT`, `SHARE`): a table or figure cut. Malformed |
 | `totals` | Paper: a printed total near the regions, not another question's, differs from the marks; `part_totals` are not counted |
 | `foreign` | A material number of another question in its words ("Map Q1A" in question 2): a region given to the wrong question (`foreignMaterial`). Keys on how numbering prints: a script or code-face Q, or numbers running three on end, is none. Malformed |

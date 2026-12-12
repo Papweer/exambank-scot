@@ -20,6 +20,7 @@ const UPRIGHT = 1.5;
 const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const UNNAMED = "�";
+const TITLE_MARKS = /^\p{Lu}[\p{Lu}’'-]*\p{Lu}[—–―-]\p{Nd}+marks$/u;   // (a row without its spaces: headings.ts's TITLE_MARKS)
 
 type Box = readonly [number, number, number, number] | ArrayLike<number>;
 const inside = (x: number, y: number, r: Box, pad = 0) => r[0]! - pad <= x && x <= r[2]! + pad && r[1]! - pad <= y && y <= r[3]! + pad;
@@ -76,9 +77,10 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
       const y = Math.round(g.y[k]!);
       rows.set(y, (rows.get(y) ?? "") + g.c[k]);
     }
-    // A part's own heading, "Part B", alone on its line: the index read it, between questions.
+    // A part's own heading, "Part B", alone on its line, or a paper's title with its marks, "LITERARY STUDY — 20 marks":
+    // the index read them, between questions.
     const parts = new Set(file.questions.flatMap((q) => (q.context?.part ? [q.context.part.replace(/\s/g, "")] : [])));
-    for (const [y, t] of rows) if (!parts.has(t)) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
+    for (const [y, t] of rows) if (!parts.has(t) && !TITLE_MARKS.test(t)) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
   }
   failures.push(...borders(ctx));
   const others = file.questions.filter((q) => q !== mine).flatMap((q) => q.regions);
