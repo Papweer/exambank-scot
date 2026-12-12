@@ -1,0 +1,58 @@
+{
+ "id": "ah-italian",
+ "name": "Advanced Higher Italian",
+ "level": "Advanced Higher",
+ "subject": "Italian",
+ "family": "languages",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "AH {year} {part_name} Q{q}",
+   "part_names": [
+    "Reading and translation",
+    "Discursive writing"
+   ],
+   "name": "AH (2016 on)",
+   "short": "AH 2016–",
+   "paper_sections": [
+    "reading",
+    "discursive"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "reading": {
+   "name": "Reading and translation",
+   "short": "Reading and translation",
+   "marks": 50,
+   "minutes": 90
+  },
+  "discursive": {
+   "name": "Discursive writing",
+   "short": "Discursive writing",
+   "marks": 40,
+   "minutes": 46
+  }
+ },
+ "vocabulary": {
+  "index": {
+   "paperTwo": "D(?:ISCURSIVE WRITING|iscursive Writing)",
+   "paperTwoWith": "Attempt ONE"
+  }
+ }
+}

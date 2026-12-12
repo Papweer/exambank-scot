@@ -6,6 +6,7 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 
 - Characters the site's fonts lack draw in a system font, and a PDF lacks them: the red ⌃ (old Higher Mathematics 2011), the
   heavy ✘, ♂, ♀, ᵥ, and three combining marks (a 3′ end, an é set across runs, a logic bar).
+- N5 German 2018's scheme maps its "©" to a control character: one unnamed glyph in Q1 of its Writing.
 - sqa-serif Bold has no heavier ±: the old physics schemes' bold ± draw plain.
 - Some documents' Trebuchet MS is another version than the one traced: letters a few pixels off (Higher Business
   Management 2019 and 2021 schemes, N5 History's principles, AH History 2022's em dash), and advances about 1.5% off
@@ -33,6 +34,9 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 
 ## Furniture and faces in figures
 
+- A table's own titles read as a scheme's column titles go with the furniture: the modern languages' grids of pegged
+  marks lose their header row ("Mark | Content | Accuracy | Language resource"), and old Higher French 2016's its
+  drawings too. A fix must keep Higher History's and old Higher Chemistry's, which their questions' scheme heads show.
 - A drawing inside a figure can be taken for page furniture: old AH Mathematics 2012 P1 Q5's column rule, AH Biology 2017 P2 Q4
   and N5 Mathematics 2016 P2 Q2 (not traced).
 - Text in another face in a figure draws as part of the figure (`unknown_faces`). N5 Chemistry 2014 P1 Q19's prose line

@@ -1,0 +1,28 @@
+{
+ "old_2015": {
+  "1_8": [
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     69.2,
+     58
+    ],
+    "text": "8.",
+    "why": "Question 8's first row stands against the scheme's column titles, read into their band: its number and heading are the row's"
+   },
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 7,
+    "at": [
+     69.2,
+     140
+    ],
+    "text": "Illustrative answers",
+    "why": "Question 8's first row stands against the scheme's column titles, read into their band: its number and heading are the row's"
+   }
+  ]
+ }
+}

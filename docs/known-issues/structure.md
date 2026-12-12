@@ -15,6 +15,9 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 
 ## Tables and cells
 
+- Old Higher Spanish 2015 Q8's scheme mark "2" is claimed twice (`doubled`), its row printed against the column titles
+  (its number and heading handed back by `index_overrides.json`).
+
 - An object leaves its cell (`cell`, 13 in 6 questions): AH Engineering Science 2016 Q8 (8), N5 Chemistry 2015 P2 Q11 and
   2017 P2 Q3, N5 History 2026 Q67, AH Computing Science 2026 Q4, Mechanics 2018 P1 Q12.
 - A text runs past its room (`overflow`, 33): AH Mathematics 17 (old 2010 Q6's determinants 6), Higher Mathematics 9, AH

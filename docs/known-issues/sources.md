@@ -29,6 +29,9 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
 | N5 Practical Cookery | 2015-17 |
 | N5 Media | 2015 |
 | Higher Photography | 2021's supplementary sheet (its paper prints the pictures) |
+| N5, Higher and AH German | N5 2014-16, Higher 2015-16, AH 2017-18 (only their schemes) |
+| N5, Higher and AH Italian | N5 2014-17, Higher 2015-19, AH 2016-18 (only their schemes, but N5 2014's) |
+| N5, Higher and AH Spanish | Higher 2021 (its Directed Writing scheme), AH 2016-17 (their Discursive Writing) |
 | N5, Higher and AH Latin | N5 2014-16, Higher 2016 and 2018, AH 2016-17 (only their schemes). Higher 2015's paper cites an older edition of the prescribed text: its Virgil, Pliny and Cicero page numbers stand 1-3 pages off the booklet's |
 
 ## Pages and questions lost
@@ -38,12 +41,17 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
 - Removed from the published papers: N5 Environmental Science 2021's Section 2; N5 Business Management 2016's and 2021's Q1;
   Higher Business Management 2017's and 2024's Section 1, old 2013's passage and Q1; N5 Art and Design 2018's Q9 and Q12; Higher
   Art and Design 2023's Q3; Higher Photography 2025's Q4; N5 Media 2026's Q6.
+- The modern languages' listening papers are not in the bank. Higher French 2015-18's Writing and AH French's Discursive
+  Writing are printed in the listening paper and its scheme: only those pages are taken.
 
 ## Copies
 
 - The Biology papers come from three sources: jabchem.org.uk for most, scotpapers.com for AH 2016-2019 and Higher Human Biology
   2019 (the pipeline drops the footer), and sqa.org.uk for N5 2025's scheme. The SQA's own 2022-2026 files would be cleaner;
   nothing the index reads changes.
+- AH Spanish 2022's reading scheme and N5 Spanish 2019's papers are scotpapers.com's copies.
+- N5 German 2017-19 and Higher German 2017-19 are the SQA's digital papers (DQP), with form fields; no printed copy was
+  found.
 - Three downloads are cut at 1 MiB and unread: AH Engineering Aug 2019, AH Statistics 2019, N5 Physics relationships 2019.
 
 ## Reports
@@ -52,6 +60,9 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
   Design and Manufacture; none for the old and Revised series but old Higher Physics 2007 and old AH Mathematics 2014. Old Higher
   Geography has none before 2015.
 - None before 2023 for N5 and AH Latin, nor for Higher Latin but 2019.
+- N5 Spanish has none for 2014-15, 2017-19 or 2021-22, Higher and AH Spanish and Italian none before 2023.
+- N5 German has none for 2017 or 2021-22, Higher German none before 2023, AH German none for 2019 or 2021-22.
+- N5 French has none for 2014-15 or 2021-22, Higher French none before 2023 but 2016, AH French none for 2017-18 or 2021-22.
 - 2026's are not published for physics, Computing Science, AH Mathematics, Geography, History, Environmental Science, Classical
   Studies and Higher Administration and IT.
 - N5 Computing Science's 2016-2019 reports are not yet read into `reports/prose.json`. The Biology reports of 2022-2023 are

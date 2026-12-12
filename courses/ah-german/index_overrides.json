@@ -1,0 +1,17 @@
+{
+ "modern_2026": {
+  "1_2": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 2,
+    "at": [
+     305,
+     80
+    ],
+    "label": "a",
+    "why": "the scheme prints no '(a)' on Question 2's first row, though the paper prints (a) and (b) with 2 marks each"
+   }
+  ]
+ }
+}

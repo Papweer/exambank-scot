@@ -25,6 +25,8 @@ is a misreading.
   Mathematics 2024).
 - Formula place misses are along the line and in width, hardly ever in level, and drawn narrower about three times as often
   as wider: digits and closing brackets carry it.
+- French's apostrophe and accent pairs ("’A", "’e", "’à", "L’", "Té") set wider than printed (`spacing` 236, `layout`
+  192): `sqa-font` has no kerning for them until it is rebuilt with French's papers in its scan.
 - Papers printed partly kerned: Higher Care 23, Higher Sociology 10, AH Business Management 20 (2024's and 2026's schemes).
 
 ## Single questions

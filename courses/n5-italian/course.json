@@ -1,0 +1,56 @@
+{
+ "id": "n5-italian",
+ "name": "National 5 Italian",
+ "level": "National 5",
+ "subject": "Italian",
+ "family": "languages",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "N5 {year} {part_name} Q{q}",
+   "part_names": [
+    "Reading",
+    "Writing"
+   ],
+   "name": "N5 (2014 on)",
+   "short": "N5 2014–",
+   "paper_sections": [
+    "reading",
+    "writing"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "reading": {
+   "name": "Reading",
+   "short": "Reading",
+   "marks": 30,
+   "minutes": 54
+  },
+  "writing": {
+   "name": "Writing",
+   "short": "Writing",
+   "marks": 20,
+   "minutes": 36
+  }
+ },
+ "vocabulary": {
+  "index": {
+   "questionWord": "Text"
+  }
+ }
+}
