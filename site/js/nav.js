@@ -32,10 +32,10 @@ const COMING = {
 };
 const comingSoon = (level, subject) => !courseWithData(level, subject)
   && (!!COMING[subject]?.includes(level) || SITE.coming.some(([l, s]) => s === subject && l === levelOf(level)[1]));
-// the areas in three columns, the same on every level, so nothing moves as the level changes; paired so the columns'
-// heights come out about even at N5 and Higher; an area a level has no course in left out of its column. Every area of
-// CATALOGUE in one (the site test counts each level's courses listed)
-const CP_COLUMNS = [["STEM", "Business"], ["Social studies", "Expressive arts"], ["Languages", "Health and wellbeing"]];
+// the areas in three columns, the same on every level, so little moves as the level changes; an area a level has no
+// course in left out of its column. CP_LAST goes under the first column with the fewest areas at the level, which keeps
+// the columns' heights about even. Every area of CATALOGUE in one (the site test counts each level's courses listed)
+const CP_COLUMNS = [["STEM", "Business"], ["Social studies", "Expressive arts"], ["Languages"]], CP_LAST = "Health and wellbeing";
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
@@ -183,7 +183,9 @@ function cpBoxes(lv) {                                     // a level's areas in
     const groups = CATALOGUE.find(([a]) => a === area)[1].map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s) || comingSoon(lv, s))]).filter(([, ss]) => ss.length);
     return groups.length ? `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>` : "";
   };
-  return CP_COLUMNS.map(areas => `<div class="cp-col">${areas.map(box).join("")}</div>`).join("");
+  const cols = CP_COLUMNS.map(areas => areas.map(box).filter(Boolean));
+  cols.reduce((a, c) => c.length < a.length ? c : a).push(box(CP_LAST));
+  return cols.map(c => `<div class="cp-col">${c.join("")}</div>`).join("");
 }
 function cpStarred(lv) {                                   // starred courses first, at any level; Choose starred turns the pills into star toggles
   const cs = [...state.starred].map(k => k.split("|"));
