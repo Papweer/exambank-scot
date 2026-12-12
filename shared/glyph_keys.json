@@ -1253,6 +1253,30 @@
   "70d36ab7192ad1be": {
    "c": "ü",
    "note": "n5-german modern_2017_paper p2 (\"Gefühl\"), modern_2024_paper: Trebuchet 2010's ü, its text layer \"ϋ\" (Greek upsilon with dialytika)"
+  },
+  "f14b3ccd03bc806a": {
+   "c": "ù",
+   "note": "higher-french old_2017_paper p2 (\"où\"): a small letter its text layer calls \"Ù\""
+  },
+  "c050bf5e6ecfc443": {
+   "c": "í",
+   "note": "higher-spanish old_2017_paper p2-3 (\"países\", \"mínimos\", \"María\"): a small letter its text layer calls \"Í\""
+  },
+  "49a3eb3484c7355c": {
+   "c": "í",
+   "note": "n5-spanish modern_2016_paper p14 (\"heladería\", italic): a small letter its text layer calls \"Í\""
+  },
+  "3a522d48a4a08a60": {
+   "c": "ü",
+   "note": "ah-history modern_2019_paper p29 (\"Führer\"), modern_2021_paper p25 (\"Düsseldorf\"): a small letter its text layer calls \"Ü\""
+  },
+  "14d2bbfe7d7642ef": {
+   "c": "ö",
+   "note": "ah-history modern_2019_paper p29 (\"Röhm\"): a small letter its text layer calls \"Ö\""
+  },
+  "6e8f00b64bf57cc4": {
+   "c": "ó",
+   "note": "ah-history modern_2018_paper p5 (\"Fergus Mór\"): a small letter its text layer calls \"Ó\""
   }
  },
  "frozen": {
