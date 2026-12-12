@@ -416,9 +416,9 @@ const FAMILIES = {
   },
   languages: {
     commands: [["identify", "Identify or give"], ["describe", "Describe"], ["explain", "Explain"], ["suggest", "Suggest"],
-               ["analyse", "Analyse"], ["evaluate", "Evaluate"], ["discuss", "Discuss"], ["translate", "Translate"]],
+               ["analyse", "Analyse"], ["evaluate", "Evaluate"], ["discuss", "Discuss"], ["translate", "Translate"], ["write", "Write"]],
     kinds: { understanding: "Understanding", analysis: "Analysis", evaluation: "Evaluation", background: "The Roman world",
-             extended: "Extended response", translation: "Translation" },
+             extended: "Extended response", translation: "Translation", writing: "Writing" },
     ...WRITTEN_BOOKLETS,
   },
 };

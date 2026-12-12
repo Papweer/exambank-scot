@@ -14,7 +14,7 @@ const CATALOGUE = [
                               "Graphic Communication"]]]],
   ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies"]],
                       ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
-  ["Languages", [["Literacy and English", ["English"]], ["Classical languages", ["Latin"]]]],
+  ["Languages", [["Literacy and English", ["English"]], ["Modern languages", ["French", "German", "Italian", "Spanish"]], ["Classical languages", ["Latin"]]]],
   ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]]],
   ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance"]], ["Media", ["Media"]]]],
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
