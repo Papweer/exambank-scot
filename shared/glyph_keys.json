@@ -1249,6 +1249,10 @@
   "fce54e2f89eed2d4": {
    "c": "Δ",
    "note": "proposed by the naming tool from 314533085389d3f6 (1.00): old_higher_2009_ms:17"
+  },
+  "70d36ab7192ad1be": {
+   "c": "ü",
+   "note": "n5-german modern_2017_paper p2 (\"Gefühl\"), modern_2024_paper: Trebuchet 2010's ü, its text layer \"ϋ\" (Greek upsilon with dialytika)"
   }
  },
  "frozen": {
