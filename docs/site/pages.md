@@ -37,10 +37,12 @@ page floats there (`FOOT_BARS`, `toastsClear`).
 ### The course picker (`coursePop`, `cpBody`)
 
 A window in the middle of the page (`coursePop`); on phones a sheet from the foot. The site's start page draws the same
-picker as the page (`cpPicker`). Each keeps its own level. From the top:
+picker as the page (`cpPicker`). Each keeps its own level, and both have the same colours, a card's (`.pop.cp` and
+`.cp-page` in `TH_FLIPPED`). From the top:
 
 - **Level cards:** N5, H and AH, with counts.
-- **Starred courses.** Choose starred turns each subject's pill into a star toggle.
+- **Starred courses**, in one card with the level cards (Starred, its pills and Choose starred on one line; two in a
+  sheet). Choose starred turns each subject's pill into a star toggle.
 - **Nested boxes of subjects** by curriculum area, each box tinted with one of the scheme's unit colours
   (`CATALOGUE`), with timetable short names (`SHORT_NAMES`), in three columns the same on every level (`CP_COLUMNS`),
   but for Health and wellbeing (`CP_LAST`), which goes under the first column with the fewest areas at the level. Every
@@ -149,9 +151,8 @@ Code: `renderRoot` in home.js, `home.css` (classes `rt-`). Address: `/`, what a 
 
 - **A heading, a line and three figures**: questions, courses and years (`SITE.start`, and each course's `questions`
   and `years`). build.py's page for search engines says the same (`start_page`).
-- **The course picker as the page**: no window, no Choose a course. The level cards and the starred courses share a
-  card (Starred, its pills and Choose starred on one line; two below 720 px), then each area is a card, in a card's
-  colours (`.cp-page` in `TH_FLIPPED`). It opens on the level of the course last shown.
+- **The course picker as the page**: no window, no Choose a course; Starred on two lines below 720 px. It opens on the
+  level of the course last shown.
 - Nothing below it: the foot comes within 10 px, and stays at the screen's foot on a tall screen.
 
 ## The start page
