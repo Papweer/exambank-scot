@@ -140,7 +140,7 @@
 .cp-levels > .cp-boxes:not(.on) { visibility: hidden; }
 .cp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; }
 .cp-col { display: grid; align-content: start; gap: 8px; min-width: 0; }
-.cp-box { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: var(--r-panel); background: var(--base); }
+.cp-box { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: var(--r-panel); background: color-mix(in srgb, var(--area) 9%, var(--base)); }   /* (its area's colour, nav.js CATALOGUE: a light wash) */
 .cp-box-h { margin: 0 3px 6px; font-size: .95em; font-weight: 700; }
 .cp-subs { display: grid; align-content: start; gap: 4px; }
 .cp-sub { padding: 5px 7px 6px; border-radius: var(--r-input); background: var(--mantle); }

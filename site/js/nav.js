@@ -7,21 +7,22 @@
 // course loads when picked. The site's start page (/) is the same picker, drawn as the page (home.js renderRoot).
 
 // ---------- the subjects the site takes (docs/courses/subjects.md: only questions practised one at a time): curriculum
-// areas, each with groups of subjects; a level lists those it has a course of (SITE.courses) ----------
+// areas, each with groups of subjects and the unit colour its box is tinted with (--u-1 to --u-6, the scheme's: no
+// two alike side by side); a level lists those it has a course of (SITE.courses) ----------
 const CATALOGUE = [
   ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
             ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],
             ["Technologies", ["Computing Science", "Design and Manufacture", "Electronics", "Engineering Science", "Fashion and Textile Technology",
-                              "Graphic Communication"]]]],
+                              "Graphic Communication"]]], 1],
   ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies", "Politics"]],
-                      ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
+                      ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]], 4],
   ["Languages", [["Literacy", ["English", "ESOL", "Gàidhlig"]],
                  ["Modern languages", ["Cantonese", "French", "Gaelic (Learners)", "German", "Italian", "Mandarin (Simplified)", "Mandarin (Traditional)", "Spanish", "Urdu"]],
-                 ["Classical languages", ["Latin"]]]],
-  ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]]],
-  ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance", "Drama"]], ["Media", ["Media"]]]],
+                 ["Classical languages", ["Latin"]]], 6],
+  ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]], 3],
+  ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance", "Drama"]], ["Media", ["Media"]]], 2],
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
-                            ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]]],
+                            ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]], 5],
 ];
 // shown greyed until their questions are in; a course with data is shown as any other, its entry here then unused
 const COMING = {
@@ -180,8 +181,9 @@ function cpBody(lv) {
 function cpBoxes(lv) {                                     // a level's areas in their columns (CP_COLUMNS)
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   const box = area => {
-    const groups = CATALOGUE.find(([a]) => a === area)[1].map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s) || comingSoon(lv, s))]).filter(([, ss]) => ss.length);
-    return groups.length ? `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>` : "";
+    const [, all, tint] = CATALOGUE.find(([a]) => a === area);
+    const groups = all.map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s) || comingSoon(lv, s))]).filter(([, ss]) => ss.length);
+    return groups.length ? `<section class="cp-box" style="--area: var(--u-${tint})"><h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>` : "";
   };
   const cols = CP_COLUMNS.map(areas => areas.map(box).filter(Boolean));
   cols.reduce((a, c) => c.length < a.length ? c : a).push(box(CP_LAST));
