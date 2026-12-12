@@ -32,10 +32,10 @@ const COMING = {
 };
 const comingSoon = (level, subject) => !courseWithData(level, subject)
   && (!!COMING[subject]?.includes(level) || SITE.coming.some(([l, s]) => s === subject && l === levelOf(level)[1]));
-// the areas in three columns, the same on every level, so nothing moves as the level
-// changes; an area a level has no course in left out of its column. Every area of CATALOGUE in
-// one (the site test counts each level's courses listed)
-const CP_COLUMNS = [["STEM"], ["Social studies", "Business"], ["Languages", "Expressive arts", "Health and wellbeing"]];
+// the areas in three columns, the same on every level, so nothing moves as the level changes; paired so the columns'
+// heights come out about even at N5 and Higher; an area a level has no course in left out of its column. Every area of
+// CATALOGUE in one (the site test counts each level's courses listed)
+const CP_COLUMNS = [["STEM", "Business"], ["Social studies", "Expressive arts"], ["Languages", "Health and wellbeing"]];
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
