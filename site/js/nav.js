@@ -232,7 +232,7 @@ document.addEventListener("click", ev => {
       return refillCourse();
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
-    case "cp-soon": return toast(`${courseName({ level: d.level, subject: d.subject })} is coming soon.`);
+    case "cp-soon": return toast("Coming soon");
     case "cp-pick": if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) pickCourse(d.level, d.subject); return;   // (a course's link: Ctrl, Cmd or Shift the browser's own, a tab or a window)
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "clear-record": closePop(); return clearRecord();
