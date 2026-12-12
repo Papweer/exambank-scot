@@ -305,15 +305,17 @@ document.addEventListener("dblclick", ev => {               // in, about the poi
 // ---------- full screen ----------
 // One button on a view of questions (Practice's, a question's page, Browse's window) fills the screen with its
 // question and its sheets: the bar, the foot and the page's head go, what moves on and the marking scheme stay. The
-// browser's own full screen where it has one (not an iPhone's: there the page alone). It ends with the button, Esc,
-// the browser's own leaving, a move to another page or the window closing.
+// browser's own full screen where it has one, but on an iPad or an iPhone the page alone (Safari's, once left, leaves a
+// strip at the screen's top and foot, and an upward scroll leaves it). It ends with the button, Esc, the browser's own
+// leaving, a move to another page or the window closing.
 const fsOn = () => document.documentElement.classList.contains("full");
+const fsApple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // (an iPad says Macintosh)
 const fullBtn = () => iconbtn(fsOn() ? "fullx" : "full", fsOn() ? "Leave full screen (Esc)" : "Full screen", 'data-zm="full"', "zm-full");
 function setFull(on) {
-  const root = document.documentElement, api = root.requestFullscreen || root.webkitRequestFullscreen;
+  const root = document.documentElement, api = !fsApple && (root.requestFullscreen || root.webkitRequestFullscreen);
   if (on === fsOn()) return;
   root.classList.toggle("full", on);
-  if (on) api?.call(root)?.catch?.(() => {});
+  if (on) api && api.call(root)?.catch?.(() => {});
   else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
   for (const b of $$('[data-zm="full"]')) b.outerHTML = fullBtn();
   measureNav();                                            // (the bar gone: what sticks under it goes to the top)

@@ -143,7 +143,9 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **The browser's own pinch** is kept off a question and a sheet (`touch-action: pan-x pan-y`).
 - **A quick second tap** on a control is its own click, not half of a double tap (`touch-action: manipulation`).
 - **Full screen.** One button on each view of questions fills the screen with the question and its sheets (`.full` on
-  the root), with the browser's full screen where it has one. It ends with the button, Esc, or leaving the page.
+  the root), with the browser's full screen where it has one, but not on an iPad or an iPhone (`fsApple`): Safari's,
+  left, leaves a strip at the screen's top and foot, and an upward scroll leaves it. It ends with the button, Esc, or
+  leaving the page.
 
 ## The site's start page
 
