@@ -536,6 +536,11 @@ def write_supps(course, data, out, off=(), gone=()):
 WORKERS_FILES, WORKERS_FILE_BYTES = 20_000, 25 * 2**20     # (Cloudflare Workers' static assets: files a version, bytes a file)
 
 
+def classified(cid):
+    """Whether any of the course's questions has a topic: a course not yet classified is shown in the picker as coming."""
+    return any(e.get("topics") for e in json.loads((SITE / "data" / cid / "index.json").read_text()))
+
+
 def check_limits(out):
     """The build fails where Workers would refuse it: more files than a version takes, or a file larger
     than one may be."""
@@ -753,7 +758,7 @@ def write_licences(out):
     return listed
 
 
-def write_app(courses, out):
+def write_app(courses, coming, out):
     """app.<v>.js and app.<v>.css, and the same as app.js and app.css (a question's page's: page_template); build.<v>.js,
     .css and edit.<v>.js, .css (the builder's and the editor's scripts and styles: app.js loads each part when it is first
     opened); and the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the names of app.<v>.js and app.<v>.css."""
@@ -771,7 +776,7 @@ def write_app(courses, out):
             name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
             (out / name).write_bytes(data)                                  #  siteUpdated)
             parts[part][kind] = f"{name}?v={version(data)}"
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "logo": LOGO, "courses": courses, "coming": coming, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
@@ -1297,7 +1302,9 @@ def main(out=OUT, fresh=False):
     for old in out.iterdir():                              # (nothing kept from an earlier build)
         shutil.rmtree(old) if old.is_dir() else old.unlink()
     question_template, question_hashes = page_template()
-    listed = [c for c in json.loads((SITE / "data" / "courses.json").read_text()) if (SITE / "data" / c["id"] / "index.json").exists()]
+    data = [c for c in json.loads((SITE / "data" / "courses.json").read_text()) if (SITE / "data" / c["id"] / "index.json").exists()]
+    listed = [c for c in data if classified(c["id"])]
+    coming = [[c["level"], c["subject"]] for c in data if c not in listed]
     built, made = zip(*[course_built(c, out, question_template, fresh) for c in listed]) if listed else ((), ())
     for gone in set(BUILT.iterdir()) - {BUILT / c["id"] for c in listed} if BUILT.exists() else ():
         shutil.rmtree(gone)
@@ -1306,7 +1313,7 @@ def main(out=OUT, fresh=False):
     save_inks()
     courses = [meta for meta, _ in built]
     copy_scripts(out)
-    app = write_app(courses, out)
+    app = write_app(courses, coming, out)
     write_icons(out)
     cards = write_cards(out, built)
     template, hashes = page_template(app, courses)

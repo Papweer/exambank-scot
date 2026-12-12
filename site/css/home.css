@@ -66,8 +66,8 @@
 .cp-page .cp-short .cp-pill:not([aria-current="true"]) { background: var(--base); }
 .cp-page .cp-box { background: var(--mantle); }
 .cp-page .cp-sub { background: var(--base); }
-.cp-page .cp-pill:not([aria-current="true"]) { background: var(--mantle); }
-.cp-page .cp-pill:not([aria-current="true"]):hover { background: var(--hover-btn); }
+.cp-page .cp-pill:not([aria-current="true"], .cp-soon) { background: var(--mantle); }
+.cp-page .cp-pill:not([aria-current="true"], .cp-soon):hover { background: var(--hover-btn); }
 @container app (max-width: 719px) {
   .rt-hero h1 { font-size: 1.68em; }
   .rt-figs { gap: 8px 22px; }

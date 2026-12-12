@@ -147,7 +147,8 @@
 .cp-pills { display: flex; flex-wrap: wrap; gap: 5px; }
 .cp-pill { position: relative; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0);
            color: var(--text); font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
-.cp-pill:hover { background: var(--hover-btn, var(--surface1)); }
+.cp-pill:not(.cp-soon):hover { background: var(--hover-btn, var(--surface1)); }
+.cp-pill.cp-soon { background: transparent; outline: 1px dashed var(--surface2); outline-offset: -1px; color: var(--overlay1); cursor: default; }
 .cp-pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 /* choosing starred courses: a star on each pill's corner, so no pill changes its size */
 .cp-pill .cp-star { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--base);
