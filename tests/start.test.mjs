@@ -29,6 +29,13 @@ web("the logo leads to the site's start page, the course kept; a course picked t
   await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-boxes.on"), null, "the start page again");
 });
 
+web("on a touch screen a tap on a course still to come shows its bubble by it, in the course window too", { at: "higher-physics/browse", touch: true, viewport: { width: 1180, height: 820 } }, async page => {
+  await page.locator('[data-act="course-menu"]:visible').first().click();
+  const pill = page.locator(".pop.cp .cp-soon:visible").first();
+  await pill.tap({ force: true });                         // (force: aria-disabled is disabled to Playwright, not to a browser)
+  assert.deepEqual(await pill.evaluate(p => ({ bubble: getComputedStyle(p, "::after").content !== "none", window: !!document.querySelector(".pop.cp") })), { bubble: true, window: true });
+});
+
 web("a page showing no question carries no wording in its foot", { at: "higher-physics/practice" }, async page => {
   await until(page, () => document.querySelector(".pr-setup"));
   assert.equal(await page.evaluate(() => [...document.querySelectorAll(".site-foot")].filter(f => !f.hidden).map(f => f.querySelector("p:not(:last-child)")?.textContent || "").join("|")), "");

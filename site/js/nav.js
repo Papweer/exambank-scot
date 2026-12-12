@@ -168,7 +168,7 @@ function cpPicker(lv) {
 const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses:
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
-  if (comingSoon(lv, s)) return `<button class="cp-pill cp-soon" data-act="cp-soon" data-level="${lv}" data-subject="${esc(s)}" aria-disabled="true" aria-label="${name}: coming soon">${name}</button>`;   // (its "Coming soon" at once on hover: nav.css)
+  if (comingSoon(lv, s)) return `<button class="cp-pill cp-soon" data-act="cp-soon" data-level="${lv}" data-subject="${esc(s)}" aria-disabled="true" aria-label="${name}: coming soon">${name}</button>`;   // (its "Coming soon" on hover or a tap: nav.css)
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
   const data = courseWithData(lv, s), tag = data ? `a href="${addressOf("home", null, data.id)}"` : "button";   // (a course's link, so a search engine
   return `<${tag} class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</${tag.split(" ")[0]}>`;
@@ -238,7 +238,7 @@ document.addEventListener("click", ev => {
       return refillCourse();
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
-    case "cp-soon": return toast("Coming soon");
+    case "cp-soon": t.classList.remove("tip"); void t.offsetWidth; t.classList.add("tip"); return;   // (its bubble again from the start)
     case "cp-pick": if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) pickCourse(d.level, d.subject); return;   // (a course's link: Ctrl, Cmd or Shift the browser's own, a tab or a window)
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "clear-record": closePop(); return clearRecord();

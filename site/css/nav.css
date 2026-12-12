@@ -154,11 +154,12 @@
            color: var(--text); font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:not(.cp-soon):hover { background: var(--hover-btn, var(--surface1)); }
 .cp-pill.cp-soon { background: transparent; outline: 1px dashed var(--surface2); outline-offset: -1px; color: var(--overlay1); cursor: default; }
-@media (hover: hover) {                                      /* (a tap: the toast instead) */
-  .cp-pill.cp-soon:hover::after { content: "Coming soon"; position: absolute; bottom: calc(100% + 5px); left: 50%; z-index: 1; translate: -50% 0; padding: 3px 8px;
-                                   border-radius: 6px; background: var(--surface0); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); color: var(--text);
-                                   font-size: .86em; white-space: nowrap; pointer-events: none; }
-}
+.cp-pill.cp-soon::after { position: absolute; bottom: calc(100% + 5px); left: 50%; z-index: 1; translate: -50% 0; padding: 3px 8px; border-radius: 6px;
+                         background: var(--surface0); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); color: var(--text); font-size: .86em;
+                         white-space: nowrap; pointer-events: none; }
+.cp-pill.cp-soon.tip::after { content: "Coming soon"; animation: cp-tip 2s forwards; }   /* (a tap or a click: nav.js) */
+@keyframes cp-tip { 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (hover: hover) { .cp-pill.cp-soon:hover::after { content: "Coming soon"; animation: none; } }
 .cp-pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 /* choosing starred courses: a star on each pill's corner, so no pill changes its size */
 .cp-pill .cp-star { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--base);
