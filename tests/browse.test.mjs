@@ -119,6 +119,14 @@ web("search matches as printed (a point or a middle dot, a minus or a hyphen, a 
   assert.ok(got.dot > 0 && got.dot === got.middot && got.unit > 0 && got.unit === got.printed && got.phrase > 0 && got.phrase <= got.loose, JSON.stringify(got));
   const kinds = await page.evaluate(() => { B.sel = { kind: new Set(["explanation"]) }; const n = results().length; B.sel = {}; return { n, whole: C.entries.filter(e => e.in_spec !== "no" && e.kind === "explanation").length }; });
   assert.ok(kinds.n > kinds.whole, JSON.stringify(kinds));
+  const both = await page.evaluate(() => {                 // (a unit and a kind: a question in only if one part is both, and the count says as much)
+    const odu = new Set(topicsOfUnit("ODU"));
+    B.sel = { topic: odu }; const count = counts(FILTER.kind).open;
+    B.sel = { topic: odu, kind: new Set(["open"]) }; const r = results(), m = filterMatch();
+    const fit = r.every(e => markedParts(e).some(p => partFits(p, m, e))), split = C.entries.some(e => e.id === "modern_2022_p2_q6" && r.includes(e));
+    B.sel = {}; return { n: r.length, count, fit, split };
+  });
+  assert.ok(both.n > 0 && both.n === both.count && both.fit && !both.split, JSON.stringify(both));
   assert.ok(await page.evaluate(() => { B.sort = "new"; const r = results(), papers = r.filter(e => year(e) === year(r[0])).map(e => e.source.paper + e.source.section);
     return papers.every((p, i) => !i || p === papers[i - 1] || !papers.slice(i).includes(papers[i - 1])); }), "a year's papers one after another");
 });

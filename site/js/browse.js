@@ -115,7 +115,8 @@ function passes(e, skip = null, st = B, withOff = offChosen(st)) {   // (withOff
   if (ws.length && !ws.every(w => hay(e).includes(w))) return false;
   if (e.in_spec === "no" && !withOff) return false;
   for (const f of FILTERS) if (f.id !== skip && isOn(f, st) && !test(f, e, st)) return false;
-  return true;
+  const m = filterMatch(st, skip);                         // (one part matches all the part filters, not each a part of its own)
+  return !m || Object.keys(m).length < 2 || markedParts(e).some(p => (withOff || !offPart(p)) && partFits(p, m, e));
 }
 const activeFilters = (st = B) => FILTERS.filter(f => isOn(f, st));
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
@@ -137,7 +138,9 @@ const results = () => sortList(pool().filter(e => passes(e)));
 function counts(f, st = B) {                                // choice -> how many questions it would give with the other filters as they are
   const topics = f.ctl === "topics", off = offChosen(st);   // (a topic off the course: what choosing it lists, those wholly off it too)
   const base = (f.id === "mine" ? C.mine || [] : pool(st)).filter(e => passes(e, f.id, st, topics || off)), out = {};
-  for (const e of base) for (const v of new Set(topics ? e.topics : values(f, e)))
+  const pf = PART_FILTERS.find(x => x[1] === f.id), m = pf && filterMatch(st, f.id);   // (a part filter: the values of the parts the others match)
+  const of = m ? e => markedParts(e).filter(p => (topics || off || !offPart(p)) && partFits(p, m, e)).flatMap(p => pf[2](p, e)) : e => topics ? e.topics : values(f, e);
+  for (const e of base) for (const v of new Set(of(e)))
     if (!topics || off || e.in_spec !== "no" || unitOfTopic(v) === "OFF") out[v] = (out[v] || 0) + 1;
   return out;
 }
@@ -267,7 +270,7 @@ function snippet(e) {                                      // (when searching: t
 function partsLine(e) {
   const ps = leafParts(e), m = filterMatch();
   if (!ps.length || !m) return "";
-  return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
+  return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m, e) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
 }
 // a question's topics (its own, then its parts'), those in the unit off the current course left out unless every one is
 // (one of yours may have none yet); their units, the question's own first
@@ -623,14 +626,17 @@ const schemeWords = (e, q) => `<section class="q-scheme-words" hidden aria-label
   esc(q.type === "mcq" ? (e.answer ? `The answer is ${e.answer}.` : "") : bkWords({ pieces: q.ms || {} }))}</section>`;
 
 // ---------- actions ----------
-const filterMatch = (st = B) => {                          // what the parts shown must match: the part filters in use
-  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"], ["demand", "demand"], ["hard", "hard"]].filter(([, f]) => st.sel[f]?.size).map(([k, f]) => [k, [...st.sel[f]]]));
+// The filters a part matches, by its name in a match, its filter, and its values (a part with no topic is classified as
+// its question is; the question: e itself, if one part)
+const PART_FILTERS = [["topics", "topic", (p, e) => p.topic ? [p.topic, ...(p.skills || [])] : e.topics], ["kinds", "kind", (p, e) => [p.kind || e.kind]],
+  ["rels", "rel", (p, e) => (p.topic ? p.formulas : e.formulas) || []], ["demand", "demand", p => [demandOf(p)]], ["hard", "hard", p => [hardOf(p)]]];
+const filterMatch = (st = B, skip = null) => {             // what the parts shown must match: the part filters in use
+  const m = Object.fromEntries(PART_FILTERS.filter(([, f]) => f !== skip && st.sel[f]?.size).map(([k, f]) => [k, [...st.sel[f]]]));
   return Object.keys(m).length ? m : null;
 };
-// a marked part matches (each list optional): its topic or a skill, its kind, a relationship, routine or not, challenging or not
-const partFits = (p, m) => (!m.topics?.length || [p.topic, ...(p.skills || [])].some(t => m.topics.includes(t)))
-  && (!m.kinds?.length || m.kinds.includes(p.kind)) && (!m.rels?.length || (p.formulas || []).some(f => m.rels.includes(f)))
-  && (!m.demand?.length || m.demand.includes(demandOf(p))) && (!m.hard?.length || m.hard.includes(hardOf(p)));
+// a marked part of e matches (each list optional): its topic or a skill, its kind, a relationship, routine or not,
+// challenging or not
+const partFits = (p, m, e) => PART_FILTERS.every(([k, , of]) => !m[k]?.length || of(p, e).some(v => m[k].includes(v)));
 // The parts of a question to show (their labels, lead-ins among them; null: all of it): those matching the part filters
 // (match), less those off the current course (onCourse); a part another builds on stays only where that one's result
 // cannot be stated (it has no `given`). A question matched by its overall classification alone shows its parts on the
@@ -639,7 +645,7 @@ const offPart = p => !!p.topic && unitOfTopic(p.topic) === "OFF";   // (every co
 function partsShown(e, match, onCourse = false) {
   const leaves = leafParts(e), byLabel = partsByLabel(e);
   const on = leaves.filter(p => !(onCourse && offPart(p)));
-  let fits = match ? on.filter(p => partFits(p, match)) : on;
+  let fits = match ? on.filter(p => partFits(p, match, e)) : on;
   if (!fits.length) fits = on;
   if (!fits.length || fits.length === leaves.length) return null;
   const keep = new Set(fits.map(p => p.label));

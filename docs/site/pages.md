@@ -221,7 +221,8 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 - **The filters in use** are chips above the results, each removing itself.
 
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
-listing its matching ones (`partsLine`).
+listing its matching ones (`partsLine`). With several of them chosen, one part must match them all (`PART_FILTERS`,
+`partFits`), and their counts count only such parts. A part with no topic takes its question's topics.
 
 A label a profile names `unlabelled` has no filter, details line, breakdown group or editor field (`labelled`).
 
