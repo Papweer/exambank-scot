@@ -7,7 +7,7 @@ everything but uploads nothing.
 
 Nothing is published that the checks stop: site/data with changes not committed (what goes
 public is a commit's); a course the export manifest (site/data/manifest.json, export-site's) does not record, or records
-as made by more than one converter; a Wrong verdict, or a malformed side no holding OK verdict clears
+as made by more than one converter; a Wrong verdict, or a malformed side no holding OK verdict clears, in a course the site shows
 (pipeline/tools/verdicts.ts --gate, which reads the review files and reports on this machine). A dry run says what they
 found and goes on; --unchecked publishes past them, saying so.
 """
@@ -36,9 +36,10 @@ def checks():
         out.append(f"{len(unrecorded)} courses the export manifest does not record ({', '.join(unrecorded[:4])}…): export them with export-site")
     if mixed := [c for c in listed if len(made.get(c, {}).get("stamps", {})) > 1]:
         out.append(f"{len(mixed)} courses made by more than one converter ({', '.join(mixed[:4])}): convert them whole and export again")
-    gate = subprocess.run(["node", "pipeline/tools/verdicts.ts", "--all-courses", "--gate", "--strict"], cwd=build.ROOT, capture_output=True, text=True)
+    published = [a for c in listed if build.classified(c) for a in ("--course", c)]
+    gate = subprocess.run(["node", "pipeline/tools/verdicts.ts", *published, "--gate", "--strict"], cwd=build.ROOT, capture_output=True, text=True)
     if gate.returncode:
-        out.append(f"the review's gate: {(gate.stdout.strip().splitlines() or ['it failed'])[-1]} (node pipeline/tools/verdicts.ts --all-courses --gate)")
+        out.append(f"the review's gate: {(gate.stdout.strip().splitlines() or ['it failed'])[-1]} (node pipeline/tools/verdicts.ts --course C… --gate)")
     return out
 
 

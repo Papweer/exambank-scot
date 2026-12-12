@@ -292,7 +292,7 @@ takes 20,000 files per version, each up to 25 MiB (`check_limits` guards, after 
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate (`verdicts.ts --all-courses --gate --strict`); `--unchecked` goes past them. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
+| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate on the courses the build shows, not those it lists as coming (`verdicts.ts --course C… --gate --strict`); `--unchecked` goes past them. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing |
 | `npx wrangler login` (once) | Or an API token in `CLOUDFLARE_API_TOKEN` |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | The versions |

@@ -3,7 +3,7 @@
 // kind of reason the verdict did not see (its kinds), else the side changed since it. With --gate, what stops a course
 // being published: its Wrong verdicts, and its malformed sides that no holding OK verdict clears; with
 // --strict as well, exit 1 when there is any (the publish step's: it runs here, where review.json and the reports are).
-//   node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]
+//   node pipeline/tools/verdicts.ts (--course C… | --all-courses) [--shown 5] [--gate [--strict]]
 // Labels verdicts judge the classification, not the export, and are not counted.
 
 import fs from "node:fs";
@@ -47,9 +47,9 @@ export function gate(course: Course): { wrong: string[]; malformed: string[] } {
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { course: { type: "string" }, "all-courses": { type: "boolean" }, shown: { type: "string" }, gate: { type: "boolean" }, strict: { type: "boolean" } } });
-  const courses = values["all-courses"] ? allCourses() : values.course ? [values.course] : [];
-  if (!courses.length) { process.stderr.write("usage: verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]\n"); process.exit(2); }
+  const { values } = parseArgs({ options: { course: { type: "string", multiple: true }, "all-courses": { type: "boolean" }, shown: { type: "string" }, gate: { type: "boolean" }, strict: { type: "boolean" } } });
+  const courses = values["all-courses"] ? allCourses() : values.course ?? [];
+  if (!courses.length) { process.stderr.write("usage: verdicts.ts (--course C… | --all-courses) [--shown 5] [--gate [--strict]]\n"); process.exit(2); }
   if (values.gate) {
     let any = 0;
     for (const c of courses) {
