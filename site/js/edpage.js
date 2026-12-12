@@ -364,7 +364,7 @@ function edLeave() {                                        // Discard changes: 
     [["Keep editing", "", null], ["Discard changes", "danger", go_]]);
 }
 
-// ---------- the original; the bank's question changed since your copy was made ----------
+// ---------- the original ----------
 function edShowOrig(on) {
   if (ET) txEnd({ quiet: true });
   Object.assign(ED, { showOrig: on, hover: null, sels: [], inside: null, tbSel: null });
@@ -382,9 +382,3 @@ function edViewNote() {                                     // over the sheets w
     ${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }
 const edViewPanel = () => edDirty() || ED.undo.length ? `<div class="ed-details">${btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
-function edChangedNote() {                                  // your copy, when the bank's question has changed since it was made
-  const e = C.byId[ED.id];
-  if (!bkBankChanged(e)) return null;
-  return html(`<div class="ed-note ed-changed">${icon("info")}<span><b>The original question has changed</b> since you copied it. Your copy is unchanged.</span>
-    ${btn("Show the original question", "eye", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
-}

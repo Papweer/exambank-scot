@@ -522,7 +522,7 @@ function edCanvas(box) {
   const scroll = window.scrollY;
   const q = edShown();
   edEnsureMaths(q);
-  const note = ED.showOrig ? edViewNote() : edChangedNote();  // (the bank's shown; the bank's changed since: edpage.js)
+  const note = ED.showOrig ? edViewNote() : null;            // (the bank's shown: edpage.js)
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));

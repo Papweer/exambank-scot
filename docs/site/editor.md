@@ -39,7 +39,7 @@ pictures.
 What a save does (`edSave`, `bkSave`):
 
 - **A bank question**: the first save makes it yours: id `local-` and the time in base 36, `origin: "local"`, `created`,
-  `derived_from: {id, hash}` (the index entry's `v`). The address is replaced with the copy's.
+  `derived_from: {id}`. The address is replaced with the copy's.
 - **One of yours** is overwritten.
 - **A copy and the paper being built.** From the builder, it takes the original's place (`bdSwapQuestion`). Elsewhere,
   with the original in the paper, a window asks (`edIntoPaper`).
@@ -480,7 +480,6 @@ marks set its row's max mark (`dtSetMarks`).
 
 - **Show original** draws the bank's question until pressed again; nothing can change meanwhile. Reset my copy to this
   (`edBackToOrig`) is a change like any other.
-- **The bank's question changed** (`bkBankChanged`): a note says so. Nothing is merged.
 
 ## Undo, drafts and saving
 

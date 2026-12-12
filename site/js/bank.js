@@ -1,6 +1,6 @@
 // Your own questions, kept in this browser (IndexedDB, with the builder's papers: paper.js): copies of the bank's
 // questions and questions made from scratch, each course's its own (docs/site/editor.md). One of yours is a question in the bank's format
-// (origin "local", created and modified; a copy's derived_from: the bank question's id and version), its drawings
+// (origin "local", created and modified; a copy's derived_from: the bank question's id), its drawings
 // and pictures inside it as data URLs, so it stays as it is whatever happens to the bank's. What the editor has not
 // saved yet is kept as a draft. Everything is read once, when the site
 // starts (bkLoad), and kept in memory; each change is written at once.
@@ -249,7 +249,6 @@ async function bkRename(id, name) {                         // a question of you
   if (d) bkSetDraft(id, rec.q.course, { ...d, snap: JSON.stringify(named(JSON.parse(d.snap))) });
   await bkPutRec(rec);
 }
-const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q.derived_from?.hash !== C.byId[e.from].v;
 
 // ---------- what one still lacks (the plan: marks, an answer, a part's marking): My library's badges and the editor's
 // details (eddetails.js); q the editor's question (ED) by default ----------
@@ -310,7 +309,7 @@ async function bkSave(q, from) {                           // q: the editor's (o
   const kept = await bkPortable(copy), now = new Date().toISOString();
   if (!BK.recs.has(kept.id)) {                             // (the first save of a copy: a question of yours)
     const id = `local-${Date.now().toString(36)}`;
-    Object.assign(kept, { id, origin: "local", created: now, derived_from: { id: from, hash: C.byId[from]?.v ?? null } });
+    Object.assign(kept, { id, origin: "local", created: now, derived_from: { id: from } });
   }
   bkKeep();                                                 // (every save: a question New question made asks at its first)
   kept.modified = now;
@@ -434,5 +433,5 @@ function bkClean(q) {
     if (svg) maths[k].svg = svg;
   }
   return { ...structuredClone(q), maths, id: undefined, origin: undefined, source: bkSource(q.source),
-           derived_from: q.derived_from ? { id: q.derived_from.id, hash: typeof q.derived_from.hash === "string" ? q.derived_from.hash : null } : undefined };
+           derived_from: q.derived_from ? { id: q.derived_from.id } : undefined };
 }

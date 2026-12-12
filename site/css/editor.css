@@ -34,9 +34,8 @@
 .ed-answer { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-panel); background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }
 .ed-answer-t { font-weight: 600; }
 .ed-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 auto 14px; max-width: 760px; padding: 9px 12px; border-radius: var(--r-panel);
-           background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }      /* (a version or the original shown; the bank's changed) */
+           background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }      /* (a version or the original shown) */
 .ed-note > span { flex: 1 1 240px; }
-.ed-note.ed-changed { background: color-mix(in srgb, var(--warn) 12%, var(--base)); }
 .ed-empty-text { position: absolute; display: flex; align-items: center; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 2px;
                  pointer-events: none; overflow: hidden; }
 .ed-empty-text span { padding: 0 4px; color: var(--subtext0); font: italic 400 11px/1 var(--font); white-space: nowrap; }

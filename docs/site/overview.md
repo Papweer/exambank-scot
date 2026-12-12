@@ -91,7 +91,7 @@ On the way:
   the page) and nothing is unsaved (`unsavedChecks`), that address loads anew in the new version; otherwise a toast
   says the site was updated, with Reload. It reloads at most once a minute (`qb-reloaded` in sessionStorage), so a
   build missing a file cannot loop. MathJax, MathLive and the QR maker load without `?v=`.
-- **The index.** Entries keep `INDEX_KEYS`, and get `v`, the question's hash (a copy compares it), and `sources`.
+- **The index.** Entries keep `INDEX_KEYS`, and get `v`, the question's hash (its file's version), and `sources`.
 - **Drawings.** An SVG as text; a PNG as a data URI (`drawing()`).
 - **Sheets.** Each page gets a crop: its ink box plus 2.5 % (`ink_box`, cached in `cache/site/ink.json`). All pages of a
   sheet share one width. A spread keeps its edge at the fold. A printed heading is `head`. A picture over a MiB gets a

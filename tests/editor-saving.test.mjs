@@ -45,18 +45,13 @@ web("a change not saved is kept as a draft when the page is left at once after i
   assert.equal(await answer(page), x);
 });
 
-web("your copy: the bank's question changed since said over it and on its card; My questions' backup holds it; a new question in My questions at once, badged for what it lacks; a new question's page draws its marking scheme; from the builder your copy takes the original's place, and deleting it asks first, taking it out of the paper too", { at, clock }, async page => {
+web("your copy: My questions' backup holds it; a new question in My questions at once, badged for what it lacks; a new question's page draws its marking scheme; from the builder your copy takes the original's place, and deleting it asks first, taking it out of the paper too", { at, clock }, async page => {
   await edit(page, "modern_2026_p1_q1");
   const [x] = await others(page);
   await page.click(`.ed-answer [data-v="${x}"]`);
   await save(page);
-  await page.evaluate(() => { const r = BK.recs.get(C.mine[0].id); r.q.derived_from.hash = "an older version"; });
-  await page.evaluate(() => editQuestion(C.mine[0].id));
-  await until(page, () => document.querySelector(".ed-sheet"), null, "your copy in the editor");
-  assert.ok(!!(await page.$(".ed-note.ed-changed")), "the bank's changed: said over your copy");
   await page.evaluate(() => go("library"));
   await until(page, () => document.querySelector(".lb-card"), null, "My library's cards");
-  assert.ok(!!(await page.$(".lb-card .lb-changed")), "the bank's changed: said on its card");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-act="lb-backup"]')]);
   const file = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
   check(file.kind === "bank" && file.questions.length === 1 && file.questions[0].derived_from?.id === "modern_2026_p1_q1", "a backup downloads your questions", dl.suggestedFilename());

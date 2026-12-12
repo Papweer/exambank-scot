@@ -713,8 +713,7 @@ course's own.
 - **My questions** (`lbQuestion`), tagged "your copy" or "your own".
   - A click opens its page. Edit is on the card; ⋯: Open, Edit, Rename (`meta.summary`), Add to the paper, Duplicate,
     Download, Delete. Named by `bkLabel`, else `bkDefaultLabel`.
-  - A badge marks one still lacking marks, marking or an answer (`dtWarnings`). "The bank's question has changed" shows
-    where its source moved on (`bkBankChanged`).
+  - A badge marks one still lacking marks, marking or an answer (`dtWarnings`).
   - Search, type tabs and unit chips. Also New question.
 - **Select**, in each list: click, shift-click; Select all, Add to the paper, Download, Delete, Done.
 - **Delete** comes with Undo (`bkDelete`). Several, or a question a paper uses, asks first.

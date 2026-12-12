@@ -3,8 +3,7 @@
 // opens it); each list has Select, which ticks items (a click, shift-click for a run) for a bar that acts on them. Your
 // questions (bank.js) are found by a search box, the type as a switch and the units as chips; a line says where they
 // are kept, with a backup to download; Import takes files (the page's one button, or dropped anywhere on it); a question
-// still lacking something important (eddetails.js) has a badge on its picture, one whose bank question has changed
-// since you copied it says so. The saved papers are the builder's (opened there).
+// still lacking something important (eddetails.js) has a badge on its picture. The saved papers are the builder's (opened there).
 
 const LB = { selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "", toMine: false };   // toMine: My questions scrolled to (the editor's way back)
 perCourse(LB, () => ({ selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" }));
@@ -33,7 +32,6 @@ function lbQuestion(e) {
   return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div>${badge}</div>
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>
-      ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The original question has changed</span>` : ""}
       <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i><span class="oneline">${esc(shortTopic(e.topics[0]))}</span></span>
       <span>${plural(e.marks, "mark")} · changed ${dayWord(e.modified)}</span></div>
     <div class="lb-acts">${sel ? "" : `${btn("Edit", "edit", { sm: true, attrs: `data-act="edit" data-id="${e.id}"` })}${lbMore(key)}`}</div></div>`;
