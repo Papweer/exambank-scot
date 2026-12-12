@@ -54,6 +54,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .app { container: app / inline-size; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 :where(.app) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 :where(.app) a { color: inherit; text-decoration: none; }
+/* a quick second tap is its own click (Safari on a touch screen takes two quick taps as a double tap, and the second
+   went to the first one's control) */
+:is(button, a, input, select, label, summary) { touch-action: manipulation; }
 .app :where(h1, h2, h3, p) { margin: 0; }                  /* (as weak as one class, so a class's own margin wins) */
 .icon { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

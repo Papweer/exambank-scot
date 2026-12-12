@@ -120,9 +120,11 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   with it at every step, to the zoomed size, as wide as its
   container lets it. Zoomed, the page (or the panel holding it,
   `zmScroller`) scrolls it down and the box scrolls it across (`.zm-on`: `overflow: auto hidden`), by the browser's own
-  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. Back to its size is at its top right,
-  outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A double click zooms in or back, but on words or a formula, which it
-  selects.
+  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. While a touch screen's pinch goes on, the
+  box is moved down by a `translate` in place of a scroll, and the page or panel scrolls once at its end (`zmLand`):
+  Safari fights a scroll made while the fingers are down. At its size, the box is not scrolled across. Back to its size
+  is at its top right, outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A
+  mouse's double click zooms in or back, but on words or a formula, which it selects; a double tap zooms nothing.
   At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
   is zoomed by CSS `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
   question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
@@ -136,6 +138,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   once and scaled by a transform (`textFit`, `content-visibility: auto`). Layers fill once a page is near the screen.
   Nothing of the papers' fonts.
 - **The browser's own pinch** is kept off a question and a sheet (`touch-action: pan-x pan-y`).
+- **A quick second tap** on a control is its own click, not half of a double tap (`touch-action: manipulation`).
 - **Full screen.** One button on each view of questions fills the screen with the question and its sheets (`.full` on
   the root), with the browser's full screen where it has one. It ends with the button, Esc, or leaving the page.
 

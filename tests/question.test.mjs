@@ -118,7 +118,7 @@ web("zoomed, the wheel scrolls the page through the question and a drag moves it
   assert.ok(s2.across > s1.across && s2.down > s1.down && s1.corner && s2.corner, `a drag: across in its box, down the page, Back to its size in view at its top right: ${JSON.stringify([s1, s2])}`);
 });
 
-web("an iPad's pinch on a question: its box grows as it goes, the point between the fingers staying put, the page scrolled down to it", { at: "higher-physics/browse" }, async page => {
+web("an iPad's pinch on a question: its box grows as it goes, the point between the fingers staying put, the page scrolled to it only as the fingers lift; a double tap zooms nothing; back to its size, nothing scrolled across", { at: "higher-physics/browse" }, async page => {
   await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
   const r = await page.evaluate(() => {                    // (as Safari sends it: two touch pointers)
     const s = $(".main .desk > .sheet"), v = zmPlace(s), b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight / 2);
@@ -126,11 +126,23 @@ web("an iPad's pinch on a question: its box grows as it goes, the point between 
     const p0 = zmUnder(v, [x, y]), off = () => Math.hypot(...zmUnder(v, [x, y]).map((q, i) => (q - p0[i]) * v.k)), down0 = zmScroller(s).scrollTop;
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40);
     for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 10 * i); ptr("pointermove", 2, 40 + 10 * i); }
-    const r = { k: v.k, off: off(), down: zmScroller(s).scrollTop - down0, tall: s.offsetHeight > b.height * 2 };
+    const live = { k: v.k, off: off(), down: zmScroller(s).scrollTop - down0, moved: !!s.style.translate, tall: s.offsetHeight > b.height * 2 };
     ptr("pointerup", 1, -120); ptr("pointerup", 2, 120);
-    return r;
+    return { live, off: off(), down: zmScroller(s).scrollTop - down0, moved: !!s.style.translate };
   });
-  assert.ok(r.k > 2 && r.off < 2 && r.down > 0 && r.tall, JSON.stringify(r));
+  assert.ok(r.live.k > 2 && r.live.off < 2 && r.live.down === 0 && r.live.moved && r.live.tall, `while the fingers are down: ${JSON.stringify(r.live)}`);
+  assert.ok(r.off < 2 && r.down > 0 && !r.moved, `as they lift: ${JSON.stringify(r)}`);
+  const tap = await page.evaluate(() => {
+    const s = $(".main .desk > .sheet"), b = s.getBoundingClientRect(), at = { clientX: b.left + 30, clientY: Math.max(b.top, 0) + 30, bubbles: true };
+    zmPlace(s).k = 1; zmWrite(s._zm);
+    s.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "touch" })); s.dispatchEvent(new MouseEvent("dblclick", at));
+    const k = s._zm.k;
+    s.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "mouse" })); s.dispatchEvent(new MouseEvent("dblclick", at));
+    const k2 = s._zm.k, across = s.scrollLeft;
+    s.dispatchEvent(new MouseEvent("dblclick", at));
+    return { k, k2, across, back: s._zm.k, after: s.scrollLeft };
+  });
+  assert.ok(tap.k === 1 && tap.k2 > 2 && tap.back === 1 && tap.after === 0, `a tap's double: none; a mouse's: in, then back, nothing left scrolled across: ${JSON.stringify(tap)}`);
 });
 
 web("a pinch round a question zooms the question, never the page; one started on the page stays the page's", { at: "higher-physics/browse" }, async page => {

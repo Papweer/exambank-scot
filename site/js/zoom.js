@@ -1,7 +1,7 @@
 // Looking closer: a question zooms in place, a sheet as a PDF reader does, and a view of
 // questions goes full screen.
 // ---------- a question zooms in place ----------
-// A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it in place, and a double click or tap zooms
+// A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it in place, and a mouse's double click zooms
 // in or back; zoomed, its desk's corner shows its zoom as Back to its size. Zoomed, its box is as tall as the zoomed content
 // and as wide as its container lets it: the page (or the panel holding it) scrolls it down and the box scrolls it
 // across, by the browser's own scrolling (a finger's keeps its momentum), and the mouse drags it both ways. The box
@@ -21,6 +21,7 @@ function zmWrite(v) {                                      // its zoom shown, th
   Object.assign(box.style, { width: px(content.offsetWidth), height: px(content.offsetHeight) });
   content.style.scale = on ? String(v.k) : "";
   box.classList.toggle("zm-on", on);
+  if (!on) box.scrollLeft = 0;                             // (.sheet's overflow: hidden keeps a scroll no finger can undo)
   let r = $(":scope > .zm-reset", box.parentElement);
   if (!r && on) { box.parentElement.insertAdjacentHTML("beforeend", zmBtns()); r = box.parentElement.lastElementChild; }
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
@@ -35,12 +36,23 @@ function zmOrigin(v) {                                     // the content's top 
   return [r.left + v.box.clientLeft + v.content.offsetLeft, r.top + v.box.clientTop + v.content.offsetTop];
 }
 const zmUnder = (v, at) => { const o = zmOrigin(v); return [(at[0] - o[0] + v.box.scrollLeft) / v.k, (at[1] - o[1]) / v.k]; };   // (the content's point there, unzoomed)
-function zmTo(v, k, p, at) {                               // zoomed to k, the content's point p at a point of the screen
+// A touch screen's pinch moves the box down by a translate, not by scrolling what holds it while the fingers are down
+// (on an iPad, the page scrolled then fought Safari's own scrolling and shook); it is scrolled once at the end (zmLand)
+function zmTo(v, k, p, at, hold = false) {                 // zoomed to k, the content's point p at a point of the screen
   v.k = zmClamp(k);
   zmWrite(v);                                              // (the box sized first: where it now is)
-  const o = zmOrigin(v);
-  v.box.scrollLeft = o[0] + v.k * p[0] - at[0];            // (as far as each goes)
-  zmScroller(v.box).scrollTop += o[1] + v.k * p[1] - at[1];
+  const o = zmOrigin(v), dy = o[1] + v.k * p[1] - at[1], el = zmScroller(v.box);
+  if (v.k > 1.001) v.box.scrollLeft = o[0] + v.k * p[0] - at[0];   // (as far as each goes)
+  if (!hold) { el.scrollTop += dy; return; }
+  v.dy = clamp((v.dy || 0) - dy, el.scrollTop - (el.scrollHeight - el.clientHeight), el.scrollTop);
+  v.box.style.translate = v.dy ? `0 ${v.dy}px` : "";
+}
+function zmLand(v) {                                       // a pinch's translate made a scroll: the same view
+  const dy = v.dy;
+  if (!dy) return;
+  v.dy = 0;
+  v.box.style.translate = "";
+  zmScroller(v.box).scrollTop -= dy;
 }
 const zmAt = (v, at, k) => zmTo(v, k, zmUnder(v, at), at);   // zoomed to k about a point of the screen, which stays where it is
 // A desk's question drawn again (Practice's, its answer boxed once clicked) keeps its zoom and place, and what scrolls
@@ -79,7 +91,7 @@ document.addEventListener("click", ev => {
 }, true);
 
 // ---------- a sheet zooms as a PDF reader does ----------
-// A pinch, Ctrl and the wheel, a trackpad's pinch or a double click over a sheet's pages (sheetPages' .sp-doc) makes
+// A pinch, Ctrl and the wheel, a trackpad's pinch or a mouse's double click over a sheet's pages (sheetPages' .sp-doc) makes
 // every page larger together, the doc's width its zoom (1 to 5, a map further: docMax), and its panel scrolls both
 // ways through them, the point under the fingers or the pointer staying where it is; a finger alone scrolls as ever.
 // Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is
@@ -224,7 +236,8 @@ zoomable({ find: docOf,
   end: g => docSettle(g.doc) });
 zoomable({ find: zmAreaAt,
   begin: (v, at) => ({ v, k0: v.k, p: zmUnder(v, at) }),
-  live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at); return g.v.k / g.k0; } });
+  live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at, zoomPinch()); return g.v.k / g.k0; },
+  end: g => zmLand(g.v) });
 
 // ---------- dragging what is zoomed by the mouse: a question, and a sheet that moves (.sp-drag); a finger scrolls them as
 // ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the question's, so a drag
@@ -276,7 +289,10 @@ function zmUp(ev) {
 }
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
+let zmTapBy = "mouse";                                     // (a touch screen's double tap zooms nothing: a pinch does)
+document.addEventListener("pointerdown", ev => { zmTapBy = ev.pointerType; }, true);
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (words, a
+  if (zmTapBy !== "mouse") return;
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  question's or a sheet's: the browser's, choosing
   if (ev.target.closest("button:not(.q-opt), a, input") || (v && ev.target.closest(".text, .maths"))   //  one, but where a drag
       || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;                               //  moves a sheet)
