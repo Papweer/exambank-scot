@@ -73,8 +73,10 @@ function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel)
   const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && w.text === "page");
   // (its number too: the word of digits after it on its row, within its height, "page 02" of N5 Mathematics' formulae list)
   const numbered = (w: Word) => /^\d+$/.test(w.text) && pages.some((p) => Math.abs(p.y0 - w.y0) < SAME_ROW && w.x0 >= p.x1 && w.x0 - p.x1 < p.y1 - p.y0);
-  const foot = ws.filter((w) => w.y0 > ph * FOOT && ((how !== "book" && (pages.includes(w) || numbered(w))) || BARCODE.test(w.text)
-    || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
+  // (a copy's stamp: every word on its row, its own page number too, as a drawing to the page's edge keeps the cut below it)
+  const stamps = how === "supp" ? ws.filter((w) => w.y0 > ph * FOOT && (w.text.includes(STAMP.site) || w.text === STAMP.first)) : [];
+  const stamped = (w: Word) => stamps.some((s) => Math.abs(s.y0 - w.y0) < SAME_ROW);
+  const foot = ws.filter((w) => w.y0 > ph * FOOT && ((how !== "book" && (pages.includes(w) || numbered(w))) || BARCODE.test(w.text) || stamped(w)));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
   let cut = foot.length ? top - (foot.some((w) => BARCODE.test(w.text)) ? OVER_BARCODE : ABOVE) : ph;
   const items: Box[] = ws.filter((w) => !foot.includes(w)).map((w) => [w.x0, w.y0, w.x1, w.y1]);
