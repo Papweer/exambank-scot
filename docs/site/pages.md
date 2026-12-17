@@ -171,8 +171,9 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   answer space is open as printed (`drawQuestion`'s `spaces`): a part's own, a question's of one part, and those inside
   a piece, with their ruling (`bdSpaceInk`) and note. Closed, a space stays open while the frame above it has ink
   reaching below the frame's foot (`inkBelow`). Opening or closing drawing (the `inkopen` event) draws the questions
-  with spaces again and keeps the part at the top of the view where it is on the screen. A course with no spaces
-  (answer booklets, lined paper) has none to open.
+  with spaces again and keeps the part at the top of the view where it is on the screen. A course answered on lined
+  paper (`bdLined`) has no printed spaces, so each marked part gets 3 ruled lines a mark, a page at most
+  (`bdLinedSpace`). An essay gets none: a question marked by criteria, or a part worth more than 12 marks.
 - **Kept** in IndexedDB (`drawings`), a record for each question's ink and one for its scheme's (`inkWhere`), each
   with its own undo: Browse, a question's page and the card pictures share them; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
   change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
@@ -525,7 +526,7 @@ desktop (`bdBarTools`).
   An answer booklet's space carries on over the page's foot (`BD_CARRY`, its number again over "(cont)" on the next
   page): − and + have no limit, a drag goes to the foot of its last page, and its size is all of it (`bdSpaceH`).
 - **Lined paper.** A course answered on lined paper (`bdLined`) has no Answer space setting and never a space; the
-  editor offers none.
+  editor offers none. Only Practice gives its parts spaces, while drawing.
 - **Alternatives' space.** A question answered by one of its alternatives, the last of which alone has a space under
   it ("Attempt either A or B. Write your answer in the space below", Biology's), has it after whichever is kept last
   (`bdSharedSpace`).

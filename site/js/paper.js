@@ -47,6 +47,12 @@ const BD = {
 };
 const BD_LINE = 21;                                        // a line of answer space, pt
 const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
+const BD_RULING = { first: 24.87, pitch: 27.37, edge: 19.3, max: 690 };   // the SQA's ruled lines (their right margin), a page's space
+// a new ruling's left and right across a piece, as the SQA's papers rule theirs: from its text's left
+function bdRuleX(piece) {
+  const texts = (piece.objects || []).filter(o => o.t === "text");
+  return { x0: texts.length ? Math.min(...texts.map(o => o.x || 0)) : 0, x1: round2((piece.w || 420) - BD_RULING.edge) };
+}
 // An answer space's lines, and the heights it takes, in the builder and the editor alike: a ruled one's (st: its style,
 // {first, pitch}: its first line `first` down, as much room under its last) by whole lines, any other by half lines
 const spaceLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
@@ -95,6 +101,14 @@ function bdSpaceAfter(id, key, last) {
   if ((C.byId[id].parts || []).find(p => p.label === key)?.marks == null && !whole) return null;
   const label = whole ? "q" : key, shared = bdSharedSpace(id);
   return [label, shared && last ? shared : label === shared ? null : label];
+}
+// A part's space in Practice in a course answered on lined paper: 3 ruled lines a mark, a page at most (piece: the one
+// it follows); null for an essay (a question marked by criteria, or a part of more than 12 marks)
+function bdLinedSpace(q, label, piece) {
+  const marks = label === "q" ? q.marks : bdPart(q.id, label)?.marks, { first, pitch, max } = BD_RULING;
+  if (!marks || marks > 12 || q.criteria) return null;
+  const style = { k: "lines", first, pitch, ...bdRuleX(piece) };
+  return { h: spaceRuled(Math.min(3 * marks, Math.floor((max - 2 * first) / pitch) + 1), style), style };
 }
 // a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
 // and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one

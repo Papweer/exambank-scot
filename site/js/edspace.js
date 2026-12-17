@@ -15,7 +15,7 @@
 // last (in a course answered in a booklet only its own, never ruled there). A new ruling is the SQA's (Computing Science's 1,055 ruled
 // spaces: the first line 24.87 pt under the top, every 27.37 pt, as far from the last line to the foot; a box 11.67 pt
 // under the top and 24.85 over the foot; from the part's text edge to 19.3 pt short of its piece's width) ----------
-const SP = { first: 24.87, pitch: 27.37, top: 11.67, pad: 24.85, edge: 19.3, max: 690 };
+const SP = { ...BD_RULING, top: 11.67, pad: 24.85 };
 // A long one shown trimmed (Trim Answer Space, right of Marking, on by default): its top and
 // foot, a torn fold of SP_FOLD between, SP_TRIMMED pt in all (smaller than 98), the sheet as much
 // shorter; the paper and its size keep it whole. Only a part's own: the sheet's foot, nothing under it in its piece (one
@@ -60,9 +60,8 @@ const spOne = () => ED.spaces.length === 1 && !ED.sels.length ? ED.spaces[0] : n
 const spSnap = (h, st) => spaceSnap(Math.min(SP.max, h), st);   // (a height as the paper's lines allow it, paper.js; 0: none)
 function spRuling(k, key, q) {                              // a new ruling, as the SQA's papers rule theirs
   if (k === "blank") return null;
-  const piece = q.pieces[key] || {}, texts = (piece.objects || []).filter(o => o.t === "text");
-  const x0 = texts.length ? Math.min(...texts.map(o => o.x || 0)) : 0, x1 = round2((piece.w || 420) - SP.edge);
-  return k === "lines" ? { k, first: SP.first, pitch: SP.pitch, x0, x1 } : { k, top: SP.top, pad: SP.pad, x0, x1 };
+  const x = bdRuleX(q.pieces[key] || {});
+  return k === "lines" ? { k, first: SP.first, pitch: SP.pitch, ...x } : { k, top: SP.top, pad: SP.pad, ...x };
 }
 const spFields = st => st ? Object.fromEntries(SP_RULING.filter(f => st[f] != null).map(f => [f, st[f]])) : null;
 // what starts at or under `from` in a piece moved d down (a space opened or closed over it): its objects, its spaces

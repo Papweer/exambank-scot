@@ -275,7 +275,7 @@ function paintDesk(desk, q) {
 }
 // Draw opened or closed: the questions drawn again with their answer spaces opened or closed, the part at the top of
 // the view kept where it is on the screen (one looked into as its space closes: what is under it, moved up)
-const hasSpaces = q => !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
+const hasSpaces = q => bdLined() ? !q.criteria : !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
 addEventListener("inkopen", () => {
   const desks = state.page === "practice" ? $$('.pr-desk.drawn:is([data-draw="q"], [data-draw="part"])').filter(d => hasSpaces(C.q[PR.run.items[+d.dataset.i].id] || {})) : [];
   if (!desks.length) return;

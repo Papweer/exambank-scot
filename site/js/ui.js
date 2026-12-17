@@ -435,7 +435,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     drawn.push(key);
     const lines = noMoreLines(piece, q.style), ticked = answer || wrong || pick;   // (a page only a built paper has not named)
     const base = spaces && !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, base, num, { marks });   // (the spaces inside it closed, as its own is)
-    const own = spaces && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && bdExamSpace(q.id, own);
+    const own = spaces && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && (bdLined() ? bdLinedSpace(q, own, piece) : bdExamSpace(q.id, own));
     const slices = bdSlices(fills);
     let p, end;
     slices.forEach(({ piece: part, space, note }, j) => {  // (a slice a frame of its own: what is drawn on it moves with it)
