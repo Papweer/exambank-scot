@@ -2,9 +2,9 @@
 // Browse, a question's page, My library), with its covers' words (CV); each course's saved papers and its paper in hand,
 // kept in this browser; a paper's file, its import, a paper opened, renamed, copied or started afresh (My library's and
 // the builder's). Also what drawing any question needs of a paper's own rules: its lines about pages that only a built
-// paper has (noMoreLines), and a space's ruling (bdSpaceInk, the editor's too). The builder's page, its pages as
-// printed, the covers' editor and the PDFs load when the builder is first opened (build.js: booklet.js, builder.js,
-// cover.js, pdf.js).
+// paper has (noMoreLines), and its answer spaces: their sizes, rulings and slices (bdSpaceInk, bdSlices: the editor's
+// and Practice's too). The builder's page, its pages as printed, the covers' editor and the PDFs load when the builder
+// is first opened (build.js: booklet.js, builder.js, cover.js, pdf.js).
 
 // A new paper is a test: the exam's pages (covers, the answer grid and its instructions, blank pages to a booklet's
 // fold, grey edges, extra answer pages) and the sheets off, so it opens on its first question;
@@ -66,6 +66,58 @@ function bdSpaceInk(style, h, dx = 0) {
 }
 // the spaces inside a piece, top down (the builder's booklets and the editor's spaces)
 const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
+const bdPart = (id, label) => (C.q[id]?.parts || []).find(p => p.label === label);
+// A space's exam size and how it is ruled (lines, a box; none: blank): a part's ("a.i"), a question's that is one part
+// ("q"), or one inside a part's piece, the working space or the lines before more of it ("a@1": its first, top down)
+function bdExamSpace(id, label) {
+  const q = C.q[id];
+  if (label === "q") return { h: q?.space ?? 0, style: q?.space_style || null };
+  const [key, n] = label.split("@");
+  if (n) { const s = bdInner(q?.pieces?.[key])[n - 1]; return { h: s?.h ?? 0, style: s || null }; }
+  const p = bdPart(id, label);
+  return { h: p?.space ?? 0, style: p?.space_style || null };
+}
+// too little for a line: a part with such a space has its answer in the question itself
+const bdNoRoom = ({ h, style }) => style?.k === "lines" ? h - 1 < style.first : h < BD_LINE;
+// A question answered by one of its alternatives, the space under the last its only one ("Attempt either A or B. Write
+// your answer in the space below": Biology's): the space all of theirs, drawn after whichever is kept last (the label
+// of the part holding it), else null
+function bdSharedSpace(id) {
+  const q = C.q[id], alts = q?.alternatives, spaced = (q?.parts || []).filter(p => p.space);
+  if (!alts || alts.length < 2 || spaced.length !== 1) return null;
+  const [p] = spaced, top = p.label.split(".")[0], last = q.parts.filter(x => x.label === top || x.label.startsWith(`${top}.`)).at(-1);
+  return top === alts.at(-1) && last === p ? p.label : null;
+}
+// What follows a piece as printed (last: the last piece drawn): [its part's label ("q": a question of one part), the
+// label of its space (null: none; the alternatives' shared one only after the last)], or null: no part's own (a stem)
+function bdSpaceAfter(id, key, last) {
+  const whole = last && !bdLeaves(id).length && C.byId[id].type === "written";
+  if ((C.byId[id].parts || []).find(p => p.label === key)?.marks == null && !whole) return null;
+  const label = whole ? "q" : key, shared = bdSharedSpace(id);
+  return [label, shared && last ? shared : label === shared ? null : label];
+}
+// a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
+// and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
+// closed takes its note with it, as closeSpaces does)
+function bdSlices(piece, shown = () => true) {
+  const inner = bdInner(piece);
+  if (!inner.length) return [{ piece, space: null, note: null }];
+  const cut = (a, b) => bdCut(piece, a, b, 0.5);           // (an object a little above a space's foot: the slice under it)
+  const out = [];
+  let at = -Infinity;
+  inner.forEach((s, j) => {
+    const note = s.note != null && shown(j);
+    out.push({ piece: cut(at, s.note ?? s.y), space: s, note: note ? cut(s.note, s.y) : null });
+    at = s.y + s.h;
+  });
+  out.push({ piece: cut(at, Infinity), space: null, note: null });
+  return out;
+}
+// a frame's objects from a down to b, moved up to start at its top, its page regions with them (tol: how far above a
+// an object may start and be taken)
+const bdCut = (frame, a, b, tol = 0) => ({ ...frame, spaces: undefined, h: b === Infinity ? Math.max(0, (frame.h || 0) - a) : b - Math.max(a, 0),
+  objects: frame.objects.filter(o => (o.y || 0) >= a - tol && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })),
+  source: frame.source?.map(r => ({ ...r, dy: r.dy - Math.max(a, 0) })) });
 
 // ---------- the covers' words and layout, kept with the paper (cover.js draws them and edits them) ----------
 const CV_WORDS = { mast: "", date: "", time: "" };       // (the line beside the level is the school's: a prelim, a class test)

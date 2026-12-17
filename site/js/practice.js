@@ -253,24 +253,38 @@ const gutterObs = new ResizeObserver(entries => { for (const en of entries) plac
 const widthObs = widthFitter();
 function drawDesks(root) { for (const d of $$(".pr-desk:not(.drawn)", root)) deskObs.observe(d); }
 function drawDesk(desk) {
-  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
   desk.classList.add("drawn");
-  whenLoaded(desk, id, q => {
-    const ps = it.parts, n = +desk.dataset.i + 1, zoomed = zmCarry(desk);   // (drawn again: its zoom kept)
-    const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
-    const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
-    const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
-    desk.innerHTML = "";
-    if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, ...cutsOf(id, ps) }));
-    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong }));
-    else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
-    fit(desk);
-    zoomed();
-    widthObs.observe(desk);
-    if (kind === "q") sheetsWidth();
-    if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
-  }, () => loadFailed(desk));
+  whenLoaded(desk, PR.run.items[+desk.dataset.i].id, q => paintDesk(desk, q), () => loadFailed(desk));
 }
+function paintDesk(desk, q) {
+  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
+  const ps = it.parts, n = +desk.dataset.i + 1, zoomed = zmCarry(desk);   // (drawn again: its zoom kept)
+  const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
+  const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
+  const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
+  const spaces = (frame, h) => INK.open || inkBelow(id, frame, h);   // (open as you draw; after, those drawn in)
+  desk.innerHTML = "";
+  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }));
+  else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }));
+  else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
+  fit(desk);
+  zoomed();
+  widthObs.observe(desk);
+  if (kind === "q") sheetsWidth();
+  if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
+}
+// Draw opened or closed: the questions drawn again with their answer spaces opened or closed, the part at the top of
+// the view kept where it is on the screen (one looked into as its space closes: what is under it, moved up)
+const hasSpaces = q => !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
+addEventListener("inkopen", () => {
+  const desks = state.page === "practice" ? $$('.pr-desk.drawn:is([data-draw="q"], [data-draw="part"])').filter(d => hasSpaces(C.q[PR.run.items[+d.dataset.i].id] || {})) : [];
+  if (!desks.length) return;
+  const view = zmScroller(desks[0]), top = view === document.scrollingElement ? 0 : view.getBoundingClientRect().top;
+  const at = $$(".pr-desk .qdraw > [data-key]").find(f => f.getBoundingClientRect().bottom > top), desk = at?.closest(".pr-desk"), key = at?.dataset.key, y = at?.getBoundingClientRect().top;
+  for (const d of desks) paintDesk(d, C.q[PR.run.items[+d.dataset.i].id]);
+  const now = at && $$(".qdraw > [data-key]", desk).find(f => f.dataset.key === key);
+  if (now) view.scrollTop += now.getBoundingClientRect().top - y;
+});
 // Each part's mark and Question button beside the row of the scheme that draws it, resolved as the scheme
 // resolves it: its own row, or the row it is printed in (`same`), else a part's over it, else one under it, else the
 // question's; bars sharing a row one under another. A part no row draws (its scheme row missing) goes under the bar

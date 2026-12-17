@@ -208,7 +208,8 @@ holds them grows; a shorter one pulls up.
   it.
 - `frameCuts(frame, style)`: where a frame could be cut, each top no object above reaches past. The builder cuts only
   questions of yours so.
-- `closeSpaces(piece)`: spaces inside closed up, bottom first. Every page but the builder draws pieces so.
+- `closeSpaces(piece)`: spaces inside closed up, bottom first. Every page but the builder and Practice's drawing draws
+  pieces so.
 
 ## Marking schemes drawn as printed (scheme.js)
 

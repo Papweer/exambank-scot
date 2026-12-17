@@ -24,6 +24,11 @@ function inkWhere(sheet) {
   return { key: `p/${course}/${run}/${id}${end}`, course, id, run, ...side };
 }
 const inkKey = sheet => inkWhere(sheet).key;
+// whether the ink of a question (data-q) on the page reaches below a frame of it h tall: into an answer space under it
+function inkBelow(id, frame, h) {
+  const key = inkWhere({ dataset: { q: id } }).key;
+  return (inks.get(key)?.strokes ?? BK.ink.get(key)?.strokes ?? []).some(s => s.key === frame && s.pts.some(([, y]) => y > h));
+}
 const inkOf = sheet => {
   const w = inkWhere(sheet);
   if (!inks.has(w.key)) inks.set(w.key, { ...w, strokes: (BK.ink.get(w.key)?.strokes || []).map(s => ({ ...s, n: ++inkSeq })), done: [], undone: [], v: 0 });
@@ -453,7 +458,7 @@ document.addEventListener("click", ev => {
   if (!b) { if (INK.card && !ev.target.closest?.(".ink-anchor")) { INK.card = false; inkBar(); } return; }
   const v = b.dataset.v;
   switch (b.dataset.ink) {
-    case "open": inkTextDone(); INK.open = !INK.open; INK.card = false; if (!INK.open) inkEnd(); break;
+    case "open": inkTextDone(); INK.open = !INK.open; INK.card = false; if (!INK.open) inkEnd(); inkOn(); return dispatchEvent(new Event("inkopen"));   // (Practice's answer spaces)
     case "tool": if (v !== "text") inkTextDone(); INK.card = INK.tool === v && INK.card !== "tool" && "tool"; INK.tool = v; break;
     case "colour": INK[INK.tool].c = +v; inkTextStyle(); break;
     case "width": INK[INK.tool].w = +v; inkTextStyle(); break;

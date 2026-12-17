@@ -216,6 +216,7 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
          box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .sheet-inner { position: relative; box-sizing: border-box; }
 .qdraw { position: relative; }
+.q-space { position: relative; }                                     /* (an answer space opened: Practice's, as you draw) */
 .maths.missing { background: rgba(255, 80, 80, .25); }
 /* an answer space's ruling, as the paper prints it (paper.js bdSpaceInk: the builder's pages and the editor's) */
 .bd-arule { position: absolute; height: 0; border-top: .5px solid #000; }             /* (a ruled space's lines) */

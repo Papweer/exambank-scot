@@ -396,7 +396,7 @@ function givenFrame(runs, style, w, x = GIVEN_X) {
   }
   return renderPiece({ w, h: given.y + L.textBox(given, style), objects: [given] }, style);
 }
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [], spaces = null } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
   const pieces = orderedPieces(q).filter(([k]) => !k.startsWith("source:")), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];   // (its sources beside it: drawSource)
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
@@ -413,7 +413,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     if (cut && out.length) line(out, cut(out), "q-show", "Show");
     out = [];
   };
-  const keys = pieces.map(([k]) => k), isDrawn = k => !kept || k === "stem" || kept.has(k);
+  const keys = pieces.map(([k]) => k), isDrawn = k => !kept || k === "stem" || kept.has(k), lastKey = keys.findLast(isDrawn);
   const frames = kept ? carrySlots(q.pieces, keys, isDrawn, keep) : q.pieces;   // ("(b)" of "(b) (i) …" left out: on (ii)'s line)
   pieces.forEach(([key], i) => {
     const piece = frames[key];
@@ -433,9 +433,28 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       h += Math.ceil(g.frameHeight) + gap;
     }
     drawn.push(key);
-    const closed = closeSpaces(noMoreLines(piece, q.style));   // (the answer space inside it closed, as its own is; a page only a built paper has not named)
-    const fills = fillSlots(q, closed, num, { marks }), p = renderPiece(fills, q.style, { fill: true });
-    if (answer || wrong || pick) (piece.ticks || optionBoxes(closed.objects, q.style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
+    const lines = noMoreLines(piece, q.style), ticked = answer || wrong || pick;   // (a page only a built paper has not named)
+    const base = spaces && !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, base, num, { marks });   // (the spaces inside it closed, as its own is)
+    const own = spaces && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && bdExamSpace(q.id, own);
+    const slices = bdSlices(fills);
+    let p, end;
+    slices.forEach(({ piece: part, space, note }, j) => {  // (a slice a frame of its own: what is drawn on it moves with it)
+      end = p = renderPiece(part, q.style, { fill: true });
+      sizeFrame(p, piece, left);
+      p.dataset.key = j ? `${key}@${j}` : key;
+      el.appendChild(p);
+      h += Math.ceil(p.frameHeight);
+      const sp = space ? { h: space.h, style: space } : j === slices.length - 1 && ownSpace && !bdNoRoom(ownSpace) ? ownSpace : null;
+      if (!sp?.h || !spaces(p.dataset.key, Math.ceil(p.frameHeight))) return;
+      if (note) {
+        const n = el.appendChild(renderPiece(note, q.style, { fill: true }));
+        sizeFrame(n, piece, left);
+        h += Math.ceil(n.frameHeight);
+      }
+      end = el.appendChild(html(`<div class="q-space" style="height:${sp.h}px">${bdSpaceInk(sp.style, sp.h, -left)}</div>`).firstChild);
+      h += sp.h;
+    });
+    if (ticked) (piece.ticks || optionBoxes(base.objects, q.style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
       const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };
       if (key === answer || key === wrong) {
         const box = document.createElement("div");
@@ -457,12 +476,9 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
         p.frame.appendChild(tick);
       }
     });
-    sizeFrame(p, piece, left);
-    p.style.marginBottom = `${gap}px`;
-    p.dataset.key = key;                                   // (which piece: the builder's preview outlines a part's)
-    el.appendChild(p);
+    end.style.marginBottom = `${gap}px`;
     w = Math.max(w, piece.w - left + marksRoom(fills, q.style));   // (the marks reach a little past the column)
-    h += Math.ceil(p.frameHeight) + gap;
+    h += gap;
   });
   cutLine();
   el.style.width = `${w}px`;

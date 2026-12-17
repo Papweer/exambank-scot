@@ -41,55 +41,12 @@ const bdBookOf = k => bdFormat().two?.find(d => d.pages.includes(`section:${k}`)
 const bdSecName = (g, two = bdTwo()) => twoPapers() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 // what a paper of written questions and multiple choice calls the second (old Higher Mathematics), else its section
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
-const bdPart = (id, label) => (C.q[id]?.parts || []).find(p => p.label === label);
-// A space's exam size and how it is ruled (lines, a box; none: blank): a part's ("a.i"), a question's that is one part
-// ("q"), or one inside a part's piece, the working space or the lines before more of it ("a@1": its first, top down)
-function bdExamSpace(id, label) {
-  const q = C.q[id];
-  if (label === "q") return { h: q?.space ?? 0, style: q?.space_style || null };
-  const [key, n] = label.split("@");
-  if (n) { const s = bdInner(q?.pieces?.[key])[n - 1]; return { h: s?.h ?? 0, style: s || null }; }
-  const p = bdPart(id, label);
-  return { h: p?.space ?? 0, style: p?.space_style || null };
-}
 // A part whose answer goes in the question itself: the exam gives it no space, or too little for a line, so it has none
 const bdNoSpace = (id, label) => {
-  const { h, style } = bdExamSpace(id, label);
-  return !BD.space.has(`${id}|${label}`) && (style?.k === "lines" ? h - 1 < style.first : h < BD_LINE);
+  return !BD.space.has(`${id}|${label}`) && bdNoRoom(bdExamSpace(id, label));
 };
 const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdExamSpace(id, label).h;
-// A question answered by one of its alternatives, the space under the last its only one ("Attempt either A or B. Write
-// your answer in the space below": Biology's): the space all of theirs, drawn after whichever is kept last (the label
-// of the part holding it), else null
-function bdSharedSpace(id) {
-  const q = C.q[id], alts = q?.alternatives, spaced = (q?.parts || []).filter(p => p.space);
-  if (!alts || alts.length < 2 || spaced.length !== 1) return null;
-  const [p] = spaced, top = p.label.split(".")[0], last = q.parts.filter(x => x.label === top || x.label.startsWith(`${top}.`)).at(-1);
-  return top === alts.at(-1) && last === p ? p.label : null;
-}
 const bdSpaceStyle = key => bdExamSpace(...key.split("|")).style;   // (a space's ruling, as the exam printed it)
-// a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
-// and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
-// closed takes its note with it, as closeSpaces does)
-function bdSlices(piece, shown = () => true) {
-  const inner = bdInner(piece);
-  if (!inner.length) return [{ piece, space: null, note: null }];
-  const cut = (a, b) => bdCut(piece, a, b, 0.5);           // (an object a little above a space's foot: the slice under it)
-  const out = [];
-  let at = -Infinity;
-  inner.forEach((s, j) => {
-    const note = s.note != null && shown(j);
-    out.push({ piece: cut(at, s.note ?? s.y), space: s, note: note ? cut(s.note, s.y) : null });
-    at = s.y + s.h;
-  });
-  out.push({ piece: cut(at, Infinity), space: null, note: null });
-  return out;
-}
-// a frame's objects from a down to b, moved up to start at its top, its page regions with them (tol: how far above a
-// an object may start and be taken)
-const bdCut = (frame, a, b, tol = 0) => ({ ...frame, spaces: undefined, h: b === Infinity ? Math.max(0, (frame.h || 0) - a) : b - Math.max(a, 0),
-  objects: frame.objects.filter(o => (o.y || 0) >= a - tol && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })),
-  source: frame.source?.map(r => ({ ...r, dy: r.dy - Math.max(a, 0) })) });
 // Where a frame taller than the room left may be cut between pages: where its paper's own pages broke (a part or a
 // marking row the SQA carried over a page is one frame, a region a page: its source's later regions start at dy); one
 // of yours also wherever no object crosses (made taller than a page, perhaps). A single page of a paper taller than the
@@ -388,10 +345,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space });
       });
       if (gone[key] && cur[own]) cur[own].out = gone[key];   // (the parts left out before it: marked where its first block goes)
-      const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
-      if (meta?.marks == null && !whole) return;
-      const label = whole ? "q" : key, shared = bdSharedSpace(id);
-      const sp = shared && k === pieces.length - 1 ? shared : label === shared ? null : label;   // (the alternatives' space after the last kept)
+      const after = bdSpaceAfter(id, key, k === pieces.length - 1);
+      if (!after) return;
+      const [label, sp] = after;
       if (spaced && sp && !bdNoSpace(id, sp)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, sp), bdMaxSpace()), item: id, part: sp, style: bdExamSpace(id, sp).style });
       units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];

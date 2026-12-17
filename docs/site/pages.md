@@ -166,6 +166,13 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **The ink** is an SVG (`.ink`) and the texts (`.ink-tx`) inside the question's scaled box, so it zooms with the
   question. A stroke or a text belongs to the part it starts on (on a scheme, the row), in that part's own points, so
   showing or hiding parts doesn't move it. The card pictures in Browse and My library show it (`data-ink`, app.js).
+- **Answer spaces in Practice.** Practice draws a question's pieces in slices at the spaces inside them (`bdSlices`),
+  each slice a frame of its own (`a`, `a@1`…), so a stroke moves with what it's drawn on. While drawing is open, every
+  answer space is open as printed (`drawQuestion`'s `spaces`): a part's own, a question's of one part, and those inside
+  a piece, with their ruling (`bdSpaceInk`) and note. Closed, a space stays open while the frame above it has ink
+  reaching below the frame's foot (`inkBelow`). Opening or closing drawing (the `inkopen` event) draws the questions
+  with spaces again and keeps the part at the top of the view where it is on the screen. A course with no spaces
+  (answer booklets, lined paper) has none to open.
 - **Kept** in IndexedDB (`drawings`), a record for each question's ink and one for its scheme's (`inkWhere`), each
   with its own undo: Browse, a question's page and the card pictures share them; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
   change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
@@ -523,7 +530,7 @@ desktop (`bdBarTools`).
   it ("Attempt either A or B. Write your answer in the space below", Biology's), has it after whichever is kept last
   (`bdSharedSpace`).
 - **Spaces inside a piece** (`a@1`): the piece is drawn in slices round it (`bdSlices`, `bdSpaceInk`). Every other page
-  closes them up (`closeSpaces`); the editor shows them as printed.
+  closes them up (`closeSpaces`), but Practice opens them as you draw; the editor shows them as printed.
 
 ### The layout settings (`bdLayout`)
 
