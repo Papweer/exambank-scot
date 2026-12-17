@@ -60,8 +60,9 @@ link as the browser does. A course still to come is a dashed pill; a hover, a cl
   than its column (`fit`), so Larger greys where nothing could grow (`zoomRoom`).
 - **Keyboard shortcuts**, on unless turned off, kept in `qb-keys`. One key with no Ctrl, Alt or Cmd, typed outside a
   box with no menu open and no window but the one they act in (`keysOn`): Practice's letters, M, F, S and numbers;
-  Browse's / for the search; M and S on a question opened from Browse and on its page; ? anywhere, over a menu too
-  (closing it), listing them all in a window (`shortcutsHtml`).
+  Browse's / for the search; M and S on a question opened from Browse and on its page; P, H, T and E for drawing
+  wherever a question can be drawn on; ? anywhere, over a menu too (closing it), listing them all in a window
+  (`shortcutsHtml`).
 - **Clear my practice record**, with Undo (`clearRecord`).
 - **About and privacy.**
 
@@ -156,8 +157,10 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **The bar:** Pen, Highlighter, Text, Eraser, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes) and three
   sizes. More holds Clear all (on a Practice paper, every question's, undone as one step), Draw with finger once a
-  pencil has been seen, and in Practice Expand answer spaces (kept in the browser, `ink-spaces`). Ctrl+Z and
-  Ctrl+Shift+Z undo and redo.
+  pencil has been seen, and in Practice Expand answer spaces (kept in the browser, `ink-spaces`).
+- **Keys:** P, H, T and E choose the pen, highlighter, text and eraser, opening Draw if it's closed (`INK_KEYS`, under
+  `keysOn`, after Practice's letters, so E answers a multiple choice question first). Esc closes the open card, then
+  Draw, before the page's own Esc. Ctrl+Z undoes; Ctrl+Shift+Z and Ctrl+Y redo.
 - **Input:** a finger and the mouse draw on any question or marking scheme sheet of the page (`.sheet[data-q]`, set
   by `sheetInto`; a scheme's also has `data-ms`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke

@@ -397,11 +397,33 @@ for (const type of ["click", "dblclick"]) document.addEventListener(type, ev => 
 document.addEventListener("mousedown", ev => {             // (the text being typed keeps the focus as the bar is used,
   if (INK.edit && (ev.target.closest?.(".ink-anchor") || inkSheetAt(ev.target))) ev.preventDefault();   //  and from a touch's mousedown after the tap that opened it)
 }, true);
-addEventListener("keydown", ev => {
-  if (!INK.open || !(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== "z" || ev.target.closest?.("input, textarea, [contenteditable]")) return;
-  ev.preventDefault();
-  inkUndo(ev.shiftKey);
+const INK_KEYS = { p: "pen", h: "hl", t: "text", e: "erase" };
+addEventListener("keydown", ev => {                        // (after Practice's: its letters answer multiple choice first)
+  const k = ev.key.toLowerCase();
+  if (!INK.anchor || inkG || ev.defaultPrevented || ev.altKey) return;
+  if (ev.ctrlKey || ev.metaKey) {
+    if (!INK.open || !(k === "z" || k === "y") || ev.target.closest?.(TYPED_IN)) return;
+    ev.preventDefault();
+    return inkUndo(k === "y" || ev.shiftKey);
+  }
+  if (!keysOn(ev, INK.area.closest('[aria-modal="true"]'))) return;
+  if (INK_KEYS[k]) {
+    ev.preventDefault();
+    if (INK_KEYS[k] !== "text") inkTextDone();
+    INK.tool = INK_KEYS[k];
+    INK.card = false;
+    if (INK.open) return inkOn();
+    INK.open = true;
+    inkOn();
+    return dispatchEvent(new Event("inkopen"));
+  }
 });
+addEventListener("keydown", ev => {                        // (Esc: the tool's card, then Draw, before the page's own Esc)
+  if (ev.key !== "Escape" || !INK.open || $(".pop-layer") || $("#layer").innerHTML || ev.target.closest?.(TYPED_IN)) return;
+  ev.stopImmediatePropagation();
+  if (INK.card) { INK.card = false; return inkBar(); }
+  $('.ink-anchor [data-ink="open"]').click();
+}, true);
 
 // ---------- the Draw button and its bar ----------
 function inkOn() {                                         // (what the open state changes on the page)
