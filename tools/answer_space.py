@@ -1,7 +1,7 @@
 """Each part's answer space in the separate answer booklet a course is answered in (course.json "answers": "booklet",
-one whose booklet is not lined paper: the mathematics courses; or a series': old and revised AH Biology),
-read from the SQA's own booklets where they are published, papers/<folder>/<year>_booklet.pdf (each paper's booklet in
-turn, as its question paper): a page's QUESTION NUMBER margin prints where each answer
+one whose booklet is not lined paper: the mathematics courses; or a series': old and revised AH Biology, Higher and AH
+Physics, AH Chemistry), read from the SQA's own booklets where they are published, papers/<folder>/<year>_booklet.pdf
+(each paper's booklet in turn, as its question paper): a page's QUESTION NUMBER margin prints where each answer
 starts ("4.(a)", "13.(a)" over "(i)", "14."), and a page carrying one on, "12." over "(cont)". A part's space runs from
 its number to the next one on the page or the foot of the writing area, with the pages it carries on to.
 
@@ -10,8 +10,8 @@ its number to the next one on the page or the foot of the writing area, with the
       over every part they give, for the questions of papers whose booklets are not published (pipeline/tools/export-site.ts)
 
 A course none of whose booklets is published, only some of its series answered in one (a series' own "answers":
-"booklet": old and revised AH Biology), takes per_mark from its other series: the median space a mark of their exported
-parts (its development export, courses/<course>/pipeline/export/q/).
+"booklet", as those above), takes per_mark from its other series: the median space a mark of their exported parts (its
+development export, courses/<course>/pipeline/export/q/).
 """
 import json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

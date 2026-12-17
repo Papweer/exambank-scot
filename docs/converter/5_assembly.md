@@ -423,9 +423,9 @@ out, and the kept one lists them (`also_in`).
 - each part: `marks` from the classification, `meta`, `depends_on`, `given` as runs (`givenRuns`, a `$…$` span a
   formula), typeset into `maths` (`givenMaths`).
 - **Command words** (`commandWords`): task verbs a part asks with; else its nearest ancestor's.
-- **A booklet course** (`"answers": "booklet"`, or a series' own: old and revised AH Biology's): each part's space is
-  the booklet's (`answer_space.json`, else marks at `per_mark`, up to a page), no `space_style`; a booklet of lined
-  paper (`"answer_booklet": "lined"`) gives none.
+- **A booklet course** (`"answers": "booklet"`, or a series' own: the old and revised answer books of AH Biology, Higher
+  and AH Physics and AH Chemistry): each part's space is the booklet's (`answer_space.json`, else marks at `per_mark`,
+  up to a page), no `space_style`; a booklet of lined paper (`"answer_booklet": "lined"`) gives none.
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A piece holding a formula stops the export.
