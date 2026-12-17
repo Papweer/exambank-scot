@@ -437,7 +437,7 @@ function inkOn() {                                         // (what the open sta
 function inkBar() {
   const a = INK.anchor;
   if (!a) return;
-  const last = INK.last;
+  const last = INK.last, was = $(".ink-card", a)?.dataset.of, of = INK.card === "more" ? "more" : INK.tool;
   const btn = (act, ic, name, { v, on, ok = true, dot } = {}) => `<button class="iconbtn ink-t" data-ink="${act}"${v ? ` data-v="${v}"` : ""} aria-label="${name}" title="${name}"${on == null ? "" : ` aria-pressed="${on}"`}${ok ? "" : " disabled"}>${icon(ic)}${dot ? `<i style="background:${dot}"></i>` : ""}</button>`;
   const tool = (v, ic, name) => btn("tool", ic, name, { v, on: INK.tool === v, dot: INK_COLOURS[v]?.[INK[v].c] });
   const sep = '<span class="ink-sep"></span>';
@@ -453,7 +453,11 @@ function inkBar() {
     a.innerHTML = `<div class="ink-bar"${INK.open ? ' role="toolbar" aria-label="Drawing tools"' : ""}>${items.join("")}</div>${INK.open && INK.card ? (INK.card === "more" ? inkMore() : inkCard()) : ""}`;
   });
   const card = $(".ink-card", a), b = card && $(INK.card === "more" ? '[data-ink="more"]' : `[data-ink="tool"][data-v="${INK.tool}"]`, a);
-  if (card) card.style.top = `${clamp(b.offsetTop + b.offsetHeight / 2 - card.offsetHeight / 2, 0, a.firstElementChild.offsetHeight - card.offsetHeight)}px`;
+  if (card) {
+    card.dataset.of = of;
+    if (was === of) card.style.animation = "none";        // (the same card drawn again: no pop-in)
+    card.style.top = `${clamp(b.offsetTop + b.offsetHeight / 2 - card.offsetHeight / 2, 0, a.firstElementChild.offsetHeight - card.offsetHeight)}px`;
+  }
   INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
 }
 const inkDrawn = () => $$(".sheet[data-q]", INK.area).map(inkOf).filter(ink => ink.strokes.length);   // (the area's: a paper's every question)
