@@ -156,7 +156,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **The bar:** Pen, Highlighter, Text, Eraser, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes) and three
   sizes. More holds Clear all (on a Practice paper, every question's, undone as one step), Draw with finger once a
-  pencil has been seen, and in Practice Expand answer spaces (kept in the browser, `ink-spaces`). Ctrl+Z and Ctrl+Shift+Z undo and redo.
+  pencil has been seen, and in Practice Expand answer spaces (kept in the browser, `ink-spaces`). Ctrl+Z and
+  Ctrl+Shift+Z undo and redo.
 - **Input:** a finger and the mouse draw on any question or marking scheme sheet of the page (`.sheet[data-q]`, set
   by `sheetInto`; a scheme's also has `data-ms`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
