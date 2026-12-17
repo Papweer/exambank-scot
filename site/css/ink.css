@@ -22,7 +22,6 @@
 .pr-paper > .ink-anchor { --ink-gap: var(--gap-lg); }
 .ink-anchor[data-corner="br"] { bottom: calc(16px + var(--bottom-h, 0px)); margin-top: calc(-1 * var(--ink-h, 0px) - var(--ink-gap)); }
 .ink-anchor[data-corner="tr"] { top: 16px; order: -1; margin-bottom: calc(-1 * var(--ink-h, 0px) - var(--ink-gap)); }
-.ink-open .desk > :has(+ .ink-anchor[data-corner="br"]) { margin-bottom: auto; }   /* (a short question's area made taller: the bar at its foot) */
 .app:has(.pr-timer) .ink-anchor[data-corner="br"] { bottom: calc(76px + var(--bottom-h, 0px)); }   /* (a paper's clock, fixed at the corner) */
 @container app (max-width: 719px) { .app:has(.pr-timer) .ink-anchor[data-corner="br"] { bottom: calc(16px + var(--bottom-h, 0px)); } }   /* (no clock in the corner) */
 .ink-open :has(> .ink-anchor[data-corner="br"]) { min-height: calc(var(--ink-h) + 76px); }   /* (a short question's area as tall as the open bar, a zoomed */

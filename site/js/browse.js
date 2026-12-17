@@ -377,7 +377,7 @@ function modalHtml() {                                     // a question opened 
       ${tagRow(tags)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
-    ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
+    ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q" data-zarea>${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
 }
 // (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
 //  question's again: browse.css shows the one in place)
@@ -402,6 +402,7 @@ function renderModal() {
   const opening = !m;
   if (!m) { m = openWindow("b-modal-box", "The question", "", () => { B.preview = null; updateResults(); }, $("#app")).parentElement; m.classList.add("b-modal"); }
   const box = $(".b-modal-box", m);
+  box.dataset.zarea = "";
   box.classList.toggle("with-sheets", sideOpen(B.preview, pvSides(C.byId[B.preview])));   // (wider: the sheets beside the question)
   keepingFocus(box, () => { box.innerHTML = modalHtml(); });
   modalShown = B.preview;
@@ -592,7 +593,7 @@ function renderQuestion(main, id) {
     ["Browse", addressOf("browse"), 'data-go="browse"']];
   main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { trail })}
     <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
-      <section class="qmain">
+      <section class="qmain" data-zarea>
         <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
         <div class="desk" id="desk"></div>${tab === "question" ? schemeWords(e, q) : ""}
       </section>

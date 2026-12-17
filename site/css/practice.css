@@ -87,7 +87,7 @@
 .pr-qhead { flex: none; min-height: 0; padding-top: 6px; gap: 10px; }
 .pr-qtitle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }   /* (the title and Star centred together) */
 [data-act="pr-star"][aria-pressed="true"] .icon { color: var(--accent); }
-.pr-one .pr-spanel .pr-desk { padding-top: 8px; }
+.pr-one .pr-spanel .pr-desk { --dpt: 8px; }
 /* the answer column: the scheme scrolling on its own above the marks */
 .pr-answer { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
 .pr-onebar #pr-progress { flex: 1; min-width: 0; margin: 0; }
@@ -326,5 +326,5 @@
   .pr-one .pr-spanel { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
   .pr-spanel .pr-scroll { padding-inline: 0; }
   .pr-spanel .pr-qs { padding-inline: var(--pad); }
-  .pr-desk { padding-inline: 8px; }
+  .pr-desk { --dpx: 8px; }
 }

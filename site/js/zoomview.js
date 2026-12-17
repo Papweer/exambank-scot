@@ -1,0 +1,171 @@
+// A question zooms in its frame (.zm-view, sheetInto's), which fills its desk. The question (.sheet) keeps the size the
+// page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. At rest the frame clips
+// it; zoomed, the frame scrolls both ways over a box (.zm-extent) as large as the zoomed question and its margins.
+// A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
+// Zooms are in px per pt, as scaleBox's: z0 the question's resting size, its zoom z (0 at rest).
+const ZS = new WeakMap();                                  // a frame's state
+const ZD = new WeakMap();                                  // a desk's last frame's state
+const ZMAX = 6 * PRINT;
+
+// One axis. V: the frame's room; Z: the zoomed content's size; m0, m1: the frame's padding; c: where the content's
+// edge is asked to be, from the frame's. Larger than the room, the content covers it within the padding; smaller, it
+// stays inside it. s: the scroll that shows it at c; extent: how far the frame scrolls.
+function zmPlace(V, Z, m0, m1, c) {
+  const a = V - m1 - Z;
+  c = clamp(c, Math.min(m0, a), Math.max(m0, a));
+  const s = Math.max(0, m0 - c);
+  return { c, s, extent: Math.max(V, Z + m0 + m1) };
+}
+
+function frameInto(desk, content, key) {
+  const view = document.createElement("div"), ext = document.createElement("div");
+  view.className = "zm-view";
+  ext.className = "zm-extent";
+  view.append(ext, content);
+  desk.appendChild(view);
+  const old = ZD.get(desk), st = { view, content, ext, key, z: 0, k: 1, t: [0, 0], s: [0, 0], ctl: null };
+  if (old && zg?.g?.st === old) zgEnd();
+  if (old?.z && old.key === key && !old.view.isConnected) st.carry = { z: old.z, c: frShown(old, old.s) };   // (drawn again: its zoom kept)
+  ZS.set(view, st);
+  ZD.set(desk, st);
+  view.addEventListener("scroll", () => { if (st.z) st.s = [view.scrollLeft, view.scrollTop]; }, { passive: true });
+}
+const frZ0 = st => st.content.firstElementChild._z || 1;
+const frZoomed = st => st.z > frZ0(st) * 1.001;
+const frScroll = view => [view.scrollLeft, view.scrollTop];
+const frShown = (st, s = frScroll(st.view)) => [0, 1].map(i => st.P0[i] + st.t[i] - s[i]);   // (the content's top left in the frame)
+function frWrite(st) {
+  st.content.style.transform = st.z ? `translate(${st.t[0]}px, ${st.t[1]}px) scale(${st.k})` : "";
+  frLabel(st);
+}
+function frMeasure(st) {
+  const { view, content } = st, cs = getComputedStyle(view), r = view.getBoundingClientRect(), b = content.getBoundingClientRect(), s = frScroll(view);
+  st.at = [r.left + view.clientLeft, r.top + view.clientTop];
+  st.V = [view.clientWidth, view.clientHeight];
+  st.m = [[parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight)], [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)]];
+  st.W = [b.width / st.k, b.height / st.k];                // (not offsetWidth: rounded, and times 6 a jump at an edge)
+  st.P0 = [b.left - st.at[0] + s[0] - st.t[0], b.top - st.at[1] + s[1] - st.t[1]];
+}
+// The zoom in the desk's corner, as Back to its size. Its text a text node's: a change the ink's watch on the page skips
+function frLabel(st) {
+  const on = frZoomed(st);
+  if (!st.ctl && !on) return;
+  if (!st.ctl) {
+    st.ctl = Object.assign(document.createElement("button"), { className: "zm-reset", title: "Reset zoom", _zs: st });
+    st.ctl.dataset.zm = "reset";
+    st.ctl.innerHTML = icon("reset");
+    st.ctl.prepend("");
+    st.view.parentElement.prepend(st.ctl);
+  }
+  st.ctl.hidden = !on;
+  if (on) st.ctl.firstChild.data = `${Math.round(st.z / PRINT * 100)}%`;
+}
+
+function frBegin(st, at) {
+  for (const a of st.content.getAnimations()) a.finish();
+  frMeasure(st);
+  const z = st.z || frZ0(st), s = frScroll(st.view), c = frShown(st, s);
+  st.s = s;
+  st.content.style.willChange = "transform";
+  return { st, z, s, p: [0, 1].map(i => (at[i] - st.at[i] - c[i]) / z) };
+}
+function frStep(g, f, at) {
+  const { st } = g, z0 = frZ0(st);
+  st.z = clamp(g.z * f, z0, Math.max(z0, ZMAX));
+  st.k = st.z / z0;
+  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i]).c + g.s[i] - st.P0[i]);
+  frWrite(st);
+  return st.z / g.z;
+}
+function frEnd(g, snap = true) {                           // (snap: a pinch's wobble eased back)
+  const { st } = g;
+  if (!st.view.isConnected) return;
+  if (!frZoomed(st) || (snap && st.z < 1.06 * frZ0(st))) frRest(st, snap);
+  else frSettle(st, frShown(st));
+}
+function frSettle(st, c) {
+  const { view, ext } = st;
+  frMeasure(st);
+  st.z = Math.max(st.z, frZ0(st));
+  if (!frZoomed(st)) return frRest(st);
+  st.k = st.z / frZ0(st);
+  const P = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], c[i]));
+  view.classList.add("zm-on");
+  Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
+  view.scrollLeft = P[0].s;
+  view.scrollTop = P[1].s;
+  st.s = frScroll(view);                                   // (as the browser rounded it: the content placed by it)
+  st.t = [0, 1].map(i => P[i].c + st.s[i] - st.P0[i]);
+  frWrite(st);
+  st.content.style.willChange = "";
+  frObs.observe(view);
+}
+// Back to its size. A frame that scrolls down at rest (full screen's) keeps the point at its middle there
+function frRest(st, ease = false) {
+  const { view, content } = st;
+  for (const a of content.getAnimations()) a.finish();
+  frMeasure(st);
+  const z0 = frZ0(st), c = frShown(st), k = st.k, H = view.clientHeight, py = (H / 2 - c[1]) / (st.z || z0);
+  view.scrollLeft = view.scrollTop = 0;
+  view.classList.remove("zm-on");
+  st.ext.style.display = "none";
+  if (/auto|scroll/.test(getComputedStyle(view).overflowY)) view.scrollTop = st.P0[1] + z0 * py - H / 2;
+  Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
+  frWrite(st);
+  content.style.willChange = "";
+  frObs.unobserve(view);
+  if (ease && k !== 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1]}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
+}
+function frZoomTo(st, at, z) {
+  zgEnd();
+  if (!z) return frRest(st);
+  const g = frBegin(st, at);
+  frStep(g, z / g.z, at);
+  frEnd(g, false);
+}
+// Laid out again (fitted to a new width, the window resized): the zoom's size kept, and the point at the middle of
+// what shows of the frame
+function frRefit(st) {
+  if (zg?.g?.st === st) zgEnd();
+  if (!st.z) return;
+  const V0 = st.V, c = frShown(st, st.s), r = st.view.getBoundingClientRect(), V = [st.view.clientWidth, st.view.clientHeight];
+  const mid = (v, a, b) => { const lo = Math.max(0, -a), hi = Math.min(v, b - a); return hi > lo ? (lo + hi) / 2 : v / 2; };
+  frSettle(st, [0, 1].map(i => c[i] + mid(V[i], i ? r.top : r.left, i ? innerHeight : innerWidth) - mid(V0[i], i ? r.top : r.left, i ? innerHeight : innerWidth)));
+}
+const frObs = new ResizeObserver(es => {
+  for (const { target } of es) { const st = ZS.get(target); if (st?.z && (target.clientWidth !== st.V[0] || target.clientHeight !== st.V[1])) frRefit(st); }
+});
+function frFit(view) {                                     // (app.js fit: the question fitted to its room)
+  const st = ZS.get(view);
+  if (!st) return;
+  if (!st.carry) return frRefit(st);
+  const { z, c } = st.carry;
+  st.carry = null;
+  st.z = z;
+  frSettle(st, c);
+}
+const frViewAt = t => { const v = t.closest?.(".zm-view"); return v && ZS.get(v); };
+// A pinch round a question is the question's: in what holds it (data-zarea), the first question of the nearest that
+// holds one (Practice's question before its scheme), but not over sheets beside it
+function frAreaAt(t) {
+  if (!t.closest || t.closest(".b-pv-sheets")) return null;
+  let v = t.closest(".zm-view");
+  for (let a = t.closest("[data-zarea]"); !v && a; a = a.parentElement?.closest("[data-zarea]")) v = $(".zm-view", a);
+  return v && ZS.get(v);
+}
+
+function scrollerOf(el) {                                  // what scrolls it down: a panel, or the page
+  for (el = el.parentElement; el && el !== document.body; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+  return document.scrollingElement;
+}
+function scrollChain(el, dx, dy) {                         // as far as el goes, the rest by what scrolls it, out to the page
+  while (el && (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5)) {
+    const [x, y] = frScroll(el);
+    el.scrollLeft = x + dx;
+    el.scrollTop = y + dy;
+    dx -= el.scrollLeft - x;
+    dy -= el.scrollTop - y;
+    el = el === document.scrollingElement ? null : scrollerOf(el);
+  }
+}

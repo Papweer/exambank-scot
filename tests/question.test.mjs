@@ -32,9 +32,9 @@ web("a question's page links the questions before and after it in the papers, ol
 });
 
 web("printed, a question's page is its title and its sheet at its printed size, nothing of the app's, black on white in a dark scheme too", { at: "higher-physics/browse" }, async page => {
-  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk .sheet"));
   const printed = () => page.evaluate(() => {
-    const s = $(".main .desk > .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";
+    const s = $(".main .desk .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";
     return { title: shown($(".ph-title")), sheet: shown(s), size: Math.abs(s.getBoundingClientRect().width / Math.min(PRINT * s._fit.w, PRINT_ROOM.w) - 1) < 0.01,
              app: [".navbar", ".qbar", ".ph-actions", ".side > .panel:not(.q-sheets)"].filter(q => shown($(q))), ink: getComputedStyle($(".app")).color };
   });
@@ -82,73 +82,74 @@ web("a question's copy that fails, an error or a page cut short, is fetched from
   }
 });
 
-web("zoom in place: a double click on words selects, not zooms; Ctrl and the wheel over a question zoom it, not the page, its box growing into the room beside it and as tall as it; Back to its size", { at: "higher-physics/browse" }, async page => {
-  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
-  await page.dblclick(".main .desk > .sheet .text .run");
-  assert.ok(await page.evaluate(() => !$(".main .desk > .sheet.zm-on") && getSelection().toString().trim().length > 0), "a double click on words: one chosen, no zoom");
-  const box = await page.locator(".main .desk > .sheet").first().boundingBox();
+web("zoom in place: a double click on words selects, not zooms; Ctrl and the wheel over a question zoom it in its frame, not the page, nothing on the page moved; Back to its size", { at: "higher-physics/browse" }, async page => {
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .zm-view > .sheet"));
+  await page.dblclick(".main .zm-view > .sheet .text .run");
+  assert.ok(await page.evaluate(() => !$(".main .zm-view.zm-on") && getSelection().toString().trim().length > 0), "a double click on words: one chosen, no zoom");
+  const laid = () => page.evaluate(() => [".main .desk", ".main .zm-view", ".side", ".main .zm-view > .sheet"].map(q => { const el = $(q); return [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]; }));
+  const before = await laid();
+  const box = await page.locator(".main .zm-view > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
-  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"), null, "zoomed");
-  const z = await page.evaluate(() => { const s = $(".main .desk > .sheet"), inner = s.firstElementChild, k = inner._z, h = inner.offsetHeight * k;
-    return { scale: +inner.style.scale, page: visualViewport.scale, w: s.offsetWidth, want: Math.min(roomOf(s.parentElement), Math.ceil(inner.offsetWidth * k * s._zm.k)), was: Math.round(inner.offsetWidth * k),
-             tall: Math.abs(s.offsetHeight - Math.ceil(h * s._zm.k)) <= 1 }; });
-  assert.ok(z.scale > 1.5 && z.page === 1, JSON.stringify(z));
-  assert.ok(z.w > z.was && Math.abs(z.w - z.want) <= 1 && z.tall, `its box widened to its desk's room and as tall as it: ${JSON.stringify(z)}`);
+  await until(page, () => document.querySelector(".main .zm-view.zm-on"), null, "zoomed");
+  const z = await page.evaluate(() => { const v = $(".main .zm-view"), st = ZS.get(v), r = $(".main .zm-view > .sheet").getBoundingClientRect();
+    return { k: st.k, page: visualViewport.scale, across: v.scrollWidth > v.clientWidth, extent: Math.abs(r.width + st.m[0][0] + st.m[0][1] - v.scrollWidth) <= 1 }; });
+  assert.ok(z.k > 1.5 && z.page === 1 && z.across && z.extent, JSON.stringify(z));
+  assert.deepEqual(await laid(), before, "nothing laid out again");
   await page.click(".main .desk > .zm-reset");
-  assert.ok(await page.evaluate(() => !$(".main .desk > .sheet.zm-on") && !$(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width));
+  assert.ok(await page.evaluate(() => !$(".main .zm-view.zm-on") && !$(".main .zm-view > .sheet").style.transform));
 });
 
-web("zoomed, the wheel scrolls the page through the question and a drag moves it both ways, Back to its size held in view at its top right", { at: "higher-physics/browse" }, async page => {
-  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
-  const box = await page.locator(".main .desk > .sheet").first().boundingBox();
+web("zoomed, the wheel scrolls the question in its frame and a drag moves it both ways, Back to its size held in view at its top right", { at: "higher-physics/browse" }, async page => {
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .zm-view > .sheet"));
+  const box = await page.locator(".main .zm-view > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -400); await page.keyboard.up("Control");
-  await until(page, () => document.querySelector(".main .desk > .sheet.zm-on"), null, "zoomed");
-  const state = () => page.evaluate(() => { const s = $(".main .desk > .sheet"), r = s.getBoundingClientRect(), b = $(":scope > .zm-reset", s.parentElement).getBoundingClientRect();
-    return { across: s.scrollLeft, down: zmScroller(s).scrollTop, corner: Math.round(r.right - b.right) === 6 && b.top >= $("#navbar").getBoundingClientRect().bottom && b.bottom <= innerHeight }; });
+  await until(page, () => document.querySelector(".main .zm-view.zm-on"), null, "zoomed");
+  const state = () => page.evaluate(() => { const v = $(".main .zm-view"), r = v.parentElement.getBoundingClientRect(), b = $(".main .desk > .zm-reset").getBoundingClientRect();
+    return { across: v.scrollLeft, down: v.scrollTop, page: scrollY, corner: Math.round(r.right - parseFloat(getComputedStyle(v.parentElement).paddingRight) - b.right) === 6 && b.top >= $("#navbar").getBoundingClientRect().bottom && b.bottom <= innerHeight }; });
   const s0 = await state();
-  await page.mouse.wheel(0, 300);
-  await until(page, top => zmScroller($(".main .desk > .sheet")).scrollTop > top, s0.down, "the page scrolled");
+  await page.mouse.wheel(0, 200);
+  await until(page, top => $(".main .zm-view").scrollTop > top, s0.down, "the frame scrolled");
   const s1 = await state();
-  assert.equal(s1.across, s0.across, "the wheel: the page, not the question in its box");
-  const b = await page.locator(".main .desk > .sheet").first().boundingBox(), x = b.x + b.width / 2, y = 400;
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 120, y - 120, { steps: 6 }); await page.mouse.up();
+  assert.ok(s1.across === s0.across && s1.page === s0.page, `the wheel: down the frame, not across it nor the page: ${JSON.stringify([s0, s1])}`);
+  const b = await page.locator(".main .zm-view").first().boundingBox(), x = b.x + b.width / 2, y = Math.min(b.y + b.height / 2, 400);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 120, y - 60, { steps: 6 }); await page.mouse.up();
   const s2 = await state();
-  assert.ok(s2.across > s1.across && s2.down > s1.down && s1.corner && s2.corner, `a drag: across in its box, down the page, Back to its size in view at its top right: ${JSON.stringify([s1, s2])}`);
+  assert.ok(s2.across > s1.across && s2.down > s1.down && s1.corner && s2.corner, `a drag: across and down its frame, Back to its size in view at its top right: ${JSON.stringify([s1, s2])}`);
 });
 
-web("an iPad's pinch on a question: its box grows as it goes, the point between the fingers staying put, the page scrolled to it only as the fingers lift; a double tap zooms nothing; back to its size, nothing scrolled across", { at: "higher-physics/browse" }, async page => {
-  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
+web("an iPad's pinch on a question: the point between the fingers stays put, nothing scrolled while they are down, the frame scrolled to it as they lift; a double tap zooms nothing; back to its size, nothing scrolled across", { at: "higher-physics/browse" }, async page => {
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .zm-view > .sheet"));
   const r = await page.evaluate(() => {                    // (as Safari sends it: two touch pointers)
-    const s = $(".main .desk > .sheet"), v = zmPlace(s), b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight / 2);
+    const v = $(".main .zm-view"), s = $(".main .zm-view > .sheet"), b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight / 2);
     const ptr = (type, id, dx) => s.firstElementChild.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
-    const p0 = zmUnder(v, [x, y]), off = () => Math.hypot(...zmUnder(v, [x, y]).map((q, i) => (q - p0[i]) * v.k)), down0 = zmScroller(s).scrollTop;
+    const f0 = [(x - b.left) / b.width, (y - b.top) / b.height], off = () => { const n = s.getBoundingClientRect(); return Math.hypot(n.left + f0[0] * n.width - x, n.top + f0[1] * n.height - y); };
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40);
     for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 10 * i); ptr("pointermove", 2, 40 + 10 * i); }
-    const live = { k: v.k, off: off(), down: zmScroller(s).scrollTop - down0, moved: !!s.style.translate, tall: s.offsetHeight > b.height * 2 };
+    const live = { k: ZS.get(v).k, off: off(), scrolled: v.scrollLeft + v.scrollTop + scrollY, on: v.classList.contains("zm-on") };
     ptr("pointerup", 1, -120); ptr("pointerup", 2, 120);
-    return { live, off: off(), down: zmScroller(s).scrollTop - down0, moved: !!s.style.translate };
+    return { live, off: off(), across: v.scrollLeft, page: scrollY };
   });
-  assert.ok(r.live.k > 2 && r.live.off < 2 && r.live.down === 0 && r.live.moved && r.live.tall, `while the fingers are down: ${JSON.stringify(r.live)}`);
-  assert.ok(r.off < 2 && r.down > 0 && !r.moved, `as they lift: ${JSON.stringify(r)}`);
+  assert.ok(r.live.k > 2 && r.live.off < 2 && r.live.scrolled === 0 && !r.live.on, `while the fingers are down: ${JSON.stringify(r.live)}`);
+  assert.ok(r.off < 2 && r.across > 0 && r.page === 0, `as they lift: ${JSON.stringify(r)}`);
   const tap = await page.evaluate(() => {
-    const s = $(".main .desk > .sheet"), b = s.getBoundingClientRect(), at = { clientX: b.left + 30, clientY: Math.max(b.top, 0) + 30, bubbles: true };
-    zmPlace(s).k = 1; zmWrite(s._zm);
+    const v = $(".main .zm-view"), st = ZS.get(v), s = $(".main .zm-view > .sheet"), b = s.getBoundingClientRect(), at = { clientX: b.left + 30, clientY: Math.max(b.top, 0) + 30, bubbles: true };
+    frRest(st);
     s.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "touch" })); s.dispatchEvent(new MouseEvent("dblclick", at));
-    const k = s._zm.k;
+    const k = st.k;
     s.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "mouse" })); s.dispatchEvent(new MouseEvent("dblclick", at));
-    const k2 = s._zm.k, across = s.scrollLeft;
+    const k2 = st.k, across = v.scrollLeft;
     s.dispatchEvent(new MouseEvent("dblclick", at));
-    return { k, k2, across, back: s._zm.k, after: s.scrollLeft };
+    return { k, k2, across, back: st.k, after: v.scrollLeft };
   });
   assert.ok(tap.k === 1 && tap.k2 > 2 && tap.back === 1 && tap.after === 0, `a tap's double: none; a mouse's: in, then back, nothing left scrolled across: ${JSON.stringify(tap)}`);
 });
 
 web("a pinch round a question zooms the question, never the page; one started on the page stays the page's", { at: "higher-physics/browse" }, async page => {
-  await go(page, ["question", await written(page)], () => document.querySelector(".main .desk > .sheet"));
-  const zoomed = () => page.evaluate(() => $(".main .desk > .sheet")._zm?.k ?? 1);
-  const nav = await page.locator("#navbar").boundingBox(), sheet = await page.locator(".main .desk > .sheet").boundingBox();
+  await go(page, ["question", await written(page)], () => document.querySelector(".main .zm-view > .sheet"));
+  const zoomed = () => page.evaluate(() => ZS.get($(".main .zm-view")).k);
+  const nav = await page.locator("#navbar").boundingBox(), sheet = await page.locator(".main .zm-view > .sheet").boundingBox();
   await page.evaluate(() => { window._noPageZoom = e => e.ctrlKey && e.preventDefault(); addEventListener("wheel", _noPageZoom, { passive: false }); });   // (the
   await page.keyboard.down("Control");                     //  browser's own zoom held off after the site has let it be: the test's layout kept)
   await page.mouse.move(nav.x + nav.width / 2, nav.y + nav.height / 2); await page.mouse.wheel(0, -100);   // (the page's: not taken)
@@ -161,11 +162,11 @@ web("a pinch round a question zooms the question, never the page; one started on
   await page.keyboard.down("Control"); await page.mouse.move(bar.x + bar.width - 10, bar.y + bar.height / 2); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
   assert.ok(await zoomed() > 1.5, "Ctrl and the wheel beside the question, in its column: the question zoomed");
   const k = await page.evaluate(() => {                    // (two fingers on its desk, round the question)
-    const s = $(".main .desk > .sheet"), desk = s.parentElement, r = desk.getBoundingClientRect(), y = r.top + 8, x = r.left + r.width / 2;
-    zmPlace(s).k = 1; zmWrite(s._zm);
+    const v = $(".main .zm-view"), desk = v.parentElement, r = desk.getBoundingClientRect(), y = r.top + 8, x = r.left + r.width / 2;
+    frRest(ZS.get(v));
     const ptr = (type, id, dx) => desk.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40); ptr("pointermove", 1, -80); ptr("pointermove", 2, 80); ptr("pointerup", 1, -80); ptr("pointerup", 2, 80);
-    return s._zm.k;
+    return ZS.get(v).k;
   });
   assert.ok(k > 1.5, `a pinch on its desk: the question zoomed (${k})`);
 });
@@ -240,12 +241,12 @@ web("a question's credits are under it on its page, a line for each part or shee
 web("History: a question's short sources beside it one after another, not in its drawing, printed under it; its scheme's principles folded over it, Show drawing them", { at: "higher-history/browse" }, async page => {
   const id = await page.evaluate(() => C.entries.find(e => e.sources?.length > 1).id);
   await go(page, ["question", id], () => document.querySelector(".q-sheets .src-desk .sheet") && document.querySelector("#desk .qdraw"));
-  await until(page, id => $$(".q-sheets .src-desk > .sheet").length === C.byId[id].sources.length, id, "every source drawn");
-  const side = await page.evaluate(id => ({ tabs: $$(".q-sheets [data-act=q-sheet]").length, sheets: $$(".q-sheets .src-desk > .sheet").length === C.byId[id].sources.length,
+  await until(page, id => $$(".q-sheets .src-desk .sheet").length === C.byId[id].sources.length, id, "every source drawn");
+  const side = await page.evaluate(id => ({ tabs: $$(".q-sheets [data-act=q-sheet]").length, sheets: $$(".q-sheets .src-desk .sheet").length === C.byId[id].sources.length,
     drawn: $("#desk .qdraw").children.length === Object.keys(C.q[id].pieces).filter(k => !k.startsWith("source:")).length }), id);
   assert.deepEqual(side, { tabs: 0, sheets: true, drawn: true });
   await page.emulateMedia({ media: "print" });
-  assert.equal(await page.evaluate(() => $$(".q-sheets .src-desk > .sheet").filter(s => s.getBoundingClientRect().height > 0).length), await page.evaluate(id => C.byId[id].sources.length, id), "printed, its sources");
+  assert.equal(await page.evaluate(() => $$(".q-sheets .src-desk .sheet").filter(s => s.getBoundingClientRect().height > 0).length), await page.evaluate(id => C.byId[id].sources.length, id), "printed, its sources");
   await page.emulateMedia({ media: null });
   await page.evaluate(() => $('[role=tab][data-v="scheme"]').click());
   await until(page, () => document.querySelector(".scheme-sheet [data-act=q-principles]"));

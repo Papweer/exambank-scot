@@ -1,91 +1,10 @@
-// Looking closer: a question zooms in place, a sheet as a PDF reader does, and a view of
+// Looking closer: a question zooms in its frame (zoomview.js), a sheet as a PDF reader does, and a view of
 // questions goes full screen.
-// ---------- a question zooms in place ----------
-// A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it in place, and a mouse's double click zooms
-// in or back; zoomed, its desk's corner shows its zoom as Back to its size. Zoomed, its box is as tall as the zoomed content
-// and as wide as its container lets it: the page (or the panel holding it) scrolls it down and the box scrolls it
-// across, by the browser's own scrolling (a finger's keeps its momentum), and the mouse drags it both ways. The box
-// grows at every step of a gesture, the point under the pointer or the fingers staying where it is. The content keeps
-// its own transform (the sheet's size: scaleBox, about its top left) and is zoomed by its CSS scale, which acts outside
-// it: nothing is drawn again, and questions, drawn as text and vector figures, stay sharp. A zoom goes with a redraw, except Practice's question drawn again as it is
-// answered (zmCarry).
-const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
-const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Reset zoom"></button>`;
-
-// An item's view: its box, the content zoomed in it (its first child) and the zoom k (1 to 6)
-const zmPlace = box => box._zm ||= { box, content: box.firstElementChild, k: 1 };
-const zmClamp = k => clamp(k, 1, 6);
-function zmWrite(v) {                                      // its zoom shown, the box sized to it; Back to its size in its desk's
-  v.k = zmClamp(v.k);                                      // corner, outside the box, which scrolls
-  const on = v.k > 1.001, { box, content } = v, z = content._z || 1, px = n => on ? `${Math.ceil(n * z * v.k)}px` : "";
-  Object.assign(box.style, { width: px(content.offsetWidth), height: px(content.offsetHeight) });
-  content.style.scale = on ? String(v.k) : "";
-  box.classList.toggle("zm-on", on);
-  if (!on) box.scrollLeft = 0;                             // (.sheet's overflow: hidden keeps a scroll no finger can undo)
-  let r = $(":scope > .zm-reset", box.parentElement);
-  if (!r && on) { box.parentElement.insertAdjacentHTML("beforeend", zmBtns()); r = box.parentElement.lastElementChild; }
-  if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
-}
-function zmScroller(box) {                                 // what scrolls it down: a panel, or the page
-  let el = box.parentElement;
-  while (el && el !== document.body && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
-  return el && el !== document.body ? el : document.scrollingElement;
-}
-function zmOrigin(v) {                                     // the content's top left on the screen, the box not scrolled across
-  const r = v.box.getBoundingClientRect();
-  return [r.left + v.box.clientLeft + v.content.offsetLeft, r.top + v.box.clientTop + v.content.offsetTop];
-}
-const zmUnder = (v, at) => { const o = zmOrigin(v); return [(at[0] - o[0] + v.box.scrollLeft) / v.k, (at[1] - o[1]) / v.k]; };   // (the content's point there, unzoomed)
-// A touch screen's pinch moves the box down by a translate, not by scrolling what holds it while the fingers are down
-// (on an iPad, the page scrolled then fought Safari's own scrolling and shook); it is scrolled once at the end (zmLand)
-function zmTo(v, k, p, at, hold = false) {                 // zoomed to k, the content's point p at a point of the screen
-  v.k = zmClamp(k);
-  zmWrite(v);                                              // (the box sized first: where it now is)
-  const o = zmOrigin(v), dy = o[1] + v.k * p[1] - at[1], el = zmScroller(v.box);
-  if (v.k > 1.001) v.box.scrollLeft = o[0] + v.k * p[0] - at[0];   // (as far as each goes)
-  if (!hold) { el.scrollTop += dy; return; }
-  v.dy = clamp((v.dy || 0) - dy, el.scrollTop - (el.scrollHeight - el.clientHeight), el.scrollTop);
-  v.box.style.translate = v.dy ? `0 ${v.dy}px` : "";
-}
-function zmLand(v) {                                       // a pinch's translate made a scroll: the same view
-  const dy = v.dy;
-  if (!dy) return;
-  v.dy = 0;
-  v.box.style.translate = "";
-  zmScroller(v.box).scrollTop -= dy;
-}
-const zmAt = (v, at, k) => zmTo(v, k, zmUnder(v, at), at);   // zoomed to k about a point of the screen, which stays where it is
-// A desk's question drawn again (Practice's, its answer boxed once clicked) keeps its zoom and place, and what scrolls
-// it stays put: taken before it is emptied, the returned function puts them on its new drawing
-function zmCarry(desk) {
-  const old = $(":scope > .sheet", desk)?._zm;
-  if (!old || old.k <= 1.001) return () => {};
-  const { k } = old, across = old.box.scrollLeft, el = zmScroller(old.box), top = el.scrollTop;
-  return () => {
-    const s = $(":scope > .sheet", desk);
-    if (!s) return;
-    zmPlace(s).k = k;
-    zmWrite(s._zm);
-    s.scrollLeft = across;
-    el.scrollTop = top;
-  };
-}
-const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
-// A pinch round a question zooms it too, never the page: in what holds it (its desk, Practice's panel or a paper's
-// question, a question's page, Browse's window; structure.css keeps the browser's pinch off them), the first question
-// of the nearest that holds one (Practice's question before its scheme), but not over sheets beside it
-const ZM_AREA = ".desk, .pr-scroll, .pr-pq, .pr-onepage, .qmain, .b-pv-q, .b-modal-box";
-function zmAreaAt(target) {
-  if (!target.closest || target.closest(".b-pv-sheets")) return null;
-  let box = target.closest(ZM_ITEM);
-  for (let a = target.closest(ZM_AREA); !box && a; a = a.parentElement?.closest(ZM_AREA)) box = $(ZM_ITEM, a);
-  return box && zmPlace(box);
-}
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-zm]");
   if (!t) return;
   const act = t.dataset.zm;
-  if (act === "reset") { const box = $(":scope > .sheet", t.parentElement); if (box) { zmPlace(box).k = 1; zmWrite(box._zm); } else t.hidden = true; }
+  if (act === "reset") frRest(t._zs);
   else if (act === "docreset") { const doc = $(".sp-doc", t.parentElement), r = doc.getBoundingClientRect(); docAt(doc, [r.left, r.top], 1); }
   else if (act === "full") setFull(!fsOn());
 }, true);
@@ -229,15 +148,12 @@ document.addEventListener("gesturechange", ev => {
   if (zg?.how === "safari") zgTo(ev.scale, [ev.clientX, ev.clientY]);
 });
 document.addEventListener("gestureend", () => { if (zg?.how === "safari") zgEnd(); });
-// a sheet stretched as it goes, its zoom made at the end; a question's box grown at every step
+// a sheet stretched as it goes, its zoom made at the end; a question likewise, in its frame
 zoomable({ find: docOf,
   begin: (doc, at) => ({ doc, k0: docLiveK(doc), m: at }),
   live: (g, f, at) => { docLive(g.doc, g.m, g.k0 * f, [at[0] - g.m[0], at[1] - g.m[1]]); g.m = at; return docLiveK(g.doc) / g.k0; },
   end: g => docSettle(g.doc) });
-zoomable({ find: zmAreaAt,
-  begin: (v, at) => ({ v, k0: v.k, p: zmUnder(v, at) }),
-  live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at, zoomPinch()); return g.v.k / g.k0; },
-  end: g => { zmLand(g.v); if (g.v.k > 1.001 && g.v.k < 1.06) { g.v.k = 1; zmWrite(g.v); } } });   // (a two-finger scroll, its pinch's wobble undone)
+zoomable({ find: frAreaAt, begin: frBegin, live: frStep, end: g => frEnd(g) });
 
 // ---------- dragging what is zoomed by the mouse: a question, and a sheet that moves (.sp-drag); a finger scrolls them as
 // ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the question's, so a drag
@@ -255,10 +171,10 @@ document.addEventListener("pointerdown", ev => {
     ev.preventDefault();
     return;
   }
-  const v = !docOf(ev.target) && zmViewAt(ev.target);
-  if (!v || v.k <= 1.001 || ev.pointerType !== "mouse") return;
-  zmG = { v, id: ev.pointerId, from: [ev.clientX, ev.clientY], last: [ev.clientX, ev.clientY], moved: false, hold: !!ev.target.closest(".q-opt") };
-  if (!zmG.hold) v.box.setPointerCapture?.(ev.pointerId);
+  const st = !docOf(ev.target) && frViewAt(ev.target);
+  if (!st?.z || ev.pointerType !== "mouse") return;
+  zmG = { st, id: ev.pointerId, from: [ev.clientX, ev.clientY], last: [ev.clientX, ev.clientY], moved: false, hold: !!ev.target.closest(".q-opt") };
+  if (!zmG.hold) st.view.setPointerCapture?.(ev.pointerId);
   ev.preventDefault();
 });
 document.addEventListener("pointermove", ev => {
@@ -272,9 +188,8 @@ document.addEventListener("pointermove", ev => {
   const g = zmG;
   if (g?.id !== ev.pointerId) return;
   const m = [ev.clientX, ev.clientY];
-  if (!g.moved && Math.hypot(m[0] - g.from[0], m[1] - g.from[1]) > 4) { g.moved = true; if (g.hold) g.v.box.setPointerCapture?.(ev.pointerId); }
-  g.v.box.scrollLeft -= m[0] - g.last[0];
-  zmScroller(g.v.box).scrollTop -= m[1] - g.last[1];
+  if (!g.moved && Math.hypot(m[0] - g.from[0], m[1] - g.from[1]) > 4) { g.moved = true; if (g.hold) g.st.view.setPointerCapture?.(ev.pointerId); }
+  scrollChain(g.st.view, g.last[0] - m[0], g.last[1] - m[1]);
   g.last = m;
 });
 function zmUp(ev) {
@@ -293,13 +208,13 @@ let zmTapBy = "mouse";                                     // (a touch screen's 
 document.addEventListener("pointerdown", ev => { zmTapBy = ev.pointerType; }, true);
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (words, a
   if (zmTapBy !== "mouse") return;
-  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  question's or a sheet's: the browser's, choosing
+  const doc = docOf(ev.target), v = !doc && frViewAt(ev.target);       //  question's or a sheet's: the browser's, choosing
   if (ev.target.closest("button:not(.q-opt), a, input") || (v && ev.target.closest(".text, .maths"))   //  one, but where a drag
       || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;                               //  moves a sheet)
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
   if (doc) docAt(doc, [ev.clientX, ev.clientY], docLiveK(doc) > 1.001 ? 1 : 2);
-  else zmAt(v, [ev.clientX, ev.clientY], v.k > 1.001 ? 1 : 2.5);
+  else frZoomTo(v, [ev.clientX, ev.clientY], v.z ? 0 : Math.min(2.5 * frZ0(v), ZMAX));
 });
 
 // ---------- full screen ----------

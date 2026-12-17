@@ -75,9 +75,9 @@ web("multiple choice clicked where printed: one at a time marked as its letter i
   assert.equal(opts.n, opts.keys, "a button for each option");
   const zoomAt = v => page.evaluate(v => { const b = $(`.q-opt[data-i="0"][data-v="${v}"]`), mid = () => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     b.scrollIntoView({ block: "center" });
-    zmAt(zmPlace(b.closest(".desk > .sheet")), mid(), 2);
+    const st = frViewAt(b); frZoomTo(st, mid(), 2 * frZ0(st));
     const p = mid(); return document.elementFromPoint(...p) === b ? p : null; }, v);
-  const zoom = () => page.evaluate(() => { const s = $(".desk > .sheet"), v = s._zm; return v && [v.k, s.scrollLeft, zmScroller(s).scrollTop]; });
+  const zoom = () => page.evaluate(() => { const v = $(".zm-view"), st = ZS.get(v); return [st.k, v.scrollLeft, v.scrollTop, scrollerOf(v.parentElement).scrollTop]; });
   const before = await zoomAt(opts.wrong);
   assert.ok(before, "zoomed, the option is under the pointer");
   const shown = await zoom();
@@ -373,7 +373,7 @@ web("a case study's booklet: shuffled, the questions sharing it go one after ano
   await page.evaluate(() => startRun([C.byId.modern_2024_p1_q1], { mode: "one", name: "Case study" }));
   await until(page, () => PR.sheet && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-sheet-fit"));
   const got = await page.evaluate(() => {
-    const q = $(".pr-desk > .sheet"), base = Math.min(540, Math.max(340, innerWidth * 0.34));
+    const q = $(".pr-desk .sheet"), base = Math.min(540, Math.max(340, innerWidth * 0.34));
     return { wider: $("#pr-sheets").offsetWidth > base + 50, full: Math.abs(q.firstChild._z - state.zoom * PRINT) < 0.01 };
   });
   assert.deepEqual(got, { wider: true, full: true });

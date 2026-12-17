@@ -511,9 +511,11 @@ document.addEventListener("click", ev => {
 // what has changed since a question's answers were written (its `dated_note`); its credits under the sheet
 function sheetInto(desk, d, opts) {
   if (d.dated) desk.insertAdjacentHTML("beforeend", `<div class="q-dated">${icon("info")}<span>${esc(d.dated)}</span></div>`);
-  const s = desk.appendChild(sheet(d, opts));
+  const s = sheet(d, opts);
   if (d.id) s.dataset.q = d.id;                            // (a question's, or its scheme's, which can be drawn on: ink.js)
   if (d.ms) s.dataset.ms = "";
+  frameInto(desk, s, `${d.id}|${d.ms ? "ms" : "q"}`);
+  desk.dataset.zarea = "";
   if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
 }
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
@@ -658,7 +660,7 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
 // which would leave a page empty over it and be cut anyway: marked as it goes to print, at the sheet's printed size
 const PRINT_ROOM = { w: 703, h: 1031 };                    // (A4 less structure.css's print margins, in CSS px)
 addEventListener("beforeprint", () => {
-  for (const s of $$(".desk > .sheet")) {
+  for (const s of $$(".zm-view > .sheet")) {
     const z = Math.min(PRINT, PRINT_ROOM.w / s._fit.w);    // (as structure.css's print sizes it)
     for (const p of $$(":is(.qdraw, .scheme) > .piece", s)) p.classList.toggle("pv-tall", p.offsetHeight * z > PRINT_ROOM.h);
   }

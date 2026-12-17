@@ -518,7 +518,7 @@ function fit(root = document) {
     todo.push([s, clamp(avail / f.w, 0.2, f.pref ?? state.zoom * PRINT)]);
   }
   for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
-  for (const [s] of todo) if (s._zm?.k > 1.001) zmWrite(zmPlace(s));   // (a zoomed one's box and shift for its new size: zoom.js)
+  for (const [s] of todo) frFit(s.parentElement);
 }
 // the largest question size the page can draw (of the printed size): its widest room for a sheet drawn at the size
 // chosen, or, with none on the page, the main column's for a page's width

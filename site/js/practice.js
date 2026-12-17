@@ -258,7 +258,7 @@ function drawDesk(desk) {
 }
 function paintDesk(desk, q) {
   const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
-  const ps = it.parts, n = +desk.dataset.i + 1, zoomed = zmCarry(desk);   // (drawn again: its zoom kept)
+  const ps = it.parts, n = +desk.dataset.i + 1;
   const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
   const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
   const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
@@ -268,7 +268,6 @@ function paintDesk(desk, q) {
   else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }));
   else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
   fit(desk);
-  zoomed();
   widthObs.observe(desk);
   if (kind === "q") sheetsWidth();
   if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
@@ -289,7 +288,7 @@ addEventListener("inkchange", () => {
 });
 function respace(desks) {
   if (!desks.length) return;
-  const view = zmScroller(desks[0]), top = view === document.scrollingElement ? 0 : view.getBoundingClientRect().top;
+  const view = scrollerOf(desks[0]), top = view === document.scrollingElement ? 0 : view.getBoundingClientRect().top;
   const at = $$(".pr-desk .qdraw > [data-key]").find(f => f.getBoundingClientRect().bottom > top), desk = at?.closest(".pr-desk"), key = at?.dataset.key, y = at?.getBoundingClientRect().top;
   for (const d of desks) paintDesk(d, C.q[PR.run.items[+d.dataset.i].id]);
   const now = at && $$(".qdraw > [data-key]", desk).find(f => f.dataset.key === key);
@@ -441,14 +440,14 @@ function renderOne(main) {
   const R = PR.run, last = R.i === R.items.length - 1;
   const prev = btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` });
   const next = last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"` });
-  main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
+  main.innerHTML = `<div class="pr-onepage" data-zarea><h1 class="sr">Practice: ${esc(R.name)}</h1>
     <div class="pr-runbar pr-onebar">${prev}
       <div id="pr-progress">${progressHtml()}</div>
       ${next}
       <div class="pr-onetools">${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
-        <div class="pr-scroll" tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
+        <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div><div class="pr-onefoot">${prev}${sheetsBtn()}${next}</div></div>`;
   drawDesks(main);
@@ -500,7 +499,7 @@ function answerHtml() {                                    // the answer column'
       ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Incorrect: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The correct box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div>`);
   }
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
-  return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
+  return box("Marking scheme", `<div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
           btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme"' }))
     + box(`Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(R.i)}</span>`,   // the marks stay in view under it;
           `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, `pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}`,                    //  a phone's one line, its total and Full
@@ -557,7 +556,7 @@ function renderPaper(main) {                               // one long page, a s
   const R = PR.run;
   const qHtml = (it, k) => {
     const e = C.byId[it.id];
-    return `<article class="pr-pq" id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="pr-qtitle"><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span>${prStar(e.id)}</span></div>
+    return `<article class="pr-pq" data-zarea id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="pr-qtitle"><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span>${prStar(e.id)}</span></div>
       <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
   };
   const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(sum(g.items, ([it]) => itemMarks(it)), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
@@ -843,7 +842,7 @@ function sheetsWidth() {
   const root = document.documentElement.style, box = $("#pr-sheets"), s = box && sheetOf(PR.sheet), col = $(".main :is(.pr-one, .pr-paper)");
   if (!s?.pages?.every(p => p.w) || !col || $(".app").offsetWidth < 1024) return root.removeProperty("--pr-sheet-fit");
   if (col.matches(".pr-one:not(.solo)")) return;
-  const qs = $$(".desk:not(.pr-msdesk) > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
+  const qs = $$(".desk:not(.pr-msdesk) > .zm-view > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
   if (!qs.length) return;
   const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - roomOf(q.parentElement) + q._fit.w * z(q)));
   const room = box.getBoundingClientRect().right - at.left - need - parseFloat(getComputedStyle(col).getPropertyValue("--gutter"));
