@@ -496,7 +496,8 @@ document.addEventListener("click", ev => {
 function sheetInto(desk, d, opts) {
   if (d.dated) desk.insertAdjacentHTML("beforeend", `<div class="q-dated">${icon("info")}<span>${esc(d.dated)}</span></div>`);
   const s = desk.appendChild(sheet(d, opts));
-  if (d.id) s.dataset.q = d.id;                            // (a question's, which can be drawn on: ink.js)
+  if (d.id) s.dataset.q = d.id;                            // (a question's, or its scheme's, which can be drawn on: ink.js)
+  if (d.ms) s.dataset.ms = "";
   if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
 }
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
@@ -529,7 +530,7 @@ function drawScheme(q, keep = null, opts = {}) {
   const types = rulesOf(q)?.types || [], dated = C.byId[q.id]?.dated_note;   // (its types': the general ones are the builder's)
   const bare = types.length > 0 && !CORE.scheme.schemeRows(q).length, d = bare ? null : drawRows(q, keep, opts);
   if (!d && !bare) return d;
-  if (!types.length) return { ...d, dated };
+  if (!types.length) return { ...d, dated, id: q.id, ms: true };
   const open = bare || principlesShown.has(q.id), titles = types.map(r => r.piece.title);
   const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : types.length > 1 ? "these types of question" : "this type of question"}`;
   const bar = bare ? null : cutBar(words, open ? "Hide" : "Show", open, `data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}"`);
@@ -540,7 +541,7 @@ function drawScheme(q, keep = null, opts = {}) {
   for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d?.el && p !== parts.at(-1)[0] && { marginBottom: "12px" }) });
   el.append(...bar ? [bar] : [], ...parts.map(([p]) => p));
   el.style.width = `${w}px`;
-  return { el, w, note: d ? d.note : isAdapted(q) ? "ms" : null, dated };
+  return { el, w, note: d ? d.note : isAdapted(q) ? "ms" : null, dated, id: q.id, ms: true };
 }
 // the frames' origin (a frame printing left of its rule reaches further left), as renderScheme lines them up
 const schemeLeft = frames => Math.min(0, ...frames.filter(Boolean).map(f => f.x0 || 0));

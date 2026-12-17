@@ -157,19 +157,20 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes) and three
   sizes. More holds Clear all (on a Practice paper, every question's, undone as one step) and Draw with finger once a
   pencil has been seen. Ctrl+Z and Ctrl+Shift+Z undo and redo.
-- **Input:** a finger and the mouse draw on any question sheet of the page (`.sheet[data-q]`, set by `sheetInto`). A
+- **Input:** a finger and the mouse draw on any question or marking scheme sheet of the page (`.sheet[data-q]`, set
+  by `sheetInto`; a scheme's also has `data-ms`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
   begun in the last second (a palm). Safari's scroll under the pencil is stopped by cancelling its `touchstart`. Taps
   on the bar while the pencil draws are ignored. The Text tool places a text with a tap; a tap edits it and a drag
   moves it.
 - **The ink** is an SVG (`.ink`) and the texts (`.ink-tx`) inside the question's scaled box, so it zooms with the
-  question. A stroke or a text belongs to the part it starts on, in that part's own points, so showing or hiding parts
-  doesn't move it. The card pictures in Browse and My library show it (`data-ink`, app.js).
-- **Kept** in IndexedDB (`drawings`), a record for each question's ink (`inkWhere`): Browse, a question's page and the
-  card pictures share it; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
+  question. A stroke or a text belongs to the part it starts on (on a scheme, the row), in that part's own points, so
+  showing or hiding parts doesn't move it. The card pictures in Browse and My library show it (`data-ink`, app.js).
+- **Kept** in IndexedDB (`drawings`), a record for each question's ink and one for its scheme's (`inkWhere`), each
+  with its own undo: Browse, a question's page and the card pictures share them; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
   change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
   Undo's steps last the visit. A question changed under its ink keeps the ink as it is. Deleting a question of yours
-  deletes its ink, and Undo brings both back.
+  deletes its ink and its scheme's, and Undo brings them back.
 - **The icons** of the drawing tools are Phosphor's (`phosphor()` in ui.js), drawn as heavy as the site's Tabler icons.
 
 ## The site's start page

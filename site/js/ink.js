@@ -15,13 +15,13 @@ const INK = { open: false, tool: "pen", pen: { c: 1, w: 2 }, hl: { c: 0, w: 2 },
 const inks = new Map();                                    // (a question's ink: its strokes and texts, and what undo and redo step through)
 let inkSeq = 0;
 const inkFingers = () => !INK.pencil || INK.finger;
-// whose ink a sheet shows: a question's, by its course and id (data-ink: a card's picture, app.js); in Practice, the
-// set's too (a past set's while its results show)
+// whose ink a sheet shows: a question's, by its course and id (data-ink: a card's picture, app.js), its scheme's apart
+// (data-ms); in Practice, the set's too (a past set's while its results show)
 function inkWhere(sheet) {
-  const id = sheet.dataset.ink ?? sheet.dataset.q, course = C.id;
-  if (state.page !== "practice" || sheet.dataset.ink) return { key: `${course}/${id}`, course, id };
+  const id = sheet.dataset.ink ?? sheet.dataset.q, course = C.id, ms = "ms" in sheet.dataset, side = ms ? { ms } : {}, end = ms ? "#ms" : "";
+  if (state.page !== "practice" || sheet.dataset.ink) return { key: `${course}/${id}${end}`, course, id, ...side };
   const run = state.arg?.startsWith("past-") ? state.arg.slice(5) : PR.run?.id ?? "";
-  return { key: `p/${course}/${run}/${id}`, course, id, run };
+  return { key: `p/${course}/${run}/${id}${end}`, course, id, run, ...side };
 }
 const inkKey = sheet => inkWhere(sheet).key;
 const inkOf = sheet => {
@@ -32,9 +32,9 @@ const inkOf = sheet => {
 
 // ---------- the ink on a sheet: an SVG and the texts over its content, in the content's own points, so they zoom with it ----------
 function inkScale(inner) { const r = inner.getBoundingClientRect(); return [r, r.width / inner.offsetWidth]; }
-function inkOrigins(inner) {                               // each part drawn: its frame's top left
+function inkOrigins(inner) {                               // each part drawn (a scheme's row): its frame's top left
   const [r, s] = inkScale(inner), out = {};
-  for (const p of $$(".qdraw > [data-key]", inner)) { const b = p.getBoundingClientRect(); out[p.dataset.key] = [(b.left - r.left) / s, (b.top - r.top) / s]; }
+  for (const p of $$(".qdraw > [data-key], .scheme > [data-piece]", inner)) { const b = p.getBoundingClientRect(); out[p.dataset.key ?? p.dataset.piece] = [(b.left - r.left) / s, (b.top - r.top) / s]; }
   return out;
 }
 const inkPartAt = (at, y) => Object.entries(at).reduce((best, [k, o]) => o[1] <= y && (!best || o[1] > at[best][1]) ? k : best, null) ?? Object.keys(at)[0];
@@ -106,8 +106,8 @@ function inkFlush() {
   const r1 = v => Math.round(v * 10) / 10;
   for (const ink of inkDirty) {
     if (inks.get(ink.key) !== ink || (ink.run != null && ink.run !== inkRun(ink.course))) continue;   // (read again since; a past set's)
-    const { key, course, id, run } = ink, strokes = ink.strokes.map(({ n, ...s }) => ({ ...s, pts: s.pts.map(([x, y]) => [r1(x), r1(y)]) }));
-    bkSetInk(key, strokes.length ? { key, course, id, ...(run != null ? { run } : {}), format: 1, strokes } : null, false);
+    const { key, course, id, run, ms } = ink, strokes = ink.strokes.map(({ n, ...s }) => ({ ...s, pts: s.pts.map(([x, y]) => [r1(x), r1(y)]) }));
+    bkSetInk(key, strokes.length ? { key, course, id, ...(run != null ? { run } : {}), ...(ms ? { ms } : {}), format: 1, strokes } : null, false);
   }
   inkDirty.clear();
 }
@@ -123,22 +123,23 @@ function inkSetsLeft() {
   for (const [key, ink] of inks) if (ink.run != null && ink.run !== inkRun(ink.course)) inks.delete(key);
 }
 // A backup's drawings (bank.js's bkImport), each checked first: a file can be anyone's. Its questions of yours have new
-// ids here (map); one replaces this browser's drawing on its question -> how many changed
+// ids here (map); one replaces this browser's drawing on its question (or scheme) -> how many changed
 function inkTake(list, map) {
   let n = 0;
   for (const raw of list.slice(0, 20000)) {
-    const course = raw?.course, id = map.get(raw?.id) || raw?.id, key = `${course}/${id}`;
+    const course = raw?.course, id = map.get(raw?.id) || raw?.id, ms = raw?.ms === true, key = `${course}/${id}${ms ? "#ms" : ""}`;
     if (!SITE.courses.some(c => c.id === course) || typeof id !== "string" || !BK_KEY.test(id) || !Array.isArray(raw.strokes)) continue;
     const strokes = raw.strokes.slice(0, 20000).map(inkClean).filter(Boolean);
     if (!strokes.length || JSON.stringify(BK.ink.get(key)?.strokes) === JSON.stringify(strokes)) continue;
-    bkSetInk(key, { key, course, id, format: 1, strokes });
+    bkSetInk(key, { key, course, id, ...(ms ? { ms } : {}), format: 1, strokes });
     n++;
   }
   return n;
 }
+const INK_FRAME = /^(source:|principle:)?[\w.@+-]{1,80}$/;   // (a question's frame key, or a scheme's row: its marking principles' "principle:…")
 const inkNum = v => Number.isFinite(v) && Math.abs(v) < 1e5;
 function inkClean(s) {                                     // -> the stroke or text with only what the format allows, or null
-  if (!isObj(s) || !["pen", "hl", "text"].includes(s.tool) || !/^#[0-9a-f]{3,8}$/i.test(s.c) || !(inkNum(s.w) && s.w > 0) || typeof s.key !== "string" || !BK_FRAME.test(s.key)
+  if (!isObj(s) || !["pen", "hl", "text"].includes(s.tool) || !/^#[0-9a-f]{3,8}$/i.test(s.c) || !(inkNum(s.w) && s.w > 0) || typeof s.key !== "string" || !INK_FRAME.test(s.key)
       || !Array.isArray(s.pts) || !s.pts.length || s.pts.length > 20000 || !s.pts.every(p => Array.isArray(p) && p.length === 2 && p.every(inkNum))) return null;
   const { tool, c, w, key } = s;
   if (tool !== "text") return { tool, c, w, key, pts: s.pts.map(([x, y]) => [x, y]) };

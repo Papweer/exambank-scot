@@ -16,7 +16,7 @@ const BK_DB = "question-bank";
 const BK_SETS_DB = "practice-sets", BK_INK_DB = "drawings";
 const BK = { db: null, setsDb: null, inkDb: null, recs: new Map(), drafts: new Map(), papers: new Map(), sets: new Map(), ink: new Map(), toData: new Map(), toUrl: new Map(), writing: new Map() };
                                                            // recs: id -> {q} (a record kept with versions: they are ignored); papers: course -> {course, papers, hand} (paper.js);
-                                                           // sets: "course/id" -> {key, course, id, run} (practice.js); ink: key -> {key, course, id, run?, format, strokes} (ink.js);
+                                                           // sets: "course/id" -> {key, course, id, run} (practice.js); ink: key -> {key, course, id, run?, ms?, format, strokes} (ink.js);
                                                            // writing: "store key" -> writes not ended
 
 // ---------- the database ----------
@@ -342,7 +342,7 @@ async function bkDuplicate(id) {
 }
 function bkDelete(ids) {                                    // -> undo: puts them back, their drafts and drawings too
   const gone = ids.map(id => BK.recs.get(id)).filter(Boolean), drafts = gone.map(r => [r.q.id, r.q.course, bkDraft(r.q.id, r.q.course)]).filter(([, , d]) => d);
-  const inked = gone.map(r => BK.ink.get(`${r.q.course}/${r.q.id}`)).filter(Boolean);
+  const inked = gone.flatMap(r => ["", "#ms"].map(end => BK.ink.get(`${r.q.course}/${r.q.id}${end}`))).filter(Boolean);
   for (const rec of gone) { bkDelRec(rec.q.id); bkDropDraft(rec.q.id, rec.q.course); }
   for (const r of inked) bkSetInk(r.key, null);
   return () => { for (const rec of gone) bkPutRec(rec); for (const [id, course, d] of drafts) bkSetDraft(id, course, d); for (const r of inked) bkSetInk(r.key, r); };
@@ -356,7 +356,7 @@ const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...
                           papers: [...new Set([...BK.papers.keys(), ...(bdShelfOf ? [bdShelfOf] : [])])].flatMap(course =>
                             (course === bdShelfOf ? bdPaperList() : BK.papers.get(course)?.papers || []).map(p => ({ course, title: p.title, snap: p.snap }))),
                           sets: [...BK.sets.values()].map(({ course, id, run }) => ({ course, id, run })),
-                          ink: [...BK.ink.values()].filter(r => r.run == null).map(({ course, id, strokes }) => ({ course, id, strokes })),
+                          ink: [...BK.ink.values()].filter(r => r.run == null).map(({ course, id, ms, strokes }) => ({ course, id, ...(ms ? { ms } : {}), strokes })),
                           assets: {} });
 const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
 async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: paper.js), other, courses, sets, drawings}
