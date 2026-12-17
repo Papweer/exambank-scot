@@ -1,9 +1,9 @@
 // Drawing on a question: its Draw button floats in a corner of the question's area (Practice's question, a question's
 // page, Browse's window) and opens a short bar of tools there. While it is open a finger and the mouse draw on any
 // question sheet of the page (ui.js marks them, data-q); a pencil's first touch makes the pencil draw and fingers
-// scroll and zoom (a palm's stroke just before it removed), and the bar then has a More menu with a switch for drawing with a finger. A
-// stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the part as parts are
-// shown or hidden. Ink lives for the visit, Practice's apart from Browse's and a question's page's.
+// scroll and zoom (a palm's stroke just before it removed), and the bar then has a More menu with a switch for drawing
+// with a finger. A stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the
+// part as parts are shown or hidden. Ink lives for the visit, Practice's apart from Browse's and a question's page's.
 const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ffb35c"] };
 INK_COLOURS.text = INK_COLOURS.pen;
 // (pt, as the question is printed: a line's width, a text's size; the eraser's radius in px on the screen, whatever the zoom)
@@ -275,8 +275,11 @@ document.addEventListener("pointerdown", ev => {           // (after zoom.js's: 
     if (inkG?.type === "touch") inkEnd(false);             // (a second finger: a pinch or a scroll, not a stroke)
     if (inkG || zgTouches.size > 1) return;
     if (!inkFingers()) { if (INK.tool !== "text") return; passive = true; }   // (a finger's tap still places a text; its drag scrolls)
-  } else if (ev.pointerType === "mouse" && ev.button !== 0) return;
-  else if (inkG?.type === "touch") inkEnd(false);         // (a palm's stroke as the pencil comes down)
+  } else {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (inkG?.type === "touch") inkEnd(false);             // (a palm's stroke as the pencil comes down)
+    if (inkG) return;                                      // (the mouse as the pencil draws, or the pencil as the mouse does)
+  }
   if (!passive) {
     ev.preventDefault();
     ev.stopPropagation();                                  // (not zoom.js's drag of a zoomed question)
@@ -367,7 +370,7 @@ function inkCard() {
     : sizes("Width", ["Extra thin", "Thin", "Medium", "Thick", "Extra thick"], glyph)}</div>`;
 }
 document.addEventListener("click", ev => {
-  const b = ev.target.closest?.("[data-ink]");
+  const b = ev.target.closest?.(".ink-anchor [data-ink]");   // (not a card's picture, data-ink too)
   if (b && inkG?.type === "pen") return;                 // (a palm on the bar as the pencil draws)
   if (!b) { if (INK.card && !ev.target.closest?.(".ink-anchor")) { INK.card = false; inkBar(); } return; }
   const v = b.dataset.v;
@@ -419,5 +422,7 @@ function inkMount() {
   }
 }
 let inkSoon = 0;
-new MutationObserver(() => { inkSoon ||= requestAnimationFrame(inkMount); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(recs => {                             // (not the ink's own changes: its strokes, texts and bar)
+  if (!inkSoon && recs.some(r => !r.target.closest?.(".ink, .ink-tx, .ink-edit, .ink-anchor"))) inkSoon = requestAnimationFrame(inkMount);
+}).observe(document.body, { childList: true, subtree: true });
 onRoute(() => { inkTextDone(); INK.open = false; INK.card = false; inkEnd(false); inkOn(); });
