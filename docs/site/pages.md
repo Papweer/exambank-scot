@@ -155,8 +155,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   area is at least as tall as the bar.
 - **The bar:** Pen, Highlighter, Text, Eraser, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes) and three
-  sizes. More holds Clear all (on a Practice paper, every question's, undone as one step) and Draw with finger once a
-  pencil has been seen. Ctrl+Z and Ctrl+Shift+Z undo and redo.
+  sizes. More holds Clear all (on a Practice paper, every question's, undone as one step), Draw with finger once a
+  pencil has been seen, and in Practice Open answer spaces (kept in the browser, `ink-spaces`). Ctrl+Z and Ctrl+Shift+Z undo and redo.
 - **Input:** a finger and the mouse draw on any question or marking scheme sheet of the page (`.sheet[data-q]`, set
   by `sheetInto`; a scheme's also has `data-ms`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
@@ -170,7 +170,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   each slice a frame of its own (`a`, `a@1`…), so a stroke moves with what it's drawn on. While drawing is open, every
   answer space is open as printed (`drawQuestion`'s `spaces`): a part's own, a question's of one part, and those inside
   a piece, with their ruling (`bdSpaceInk`) and note. Closed, a space stays open while the frame above it has ink
-  reaching below the frame's foot (`inkBelow`). Opening or closing drawing (the `inkopen` event) draws the questions
+  reaching below the frame's foot (`inkBelow`). With Open answer spaces off (`INK.spaces`), drawing shows the spaces
+  as closed does, and a space closes as its drawing is erased (the `inkchange` event). Opening or closing drawing (the `inkopen` event) draws the questions
   with spaces again and keeps the part at the top of the view where it is on the screen. A course answered on lined
   paper (`bdLined`) has no printed spaces, so each marked part gets 3 ruled lines a mark, a page at most
   (`bdLinedSpace`). An essay gets none: a question marked by criteria, or a part worth more than 12 marks.

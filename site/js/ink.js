@@ -11,7 +11,7 @@ INK_COLOURS.text = INK_COLOURS.pen;
 const INK_WIDTHS = { pen: [.7, 1.2, 1.8, 2.8, 4.2], hl: [6, 9, 13, 18, 24], text: [9, 11, 13, 16, 20], erase: [5, 10, 18] };
 const INK_AREAS = [[".b-modal .b-desk", "tr"], [".pr-one .pr-scroll", "br"], [".pr-paper", "br"], [".qmain > .desk", "br"]];
 const INK = { open: false, tool: "pen", pen: { c: 1, w: 2 }, hl: { c: 0, w: 2 }, text: { c: 0, w: 2 }, erase: { w: 1 }, emode: "part",
-              pencil: false, finger: false, card: false, area: null, corner: "br", anchor: null, ring: null, last: null, edit: null };
+              pencil: false, finger: false, spaces: store.get("ink-spaces", true), card: false, area: null, corner: "br", anchor: null, ring: null, last: null, edit: null };
 const inks = new Map();                                    // (a question's ink: its strokes and texts, and what undo and redo step through)
 let inkSeq = 0;
 const inkFingers = () => !INK.pencil || INK.finger;
@@ -115,6 +115,7 @@ function inkFlush() {
     bkSetInk(key, strokes.length ? { key, course, id, ...(run != null ? { run } : {}), ...(ms ? { ms } : {}), format: 1, strokes } : null, false);
   }
   inkDirty.clear();
+  dispatchEvent(new Event("inkchange"));
 }
 function inkHeard(key) {                                   // (changed elsewhere: another tab, a backup, a question deleted)
   const ink = inks.get(key);
@@ -434,7 +435,7 @@ function inkBar() {
   INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
 }
 const inkDrawn = () => $$(".sheet[data-q]", INK.area).map(inkOf).filter(ink => ink.strokes.length);   // (the area's: a paper's every question)
-const inkMore = () => `<div class="pop ink-card">${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
+const inkMore = () => `<div class="pop ink-card">${state.page === "practice" ? switchHtml('data-ink="spaces"', INK.spaces, "Open answer spaces") : ""}${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
   <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${inkDrawn().length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
 function inkCard() {
   const t = INK.tool, { c, w } = INK[t];
@@ -465,6 +466,7 @@ document.addEventListener("click", ev => {
     case "emode": INK.emode = v; break;
     case "more": INK.card = INK.card !== "more" && "more"; break;
     case "finger": INK.finger = b.checked; break;
+    case "spaces": INK.spaces = b.checked; store.set("ink-spaces", INK.spaces); inkOn(); return dispatchEvent(new Event("inkopen"));
     case "undo": case "redo": return inkUndo(b.dataset.ink === "redo");
     case "clear": {
       const [ink, ...rest] = inkDrawn(), clear = i => ({ add: [], del: [...i.strokes] });
