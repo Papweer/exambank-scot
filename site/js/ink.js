@@ -58,11 +58,12 @@ function inkDraw(sheet) {
     .map(s => `<div class="ink-text" data-n="${s.n}" style="${inkTextCss(s.pts[0], at[s.key], s.c, s.w)}">${esc(s.text)}</div>`).join("");
 }
 
-// ---------- undo and redo: each step strokes added and strokes removed ----------
-function inkApply(ink, { add, del }, back = false) {
+// ---------- undo and redo: each step strokes added and strokes removed, and other questions' with them (Clear all) ----------
+function inkApply(ink, { add, del, also = [] }, back = false) {
   const [plus, minus] = back ? [del, add] : [add, del];
   ink.strokes = [...ink.strokes.filter(s => !minus.includes(s)), ...plus].sort((a, b) => a.n - b.n);
   ink.v++;
+  for (const [i, step] of also) inkApply(i, step, back);
 }
 function inkDo(ink, step) {
   if (!step.add.length && !step.del.length) return;
@@ -351,12 +352,9 @@ function inkBar() {
   if (card) card.style.top = `${clamp(b.offsetTop + b.offsetHeight / 2 - card.offsetHeight / 2, 0, a.firstElementChild.offsetHeight - card.offsetHeight)}px`;
   INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
 }
-function inkShown() {                                     // (the question of the area most in view: one of a paper's several)
-  const seen = s => { const r = s.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); };
-  return $$(".sheet[data-q]", INK.area).reduce((a, s) => !a || seen(s) > seen(a) ? s : a, null);
-}
-const inkMore = (s = inkShown()) => `<div class="pop ink-card">${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
-  <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${s && inkOf(s).strokes.length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
+const inkDrawn = () => $$(".sheet[data-q]", INK.area).map(inkOf).filter(ink => ink.strokes.length);   // (the area's: a paper's every question)
+const inkMore = () => `<div class="pop ink-card">${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
+  <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${inkDrawn().length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
 function inkCard() {
   const t = INK.tool, { c, w } = INK[t];
   const sizes = (label, names, glyph) => `<div class="tabs full" role="radiogroup" aria-label="${label}">${INK_WIDTHS[t].map((n, k) =>
@@ -387,7 +385,12 @@ document.addEventListener("click", ev => {
     case "more": INK.card = INK.card !== "more" && "more"; break;
     case "finger": INK.finger = b.checked; break;
     case "undo": case "redo": return inkUndo(b.dataset.ink === "redo");
-    case "clear": { const s = inkShown(), ink = s && inkOf(s); INK.card = false; if (ink?.strokes.length) { const step = { add: [], del: [...ink.strokes] }; inkApply(ink, step); inkDo(ink, step); } return inkRedraw(); }
+    case "clear": {
+      const [ink, ...rest] = inkDrawn(), clear = i => ({ add: [], del: [...i.strokes] });
+      INK.card = false;
+      if (ink) { const step = { ...clear(ink), also: rest.map(i => [i, clear(i)]) }; inkApply(ink, step); inkDo(ink, step); }
+      return inkRedraw();
+    }
   }
   inkOn();
 });
