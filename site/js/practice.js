@@ -273,9 +273,9 @@ function paintDesk(desk, q) {
   if (kind === "q") sheetsWidth();
   if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
 }
-// Draw opened or closed, or Open answer spaces switched: the questions drawn again with their answer spaces opened or
+// Draw opened or closed, or Expand answer spaces switched: the questions drawn again with their answer spaces opened or
 // closed, the part at the top of the view kept where it is on the screen (one looked into as its space closes: what is
-// under it, moved up). With Open answer spaces off, a space closes as its drawing is erased
+// under it, moved up). With Expand answer spaces off, a space closes as its drawing is erased
 const hasSpaces = q => bdLined() ? !q.criteria : !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
 const qDesks = () => state.page === "practice" ? $$('.pr-desk.drawn:is([data-draw="q"], [data-draw="part"])') : [];
 addEventListener("inkopen", () => respace(qDesks().filter(d => hasSpaces(C.q[PR.run.items[+d.dataset.i].id] || {}))));

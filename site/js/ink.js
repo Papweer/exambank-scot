@@ -435,7 +435,7 @@ function inkBar() {
   INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
 }
 const inkDrawn = () => $$(".sheet[data-q]", INK.area).map(inkOf).filter(ink => ink.strokes.length);   // (the area's: a paper's every question)
-const inkMore = () => `<div class="pop ink-card">${state.page === "practice" ? switchHtml('data-ink="spaces"', INK.spaces, "Open answer spaces") : ""}${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
+const inkMore = () => `<div class="pop ink-card">${state.page === "practice" ? switchHtml('data-ink="spaces"', INK.spaces, "Expand answer spaces") : ""}${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
   <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${inkDrawn().length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
 function inkCard() {
   const t = INK.tool, { c, w } = INK[t];
