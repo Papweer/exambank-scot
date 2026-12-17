@@ -409,6 +409,9 @@ body.sheet-open { overflow: hidden; }
 .sp-frame > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -36px 6px; }   /* (in view as its panel or the page scrolls) */
 .sp-scroll { overflow: auto hidden; padding: 10px; margin: -10px; }   /* (across: its pages' edges' room inside it) */
 .src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; background: none; border-radius: 0; }   /* (a source, drawn as a question is: app.js fillSource) */
+:is(.b-sheets-body, .pr-sheets-body) > .src-desk { flex: 1 0 auto; }   /* (down to its panel's foot, the room under the last source its frame's) */
+.src-desk > .zm-view { flex: none; }
+.src-desk > .zm-view:not(:has(~ .zm-view)) { flex: 1 0 auto; }
 .zm-on, .sp-drag.sp-zoomed { cursor: grab; }
 .desk > .zm-reset { position: sticky; top: 6px; right: auto; order: -1; align-self: flex-end; margin: 6px 6px calc(-36px - var(--gap)) 0; }   /* (a question's: at its
    top right, taking no room, held in view as what scrolls it, a window or a panel, goes down it) */

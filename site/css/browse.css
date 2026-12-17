@@ -190,6 +190,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-acts .btn { box-shadow: var(--shadow-paper); }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
 .b-pv-sheets { display: flex; flex-direction: column; gap: 10px; }
+.b-pv-sheets > .b-sheets-body { flex: 1 0 auto; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
 /* a phone: the window fills the screen between the bars, its question as wide as the screen allows */
 @container app (max-width: 719px) {
