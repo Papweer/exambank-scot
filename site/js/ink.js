@@ -5,7 +5,7 @@
 // a finger. A stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the
 // part as parts are shown or hidden. A question's ink is kept in this browser (bank.js's drawings database), and
 // Practice's apart from it, with the set in hand.
-const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ffb35c"] };
+const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ff6b6b"] };
 INK_COLOURS.text = INK_COLOURS.pen;
 // (pt, as the question is printed: a line's width, a text's size; the rubber's radius in px on the screen, whatever the zoom)
 const INK_WIDTHS = { pen: [.7, 1.2, 1.8, 2.8, 4.2], hl: [6, 9, 13, 18, 24], text: [9, 11, 13, 16, 20], erase: [5, 10, 18] };
@@ -438,7 +438,7 @@ function inkBar() {
   const a = INK.anchor;
   if (!a) return;
   const last = INK.last, was = $(".ink-card", a)?.dataset.of, of = INK.card === "more" ? "more" : INK.tool;
-  const btn = (act, ic, name, { v, on, ok = true, dot } = {}) => `<button class="iconbtn ink-t" data-ink="${act}"${v ? ` data-v="${v}"` : ""} aria-label="${name}" title="${name}"${on == null ? "" : ` aria-pressed="${on}"`}${ok ? "" : " disabled"}>${icon(ic)}${dot ? `<i style="background:${dot}"></i>` : ""}</button>`;
+  const btn = (act, ic, name, { v, on, ok = true, dot } = {}) => `<button class="iconbtn ink-t" data-ink="${act}"${v ? ` data-v="${v}"` : ""} aria-label="${name}" title="${name}"${on == null ? "" : ` aria-pressed="${on}"`}${ok ? "" : " disabled"}>${icon(ic)}${dot ? `<svg class="ink-tdot" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="var(--base)"/><circle cx="11" cy="11" r="8" fill="${dot}"/></svg>` : ""}</button>`;
   const tool = (v, ic, name) => btn("tool", ic, name, { v, on: INK.tool === v, dot: INK_COLOURS[v]?.[INK[v].c] });
   const sep = '<span class="ink-sep"></span>';
   let items = [iconbtn("draw", "Draw", 'data-ink="open"')];

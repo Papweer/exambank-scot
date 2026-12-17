@@ -32,7 +32,7 @@
            background: var(--base); box-shadow: var(--shadow-pop); }
 .ink-t { position: relative; }
 .ink-t[aria-pressed="true"], .ink-t[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); }
-.ink-t > i { position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--base); }
+.ink-t > .ink-tdot { position: absolute; right: 1.5px; bottom: 1.5px; width: 11px; height: 11px; }   /* (an SVG: the dot and its ring one drawing, centred at any zoom) */
 .ink-sep { height: 1px; margin: 3px 4px; background: var(--surface1); }
 .pop.ink-card { position: absolute; right: calc(100% + 8px); display: grid; gap: 6px; width: max-content; min-width: 0; max-height: none; overflow: visible; }
 .ink-open .pr-scroll > .pr-qs { padding-inline: calc(var(--ctl) + 20px); }   /* (the wording at the question's foot clear of the bar) */
