@@ -172,6 +172,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-also { color: var(--subtext0); font-size: .88em; }
 .b-pv-head .b-tagrow { max-height: none; }                                  /* (the window: every tag, wrapped) */
 .b-modal-box .desk { padding: 16px 10px; }
+.b-modal-box .desk > .zm-reset { align-self: flex-start; margin: 6px 0 calc(-36px - var(--gap)) 6px; }   /* (at the left: the Draw button is at the right) */
 .b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
 @container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (narrow: its icons, named on hover) */
 /* Question and Marking scheme at the question's foot's left, Open in new tab and Add to paper at the window's foot's

@@ -167,6 +167,7 @@ bundled as `CORE`.
 | `ui.js` | Helpers, icons, buttons, toasts and dialogs; `drawQuestion`, `drawScheme`, `fillSlots`, `sheet`, `scaleBox`; `QS_WORDS`, `ADAPTED`, `creditsOf` |
 | `app.js` | The course, loading, labels, sections, the practice record, sheets, thumbnails, share codes, routing |
 | `zoom.js` | [Zoom and full screen](pages.md#zoom-and-full-screen-zoomjs) |
+| `ink.js` | [Drawing on a question](pages.md#drawing-on-a-question-inkjs) |
 | `edmaths.js` | MathJax and MathLive; typesetting |
 | `profiles.js` | `BASE`, `FAMILIES`, `profileOf`, `CV_FIELDS`, kinds' names |
 | `bank.js` | Your questions and papers in IndexedDB; bank files |

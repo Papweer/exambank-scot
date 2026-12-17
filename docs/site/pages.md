@@ -126,7 +126,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   scrolling, so a finger's keeps its momentum; the mouse drags it both ways. While a touch screen's pinch goes on, the
   box is moved down by a `translate` in place of a scroll, and the page or panel scrolls once at its end (`zmLand`):
   Safari fights a scroll made while the fingers are down. At its size, the box is not scrolled across. Back to its size
-  is at its top right, outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A
+  is at its top right (in Browse's window, its top left), outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A pinch ending within 6 % of its size goes back to it (a two-finger scroll's wobble). A
   mouse's double click zooms in or back, but on words or a formula, which it selects; a double tap zooms nothing.
   At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
   is zoomed by CSS `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
@@ -146,6 +146,26 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   the root), with the browser's full screen where it has one, but not on an iPad or an iPhone (`fsApple`): Safari's,
   left, leaves a strip at the screen's top and foot, and an upward scroll leaves it. It ends with the button, Esc, or
   leaving the page.
+
+### Drawing on a question (`ink.js`, `ink.css`)
+
+- **The Draw button** floats in a corner of the question's area (`INK_AREAS`): at the foot's right in Practice and on
+  a question's page, at the top right in Browse's window. It's sticky in that area. Its height (`--ink-h`, set on the
+  area) is cancelled by a negative margin, so it takes no room; while drawing is open (`.ink-open` on the root), the
+  area is at least as tall as the bar.
+- **The bar:** Pen, Highlighter, Text, Eraser, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
+  card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes), three sizes
+  and Clear all. More, shown once a pencil has been seen, holds Draw with finger. Ctrl+Z and Ctrl+Shift+Z undo and redo.
+- **Input:** a finger and the mouse draw on any question sheet of the page (`.sheet[data-q]`, set by `sheetInto`). A
+  pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
+  begun in the last second (a palm). Safari's scroll under the pencil is stopped by cancelling its `touchstart`. Taps
+  on the bar while the pencil draws are ignored. The Text tool places a text with a tap; a tap edits it and a drag
+  moves it.
+- **The ink** is an SVG (`.ink`) and the texts (`.ink-tx`) inside the question's scaled box, so it zooms with the
+  question. A stroke or a text belongs to the part it starts on, in that part's own points, so showing or hiding parts
+  doesn't move it. It's kept for the visit only (`inks`, by question; Practice's apart, `inkKey`). The card pictures in
+  Browse and My library show it (`data-ink`, app.js).
+- **The icons** of the drawing tools are Phosphor's (`phosphor()` in ui.js), drawn as heavy as the site's Tabler icons.
 
 ## The site's start page
 

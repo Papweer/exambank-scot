@@ -99,7 +99,9 @@ const loadFile = (tag, props) => new Promise((ok, fail) => {
 const loadScript = src => once(fileLoads, src, () => loadFile("script", { src }));
 const loadStyle = href => once(fileLoads, href, () => loadFile("link", { rel: "stylesheet", href }));
 
-// the site's icons: Tabler's (@tabler/icons, outline), a few the site's own
+// a Phosphor icon (@phosphor-icons/core, regular: filled shapes on 256 units), drawn as heavy as the others
+const phosphor = d => `<g transform="scale(.09375)" fill="currentColor" stroke-width="2.1"><path d="${d}"/></g>`;
+// the site's icons: Tabler's (@tabler/icons, outline), the drawing tools' Phosphor's, a few the site's own
 const ICONS = {
   browse: '<path d="M11 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M18.5 18.5l2.5 2.5"/><path d="M4 6h16"/><path d="M4 12h4"/><path d="M4 18h4"/>',
   practice: '<path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>',
@@ -119,6 +121,10 @@ const ICONS = {
   subadd: '<path d="M6 6v6a3 3 0 0 0 3 3h10l-4 -4m0 8l4 -4"/>',   // (a sub-part: in under it)
   eyeoff: '<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/>',
   edit: '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
+  draw: '<circle cx="12" cy="12" r="9"/><path d="M7.5 19.8V16.5L12 6.75l4.5 9.75v3.3"/><path d="M9.58 12h4.84"/>',   // (Phosphor's pencil-circle, its pencil simpler)
+  pen: phosphor("M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"),
+  highlight: phosphor("M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.19-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM93.84,206.85l-55-18.35L88,139.31,124.69,176ZM152,180.69,83.31,112,104,91.31,172.69,160Z"),
+  erase: phosphor("M225,80.4,183.6,39a24,24,0,0,0-33.94,0L31,157.66a24,24,0,0,0,0,33.94l30.06,30.06A8,8,0,0,0,66.74,224H216a8,8,0,0,0,0-16h-84.7L225,114.34A24,24,0,0,0,225,80.4ZM108.68,208H70.05L42.33,180.28a8,8,0,0,1,0-11.31L96,115.31,148.69,168Zm105-105L160,156.69,107.31,104,161,50.34a8,8,0,0,1,11.32,0l41.38,41.38a8,8,0,0,1,0,11.31Z"),
   grip: '<path d="M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
   more: '<path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
   download: '<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/>',
@@ -460,7 +466,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   });
   cutLine();
   el.style.width = `${w}px`;
-  return { el, w, h, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn), dated: C.byId[q.id]?.dated_note };
+  return { el, w, h, id: q.id, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn), dated: C.byId[q.id]?.dated_note };
 }
 // a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
 function drawSource(q, key) {
@@ -489,7 +495,8 @@ document.addEventListener("click", ev => {
 // what has changed since a question's answers were written (its `dated_note`); its credits under the sheet
 function sheetInto(desk, d, opts) {
   if (d.dated) desk.insertAdjacentHTML("beforeend", `<div class="q-dated">${icon("info")}<span>${esc(d.dated)}</span></div>`);
-  desk.appendChild(sheet(d, opts));
+  const s = desk.appendChild(sheet(d, opts));
+  if (d.id) s.dataset.q = d.id;                            // (a question's, which can be drawn on: ink.js)
   if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
 }
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the

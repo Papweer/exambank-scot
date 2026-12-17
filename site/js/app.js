@@ -546,7 +546,10 @@ const thumbObserver = new IntersectionObserver(entries => {
       const keep = box.dataset.keep?.split(" ") || null;    // (data-keep: the parts drawn, as Browse's filters leave them)
       const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}|${box.dataset.keep || ""}`;   // (yours: as last saved)
       let s = thumbs.get(key);
-      if (!s || s.isConnected) s = sheet(drawQuestion(q, { marks: false, keep }), { pad: 16, pref: 99, cls: "thumb-sheet" });
+      if (!s || s.isConnected) {
+        s = sheet(drawQuestion(q, { marks: false, keep }), { pad: 16, pref: 99, cls: "thumb-sheet" });
+        s.dataset.ink = id;                                // (its drawing shown on it: ink.js)
+      }
       box.appendChild(s);
       keepThumb(key, s);
       fitThumb(box);

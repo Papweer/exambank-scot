@@ -237,7 +237,7 @@ zoomable({ find: docOf,
 zoomable({ find: zmAreaAt,
   begin: (v, at) => ({ v, k0: v.k, p: zmUnder(v, at) }),
   live: (g, f, at) => { zmTo(g.v, g.k0 * f, g.p, at, zoomPinch()); return g.v.k / g.k0; },
-  end: g => zmLand(g.v) });
+  end: g => { zmLand(g.v); if (g.v.k > 1.001 && g.v.k < 1.06) { g.v.k = 1; zmWrite(g.v); } } });   // (a two-finger scroll, its pinch's wobble undone)
 
 // ---------- dragging what is zoomed by the mouse: a question, and a sheet that moves (.sp-drag); a finger scrolls them as
 // ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the question's, so a drag

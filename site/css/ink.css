@@ -1,0 +1,47 @@
+/* Drawing on a question (ink.js): the Draw button and its bar, floating in a corner of the question's area as the site's
+   other floating bars do, and the ink and texts over a sheet's content */
+.ink, .ink-tx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; }
+.ink { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ink-hl { opacity: .45; mix-blend-mode: multiply; }   /* (a highlighter's strokes not darker where they cross; the words through them) */
+.ink-text { position: absolute; padding: 1px 2px; font-family: var(--font); font-weight: 450; line-height: 1.25; white-space: pre; }
+.ink-edit { z-index: 6; min-width: 6px; outline: 1px dashed var(--accent); outline-offset: 1px; pointer-events: auto; cursor: text;
+            -webkit-user-select: text; user-select: text; caret-color: currentColor; }
+.ink-edit:focus-visible { outline: 1px dashed var(--accent); }
+.ink-open .sheet[data-q] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+[data-ink-tool="text"] .sheet[data-q] { cursor: text; }
+[data-ink-tool="erase"] .sheet[data-q] { cursor: none; }
+.ink-finger .sheet[data-q] { touch-action: none; }
+.ink-ring { position: fixed; left: 0; top: 0; z-index: var(--z-float); border: 1.5px solid rgba(29, 29, 31, .7); border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .85); pointer-events: none; }
+.ink-ring[hidden] { display: none; }
+
+/* The bar sticky in its area's corner (in view as the area, the window or the page scrolls, never out of the area), over
+   the question: as tall as it is, its margin taking that back (and the area's gap), so it takes no room */
+.ink-anchor { position: sticky; z-index: 6; align-self: flex-end; height: var(--ink-h, 0px); margin-right: 4px; --ink-gap: var(--gap); }   /* (its height the bar's as last measured: a new bar not moving the area before its margin follows) */
+.pr-scroll > .ink-anchor { --ink-gap: 0px; }
+.pr-paper > .ink-anchor { --ink-gap: var(--gap-lg); }
+.ink-anchor[data-corner="br"] { bottom: calc(16px + var(--bottom-h, 0px)); margin-top: calc(-1 * var(--ink-h, 0px) - var(--ink-gap)); }
+.ink-anchor[data-corner="tr"] { top: 16px; order: -1; margin-bottom: calc(-1 * var(--ink-h, 0px) - var(--ink-gap)); }
+.ink-open .desk > :has(+ .ink-anchor[data-corner="br"]) { margin-bottom: auto; }   /* (a short question's area made taller: the bar at its foot) */
+.app:has(.pr-timer) .ink-anchor[data-corner="br"] { bottom: calc(76px + var(--bottom-h, 0px)); }   /* (a paper's clock, fixed at the corner) */
+@container app (max-width: 719px) { .app:has(.pr-timer) .ink-anchor[data-corner="br"] { bottom: calc(16px + var(--bottom-h, 0px)); } }   /* (no clock in the corner) */
+.ink-open :has(> .ink-anchor[data-corner="br"]) { min-height: calc(var(--ink-h) + 76px); }   /* (a short question's area as tall as the open bar, a zoomed */
+.ink-open :has(> .ink-anchor[data-corner="tr"]) { min-height: calc(var(--ink-h) + 32px); }   /*  question's badge clear of it) */
+.ink-open .b-modal .b-desk { flex-shrink: 0; }   /* (its min-height not letting it shrink past its question in the window) */
+.ink-bar { display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--surface1); border-radius: calc(var(--r-btn) + 4px);
+           background: var(--base); box-shadow: var(--shadow-pop); }
+.ink-t { position: relative; }
+.ink-t[aria-pressed="true"], .ink-t[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); }
+.ink-t > i { position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--base); }
+.ink-sep { height: 1px; margin: 3px 4px; background: var(--surface1); }
+.pop.ink-card { position: absolute; right: calc(100% + 8px); display: grid; gap: 6px; width: max-content; min-width: 0; max-height: none; overflow: visible; }
+.ink-open .pr-scroll > .pr-qs { padding-inline: calc(var(--ctl) + 20px); }   /* (the wording at the question's foot clear of the bar) */
+.ink-card > .switch { padding-right: 3px; }   /* (the off track as pale as the card: its knob, 3px in, reads as the edge) */
+.ink-dots { display: flex; }
+.ink-dot { display: grid; place-items: center; width: var(--ctl); height: var(--ctl); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.ink-dot i { width: 20px; height: 20px; border-radius: 50%; }
+.ink-dot[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--accent); }
+.ink-w { display: block; width: 22px; border-radius: 9px; background: currentColor; }
+.ink-sz { display: block; border: 1.5px solid currentColor; border-radius: 50%; }
+.ink-a { font-weight: 600; line-height: 1; }
+@media print { .ink-anchor, .ink-ring { display: none; } }
