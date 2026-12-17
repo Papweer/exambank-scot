@@ -35,13 +35,20 @@ const bdObs = new ResizeObserver(() => { if (!BD.stretch) bdFit(); });   // (a s
 // then drawn at the new size, the pages' point it started on (bdPointAt) put back under the pointer or the fingers, so
 // a long pinch gathers no rounding of the scroll
 const BD_ZMIN = 0.3, BD_ZMAX = 3;
+function bdScroller(el, axis) {                            // what scrolls the pages across or down
+  for (el = el.parentElement; el; el = el.parentElement) {
+    const o = getComputedStyle(el)[axis === "x" ? "overflowX" : "overflowY"];
+    if (/auto|scroll/.test(o) && (axis === "x" || el.scrollHeight > el.clientHeight)) return el;
+  }
+  return document.scrollingElement;
+}
 const bdPointAt = (sheets, [x, y]) => { const r = sheets.getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z]; };   // (in pt)
 function bdZoomAt(sheets, at, zoom, p = bdPointAt(sheets, at)) {   // zoomed, the pages' point p at a point of the screen
   BD.zoom = clamp(zoom, BD_ZMIN, BD_ZMAX);
   bdFit();
   const r = sheets.getBoundingClientRect();
-  docScroller(sheets, "x").scrollLeft += r.left + p[0] * BD.z - at[0];
-  docScroller(sheets, "y").scrollTop += r.top + p[1] * BD.z - at[1];
+  bdScroller(sheets, "x").scrollLeft += r.left + p[0] * BD.z - at[0];
+  bdScroller(sheets, "y").scrollTop += r.top + p[1] * BD.z - at[1];
 }
 const bdSheetsAt = t => state.page === "build" && t.closest?.(".bd-sheets");
 zoomable({ find: bdSheetsAt,                               // (zoom.js: stretched as it goes, about its pages' point, drawn at the end)
@@ -665,7 +672,7 @@ function bdSwapView(change) {
   change();
   redraw();
   const now = id && $(`${pick.replace("[data-item]", `[data-item="${id}"]`)}`), sheets = $(".bd-sheets");
-  if (now && sheets) docScroller(sheets, "y").scrollTop += now.getBoundingClientRect().top - top;
+  if (now && sheets) bdScroller(sheets, "y").scrollTop += now.getBoundingClientRect().top - top;
 }
 
 // ---------- the page ----------

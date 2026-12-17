@@ -517,7 +517,7 @@ def write_supps(course, data, out, off=(), gone=()):
                 text, view = (None, None) if hid else (copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem))
                 url = lambda n: res_url(course, out, n)
                 if view:                                  # (a large picture's pixels across the page as shown: how far
-                    pw, ph = picture_px(out / name)       #  it zooms, zoom.js docMax)
+                    pw, ph = picture_px(out / name)       #  it zooms, zoomview.js frSheet)
                     across = round((crop[3] - crop[1]) * ph if (pg["turn"] or 0) % 180 else (crop[2] - crop[0]) * pw)
                 pages.append({"src": url(view or name), **({"full": url(name), "px": across} if view else {}), **({"text": text} if text else {}),
                               "crop": [round(v, 4) for v in crop], **({"page": pg["page"]} if "page" in pg else {}),

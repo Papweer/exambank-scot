@@ -846,7 +846,7 @@ function sheetsWidth() {
   if (!qs.length) return;
   const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - roomOf(q.parentElement) + q._fit.w * z(q)));
   const room = box.getBoundingClientRect().right - at.left - need - parseFloat(getComputedStyle(col).getPropertyValue("--gutter"));
-  const most = Math.max(...s.pages.map(p => p.w)) * z(qs[0]) + box.offsetWidth - $(".sp-scroll", box).clientWidth;
+  const most = Math.max(...s.pages.map(sheetPt)) * z(qs[0]) + box.offsetWidth - $(".sp-scroll", box).clientWidth;
   root.setProperty("--pr-sheet-fit", `${Math.floor(Math.min(room, most))}px`);
 }
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of

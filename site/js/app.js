@@ -409,8 +409,8 @@ const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[
 // A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
 // from build.py), the image moved and scaled inside a box of the crop's shape.
 // A page printed turned (a landscape drawing on a portrait page: its turn, the degrees clockwise to read it) is shown
-// upright, its box the crop's shape turned. The pages zoom together, as a PDF reader's do (zoom.js: .sp-doc, its width
-// the zoom, Back to its size at its top right). Over each page, its text where it has a layer (sheetText). A page that
+// upright, its box the crop's shape turned. The pages zoom together in their frame, as a PDF reader's do (zoomview.js
+// frSheet). Over each page, its text where it has a layer (sheetText). A page that
 // is a large picture (an Ordnance Survey map) is drawn from a smaller copy until it is drawn larger (fullCheck).
 const sheetImg = (s, { src, full, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
   <img src="${src}"${full ? ` data-full="${full}"` : ""} alt="${text ? "" : `${esc(s.title)}, page ${k + 1}`}" loading="lazy">${text ? `<div class="sp-text" data-text="${text}"></div>` : ""}</div>`;
@@ -420,7 +420,7 @@ const fullObs = new ResizeObserver(es => { for (const en of es) fullCheck(en.tar
 document.addEventListener("load", ev => { if (ev.target.dataset?.full) fullCheck(ev.target); }, true);
 function fullCheck(img) {
   const url = img.dataset.full;
-  if (!url || !img.naturalWidth || img.clientWidth * devicePixelRatio <= img.naturalWidth * 1.1) return;
+  if (!url || !img.naturalWidth || img.getBoundingClientRect().width * devicePixelRatio <= img.naturalWidth * 1.1) return;   // (as drawn: zoomed, by a transform)
   delete img.dataset.full;
   fullObs.unobserve(img);
   const big = new Image();
@@ -438,30 +438,32 @@ const textObs = new IntersectionObserver(es => { for (const en of es) if (en.isI
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
   for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l);
   for (const img of n.querySelectorAll("img[data-full]")) fullObs.observe(img);
-  for (const d of n.matches(".src-desk") ? [n] : n.querySelectorAll(".src-desk")) fillSource(d);
+  for (const d of n.matches(".src-stack") ? [n] : n.querySelectorAll(".src-stack")) fillSource(d);
   for (const f of n.matches(".sp-frame[data-shown]") ? [n] : n.querySelectorAll(".sp-frame[data-shown]")) fillLines(f);
 } }).observe(document.body, { childList: true, subtree: true });
-// a source's desk (sheetPages') drawn once its question is in, at the questions' zoom within its width, fitted again
-// as that changes
+// a source's sources (sheetPages'), each in its desk, drawn once their question is in, at the questions' zoom within
+// their width, fitted again as that changes
 // what is drawn in a box fitted again as the box's width changes (only then: a new scale changes its height)
 const widthFitter = () => new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
 const loadFailed = (box, what = "question") => { box.innerHTML = `<p class="hint">This ${what} failed to load.</p>`; };
 const srcObs = widthFitter();
-function fillSource(desk) {
-  const s = sourceById(desk.dataset.src);
-  if (!s || desk.firstChild) return;
+function fillSource(stack) {
+  const s = sourceById(stack.dataset.src);
+  if (!s || stack.firstChild) return;
   need([s.q]).then(() => {
-    const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]), marks = lineBoxes(JSON.parse(desk.dataset.shown || "[]"), s);
-    if (!desk.isConnected || desk.firstChild || !keys.length) return;
+    const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]), marks = lineBoxes(JSON.parse(stack.dataset.shown || "[]"), s);
+    if (!stack.isConnected || stack.firstChild || !keys.length) return;
     for (const k of keys) {                                // (one after another: SRC_STACK)
-      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0);
+      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0), desk = document.createElement("div");
       d.el.insertAdjacentHTML("beforeend", marks.filter(m => m.piece === k).map(({ rect: [a, b, c, e] }) => lineMark([(a - x0) / d.w, b / d.h, (c - x0) / d.w, e / d.h])).join(""));
+      desk.className = "desk src-desk";
+      stack.appendChild(desk);
       sheetInto(desk, d, { pad: 16 });
     }
-    fit(desk);
-    srcObs.observe(desk);
-    toLines(desk);
-  }, () => loadFailed(desk, "source"));
+    fit(stack);
+    srcObs.observe(stack);
+    toLines(stack);
+  }, () => loadFailed(stack, "source"));
 }
 // A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
 // that changes (textFit): a zoom step moves 17 boxes, not the data booklet's 4,109 words laid out again (at 2 frames a
@@ -491,16 +493,20 @@ const sheetPage = s => (pg, k) => {
   return `<div class="sp-page" style="aspect-ratio: ${turn ? 1 / aspect : aspect}${flex}">${inner}</div>`;
 };
 // a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed.
-// A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag, zoom.js); the course's keep the mouse for
-// their words. A large picture's pixels across (px) let it zoom further (zoom.js docMax). Its zoom, Back to its size,
-// is outside them, over what scrolls them across (sp-scroll), so a zoom stretching them leaves it be.
+// A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag); the course's keep the mouse for their
+// words. Their printed width (pw) is their zoom's 100 %, and a large picture's pixels across (px) let it zoom further
+// (zoomview.js frSheet).
 // Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
 // ("Source B" and its photograph's licence). On it, the lines the questions shown name (shown: [{id, keep}]: fillLines,
 // fillSource)
+const sheetPt = ({ w, size, crop: [x0, y0, x1, y1], turn }) => !size ? w || 0   // (a page's printed width as shown: its picture a point a pixel,
+  : turn % 180 ? (y1 - y0) * size[1] : (x1 - x0) * size[0];                        //  but a map's, finer: its page's size)
 const sheetPages = (s, shown = []) => { const lines = shown.length ? ` data-shown="${esc(JSON.stringify(shown))}"` : "";
-  return s.key ? `<div class="desk src-desk" data-src="${s.id}"${lines}></div>` : `<div class="sp-frame"${s.id?.startsWith("supp:") ? ` data-sheet="${s.id}"${lines}` : ""}><button class="zm-reset" data-zm="docreset" hidden title="Reset zoom"></button>
-  <div class="sp-scroll"><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
-  s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`; };
+  if (s.key) return `<div class="src-stack" data-src="${s.id}"${lines}></div>`;
+  const spread = s.spread && !s.pages.some(p => p.turn), ws = s.pages.map(sheetPt), pw = spread ? ws.reduce((a, b) => a + b, 0) : Math.max(...ws);
+  return `<div class="sp-frame"${s.id?.startsWith("supp:") ? ` data-sheet="${s.id}"${lines}` : ""}>
+  <div class="zm-view sp-scroll"><div class="zm-extent"></div><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${pw ? ` data-pw="${pw}"` : ""}${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
+  spread ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`; };
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);

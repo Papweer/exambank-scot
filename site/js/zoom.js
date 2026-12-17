@@ -1,80 +1,12 @@
-// Looking closer: a question zooms in its frame (zoomview.js), a sheet as a PDF reader does, and a view of
-// questions goes full screen.
+// Looking closer: a question or a sheet's pages zoom in their frame (zoomview.js), and a view of questions goes full
+// screen.
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-zm]");
   if (!t) return;
   const act = t.dataset.zm;
   if (act === "reset") frRest(t._zs);
-  else if (act === "docreset") { const doc = $(".sp-doc", t.parentElement), r = doc.getBoundingClientRect(); docAt(doc, [r.left, r.top], 1); }
   else if (act === "full") setFull(!fsOn());
 }, true);
-
-// ---------- a sheet zooms as a PDF reader does ----------
-// A pinch, Ctrl and the wheel, a trackpad's pinch or a mouse's double click over a sheet's pages (sheetPages' .sp-doc) makes
-// every page larger together, the doc's width its zoom (1 to 5, a map further: docMax), and its panel scrolls both
-// ways through them, the point under the fingers or the pointer staying where it is; a finger alone scrolls as ever.
-// Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is
-// dragged about by the mouse too, as a question is; the course's sheets keep the mouse for
-// their words. While a pinch or the wheel goes on, the doc is only stretched (docLive: a transform, its pages drawn
-// once and scaled, blurred a moment, as a PDF reader's), and the zoom is made once it rests (docSettle: the width, its
-// pages in view drawn sharp, its words fitted), 200 ms after the last step or as the fingers lift.
-const docOf = target => target.closest?.(".sp-doc");
-function docScroller(doc, axis) {                         // what scrolls it across (its panel) or down (its panel, or the page)
-  for (let el = doc.parentElement; el; el = el.parentElement) {
-    const o = getComputedStyle(el)[axis === "x" ? "overflowX" : "overflowY"];
-    if (/auto|scroll/.test(o) && (axis === "x" || el.scrollHeight > el.clientHeight)) return el;
-  }
-  return document.scrollingElement;
-}
-// how far a sheet zooms: five times, or a large picture (a map: 4,600-7,400 px) until one of its pixels is two CSS
-// pixels across (past 500%), 17 to 27 times in a column 540 px wide
-const docMax = doc => Math.max(5, 2 * (+doc.dataset.px || 0) / (doc.offsetWidth / (doc._k || 1)));
-function docSize(doc, k) {                                 // its width its zoom k, and its Back to its size
-  doc._k = k;
-  doc.style.width = k > 1.001 ? `${k * 100}%` : "";
-  doc.classList.toggle("sp-zoomed", k > 1.001);
-  docShow(doc, k);
-}
-const docShow = (doc, k) => {                              // its zoom shown (outside it: sheetPages' frame), Back to its size
-  const b = doc.closest(".sp-frame")?.querySelector(":scope > .zm-reset");
-  if (b) { b.hidden = k <= 1.001; b.innerHTML = docLabel(k); }
-};
-const docLabel = k => `${Math.round(k * 100)}%${icon("reset")}`;
-function docAt(doc, [cx, cy], k) {                         // to k at once, about a point on the screen
-  docSettle(doc);
-  k = clamp(k, 1, docMax(doc));
-  const r = k / (doc._k || 1);
-  if (Math.abs(r - 1) < 1e-4) return;
-  const box = doc.getBoundingClientRect();
-  docSize(doc, k);
-  docScroller(doc, "x").scrollLeft += (cx - box.left) * (r - 1);   // (what scrolls it found at its new size)
-  docScroller(doc, "y").scrollTop += (cy - box.top) * (r - 1);
-}
-const docLiveK = doc => (doc._k || 1) * (doc._live?.s || 1);   // (its zoom as shown, stretched or made)
-function docLive(doc, [fx, fy], k, [dx, dy] = [0, 0]) {    // stretched to k about a point on the screen, moved by dx, dy
-  const kc = doc._k || 1, live = doc._live ||= { s: 1, t: [0, 0] }, r = doc.getBoundingClientRect();
-  const s = clamp(k, 1, docMax(doc)) / kc;   // (its top left at r's: where it lay, moved by t)
-  live.t = [[fx, r.left, dx], [fy, r.top, dy]].map(([f, edge, d], i) => f + d - (edge - live.t[i]) - s * (f - edge) / live.s);
-  live.s = s;
-  doc.classList.add("sp-live");
-  doc.style.transform = `translate(${live.t[0]}px, ${live.t[1]}px) scale(${s})`;
-  doc.parentElement.style.minHeight = `${Math.ceil(live.t[1] + s * doc.offsetHeight)}px`;   // (what scrolls it across as tall as the
-  docShow(doc, kc * s);                                    //  stretch reaches, not cut under it; its zoom shown as it goes)
-  clearTimeout(doc._rest);
-  doc._rest = setTimeout(() => docSettle(doc), 200);
-}
-function docSettle(doc) {                                  // the zoom stretched made: the same view, drawn sharp
-  const live = doc._live;
-  if (!live) return;
-  clearTimeout(doc._rest);
-  doc._live = null;
-  doc.classList.remove("sp-live");
-  doc.style.transform = doc.parentElement.style.minHeight = "";
-  if (!doc.isConnected) return;                            // (drawn again meanwhile)
-  docSize(doc, (doc._k || 1) * live.s);
-  docScroller(doc, "x").scrollLeft -= live.t[0];           // (where it lay moved as it was stretched)
-  docScroller(doc, "y").scrollTop -= live.t[1];
-}
 
 // ---------- one zoom for every surface: a question, a sheet, the builder's pages, the editor's ----------
 // Ctrl and the wheel (a trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen
@@ -148,43 +80,23 @@ document.addEventListener("gesturechange", ev => {
   if (zg?.how === "safari") zgTo(ev.scale, [ev.clientX, ev.clientY]);
 });
 document.addEventListener("gestureend", () => { if (zg?.how === "safari") zgEnd(); });
-// a sheet stretched as it goes, its zoom made at the end; a question likewise, in its frame
-zoomable({ find: docOf,
-  begin: (doc, at) => ({ doc, k0: docLiveK(doc), m: at }),
-  live: (g, f, at) => { docLive(g.doc, g.m, g.k0 * f, [at[0] - g.m[0], at[1] - g.m[1]]); g.m = at; return docLiveK(g.doc) / g.k0; },
-  end: g => docSettle(g.doc) });
 zoomable({ find: frAreaAt, begin: frBegin, live: frStep, end: g => frEnd(g) });
 
-// ---------- dragging what is zoomed by the mouse: a question, and a sheet that moves (.sp-drag); a finger scrolls them as
-// ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the question's, so a drag
-// starts on it as on the rest; the pointer is held only once it moves, or its click would go to the question. ----------
-let zmG = null;                                            // a question dragged: its pointer, where it began and last was
-let docPan = null;                                         // a sheet dragged: its pointer, where it was and began
-const docPans = doc => !!doc && doc.classList.contains("sp-drag") && doc._k > 1.001;   // (doc: an element, or false for a finger)
+// ---------- dragging what is zoomed by the mouse: a question, and a supplementary sheet (zoomview.js frSheet); a finger
+// scrolls them as ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the
+// question's, so a drag starts on it as on the rest; the pointer is held only once it moves, or its click would go to
+// the question. ----------
+let zmG = null;                                            // a drag: its frame, pointer, where it began and last was
 document.addEventListener("pointerdown", ev => {
   if (ev.button > 0 || ev.target.closest("button:not(.q-opt), a, input, select, textarea, label, [contenteditable]")) return;
-  const pan = ev.pointerType !== "touch" && docOf(ev.target);
-  if (pan) docSettle(pan);                                 // (a zoom still stretched made first)
-  if (docPans(pan)) {                                      // (its words not selected: the drag is the sheet's)
-    docPan = { doc: pan, id: ev.pointerId, at: [ev.clientX, ev.clientY], from: [ev.clientX, ev.clientY], moved: false };
-    pan.setPointerCapture?.(ev.pointerId);
-    ev.preventDefault();
-    return;
-  }
-  const st = !docOf(ev.target) && frViewAt(ev.target);
-  if (!st?.z || ev.pointerType !== "mouse") return;
+  const st = frViewAt(ev.target);
+  if (st && zg?.how === "wheel" && zg.g.st === st) zgEnd();   // (a zoom by the wheel made first)
+  if (!st?.z || !st.drag || ev.pointerType !== "mouse") return;
   zmG = { st, id: ev.pointerId, from: [ev.clientX, ev.clientY], last: [ev.clientX, ev.clientY], moved: false, hold: !!ev.target.closest(".q-opt") };
   if (!zmG.hold) st.view.setPointerCapture?.(ev.pointerId);
   ev.preventDefault();
 });
 document.addEventListener("pointermove", ev => {
-  if (docPan?.id === ev.pointerId) {
-    docScroller(docPan.doc, "x").scrollLeft -= ev.clientX - docPan.at[0];
-    docScroller(docPan.doc, "y").scrollTop -= ev.clientY - docPan.at[1];
-    docPan.at = [ev.clientX, ev.clientY];
-    docPan.moved ||= Math.hypot(ev.clientX - docPan.from[0], ev.clientY - docPan.from[1]) > 4;
-    return;
-  }
   const g = zmG;
   if (g?.id !== ev.pointerId) return;
   const m = [ev.clientX, ev.clientY];
@@ -193,28 +105,20 @@ document.addEventListener("pointermove", ev => {
   g.last = m;
 });
 function zmUp(ev) {
-  if (docPan?.id === ev.pointerId) {
-    if (docPan.moved && ev.type === "pointerup") dragEnded();
-    docPan = null;
-  }
-  if (zmG?.id === ev.pointerId) {
-    if (zmG.moved && ev.type === "pointerup") dragEnded();
-    zmG = null;
-  }
+  if (zmG?.id !== ev.pointerId) return;
+  if (zmG.moved && ev.type === "pointerup") dragEnded();
+  zmG = null;
 }
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
 let zmTapBy = "mouse";                                     // (a touch screen's double tap zooms nothing: a pinch does)
 document.addEventListener("pointerdown", ev => { zmTapBy = ev.pointerType; }, true);
-document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (words, a
-  if (zmTapBy !== "mouse") return;
-  const doc = docOf(ev.target), v = !doc && frViewAt(ev.target);       //  question's or a sheet's: the browser's, choosing
-  if (ev.target.closest("button:not(.q-opt), a, input") || (v && ev.target.closest(".text, .maths"))   //  one, but where a drag
-      || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;                               //  moves a sheet)
-  if (!doc && !v) return;
+document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (on words the
+  if (zmTapBy !== "mouse") return;                         //  browser's, choosing one, but where a drag moves it)
+  const st = frViewAt(ev.target);
+  if (!st || ev.target.closest("button:not(.q-opt), a, input") || (ev.target.closest(st.words) && !(st.drag && st.z))) return;
   getSelection()?.removeAllRanges();
-  if (doc) docAt(doc, [ev.clientX, ev.clientY], docLiveK(doc) > 1.001 ? 1 : 2);
-  else frZoomTo(v, [ev.clientX, ev.clientY], v.z ? 0 : Math.min(2.5 * frZ0(v), ZMAX));
+  frZoomTo(st, [ev.clientX, ev.clientY], st.z ? 0 : Math.min(2.5 * frZ0(st), st.zmax));
 });
 
 // ---------- full screen ----------

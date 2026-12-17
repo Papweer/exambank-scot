@@ -171,7 +171,7 @@ web("a pinch round a question zooms the question, never the page; one started on
   assert.ok(k > 1.5, `a pinch on its desk: the question zoomed (${k})`);
 });
 
-web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together, stretched as it goes and made where the pointer is; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {
+web("a supplementary sheet: its words over the page unseen, copied as printed; its pages zoom together in their frame, by a transform as it goes, the point under the pointer kept; dragged when zoomed", { at: "n5-graphic-communication/browse" }, async page => {
   const id = await page.evaluate(() => C.entries.find(e => suppsOf(e.id).length).id);
   await go(page, ["question", id], () => document.querySelector(".q-sheets .sp-doc img"));
   await until(page, () => document.querySelector(".q-sheets .sp-text.on .sp-words > span"));
@@ -179,48 +179,43 @@ web("a supplementary sheet: its words over the page unseen, copied as printed; i
     const t = getSelection().toString(); getSelection().removeAllRanges(); return [t, getComputedStyle($(".sp-words > span", l)).color]; });
   assert.match(words, /Supplementary sheet \d/i);
   assert.equal(colour, "rgba(0, 0, 0, 0)");
-  // (while it goes on, only stretched by a transform, its width and zoom as they were; made once it rests, the point under
-  //  the pointer where it was; its zoom shown outside the pages as it goes)
+  // (while it goes on, only a transform, nothing laid out; made once it ends, the point under the pointer where it was;
+  //  its zoom shown outside the pages)
   const live = await page.evaluate(() => {
-    const d = $(".q-sheets .sp-doc"), img = $(".sp-page img", d), was = [d.offsetWidth, d._k || 1], at = img.getBoundingClientRect(), box = d.getBoundingClientRect();
+    const d = $(".q-sheets .sp-doc"), img = $(".sp-page img", d), was = d.offsetWidth, at = img.getBoundingClientRect(), box = d.getBoundingClientRect();
     const f = [box.left + 40, box.top + 30], u = [(f[0] - at.left) / at.width, (f[1] - at.top) / at.height];
-    docLive(d, f, 1.6); docLive(d, f, 2);
-    const zb = d.closest(".sp-frame").querySelector(":scope > .zm-reset"), zr = zb.getBoundingClientRect(), fr = d.closest(".sp-frame").getBoundingClientRect();
-    const during = { same: d.offsetWidth === was[0] && (d._k || 1) === was[1], stretched: /scale\(/.test(d.style.transform), shown: !zb.hidden && /200%/.test(zb.textContent) && !d.contains(zb) && Math.abs(zr.width - zb.offsetWidth) < 0.5 && zr.left - fr.left < 10 };
-    docSettle(d);
-    const r = img.getBoundingClientRect(), moved = Math.hypot(r.left + u[0] * r.width - f[0], r.top + u[1] * r.height - f[1]) < 1.5;
-    const made = { k: +d._k.toFixed(3), width: d.style.width, transform: d.style.transform, moved };
-    docAt(d, f, 1);
+    const under = () => { const r = img.getBoundingClientRect(); return Math.hypot(r.left + u[0] * r.width - f[0], r.top + u[1] * r.height - f[1]) < 1.5; };
+    const st = frViewAt(d), g = frBegin(st, f); frStep(g, 1.6, f); frStep(g, 2, f);
+    const zr = st.ctl.getBoundingClientRect(), fr = d.closest(".sp-frame").getBoundingClientRect();
+    const during = { same: d.offsetWidth === was, stretched: /scale\(/.test(d.style.transform), shown: !st.ctl.hidden && !d.contains(st.ctl) && zr.left - fr.left < 10, under: under() };
+    frEnd(g);
+    const made = { k: +st.k.toFixed(3), same: d.offsetWidth === was, scrolls: st.view.classList.contains("zm-on"), under: under() };
+    frRest(st);
     return { during, made };
   });
-  assert.deepEqual(live, { during: { same: true, stretched: true, shown: true }, made: { k: 2, width: "200%", transform: "", moved: true } });
+  assert.deepEqual(live, { during: { same: true, stretched: true, shown: true, under: true }, made: { k: 2, same: true, scrolls: true, under: true } });
   const doc = await page.locator(".q-sheets .sp-doc").boundingBox();
   await page.mouse.move(doc.x + doc.width / 2, doc.y + 60);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
-  await until(page, () => { const d = document.querySelector(".q-sheets .sp-doc"); return d._k > 1.5 && !d._live; }, null, "the wheel's zoom made");
-  assert.deepEqual(await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d.offsetWidth > d.parentElement.clientWidth * 1.5, !d.closest(".sp-frame").querySelector(":scope > .zm-reset").hidden]; }), [true, true]);
-  await idle(page);                                         // (its words fitted after the layout)
-  const fit = await page.evaluate(() => { const l = $(".q-sheets .sp-text.on"), w = l.firstChild; return [+w.style.transform.match(/scale\(([\d.]+)\)/)?.[1], l.clientWidth / parseFloat(w.style.width)]; });
-  assert.ok(Math.abs(fit[0] - fit[1]) < 0.01, `its words scaled to the page by a transform: ${fit}`);
-  const pan = () => page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [docScroller(d, "x").scrollLeft, docScroller(d, "y").scrollTop, String(getSelection()).length]; });
+  await until(page, () => { const st = frViewAt($(".q-sheets .sp-doc")); return st.z > 1.5 * frZ0(st) && st.view.classList.contains("zm-on") && !st.ctl.hidden; }, null, "the wheel's zoom made");
+  const pan = () => page.evaluate(() => { const v = $(".q-sheets .sp-scroll"); return [v.scrollLeft, v.scrollTop + scrollerOf(v).scrollTop, String(getSelection()).length]; });
   const before = await pan();
   await page.mouse.move(doc.x + doc.width / 2, doc.y + 120); await page.mouse.down();
   await page.mouse.move(doc.x + doc.width / 2 - 90, doc.y + 60, { steps: 6 }); await page.mouse.up();
   const after = await pan();
-  assert.ok(after[0] > before[0] + 40 && after[1] > before[1] + 20 && !after[2] && await page.evaluate(() => $(".q-sheets .sp-doc").classList.contains("sp-drag")), `dragged, nothing selected: ${before} -> ${after}`);
+  assert.ok(after[0] > before[0] + 40 && after[1] > before[1] + 20 && !after[2] && await page.evaluate(() => frViewAt($(".q-sheets .sp-doc")).drag), `dragged, nothing selected: ${before} -> ${after}`);
 });
 
-web("Geography: a question marked as a whole prints its mark beside its printed parts; a map drawn from its smaller copy until zoomed past it, zooming to its pixels twice over", { at: "higher-geography/browse" }, async page => {
+web("Geography: a question marked as a whole prints its mark beside its printed parts; a map drawn from its smaller copy until zoomed past it, zooming to 600 % or its pixels twice over", { at: "higher-geography/browse" }, async page => {
   const geo = await page.evaluate(() => ({ map: C.entries.find(e => suppsOf(e.id).some(s => s.map))?.id, whole: C.entries.find(e => e.parts.length && !leafParts(e).length)?.id }));
   assert.ok(geo.map && geo.whole, JSON.stringify(geo));
   assert.ok(await page.evaluate(async id => { await need([id]); const q = C.q[id];
     return Object.values(q.pieces).some(p => JSON.stringify(fillSlots(q, p, 1)).includes(`"_fill":{"s":"${q.marks}"`)); }, geo.whole), "its mark in its slot under \"q\"");
   await go(page, ["question", geo.map], () => document.querySelector(".q-sheets .sp-doc img")?.naturalWidth);
   const small = await page.evaluate(() => { const img = $(".q-sheets .sp-doc img"); return [img.currentSrc.includes("-view.jpg"), img.naturalWidth]; });
-  const far = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"), r = d.getBoundingClientRect(), want = 2 * d.dataset.px / d.offsetWidth;
-    docAt(d, [r.left, r.top], 100); const k = d._k; docAt(d, [r.left, r.top], 1); return { k, want }; });
-  assert.ok(far.k > 5 && Math.abs(far.k - far.want) < 0.01, JSON.stringify(far));
-  await page.evaluate(() => { $(".q-sheets .sp-doc").style.width = "600%"; });
+  const far = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"), r = d.getBoundingClientRect(), st = frViewAt(d);
+    frZoomTo(st, [r.left, r.top], 1e9); return { k: st.k, z: st.z, want: Math.max(ZMAX, 2 * d.dataset.px / d.dataset.pw) }; });
+  assert.ok(far.k > 5 && Math.abs(far.z - far.want) < 0.01, JSON.stringify(far));
   await until(page, () => !document.querySelector(".q-sheets .sp-doc img").currentSrc.includes("-view.jpg") && document.querySelector(".q-sheets .sp-doc img").complete);
   const big = await page.evaluate(() => $(".q-sheets .sp-doc img").naturalWidth);
   assert.ok(small[0] && big > small[1] * 2, JSON.stringify([small, big]));
