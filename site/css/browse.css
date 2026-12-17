@@ -235,6 +235,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 42%, 560px); gap: 12px; }
 .b-pv-q, .b-pv-sheets { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; }
 .b-pv-q { display: flex; flex-direction: column; gap: 10px; }
+.b-pv-q > .desk { flex: 1 0 auto; }                                          /* (as tall as the sheets beside it: room for a zoom) */
 .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 560px); }
 .q-sheets { padding: calc(var(--pad) - 10px); }
 @container app (max-width: 1099px) {
