@@ -850,7 +850,7 @@ const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
 const shortcuts = (o = C ? optionKeys() : [..."ABCDE"]) => [["Practice", [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"], ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
                                    ["S", "Star the question"], ["1, 2, 3…", "Open or close a sheet, on a question that is not multiple choice"], ["← →", "Previous or next question"], ["↑ ↓", "Scroll the question"]]],
                    ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
-                   ["Drawing", [["P", "Pen"], ["H", "Highlighter"], ["T", "Text"], ["E", "Eraser"], ["Esc", "Stop drawing"], ["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z, Ctrl+Y", "Redo"]]],
+                   ["Drawing", [["P", "Pen"], ["H", "Highlighter"], ["T", "Text"], ["R", "Rubber"], ["Esc", "Stop drawing"], ["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z, Ctrl+Y", "Redo"]]],
                    ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];
 const shortcutsHtml = () => shortcuts().map(([where, keys]) => `<table class="dtable keys-table"><colgroup><col class="keys-k"><col></colgroup><thead><tr><th colspan="2">${where}</th></tr></thead><tbody>${
   keys.map(([k, does]) => `<tr><td><kbd>${k}</kbd></td><td>${does}</td></tr>`).join("")}</tbody></table>`).join("") + `<p class="hint keys-off">Disable in Settings.</p>`;

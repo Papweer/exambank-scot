@@ -7,7 +7,7 @@
 // Practice's apart from it, with the set in hand.
 const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ffb35c"] };
 INK_COLOURS.text = INK_COLOURS.pen;
-// (pt, as the question is printed: a line's width, a text's size; the eraser's radius in px on the screen, whatever the zoom)
+// (pt, as the question is printed: a line's width, a text's size; the rubber's radius in px on the screen, whatever the zoom)
 const INK_WIDTHS = { pen: [.7, 1.2, 1.8, 2.8, 4.2], hl: [6, 9, 13, 18, 24], text: [9, 11, 13, 16, 20], erase: [5, 10, 18] };
 const INK_AREAS = [[".b-modal .b-desk", "tr"], [".pr-one .pr-scroll", "br"], [".pr-paper", "br"], [".qmain > .desk", "br"]];
 const INK = { open: false, tool: "pen", pen: { c: 1, w: 2 }, hl: { c: 0, w: 2 }, text: { c: 0, w: 2 }, erase: { w: 1 }, emode: "part",
@@ -152,7 +152,7 @@ function inkClean(s) {                                     // -> the stroke or t
   return typeof s.text === "string" && s.text.trim() && s.text.length <= 5000 ? { tool, c, w, key, pts: [[...s.pts[0]]], text: s.text } : null;
 }
 
-// ---------- the eraser: whole strokes, or the stretch of a stroke under it; a text whole ----------
+// ---------- the rubber: whole strokes, or the stretch of a stroke under it; a text whole ----------
 function inkNear([ax, ay], [bx, by], [cx, cy]) {           // how far c is from the segment ab
   const dx = bx - ax, dy = by - ay, t = dx || dy ? clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy), 0, 1) : 0;
   return Math.hypot(ax + t * dx - cx, ay + t * dy - cy);
@@ -209,7 +209,7 @@ function inkErase(g, [x, y]) {
   }
   return changed;
 }
-function inkRing(ev, on) {                                 // (the eraser's circle, under the pointer)
+function inkRing(ev, on) {                                 // (the rubber's circle, under the pointer)
   const r = INK.ring;
   if (!r) return;
   r.hidden = !(on && INK.open && INK.tool === "erase");
@@ -313,7 +313,7 @@ function inkMove(g, ev) {
     return;
   }
   const p = inkPoint(g, ev);
-  if (g.step) {                                            // (the eraser swept between the points it was seen at)
+  if (g.step) {                                            // (the rubber swept between the points it was seen at)
     const n = Math.max(1, Math.ceil(Math.hypot(p[0] - g.p[0], p[1] - g.p[1]) / (inkRadius(g) / 2)));
     let changed = false;
     for (let k = 1; k <= n; k++) changed = inkErase(g, [g.p[0] + (p[0] - g.p[0]) * k / n, g.p[1] + (p[1] - g.p[1]) * k / n]) || changed;
@@ -397,8 +397,8 @@ for (const type of ["click", "dblclick"]) document.addEventListener(type, ev => 
 document.addEventListener("mousedown", ev => {             // (the text being typed keeps the focus as the bar is used,
   if (INK.edit && (ev.target.closest?.(".ink-anchor") || inkSheetAt(ev.target))) ev.preventDefault();   //  and from a touch's mousedown after the tap that opened it)
 }, true);
-const INK_KEYS = { p: "pen", h: "hl", t: "text", e: "erase" };
-addEventListener("keydown", ev => {                        // (after Practice's: its letters answer multiple choice first)
+const INK_KEYS = { p: "pen", h: "hl", t: "text", r: "erase" };
+addEventListener("keydown", ev => {
   const k = ev.key.toLowerCase();
   if (!INK.anchor || inkG || ev.defaultPrevented || ev.altKey) return;
   if (ev.ctrlKey || ev.metaKey) {
@@ -443,7 +443,7 @@ function inkBar() {
   const sep = '<span class="ink-sep"></span>';
   let items = [iconbtn("draw", "Draw", 'data-ink="open"')];
   if (INK.open) {
-    const tools = [tool("pen", "pen", "Pen"), tool("hl", "highlight", "Highlighter"), tool("text", "text", "Text"), tool("erase", "erase", "Eraser"),
+    const tools = [tool("pen", "pen", "Pen"), tool("hl", "highlight", "Highlighter"), tool("text", "text", "Text"), tool("erase", "erase", "Rubber"),
       btn("more", "more", "More", { on: INK.card === "more" }), sep,
       btn("undo", "undo", "Undo", { ok: !!last?.done.length }), btn("redo", "redo", "Redo", { ok: !!last?.undone.length })];
     const close = iconbtn("x", "Stop drawing", 'data-ink="open"');
@@ -465,7 +465,7 @@ function inkCard() {
     `<button role="radio" data-ink="width" data-v="${k}" aria-checked="${k === w}" aria-label="${names[k]}" title="${names[k]}">${glyph(n, k)}</button>`).join("")}</div>`;
   if (t === "erase") {
     const mode = (v, ic, l) => `<button class="pop-item" data-ink="emode" data-v="${v}" aria-current="${INK.emode === v}">${icon(ic)}<span>${l}</span></button>`;
-    return `<div class="pop ink-card"><div class="pop-list">${mode("whole", "erase", "Line eraser")}${mode("part", "cut", "Partial eraser")}</div>
+    return `<div class="pop ink-card"><div class="pop-list">${mode("whole", "erase", "Line rubber")}${mode("part", "cut", "Partial rubber")}</div>
       ${sizes("Size", ["Small", "Medium", "Large"], (n, k) => `<i class="ink-sz" style="width:${[8, 13, 19][k]}px;height:${[8, 13, 19][k]}px"></i>`)}</div>`;
   }
   const dots = `<div class="ink-dots" role="radiogroup" aria-label="Colour">${INK_COLOURS[t].map((col, k) =>
