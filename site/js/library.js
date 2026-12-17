@@ -45,10 +45,10 @@ function lbFind() {
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
 // (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor)
-const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them."
-  : lbSafari() ? "Your questions are stored on this device, and Safari will delete them after 7 days of inactivity. Download a backup to preserve them, or to import them on another device."
-  : "Your questions are stored on this device. To transfer them to another device, download a backup and import it there."}</span>
-  ${btn("Download backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size ? "" : "disabled"}` })}</div>`;
+const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "Your questions and drawings are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them."
+  : lbSafari() ? "Your questions and drawings are stored on this device, and Safari will delete them after 7 days of inactivity. Download a backup to preserve them, or to import them on another device."
+  : "Your questions and drawings are stored on this device. To transfer them to another device, download a backup and import it there."}</span>
+  ${btn("Download backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size || bkInked() ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {
@@ -88,16 +88,16 @@ onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 // file's own it holds (paper.js) ----------
 async function lbImported(files) {
   if (!files.length) return;
-  const { added, refused: alone, papers, other, courses, sets } = await bkImport(files), took = [];
+  const { added, refused: alone, papers, other, courses, sets, drawings } = await bkImport(files), took = [];
   for (const data of papers) took.push(await bdImportPaper(data));
   const refused = alone + sum(took.filter(Boolean), t => t.refused);   // (a paper's questions left out too)
   const fresh = took.filter(t => t && !t.same), here = fresh.filter(t => t.course.id === C.id), there = fresh.filter(t => t.course.id !== C.id), bad = took.filter(t => !t).length + other;
   const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);
   const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} could not be read and ${refused === 1 ? "was" : "were"} skipped` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
-    sets ? `${plural(sets, "practice set")} added` : "", bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
+    sets ? `${plural(sets, "practice set")} added` : "", drawings ? `${plural(drawings, "drawing")} restored` : "", bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
   toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "These questions are already in your library.", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
-  if (added || sets || took.some(Boolean)) redraw();
+  if (added || sets || drawings || took.some(Boolean)) redraw();
 }
 const shortName = c => `${LEVELS.find(l => l[1] === c.level)?.[2] || c.level} ${subjectName(c.subject)}`;   // ("H Physics": another course)
 function lbPick() {

@@ -3,7 +3,8 @@
 // question sheet of the page (ui.js marks them, data-q); a pencil's first touch makes the pencil draw and fingers
 // scroll and zoom (a palm's stroke just before it removed), and the bar's More menu then has a switch for drawing with
 // a finger. A stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the
-// part as parts are shown or hidden. Ink lives for the visit, Practice's apart from Browse's and a question's page's.
+// part as parts are shown or hidden. A question's ink is kept in this browser (bank.js's drawings database), and
+// Practice's apart from it, with the set in hand.
 const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ffb35c"] };
 INK_COLOURS.text = INK_COLOURS.pen;
 // (pt, as the question is printed: a line's width, a text's size; the eraser's radius in px on the screen, whatever the zoom)
@@ -14,11 +15,19 @@ const INK = { open: false, tool: "pen", pen: { c: 1, w: 2 }, hl: { c: 0, w: 2 },
 const inks = new Map();                                    // (a question's ink: its strokes and texts, and what undo and redo step through)
 let inkSeq = 0;
 const inkFingers = () => !INK.pencil || INK.finger;
-const inkKey = sheet => sheet.dataset.ink ?? `${state.page === "practice" ? "p:" : ""}${sheet.dataset.q}`;   // (data-ink: a card's picture, app.js)
+// whose ink a sheet shows: a question's, by its course and id (data-ink: a card's picture, app.js); in Practice, the
+// set's too (a past set's while its results show)
+function inkWhere(sheet) {
+  const id = sheet.dataset.ink ?? sheet.dataset.q, course = C.id;
+  if (state.page !== "practice" || sheet.dataset.ink) return { key: `${course}/${id}`, course, id };
+  const run = state.arg?.startsWith("past-") ? state.arg.slice(5) : PR.run?.id ?? "";
+  return { key: `p/${course}/${run}/${id}`, course, id, run };
+}
+const inkKey = sheet => inkWhere(sheet).key;
 const inkOf = sheet => {
-  const key = inkKey(sheet);
-  if (!inks.has(key)) inks.set(key, { strokes: [], done: [], undone: [], v: 0 });
-  return inks.get(key);
+  const w = inkWhere(sheet);
+  if (!inks.has(w.key)) inks.set(w.key, { ...w, strokes: (BK.ink.get(w.key)?.strokes || []).map(s => ({ ...s, n: ++inkSeq })), done: [], undone: [], v: 0 });
+  return inks.get(w.key);
 };
 
 // ---------- the ink on a sheet: an SVG and the texts over its content, in the content's own points, so they zoom with it ----------
@@ -39,9 +48,10 @@ function inkPath(pts, [ox, oy]) {                          // through the midpoi
 const inkStroke = (s, o) => `<path d="${inkPath(s.pts, o)}" stroke="${s.c}" stroke-width="${s.w}"/>`;
 const inkTextCss = ([x, y], [ox, oy], c, w) => `left:${round2(x + ox)}px;top:${round2(y + oy)}px;color:${c};font-size:${w}px`;
 function inkDraw(sheet) {
-  const inner = sheet.firstElementChild;
-  if (sheet.dataset.ink && !inks.has(sheet.dataset.ink) || !inner.offsetWidth) return;   // (a picture of a question not drawn on; not laid out yet)
+  const inner = sheet.firstElementChild, key = inkKey(sheet);
+  if (sheet.dataset.ink && !inner._ink && !inks.has(key) && !BK.ink.has(key) || !inner.offsetWidth) return;   // (a picture of a question not drawn on; not laid out yet)
   const ink = inkOf(sheet), at = inner._at = inkOrigins(inner);
+  inner._of = ink;
   inner._v = ink.v;
   let svg = inner._ink;
   if (!svg?.isConnected) {
@@ -63,6 +73,7 @@ function inkApply(ink, { add, del, also = [] }, back = false) {
   const [plus, minus] = back ? [del, add] : [add, del];
   ink.strokes = [...ink.strokes.filter(s => !minus.includes(s)), ...plus].sort((a, b) => a.n - b.n);
   ink.v++;
+  inkSave(ink);
   for (const [i, step] of also) inkApply(i, step, back);
 }
 function inkDo(ink, step) {
@@ -70,6 +81,7 @@ function inkDo(ink, step) {
   ink.done.push(step);
   ink.undone = [];
   ink.v++;
+  inkSave(ink);
   INK.last = ink;
 }
 function inkUndo(redo = false) {
@@ -82,10 +94,72 @@ function inkUndo(redo = false) {
 }
 const inkRedraw = () => { for (const s of $$(".sheet[data-q]")) inkDraw(s); inkBar(); };
 
+// ---------- kept: each question's ink a record (bank.js's bkSetInk), its points to a tenth of a point, as it changes;
+// Practice's while its set is the one in hand (inkSetsLeft drops the others'). Undo's steps last the visit ----------
+const inkDirty = new Set();
+function inkSave(ink) {
+  if (!inkDirty.size) queueMicrotask(inkFlush);
+  inkDirty.add(ink);
+}
+const inkRun = course => C?.id === course ? PR.run?.id : (R => R && (R.id || R.start.toString(36)))(prRuns[course]);
+function inkFlush() {
+  const r1 = v => Math.round(v * 10) / 10;
+  for (const ink of inkDirty) {
+    if (inks.get(ink.key) !== ink || (ink.run != null && ink.run !== inkRun(ink.course))) continue;   // (read again since; a past set's)
+    const { key, course, id, run } = ink, strokes = ink.strokes.map(({ n, ...s }) => ({ ...s, pts: s.pts.map(([x, y]) => [r1(x), r1(y)]) }));
+    bkSetInk(key, strokes.length ? { key, course, id, ...(run != null ? { run } : {}), format: 1, strokes } : null, false);
+  }
+  inkDirty.clear();
+}
+function inkHeard(key) {                                   // (changed elsewhere: another tab, a backup, a question deleted)
+  const ink = inks.get(key);
+  if (!ink) return;
+  inks.delete(key);
+  if (INK.last === ink) INK.last = null;
+  if (!inkSoon) inkSoon = requestAnimationFrame(inkMount);
+}
+function inkSetsLeft() {
+  for (const r of [...BK.ink.values()]) if (r.run != null && r.run !== inkRun(r.course)) bkSetInk(r.key, null, false);
+  for (const [key, ink] of inks) if (ink.run != null && ink.run !== inkRun(ink.course)) inks.delete(key);
+}
+// A backup's drawings (bank.js's bkImport), each checked first: a file can be anyone's. Its questions of yours have new
+// ids here (map); one replaces this browser's drawing on its question -> how many changed
+function inkTake(list, map) {
+  let n = 0;
+  for (const raw of list.slice(0, 20000)) {
+    const course = raw?.course, id = map.get(raw?.id) || raw?.id, key = `${course}/${id}`;
+    if (!SITE.courses.some(c => c.id === course) || typeof id !== "string" || !BK_KEY.test(id) || !Array.isArray(raw.strokes)) continue;
+    const strokes = raw.strokes.slice(0, 20000).map(inkClean).filter(Boolean);
+    if (!strokes.length || JSON.stringify(BK.ink.get(key)?.strokes) === JSON.stringify(strokes)) continue;
+    bkSetInk(key, { key, course, id, format: 1, strokes });
+    n++;
+  }
+  return n;
+}
+const inkNum = v => Number.isFinite(v) && Math.abs(v) < 1e5;
+function inkClean(s) {                                     // -> the stroke or text with only what the format allows, or null
+  if (!isObj(s) || !["pen", "hl", "text"].includes(s.tool) || !/^#[0-9a-f]{3,8}$/i.test(s.c) || !(inkNum(s.w) && s.w > 0) || typeof s.key !== "string" || !BK_FRAME.test(s.key)
+      || !Array.isArray(s.pts) || !s.pts.length || s.pts.length > 20000 || !s.pts.every(p => Array.isArray(p) && p.length === 2 && p.every(inkNum))) return null;
+  const { tool, c, w, key } = s;
+  if (tool !== "text") return { tool, c, w, key, pts: s.pts.map(([x, y]) => [x, y]) };
+  return typeof s.text === "string" && s.text.trim() && s.text.length <= 5000 ? { tool, c, w, key, pts: [[...s.pts[0]]], text: s.text } : null;
+}
+
 // ---------- the eraser: whole strokes, or the stretch of a stroke under it; a text whole ----------
 function inkNear([ax, ay], [bx, by], [cx, cy]) {           // how far c is from the segment ab
   const dx = bx - ax, dy = by - ay, t = dx || dy ? clamp(((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy), 0, 1) : 0;
   return Math.hypot(ax + t * dx - cx, ay + t * dy - cy);
+}
+function inkThin(pts, tol = .15) {                        // (Douglas–Peucker: the points a line through the rest keeps within tol)
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  (function span(a, b) {
+    let far = tol, k = -1;
+    for (let i = a + 1; i < b; i++) { const d = inkNear(pts[a], pts[b], pts[i]); if (d > far) { far = d; k = i; } }
+    if (k > 0) { keep[k] = 1; span(a, k); span(k, b); }
+  })(0, pts.length - 1);
+  return pts.filter((_, i) => keep[i]);
 }
 const inkHits = (pts, c, r) => pts.length === 1 ? Math.hypot(pts[0][0] - c[0], pts[0][1] - c[1]) < r : pts.some((p, k) => k && inkNear(pts[k - 1], p, c) < r);
 function inkCut(pts, [cx, cy], r) {                        // the runs of a stroke left outside a circle
@@ -251,6 +325,7 @@ function inkEnd(keep = true) {
   if (g.step) inkDo(g.ink, g.step);
   else if (keep) {
     const step = { add: [g.stroke], del: [] };
+    g.stroke.pts = inkThin(g.stroke.pts);
     g.ink.strokes.push(g.stroke);
     inkDo(g.ink, step);
     inkFingerStep = g.type === "touch" ? { ink: g.ink, step, t0: g.t0 } : null;
@@ -424,8 +499,8 @@ function inkMount() {
     if (fresh || INK.last !== last) inkBar();              // (not at every change of the page: the bar is one)
   }
   for (const s of $$(".sheet[data-q], .sheet[data-ink]")) {   // (drawn again, or drawn on since: a card's picture behind Browse's window)
-    const inner = s.firstElementChild;
-    if (!inner._ink?.isConnected || inner._v !== inks.get(inkKey(s))?.v) inkDraw(s);
+    const inner = s.firstElementChild, ink = inks.get(inkKey(s));
+    if (!inner._ink?.isConnected || inner._of !== ink || inner._v !== ink?.v) inkDraw(s);
   }
 }
 let inkSoon = 0;

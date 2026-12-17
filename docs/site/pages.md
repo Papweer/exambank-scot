@@ -164,8 +164,12 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   moves it.
 - **The ink** is an SVG (`.ink`) and the texts (`.ink-tx`) inside the question's scaled box, so it zooms with the
   question. A stroke or a text belongs to the part it starts on, in that part's own points, so showing or hiding parts
-  doesn't move it. It's kept for the visit only (`inks`, by question; Practice's apart, `inkKey`). The card pictures in
-  Browse and My library show it (`data-ink`, app.js).
+  doesn't move it. The card pictures in Browse and My library show it (`data-ink`, app.js).
+- **Kept** in IndexedDB (`drawings`), a record for each question's ink (`inkWhere`): Browse, a question's page and the
+  card pictures share it; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
+  change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
+  Undo's steps last the visit. A question changed under its ink keeps the ink as it is. Deleting a question of yours
+  deletes its ink, and Undo brings both back.
 - **The icons** of the drawing tools are Phosphor's (`phosphor()` in ui.js), drawn as heavy as the site's Tabler icons.
 
 ## The site's start page
@@ -747,9 +751,10 @@ course's own.
 - **Select**, in each list: click, shift-click; Select all, Add to the paper, Download, Delete, Done.
 - **Delete** comes with Undo (`bkDelete`). Several, or a question a paper uses, asks first.
 - **Where your questions are kept.** A line says this device, with Download backup (`bkBackup`: every course's
-  questions, papers and past sets). On Safari, that it deletes after 7 days away. Where the browser keeps nothing, it
-  says so.
+  questions, papers, past sets and drawings), on when you have questions or drawings. On Safari, that it deletes after
+  7 days away. Where the browser keeps nothing, it says so.
 - **Import** from the head or by dropping. Questions and bank files come into My questions under new ids, one here
-  already not kept twice, each to its own course. A backup's papers and past sets come too. A paper file goes into saved
+  already not kept twice, each to its own course. A backup's papers, past sets and drawings come too, a drawing in
+  place of this browser's on its question. A paper file goes into saved
   papers with its questions, ids renamed (`bdRenamed`, `BD_ID_FIELDS`). Everything is checked first
   ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).

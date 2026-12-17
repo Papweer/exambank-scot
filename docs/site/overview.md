@@ -245,10 +245,11 @@ fetched from another site, and the tests fail if so.
 
 | Where | Key | What |
 |---|---|---|
-| IndexedDB `question-bank` | store `questions` | Your questions; drawings as data URLs |
+| IndexedDB `question-bank` | store `questions` | Your questions, their pictures as data URLs |
 | | store `drafts` | Unsaved editor work |
 | | store `papers` | Each course's saved papers and paper in hand ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | IndexedDB `practice-sets` | store `sets` | Each course's past sets, the newest 200 ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
+| IndexedDB `drawings` | store `ink` | The drawings on questions, and on the set in hand in Practice ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | localStorage (prefix `qb-`) | `course` | The course last shown |
 | | `starred-courses`, `starred` | Stars |
 | | `zoom` | Question size |
@@ -271,7 +272,7 @@ wipe each other's, and a tab reads it again when it is back (`store.watch`, on `
 pages say so. A failed write says so once (`bkWrite`). A write begun as the page is left (`pagehide`) never ends, in
 Firefox or Chromium, so what is kept then also goes to `localStorage` (`qb-left`, written at once) and into IndexedDB at
 the next start; a later write of the same record, from any tab, takes its place (`bkLeave`). Each write leaves a stamp (`qb-written`); a tab back after another
-tab's write reads its questions, saved papers and past sets again. The site asks to keep storage only from a Save or a restored backup (`navigator.storage.persist()`,
+tab's write reads its questions, saved papers, past sets and drawings again. The site asks to keep storage only from a Save or a restored backup (`navigator.storage.persist()`,
 `bkKeep`). Unsaved work says so by a red dot, and leaving asks first. Safari clears storage after 7 days away; My
 library says so and offers a backup.
 

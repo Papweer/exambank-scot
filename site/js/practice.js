@@ -138,6 +138,7 @@ function startRun(list, { match = null, parts = e => prParts(e, match), mode = P
   PR.run = { id: start.toString(36), items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
              chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start, paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
+  inkSetsLeft();                                           // (the set before's drawings dropped)
   R.limit = Math.round(sum(items, it => itemMarks(it) * pace(sectionOf(C.byId[it.id]))) * PR_FACTOR[R.timer]);
   PR.showQ = null; PR.similar = null;
   go("practice", "do");
