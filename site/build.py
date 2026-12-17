@@ -748,6 +748,8 @@ def write_licences(out):
              ("pdf-lib", f"pdf-lib {pkg('pdf-lib')['version']}", "MIT License", (nm / "pdf-lib" / "LICENSE.md").read_text()),
              ("fontkit", f"@pdf-lib/fontkit {pkg('@pdf-lib/fontkit')['version']}", "MIT License",
               f"MIT License\n\nCopyright (c) Devon Govett (fontkit) and Andrew Dillon (@pdf-lib/fontkit), as the package names them\n\n{mit}"),
+             ("tabler", f"Tabler Icons {pkg('@tabler/icons')['version']} (the site's icons)", "MIT License",
+              (nm / "@tabler" / "icons" / "LICENSE").read_text()),
              ("qrcode", f"QR Code Generator for JavaScript {pkg('qrcode-generator')['version']}", "MIT License", f"{qr_head}\n\n{mit}"),
              ("pdf-bundles", "What pdf-lib's and fontkit's files roll in (pako, zlib, tslib, Node's buffer and stream for the browser, and others)",
               "MIT, Zlib, ISC, BSD-3-Clause and Apache 2.0 Licenses", (SITE / "licences" / "pdf-bundles.txt").read_text())]
