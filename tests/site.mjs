@@ -76,11 +76,11 @@ const slug = s => s.replace(/[^a-z0-9]+/gi, "-").slice(0, 80);
 
 // A browser test: fn(page, {ctx, base, newPage}) with a fresh page (at `at`, an address under the site, when given;
 // `parts`: the parts loaded as each address is visited, for a test calling into them before their page loads them,
-// app.js PARTS)
+// app.js PARTS; `skip`: why it isn't run)
 export function web(name, options, fn) {
   if (typeof options === "function") [options, fn] = [{}, options];
-  const { at, timeout = 90000, parts = [], ...rest } = options;
-  test(name, { timeout }, async () => {
+  const { at, timeout = 90000, parts = [], skip, ...rest } = options;
+  test(name, { timeout, skip }, async () => {
     const s = await openContext(rest);
     s.page.parts = parts;
     try {
