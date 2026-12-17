@@ -1,8 +1,8 @@
 // Drawing on a question: its Draw button floats in a corner of the question's area (Practice's question, a question's
 // page, Browse's window) and opens a short bar of tools there. While it is open a finger and the mouse draw on any
 // question sheet of the page (ui.js marks them, data-q); a pencil's first touch makes the pencil draw and fingers
-// scroll and zoom (a palm's stroke just before it removed), and the bar then has a More menu with a switch for drawing
-// with a finger. A stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the
+// scroll and zoom (a palm's stroke just before it removed), and the bar's More menu then has a switch for drawing with
+// a finger. A stroke or a text belongs to the part it starts on, in that part's own points, so it moves with the
 // part as parts are shown or hidden. Ink lives for the visit, Practice's apart from Browse's and a question's page's.
 const INK_COLOURS = { pen: ["#1d1d1f", "#1f5fd6", "#d32f2f", "#1a8f4a", "#8a3ffc"], hl: ["#ffd84a", "#8ee06e", "#ff9ccf", "#8fd0ff", "#ffb35c"] };
 INK_COLOURS.text = INK_COLOURS.pen;
@@ -339,7 +339,7 @@ function inkBar() {
   let items = [iconbtn("draw", "Draw", 'data-ink="open"')];
   if (INK.open) {
     const tools = [tool("pen", "pen", "Pen"), tool("hl", "highlight", "Highlighter"), tool("text", "text", "Text"), tool("erase", "erase", "Eraser"),
-      INK.pencil ? btn("more", "more", "More", { on: INK.card === "more" }) : "", sep,
+      btn("more", "more", "More", { on: INK.card === "more" }), sep,
       btn("undo", "undo", "Undo", { ok: !!last?.done.length }), btn("redo", "redo", "Redo", { ok: !!last?.undone.length })];
     const close = iconbtn("x", "Stop drawing", 'data-ink="open"');
     items = INK.corner === "br" ? [...tools, sep, close] : [close, sep, ...tools];
@@ -351,7 +351,12 @@ function inkBar() {
   if (card) card.style.top = `${clamp(b.offsetTop + b.offsetHeight / 2 - card.offsetHeight / 2, 0, a.firstElementChild.offsetHeight - card.offsetHeight)}px`;
   INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
 }
-const inkMore = () => `<div class="pop ink-card">${switchHtml('data-ink="finger"', INK.finger, "Draw with finger")}</div>`;
+function inkShown() {                                     // (the question of the area most in view: one of a paper's several)
+  const seen = s => { const r = s.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); };
+  return $$(".sheet[data-q]", INK.area).reduce((a, s) => !a || seen(s) > seen(a) ? s : a, null);
+}
+const inkMore = (s = inkShown()) => `<div class="pop ink-card">${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}
+  <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${s && inkOf(s).strokes.length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
 function inkCard() {
   const t = INK.tool, { c, w } = INK[t];
   const sizes = (label, names, glyph) => `<div class="tabs full" role="radiogroup" aria-label="${label}">${INK_WIDTHS[t].map((n, k) =>
@@ -359,8 +364,7 @@ function inkCard() {
   if (t === "erase") {
     const mode = (v, ic, l) => `<button class="pop-item" data-ink="emode" data-v="${v}" aria-current="${INK.emode === v}">${icon(ic)}<span>${l}</span></button>`;
     return `<div class="pop ink-card"><div class="pop-list">${mode("whole", "erase", "Line eraser")}${mode("part", "cut", "Partial eraser")}</div>
-      ${sizes("Size", ["Small", "Medium", "Large"], (n, k) => `<i class="ink-sz" style="width:${[8, 13, 19][k]}px;height:${[8, 13, 19][k]}px"></i>`)}
-      <div class="pop-list pop-sep"><button class="pop-item danger" data-ink="clear"${INK.last?.strokes.length ? "" : " disabled"}>${icon("trash")}<span>Clear all</span></button></div></div>`;
+      ${sizes("Size", ["Small", "Medium", "Large"], (n, k) => `<i class="ink-sz" style="width:${[8, 13, 19][k]}px;height:${[8, 13, 19][k]}px"></i>`)}</div>`;
   }
   const dots = `<div class="ink-dots" role="radiogroup" aria-label="Colour">${INK_COLOURS[t].map((col, k) =>
     `<button class="ink-dot" role="radio" data-ink="colour" data-v="${k}" aria-checked="${k === c}" aria-label="Colour ${k + 1}"><i style="background:${col}"></i></button>`).join("")}</div>`;
@@ -383,7 +387,7 @@ document.addEventListener("click", ev => {
     case "more": INK.card = INK.card !== "more" && "more"; break;
     case "finger": INK.finger = b.checked; break;
     case "undo": case "redo": return inkUndo(b.dataset.ink === "redo");
-    case "clear": { const ink = INK.last; INK.card = false; if (ink?.strokes.length) { const step = { add: [], del: [...ink.strokes] }; inkApply(ink, step); inkDo(ink, step); } return inkRedraw(); }
+    case "clear": { const s = inkShown(), ink = s && inkOf(s); INK.card = false; if (ink?.strokes.length) { const step = { add: [], del: [...ink.strokes] }; inkApply(ink, step); inkDo(ink, step); } return inkRedraw(); }
   }
   inkOn();
 });

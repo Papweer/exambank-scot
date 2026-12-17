@@ -154,8 +154,9 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   area) is cancelled by a negative margin, so it takes no room; while drawing is open (`.ink-open` on the root), the
   area is at least as tall as the bar.
 - **The bar:** Pen, Highlighter, Text, Eraser, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
-  card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes), three sizes
-  and Clear all. More, shown once a pencil has been seen, holds Draw with finger. Ctrl+Z and Ctrl+Shift+Z undo and redo.
+  card: five colours and five sizes; the eraser's has Line eraser, Partial eraser (which splits strokes) and three
+  sizes. More holds Clear all, for the question most in view, and Draw with finger once a pencil has been seen. Ctrl+Z
+  and Ctrl+Shift+Z undo and redo.
 - **Input:** a finger and the mouse draw on any question sheet of the page (`.sheet[data-q]`, set by `sheetInto`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
   begun in the last second (a palm). Safari's scroll under the pencil is stopped by cancelling its `touchstart`. Taps
