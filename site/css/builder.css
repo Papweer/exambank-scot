@@ -111,7 +111,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
            text-rendering: geometricPrecision; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (geometricPrecision: the font's own advances, as the questions' runs) */
 .bd-block { position: absolute; scroll-margin-top: calc(var(--bd-head) + 42px); }   /* (its tools' bar in view over it) */
 .bd-src { position: absolute; top: -11px; left: 0; right: 0; display: flex; align-items: center; gap: 6px; font-size: 7.5px; font-weight: 600; line-height: 1; color: #555; white-space: nowrap; }
-.bd-srcrule { flex: 1; border-top: .5px solid #bbb; }   /* (where a question is from, on a rule over it: Layout's switch; an element, not ::after, which pdf.js can't draw) */
+.bd-srcrule { flex: 1; height: 1px; overflow: visible; }   /* (where a question is from, on a rule over it: Layout's switch; an SVG
+   stroke, as a table's rules, since a thin border scaled down rounds to nothing) */
 .bd-space { outline: 1px dashed rgba(47, 111, 237, .5); outline-offset: -2px; }    /* (on screen only) */
 .bd-space.bd-zero { z-index: 1; outline-offset: 0; }                                 /* (a space at nothing: a line to point at; not .empty, the site's empty state) */
 .bd-space.bd-zero::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px; }
