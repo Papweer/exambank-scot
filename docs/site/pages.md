@@ -144,8 +144,10 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   either side, eases back to it (150 ms; none with reduced motion).
 - **The editor's sheets are laid out again at a gesture's end** (`frLay`, the frame's `lay` option) rather than left
   transformed: the editor sizes them at the new zoom (`edLay`), and the frame's scroll puts the place under the
-  fingers back where it was (`edPin` finds it again). Its frame has no `.zm-extent`: the content as laid out sets how
-  far it scrolls, and nothing typed in is under the frame's transform.
+  fingers back where it was (`edPin` finds it again). During the gesture the content stays where that layout will
+  put it: narrower than the frame, centred across and at its top; wider, within the frame's edges. A gesture ending
+  within 6 % of fit eases back to it, as a transformed surface does. Its frame has no `.zm-extent`: the content as laid
+  out sets how far it scrolls, and nothing typed in is under the frame's transform.
 - **Back to its size** (`.zm-reset`, `frLabel`) shows the zoom as a % of printed size, over the frame's top right (in
   Browse's window and on a sheet, its top left). The builder and the editor show it in their own button instead (the
   `lab` option), which goes back to the size. Their − and + step through one list (`ZSTEPS`, `frNudge`), about the

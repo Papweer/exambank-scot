@@ -6,15 +6,16 @@
 :root { --ed-guide: #e8368f; }
 
 /* ---------- the sheets: the question's pieces on paper, each part's marking under it ---------- */
-.ed-canvas { flex: none; width: fit-content; min-width: 100%; transform-origin: 0 0; }   /* (as wide as the frame, or the sheets zoomed past it) */
-.ed-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0 24px; }
-.ed-canvas > .q-foot { contain: inline-size; }               /* (the page's foot under the sheets, as wide as they are, widening nothing) */
-.ed-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ed-plabel { display: flex; align-items: center; gap: 8px; min-height: 18px; padding: 0 2px; font-size: .86em; color: var(--subtext0); }
+.ed-canvas { flex: none; width: fit-content; margin-inline: auto; transform-origin: 0 0; }   /* (as wide as the sheets: centred in the frame, or scrolled across) */
+.ed-stack { display: flex; flex-direction: column; align-items: center; gap: calc(16px * var(--k)); padding: calc(4px * var(--k)) 0 calc(24px * var(--k)); font-size: calc(1em * var(--k)); }
+.ed-canvas > .q-foot { contain: inline-size; padding-bottom: calc(var(--gap) * var(--k)); font-size: calc(11.5px * var(--k)); }
+.ed-canvas > .q-foot .sf-in { gap: calc(2px * var(--k)); max-width: calc(760px * var(--k)); }               /* (the page's foot under the sheets, as wide as they are, widening nothing) */
+.ed-block { display: flex; flex-direction: column; gap: calc(5px * var(--k)); min-width: 0; }
+.ed-plabel { display: flex; align-items: center; gap: calc(8px * var(--k)); min-height: calc(18px * var(--k)); padding: 0 calc(2px * var(--k)); font-size: .86em; color: var(--subtext0); }
 .ed-plabel b { color: var(--text); font-weight: 600; }
 /* a piece's name, a click picking its part (a lead-in printed on its line before it); the part worked on lit; a part
    just changed, its sheet flashing */
-.ed-cname { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 6px; margin: -2px -6px; border: 0; border-radius: var(--r-input); background: none; color: inherit; font: inherit; cursor: pointer; }
+.ed-cname { display: inline-flex; align-items: baseline; gap: calc(6px * var(--k)); padding: calc(2px * var(--k)) calc(6px * var(--k)); margin: calc(-2px * var(--k)) calc(-6px * var(--k)); border: 0; border-radius: var(--r-input); background: none; color: inherit; font: inherit; cursor: pointer; }
 .ed-cname:hover { background: var(--surface0); }
 .ed-cname.lead { color: var(--subtext0); font-weight: 600; }
 .ed-cname.lead::after { content: "›"; margin-left: 2px; }
@@ -23,20 +24,23 @@
 .ed-block.ed-on > .ed-plabel .ed-cname b { color: var(--accent); }
 .ed-block.ed-pulse > .ed-sheet { animation: ed-pulse 1.8s ease-out; }
 @keyframes ed-pulse { 0%, 35% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 75%, transparent), var(--shadow-paper); } 100% { box-shadow: var(--shadow-paper); } }
-.ed-msblock { margin-top: -8px; }
+.ed-msblock { margin-top: calc(-8px * var(--k)); }
 .ed-msblock .ed-plabel b { color: var(--subtext0); }
-.ed-msblock .ed-plabel::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--surface2); align-self: center; }
+.ed-msblock .ed-plabel::before { content: ""; width: calc(8px * var(--k)); height: calc(8px * var(--k)); border-radius: 2px; background: var(--surface2); align-self: center; }
 .ed-sheet { position: relative; flex: none; border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); user-select: none; -webkit-user-select: none;
             -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .ed-sheet.ed-dragfrom { z-index: 6; }                        /* (what is dragged over the other parts' sheets) */
 .ed-sheet.ed-dropto { box-shadow: 0 0 0 2px var(--accent), var(--shadow-paper); }   /* (the part it would go into) */
 .ed-sheet-inner { position: absolute; left: 0; top: 0; box-sizing: border-box; transform: scale(var(--s)); transform-origin: 0 0; background: var(--paper); color: #000; filter: var(--paper-filter); }
 .ed-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.ed-answer { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-panel); background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }
+.ed-answer { display: flex; align-items: center; gap: calc(14px * var(--k)); padding: calc(12px * var(--k)) calc(14px * var(--k)); border-radius: var(--r-panel); background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }
 .ed-answer-t { font-weight: 600; }
-.ed-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 auto 14px; max-width: 760px; padding: 9px 12px; border-radius: var(--r-panel);
+.ed-answer .answer-opts { gap: calc(10px * var(--k)); }
+.ed-answer .answer-opt { width: calc(var(--ctl) * 1.25 * var(--k)); height: calc(var(--ctl) * 1.25 * var(--k)); }
+.ed-note { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10px * var(--k)); margin: 0 auto calc(14px * var(--k)); max-width: calc(760px * var(--k)); padding: calc(9px * var(--k)) calc(12px * var(--k)); font-size: calc(1em * var(--k)); border-radius: var(--r-panel);
            background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }      /* (a version or the original shown) */
-.ed-note > span { flex: 1 1 240px; }
+.ed-note { contain: inline-size; }
+.ed-note > span { flex: 1 1 calc(240px * var(--k)); }
 .ed-empty-text { position: absolute; display: flex; align-items: center; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 2px;
                  pointer-events: none; overflow: hidden; }
 .ed-empty-text span { padding: 0 4px; color: var(--subtext0); font: italic 400 11px/1 var(--font); white-space: nowrap; }
@@ -86,7 +90,7 @@
 .ed-spcut { position: absolute; left: 0; width: 100%; overflow: hidden; }
 .ed-spunfold { position: absolute; left: 50%; z-index: 1; display: flex; align-items: center; padding: 0; transform: translateX(-50%);
   border: 0; background: none; pointer-events: auto; cursor: pointer; }
-.ed-spunfold > span { padding: 1px 8px; border-radius: 4px; background: #fff; color: #6c6f85; font: 500 11px/15px var(--font); white-space: nowrap; }
+.ed-spunfold > span { padding: calc(1px * var(--k)) calc(8px * var(--k)); border-radius: 4px; background: #fff; color: #6c6f85; font: 500 calc(11px * var(--k))/calc(15px * var(--k)) var(--font); white-space: nowrap; }
 .ed-spunfold:hover > span { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .ed-spfold { position: absolute; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16'%3E%3Cpath d='M0 6L4 3L8 6V13L4 10L0 13Z' fill='%23fff'/%3E%3Cpath d='M0 6l4-3 4 3M0 13l4-3 4 3' fill='none' stroke='%239ca0b0' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 0 / 8px 16px; }   /* (paper between its jagged edges: the ruling under it torn away) */
 .ed-spaces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* (under the overlay: a picked thing's handles first; */
@@ -94,14 +98,14 @@
 /* its outline and the place a click takes it start --sp-gap under its top, so neither touches the text over it, and
    its name is inside it, never over that text (it touched and got in the way); the ruling
    in it where it prints */
-.ed-sp { --sp-gap: 8px; position: absolute; pointer-events: none; }
+.ed-sp { --sp-gap: calc(8px * var(--k)); position: absolute; pointer-events: none; }
 .ed-sp::before { content: ""; position: absolute; left: 0; right: 0; top: var(--sp-gap); bottom: 0; pointer-events: auto; }   /* (where a click takes it) */
 .ed-sp.ed-spzero::before { top: -6px; bottom: auto; height: 12px; }   /* (none yet: a strip on its line) */
 .ed-sp::after { content: ""; position: absolute; inset: var(--sp-gap) -2px -2px; border: 1px dashed color-mix(in srgb, var(--overlay1) 40%, transparent); border-radius: 3px; pointer-events: none; }   /* (where it is: faint) */
 .ed-sp.ed-spzero::after { inset: -2px; }
 /* striped inside, picked or not: a space kept free; on the outline's
    layer, which takes no clicks; grey, the paper being light in every scheme */
-.ed-sp:not(.ed-spzero)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='%239ca0b0' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E"); }
+.ed-sp:not(.ed-spzero)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='%239ca0b0' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E") 0 0 / calc(10px * var(--k)); }
 .ed-sp:hover:not(.on)::after { border-color: var(--overlay1); }
 .ed-sp.on { cursor: grab; }
 .ed-sp.on::after { inset: calc(var(--sp-gap) - 1px) -3px -3px; border: 1.5px solid var(--accent); }
@@ -553,23 +557,25 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-oacts .iconbtn:hover:not(:disabled) { background: var(--surface1); color: var(--text); }
 .ed-oacts .iconbtn:disabled { opacity: .3; }
 .ed-oacts .iconbtn .icon { width: 14px; height: 14px; }
-.ed-plabel > .ed-oacts { margin: -4px 0 -4px auto; }   /* (a part's bar on the page: its row's tools, always in view, taller than its row: the
+.ed-plabel > .ed-oacts { margin: calc(-4px * var(--k)) 0 calc(-4px * var(--k)) auto; }
+.ed-plabel > .ed-oacts .iconbtn { width: calc(26px * var(--k)); height: calc(26px * var(--k)); }
+.ed-plabel > .ed-oacts .iconbtn .icon { width: calc(14px * var(--k)); height: calc(14px * var(--k)); }   /* (a part's bar on the page: its row's tools, always in view, taller than its row: the
    rows apart as before) */
-.ed-pwhole { display: flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1px dashed var(--surface1); border-radius: 6px; background: none;
+.ed-pwhole { display: flex; align-items: center; gap: calc(6px * var(--k)); padding: calc(1px * var(--k)) calc(8px * var(--k)); border: 1px dashed var(--surface1); border-radius: 6px; background: none;
               color: var(--subtext0); font: inherit; cursor: pointer; }   /* (one part alone, in its bar: making it the question itself) */
 .ed-pwhole:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
-.ed-pwhole .icon { width: 14px; height: 14px; }
+.ed-pwhole .icon { width: calc(14px * var(--k)); height: calc(14px * var(--k)); }
 .ed-pwhole small { color: var(--overlay1); font-size: 1em; }
-.ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
-               background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
+.ed-addstem { display: flex; align-items: center; gap: calc(8px * var(--k)); max-width: 100%; min-height: calc(30px * var(--k)); padding: 0 calc(12px * var(--k)); border: 1px dashed var(--surface1); border-radius: 6px;
+               background: none; color: var(--subtext0); font: inherit; font-size: calc(13px * var(--k)); cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
 .ed-addstem:hover, .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
-.ed-addstem .icon { width: 15px; height: 15px; }
-.ed-addsecs { position: relative; display: flex; flex-direction: column; gap: 6px; border-radius: 0 0 var(--r-sheet) var(--r-sheet); background: var(--paper);
+.ed-addstem .icon { width: calc(15px * var(--k)); height: calc(15px * var(--k)); }
+.ed-addsecs { position: relative; display: flex; flex-direction: column; gap: calc(6px * var(--k)); border-radius: 0 0 var(--r-sheet) var(--r-sheet); background: var(--paper);
               filter: var(--paper-filter); }               /* (a marking's sections to add, on its paper under the rows: ptSectionLines) */
 .ed-addsecs .ed-addstem { border-color: #bcc0cc; color: #6c6f85; }   /* (the paper's colours, as .ed-spunfold's) */
 .ed-addsecs .ed-addstem:hover { border-color: #9ca0b0; color: #4c4f69; background: #eff1f5; }
 .ed-addsecs .ed-addstem small { color: #8c8fa1; }
-.ed-addstem small { color: var(--overlay1); font-size: 12px; }
+.ed-addstem small { color: var(--overlay1); font-size: calc(12px * var(--k)); }
 .ed-oaddrow { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin-top: 4px; padding: 0 10px; border: 1px dashed var(--surface1); border-radius: 6px;
               background: none; color: var(--subtext0); font: inherit; font-size: .9em; cursor: pointer; }
 .ed-oaddrow .icon { width: 15px; height: 15px; }

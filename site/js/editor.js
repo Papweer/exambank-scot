@@ -437,7 +437,9 @@ const edMsKeys = q => CORE.scheme.schemeRows(q);            // the marking rows 
 const edScaled = pt => `calc(${pt}px * var(--s))`;       // (pt on a sheet as drawn: edScaleTo)
 function edScaleTo(s) {
   ED.scale = s;
-  $("#ed-canvas").style.setProperty("--s", s);
+  const c = $("#ed-canvas").style;
+  c.setProperty("--s", s);
+  c.setProperty("--k", s / ED.fit);                         // (what is between the sheets, as they are)
   for (const sf of ED.surfaces) sf.boxes = null;
 }
 function edSheet(content, wPt, hPt, frames, make, cls = "") {
@@ -483,7 +485,7 @@ function edSchemeSheet(q, keys, first) {
   if (lines) {                                              // (the sections its course's schemes print and a row has not: lines on the paper
     sheet.style.height = "";                                //  under the rows to add them, ptAddSection; the paper drawn on stays as tall)
     sheet._sf.over.style.height = edScaled(h + 2 * ED_PAD);
-    sheet.insertAdjacentHTML("beforeend", `<div class="ed-addsecs" style="margin-top: calc(${edScaled(h + ED_PAD)} + 8px); padding: 0 ${edScaled(ED_PAD)} ${edScaled(ED_PAD)}">${lines}</div>`);
+    sheet.insertAdjacentHTML("beforeend", `<div class="ed-addsecs" style="margin-top: calc(${edScaled(h + ED_PAD)} + 8px * var(--k)); padding: 0 ${edScaled(ED_PAD)} ${edScaled(ED_PAD)}">${lines}</div>`);
   }
   return sheet;
 }
@@ -1405,9 +1407,7 @@ function edZoomStart() {
 function edLay(at) {
   const pin = edPin(at);
   edScaleTo(edFrame().z || ED.fit);
-  edOverlay();
-  txSelBar();
-  return pin;
+  return () => { edOverlay(); txSelBar(); return pin(); };   // (once the frame's stretch is gone: measured as laid out)
 }
 // A point on the screen as a place on the page: in the block it is in (or the nearest), how far across and down it, in
 // its sheet where it is on one (a name over it keeps its size: a share of the block's would drift); -> its point now

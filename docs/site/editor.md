@@ -104,13 +104,15 @@ the site's bar (none on a touch screen)
 **Sheets and zoom** (`edCanvas`, `edScaleTo`). Each piece is drawn by `renderPiece` with its slots filled and each
 marking row by `renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a
 transform. A sheet's size, and the answer spaces and add buttons on it, are a `calc` of one scale on the canvas (`--s`,
-`edScaled`), so a zoom sets one value: no sheet is drawn again, and the text typed in keeps its editable copy. Fit
-(`ED.fit`) is the default, at most 125 % of print (`PRINT`), fitted again when the frame's width changes
+`edScaled`), so a zoom sets one value: no sheet is drawn again, and the text typed in keeps its editable copy. What is
+between and on the sheets (the part names and their buttons, the gaps, the add buttons, an answer space's stripes, the
+credit line) is a `calc` of the zoom over fit (`--k`), so it scales with them. The canvas is as wide as the sheets,
+centred in the frame. Fit (`ED.fit`) is the default, at most 125 % of print (`PRINT`), fitted again when the frame's width changes
 (`edCanvasObs`). The sheets zoom in their frame ([the site's zoom](pages.md#zoom-and-full-screen-zoomjs-zoomviewjs),
 `edFrameNew`), 50-300 % of print: − and + step, the % goes back to fit, and a gesture stretches the sheets as it goes
 and lays them out at the new zoom at its end (`edLay`), the place under the fingers kept (`edPin`). A press under way
 ends as a gesture starts (`edZoomStart`); a second finger held during a drag makes it straight, not a pinch.
-Outlines, handles and guides are in screen pixels (`.ed-over`). Sheets are built aside and swapped in, keeping the
+Outlines, handles and guides are in screen pixels (`.ed-over`), drawn once a gesture's stretch is gone; a mouse's hover outline waits for it too. Sheets are built aside and swapped in, keeping the
 frame's scroll.
 
 **Drawn again after a change** (`edCanvas`, `ED.drawn`). Only blocks whose inputs changed are remade. Each keeps a

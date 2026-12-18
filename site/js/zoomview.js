@@ -113,7 +113,11 @@ function frStep(g, f, at) {
   st.z = clamp(g.z * f, ...frRange(st));
   st.k = st.z / (st.lay ? g.z : frZ0(st));                 // (laid out at its zoom as the gesture began, or at rest)
   g.at = at;
-  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i], st.W[i], st.P0[i], !i).c + g.s[i] - st.P0[i]);
+  st.t = [0, 1].map(i => {
+    const Z = st.W[i] * st.k, [m0, m1] = st.m[i], c = at[i] - st.at[i] - st.z * g.p[i];
+    return (st.lay ? zmPlace(st.V[i], Z, m0, m1, c, Z, i ? m0 : (st.V[i] + m0 - m1 - Z) / 2)   // (where its layout at this size puts it:
+            : zmPlace(st.V[i], Z, m0, m1, c, st.W[i], st.P0[i], !i)).c + g.s[i] - st.P0[i];     //  narrower than the room, centred across, at its top)
+  });
   frWrite(st);
   return st.z / g.z;
 }
@@ -121,7 +125,7 @@ function frEnd(g, snap = true) {                           // (snap: a pinch's w
   const { st } = g;
   if (!st.view.isConnected) return;
   const rest = !frZoomed(st) || (snap && Math.abs(st.z / frZ0(st) - 1) < .06);
-  if (st.lay) frLay(st, rest ? 0 : st.z, g.at);
+  if (st.lay) frLay(st, rest ? 0 : st.z, g.at, rest && snap);
   else if (rest) frRest(st, snap);
   else frSettle(st, frShown(st));
 }
@@ -152,7 +156,7 @@ function frSettle(st, c) {
 // Back to its size, the point at the frame's middle (or under the pointer: at) kept where it is on the screen by the
 // frame's own scroll down
 function frRest(st, ease = false, at) {
-  if (st.lay) return frLay(st, 0, at);
+  if (st.lay) return frLay(st, 0, at, ease);
   const { view, content } = st;
   for (const a of content.getAnimations()) a.finish();
   frMeasure(st);
@@ -167,22 +171,24 @@ function frRest(st, ease = false, at) {
   frWrite(st);
   content.style.willChange = "";
   frObs.unobserve(view);
-  if (ease && k !== 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1]}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
+  if (ease && k !== 1) frEase(content, `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1]}px) scale(${k})`);
 }
+const frEase = (el, from) => matchMedia("(prefers-reduced-motion: reduce)").matches || el.animate([{ transform: from }, { transform: "none" }], { duration: 150, easing: "ease-out" });
 // A surface laid out at each zoom (the editor's): lay(at) lays it out at st.z and returns where the place at the point
 // at is now, which the frame's scroll puts back there
-function frLay(st, z, at = frMid(st)) {
-  const { view } = st;
+function frLay(st, z, at = frMid(st), ease = false) {
+  const { view, content } = st, was = st.z || frZ0(st);
   st.z = z && clamp(z, ...frRange(st));
   const now = st.lay(at);
   Object.assign(st, { k: 1, t: [0, 0] });
   frWrite(st);
-  st.content.style.willChange = "";
+  content.style.willChange = "";
   const p = now();
   view.scrollLeft += p[0] - at[0];
   view.scrollTop += p[1] - at[1];
   st.s = frScroll(view);
+  const k = was / (st.z || frZ0(st)), b = content.getBoundingClientRect();   // (eased from the size it was shown at, about the point)
+  if (ease && Math.abs(k - 1) > .001) frEase(content, `translate(${(at[0] - b.left) * (1 - k)}px, ${(at[1] - b.top) * (1 - k)}px) scale(${k})`);
 }
 const frMid = st => { const r = st.view.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 function frZoomTo(st, at, z) {

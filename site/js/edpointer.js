@@ -71,7 +71,7 @@ function edPointerMove(ev) {
   }
   if (p?.place) { if (Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > (ED_DRAG[p.type] ?? 4)) edPress = null; return; }   // (moved: a scroll)
   if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
-    if (ev.pointerType !== "mouse" || ED.showOrig || !(ev.target instanceof Element)) return;   //  over a picked group, its part under the pointer;
+    if (ev.pointerType !== "mouse" || ED.showOrig || !(ev.target instanceof Element) || edFrame()?.k !== 1) return;   //  over a picked group, its part under the pointer; none mid-zoom;
     const sheet = ev.target.closest(".ed-sheet");                                                 //  a move over no element: nothing)
     let b = null;
     if (sheet && !ev.target.closest(".ed-float, .ed-h")) {
@@ -426,7 +426,10 @@ function edMenu(sf, at, cx, cy) {
     <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group", noGroup ? `title="${esc(noGroup)}"` : "", !!noGroup) : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Select inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
-document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-canvas")) edPointerDown(ev); });
+document.addEventListener("pointerdown", ev => {          // (on the sheets, or the frame's room beside them: not its scroll bars)
+  const t = ev.target;
+  if (t.closest?.("#ed-canvas") || (t.classList?.contains("ed-desk") && ev.offsetX < t.clientWidth && ev.offsetY < t.clientHeight)) edPointerDown(ev);
+});
 document.addEventListener("pointermove", edPointerMove);
 document.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") ED.pointer = { x: ev.clientX, y: ev.clientY }; });
 document.addEventListener("pointermove", edEdgeWatch);
