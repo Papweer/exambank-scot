@@ -453,19 +453,17 @@ function fillSource(stack) {
   need([s.q]).then(() => {
     const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]), marks = lineBoxes(JSON.parse(stack.dataset.shown || "[]"), s);
     if (!stack.isConnected || stack.firstChild || !keys.length) return;
-    const desk = document.createElement("div"), doc = document.createElement("div"), credits = [];
+    const desk = document.createElement("div"), credits = [];
     desk.className = "desk src-desk";
-    doc.className = "src-doc";
-    for (const k of keys) {
+    const sheets = keys.map(k => {
       const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0);
       d.el.insertAdjacentHTML("beforeend", marks.filter(m => m.piece === k).map(({ rect: [a, b, c, e] }) => lineMark([(a - x0) / d.w, b / d.h, (c - x0) / d.w, e / d.h])).join(""));
-      doc.appendChild(sheet(d, { pad: 16 }));
       credits.push(...d.credits.filter(c => !credits.includes(c)));
-    }
+      return sheet(d, { pad: 16 });
+    });
     stack.appendChild(desk);
-    frameInto(desk, doc, `${s.id}|src`, () => doc.firstChild.firstChild._z || 1);
+    frameInto(desk, sheets, `${s.id}|src`, credits.length ? creditsHtml(credits) : "");
     desk.dataset.zarea = "";
-    if (credits.length) desk.insertAdjacentHTML("beforeend", creditsHtml(credits));
     fit(stack);
     srcObs.observe(stack);
     toLines(stack);
@@ -502,7 +500,7 @@ const sheetPage = s => (pg, k) => {
 // A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag); the course's keep the mouse for their
 // words. Their printed width (pw) is their zoom's 100 %, and a large picture's pixels across (px) let it zoom further
 // (zoomview.js frSheet).
-// Under a supplementary sheet, the acknowledgements its booklet prints for it, as a question's are under it
+// Under a supplementary sheet's pages, the acknowledgements its booklet prints for it, as a question's are under it
 // ("Source B" and its photograph's licence). On it, the lines the questions shown name (shown: [{id, keep}]: fillLines,
 // fillSource)
 const sheetPt = ({ w, size, crop: [x0, y0, x1, y1], turn }) => !size ? w || 0   // (a page's printed width as shown: its picture a point a pixel,
@@ -512,19 +510,20 @@ const sheetPages = (s, shown = []) => { const lines = shown.length ? ` data-show
   const spread = s.spread && !s.pages.some(p => p.turn), ws = s.pages.map(sheetPt), pw = spread ? ws.reduce((a, b) => a + b, 0) : Math.max(...ws);
   return `<div class="sp-frame"${s.id?.startsWith("supp:") ? ` data-sheet="${s.id}"${lines}` : ""}>
   <div class="zm-view sp-scroll"><div class="zm-extent"></div><div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${pw ? ` data-pw="${pw}"` : ""}${s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}>${
-  spread ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div></div></div>${s.credits?.length ? creditsHtml(s.credits) : ""}`; };
+  spread ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}${s.credits?.length ? creditsHtml(s.credits) : ""}</div></div></div>`; };
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);
 
 // the sheets (ui.js) fitted to their container's width at the zoom chosen
 const roomOf = el => { const cs = getComputedStyle(el); return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+const sheetRoom = s => roomOf(s.closest(".zm-view") || s.parentElement);   // (a frame's sheets as wide as its room, not their doc's)
 function fit(root = document) {
   const todo = [];                                         // (every size read, then every sheet scaled: no layout between)
   for (const s of $$(".sheet", root)) {
     const f = s._fit;
     if (!f || !s.parentElement) continue;
-    const avail = roomOf(s.parentElement);
+    const avail = sheetRoom(s);
     if (avail <= 0) continue;
     f.h ??= s.firstChild.offsetHeight;
     todo.push([s, clamp(avail / f.w, 0.2, f.pref ?? state.zoom * PRINT)]);
@@ -535,7 +534,7 @@ function fit(root = document) {
 // the largest question size the page can draw (of the printed size): its widest room for a sheet drawn at the size
 // chosen, or, with none on the page, the main column's for a page's width
 function zoomRoom() {
-  const rooms = $$(".sheet").filter(s => s._fit && s._fit.pref == null && s.parentElement).map(s => roomOf(s.parentElement) / s._fit.w);
+  const rooms = $$(".sheet").filter(s => s._fit && s._fit.pref == null && s.parentElement).map(s => sheetRoom(s) / s._fit.w);
   return (rooms.length ? Math.max(...rooms) : roomOf($("#main")) / PAGE.w) / PRINT;
 }
 // thumbnails drawn when they come into view (their question loaded first), kept for the next render; a box fits its

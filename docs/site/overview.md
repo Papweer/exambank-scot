@@ -316,7 +316,7 @@ pages and every question at `DOMAIN`), named in `robots.txt`. A question taken d
 The wording is `QS_WORDS` in ui.js. It appears:
 
 - at the foot of every page showing questions (`pageFoot`), and under Browse's results;
-- at the foot of Practice's one-screen scroll, and under the question its results open;
+- under the question in Practice one at a time, and under the question its results open, in its frame (`sheetInto`);
 - at the foot of each built paper's cover, and above the number on each booklet's last page (`bdEndnote`);
 - on the marking instructions' cover and last page;
 - in About.
@@ -326,8 +326,9 @@ Pages showing no question do not carry it. The start page has its own line (`SIT
 A copy is marked as modified (`ADAPTED`, `isAdapted`); a built paper lists them instead (`bdAdaptedLine`).
 
 Credits: the index carries each to its question (`pipeline/index/credits.ts`), leaving out the setter's note. Wherever a
-question is drawn in full, the credits of parts drawn are under its sheet (`creditsOf`, `sheetInto`): a line for each
-part or sheet they name, named once, its credits running on after it (`creditsHtml`). Thumbnails leave them out. A built paper prints them on each booklet's last pages (`bdCreditPages`).
+question is drawn in full, the credits of parts drawn are under its sheet, off the paper but in its frame, zooming and
+scrolling with it (`creditsOf`, `sheetInto`): a line for each part or sheet they name, named once, its credits running
+on after it (`creditsHtml`). Thumbnails leave them out. A built paper prints them on each booklet's last pages (`bdCreditPages`).
 
 ## Taking something down
 

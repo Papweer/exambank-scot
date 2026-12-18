@@ -26,7 +26,7 @@ const ADAPTED = { q: "Modified from an original question © Qualifications Scotl
 const NOTE_ROOM = 20;                                      // pt: the sheet's margin under a question with the line in it
 // The acknowledgements a question's paper printed for others' material in it (photographs, logos, extracts:
 // the index's credits), those of the parts drawn (drawn: the keys of the pieces drawn; a credit naming no part is the
-// whole question's): under the question's sheet, off the paper, in Browse and Practice (sheetInto), on a built paper's
+// whole question's): under the question's sheet, off the paper, in its frame (sheetInto), on a built paper's
 // last page (booklet.js)
 const CREDITS_HEAD = "Acknowledgement of copyright";
 const creditsOf = (q, drawn = null) => (q?.credits || []).filter(c => !c.parts?.length || !drawn || c.parts.some(p => drawn.some(k => k === p || k.startsWith(`${p}.`))));
@@ -508,15 +508,15 @@ document.addEventListener("click", ev => {
   redraw();                                                // (where it was: the results under a window stay put)
 });
 // a question or its scheme drawn (drawQuestion's, drawScheme's) on its sheet into a desk: over the sheet, off the paper,
-// what has changed since a question's answers were written (its `dated_note`); its credits under the sheet
-function sheetInto(desk, d, opts) {
+// what has changed since a question's answers were written (its `dated_note`); its credits under the sheet, and words
+// (Qualifications Scotland's) under them, in its frame
+function sheetInto(desk, d, opts = {}, words = "") {
   if (d.dated) desk.insertAdjacentHTML("beforeend", `<div class="q-dated">${icon("info")}<span>${esc(d.dated)}</span></div>`);
   const s = sheet(d, opts);
   if (d.id) s.dataset.q = d.id;                            // (a question's, or its scheme's, which can be drawn on: ink.js)
   if (d.ms) s.dataset.ms = "";
-  frameInto(desk, s, `${d.id}|${d.ms ? "ms" : "q"}`);
+  frameInto(desk, [s], `${d.id}|${d.ms ? "ms" : "q"}`, (d.credits?.length ? creditsHtml(d.credits) : "") + (words && `<p class="q-words">${esc(words)}</p>`));
   desk.dataset.zarea = "";
-  if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
 }
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
 // data, its letter under it)
@@ -660,7 +660,7 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
 // which would leave a page empty over it and be cut anyway: marked as it goes to print, at the sheet's printed size
 const PRINT_ROOM = { w: 703, h: 1031 };                    // (A4 less structure.css's print margins, in CSS px)
 addEventListener("beforeprint", () => {
-  for (const s of $$(":is(.zm-view, .src-doc) > .sheet")) {
+  for (const s of $$(".zm-doc > .sheet")) {
     const z = Math.min(PRINT, PRINT_ROOM.w / s._fit.w);    // (as structure.css's print sizes it)
     for (const p of $$(":is(.qdraw, .scheme) > .piece", s)) p.classList.toggle("pv-tall", p.offsetHeight * z > PRINT_ROOM.h);
   }

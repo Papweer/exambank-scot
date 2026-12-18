@@ -255,8 +255,8 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
 .q-dated { display: flex; align-items: flex-start; gap: 8px; align-self: stretch; max-width: 640px; margin: 0 auto 10px; padding: 8px 12px; border-radius: var(--r-input);
   background: color-mix(in srgb, var(--warn) 12%, transparent); font-size: 13px; line-height: 1.4; }
 .q-dated .icon { flex: none; margin-top: 1px; color: var(--warn); }
-.q-credits { align-self: stretch; max-width: 640px; margin: 0 auto; color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center;
-             overflow-wrap: anywhere; }   /* (a question's acknowledgements under its sheet, off the paper: ui.js's sheetInto) */
+:is(.q-credits, .q-words) { align-self: stretch; max-width: 640px; margin: 0 auto; color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center;
+             overflow-wrap: anywhere; }   /* (a question's acknowledgements, and Practice's wording, under its sheet in its frame, off the paper: ui.js's sheetInto) */
 .q-credits b { display: block; font-weight: 600; color: var(--subtext0); }
 .q-credits p { margin: 0; }
 .q-credits i { font-style: normal; font-weight: 600; color: var(--subtext0); }   /* (a reference, its credits after it: ui.js's creditsHtml) */
@@ -400,7 +400,10 @@ body.sheet-open { overflow: hidden; }
 .desk > .zm-view:has(+ :not(.ink-anchor)) { margin-bottom: 0; padding-bottom: 0; }
 .desk > :not(.zm-view) { flex: none; }   /* (the frame alone gives up room) */
 .zm-view.zm-on { overflow: auto; }
-.zm-view > .sheet { position: relative; transform-origin: 0 0; }
+.zm-doc { display: flex; flex-direction: column; align-items: center; gap: var(--gap); flex: none; width: fit-content; max-width: 100%; transform-origin: 0 0; }
+.zm-doc > .sheet { position: relative; }
+:is(.zm-doc, .sp-doc) > :not(.sheet, .sp-page, .sp-spread) { width: 100%; contain: inline-size; }   /* (the lines under the sheets as wide as
+   they are, widening nothing) */
 .zm-extent { position: absolute; top: 0; left: 0; display: none; pointer-events: none; }
 :is(.zm-view, [data-zarea]) { touch-action: pan-x pan-y; }   /* (a pinch round a question its own) */
 .sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
@@ -409,10 +412,8 @@ body.sheet-open { overflow: hidden; }
 .sp-frame > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -36px 6px; }   /* (in view as the page scrolls) */
 .sp-scroll { flex: 1 1 auto; padding: 10px; margin: -10px; overflow: hidden; }   /* (its pages' edges' room inside it. Hidden, not clipped: a
    page's picture loads lazily, and a frame that doesn't scroll kept the browser from loading it ahead) */
-:is(.b-sheets-body, .pr-sheets-body) > .q-credits { flex: none; max-height: 30%; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
 .src-stack { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }   /* (a source's extracts in one desk: app.js fillSource) */
 .src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; flex: 1 1 auto; min-height: 0; background: none; border-radius: 0; }
-.src-doc { display: flex; flex-direction: column; align-items: center; gap: var(--gap); align-self: stretch; transform-origin: 0 0; }
 /* the frames whose room the screen sets: Browse's window and Practice's sheets always; Practice's question and scheme
    one at a time, a question's page and its sheets, and Browse's window's columns where they sit side by side */
 :is(.b-modal-box > .desk, .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
@@ -452,9 +453,9 @@ body.sheet-open { overflow: hidden; }
   .desk { padding: 0; background: none; border-radius: 0; }
   .zm-view { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
   .zm-extent { display: none !important; }
-  :is(.zm-view, .src-doc) > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; transform: none !important; }
-  :is(.sp-doc, .src-doc) { transform: none !important; }
-  :is(.zm-view, .src-doc) > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
+  .zm-doc > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; transform: none !important; }
+  :is(.sp-doc, .zm-doc) { transform: none !important; }
+  .zm-doc > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
   :is(.qdraw, .scheme) > .piece:not(.pv-tall) { break-inside: avoid; }   /* (one taller than a page: ui.js) */
   .scheme { height: auto !important; }
   .scheme > .piece { position: relative !important; top: auto !important; }   /* (stacked as drawn: each row's top the heights over it) */

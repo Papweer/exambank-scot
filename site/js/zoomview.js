@@ -1,5 +1,6 @@
-// A question zooms in its frame (.zm-view, sheetInto's), which fills its desk, a sheet's pages in theirs (app.js
-// sheetPages: .sp-doc in .sp-scroll) and a source's extracts in theirs (fillSource: .src-doc). What is zoomed keeps the
+// A question zooms in its frame (.zm-view, sheetInto's: its sheet and the lines under it, .zm-doc), which fills its
+// desk, a sheet's pages in theirs (app.js sheetPages: .sp-doc in .sp-scroll) and a source's extracts in theirs
+// (fillSource). What is zoomed keeps the
 // size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. Where the screen
 // sets the frame's room (structure.css), the page never scrolls it: the frame scrolls down at rest, and both ways
 // zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller. Elsewhere
@@ -20,13 +21,17 @@ function zmPlace(V, Z, m0, m1, c) {
   return { c, s, extent: Math.max(V, Z + m0 + m1) };
 }
 
-function frameInto(desk, content, key, z0 = () => content.firstElementChild._z || 1) {
-  const view = document.createElement("div"), ext = document.createElement("div");
+// sheets, one under another, and the lines under them (foot: HTML, off the paper) into a frame in desk
+function frameInto(desk, sheets, key, foot = "") {
+  const view = document.createElement("div"), ext = document.createElement("div"), doc = document.createElement("div"), inner = sheets[0].firstElementChild;
   view.className = "zm-view";
   ext.className = "zm-extent";
-  view.append(ext, content);
+  doc.className = "zm-doc";
+  doc.append(...sheets);
+  doc.insertAdjacentHTML("beforeend", foot);
+  view.append(ext, doc);
   desk.appendChild(view);
-  const old = ZD.get(desk), st = frNew(view, content, ext, { key, z0, zmax: ZMAX, drag: true, words: ".text, .maths" });
+  const old = ZD.get(desk), st = frNew(view, doc, ext, { key, z0: () => inner._z || 1, zmax: ZMAX, drag: true, words: ".text, .maths" });
   if (old && zg?.g?.st === old) zgEnd();
   if (old?.z && old.key === key && !old.view.isConnected) st.carry = { z: old.z, c: frShown(old, old.s) };   // (drawn again: its zoom kept)
   ZD.set(desk, st);

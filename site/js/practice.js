@@ -263,9 +263,10 @@ function paintDesk(desk, q) {
   const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
   const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
   const spaces = (frame, h) => INK.open && INK.spaces || inkBelow(id, frame, h);   // (open as you draw; else those drawn in)
+  const words = desk.closest(".pr-pq") ? "" : QS_WORDS;     // (one at a time, and the results' question: under it; a paper's at the page's foot)
   desk.innerHTML = "";
-  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }));
-  else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }));
+  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, words);
+  else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }), {}, words);
   else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
   fit(desk);
   widthObs.observe(desk);
@@ -447,7 +448,7 @@ function renderOne(main) {
       <div class="pr-onetools">${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
-        <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
+        <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div><div class="pr-onefoot">${prev}${sheetsBtn()}${next}</div></div>`;
   drawDesks(main);
@@ -656,7 +657,7 @@ function markedState(it) {                                 // a multiple-choice 
 function shownQHtml() {                                    // the question of the part asked for
   const { i, part } = PR.showQ, it = PR.run.items[i], e = C.byId[it.id];
   return `<div class="pr-shownq"><div class="pr-shownq-head"><b>Question ${i + 1}${part === "q" ? "" : ` ${label(part)}`}</b><span class="dim">${esc(shortLabel(e))}</span>
-      ${iconbtn("x", "Close", 'data-act="pr-showq-close"')}</div><div class="desk pr-desk" data-draw="part" data-part="${part}" data-i="${i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div>`;   // (the results' page has no wording: the window its own)
+      ${iconbtn("x", "Close", 'data-act="pr-showq-close"')}</div><div class="desk pr-desk" data-draw="part" data-part="${part}" data-i="${i}"></div></div>`;   // (the results' page has no wording: the window its own)
 }
 function showQ(i, part) {
   PR.showQ = { i, part };
@@ -842,9 +843,9 @@ function sheetsWidth() {
   const root = document.documentElement.style, box = $("#pr-sheets"), s = box && sheetOf(PR.sheet), col = $(".main :is(.pr-one, .pr-paper)");
   if (!s?.pages?.every(p => p.w) || !col || $(".app").offsetWidth < 1024) return root.removeProperty("--pr-sheet-fit");
   if (col.matches(".pr-one:not(.solo)")) return;
-  const qs = $$(".desk:not(.pr-msdesk) > .zm-view > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
+  const qs = $$(".desk:not(.pr-msdesk) > .zm-view > .zm-doc > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
   if (!qs.length) return;
-  const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - roomOf(q.parentElement) + q._fit.w * z(q)));
+  const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - sheetRoom(q) + q._fit.w * z(q)));
   const room = box.getBoundingClientRect().right - at.left - need - parseFloat(getComputedStyle(col).getPropertyValue("--gutter"));
   const most = Math.max(...s.pages.map(sheetPt)) * z(qs[0]) + box.offsetWidth - $(".sp-scroll", box).clientWidth;
   root.setProperty("--pr-sheet-fit", `${Math.floor(Math.min(room, most))}px`);

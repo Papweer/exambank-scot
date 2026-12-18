@@ -34,7 +34,6 @@
 .ink-t > .ink-tdot { position: absolute; right: 1.5px; bottom: 1.5px; width: 11px; height: 11px; }   /* (an SVG: the dot and its ring one drawing, centred at any zoom) */
 .ink-sep { height: 1px; margin: 3px 4px; background: var(--surface1); }
 .pop.ink-card { position: absolute; right: calc(100% + 8px); display: grid; gap: 6px; width: max-content; min-width: 0; max-height: none; overflow: visible; }
-.ink-open .pr-scroll > .pr-qs { padding-inline: calc(var(--ctl) + 20px); }   /* (the wording at the question's foot clear of the bar) */
 .ink-card > .switch { padding-right: 3px; }   /* (the off track as pale as the card: its knob, 3px in, reads as the edge) */
 .ink-dots { display: flex; }
 .ink-dot { display: grid; place-items: center; width: var(--ctl); height: var(--ctl); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
