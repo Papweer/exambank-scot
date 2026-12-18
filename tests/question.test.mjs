@@ -293,13 +293,13 @@ web("a part printed in another's frame or marked in another's row, kept alone, d
     a.objects.push(...b.objects.map(o => ({ ...o, y: (o.y || 0) + a.h })));
     a.h += b.h;
     q.pieces.b = { same: "a" };
-    return { alone: words(["b"]), both: words(["a", "b"]), kept: Object.keys(trimmed(q, new Set(["b"])).pieces).sort().join() };
+    return { alone: words(["b"]), both: words(["a", "b"]) };
   });
-  assert.ok(piece.kept === "a,b,stem" && piece.alone === piece.both && /\(b\)/.test(piece.alone), JSON.stringify(piece).slice(0, 300));
+  assert.ok(piece.alone === piece.both && /\(b\)/.test(piece.alone), JSON.stringify(piece).slice(0, 300));
   await loadCourse(page, "higher-chemistry");
   const row = await page.evaluate(async () => {
     await need(["old_higher_2007_p2_q12"]);
-    const q = C.q.old_higher_2007_p2_q12, words = k => drawScheme(trimmed(q, new Set([k]))).el.textContent;
+    const q = C.q.old_higher_2007_p2_q12, words = k => drawScheme(q, [k]).el.textContent;
     return { same: q.ms["a.ii"].same, i: words("a.i"), ii: words("a.ii") };
   });
   assert.ok(row.same === "a.i" && row.i === row.ii && /\(ii\)/.test(row.ii), JSON.stringify(row).slice(0, 300));

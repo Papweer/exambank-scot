@@ -173,8 +173,8 @@ web("old Higher Mathematics' multiple choice: answered as any other question (no
   }, old);
   assert.deepEqual(marked, [old.marks[0], 0, old.marks[0], 1]);
   await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => document.querySelector(".pr-mi-mc"));
-  assert.ok(await page.evaluate(m => $$(".pr-mi-mc td:nth-child(3)").every(td => td.textContent === String(m)) && $$(".pr-mi-q").length === 1, old.marks[0]), "marking: its table, then the written scheme");
+  await until(page, () => document.querySelector(".pr-grid"));
+  assert.deepEqual(await page.evaluate(() => [$$(".pr-step").length, $$(".pr-gridmark").map(x => x.textContent)]), [2, [`${old.marks[0]} / ${old.marks[0]}`, `0 / ${old.marks[1]}`]], "marking: the multiple choice one step, then the written question");
   await page.evaluate(({ mc }) => startRun([C.byId[mc[2]]], { mode: "one", timer: "off", name: "One" }), old);
   await until(page, () => document.querySelector('.pr-one [data-act="pr-choose"]'));
   await page.click(`.pr-one [data-act="pr-choose"][data-v="${await page.evaluate(({ mc }) => C.byId[mc[2]].answer, old)}"]`);

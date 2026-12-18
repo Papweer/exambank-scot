@@ -456,7 +456,7 @@ carries them ([My library](#my-library)).
 - **The page never scrolls.** The question scrolls in its own panel, down to the screen's foot, less a phone's bars.
 - **Finishing.** End goes to the results, asking first if questions are not done. Next and previous are loaded ahead.
 
-### As a paper (`renderPaper`, `renderMarking`)
+### As a paper (`renderPaper`)
 
 - **The paper.** The set laid out on pages as the builder lays out a paper (`prLay`, through `bdAs`): one booklet, its
   questions numbered throughout as the marking numbers them, where each is from over it (`source`), Star in the margin
@@ -474,11 +474,12 @@ carries them ([My library](#my-library)).
   pages out again, the part at the top of the view kept where it is on the screen (`prRelay`).
 - **The bar:** the paper's name and size (not on a phone), the clock at the pace chosen, with Pause, the sheets, Full
   screen, Share and Finish.
-- **Marking** (`/practice/mark`) sets out the scheme as the papers do. Section 1's answers are one table. Each written
-  question has each part's mark bar beside its row (`placeGutter`, `rowOf`), with a button showing the part's question.
-  A part no row draws has its bar under the one before: none is hidden.
-  An essay's bars, or a whole question's of more than 12 marks, go across above its scheme instead (`.pr-mabove`).
-- **The rail.** Numbered dots follow the question being marked (`spy`). A bar counts parts left, with See the results.
+- **Marking** (`/practice/mark`) is the one-at-a-time page (`renderOne`, `marking`). Each written question has its scheme
+  shown and Your marks under it. A section's multiple choice is one step (`prSteps`): the question shown, with the
+  answer grid beside it (`mcGridHtml`), a row of letters for each question, your answer red where it's wrong and the
+  answer green. A question's number shows it. One not answered on screen has its letters, to give the answer written;
+  a tick-box question has its line, or Correct (`markedState`, `mcOk`). See the results is in place of End and Finish,
+  and the sheets are not offered.
 
 ### The results (`renderResults`)
 

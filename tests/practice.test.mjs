@@ -115,10 +115,10 @@ web("a timed paper's Pause keeps its place and its focus as the clock ticks; mar
   assert.ok(await page.evaluate(() => document.activeElement === $(".pr-pausebtn") && document.activeElement.isConnected), "Pause still focused");
   assert.notEqual(await page.textContent("#pr-timer"), shown, "the clock ticked");
   await page.evaluate(() => { PR.run.used = 60; PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => document.querySelector(".pr-section"));
+  await until(page, () => document.querySelector(".pr-one"));
   const ids = await page.evaluate(() => PR.run.items.map(it => it.id).join());
   await page.reload();
-  await until(page, () => C && document.querySelector(".pr-section"));
+  await until(page, () => C && document.querySelector(".pr-one"));
   assert.ok(await page.evaluate(ids => location.pathname.endsWith("/practice/mark") && PR.run?.finished && PR.run.items.map(it => it.id).join() === ids, ids), "being marked, after a reload");
   const set = await page.evaluate(() => { const ids = C.entries.slice(0, 3).map(e => e.id); return { ids: ids.join(), link: shareLink(ids, null, "paper") }; });
   const other = await openContext();                         // (another browser)
@@ -243,15 +243,10 @@ web("an either/or question is worth one alternative's marks; marking one greys t
   assert.ok(Math.abs(total - e.marks) < 1e-9, `the builder's breakdown: ${total}`);
 });
 
-web("marking a paper: every part's mark bar shows, a part marked in another's row beside that row", { at: "ah-biology/practice" }, async page => {
+web("marking a paper: a written question has its scheme shown and a mark bar for every part", { at: "ah-biology/practice" }, async page => {
   await page.evaluate(() => { startRun([C.byId.modern_2016_p2_q11], { mode: "paper", timer: "off", name: "Bars" }); PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => $$(".pr-gitem").length && $$(".pr-gitem").every(b => getComputedStyle(b).visibility === "visible"));
-  const bars = await page.evaluate(() => {
-    const q = C.q.modern_2016_p2_q11, desk = $(".pr-msdesk"), items = $$(".pr-gitem"), merged = items.filter(b => q.ms[b.dataset.part]?.same);
-    return { n: items.length === markParts(PR.run.items[0]).length, shown: items.every(b => b.getBoundingClientRect().height > 0), merged: merged.length > 0,
-             off: merged.filter(b => Math.abs(b.getBoundingClientRect().top - rowOf(desk, q, b.dataset.part).getBoundingClientRect().top) > 60).length };
-  });
-  assert.deepEqual(bars, { n: true, shown: true, merged: true, off: 0 });
+  await until(page, () => document.querySelector(".pr-one.wide .pr-msdesk .sheet") && $$(".pr-marks-panel .pr-nums").length);
+  assert.equal(await page.evaluate(() => $$(".pr-marks-panel .pr-nums").length === markParts(PR.run.items[0]).length), true);
 });
 
 web("a tick-box question: no letters, its line in their place, its options buttons; ticked wrongly a ✓ in red and the right box green; as a paper ticked and cleared; marking names no letter", { at: "n5-biology/practice" }, async page => {
@@ -283,8 +278,8 @@ web("a tick-box question: no letters, its line in their place, its options butto
   assert.deepEqual([on, await shown()], [1, 0]);
   await page.click(`.q-opt[data-v="${wrong}"]`);
   await page.evaluate(() => { PR.run.used = 0; PR.run.finished = true; for (const it of PR.run.items) noteScore(it); go("practice", "mark"); });
-  await until(page, () => document.querySelector(".pr-mi-mc"));
-  const row = await page.$eval(".pr-mi-mc", el => ({ text: el.textContent, wrong: !!el.querySelector('.pr-auto[data-ok="false"]') }));
+  await until(page, () => document.querySelector(".pr-grid"));
+  const row = await page.$eval(".pr-grid", el => ({ text: el.textContent, wrong: !!el.querySelector('.pr-auto[data-ok="false"]') }));
   assert.ok(row.wrong && !/\b[A-E]\b/.test(row.text.replace(/Question/g, "")), JSON.stringify(row));   // (marked wrong, and no letter named)
 });
 
@@ -379,16 +374,16 @@ web("a case study's booklet: shuffled, the questions sharing it go one after ano
   assert.deepEqual(got, { wider: true, full: true });
 });
 
-web("an essay is marked by its scheme's criteria, each band of a bar its own; marking the paper, its bars go over the scheme", { at: "ah-classical-studies/practice", skip: "fails, to be fixed" }, async page => {
+web("an essay is marked by its scheme's criteria, each band of a bar its own", { at: "ah-classical-studies/practice", skip: "fails, to be fixed" }, async page => {
   await page.evaluate(() => { startRun([C.byId.modern_2024_p1_q5], { mode: "paper", timer: "off", name: "Essay" }); PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => $(".pr-mabove .pr-num"));
+  await until(page, () => $(".pr-marks-panel .pr-num"));
   await page.click('.pr-num[data-part="c2"][data-v="6"]');
   const got = await page.evaluate(() => {
-    const e = C.byId.modern_2024_p1_q5, it = PR.run.items[0], bars = $$(".pr-mabove .pr-nums");
+    const e = C.byId.modern_2024_p1_q5, it = PR.run.items[0], bars = $$(".pr-marks-panel .pr-nums");
     return { bars: bars.length === e.criteria.length, bands: bars.every((b, k) => $$(".pr-band", b).length === e.criteria[k].bands.length),
-             marked: PR.run.pgot[e.id], score: prScore(it), of: prOf(it), above: !$(".pr-gutter") && bars[0].getBoundingClientRect().bottom < $(".pr-msdesk").getBoundingClientRect().top };
+             marked: PR.run.pgot[e.id], score: prScore(it), of: prOf(it) };
   });
-  assert.deepEqual(got, { bars: true, bands: true, marked: { c2: 6 }, score: 6, of: 8, above: true });
+  assert.deepEqual(got, { bars: true, bands: true, marked: { c2: 6 }, score: 6, of: 8 });
 });
 web("the lines a question names are marked on its passage, a sheet's page or its extract, and scrolled to", { at: "higher-english/practice", skip: "fails, to be fixed" }, async page => {
   for (const id of ["modern_2015_p1_q8", "modern_2015_p2_q14"]) {

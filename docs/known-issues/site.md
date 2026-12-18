@@ -9,9 +9,6 @@
 
 ## Zoom
 
-- The question Practice's results open (`showQ`) still has the page or the window scroll it: a zoomed question there
-  scrolls in its own frame, as tall as the question at its size, inside a scrolling page, so there are two scroll bars
-  and a scroll may go to either.
 - A zoom in on a question narrower than its frame stays near its place at its size until it fills the frame, so the
   point under the pointer moves (`zmPlace`: the rule that ends a zoom out at that place works both ways).
 
