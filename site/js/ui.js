@@ -454,28 +454,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       end = el.appendChild(html(`<div class="q-space" style="height:${sp.h}px">${bdSpaceInk(sp.style, sp.h, -left)}</div>`).firstChild);
       h += sp.h;
     });
-    if (ticked) (piece.ticks || optionBoxes(base.objects, q.style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
-      const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };
-      if (key === answer || key === wrong) {
-        const box = document.createElement("div");
-        box.className = key === answer ? "answer-box" : "answer-box wrong";
-        place(box);
-        if (key === answer) answered++;
-      }
-      if (pick) {
-        const b = document.createElement("button");
-        Object.assign(b, { type: "button", className: "q-opt" });
-        Object.assign(b.dataset, { act: pick.act, i: pick.i, v: key });
-        b.setAttribute("aria-label", at ? `Tick: ${tickWords(piece, { box: [x, y, bw, bh], at }) || `box ${k + 1}`}` : `Option ${key}`);
-        b.setAttribute("aria-pressed", String(key === pick.chosen));
-        place(b);
-      }
-      if (at) {
-        const tick = html(`<span class="q-tick${!pick && key === (wrong ?? answer) ? " on" : ""}">${icon("check")}</span>`).firstChild;
-        Object.assign(tick.style, { left: `${at[0]}px`, top: `${at[1]}px`, width: `${at[2]}px`, height: `${at[3]}px` });
-        p.frame.appendChild(tick);
-      }
-    });
+    if (ticked) answered += optionsOn(p, piece, base.objects, q.style, { answer, wrong, pick });
     end.style.marginBottom = `${gap}px`;
     w = Math.max(w, piece.w - left + marksRoom(fills, q.style));   // (the marks reach a little past the column)
     h += gap;
@@ -483,6 +462,35 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   cutLine();
   el.style.width = `${w}px`;
   return { el, w, h, id: q.id, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn), dated: C.byId[q.id]?.dated_note };
+}
+// A multiple-choice question's options on a frame of it (p, renderPiece's; piece: the frame, its objects as drawn): the
+// answer boxed in green and a wrong one in red, each option a button where picked (pick: {act, i, chosen}), a tick box's ✓;
+// -> 1 where the answer is boxed, else 0
+function optionsOn(p, piece, objects, style, { answer = null, wrong = null, pick = null }) {
+  let answered = 0;
+  (piece.ticks || optionBoxes(objects, style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
+    const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };
+    if (key === answer || key === wrong) {
+      const box = document.createElement("div");
+      box.className = key === answer ? "answer-box" : "answer-box wrong";
+      place(box);
+      if (key === answer) answered++;
+    }
+    if (pick) {
+      const b = document.createElement("button");
+      Object.assign(b, { type: "button", className: "q-opt" });
+      Object.assign(b.dataset, { act: pick.act, i: pick.i, v: key });
+      b.setAttribute("aria-label", at ? `Tick: ${tickWords(piece, { box: [x, y, bw, bh], at }) || `box ${k + 1}`}` : `Option ${key}`);
+      b.setAttribute("aria-pressed", String(key === pick.chosen));
+      place(b);
+    }
+    if (at) {
+      const tick = html(`<span class="q-tick${!pick && key === (wrong ?? answer) ? " on" : ""}">${icon("check")}</span>`).firstChild;
+      Object.assign(tick.style, { left: `${at[0]}px`, top: `${at[1]}px`, width: `${at[2]}px`, height: `${at[3]}px` });
+      p.frame.appendChild(tick);
+    }
+  });
+  return answered;
 }
 // a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
 function drawSource(q, key) {

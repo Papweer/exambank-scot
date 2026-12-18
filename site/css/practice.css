@@ -133,25 +133,32 @@
 .pr-plabel { min-width: 58px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-total { font-variant-numeric: tabular-nums; }
 
-/* ---------- a paper: one long page, the clock in the corner ---------- */
+/* ---------- a paper: its bar, the clock in the corner ---------- */
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
              padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-paper); }
 .pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: var(--z-float); display: flex; align-items: center; gap: 6px;
             padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
-.pr-paper { display: flex; flex-direction: column; gap: var(--gap-lg); }
-.pr-section { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 -4px; font-size: 1.1em; font-weight: 600; }
-.pr-section .dim { font-size: .82em; font-weight: 500; }
-.pr-pq { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: calc(var(--sticky-top) + 70px); }
-.pr-qhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.pr-pq-body { display: flex; align-items: flex-start; gap: var(--gap); }
-.pr-pq-body .desk { flex: 1; align-self: stretch; min-width: 0; }   /* (as tall as the letters beside it) */
-.pr-mc { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; }   /* (the letters in a column beside the question) */
-.pr-mc .pr-mark-label { font-size: .86em; color: var(--subtext0); }
-.pr-mc .answer-opts { flex-direction: column; gap: 6px; }
-.pr-mc .answer-opt { width: var(--ctl); height: var(--ctl); }
-.pr-paperend { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: var(--gap-lg); }
+
+/* the paper's pages (booklet.js's, the builder's styles) in one frame filling the room, each question's blocks on a page
+   a sheet to draw on (practice.js prLay), Star in the margin; the builder's marks on its pages left out */
+.pr-onepage > .pr-paper { flex: 1 1 auto; min-height: 0; }
+.pr-paper { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--mantle); border-radius: var(--r-panel); }
+.pr-pages { flex: 1 1 0; display: flex; flex-direction: column; align-items: safe center; padding: 14px 14px 40px; scrollbar-gutter: stable; }
+.pr-pages:not(.zm-on) { overflow: hidden auto; }
+.pr-pname { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; min-width: 0; }
+.bd-page > .pr-qsheet { position: absolute; left: 0; width: 100%; max-width: none; overflow: visible; background: none; border-radius: 0; box-shadow: none; filter: none; }
+.pr-qsheet > .qdraw { height: 100%; }
+.pr-pstar { position: absolute; left: 4px; z-index: 6; }
+.pr-pstar .btn { min-height: 0; height: 24px; padding: 0 4px; }
+.pr-pstar .lbl { display: none; }
+.pr-pages :is(.bd-givenedit, .bd-overmark) { display: none; }
+.pr-pages .bd-givenblock { cursor: auto; }
+.pr-pages .bd-givenblock::before { content: none; }
+.pr-pages .bd-givenblock .bd-given .text { background: none; box-shadow: none; }
+.pr-pages .bd-space { outline: none; }
+@container app (min-width: 720px) { .pr-onepage:has(#pr-timer) .pr-paper > .ink-anchor[data-corner="br"] { bottom: 64px; } }   /* (over the clock) */
 
 /* ---------- marking a paper: the marking instructions as printed, each part's mark and question beside its row ---------- */
 .pr-mi-q, .pr-mi-mc { scroll-margin-top: calc(var(--sticky-top) + 76px); }   /* (under the bar that stays in view) */
@@ -271,9 +278,6 @@
   .pr-navgroup + .pr-navgroup { padding: 0 0 0 10px; border-top: 0; border-left: 1px solid var(--surface1); }
 }
 @container app (max-width: 719px) {
-  .pr-pq-body { flex-direction: column; align-items: stretch; }
-  .pr-mc { flex-direction: row; flex-wrap: wrap; }
-  .pr-mc .answer-opts { flex-direction: row; }
   .pr-mi-row { flex-direction: column; }
   .pr-gutter { position: static; width: auto; display: flex; flex-direction: column; gap: 6px; }
   .pr-gitem { position: static; flex-wrap: wrap; visibility: visible; }
@@ -296,7 +300,8 @@
   .pr-onebar > .btn { display: none; }                   /* (Previous and Next: at the foot) */
   .pr-onetools { display: contents; }
   .pr-onebar [data-act="pr-end"] { order: -1; width: var(--ctl); padding: 0; background: none; }
-  .pr-onebar [data-act="pr-end"] .lbl, .pr-onebar [data-act="pr-share"] .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pr-pname { display: none; }                           /* (a paper's name and size: the strip is the clock's and buttons') */
+  .pr-onebar [data-act="pr-end"] .lbl, .pr-runbar [data-act="pr-share"] .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pr-onebar .pr-prog { flex-wrap: nowrap; gap: 10px; }
   .pr-onebar .pr-count { color: var(--text); font-weight: 600; white-space: nowrap; }
   .pr-cword, .pr-cmore { display: none; }

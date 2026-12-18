@@ -23,7 +23,7 @@ const BD = {
   hov: null, hovTimer: 0,              // the question under the pointer
   sp: null, spTimer: 0,                // the answer space under the pointer (or tapped): "id|part"
   inview: null,                        // the question being looked at on the pages
-  later: null, drawGen: 0,             // the questions' blocks still to draw, and the pages' drawing they are of (bdDrawLater)
+  later: null, drawGen: 0,             // the questions' blocks still to draw (the builder's pages, or Practice's paper), and the pages' drawing they are of (bdDrawLater)
   eager: false,                        // every block drawn as the pages are made (a check: builder.test.mjs)
   book: "1",                           // the booklet in view
   breaks: new Set(),                   // questions that start a new page
@@ -42,6 +42,7 @@ const BD = {
   savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
                                        // an earlier visit), and when
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
+  practice: null,                      // while Practice's set is laid out (bdAs): {space(id, label, frame, h, piece), skip, drew(el, frame, id)}
   L: { ...BD_LAYOUT },
 };
 const BD_LINE = 21;                                        // a line of answer space, pt

@@ -20,14 +20,15 @@ function bdFit() {
   const scroll = $(".bd-scroll");
   if (!scroll) return;
   const across = $(".bd-sheets .bd-land") ? PAGE.h : PAGE.w;   // (a page turned among them: as wide as it)
-  const natural = BD.view === "spread" ? 2 * across + 18 : across, cs = getComputedStyle(scroll);
-  const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  BD.z = clamp((room - 8) / natural, 0.2, PRINT);
+  const natural = BD.view === "spread" ? 2 * across + 18 : across;
+  BD.z = bdRestZ(scroll, natural, PRINT);
   scroll.style.setProperty("--bd-w", `${natural * BD.z}px`);   // (the pages' width: Add questions after them as wide)
   for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
   frFit(scroll);
   bdPlaceTools();
 }
+// (pages natural px wide at 1 px a pt, as wide as their frame's room, at most `most`: Practice's paper too)
+const bdRestZ = (scroll, natural, most) => clamp((roomOf(scroll) - 8) / natural, 0.2, most);
 const bdObs = new ResizeObserver(bdFit);
 const bdFrame = () => ZS.get($(".bd-scroll"));
 const bdPx = () => bdFrame()?.z || BD.z;                    // (the pages' px per pt on the screen, zoomed or not)

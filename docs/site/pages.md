@@ -187,8 +187,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 ### Drawing on a question (`ink.js`, `ink.css`)
 
-- **The Draw button** floats in a corner of the question's area (`INK_AREAS`): at the foot's right in Practice and on
-  a question's page, at the top right in Browse's window. It sits over that area's corner, taking no room. While
+- **The Draw button** floats in a corner of the question's area (`INK_AREAS`): at the foot's right in Practice (over
+  the clock on a timed paper) and on a question's page, at the top right in Browse's window. It sits over that area's corner, taking no room. While
   drawing is open (`.ink-open` on the root), the area is at least as tall as the bar (`--ink-h`, set on the area).
 - **The bar:** Pen, Highlighter, Text, Rubber, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the rubber's has Line rubber, Partial rubber (which splits strokes) and three
@@ -198,7 +198,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   `keysOn`). Esc closes the open card, then Draw, before the page's own Esc. Ctrl+Z undoes; Ctrl+Shift+Z and Ctrl+Y
   redo.
 - **Input:** a finger and the mouse draw on any question or marking scheme sheet of the page (`.sheet[data-q]`, set
-  by `sheetInto`; a scheme's also has `data-ms`). A
+  by `sheetInto`; a scheme's also has `data-ms`; on Practice's paper, a question's blocks on a page, `.pr-qsheet`). A
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
   begun in the last second (a palm). Safari's scroll under the pencil is stopped by cancelling its `touchstart`. Taps
   on the bar while the pencil draws are ignored. The Text tool places a text with a tap; a tap edits it and a drag
@@ -458,8 +458,22 @@ carries them ([My library](#my-library)).
 
 ### As a paper (`renderPaper`, `renderMarking`)
 
-- **The paper.** One long page, section after section, each question's head with Star. A multiple-choice answer can be given on screen, marked at the
-  end. The clock counts down at the pace chosen, with Pause.
+- **The paper.** The set laid out on pages as the builder lays out a paper (`prLay`, through `bdAs`): one booklet, its
+  questions numbered throughout as the marking numbers them, where each is from over it (`source`), Star in the margin
+  (`.pr-pstar`) and the acknowledgements on the last pages. The recipe's supplementary sheets, "[Turn over for SECTION
+  2" page and marker's grid are left out (`PR_SKIP`): the sheets open in the panel. A part left out is marked where it
+  was, with Show (`q-show`).
+- **One frame.** The pages scroll and zoom in one frame filling the room under the bar (`.pr-pages`), as wide as it
+  allows up to Question size (`prFit`), from 30 % of print to six times; the page never scrolls. The pages are drawn as
+  the builder's are, those in view first (`BD.later`, `bdDrawLater`).
+- **Multiple choice** is answered on the question's options (`prDrew`, `optionsOn`, `pr-pick`), a click again clearing
+  it, and marked at the end.
+- **Answer spaces** are closed: the paper is answered on paper. While drawing is open each opens as printed
+  (`prSpace`, `BD.practice`), or with Expand answer spaces off only one drawn in; a course answered on lined paper gets
+  ruled lines (`bdLinedSpace`). Drawing opened or closed, or a stroke opening or closing a space (`prAsked`), lays the
+  pages out again, the part at the top of the view kept where it is on the screen (`prRelay`).
+- **The bar:** the paper's name and size (not on a phone), the clock at the pace chosen, with Pause, the sheets, Full
+  screen, Share and Finish.
 - **Marking** (`/practice/mark`) sets out the scheme as the papers do. Section 1's answers are one table. Each written
   question has each part's mark bar beside its row (`placeGutter`, `rowOf`), with a button showing the part's question.
   A part no row draws has its bar under the one before: none is hidden.
@@ -527,7 +541,7 @@ mode, and is told how many the site lacks. Your own questions are left out, and 
 
 ## The paper builder
 
-Code: `builder.js`, `booklet.js`, `cover.js`, `pdf.js` (loaded with the page: `build.js`), `paper.js` (the paper in hand,
+Code: `builder.js`, `booklet.js`, `cover.js`, `pdf.js` (loaded with the page, or Practice's paper: `build.js`), `paper.js` (the paper in hand,
 its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (with `state.basket`), per course. No heading: the title is the cover's.
 
 ### The frame (`renderBuild`)
@@ -659,6 +673,10 @@ page starts a question's marking on its own page (`BD.msbreaks`). Switching keep
 
 Code: `booklet.js` (`bdBooklets`, `bdPage`, `bdSchemePages`), with recipes in `profiles.js`.
 
+`bdAs` lays out another paper the same way, Practice's set: its questions and its fields of `BD` stand in for the
+builder's paper while it runs. That paper's `BD.practice` gives its answer spaces (`space`), the recipe's steps it
+leaves out (`skip`) and what is added to each frame drawn (`drew`).
+
 The booklets follow the SQA's 2025 National 5 booklets, measured in pt from `shared/booklet_reference/`. Pages are drawn
 in pt (1 px = 1 pt) and scaled whole.
 
@@ -704,7 +722,8 @@ space's top, as the SQA's are measured, so the SQA's spaces fill its pages as th
 
 - **Placed, then drawn.** A block is placed by its frame's height (`frameHeight`, `bdFrameH`) and drawn when its page is
   (`bdBlockEl`). `renderBuild` makes the pages but for drawings; blocks in view are drawn first, the rest a few at a
-  time (`bdDrawLater`). `bdDrawAll` draws the rest at once. `BD.eager` draws everything, and `builder.test.mjs` checks
+  time (`bdDrawLater`). Each frame's block has its key as `drawQuestion` names its frame (`a`, `a@1`; the rest of one cut
+  between pages `a~`), which ink.js draws on. `bdDrawAll` draws the rest at once. `BD.eager` draws everything, and `builder.test.mjs` checks
   both come out the same.
 - **Units.** Each unit is a part with its space, plus what comes before it.
 - **Whole questions stay whole.** A question fitting a page is never split. A longer one breaks between units.

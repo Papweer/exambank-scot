@@ -309,8 +309,8 @@ function whenLoaded(el, id, draw, failed) {
 }
 // The builder's and the editor's scripts and styles (build.js and .css, edit.js and .css: build.py PARTS), each loaded
 // when its page is first opened, the scripts in this script's scope, nothing drawn until both are in (a failure from a
-// deploy since: siteUpdated, at the address it was opened for)
-const PARTS = { build: ["builder", "The paper builder"], edit: ["editor", "The editor"] };   // (a page's part, and what it is)
+// deploy since: siteUpdated, at the address it was opened for). Practice's paper is laid out as the builder's (prPaperIds)
+const PARTS = { build: ["builder", "The paper builder"], edit: ["editor", "The editor"], practice: ["builder", "The paper"] };   // (a page's part, and what it is)
 const partsIn = new Set();
 const loadPart = (name, at = arriving) => { const { js, css } = SITE.parts[name];
   return Promise.all([loadScript(js), loadStyle(css)]).then(() => { partsIn.add(name); },
@@ -750,11 +750,11 @@ function courseFailed(id, again) {                         // (a course's data n
   retry = again;
 }
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
-const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from] }[state.page] || []).filter(Boolean);
+const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from], practice: prPaperIds() }[state.page] || []).filter(Boolean);
 let drawn = null;                                          // (the page last drawn: page|arg)
 function render() {
   const main = $("#main"), needs = pageNeeds(), missing = needs.filter(id => C.byId[id] && !C.q[id]);
-  const [part, partName] = PARTS[state.page] || [], opening = part && !partsIn.has(part);   // (its questions and its scripts fetched together)
+  const [part, partName] = (state.page !== "practice" || prPaperIds().length) && PARTS[state.page] || [], opening = part && !partsIn.has(part);   // (its questions and its scripts fetched together)
   if (missing.length || opening || (needs.length && !facesReady(needs))) {
     main.innerHTML = `<p class="hint loading">${opening ? `Opening ${partName.toLowerCase()}…` : "Loading questions…"}</p>`;
     const or = (load, words) => load.catch(err => { throw new Error(words(err)); });   // (what failed, said in the page)

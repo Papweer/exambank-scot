@@ -21,6 +21,7 @@ const PR = {
   custom: null,                                            // a custom set's sizes (prCustom), the course's own
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
+  z: 1,                                                    // a paper's pages' size at rest, px per pt (prFit)
   marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
   allTopics: false, allSets: false,                        // Your practice: every topic shown, every past set listed
 };
@@ -263,10 +264,9 @@ function paintDesk(desk, q) {
   const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
   const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
   const spaces = (frame, h) => INK.open && INK.spaces || inkBelow(id, frame, h);   // (open as you draw; else those drawn in)
-  const words = desk.closest(".pr-pq") ? "" : QS_WORDS;     // (one at a time, and the results' question: under it; a paper's at the page's foot)
   desk.innerHTML = "";
-  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, words);
-  else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }), {}, words);
+  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, QS_WORDS);
+  else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : keptParts(q, [desk.dataset.part])), { num: n, answer, wrong, spaces }), {}, QS_WORDS);
   else schemeInto(desk, trimmed(q, null, n), ps, { pad: 14, cls: "scheme-sheet" });
   fit(desk);
   widthObs.observe(desk);
@@ -278,9 +278,13 @@ function paintDesk(desk, q) {
 // under it, moved up). With Expand answer spaces off, a space closes as its drawing is erased
 const hasSpaces = q => bdLined() ? !q.criteria : !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
 const qDesks = () => state.page === "practice" ? $$('.pr-desk.drawn:is([data-draw="q"], [data-draw="part"])') : [];
-addEventListener("inkopen", () => respace(qDesks().filter(d => hasSpaces(C.q[PR.run.items[+d.dataset.i].id] || {}))));
+addEventListener("inkopen", () => {
+  if ($(".pr-pages")) return prRelay();
+  respace(qDesks().filter(d => hasSpaces(C.q[PR.run.items[+d.dataset.i].id] || {})));
+});
 addEventListener("inkchange", () => {
   if (!INK.open || INK.spaces) return;
+  if ($(".pr-pages")) return prAsked.some(([id, frame, h, open]) => inkBelow(id, frame, h) !== open) && prRelay();
   respace(qDesks().filter(d => $$(".q-space", d).some(s => {
     let f = s.previousElementSibling;
     while (f && !f.dataset.key) f = f.previousElementSibling;
@@ -332,7 +336,7 @@ function renderPractice(main) {
     openLink(link);
   }
   clearInterval(prTick); prTick = 0;
-  gutterObs.disconnect(); widthObs.disconnect();
+  gutterObs.disconnect(); widthObs.disconnect(); prPagesObs.disconnect();
   if (state.arg === "do" && R?.finished && R.mode === "one") R.finished = false;   // (Back from the results: the questions again)
   suppFollow();                                            // (before drawing: the sheet buttons drawn as they are)
   prSetNote(R);                                            // (one left as the page was hidden, its write not ended: kept again)
@@ -554,30 +558,89 @@ function runSections() {
   return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
     : paperCourse() ? nameOfSection(g.k) : namedSections() ? [`Section ${i + 1}`, ownNameOf(g.k)].filter(Boolean).join(" · ") : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
 }
-function renderPaper(main) {                               // one long page, a section after another; the clock in the corner
+// As a paper: the set laid out on pages as the builder lays out a paper (booklet.js, bdAs), one booklet, its questions
+// numbered throughout as the marking numbers them, in one frame (the page never scrolls). A multiple-choice question is
+// answered on its options, marked at the end; its sheets are in the panel, not the pages. A part's answer space opens
+// as you draw (prSpace), and the pages are laid out again as drawing opens or closes
+const prPaperIds = () => { const R = PR.run; return state.arg === "do" && R?.mode === "paper" && !R.finished ? R.items.map(it => it.id) : []; };
+const PR_SKIP = new Set(["supps", "startEven", "marker"]);   // (a recipe's steps a set has no use for)
+function prPaper() {
+  const R = PR.run, keep = it => { const k = withRevealed(it.id, it.parts); return k && bdLeaves(it.id).map(p => p.label).filter(l => k.includes(l)); };
+  prAsked = [];
+  return { ids: R.items.map(it => it.id), keep: new Map(R.items.map(it => [it.id, keep(it)]).filter(([, k]) => k)), space: new Map(), breaks: new Set(), pbreaks: new Set(),
+           backAt: new Map(), given: new Map(), answers: false, practice: { space: prSpace, skip: PR_SKIP, drew: prDrew },
+           L: { ...BD_LAYOUT, booklets: false, space: false, numbering: "throughout", back: false, relabel: false, source: true } };
+}
+// A part's answer space: open as you draw (Expand answer spaces), else where its drawing reaches below the frame over
+// it (frame: its key, h tall); a course answered on lined paper ruled for the part (piece: its own space's, not one
+// inside a piece). Each asked is kept, so a stroke that opens or closes one lays the pages out again
+let prAsked = [];
+function prSpace(id, label, frame, h, piece) {
+  const open = INK.open && INK.spaces || inkBelow(id, frame, h);
+  prAsked.push([id, frame, h, open]);
+  if (!open) return null;
+  const s = piece && bdLined() ? bdLinedSpace(C.q[id], label, piece) : bdExamSpace(id, label);
+  return s?.h && !(piece && bdNoRoom(s)) ? s : null;
+}
+function prDrew(el, frame, id) {                           // (a block drawn: a multiple-choice question's options clicked where printed)
   const R = PR.run;
-  const qHtml = (it, k) => {
-    const e = C.byId[it.id];
-    return `<article class="pr-pq" data-zarea id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="pr-qtitle"><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span>${prStar(e.id)}</span></div>
-      <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
-  };
-  const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(sum(g.items, ([it]) => itemMarks(it)), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
-  main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
-      btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
-    <div class="pr-runbar">${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${fullBtn()}<span class="grow"></span>
-      <button class="btn primary" data-act="pr-finish" title="Finish and mark">${icon("check")}<span class="lbl">Finish<span class="pr-finmore"> and mark</span></span></button></div>
-    <div class="pr-paper">${runSections().map(sec).join("")}
-      <div class="pr-paperend">${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div></div>`;
-  drawDesks(main);
+  if (C.byId[id].type === "mcq") optionsOn(el, frame, frame.objects, C.q[id].style, { pick: { act: "pr-pick", i: R.items.findIndex(it => it.id === id), chosen: R.chosen[id] } });
+}
+function renderPaper(main) {
+  const R = PR.run;
+  main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
+    <div class="pr-runbar"><span class="pr-pname"><b>${R.name === "Your set" ? "Practice paper" : esc(R.name)}</b><span class="dim">${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}</span></span>
+      ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${fullBtn()}<span class="grow"></span>
+      ${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}<button class="btn primary" data-act="pr-finish" title="Finish and mark">${icon("check")}<span class="lbl">Finish<span class="pr-finmore"> and mark</span></span></button></div>
+    <section class="pr-paper" aria-label="The paper"><div class="zm-view pr-pages" tabindex="0"><div class="zm-extent"></div><div class="bd-doc"><div class="bd-sheets"></div></div></div></section></div>`;
+  const view = $(".pr-pages", main);
+  frKeep(main, frNew(view, $(".bd-doc", view), $(".zm-extent", view), { key: `practice:${C.id}:${R.id}`, z0: () => PR.z, zmin: .3 * PRINT, zmax: ZMAX, drag: true, words: ".text, .maths" }));
+  prLay();
+  prPagesObs.observe(view);
   if (R.limit) prTick = setInterval(tick, 1000);
 }
-const TICK_LINE = "Tick a box on the question";            // (a tick-box question's, in the place of the letters: answered where it is printed)
-function mcPickHtml(k) {                                   // a multiple-choice answer given on screen (optional): marked at the end
-  const R = PR.run, it = R.items[k], chosen = R.chosen[it.id];
-  if (C.byId[it.id].ticks) return `<span class="pr-mark-label" title="Optional: marked when you finish">${TICK_LINE}</span>`;
-  return `<span class="pr-mark-label" title="Optional: marked when you finish">Answer</span><div class="answer-opts sm" role="radiogroup" aria-label="Your answer to question ${k + 1} (optional)">${optionKeys().map(x =>
-    `<button class="answer-opt" role="radio" data-act="pr-pick" data-i="${k}" data-v="${x}" aria-checked="${chosen === x}">${x}</button>`).join("")}</div>`;
+// The pages made, each question's blocks on a page in a sheet of their own, which ink.js draws on (each part's ink
+// on its frame, data-key), with Star in the margin; drawn as the builder's are, those in view first (bdDrawLater)
+function prLay() {
+  const box = $(".pr-pages .bd-sheets"), later = [];
+  box.replaceChildren(...bdAs(prPaper(), () => bdBooklets(false).flatMap(b => b.pages.map((pg, k) => bdPage(pg, k, k === b.pages.length - 1, b, later)))));
+  for (const a4 of box.children) {
+    const by = new Map(), at = w => parseFloat(w.style.top);
+    for (const w of $$(":scope > .bd-block[data-item]", a4)) by.set(w.dataset.item, [...by.get(w.dataset.item) || [], w]);
+    for (const [id, ws] of by) {
+      const top = at(ws[0]), foot = Math.max(...ws.map(w => at(w) + parseFloat(w.style.height)));
+      const s = html(`<div class="sheet pr-qsheet" data-q="${id}" style="top:${top}px;height:${foot - top}px"><div class="qdraw"></div></div>`).firstChild;
+      for (const w of ws) w.style.top = `${at(w) - top}px`;
+      s.firstChild.append(...ws);
+      a4.appendChild(s);
+      if (ws[0].dataset.first != null) a4.insertAdjacentHTML("beforeend", `<span class="pr-pstar" style="top:${top}px">${prStar(id)}</span>`);
+    }
+  }
+  prFit();
+  BD.later = later;
+  bdDrawLater();
 }
+function prFit() {                                         // (the pages as wide as the frame, never past the question size)
+  const view = $(".pr-pages"), box = view && $(".bd-sheets", view);
+  if (!box) return;
+  PR.z = bdRestZ(view, PAGE.w, state.zoom * PRINT);
+  scaleBox(box, PR.z, box.offsetWidth, box.offsetHeight);
+  frFit(view);
+}
+const prPagesObs = new ResizeObserver(() => prFit());
+// laid out again (drawing opened or closed, a space drawn in or rubbed out): the part at the top of the view kept where
+// it is on the screen
+function prRelay() {
+  const view = $(".pr-pages"), top = view.getBoundingClientRect().top;
+  const at = $$(".pr-qsheet .bd-block[data-key]", view).find(b => b.getBoundingClientRect().bottom > top);
+  const find = at && `.pr-qsheet[data-q="${at.closest(".pr-qsheet").dataset.q}"] .bd-block[data-key="${at.dataset.key}"]`, y = at?.getBoundingClientRect().top;
+  prLay();
+  const now = find && $(find, view), st = ZS.get(view);
+  if (!now) return;
+  const d = now.getBoundingClientRect().top - y;
+  if (st.z) frSettle(st, [frShown(st)[0], frShown(st)[1] - d]); else view.scrollTop += d;
+}
+const TICK_LINE = "Tick a box on the question";            // (a tick-box question's, in the place of the letters: answered where it is printed)
 
 // ---------- marking a paper: the marking scheme as the papers set it out ----------
 function renderMarking(main) {
@@ -987,7 +1050,6 @@ document.addEventListener("click", ev => {
     case "pr-pick": {
       const it = R.items[+d.i];
       if (R.chosen[it.id] === d.v) delete R.chosen[it.id]; else R.chosen[it.id] = d.v;
-      $(`#pr-mc-${d.i}`).innerHTML = mcPickHtml(+d.i);
       for (const b of $$(`.q-opt[data-i="${d.i}"]`)) b.setAttribute("aria-pressed", String(b.dataset.v === R.chosen[it.id]));
       return;
     }

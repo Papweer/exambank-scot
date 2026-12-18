@@ -157,7 +157,7 @@ An id is `<folder>_<year>_p<part>_q<n>`. The fragment is read once and removed.
 
 Plain scripts in one scope, in `SCRIPTS` order, then `BUILDER` and `EDITOR` as they load. A file's top level may use
 only what comes before. Two parts load when their page first opens (`PARTS`, `loadPart`; `render` fetches a page's part
-beside its questions): `build.js`, the builder, and `edit.js`, the editor (`loadEditor`, `withEditor`). Nothing may call
+beside its questions): `build.js`, the builder (and Practice's paper, `prPaperIds`), and `edit.js`, the editor (`loadEditor`, `withEditor`). Nothing may call
 into a part before it loads: what other pages share with the builder (the paper in hand, saved papers, paper files) is in
 `paper.js`, and what My library shares with the editor is in `bank.js`. The core (`site/js/core/`) is ES modules,
 bundled as `CORE`.
@@ -232,7 +232,7 @@ upright, spreads side by side.
 | `glyphs.<v>.json` | The first relationship drawn (Browse's filters, a question's Formulas) | `loadGlyphs`, `relHtml`, `addGlyphs` |
 | `principles.json` | With the first question | `loadPrinciples`, `rulesOf` |
 | `res/*` | When a sheet is shown | `sheetPages` |
-| `build.js` and `.css`, `edit.js` and `.css` | The builder, the editor first opened; its page drawn once both are in | `loadPart`, `loadScript`, `loadStyle` |
+| `build.js` and `.css`, `edit.js` and `.css` | The builder (or Practice's paper), the editor first opened; its page drawn once both are in | `loadPart`, `loadScript`, `loadStyle` |
 | `mathjax/…`, `mathlive/…` | The first formula opened | `edmaths.js` |
 | `qrcode/qrcode.js` | The first QR code | `qrInto`, `loadScript` |
 | `pdf-lib/…`, the sqa TTFs (`SITE.faces`) | Download PDF | `pdfLoad`, `pdfFont` |

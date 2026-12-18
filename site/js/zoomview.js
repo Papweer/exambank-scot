@@ -246,7 +246,7 @@ addEventListener("keydown", ev => {
   const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[ev.key], t = ev.target;
   if (!step || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || !t.closest
       || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, .bd-side, .ea-side, #layer, .pop-layer')) return;
-  const v = $(".desk > .zm-view, .bd-scroll.zm-view, .ed-desk.zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
+  const v = $(".desk > .zm-view, .bd-scroll.zm-view, .pr-pages, .ed-desk.zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
   if (!v || getComputedStyle(v).overflowY !== "auto" || getComputedStyle(v).visibility === "hidden") return;
   ev.preventDefault();
   v.scrollBy({ top: step * (ev.key.startsWith("Page") ? v.clientHeight * .9 : 40) });

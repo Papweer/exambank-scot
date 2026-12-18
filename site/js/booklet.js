@@ -268,8 +268,16 @@ function bdBlockEl(b) {
   if (b.scale) scaleBox(el, b.scale, parseFloat(el.style.width), parseFloat(el.style.height));
   return b.el = el;
 }
+// Another paper laid out as the builder's is (Practice's set): its questions and its fields of BD in place of the
+// builder's paper while fn runs
+function bdAs({ ids, ...paper }, fn) {
+  const was = Object.fromEntries(Object.keys(paper).map(k => [k, BD[k]])), basket = state.basket;
+  Object.assign(BD, paper);
+  state.basket = ids;
+  try { return fn(); } finally { Object.assign(BD, was); state.basket = basket; }
+}
 function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
-  const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat();
+  const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat(), P = BD.practice;
   const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
   const held = () => sectionKeys().filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
   let book = null, page = null, y = 0, G = null;
@@ -329,26 +337,33 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         cur.push({ el: g, h: Math.ceil(g.frameHeight) + 8, item: id, part: key, given: true });
         edTypesetRuns(runs, q.style.size, q.maths_styles?.[0]).then(n => { if (n && state.page === "build") redraw(); });
       }
-      const spaced = isWritten && L.space && book.def.answers;
-      const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
-      const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => inner(j) > 0);
+      // (Practice's spaces its own: open as you draw, else only those drawn in; P.space asks of the frame over each)
+      const spaced = isWritten && (P || L.space && book.def.answers);
+      const inner = (j, fk, fh) => !spaced ? 0 : P ? P.space(id, `${key}@${j + 1}`, fk, fh)?.h || 0 : Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace());
+      const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => !!P || inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         sizeFrame(el, piece, 0);
         if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc(shortLabel(C.byId[id]))}</span>`);
+        P?.drew(el, part, id);
         return el;
       };
+      let fk, fh;                                          // (each slice's key, as drawQuestion's: "a", "a@1"…; ink.js's)
       slices.forEach(({ piece: part, space, note }, j) => {  // (a piece with spaces inside it: drawn in slices, each
         const first = k === 0 && j === 0, last = j === slices.length - 1, gap = last ? 8 : 0;   //  space between them a space of its own)
-        cur.push({ el: null, h: bdFrameH(part, q.style) + gap, gap, frame: part, top: true, draw: (p, top) => draw(p, top && first), item: id, first, part: key });
-        if (note) cur.push({ el: null, h: bdFrameH(note, q.style), frame: note, top: false, draw: p => draw(p, false), item: id, part: key });
-        if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space });
+        [fk, fh] = [j ? `${key}@${j}` : key, bdFrameH(part, q.style)];
+        cur.push({ el: null, h: fh + gap, gap, frame: part, top: true, draw: (p, top) => draw(p, top && first), item: id, first, part: key, key: fk });
+        if (last) return;
+        const h = inner(j, fk, fh);
+        if (note && h) cur.push({ el: null, h: bdFrameH(note, q.style), frame: note, top: false, draw: p => draw(p, false), item: id, part: key });
+        cur.push({ el: null, h, item: id, part: `${key}@${j + 1}`, style: space });
       });
       if (gone[key] && cur[own]) cur[own].out = gone[key];   // (the parts left out before it: marked where its first block goes)
       const after = bdSpaceAfter(id, key, k === pieces.length - 1);
       if (!after) return;
       const [label, sp] = after;
-      if (spaced && sp && !bdNoSpace(id, sp)) cur.push({ el: null, h: Math.min(bdSpaceOf(id, sp), bdMaxSpace()), item: id, part: sp, style: bdExamSpace(id, sp).style });
+      const s = !spaced || !sp ? null : P ? P.space(id, sp, fk, fh, frames[key] || piece) : !bdNoSpace(id, sp) && { h: Math.min(bdSpaceOf(id, sp), bdMaxSpace()), style: bdExamSpace(id, sp).style };
+      if (s) cur.push({ el: null, h: s.h, item: id, part: sp, style: s.style });   // (the builder's dragged to nothing: a dashed line)
       units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
     });
@@ -376,7 +391,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       mark();
       page.blocks.push({ ...bdShrunk({ ...b, el: null, frame: top, top: true, h: bdFrameH(top, q.style), gap: 0 }, g.bottom - y), y });
       newPage(isWritten);
-      putBlock({ ...b, el: null, frame: rest, top: false, h: bdFrameH(rest, q.style) + (b.gap || 0), first: false, out: null });
+      putBlock({ ...b, el: null, frame: rest, top: false, h: bdFrameH(rest, q.style) + (b.gap || 0), first: false, out: null, key: b.key && `${b.key}~` });   // (its ink its own: its origin is not the top's)
     };
     // A section's first question, too tall for what its heading leaves of the page: the page opened (bdTall: its foot
     // down, then its top up, the heading and what is printed over the text moving up with it) where that holds the
@@ -495,7 +510,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   bdRecipes(answers).forEach((def, i) => {
     newBook(def, String(i + 1));
     for (const step of def.pages) {
-      if (step === "startEven" && !written.length) continue;
+      if (step === "startEven" && !written.length || P?.skip.has(step)) continue;
       if (step.startsWith("end:")) end(step.slice(4));
       else if (step.startsWith("section:")) section(groupOf(step.slice(8)));
       else steps[step]();
@@ -643,9 +658,9 @@ const BD_AB = { x0: 59.8, x1: 564.3 };                     // (an answer booklet
 const bdPartsName = parts => parts.length === 1 ? label(parts[0]) : parts.length === 2 ? `${label(parts[0])} and ${label(parts[1])}` : `${label(parts[0])}–${label(parts.at(-1))}`;   // ("(b)", "(a) and (b)", "(a)(i)–(b)")
 function bdLeftOut({ y, id, parts }, g, answers) {
   const name = `${bdRelabelled(id) ? "Original " : ""}${bdPartsName(parts)}`;   // (the parts kept relabelled: these are the paper's labels)
-  const marks = keptMarks(C.byId[id], parts);
+  const marks = keptMarks(C.byId[id], parts), back = BD.practice ? `data-act="q-show" data-id="${id}" data-labels="${parts.join(" ")}">Show` : `data-act="bd-pkeep" data-id="${id}" data-v="${parts.join(",")}">Add back`;   // (Practice's: shown, not marked)
   return `<div class="bd-leftout" data-item="${id}" style="top:${y}px;left:${g.x}px;width:${(answers ? 532 : 540) - g.x}px"><span>${esc(name)} left out · ${plural(marks, "mark")}
-    <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${parts.join(",")}">Add back</button></span></div>`;
+    <button class="bd-link" ${back}</button></span></div>`;
 }
 function bdPage(pg, k, last, book, later = null) {          // (later: its question blocks' drawings left to the caller, [block's box, block])
   const a4 = document.createElement("div"), g = pg.g, answers = book?.def.answers, n = k + 1;
@@ -662,6 +677,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
       wrap.className = `bd-block${drawn ? "" : " bd-space"}${!drawn && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}${pg.spaces ? ` bd-abspace${b.y > g.top + 0.5 ? " bd-abrule" : ""}` : ""}`;
       if (b.item) wrap.dataset.item = b.item;
       if (b.part) wrap.dataset.part = b.part;
+      if (b.key) wrap.dataset.key = b.key;
       if (b.first) wrap.dataset.first = "";
       Object.assign(wrap.style, pg.spaces ? { left: `${BD_AB.x0}px`, top: `${b.y}px`, width: `${BD_AB.x1 - BD_AB.x0}px`, height: `${b.h}px` }
         : { left: `${wide ? 0 : g.x}px`, top: `${b.y}px`, width: `${wide ? PAGE.w : (answers ? 532 : 540) - g.x}px`, height: `${b.h}px` });

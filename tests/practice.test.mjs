@@ -88,11 +88,11 @@ web("multiple choice clicked where printed: one at a time marked as its letter i
             "the answer boxed in green, the wrong one in red");
   await run(page, mcq, { mode: "paper", timer: "off", name: "Options" });
   await until(page, () => document.querySelector('.q-opt[data-i="0"][data-act="pr-pick"]'));
-  const picked = () => page.evaluate(() => ({ on: $$('.q-opt[data-i="0"][aria-pressed="true"]').map(b => b.dataset.v), letter: $$('#pr-mc-0 .answer-opt[aria-checked="true"]').map(b => b.dataset.v), chosen: Object.values(PR.run.chosen), boxed: $$(".main .answer-box").length }));
+  const picked = () => page.evaluate(() => ({ on: $$('.q-opt[data-i="0"][aria-pressed="true"]').map(b => b.dataset.v), chosen: Object.values(PR.run.chosen), boxed: $$(".main .answer-box").length }));
   await page.click(`.q-opt[data-i="0"][data-v="${opts.wrong}"]`);
-  assert.deepEqual(await picked(), { on: [opts.wrong], letter: [opts.wrong], chosen: [opts.wrong], boxed: 0 });
+  assert.deepEqual(await picked(), { on: [opts.wrong], chosen: [opts.wrong], boxed: 0 });
   await page.click(`.q-opt[data-i="0"][data-v="${opts.wrong}"]`);
-  assert.deepEqual(await picked(), { on: [], letter: [], chosen: [], boxed: 0 });
+  assert.deepEqual(await picked(), { on: [], chosen: [], boxed: 0 });
   const at = await zoomAt(opts.wrong);
   assert.ok(at, "zoomed, the option is under the pointer");
   await page.mouse.click(...at);
@@ -108,7 +108,7 @@ web("a timed paper's Pause keeps its place and its focus as the clock ticks; mar
   await idle(page);
   await until(page, () => document.querySelector('[data-act="pr-start"]'));
   await page.click('[data-act="pr-start"]');
-  await until(page, () => document.querySelector(".pr-pq") && document.querySelector("#pr-timer"));
+  await until(page, () => document.querySelector(".pr-pages .bd-page") && document.querySelector("#pr-timer"));
   await page.focus(".pr-pausebtn");
   const shown = await page.textContent("#pr-timer");
   await page.clock.runFor(3000);
