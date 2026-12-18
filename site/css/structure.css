@@ -213,7 +213,7 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
 .desk { --dpt: calc(var(--pad) * 2); --dpb: calc(var(--pad) * 2); --dpx: var(--pad);   /* (its padding: a question's frame reaches through it) */
         position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-width: 0; padding: var(--dpt) var(--dpx) var(--dpb);
         background: var(--mantle); border-radius: var(--r-panel); }
-.sheet { width: fit-content; max-width: 100%; flex: none; overflow: hidden; background: var(--paper); color: #000; border-radius: var(--r-sheet);
+.sheet { width: fit-content; max-width: 100%; flex: none; overflow: hidden; overflow: clip; background: var(--paper); color: #000; border-radius: var(--r-sheet);   /* (clip: hidden would let typed text scroll it) */
          box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .sheet-inner { position: relative; box-sizing: border-box; }
 .qdraw { position: relative; }
