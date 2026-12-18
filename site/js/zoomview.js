@@ -150,7 +150,6 @@ function frSettle(st, c) {
     if (view.clientWidth === st.V[0] && view.clientHeight === st.V[1]) break;
   }
   st.content.style.willChange = "";
-  st.content.style.setProperty("--fr-k", st.k);         // (a page's hairlines: structure.css; once settled, not each step)
   frObs.observe(view);
   for (const img of st.content.querySelectorAll("img[data-full]")) fullCheck(img);   // (a map's picture once drawn past its copy)
 }
@@ -167,7 +166,6 @@ function frRest(st, ease = false, at) {
   view.classList.remove("zm-on");
   st.ext.style.display = "none";
   content.style.marginBottom = "";
-  content.style.removeProperty("--fr-k");
   if (frScrolls(view)) view.scrollTop = st.P0[1] + z0 * py - y;
   Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
   frWrite(st);

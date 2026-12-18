@@ -219,13 +219,9 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
 .qdraw { position: relative; }
 .q-space { position: relative; }                                     /* (an answer space opened: Practice's, as you draw) */
 .maths.missing { background: rgba(255, 80, 80, .25); }
-/* a page's hairlines (.5 pt) on screen at least a pixel thick, in whole pixels as a border is drawn: a thinner one
-   scaled down can round to nothing. --box-z: scaleBox's scale; --fr-k: a zoom frame's (zoomview.js). Print and the PDF
-   keep .5 pt */
-:is(.zm-view .bd-page, .cv-ppage) { --hair: max(.5px, round(up, 1px / (var(--box-z, 1) * var(--fr-k, 1)), 1px)); }
 /* an answer space's ruling, as the paper prints it (paper.js bdSpaceInk: the builder's pages and the editor's) */
-.bd-arule { position: absolute; height: 0; border-top: var(--hair, .5px) solid #000; }             /* (a ruled space's lines) */
-.bd-abox { position: absolute; border: var(--hair, .5px) solid #000; box-sizing: border-box; }       /* (a boxed space's box) */
+.bd-arule { position: absolute; height: 0; border-top: .5px solid #000; }             /* (a ruled space's lines) */
+.bd-abox { position: absolute; border: .5px solid #000; box-sizing: border-box; }       /* (a boxed space's box) */
 .answer-key { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 48px; background: var(--paper); color: #16181b;
               border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .answer-key span { font-size: .86em; font-weight: 600; color: #5b616b; }
