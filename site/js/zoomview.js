@@ -1,21 +1,24 @@
 // A question zooms in its frame (.zm-view, sheetInto's: its sheet and the lines under it, .zm-doc), which fills its
-// desk, a sheet's pages in theirs (app.js sheetPages: .sp-doc in .sp-scroll) and a source's extracts in theirs
-// (fillSource). What is zoomed keeps the
+// desk, a sheet's pages in theirs (app.js sheetPages: .sp-doc in .sp-scroll), a source's extracts in theirs
+// (fillSource) and the builder's pages in theirs (.bd-scroll). What is zoomed keeps the
 // size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. The screen sets
 // the frame's room (structure.css), and the page never scrolls it: the frame scrolls down at rest, and both ways
 // zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller.
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
-// Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), up to zmax.
+// Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), from zmin (z0 if none) to zmax.
 const ZS = new WeakMap();                                  // a frame's state
 const ZD = new WeakMap();                                  // a desk's last frame's state
 const ZMAX = 6 * PRINT;
+const ZSTEPS = [.3, .4, .5, .625, .75, .875, 1, 1.25, 1.5, 2, 2.5, 3].map(z => z * PRINT);   // (− and +: frNudge)
 
 // One axis. V: the frame's room; Z: the zoomed content's size; m0, m1: the frame's padding; c: where the content's
 // edge is asked to be, from the frame's; W, r: its size and place at rest. Larger than the room, the content covers it
 // within the padding; smaller, it stays inside it, and nearer its place at rest the nearer it is to its size at rest, so
-// a zoom out ends where the rest layout puts it. s: the scroll that shows it at c; extent: how far the frame scrolls.
-function zmPlace(V, Z, m0, m1, c, W, r) {
+// a zoom out ends where the rest layout puts it. Smaller than at rest, it stays at its place at rest, centred on it
+// where mid (across). s: the scroll that shows it at c; extent: how far the frame scrolls.
+function zmPlace(V, Z, m0, m1, c, W, r, mid) {
   const a = V - m1 - Z, room = V - m0 - m1, u = Z < room ? clamp((Z - W) / (room - W), 0, 1) : 1;
+  if (mid && Z < W) r += (W - Z) / 2;
   c = clamp(c, r + (Math.min(m0, a) - r) * u, r + (Math.max(m0, a) - r) * u);
   const s = Math.max(0, m0 - c);
   return { c, s, extent: Math.max(V, Z + m0 + m1) };
@@ -31,10 +34,15 @@ function frameInto(desk, sheets, key, foot = "") {
   doc.insertAdjacentHTML("beforeend", foot);
   view.append(ext, doc);
   desk.appendChild(view);
-  const old = ZD.get(desk), st = frNew(view, doc, ext, { key, z0: () => inner._z || 1, zmax: ZMAX, drag: true, words: ".text, .maths" });
+  frKeep(desk, frNew(view, doc, ext, { key, z0: () => inner._z || 1, zmax: ZMAX, drag: true, words: ".text, .maths" }));
+}
+// A frame drawn again in what held it (at: a desk, or the builder's page) with the same key: its zoom, or its place,
+// kept, for frFit to put back
+function frKeep(at, st) {
+  const old = ZD.get(at);
   if (old && zg?.g?.st === old) zgEnd();
-  if (old?.key === key && !old.view.isConnected) st.carry = old.z ? { z: old.z, c: frShown(old, old.s) } : { s: old.s[1], zr: old.zr };   // (drawn again: its zoom, or its place, kept)
-  ZD.set(desk, st);
+  if (old?.key === st.key && !old.view.isConnected) st.carry = old.z ? { z: old.z, c: frShown(old, old.s) } : { s: old.s[1], zr: old.zr };
+  ZD.set(at, st);
 }
 // A sheet's frame, made as it is first zoomed. z0 from its printed width (data-pw); a large picture (a map: data-px,
 // its pixels across) zooms until one of its pixels is two CSS pixels across. Only a supplementary sheet (.sp-drag) is
@@ -44,20 +52,25 @@ function frSheet(view) {
   return frNew(view, doc, $(":scope > .zm-extent", view), { z0: () => doc.offsetWidth / pw, zmax: Math.max(ZMAX, 2 * (+doc.dataset.px || 0) / pw),
     drag: doc.classList.contains("sp-drag"), words: ".sp-words > span" });
 }
+// o: key, z0(), zmin, zmax, drag, words (where a double click is the page's), lab (the surface's own % button, else
+// frLabel's), moved (told of every transform)
 function frNew(view, content, ext, o) {
   const st = { view, content, ext, ...o, z: 0, k: 1, t: [0, 0], s: [0, 0], ctl: null };
   ZS.set(view, st);
   view.addEventListener("scroll", () => { st.s = [view.scrollLeft, view.scrollTop]; }, { passive: true });
+  frLabel(st);
   return st;
 }
 const frOf = v => v && (ZS.get(v) || (v.classList.contains("sp-scroll") ? frSheet(v) : null));
 const frZ0 = st => st.z0();
-const frZoomed = st => st.z > frZ0(st) * 1.001;
+const frRange = st => { const z0 = frZ0(st); return [Math.min(z0, st.zmin ?? z0), Math.max(z0, st.zmax)]; };
+const frZoomed = st => !!st.z && Math.abs(st.z / frZ0(st) - 1) > .001;
 const frScroll = view => [view.scrollLeft, view.scrollTop];
 const frShown = (st, s = frScroll(st.view)) => [0, 1].map(i => st.P0[i] + st.t[i] - s[i]);   // (the content's top left in the frame)
 function frWrite(st) {
   st.content.style.transform = st.z ? `translate(${st.t[0]}px, ${st.t[1]}px) scale(${st.k})` : "";
   frLabel(st);
+  st.moved?.();
 }
 function frMeasure(st) {
   const { view, content } = st, cs = getComputedStyle(view), r = view.getBoundingClientRect(), b = content.getBoundingClientRect(), s = frScroll(view);
@@ -67,9 +80,11 @@ function frMeasure(st) {
   st.W = [b.width / st.k, b.height / st.k];                // (not offsetWidth: rounded, and times 6 a jump at an edge)
   st.P0 = [b.left - st.at[0] + s[0] - st.t[0], b.top - st.at[1] + s[1] - st.t[1]];
 }
-// The zoom in the desk's corner, as Back to its size. Its text a text node's: a change the ink's watch on the page skips
+// The zoom, of the printed size: in the surface's own button (lab), or in the desk's corner as Back to its size. Its
+// text a text node's: a change the ink's watch on the page skips
 function frLabel(st) {
   const on = frZoomed(st);
+  if (st.lab) return void (st.lab.textContent = `${Math.round((st.z || frZ0(st)) / PRINT * 100)}%`);
   if (!st.ctl && !on) return;
   if (!st.ctl) {
     st.ctl = Object.assign(document.createElement("button"), { className: "zm-reset", title: "Reset zoom", _zs: st });
@@ -91,29 +106,31 @@ function frBegin(st, at) {
   return { st, z, s, p: [0, 1].map(i => (at[i] - st.at[i] - c[i]) / z) };
 }
 function frStep(g, f, at) {
-  const { st } = g, z0 = frZ0(st);
-  st.z = clamp(g.z * f, z0, Math.max(z0, st.zmax));
-  st.k = st.z / z0;
-  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i], st.W[i], st.P0[i]).c + g.s[i] - st.P0[i]);
+  const { st } = g;
+  st.z = clamp(g.z * f, ...frRange(st));
+  st.k = st.z / frZ0(st);
+  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i], st.W[i], st.P0[i], !i).c + g.s[i] - st.P0[i]);
   frWrite(st);
   return st.z / g.z;
 }
-function frEnd(g, snap = true) {                           // (snap: a pinch's wobble eased back)
+function frEnd(g, snap = true) {                           // (snap: a pinch's wobble, either side of its size, eased back)
   const { st } = g;
   if (!st.view.isConnected) return;
-  if (!frZoomed(st) || (snap && st.z < 1.06 * frZ0(st))) frRest(st, snap);
+  if (!frZoomed(st) || (snap && Math.abs(st.z / frZ0(st) - 1) < .06)) frRest(st, snap);
   else frSettle(st, frShown(st));
 }
 function frSettle(st, c) {
   const { view, ext } = st;
   frMeasure(st);
-  st.z = Math.max(st.z, frZ0(st));
+  st.z = clamp(st.z, ...frRange(st));
   if (!frZoomed(st)) return frRest(st);
   st.k = st.z / frZ0(st);
   view.classList.add("zm-on");
+  st.content.style.marginBottom = st.k < 1 ? `${-st.W[1] * (1 - st.k)}px` : "";   // (smaller than at rest: its box at rest, which
+                                                                                  //  sets how far the frame scrolls, as short as it shows)
   for (let i = 0; i < 2; i++) {                            // (again where its scroll bars took room from it)
     if (i) frMeasure(st);
-    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j], st.W[j], st.P0[j]));
+    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j], st.W[j], st.P0[j], !j));
     Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
     view.scrollLeft = P[0].s;
     view.scrollTop = P[1].s;
@@ -137,6 +154,7 @@ function frRest(st, ease = false, at) {
   view.scrollLeft = view.scrollTop = 0;
   view.classList.remove("zm-on");
   st.ext.style.display = "none";
+  content.style.marginBottom = "";
   if (frScrolls(view)) view.scrollTop = st.P0[1] + z0 * py - y;
   Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
   frWrite(st);
@@ -151,6 +169,12 @@ function frZoomTo(st, at, z) {
   const g = frBegin(st, at);
   frStep(g, z / g.z, at);
   frEnd(g, false);
+}
+// − and +: the next step out or in, within its range, about the frame's middle
+function frNudge(st, d) {
+  const z = st.z || frZ0(st), [lo, hi] = frRange(st), r = st.view.getBoundingClientRect();
+  const to = d > 0 ? ZSTEPS.find(s => s > z * 1.01) ?? hi : ZSTEPS.findLast(s => s < z / 1.01) ?? lo;
+  frZoomTo(st, [r.left + r.width / 2, r.top + r.height / 2], clamp(to, lo, hi));
 }
 // Laid out again (fitted to a new width, the window resized): the zoom's size kept, and the point at the frame's middle
 function frRefit(st) {
@@ -174,6 +198,7 @@ function frFit(view) {                                     // (app.js fit: the q
   else if (st.z) frRefit(st);
   else frTop(st, carry || { s: st.s[1], zr: st.zr });
   st.zr = frZ0(st);
+  frLabel(st);
 }
 // At rest, drawn again or fitted to a new width: the line at the frame's top kept there, from its scroll (s) at its
 // size then (zr)
@@ -186,14 +211,14 @@ function frTop(st, { s, zr }) {
 }
 const frScrolls = view => /auto|scroll/.test(getComputedStyle(view).overflowY);
 const frViewAt = t => frOf(t.closest?.(".zm-view"));
-// Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame: the one in the panel or window
-// that has the focus (Practice's scheme, Browse's window), else the page's first. Not where the focus is in a frame
+// Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame (or the builder's pages): the one
+// in the panel or window that has the focus (Practice's scheme, Browse's window), else the page's first. Not where the focus is in a frame
 // (the browser scrolls it), in what scrolls or takes those keys itself, or in a window over the page
 addEventListener("keydown", ev => {
   const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[ev.key], t = ev.target;
   if (!step || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || !t.closest
-      || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, #layer, .pop-layer')) return;
-  const v = $(".desk > .zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
+      || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, .bd-side, #layer, .pop-layer')) return;
+  const v = $(".desk > .zm-view, .bd-scroll.zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
   if (!v || getComputedStyle(v).overflowY !== "auto" || getComputedStyle(v).visibility === "hidden") return;
   ev.preventDefault();
   v.scrollBy({ top: step * (ev.key.startsWith("Page") ? v.clientHeight * .9 : 40) });

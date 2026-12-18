@@ -12,54 +12,29 @@
 
 // A new paper is a test, its exam's pages off (BD_LAYOUT, paper.js); Exam pages in Layout turns them on at once
 const BD_EXAM = { cover: true, grid: true, gridHow: true, pad: true, edges: true, extra: 1 };   // (Exam pages on: the exam's, as printed)
-const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
 const bdLines = (pt, key) => spaceWords(pt, bdSpaceStyle(key));
 
-// the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
+// The pages as wide as fits, never past the printed size, without drawing them again. They zoom in their frame
+// (zoomview.js: .bd-scroll), 30 % to 300 %, this their size at rest
 function bdFit() {
   const scroll = $(".bd-scroll");
   if (!scroll) return;
   const across = $(".bd-sheets .bd-land") ? PAGE.h : PAGE.w;   // (a page turned among them: as wide as it)
   const natural = BD.view === "spread" ? 2 * across + 18 : across, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  BD.z = BD.zoom == null ? clamp((room - 8) / natural, 0.2, PRINT) : BD.zoom * PRINT;
+  BD.z = clamp((room - 8) / natural, 0.2, PRINT);
   scroll.style.setProperty("--bd-w", `${natural * BD.z}px`);   // (the pages' width: Add questions after them as wide)
   for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
-  for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
+  frFit(scroll);
   bdPlaceTools();
 }
-const bdObs = new ResizeObserver(() => { if (!BD.stretch) bdFit(); });   // (a stretch fitted as it is made)
-
-// The pages zoomed by zoom.js's gestures, 30 % to 300 %: stretched as a gesture goes (a transform, nothing laid out or
-// scrolled: on an iPhone, the page scrolled by the script while the fingers were down fought Safari's own scrolling),
-// then drawn at the new size, the pages' point it started on (bdPointAt) put back under the pointer or the fingers, so
-// a long pinch gathers no rounding of the scroll
-const BD_ZMIN = 0.3, BD_ZMAX = 3;
-function bdScroller(el, axis) {                            // what scrolls the pages across or down
-  for (el = el.parentElement; el; el = el.parentElement) {
-    const o = getComputedStyle(el)[axis === "x" ? "overflowX" : "overflowY"];
-    if (/auto|scroll/.test(o) && (axis === "x" || el.scrollHeight > el.clientHeight)) return el;
-  }
-  return document.scrollingElement;
+const bdObs = new ResizeObserver(bdFit);
+const bdFrame = () => ZS.get($(".bd-scroll"));
+const bdPx = () => bdFrame()?.z || BD.z;                    // (the pages' px per pt on the screen, zoomed or not)
+function bdFrameNew(scroll) {
+  frKeep($("#main"), frNew(scroll, $(".bd-doc", scroll), $(".zm-extent", scroll), { key: `build:${C.id}:${BD.loadedAt}`, z0: () => BD.z,
+    zmin: .3 * PRINT, zmax: 3 * PRINT, drag: false, words: ".bd-scroll", lab: $(".bd-zoomval"), moved: bdPlaceTools }));   // (a double click the pages')
 }
-const bdPointAt = (sheets, [x, y]) => { const r = sheets.getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z]; };   // (in pt)
-function bdZoomAt(sheets, at, zoom, p = bdPointAt(sheets, at)) {   // zoomed, the pages' point p at a point of the screen
-  BD.zoom = clamp(zoom, BD_ZMIN, BD_ZMAX);
-  bdFit();
-  const r = sheets.getBoundingClientRect();
-  bdScroller(sheets, "x").scrollLeft += r.left + p[0] * BD.z - at[0];
-  bdScroller(sheets, "y").scrollTop += r.top + p[1] * BD.z - at[1];
-}
-const bdSheetsAt = t => state.page === "build" && t.closest?.(".bd-sheets");
-zoomable({ find: bdSheetsAt,                               // (zoom.js: stretched as it goes, about its pages' point, drawn at the end)
-  begin: (s, at) => { BD.stretch = true; return { s, k0: BD.z / PRINT, p: bdPointAt(s, at), t: [0, 0] }; },
-  live: (g, f, at) => {
-    const k = clamp(g.k0 * f, BD_ZMIN, BD_ZMAX), z = k * PRINT, r = g.s.getBoundingClientRect(), lo = [r.left - g.t[0], r.top - g.t[1]];   // (where it lies,
-    Object.assign(g, { k, at, t: [0, 1].map(i => at[i] - lo[i] - g.p[i] * z) });                                                      //  unmoved: its scale
-    g.s.style.transform = `translate(${g.t[0]}px, ${g.t[1]}px) scale(${z})`;                                                         //  about its top left)
-    return k / g.k0;
-  },
-  end: g => { BD.stretch = false; if (g.at && g.s.isConnected) bdZoomAt(g.s, g.at, g.k, g.p); } });
 
 // the picked question outlined on each page it is on, and the one under the pointer more lightly
 function bdPaint() {
@@ -70,7 +45,7 @@ function bdPaint() {
       const blocks = $$(`:is(.bd-block, .bd-msblock)[data-item="${id}"]`, page);
       if (!blocks.length) continue;
       const ms = page.classList.contains("bd-mspage"), last = blocks[blocks.length - 1];   // (a marking block's height is its row's)
-      const y0 = parseFloat(blocks[0].style.top) - 4, y1 = ms ? (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top) / BD.z : parseFloat(last.style.top) + parseFloat(last.style.height);
+      const y0 = parseFloat(blocks[0].style.top) - 4, y1 = ms ? (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top) / bdPx() : parseFloat(last.style.top) + parseFloat(last.style.height);
       const x = ms ? BD_MSX.scheme : +page.dataset.x, right = ms ? (page.classList.contains("bd-land") ? PAGE.h : PAGE.w) - BD_MSX.scheme : page.classList.contains("bd-ab") ? 532 : 548;
       page.appendChild(html(`<div class="${cls}" style="top:${y0}px;height:${Math.max(24, y1 - y0)}px;left:${x - 10}px;width:${right - x + 10}px"></div>`));
     }
@@ -434,7 +409,7 @@ function bdQuestionAt(ev) {                                // the question at th
   const page = ev.target.closest?.(".bd-page");
   if (!page) return null;
   if (page.classList.contains("bd-mspage")) return $$(".bd-msblock[data-item]", page).find(b => { const r = b.getBoundingClientRect(); return ev.clientY >= r.top - 6 && ev.clientY < r.bottom; })?.dataset.item ?? null;
-  const y = (ev.clientY - page.getBoundingClientRect().top) / BD.z;
+  const y = (ev.clientY - page.getBoundingClientRect().top) / bdPx();
   for (const b of $$(".bd-block[data-item]", page)) { const t = parseFloat(b.style.top); if (y >= t - 6 && y < t + parseFloat(b.style.height)) return b.dataset.item; }
   return null;
 }
@@ -531,13 +506,13 @@ function bdDropPart(id, part) {
   const need = bdLeaves(id).find(p => bdKeeps(id, p.label) && bdMissing(id, p).some(l => out.has(l)));   // (a part kept that used it)
   toast(`${name} removed.${need ? " Its result is stated in the paper instead." : ""}`, () => bdUndo(-1));
 }
-// A space's change re-flows the pages; the space's top stays where it was on the screen (the page scrolls to keep it
-// there), so its tools stay under the pointer even when its question moves to another page.
+// A space's change re-flows the pages; the space's top stays where it was on the screen (the pages' frame scrolls to keep
+// it there), so its tools stay under the pointer even when its question moves to another page.
 function bdRedrawAt(key) {
   const top = bdSpaceEl(key)?.getBoundingClientRect().top;
   redraw();
   const now = bdSpaceEl(key)?.getBoundingClientRect().top;
-  if (top != null && now != null && Math.abs(now - top) > 1) window.scrollBy(0, now - top);
+  if (top != null && now != null && Math.abs(now - top) > 1) $(".bd-scroll").scrollTop += now - top;
 }
 function bdKeepSpace(key, pt) {                            // (a space as set, or forgotten when it is the exam's)
   const [id, part] = key.split("|"), exam = bdExamSpace(id, part).h;
@@ -586,7 +561,7 @@ document.addEventListener("pointermove", ev => {
     d.on = true;
     document.body.classList.add("bd-resizing");
   }
-  d.pt = Math.min(d.max, spaceSnap(d.h0 + (ev.clientY - d.y) / BD.z, d.style));
+  d.pt = Math.min(d.max, spaceSnap(d.h0 + (ev.clientY - d.y) / bdPx(), d.style));
   const dy = d.pt - d.h0;
   d.el.style.height = `${d.pt}px`;
   if (d.style) { for (const x of d.el.querySelectorAll(".bd-arule, .bd-abox")) x.remove(); d.el.insertAdjacentHTML("beforeend", bdSpaceInk(d.style, d.pt, d.dx)); }
@@ -646,10 +621,10 @@ function bdStep() {
 }
 function bdUndo(dir) {
   const H = BD.hist, [from, to] = dir < 0 ? [H.back, H.ahead] : [H.ahead, H.back];
-  const sn = undoMove(from, to, H.snap), { savedSig, savedAt, zoom } = BD;
+  const sn = undoMove(from, to, H.snap), { savedSig, savedAt } = BD;
   if (!sn) return toast(dir < 0 ? "Nothing to undo" : "Nothing to redo");
   bdLoad(sn, BD.current, BD.loadedAt);
-  Object.assign(BD, { hist: H, savedSig, savedAt, zoom });
+  Object.assign(BD, { hist: H, savedSig, savedAt });
   Object.assign(H, { snap: sn, sig: bdSig() });
   redraw();
 }
@@ -671,8 +646,8 @@ function bdSwapView(change) {
   const top = id ? Math.max(line, $(`${pick.replace("[data-item]", `[data-item="${id}"]`)}`).getBoundingClientRect().top) : 0;
   change();
   redraw();
-  const now = id && $(`${pick.replace("[data-item]", `[data-item="${id}"]`)}`), sheets = $(".bd-sheets");
-  if (now && sheets) bdScroller(sheets, "y").scrollTop += now.getBoundingClientRect().top - top;
+  const now = id && $(`${pick.replace("[data-item]", `[data-item="${id}"]`)}`);
+  if (now) $(".bd-scroll").scrollTop += now.getBoundingClientRect().top - top;
 }
 
 // ---------- the page ----------
@@ -685,7 +660,7 @@ function bdPlaceAddSlot(books, main) {
   if (k < 0) return;
   const pg = b.pages[k], mark = pg.blocks.find(x => x.head === "end"), top = mark.y + mark.h + BD_SLOT.gap, room = pg.g.bottom - top;
   if (room < BD_SLOT.least) return;
-  const slot = $(".bd-scroll > .bd-addslot", main), page = $$(`#bd-book-${b.n} .bd-page`, main)[k];
+  const slot = $(".bd-doc > .bd-addslot", main), page = $$(`#bd-book-${b.n} .bd-page`, main)[k];
   Object.assign(slot.style, { left: `${pg.g.x}px`, top: `${top}px`, right: `${595.28 - pg.g.right}px`, height: `${Math.min(BD_SLOT.most, room)}px` });
   page.appendChild(slot);
 }
@@ -721,9 +696,9 @@ function renderBuild(main) {
       <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}
         ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>
       <section class="bd-canvas" aria-label="The paper's pages">${head}
-        <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
+        <div class="bd-scroll${all.length ? " zm-view" : ""}">${!all.length ? empty : `<div class="zm-extent"></div><div class="bd-doc">${ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${esc(books.length > 1 || BD.answers ? bdBookName(b.def) : "The paper")}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
-          + bdAddSlot()}</div>
+          + bdAddSlot()}</div>`}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div><div class="bd-pticks" role="group" aria-label="Parts in the paper"></div>
         ${corner}</section>
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
@@ -743,8 +718,9 @@ function renderBuild(main) {
   $("#bd-rowpv")?.remove();
   bdObs.disconnect();
   const scroll = $(".bd-scroll", main);
+  if (all.length) bdFrameNew(scroll);
   bdObs.observe(scroll);
-  scroll.addEventListener("scroll", bdPlaceTools, { passive: true });
+  scroll.addEventListener("scroll", bdScrolled, { passive: true });
   bdFit();
   bdTools();
   bdSpy();
@@ -959,12 +935,8 @@ document.addEventListener("click", ev => {
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space reset to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = clamp(BD.L.extra + +d.d, 1, 6); return redraw();   // (none: its tick box)
     case "bd-examfold": store.set("bdexam", bdExamOpen() ? "folded" : "open"); return redraw();
-    case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)
-    case "bd-zoom": {
-      const p = BD.z / PRINT;
-      BD.zoom = +d.d === 0 ? null : +d.d > 0 ? (BD_ZOOMS.find(z => z > p + 0.01) ?? BD.zoom) : ([...BD_ZOOMS].reverse().find(z => z < p - 0.01) ?? BD.zoom);
-      return bdFit();
-    }
+    case "bd-view": if (bdFrame()) frRest(bdFrame()); BD.view = d.v; store.set("bdview", d.v); return redraw();   // (at its size again: two pages zoomed ran off the right)
+    case "bd-zoom": return bdFrame() && (+d.d ? frNudge(bdFrame(), +d.d) : frRest(bdFrame()));
     case "bd-jump": {                                      // (a booklet, the answer booklets or the marking scheme)
       if (d.v === "ms" || d.v === "answers") return bdViewOn() === d.v ? undefined : bdSwapView(() => { BD.scheme = d.v === "ms"; BD.answers = d.v === "answers"; });
       const from = BD.scheme || BD.answers;                 // (from them, back to the papers with the question in view kept, then
@@ -1075,4 +1047,8 @@ function bdSpy() {
   for (const r of $$(".bd-crow")) r.dataset.inview = String(r.dataset.id === cur);
   if (cur && !bdDrag?.on) bdRowIntoView(cur);
 }
-addEventListener("scroll", () => { if (!bdSpying && state.page === "build") { bdSpying = true; requestAnimationFrame(bdSpy); } }, { passive: true });
+function bdScrolled() {
+  bdPlaceTools();
+  popScrolled();
+  if (!bdSpying) { bdSpying = true; requestAnimationFrame(bdSpy); }
+}

@@ -15,8 +15,7 @@ const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "section
 const bdLined = () => C.profile?.answer_booklet === "lined";
 const BD = {
   title: "Untitled paper",
-  zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
-  z: 1,                                // the zoom in use, px per pt
+  z: 1,                                // the pages' size at rest, px per pt (bdFit)
   view: store.get("bdview") === "spread" ? "spread" : "column",
   layOpen: false,                      // the layout column, where it opens on demand
   sideOpen: false,                     // the contents, as a panel over the pages on a narrow screen
@@ -327,7 +326,7 @@ function bdAskToSave(then) {                               // (changes not saved
 // any other (new, shared) not saved yet; a question no longer on the site left out
 function bdLoad(sn, current, at, changed = false) {
   Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
-                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L), ...bdLined() ? { space: false } : {} }, current, loadedAt: at, sel: null, hov: null, sp: null, zoom: null });
+                      hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L), ...bdLined() ? { space: false } : {} }, current, loadedAt: at, sel: null, hov: null, sp: null });
   state.basket = sn.basket.filter(id => C.byId[id]);
   cvLoad(sn.cover);
   Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });

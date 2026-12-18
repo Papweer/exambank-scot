@@ -33,7 +33,7 @@ web("with Exam pages, booklets of whole folded sheets; a change draws the questi
   await built(page);
   assert.deepEqual(await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length % 4)), [0, 0], "two booklets, whole sheets");
   const drawn = () => page.evaluate(() => $$(".bd-book .bd-page").map(p => p.outerHTML.replace(/blob:[^"]+/g, "blob:")).join("\n"));
-  const first = await page.evaluate(async () => { scrollTo(0, 0); redraw(); await Promise.resolve();
+  const first = await page.evaluate(async () => { $(".bd-scroll").scrollTop = 0; redraw(); await Promise.resolve();
     const blocks = $$(".bd-book .bd-block:not(.bd-space)"), done = blocks.filter(w => w.firstElementChild);
     return { now: done.length > 0, top: !!$(".bd-book .bd-block:not(.bd-space)")?.firstElementChild, later: BD.later.length > 0, all: done.length + BD.later.length === blocks.length }; });
   assert.deepEqual(first, { now: true, top: true, later: true, all: true });
@@ -70,7 +70,7 @@ web("the builder's tools: a toast clear of its zoom, a question's tools on its p
   await page.evaluate(() => { BD.layOpen = false; redraw(); });
   await resize(page, 1400, 900);
   assert.ok(await page.evaluate(() => { const slot = $(".bd-page > .bd-addslot[data-act='bd-addq']"), mark = $$(".bd-endmark").at(-1);
-    return !!slot && !$(".bd-scroll > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions under the end mark");
+    return !!slot && !$(".bd-doc > .bd-addslot") && slot.parentElement === mark.closest(".bd-page") && slot.getBoundingClientRect().top > mark.getBoundingClientRect().bottom; }), "Add questions under the end mark");
 });
 
 web("the covers carry the notice; an answer booklet has its grey edges as printed", { at: "higher-physics/browse" }, async page => {
@@ -87,7 +87,7 @@ web("views: two pages across both in view; one switch over the pages for each bo
   await paper(page);
   await page.evaluate(() => bdApply(BD_EXAM));
   await built(page);
-  await page.evaluate(() => { BD.zoom = 1; bdFit(); });   // (from a zoom set by hand)
+  await page.evaluate(() => { const r = $(".bd-scroll").getBoundingClientRect(); frZoomTo(bdFrame(), [r.left + 100, r.top + 100], 1.5 * PRINT); });   // (from a zoom)
   await page.click('[data-act="bd-view"][data-v="spread"]');
   await until(page, () => document.querySelector('.bd-sheets[data-view="spread"]'));
   assert.ok(await page.evaluate(() => { const [a, b] = $$(".bd-sheets .bd-page"), c = $(".bd-canvas").getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
@@ -214,7 +214,7 @@ web("a space dragged past the room under its question goes to its page's foot, t
   await until(page, id => document.querySelector(`.bd-space[data-item="${id}"]`), id);
   await idle(page);
   const key = await page.evaluate(id => `${id}|${leafParts(C.byId[id])[0].label}`, id);
-  const before = await page.evaluate(k => { scrollBy(0, bdSpaceEl(k).getBoundingClientRect().top - 140);   // (room under it to drag)
+  const before = await page.evaluate(k => { $(".bd-scroll").scrollTop += bdSpaceEl(k).getBoundingClientRect().top - 140;   // (room under it to drag)
     return { under: bdUnder(k), room: bdSpaceRoom(k), z: BD.z, page: $$(".bd-page").indexOf(bdSpaceEl(k).parentElement) }; }, key);
   const sp = await page.evaluate(k => { const r = bdSpaceEl(k).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(20, r.height / 2) }; }, key);
   await page.mouse.move(sp.x, sp.y); await page.mouse.move(sp.x + 2, sp.y + 1);   // (pointed at: its tools shown)
@@ -237,24 +237,25 @@ web("a space dragged past the room under its question goes to its page's foot, t
 web("the builder's pages zoom with Ctrl and the wheel about the pointer; an iPad's pinch stretches them about the fingers, nothing scrolled until a finger lifts", { at: "higher-physics/browse" }, async page => {
   await paper(page);
   await built(page);
-  await page.evaluate(() => { BD.zoom = null; bdFit(); scrollBy(0, $(".bd-sheets").getBoundingClientRect().top - 150); });
+  const rest = () => page.evaluate(() => { frRest(bdFrame()); $(".bd-scroll").scrollTop += $(".bd-sheets").getBoundingClientRect().top - 150; });
+  await rest();
   const sb = await page.locator(".bd-sheets").first().boundingBox(), at = [sb.x + sb.width * 0.4, 300];
-  const pt = () => page.evaluate(([x, y]) => { const r = $(".bd-sheets").getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z, BD.z / PRINT]; }, at);
+  const pt = () => page.evaluate(([x, y]) => { const r = $(".bd-sheets").getBoundingClientRect(); return [(x - r.left) / bdPx(), (y - r.top) / bdPx(), bdPx() / PRINT]; }, at);
   const z0 = await pt();
   await page.mouse.move(...at);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -200); await page.keyboard.up("Control");
-  await until(page, z => BD.z / PRINT > z * 1.3, z0[2], "zoomed");
+  await until(page, z => bdPx() / PRINT > z * 1.3 && !zg, z0[2], "zoomed");
   const z1 = await pt();
   assert.ok(Math.abs(z1[0] - z0[0]) < 1 && Math.abs(z1[1] - z0[1]) < 1, `about the pointer: ${z0} -> ${z1}`);
   await page.mouse.move(5, 5);
-  await page.evaluate(() => { BD.zoom = null; bdFit(); scrollBy(0, $(".bd-sheets").getBoundingClientRect().top - 150); });
+  await rest();
   const p0 = await pt();
   const still = await page.evaluate(([x, y]) => {           // (as Safari sends it: two touch pointers, and gesture events with no point)
     const el = document.elementFromPoint(x, y);
     const ptr = (type, id, dx) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x + dx, clientY: y, bubbles: true, cancelable: true }));
     const gest = (type, scale) => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale }));
     ptr("pointerdown", 1, -40); ptr("pointerdown", 2, 40); gest("gesturestart", 1);
-    const scrolls = () => [scrollY, $(".bd-scroll").scrollLeft, BD.z].join(), before = scrolls();
+    const scrolls = () => [scrollY, $(".bd-scroll").scrollLeft, $(".bd-scroll").scrollTop, BD.z].join(), before = scrolls();
     for (let i = 1; i <= 8; i++) { ptr("pointermove", 1, -40 - 5 * i); ptr("pointermove", 2, 40 + 5 * i); gest("gesturechange", (80 + 10 * i) / 80); }
     const during = scrolls();
     ptr("pointerup", 1, -80); ptr("pointerup", 2, 80); gest("gestureend", 2);

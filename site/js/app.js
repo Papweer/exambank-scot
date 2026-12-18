@@ -605,6 +605,7 @@ function setFoot() {
   foot.hidden = words === null;
   foot.innerHTML = words === null ? "" : footHtml(words);
 }
+const popScrolled = () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); };   // (the formula editor stays: a touch keyboard scrolls)
 function shell() {
   $("#app").innerHTML = `<a class="skip" href="#main" data-act="skip">Skip to content</a><header class="navbar" id="navbar"></header><main class="main" id="main" tabindex="-1"></main><footer class="site-foot" id="sitefoot"></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
@@ -894,7 +895,7 @@ async function start() {
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
-  addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
+  addEventListener("scroll", popScrolled, { passive: true });
   addEventListener("popstate", moved);
   if (here().course && !hasData(here().course) && here().course !== "about" && !named) toast("Course not found. Choose a course.");
   route();
