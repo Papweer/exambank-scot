@@ -438,7 +438,7 @@ function renderOne(main) {
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div><div class="pr-onefoot">${prev}${mark ? "" : sheetsBtn()}${next}</div></div>`;
   drawDesks(main);
-  $(".pr-gridnum[aria-current]", main)?.scrollIntoView({ block: "nearest" });
+  $(".pr-gridrow[aria-current]", main)?.scrollIntoView({ block: "nearest" });
   for (const x of [steps[s + 1], steps[s - 1]]) if (x) need([R.items[x[0]].id]).catch(() => {});   // (the next question ready before it is asked for)
 }
 const schemeShown = () => { const R = PR.run, id = R.items[R.i].id; return C.byId[id].type === "written" && (!!R.done[id] || marking()) && !R.hid[id]; };   // (shown once done, until hidden again)
@@ -498,14 +498,14 @@ function answerHtml() {                                    // the answer column'
 }
 // Marking, a step of multiple choice as the answer grid: a row of letters for each question, your answer red where it is
 // wrong and the answer green; one not answered on screen has its letters to give the answer written, a tick-box
-// question its line (markedState). Its number shows the question
+// question its line (markedState). A click anywhere on its row shows the question (its number, for the keyboard)
 function mcGridHtml(ks) {
   const R = PR.run, marked = ks.map(k => R.items[k]).filter(it => prScore(it) != null);
   const row = k => {
     const it = R.items[k], e = C.byId[it.id], chosen = R.chosen[it.id];
     const letters = e.ticks ? markedState(it) : `<div class="answer-opts" role="radiogroup" aria-label="Question ${k + 1}">${optionKeys().map(v =>
       `<button class="answer-opt" role="radio" data-act="pr-choose" data-i="${k}" data-v="${v}" aria-checked="${chosen === v}" data-state="${chosen ? (v === e.answer ? "right" : v === chosen ? "wrong" : "") : ""}" ${chosen ? "disabled" : ""}>${v}</button>`).join("")}</div>`;
-    return `<button class="pr-gridnum" data-act="pr-go" data-i="${k}"${k === R.i ? ' aria-current="true"' : ""} title="Question ${k + 1}">${k + 1}</button>${letters}<span class="pr-gridmark">${marksSum(k)}</span>`;
+    return `<div class="pr-gridrow" data-act="pr-go" data-i="${k}"${k === R.i ? ' aria-current="true"' : ""}><button class="pr-gridnum" data-act="pr-go" data-i="${k}" title="Question ${k + 1}">${k + 1}</button>${letters}<span class="pr-gridmark">${marksSum(k)}</span></div>`;
   };
   return `<section class="panel pr-gridpanel"><div class="panel-head"><h2 class="panel-title">Multiple choice</h2><span class="dim">${marked.length ? markStr(sum(marked, prScore)) : "–"} / ${plural(sum(ks, k => itemMarks(R.items[k])), "mark")}</span></div>
     <div class="panel-body"><div class="pr-grid">${ks.map(row).join("")}</div></div></section>`;
@@ -916,7 +916,8 @@ document.addEventListener("click", ev => {
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
-    case "pr-go": R.seen.add(R.i); R.i = Math.max(0, Math.min(R.items.length - 1, +d.i)); return render();
+    case "pr-go": if (ev.target.closest(".pr-gridrow .check")) return;   // (a tick-box question's Correct, in the row: ticked, not gone to)
+      R.seen.add(R.i); R.i = Math.max(0, Math.min(R.items.length - 1, +d.i)); return render();
     case "pr-choose": {
       const it = R.items[d.i ? +d.i : R.i];                // (an option printed, or the answer grid's row)
       if (R.chosen[it.id]) return;

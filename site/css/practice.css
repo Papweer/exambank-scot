@@ -105,13 +105,15 @@
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
 /* marking: the answer grid, a row of letters for each question, its number lit for the one shown */
 .pr-gridpanel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
-.pr-grid { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 6px 12px; }
+.pr-grid { display: grid; grid-template-columns: auto auto auto; column-gap: 12px; margin-inline: -6px; }
+.pr-gridrow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 3px 6px; border-radius: var(--r-btn); cursor: pointer; }
+.pr-gridrow:hover, .pr-gridrow[aria-current] { background: var(--surface0); }
+.pr-gridrow .answer-opt:disabled { pointer-events: none; }   /* (a click on an answered letter goes to its row) */
 .pr-answer .pr-grid .answer-opts { flex-direction: row; flex-wrap: nowrap; align-self: auto; }
 .pr-answer .pr-grid .answer-opt { width: var(--ctl); height: var(--ctl); }
 .pr-gridnum { width: var(--ctl); height: var(--ctl); padding: 0; border: 1.5px solid transparent; border-radius: var(--r-btn); background: none; color: var(--text);
               font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.pr-gridnum:hover { background: var(--surface0); }
-.pr-gridnum[aria-current] { border-color: var(--accent); background: var(--surface0); }
+.pr-gridrow[aria-current] .pr-gridnum { border-color: var(--accent); }
 .pr-gridmark { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .pr-one { transition: none; } }
 /* marks, part by part: one joined bar of numbers from 0, filled from the left up to your mark in its colour */
