@@ -86,7 +86,11 @@ web("zoom in place: a double click on words selects, not zooms; Ctrl and the whe
   await go(page, ["question", await written(page)], () => document.querySelector(".main .zm-view > .sheet"));
   await page.dblclick(".main .zm-view > .sheet .text .run");
   assert.ok(await page.evaluate(() => !$(".main .zm-view.zm-on") && getSelection().toString().trim().length > 0), "a double click on words: one chosen, no zoom");
-  const laid = () => page.evaluate(() => [".main .desk", ".main .zm-view", ".side", ".main .zm-view > .sheet"].map(q => { const el = $(q); return [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]; }));
+  const laid = () => page.evaluate(() => {
+    const shown = q => { const r = $(q).getBoundingClientRect(); return [r.left, r.top, r.width, Math.min(r.bottom, innerHeight) - r.top].map(Math.round); };
+    const c = $(".main .zm-view > .sheet");
+    return [shown(".main .desk"), shown(".main .zm-view"), shown(".side"), [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight]];
+  });
   const before = await laid();
   const box = await page.locator(".main .zm-view > .sheet").first().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
@@ -95,7 +99,7 @@ web("zoom in place: a double click on words selects, not zooms; Ctrl and the whe
   const z = await page.evaluate(() => { const v = $(".main .zm-view"), st = ZS.get(v), r = $(".main .zm-view > .sheet").getBoundingClientRect();
     return { k: st.k, page: visualViewport.scale, across: v.scrollWidth > v.clientWidth, extent: Math.abs(r.width + st.m[0][0] + st.m[0][1] - v.scrollWidth) <= 1 }; });
   assert.ok(z.k > 1.5 && z.page === 1 && z.across && z.extent, JSON.stringify(z));
-  assert.deepEqual(await laid(), before, "nothing laid out again");
+  assert.deepEqual(await laid(), before, "nothing on the screen moved");
   await page.click(".main .desk > .zm-reset");
   assert.ok(await page.evaluate(() => !$(".main .zm-view.zm-on") && !$(".main .zm-view > .sheet").style.transform));
 });

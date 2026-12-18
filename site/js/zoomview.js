@@ -1,7 +1,7 @@
 // A question zooms in its frame (.zm-view, sheetInto's), which fills its desk, and a sheet's pages in theirs (app.js
 // sheetPages: .sp-doc in .sp-scroll). What is zoomed keeps the size the page lays it out at and is zoomed by a
 // transform, so a zoom moves nothing else on the page. At rest the frame clips it; zoomed, the frame scrolls both ways
-// over a box (.zm-extent) as large as the zoomed content and its margins.
+// over a box (.zm-extent) as large as the zoomed content and its margins, held no taller than what shows it (frHold).
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
 // Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), up to zmax.
 const ZS = new WeakMap();                                  // a frame's state
@@ -103,17 +103,36 @@ function frSettle(st, c) {
   st.z = Math.max(st.z, frZ0(st));
   if (!frZoomed(st)) return frRest(st);
   st.k = st.z / frZ0(st);
-  const P = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], c[i]));
+  const d = frHold(st);
+  if (d) { frMeasure(st); c = [c[0], c[1] - d]; }
   view.classList.add("zm-on");
-  Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
-  view.scrollLeft = P[0].s;
-  view.scrollTop = P[1].s;
-  st.s = frScroll(view);                                   // (as the browser rounded it: the content placed by it)
-  st.t = [0, 1].map(i => P[i].c + st.s[i] - st.P0[i]);
-  frWrite(st);
+  for (let i = 0; i < 2; i++) {                            // (again where its scroll bars took room from it)
+    if (i) frMeasure(st);
+    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j]));
+    Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
+    view.scrollLeft = P[0].s;
+    view.scrollTop = P[1].s;
+    st.s = frScroll(view);                                 // (as the browser rounded it: the content placed by it)
+    st.t = [0, 1].map(j => P[j].c + st.s[j] - st.P0[j]);
+    frWrite(st);
+    if (view.clientWidth === st.V[0] && view.clientHeight === st.V[1]) break;
+  }
   st.content.style.willChange = "";
   frObs.observe(view);
   for (const img of st.content.querySelectorAll("img[data-full]")) fullCheck(img);   // (a map's picture once drawn past its copy)
+}
+// Zoomed taller than its frame while the frame reaches past what shows it, the frame is held at the part that shows
+// (half the room at least), so its content scrolls down in it alone: the browser keeps a gesture on one scroller, and
+// a frame scrolling inside a page that scrolls it too took two to scroll through. Where its top was above the room,
+// what scrolls it scrolls by as much, so nothing on the screen moves. Returns how far its top moved down the screen
+function frHold(st) {
+  const { view } = st, { lo, hi, a, b, r } = frSeen(view);
+  if (st.W[1] * st.k + st.m[1][0] + st.m[1][1] <= st.V[1] + 0.5 || (r.top >= lo - 0.5 && r.bottom <= hi + 0.5) || b <= a) return 0;   // (off the screen: left where it is)
+  st.held ??= r.height;
+  const H = Math.max(b - a, Math.min(st.held, (hi - lo) / 2)), T = H > b - a ? clamp(r.top, lo, hi - H) : a;
+  Object.assign(view.style, { flex: "none", height: `${H}px` });
+  scrollChain(scrollerOf(view), 0, view.getBoundingClientRect().top - T);
+  return view.getBoundingClientRect().top - r.top;
 }
 // Back to its size. A frame taller than what shows of it (a booklet, a long question, full screen's) keeps the point
 // at the middle of what shows (or under the pointer: at) where it is on the screen, by its own scroll down at rest
@@ -122,13 +141,14 @@ function frRest(st, ease = false, at) {
   const { view, content } = st;
   for (const a of content.getAnimations()) a.finish();
   frMeasure(st);
-  const [lo, hi, room] = frSeen(view), y = at?.[1] ?? (lo + hi) / 2, top = view.getBoundingClientRect().top;
+  const { lo, hi, a, b } = frSeen(view), y = at?.[1] ?? (a + b) / 2, top = view.getBoundingClientRect().top;
   const z0 = frZ0(st), c = frShown(st), k = st.k, py = (y - st.at[1] - c[1]) / (st.z || z0);
   view.scrollLeft = view.scrollTop = 0;
   view.classList.remove("zm-on");
   st.ext.style.display = "none";
+  if (st.held) { Object.assign(view.style, { flex: "", height: "" }); st.held = null; }
   if (/auto|scroll/.test(getComputedStyle(view).overflowY)) view.scrollTop = st.P0[1] + z0 * py - (y - st.at[1]);
-  else if (view.offsetHeight > room + 1) scrollChain(scrollerOf(view), 0, st.at[1] + st.P0[1] + z0 * py - y);
+  else if (view.offsetHeight > hi - lo + 1) scrollChain(scrollerOf(view), 0, st.at[1] + st.P0[1] + z0 * py - y);
   const dy = top - view.getBoundingClientRect().top;      // (what scrolls it moved it)
   Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
   frWrite(st);
@@ -137,10 +157,19 @@ function frRest(st, ease = false, at) {
   if (ease && k !== 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1] + dy}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
 }
-function frSeen(view) {                                    // what shows of the frame down the screen: [top, foot, the most that can]
-  const r = view.getBoundingClientRect(), sc = scrollerOf(view), b = sc === document.scrollingElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
-  const lo = Math.max(b.top, 0), hi = Math.min(b.bottom, innerHeight);
-  return [Math.max(r.top, lo), Math.min(r.bottom, hi), hi - lo];
+// The room that shows the frame down the screen: what scrolls it, in the window, less the page's bars. [lo, hi] the
+// room's, [a, b] the frame's part in it, r the frame's rect
+function frSeen(view) {
+  const r = view.getBoundingClientRect(), sc = scrollerOf(view);
+  let lo = 0, hi = innerHeight;
+  if (sc !== document.scrollingElement) { const p = sc.getBoundingClientRect(); lo = Math.max(lo, p.top); hi = Math.min(hi, p.bottom); }
+  for (const bar of $$("#navbar, #bottomnav, .pr-onefoot")) {
+    const p = bar.getBoundingClientRect();
+    if (!p.height) continue;
+    if (p.top < innerHeight / 2) lo = Math.max(lo, p.bottom);
+    else hi = Math.min(hi, p.top);
+  }
+  return { lo, hi, a: Math.max(r.top, lo), b: Math.min(r.bottom, hi), r };
 }
 function frZoomTo(st, at, z) {
   zgEnd();
