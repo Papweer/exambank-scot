@@ -187,6 +187,9 @@ Conventions:
   never the renderer's names (piece, text, run, maths, slot, rules, table, cell, group, figure, option, img, scheme).
 - Drawn questions are in pt (1 CSS px = 1 pt), scaled by a transform (`scaleBox`), never CSS `zoom`: WebKit draws no
   zoomed text below 9 px.
+- A printed page's hairline borders are `var(--hair, .5px)`. On screen, `--hair` keeps them at least a pixel thick
+  (structure.css), from `scaleBox`'s `--box-z` and a zoom frame's `--fr-k`: a border is drawn in whole pixels, so a
+  thinner one scaled down can vanish. A line drawn as SVG needs none (the source rule, a table's rules).
 - The layout follows the app's width: `MODES` and `@container app` at 1280, 1024 and 720 px, with `(pointer: coarse)`.
 - A height from the screen's is in `dvh`, never `vh` (Safari's bars); a fixed least height in `svh`.
 - A button's arrow is on the side it goes.

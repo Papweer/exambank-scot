@@ -646,6 +646,7 @@ function schemeSlots(objs, out = [], cell = null, table = null) {   // a frame's
 // text below its minimum font size, 9 px, so a question drawn small had text too large for its lines.
 function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
   Object.assign(el.style, { transformOrigin: "0 0", transform: `scale(${z})`, marginRight: `${w * (z - 1)}px`, marginBottom: `${h * (z - 1)}px` });
+  el.style.setProperty("--box-z", z);
   el._z = z;
 }
 // a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit);
