@@ -164,6 +164,10 @@
 .pr-pstar { position: absolute; left: 4px; z-index: 6; }
 .pr-pstar .btn { min-height: 0; height: 24px; padding: 0 4px; }
 .pr-pstar .lbl { display: none; }
+@media (hover: hover) {   /* (Star shown over its question, starred always; a touch screen shows it always) */
+  .pr-pstar:not(:has([aria-pressed="true"])) { opacity: 0; transition: opacity .12s; }
+  .pr-qsheet:hover + .pr-pstar, .pr-pstar:is(:hover, :focus-within) { opacity: 1; }
+}
 .pr-pages :is(.bd-givenedit, .bd-overmark) { display: none; }
 .pr-pages .bd-givenblock { cursor: auto; }
 .pr-pages .bd-givenblock::before { content: none; }

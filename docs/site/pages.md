@@ -460,7 +460,8 @@ carries them ([My library](#my-library)).
 
 - **The paper.** The set laid out on pages as the builder lays out a paper (`prLay`, through `bdAs`): one booklet, its
   questions numbered throughout as the marking numbers them, where each is from over it (`source`), Star in the margin
-  (`.pr-pstar`) and the acknowledgements on the last pages. The recipe's supplementary sheets, "[Turn over for SECTION
+  (`.pr-pstar`: shown while the pointer is over its question, and always once starred or on a touch screen) and the
+  acknowledgements on the last pages. The recipe's supplementary sheets, "[Turn over for SECTION
   2" page and marker's grid are left out (`PR_SKIP`): the sheets open in the panel. A part left out is marked where it
   was, with Show (`q-show`).
 - **One frame.** The pages scroll and zoom in one frame filling the room under the bar (`.pr-pages`), as wide as it
