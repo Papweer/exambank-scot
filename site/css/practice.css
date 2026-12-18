@@ -153,7 +153,7 @@
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
 
 /* the paper's pages (booklet.js's, the builder's styles) in one frame filling the room, each question's blocks on a page
-   a sheet to draw on (practice.js prLay), Star in the margin; the builder's marks on its pages left out */
+   a sheet to draw on (practice.js prLay); the builder's marks on its pages left out */
 .pr-onepage > .pr-paper { flex: 1 1 auto; min-height: 0; }
 .pr-paper { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--mantle); border-radius: var(--r-panel); }
 .pr-pages { flex: 1 1 0; display: flex; flex-direction: column; align-items: safe center; padding: 14px 14px 40px; scrollbar-gutter: stable; }
@@ -163,13 +163,9 @@
 .pr-qsheet > .qdraw { height: 100%; }
 .pr-pages .bd-src { top: -11px; right: 0; display: flex; align-items: center; gap: 6px; font: 600 7px/1 var(--font); color: #555; letter-spacing: .02em; text-transform: uppercase; }
 .pr-pages .bd-src::after { content: ""; flex: 1; border-top: .5px solid #bbb; }   /* (where a question is from, on a rule over it) */
-.pr-pstar { position: absolute; left: 4px; z-index: 6; }
-.pr-pstar .btn { min-height: 0; height: 24px; padding: 0 4px; }
-.pr-pstar .lbl { display: none; }
-@media (hover: hover) {   /* (Star shown over its question, starred always; a touch screen shows it always) */
-  .pr-pstar:not(:has([aria-pressed="true"])) { opacity: 0; transition: opacity .12s; }
-  .pr-qsheet:hover + .pr-pstar, .pr-pstar:is(:hover, :focus-within) { opacity: 1; }
-}
+.pr-pages .bd-src .btn { order: 1; min-height: 0; height: auto; padding: 0; gap: 2px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; }   /* (Star at the rule's end) */
+.pr-pages .bd-src .btn svg { width: 8px; height: 8px; }
+.pr-pages .bd-src .btn[aria-pressed="true"] { color: var(--accent); }
 .pr-pages :is(.bd-givenedit, .bd-overmark) { display: none; }
 .pr-pages .bd-givenblock { cursor: auto; }
 .pr-pages .bd-givenblock::before { content: none; }

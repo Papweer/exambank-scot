@@ -580,8 +580,9 @@ function prSpace(id, label, frame, h, piece) {
   const s = piece && bdLined() ? bdLinedSpace(C.q[id], label, piece) : bdExamSpace(id, label);
   return s?.h && !(piece && bdNoRoom(s)) ? s : null;
 }
-function prDrew(el, frame, id) {                           // (a block drawn: a multiple-choice question's options clicked where printed)
-  const R = PR.run;
+function prDrew(el, frame, id) {                           // (a block drawn: Star on its rule; a multiple-choice question's options
+  const R = PR.run;                                        //  clicked where printed)
+  $(".bd-src", el)?.insertAdjacentHTML("beforeend", prStar(id));
   if (C.byId[id].type === "mcq") optionsOn(el, frame, frame.objects, C.q[id].style, { pick: { act: "pr-pick", i: R.items.findIndex(it => it.id === id), chosen: R.chosen[id] } });
 }
 function renderPaper(main) {
@@ -598,7 +599,7 @@ function renderPaper(main) {
   if (R.limit) prTick = setInterval(tick, 1000);
 }
 // The pages made, each question's blocks on a page in a sheet of their own, which ink.js draws on (each part's ink
-// on its frame, data-key), with Star in the margin; drawn as the builder's are, those in view first (bdDrawLater)
+// on its frame, data-key), drawn as the builder's are, those in view first (bdDrawLater)
 function prLay() {
   const box = $(".pr-pages .bd-sheets"), later = [];
   box.replaceChildren(...bdAs(prPaper(), () => bdBooklets(false).flatMap(b => b.pages.map((pg, k) => bdPage(pg, k, k === b.pages.length - 1, b, later)))));
@@ -611,7 +612,6 @@ function prLay() {
       for (const w of ws) w.style.top = `${at(w) - top}px`;
       s.firstChild.append(...ws);
       a4.appendChild(s);
-      if (ws[0].dataset.first != null) a4.insertAdjacentHTML("beforeend", `<span class="pr-pstar" style="top:${top}px">${prStar(id)}</span>`);
     }
   }
   prFit();
