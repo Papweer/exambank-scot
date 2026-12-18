@@ -172,7 +172,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-also { color: var(--subtext0); font-size: .88em; }
 .b-pv-head .b-tagrow { max-height: none; }                                  /* (the window: every tag, wrapped) */
 .b-modal-box .desk { --dpt: 16px; --dpb: 16px; --dpx: 10px; }
-.b-modal-box > .desk { flex: 1 0 auto; }                                   /* (full screen: the screen's height) */
+.b-modal-box > .desk { flex: 1 1 auto; min-height: 120px; }               /* (the window's room, its frame the question's scroller) */
 .b-modal-box .desk > .zm-reset { align-self: flex-start; margin: 6px 0 calc(-36px - var(--gap)) 6px; }   /* (at the left: the Draw button is at the right) */
 .b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
 @container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (narrow: its icons, named on hover) */
@@ -190,7 +190,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-acts .btn { box-shadow: var(--shadow-paper); }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
 .b-pv-sheets { display: flex; flex-direction: column; gap: 10px; }
-.b-pv-sheets > .b-sheets-body { flex: 1 0 auto; }
+.b-pv-sheets > .b-sheets-body { flex: 1 1 auto; min-height: 0; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
 /* a phone: the window fills the screen between the bars, its question as wide as the screen allows */
 @container app (max-width: 719px) {
@@ -228,16 +228,16 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .b-mw-cols { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* a question's supplementary sheets beside it (suppColHtml): in Browse's window, a column of its own, each column
-   scrolling inside the window; on its page, first in the side column, widened for them; one under the other below
-   1100 px */
+/* a question's supplementary sheets beside it (suppColHtml): in Browse's window, a column of its own, each column's
+   frame scrolling inside the window; on its page, first in the side column, widened for them; one under the other
+   below 1100 px */
 .b-sheets-bar { margin: 0 0 -2px; padding: 10px 10px 0; }
 .b-sheets-body { display: flex; flex-direction: column; gap: 10px; padding: 10px; }   /* (room for the pages' edges inside what scrolls) */
 .b-modal-box.with-sheets { width: min(1400px, 100%); overflow: hidden; }
 .b-pv-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 42%, 560px); gap: 12px; }
-.b-pv-q, .b-pv-sheets { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; }
+.b-pv-q, .b-pv-sheets { min-height: 0; overflow: hidden; }
 .b-pv-q { display: flex; flex-direction: column; gap: 10px; }
-.b-pv-q > .desk { flex: 1 0 auto; }                                          /* (as tall as the sheets beside it: room for a zoom) */
+.b-pv-q > .desk { flex: 1 1 auto; min-height: 0; }                          /* (as tall as the sheets beside it: room for a zoom) */
 .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 560px); }
 .q-sheets { padding: calc(var(--pad) - 10px); }
 @container app (max-width: 1099px) {
@@ -248,23 +248,28 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* full screen (zoom.js): a question's page its tabs over the question, its sheets beside it, each scrolling on its own
-   (one column: as the page scrolls); Browse's window the whole screen, its tags, edits and foot gone */
-.full .layout.side-right { height: calc(100dvh - 16px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-.full .layout.side-right.with-sheets, .full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
-.full .qmain { display: flex; flex-direction: column; min-height: 0; }
-.full .qmain > .desk { flex: 1; min-height: 0; }
-.full .qmain > .desk > .zm-view { flex: 1 1 0; }
-.full .qmain > .desk > .zm-view:not(.zm-on) { overflow: hidden auto; }   /* (at rest it scrolls down: the screen's height) */
-.full .side { min-height: 0; }
-.full .side > :not(.q-sheets) { display: none; }
-.full .q-sheets { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.full .q-sheets .b-sheets-body { flex: 1; min-height: 0; overflow: auto; }
-@container app (max-width: 1099px) {
-  .full .layout.side-right, .full .layout.side-right.with-sheets { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .full .qmain > .desk > .zm-view { flex: 1 0 auto; }
-  .full .qmain > .desk > .zm-view:not(.zm-on) { overflow: hidden; overflow: clip; }
+/* a question's page, wide: it fits the screen and never scrolls. Under its head the question's desk fills the room to
+   the screen's foot, its frame the question's one scroller (zoomview.js). The column beside it scrolls on its own, the
+   site's wording at its foot; a question's sheets fill its top, their own scroller, the details under them in a block
+   that scrolls on its own. Full screen: the head and the details gone, the sheets the whole column */
+.q-info { display: flex; flex-direction: column; gap: var(--gap); }
+.q-foot { display: none; }
+@container app (min-width: 1100px) {
+  .main:has(> .layout > .qmain) { display: flex; flex-direction: column; flex: none; height: calc(100dvh - var(--sticky-top)); min-height: 400px; }
+  .app:has(.qmain) .site-foot:not(.q-foot) { display: none; }
+  .layout.side-right:has(> .qmain) { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .qmain { min-height: 0; }
+  .qmain > .desk { flex: 1 1 0; min-height: 0; }
+  .side { min-height: 0; }
+  .q-info { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
+  .q-sheets { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .q-sheets ~ .q-info { max-height: 40%; }
+  .q-sheets > .b-sheets-body { flex: 1 1 0; min-height: 0; }
+  .q-foot { display: block; padding: 0 0 var(--gap); }
+  .full .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
 }
+.full .q-info { display: none; }
+.full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
 .full .scrim-layer.b-modal { inset: 0; padding: 0; }
 .full .b-modal-box, .full .b-modal-box.with-sheets { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
 .full .b-modal-box :is(.b-pv-head .b-tagrow, .b-pv-acts, .b-pv-edit) { display: none; }

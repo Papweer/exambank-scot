@@ -598,9 +598,10 @@ function renderQuestion(main, id) {
         <div class="desk" id="desk"></div>${tab === "question" ? schemeWords(e, q) : ""}
       </section>
       <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet", qShown(e))}</section>` : ""}
-        ${panel("Details", details)}
+        <div class="q-info">${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" role="img" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
+        <footer class="site-foot q-foot">${footHtml(QS_WORDS)}</footer></div>
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse());   // (its parts off the current course cut)

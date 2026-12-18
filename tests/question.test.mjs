@@ -36,7 +36,7 @@ web("printed, a question's page is its title and its sheet at its printed size, 
   const printed = () => page.evaluate(() => {
     const s = $(".main .desk .sheet"), shown = el => !!el && getComputedStyle(el).display !== "none";
     return { title: shown($(".ph-title")), sheet: shown(s), size: Math.abs(s.getBoundingClientRect().width / Math.min(PRINT * s._fit.w, PRINT_ROOM.w) - 1) < 0.01,
-             app: [".navbar", ".qbar", ".ph-actions", ".side > .panel:not(.q-sheets)"].filter(q => shown($(q))), ink: getComputedStyle($(".app")).color };
+             app: [".navbar", ".qbar", ".ph-actions", ".q-info"].filter(q => shown($(q))), ink: getComputedStyle($(".app")).color };
   });
   await page.emulateMedia({ media: "print" });
   const light = await printed();

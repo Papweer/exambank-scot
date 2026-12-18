@@ -203,15 +203,15 @@ web("the keyboard: / goes to Browse's search, ? lists the keys, over Settings to
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.act), "pr-end");
 });
 
-web("wide, ↑ ↓ and Page Down scroll the question's panel, the page never scrolling", { at: "higher-physics/practice", viewport: { width: 1400, height: 600 } }, async page => {
+web("wide, ↑ ↓ and Page Down scroll the question's frame, the page never scrolling", { at: "higher-physics/practice", viewport: { width: 1400, height: 600 } }, async page => {
   await run(page, es => es.filter(e => e.type === "written").slice(0, 1), { mode: "one", timer: "off", name: "Scroll" });
   await until(page, () => document.querySelector(".pr-one .pr-desk .sheet"));
-  const top = () => page.evaluate(() => $('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll").scrollTop);
-  assert.ok(await page.evaluate(() => { const x = $('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll"); return x.scrollHeight > x.clientHeight * 2; }), "the question taller than its panel");
+  const top = () => page.evaluate(() => $('.pr-one .pr-desk[data-draw="q"] > .zm-view').scrollTop);
+  assert.ok(await page.evaluate(() => { const x = $('.pr-one .pr-desk[data-draw="q"] > .zm-view'); return x.scrollHeight > x.clientHeight * 2; }), "the question taller than its panel");
   await page.evaluate(() => document.activeElement?.blur());
   const moved = async (key, from, dir) => {                // (scrolled the way the key goes, from where it was)
     await page.keyboard.press(key);
-    await until(page, ([from, dir]) => ($('.pr-one .pr-desk[data-draw="q"]').closest(".pr-scroll").scrollTop - from) * dir > 0, [from, dir], key);
+    await until(page, ([from, dir]) => ($('.pr-one .pr-desk[data-draw="q"] > .zm-view').scrollTop - from) * dir > 0, [from, dir], key);
     return top();
   };
   const down = await moved("ArrowDown", 0, 1), far = await moved("PageDown", down, 1);
@@ -396,6 +396,6 @@ web("the lines a question names are marked on its passage, a sheet's page or its
     await until(page, id => PR.run?.items[0]?.id === id && document.querySelector("#pr-sheets .ln-mark"), id, "the lines marked");
     await idle(page);
     assert.deepEqual(await page.evaluate(() => { const b = $(".pr-sheets-body").getBoundingClientRect(), m = $("#pr-sheets .ln-mark").getBoundingClientRect();
-      return { marks: $$("#pr-sheets .ln-mark").length, shown: m.top >= b.top && m.bottom <= b.bottom, moved: $(".pr-sheets-body").scrollTop > 0 }; }), { marks: 1, shown: true, moved: id.includes("_p1_") }, id);
+      return { marks: $$("#pr-sheets .ln-mark").length, shown: m.top >= b.top && m.bottom <= b.bottom, moved: $("#pr-sheets .zm-view").scrollTop > 0 }; }), { marks: 1, shown: true, moved: id.includes("_p1_") }, id);
   }
 });

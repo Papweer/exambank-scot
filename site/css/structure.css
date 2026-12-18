@@ -388,36 +388,50 @@ body.sheet-open { overflow: hidden; }
 .sp-spread .sp-page { border-radius: 0; box-shadow: none; }
 
 /* looking closer (zoom.js). A question zooms in its frame (zoomview.js), which fills its desk to the desk's edges, the
-   desk's padding its own, but where a note or the credits are beside it; a sheet's pages zoom together in theirs, which
-   fills its panel. A frame is clipped at rest and scrolls both ways once zoomed, held no taller than what shows it. */
+   desk's padding its own, but where a note or the credits are beside it; a sheet's pages, or a source's extracts, zoom
+   together in theirs, which fills its panel. Where the screen sets the room a frame fills (its page never scrolls it),
+   the frame scrolls down at rest and both ways once zoomed, the question's one scroller; elsewhere it is clipped at
+   rest. */
 .zm-view { position: relative; min-width: 0; min-height: 0;
-  overflow: hidden; overflow: clip; overscroll-behavior-x: none; overflow-anchor: none; scrollbar-width: none; }   /* (no swipe back at its edge) */
-.zm-view:not(.zm-on)::-webkit-scrollbar { display: none; }
-.desk > .zm-view { display: flex; flex-direction: column; align-items: center; align-self: stretch; flex: 1 0 auto; border-radius: inherit;
+  overflow: hidden; overflow: clip; overscroll-behavior: none; overflow-anchor: none; scrollbar-width: thin; }   /* (no swipe back at its edge) */
+.desk > .zm-view { display: flex; flex-direction: column; align-items: center; align-self: stretch; flex: 1 1 auto; border-radius: inherit;
   margin: calc(-1 * var(--dpt)) calc(-1 * var(--dpx)) calc(-1 * var(--dpb)); padding: var(--dpt) var(--dpx) var(--dpb); }
 .desk > :not(.zm-reset, .ink-anchor) + .zm-view { margin-top: 0; padding-top: 0; }
 .desk > .zm-view:has(+ :not(.ink-anchor)) { margin-bottom: 0; padding-bottom: 0; }
-.zm-view.zm-on { overflow: auto; scrollbar-width: thin; }   /* (its own scroll bar: zoomed, it alone scrolls what it shows, zoomview.js frHold) */
+.desk > :not(.zm-view) { flex: none; }   /* (the frame alone gives up room) */
+.zm-view.zm-on { overflow: auto; }
 .zm-view > .sheet { position: relative; transform-origin: 0 0; }
 .zm-extent { position: absolute; top: 0; left: 0; display: none; pointer-events: none; }
 :is(.zm-view, [data-zarea]) { touch-action: pan-x pan-y; }   /* (a pinch round a question its own) */
 .sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
 .sp-doc { transform-origin: 0 0; }
-.sp-frame { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; }   /* (a sheet's pages, and its zoom over them: app.js sheetPages) */
-.sp-frame > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -36px 6px; }   /* (in view as its panel or the page scrolls) */
-.sp-scroll { flex: 1 0 auto; padding: 10px; margin: -10px; overflow: hidden; }   /* (its pages' edges' room inside it. Hidden, not clipped: a
+.sp-frame { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 0; }   /* (a sheet's pages, and its zoom over them: app.js sheetPages) */
+.sp-frame > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -36px 6px; }   /* (in view as the page scrolls) */
+.sp-scroll { flex: 1 1 auto; padding: 10px; margin: -10px; overflow: hidden; }   /* (its pages' edges' room inside it. Hidden, not clipped: a
    page's picture loads lazily, and a frame that doesn't scroll kept the browser from loading it ahead) */
-.src-stack { display: flex; flex-direction: column; gap: var(--gap); }   /* (a desk each, drawn as a question is: app.js fillSource) */
-.src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; background: none; border-radius: 0; }
-:is(.b-sheets-body, .pr-sheets-body) > .src-stack, .src-stack > .src-desk:last-child { flex: 1 0 auto; }   /* (down to its panel's foot, the room
-   under the last source its frame's) */
+:is(.b-sheets-body, .pr-sheets-body) > .q-credits { flex: none; max-height: 30%; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
+.src-stack { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }   /* (a source's extracts in one desk: app.js fillSource) */
+.src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; flex: 1 1 auto; min-height: 0; background: none; border-radius: 0; }
+.src-doc { display: flex; flex-direction: column; align-items: center; gap: var(--gap); align-self: stretch; transform-origin: 0 0; }
+/* the frames whose room the screen sets: Browse's window and Practice's sheets always; Practice's question and scheme
+   one at a time, a question's page and its sheets, and Browse's window's columns where they sit side by side */
+:is(.b-modal-box > .desk, .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
+:is(.b-modal-box > .desk, .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view { scrollbar-gutter: stable; }
+@container app (min-width: 1024px) {
+  .pr-one .pr-scroll > .desk > .zm-view:not(.zm-on) { overflow: hidden auto; }
+  .pr-one .pr-scroll > .desk > .zm-view { scrollbar-gutter: stable; }
+}
+@container app (min-width: 1100px) {
+  :is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
+  :is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame) > .zm-view { scrollbar-gutter: stable; }
+}
 .zm-on:not(.sp-scroll), .zm-on:has(> .sp-drag) { cursor: grab; }
 .desk > .zm-reset { position: sticky; top: 6px; right: auto; order: -1; align-self: flex-end; margin: 6px 6px calc(-36px - var(--gap)) 0; }   /* (a question's: at its
    top right, taking no room, held in view as what scrolls it, a window or a panel, goes down it) */
 .qmain > .desk > .zm-reset { top: calc(var(--sticky-top) + 6px); }   /* (the page: under its bar) */
 .zm-on:not(.sp-scroll):active, .zm-on:has(> .sp-drag):active { cursor: grabbing; }
 .zm-on > .sp-drag .sp-page * { cursor: inherit; }       /* (a zoomed supplementary sheet's words dragged, not selected) */
-.zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+.zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   height: 30px; padding: 0 8px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); color: var(--text);
   font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; box-shadow: var(--shadow-pop); cursor: pointer; }
 .zm-reset[hidden] { display: none; }
@@ -438,9 +452,9 @@ body.sheet-open { overflow: hidden; }
   .desk { padding: 0; background: none; border-radius: 0; }
   .zm-view { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
   .zm-extent { display: none !important; }
-  .zm-view > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; transform: none !important; }
-  .sp-doc { transform: none !important; }
-  .zm-view > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
+  :is(.zm-view, .src-doc) > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; transform: none !important; }
+  :is(.sp-doc, .src-doc) { transform: none !important; }
+  :is(.zm-view, .src-doc) > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
   :is(.qdraw, .scheme) > .piece:not(.pv-tall) { break-inside: avoid; }   /* (one taller than a page: ui.js) */
   .scheme { height: auto !important; }
   .scheme > .piece { position: relative !important; top: auto !important; }   /* (stacked as drawn: each row's top the heights over it) */

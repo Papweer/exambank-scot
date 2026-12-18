@@ -660,7 +660,7 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
 // which would leave a page empty over it and be cut anyway: marked as it goes to print, at the sheet's printed size
 const PRINT_ROOM = { w: 703, h: 1031 };                    // (A4 less structure.css's print margins, in CSS px)
 addEventListener("beforeprint", () => {
-  for (const s of $$(".zm-view > .sheet")) {
+  for (const s of $$(":is(.zm-view, .src-doc) > .sheet")) {
     const z = Math.min(PRINT, PRINT_ROOM.w / s._fit.w);    // (as structure.css's print sizes it)
     for (const p of $$(":is(.qdraw, .scheme) > .piece", s)) p.classList.toggle("pv-tall", p.offsetHeight * z > PRINT_ROOM.h);
   }

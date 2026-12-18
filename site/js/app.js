@@ -441,25 +441,31 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
   for (const d of n.matches(".src-stack") ? [n] : n.querySelectorAll(".src-stack")) fillSource(d);
   for (const f of n.matches(".sp-frame[data-shown]") ? [n] : n.querySelectorAll(".sp-frame[data-shown]")) fillLines(f);
 } }).observe(document.body, { childList: true, subtree: true });
-// a source's sources (sheetPages'), each in its desk, drawn once their question is in, at the questions' zoom within
-// their width, fitted again as that changes
 // what is drawn in a box fitted again as the box's width changes (only then: a new scale changes its height)
 const widthFitter = () => new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
 const loadFailed = (box, what = "question") => { box.innerHTML = `<p class="hint">This ${what} failed to load.</p>`; };
 const srcObs = widthFitter();
+// a source's extracts (sheetPages'), one under another in one desk and one frame, drawn once their question is in, at
+// the questions' zoom within their width, fitted again as that changes
 function fillSource(stack) {
   const s = sourceById(stack.dataset.src);
   if (!s || stack.firstChild) return;
   need([s.q]).then(() => {
     const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]), marks = lineBoxes(JSON.parse(stack.dataset.shown || "[]"), s);
     if (!stack.isConnected || stack.firstChild || !keys.length) return;
-    for (const k of keys) {                                // (one after another: SRC_STACK)
-      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0), desk = document.createElement("div");
+    const desk = document.createElement("div"), doc = document.createElement("div"), credits = [];
+    desk.className = "desk src-desk";
+    doc.className = "src-doc";
+    for (const k of keys) {
+      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0);
       d.el.insertAdjacentHTML("beforeend", marks.filter(m => m.piece === k).map(({ rect: [a, b, c, e] }) => lineMark([(a - x0) / d.w, b / d.h, (c - x0) / d.w, e / d.h])).join(""));
-      desk.className = "desk src-desk";
-      stack.appendChild(desk);
-      sheetInto(desk, d, { pad: 16 });
+      doc.appendChild(sheet(d, { pad: 16 }));
+      credits.push(...d.credits.filter(c => !credits.includes(c)));
     }
+    stack.appendChild(desk);
+    frameInto(desk, doc, `${s.id}|src`, () => doc.firstChild.firstChild._z || 1);
+    desk.dataset.zarea = "";
+    if (credits.length) desk.insertAdjacentHTML("beforeend", creditsHtml(credits));
     fit(stack);
     srcObs.observe(stack);
     toLines(stack);
@@ -524,7 +530,7 @@ function fit(root = document) {
     todo.push([s, clamp(avail / f.w, 0.2, f.pref ?? state.zoom * PRINT)]);
   }
   for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
-  for (const [s] of todo) frFit(s.parentElement);
+  for (const v of new Set(todo.map(([s]) => s.closest(".zm-view")))) frFit(v);
 }
 // the largest question size the page can draw (of the printed size): its widest room for a sheet drawn at the size
 // chosen, or, with none on the page, the main column's for a page's width

@@ -1,7 +1,9 @@
-// A question zooms in its frame (.zm-view, sheetInto's), which fills its desk, and a sheet's pages in theirs (app.js
-// sheetPages: .sp-doc in .sp-scroll). What is zoomed keeps the size the page lays it out at and is zoomed by a
-// transform, so a zoom moves nothing else on the page. At rest the frame clips it; zoomed, the frame scrolls both ways
-// over a box (.zm-extent) as large as the zoomed content and its margins, held no taller than what shows it (frHold).
+// A question zooms in its frame (.zm-view, sheetInto's), which fills its desk, a sheet's pages in theirs (app.js
+// sheetPages: .sp-doc in .sp-scroll) and a source's extracts in theirs (fillSource: .src-doc). What is zoomed keeps the
+// size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. Where the screen
+// sets the frame's room (structure.css), the page never scrolls it: the frame scrolls down at rest, and both ways
+// zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller. Elsewhere
+// (a narrow page) the frame clips it at rest and is held, zoomed, no taller than what shows it (frHold).
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
 // Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), up to zmax.
 const ZS = new WeakMap();                                  // a frame's state
@@ -18,13 +20,13 @@ function zmPlace(V, Z, m0, m1, c) {
   return { c, s, extent: Math.max(V, Z + m0 + m1) };
 }
 
-function frameInto(desk, content, key) {
+function frameInto(desk, content, key, z0 = () => content.firstElementChild._z || 1) {
   const view = document.createElement("div"), ext = document.createElement("div");
   view.className = "zm-view";
   ext.className = "zm-extent";
   view.append(ext, content);
   desk.appendChild(view);
-  const old = ZD.get(desk), st = frNew(view, content, ext, { key, z0: () => content.firstElementChild._z || 1, zmax: ZMAX, drag: true, words: ".text, .maths" });
+  const old = ZD.get(desk), st = frNew(view, content, ext, { key, z0, zmax: ZMAX, drag: true, words: ".text, .maths" });
   if (old && zg?.g?.st === old) zgEnd();
   if (old?.z && old.key === key && !old.view.isConnected) st.carry = { z: old.z, c: frShown(old, old.s) };   // (drawn again: its zoom kept)
   ZD.set(desk, st);
@@ -204,6 +206,18 @@ function frFit(view) {                                     // (app.js fit: the q
   frSettle(st, c);
 }
 const frViewAt = t => frOf(t.closest?.(".zm-view"));
+// Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame: the one in the panel or window
+// that has the focus (Practice's scheme, Browse's window), else the page's first. Not where the focus is in a frame
+// (the browser scrolls it), in what scrolls or takes those keys itself, or in a window over the page
+addEventListener("keydown", ev => {
+  const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[ev.key], t = ev.target;
+  if (!step || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || !t.closest
+      || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, #layer, .pop-layer')) return;
+  const v = $(".desk > .zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
+  if (!v || getComputedStyle(v).overflowY !== "auto") return;
+  ev.preventDefault();
+  v.scrollBy({ top: step * (ev.key.startsWith("Page") ? v.clientHeight * .9 : 40) });
+});
 // A pinch over a frame is its own; round a question, the question's: in what holds it (data-zarea), the first
 // question of the nearest that holds one (Practice's question before its scheme), but not over sheets beside it
 function frAreaAt(t) {
