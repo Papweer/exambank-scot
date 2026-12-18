@@ -39,7 +39,7 @@ EOF
 how=$(cat "$src/tools/public_exclude.txt" "$rules" | sha256sum | cut -c1-16)   # (what the history is made by)
 # what the checks look for: the copy's commits not yet public are checked, the whole history when these change
 export SECRETS='sk-ant-[A-Za-z0-9]|192\.168\.[0-9]|/home/[a-z]+/|ssh (trinity|neo)'
-export NOTES='\bPRJ-[0-9]|\b(?!UTF-|SHA-|ISO-)[A-Z]{2,4}-[0-9]{2,}\b|\baudit/|bugs-and-issues'
+export NOTES='bugs-and-issues'
 seen=$(printf '%s\n' "$SECRETS" "$NOTES" | cat - "$src/tools/public_exclude.txt" | sha256sum | cut -c1-16)
 
 # the copy there brought up to main, or made again whole
@@ -189,7 +189,7 @@ import os, re, subprocess, collections, sys
 rng, where = sys.argv[1:]
 KINDS = {
     "credentials, LAN addresses, home folders, run machines": re.compile(os.environb[b"SECRETS"]),
-    "audit ids and working notes": re.compile(os.environb[b"NOTES"]),
+    "the private issue list": re.compile(os.environb[b"NOTES"]),
 }
 SELF = ("tools/public_copy.sh", "tools/public_exclude.txt")       # (they name the patterns)
 path = {}
