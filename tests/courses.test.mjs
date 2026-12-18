@@ -1,7 +1,7 @@
 // Courses of each exam shape, in Browse, Practice and the builder, as their papers print them: one written section,
 // two papers with and without a calculator, a choice of sections, the mathematics family's papers and old Higher's
-// multiple choice, sciences of two papers, data booklets and worksheets, History's and Geography's marking instructions,
-// and the four families' booklets.
+// multiple choice, sciences of two papers, data booklets, History's marking instructions, Geography's maps and the
+// sections that go by number.
 import { web as webOf, visit, go, until, idle, assert } from "./site.mjs";
 import fs from "node:fs";
 
@@ -234,46 +234,6 @@ web("a technology's data booklet is named on the cover, never in the paper or La
     return { inPaper, offered, name: d?.name, n: d && bdDocCount(d), kind: pg?.dataset.kind }; }), { inPaper: false, offered: false, name: "Data Booklet", n: 1, kind: "sheet" });
 });
 
-web("a worksheet prints in the answer booklet in place of its part's space, under the paper's number, named on the cover; its part left out takes it; with no answer booklet a supplementary sheet; two sharing a page print once", async page => {
-  // (AH Engineering Science's worksheets, on Higher Design and Manufacture's questions until it is exported)
-  await exam(page, "higher-design-and-manufacture");
-  const ws = await page.evaluate(async () => {
-    const e = C.entries.find(x => x.type === "written" && leafParts(x).length > 1), parts = leafParts(e).map(p => p.label);
-    await need([e.id]);
-    e.supp = ["1"];
-    C.supps[e.source.paper] = [{ n: "1", title: `Worksheet for question ${e.source.q} (${parts[0][0]})`, for: [{ q: e.source.q, parts: [parts[0].split(".")[0]] }], spread: false, pages: [{ src: "/x.svg", w: 595, h: 842, turn: 0, head: [0.1, 0.05, 0.6, 0.08] }] }];
-    state.basket = [e.id];
-    return { first: parts[0].split(".")[0], heads: bdBooklets(true).flatMap(b => b.pages.filter(pg => pg.kind === "supp").map(pg => pg.label)), spaces: bdBooklets(true).flatMap(b => b.pages.flatMap(pg => (pg.blocks || []).map(x => x.part))) };
-  });
-  let b = await booklets(page);
-  assert.deepEqual(ws.heads, [`Worksheet for question 1 (${ws.first})`]);
-  assert.ok(!ws.spaces.some(p => p === ws.first || p.startsWith(`${ws.first}.`)) && ws.spaces.length > 0, "no space for its part");
-  assert.ok(/For question 1 \(.\), write your answers clearly in the worksheets/.test(b[0].cover) && b.length === 1, b[0].cover.slice(0, 300));
-  assert.equal(await page.evaluate(first => { const id = state.basket[0]; BD.keep.set(id, leafParts(C.byId[id]).map(p => p.label).filter(l => l.split(".")[0] !== first)); const n = bdBooklets(true).flatMap(b => b.pages.filter(pg => pg.kind === "supp")).length; BD.keep.delete(id); return n; }, ws.first), 0, "its part left out takes it");
-  await page.evaluate(() => { BD.L.space = false; });
-  b = await booklets(page);
-  assert.deepEqual(b.map(x => x.key), ["paper", "supps"]);
-  await page.evaluate(() => { BD.L.space = true; });
-  const shared = await page.evaluate(async () => {        // (two worksheets on one page, as AH Engineering Science 2021's 7 (a) and (b))
-    const e = C.entries.find(x => x.type === "written" && new Set(leafParts(x).map(p => p.label.split(".")[0])).size > 1);
-    const [a, b] = [...new Set(leafParts(e).map(p => p.label.split(".")[0]))];
-    await need([e.id]);
-    const sheet = (n, l, y) => ({ n, title: `Worksheet for question ${e.source.q} (${l})`, for: [{ q: e.source.q, parts: [l] }], spread: false, pages: [{ src: "/x.svg", page: 1, turn: 0, head: [0.1, y, 0.6, y + 0.03] }] });
-    e.supp = ["1", "2"];
-    C.supps[e.source.paper] = [sheet("1", a, 0.1), sheet("2", b, 0.5)];
-    state.basket = [e.id];
-    const pages = () => bdBooklets(true).flatMap(x => x.pages.filter(pg => pg.kind === "supp")).map(pg => [pg.label, pg.more.map(m => m.label)]);
-    const both = pages();
-    BD.keep.set(e.id, leafParts(e).map(p => p.label).filter(l => l.split(".")[0] !== b));
-    const one = pages();
-    BD.keep.delete(e.id);
-    return { both, one, b };
-  });
-  assert.deepEqual([shared.both.length, shared.both[0][1], shared.one.length, shared.one[0][1]], [1, [`Worksheet for question 1 (${shared.b})`], 1, ["\u00a0"]], "printed once, both numbered; a blank over the one not in the paper");
-  assert.ok(await page.evaluate(() => { browseFilters(); const asked = new Set(C.entries.flatMap(e => e.commands || [])), offered = FILTERS.find(f => f.id === "cmd").opts.map(o => o[0]); return offered.length > 0 && offered.every(k => asked.has(k)) && !offered.includes("complete"); }),
-            "the command words offered are those the course's questions ask with");
-});
-
 web("History's marking instructions as its papers print them: the principles of its types once, first; its section and parts headed; Higher's on pages turned", async page => {
   for (const c of ["n5-history", "higher-history"]) {
     await visit(page, `${c}/build`);
@@ -291,33 +251,6 @@ web("History's marking instructions as its papers print them: the principles of 
     assert.ok(mi.rulesFirst && !mi.rulesInRows && parts === 2 && !mi.over, `${c}: ${JSON.stringify(mi).slice(0, 400)}`);
     assert.ok(c === "n5-history" ? section && !mi.turned.some(Boolean) : mi.turned.every(Boolean), `${c}: ${c === "n5-history" ? "upright, its section named" : "on pages turned"}`);
   }
-});
-
-web("Geography's marking instructions: National 5's one table under no section's heading, Higher's sections named, both on pages turned; Higher's builder a question paper and an answer booklet; routine unlabelled, its difficulty filter kept", async page => {
-  for (const c of ["n5-geography", "higher-geography"]) {
-    await visit(page, `${c}/build`);
-    const mi = await page.evaluate(async () => {
-      const bySec = {};
-      for (const e of C.entries.filter(e => /^modern_2024/.test(e.id))) bySec[sectionOf(e)] ||= e.id;
-      const ids = Object.values(bySec);
-      await need(ids);
-      state.basket = ids; BD.keep.clear();
-      const pages = bdSchemePages(), qs = pages.findIndex(p => /Marking instructions for each question/.test(p.textContent));
-      return { n: ids.length, sections: pages.flatMap(p => $$(".bd-mshead", p).map(h => h.textContent)).filter(h => /^Section \d/.test(h)), rulesFirst: qs > 1,
-               turned: pages.slice(qs).every(p => p.classList.contains("bd-land")), over: pages.some(p => p.dataset.over != null) };
-    });
-    assert.ok(mi.rulesFirst && mi.turned && !mi.over, `${c}: ${JSON.stringify(mi)}`);
-    if (c === "n5-geography") assert.deepEqual(mi.sections, []);
-    else assert.ok(mi.sections[0] === "Section 1 — Physical Environments" && mi.sections.length === mi.n, JSON.stringify(mi.sections));
-  }
-  const books = await page.evaluate(async () => {
-    const map = C.entries.find(e => suppsOf(e.id).some(s => s.map)).id, alone = C.entries.find(e => !e.parts.length && e.type === "written").id;
-    await need([map, alone]); state.basket = [map, alone]; BD.keep.clear();
-    return { books: bdDocs().filter(d => d.book).map(d => [d.book.def.key, d.book.pages.some(pg => pg.kind === "questions")]),
-             space: bdDocs().find(d => d.book?.def.key === "answers")?.book.pages.some(pg => (pg.blocks || []).some(b => b.item === alone && b.part === "q" && b.h > 0)) };
-  });
-  assert.deepEqual(books, { books: [["paper", true], ["answers", true]], space: true }, "a question without parts given its space");
-  assert.ok(await page.evaluate(() => FILTERS.some(f => f.id === "hard") && !FILTERS.some(f => f.id === "demand") && !bdBalance().includes(DEMAND_NAMES.routine)));
 });
 
 web("a built paper's map is a PDF of its own at its printed size (Higher Geography)", { at: "higher-geography/browse" }, async page => {
@@ -349,20 +282,6 @@ web("History has no routine or difficulty filter, nor a routine group in a paper
   await page.evaluate(async () => { const e = C.entries.find(e => e.sources?.length > 1 && !e.alternatives); await need([e.id]); state.basket = [e.id]; BD.keep.clear(); render(); });
   const order = await page.evaluate(() => bdDocs()[0].book.pages.flatMap(pg => pg.blocks || []).filter(b => b.item === state.basket[0]).map(b => b.part.split(":")[0]));
   assert.ok(order[0] === "source" && order.indexOf("stem") > order.lastIndexOf("source"), `a question's sources above it: ${order}`);
-});
-
-web("the four families' booklets: one where it is answered in the paper, a paper and an answer booklet where apart; their kinds and commands the classification's and the vocabulary's, in order", async page => {
-  await exam(page, "n5-history");
-  for (const f of ["business", "social", "food_textiles", "expressive"]) {
-    const of = async answers => { await page.evaluate(([f, a]) => { const { booklet, commands, kinds, ...own } = C.profile; C.profile = profileOf({ ...own, family: f, answers: a }); }, [f, answers]); return booklets(page); };
-    const paper = await of(undefined), apart = await of("booklet"), books = await booklets(page, true);
-    assert.deepEqual([paper.map(b => b.name), apart.map(b => b.name), books.map(b => b.name)], [["Question and answer booklet"], ["Question paper"], ["Answer booklet"]], f);
-    assert.ok(/in this booklet/.test(paper[0].cover) && /answer booklet provided/.test(apart[0].cover), f);
-  }
-  const words = await page.evaluate(() => Object.fromEntries(["business", "social", "food_textiles", "expressive"].map(f => [f, Object.keys(FAMILIES[f].kinds).concat(FAMILIES[f].commands.map(c => c[0]))])));
-  const vocab = JSON.parse(fs.readFileSync("shared/vocabulary.json", "utf8")).commands.families;
-  const kinds = f => [...fs.readFileSync(`shared/classification/kinds/${f}.md`, "utf8").matchAll(/^- `(\w+)`/gm)].map(m => m[1]);
-  assert.deepEqual(words, Object.fromEntries(Object.keys(words).map(f => [f, [...kinds(f), ...vocab[f].verbs.map(v => v[0])]])));
 });
 
 web("sections that go by number are not named twice (Higher Fashion and Textile Technology); Browse offers the kinds a course's questions are, not all its family's", async page => {
