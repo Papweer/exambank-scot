@@ -59,7 +59,7 @@ const PAGE_SIZE = 24;
 const B = {
   q: "", sel: {}, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",
   drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", previewSheet: null,   // (its sheet: the first where not one of its own)
-  starred: new Set(), seed: newSeed(), scrollY: 0,
+  pvPane: null, starred: new Set(), seed: newSeed(), scrollY: 0,
 };
 // the starred questions, kept in this browser for each course: {course: [id]}
 const starredQs = store.get("starred", {});
@@ -372,7 +372,7 @@ function modalHtml() {                                     // a question opened 
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs")}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
+    <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs", supps.length ? [["sheet", paneName(supps)]] : [])}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
       ${tagRow(tags)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
@@ -381,7 +381,34 @@ function modalHtml() {                                     // a question opened 
 }
 // (where sheets are beside the question, its actions are theirs, at the right of their frame's foot; one column, the
 //  question's again: browse.css shows the one in place)
-const questionTabs = (e, cur, act, cls) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], cur, act, cls);
+const questionTabs = (e, cur, act, cls, panes = []) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"], ...panes], cur, act, cls);
+// What is beside a question, as a tab where there is no room for it beside or under it (browse.css): its sheets on a
+// phone, its details on its page below 1100 px. Chosen, it covers the question's place in place, with no redraw, the
+// question kept as it was under it; at a width with room for it, the question's tab again
+const PANE_W = { sheet: 720, details: 1100 };
+const paneName = supps => (supps.length > 1 ? sidesName(supps) : suppShort(supps[0])).replace(/^Supplementary (\w)/, (_, c) => c.toUpperCase());   // ("Source booklet", "Sheets")
+function showPane(box, pane, tab) {                       // (the pane kept, or null where it has no tab or no room)
+  const tabsEl = box && $('[role="tablist"]:has(> [data-v="question"])', box);
+  if (!tabsEl) return null;
+  if (pane && !(tabsEl.querySelector(`[data-v="${pane}"]`) && $("#app").clientWidth < PANE_W[pane])) pane = null;
+  box.dataset.pane = pane || "";
+  for (const b of tabsEl.children) b.setAttribute("aria-selected", String(b.dataset.v === (pane || tab)));
+  return pane;
+}
+function choosePane(v, id, sheets, redraw) {             // a tab chosen: the pane, or null for the question's own tabs
+  if (!PANE_W[v]) return null;
+  if (v === "sheet" && !$(sheets)) { sideOpened = id; redraw(); }   // (its sheets, closed, opened)
+  return v;
+}
+const qPaneShow = () => { qPane = showPane($(".layout:has(> .qmain)"), qPane, state.tab === "scheme" ? "scheme" : "question"); };
+const pvPaneShow = () => { B.pvPane = showPane($(".b-modal-box"), B.pvPane, B.previewTab); };
+function questionTab(v) {                                  // (app.js: a question's page's tabs)
+  const was = state.tab;
+  qPane = choosePane(v, state.arg, ".q-sheets", render);
+  if (!qPane && v !== was) { state.tab = v; return render(); }
+  qPaneShow();
+}
+addEventListener("resize", () => { if (qPane) qPaneShow(); if (B.pvPane) pvPaneShow(); });
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("external")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
 const pvShown = e => [{ id: e.id, keep: withRevealed(e.id, browseKeep(e)) }];   // (the parts the window draws)
 const pvSides = e => sidesOf(e.id, pvShown(e)[0].keep);
@@ -408,6 +435,7 @@ function renderModal() {
   modalShown = B.preview;
   if (opening) $('[data-act="b-close"]', box)?.focus({ preventScroll: true });
   fillDesks(box);
+  pvPaneShow();
 }
 
 // ---------- the page ----------
@@ -559,7 +587,7 @@ function editBtns(e, { kind = "", sm = false } = {}) {   // (each with its icon 
 
 // ---------- a question's own page: the question or its scheme at a zoom, its supplementary sheets beside it, its details,
 // parts and relationships ----------
-let qSheet = null;                                         // (the sheet shown where the question has several: the first where not its own)
+let qSheet = null, qPane = null;                           // (the sheet shown where the question has several: the first where not its own; the tab shown over the question)
 document.addEventListener("click", ev => {
   const t = ev.target.closest('[data-act="q-sheet"]');
   if (!t || state.page !== "question") return;
@@ -594,7 +622,7 @@ function renderQuestion(main, id) {
   main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { trail })}
     <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
       <section class="qmain" data-zarea>
-        <div class="qbar">${questionTabs(q, tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
+        <div class="qbar">${questionTabs(q, tab, "tab", "", [...supps.length ? [["sheet", paneName(supps)]] : [], ["details", "Details"]])}${sideTab(id, supps)}${fullBtn()}</div>
         <div class="desk" id="desk"></div>${tab === "question" ? schemeWords(e, q) : ""}
       </section>
       <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet", qShown(e))}</section>` : ""}
@@ -608,6 +636,7 @@ function renderQuestion(main, id) {
   if (tab === "question") sheetInto(desk, drawQuestion(q, cutsOf(id, base)));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else schemeInto(desk, q, base, { pad: 14, cls: "scheme-sheet" });
+  qPaneShow();
 }
 
 // The question before and after it in the papers, oldest paper first (Browse's Oldest first): its own paper's, then
@@ -807,14 +836,17 @@ document.addEventListener("click", ev => {
     case "b-bulk-add": return addPicked();
     case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you selected in Browse`, match: filterMatch(), onCourse: filterOnCourse() }); }
     case "b-open": if (t.tagName === "A" && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (the browser's: a tab or a window)
-      ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
+      ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; B.pvPane = null; return updateResults();
     case "b-close": B.preview = null; return updateResults();
     case "b-step": {
       const items = results(), i = items.findIndex(x => x.id === B.preview), next = items[i + +d.d];
       if (next) { B.preview = next.id; B.previewTab = "question"; B.pageNo = Math.floor((i + +d.d) / PAGE_SIZE); renderModal(); }   // (closed: the list at its page)
       return;
     }
-    case "b-tab": B.previewTab = d.v; return renderModal();
+    case "b-tab":
+      B.pvPane = choosePane(d.v, B.preview, ".b-pv-sheets", renderModal);
+      if (!B.pvPane && d.v !== B.previewTab) { B.previewTab = d.v; return renderModal(); }
+      return pvPaneShow();
     case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = pvSheetsHtml(C.byId[B.preview]); return;
     case "b-star": return starShown(d.id);
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });

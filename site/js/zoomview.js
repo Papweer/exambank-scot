@@ -4,7 +4,8 @@
 // size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. Where the screen
 // sets the frame's room (structure.css), the page never scrolls it: the frame scrolls down at rest, and both ways
 // zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller. Elsewhere
-// (a narrow page) the frame clips it at rest and is held, zoomed, no taller than what shows it (frHold).
+// (Practice's paper all at once, which the page scrolls) the frame clips it at rest and is held, zoomed, no taller
+// than what shows it (frHold).
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
 // Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), up to zmax.
 const ZS = new WeakMap();                                  // a frame's state
@@ -220,18 +221,19 @@ addEventListener("keydown", ev => {
   if (!step || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || !t.closest
       || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, #layer, .pop-layer')) return;
   const v = $(".desk > .zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
-  if (!v || getComputedStyle(v).overflowY !== "auto") return;
+  if (!v || getComputedStyle(v).overflowY !== "auto" || getComputedStyle(v).visibility === "hidden") return;
   ev.preventDefault();
   v.scrollBy({ top: step * (ev.key.startsWith("Page") ? v.clientHeight * .9 : 40) });
 });
 // A pinch over a frame is its own; round a question, the question's: in what holds it (data-zarea), the first
-// question of the nearest that holds one (Practice's question before its scheme), but not over sheets beside it
+// question of the nearest that holds one (Practice's question before its scheme), but not over sheets beside it, nor
+// while a tab covers it
 function frAreaAt(t) {
   if (!t.closest) return null;
   let v = t.closest(".zm-view");
   if (!v && t.closest(".b-pv-sheets")) return null;
   for (let a = t.closest("[data-zarea]"); !v && a; a = a.parentElement?.closest("[data-zarea]")) v = $(".desk > .zm-view", a);
-  return frOf(v);
+  return v && getComputedStyle(v).visibility !== "hidden" ? frOf(v) : null;
 }
 
 function scrollerOf(el) {                                  // what scrolls it down: a panel, or the page

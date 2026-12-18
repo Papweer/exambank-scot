@@ -837,7 +837,7 @@ document.addEventListener("click", ev => {
       if (location.pathname !== BASE_PATH || d.act === "root-about") history.pushState(null, "", d.act === "root" ? BASE_PATH : `${BASE_PATH}about`);
       return moved();
     case "back": return history.back();
-    case "tab": state.tab = d.v; return render();
+    case "tab": return questionTab(d.v);
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
       state.zoom = +d.d === 0 ? 1 : ZOOMS[clamp(k + +d.d, 0, ZOOMS.length - 1)];

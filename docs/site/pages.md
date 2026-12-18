@@ -286,7 +286,8 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
   - over its frame's foot (`.b-pv-float`), the frame keeping room under the question to clear them at its end: the Question and Marking scheme switch (Answer for multiple choice, boxing the
     answer in green: `optionBoxes`, `answeredInto`; M too), Open in new tab and Add to paper (`pvActs`);
   - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several, Open in new tab and
-    Add to paper over their frame's foot. Below 1100 px under the question;
+    Add to paper over their frame's foot. Below 1100 px under the question, each in half the window. On a phone, a
+    tab beside Question and Marking scheme, shown in the question's place (`showPane`);
   - sources first in that column ([Sources](#sources)).
 - **Add.** Each result has its own Add only while adding to a paper (`state.adding`, `bdAddingBar`); otherwise only the
   question opened has one.
@@ -326,9 +327,15 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   engines link the same two (`build.py question_page`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
   `trail`, as its breadcrumbs for search engines say). Home is `/`, and opens the course picker: once a course is chosen, `/` is
   that course's start page. The browser's Back returns to wherever it was opened from.
-- **The tabs.** Question and Marking scheme (Answer for multiple choice); M switches.
-- **Supplementary sheets** beside the question, a tab each (`suppColHtml`); under it below 1100 px.
-- **The side panels:** Details; Parts; the relationships it uses.
+- **The page never scrolls.** The question's frame fills the room down to the screen's foot and scrolls it.
+- **The tabs.** Question and Marking scheme (Answer for multiple choice); M switches. Below 1100 px, Details too, and
+  on a phone the supplementary sheets. Each is shown in the question's place, the question kept under it with its zoom
+  (`questionTab`, `showPane`). At a width with room for it, the question's tab is shown again.
+- **Supplementary sheets** beside the question, a tab each (`suppColHtml`). Below 1100 px, under it, each in half the
+  room; on a phone, a tab.
+- **The side panels:** Details; Parts; the relationships it uses; the site's wording under them. Below 1100 px, the
+  Details tab.
+- **On a phone,** the head is one line: the title, and its buttons as icons. There's no full screen.
 - **Credits** under its sheet, a supplementary sheet's under its pages (except those a page already prints:
   `unprinted`).
 - **A dated question** (`dated_note`) says what has changed (`.q-dated`). A built paper does not.
@@ -399,7 +406,8 @@ carries them ([My library](#my-library)).
   - a tick-box question (`ticks`) keeps its printed boxes: each option a button, drawing a ✓ in the box (`at`,
     `.q-tick`), marked as a letter is. Several ticks in one part stay self-marked.
   - a written question takes the whole width, with Show the marking scheme (M shows and hides it): a column beside it (`oneCols`), with Your
-    marks under it. On a phone, under the question, Your marks one line at the foot (`PR.marksOpen`).
+    marks under it. Below 1024 px, under the question, each in half the room. On a phone, in the question's place
+    (Hide shows the question again), with Your marks one line under it (`PR.marksOpen`).
 - **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). A series' `halves` goes in halves.
 - **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
   criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
@@ -407,10 +415,10 @@ carries them ([My library](#my-library)).
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "Question 1 of 10", Next, sheets,
   supplementary sheet, Share, End. On a phone a strip, with Previous, Sheets and Next at the foot (`.pr-onefoot`). Arrow
-  keys move too; from 1024 px, ↑ ↓ and Page Up and Down scroll the question's panel while nothing that scrolls or
+  keys move too; ↑ ↓ and Page Up and Down scroll the question's panel while nothing that scrolls or
   moves by them has the focus. The progress bar has a step per question, coloured by its mark; striped if skipped, dashed if partly
   marked.
-- **Wide screens.** From 1024 px the page never scrolls; the question scrolls in its own panel.
+- **The page never scrolls.** The question scrolls in its own panel, down to the screen's foot, less a phone's bars.
 - **Finishing.** End goes to the results, asking first if questions are not done. Next and previous are loaded ahead.
 
 ### As a paper (`renderPaper`, `renderMarking`)

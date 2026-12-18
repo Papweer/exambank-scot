@@ -414,18 +414,12 @@ body.sheet-open { overflow: hidden; }
    page's picture loads lazily, and a frame that doesn't scroll kept the browser from loading it ahead) */
 .src-stack { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }   /* (a source's extracts in one desk: app.js fillSource) */
 .src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; flex: 1 1 auto; min-height: 0; background: none; border-radius: 0; }
-/* the frames whose room the screen sets: Browse's window and Practice's sheets always; Practice's question and scheme
-   one at a time, a question's page and its sheets, and Browse's window's columns where they sit side by side */
-:is(.b-modal-box > .b-pv-q > .desk, .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
-:is(.b-modal-box > .b-pv-q > .desk, .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view { scrollbar-gutter: stable; }
-@container app (min-width: 1024px) {
-  .pr-one .pr-scroll > .desk > .zm-view:not(.zm-on) { overflow: hidden auto; }
-  .pr-one .pr-scroll > .desk > .zm-view { scrollbar-gutter: stable; }
-}
-@container app (min-width: 1100px) {
-  :is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
-  :is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame) > .zm-view { scrollbar-gutter: stable; }
-}
+/* the frames whose room the screen sets, each scrolling what it shows: Browse's window and its columns, Practice's
+   question, scheme and sheets, a question's page and its sheets */
+:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-one .pr-scroll > .desk,
+    .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
+:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-one .pr-scroll > .desk,
+    .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view { scrollbar-gutter: stable; }
 .zm-on:not(.sp-scroll), .zm-on:has(> .sp-drag) { cursor: grab; }
 .zm-on:not(.sp-scroll):active, .zm-on:has(> .sp-drag):active { cursor: grabbing; }
 .zm-on > .sp-drag .sp-page * { cursor: inherit; }       /* (a zoomed supplementary sheet's words dragged, not selected) */

@@ -158,7 +158,7 @@ web("a word printed only on a supplementary sheet finds its question, whose wind
     return $(".b-modal-box").classList.contains("with-sheets") && s.left >= q.right && Math.abs(s.top - q.top) < 1; }), "the window: the sheet beside the question");
   await page.keyboard.press("Escape");
   await go(page, ["question", "modern_2024_p1_q4"], () => document.querySelector(".q-sheets .sp-page img"));
-  assert.ok(await page.evaluate(() => $$(".qbar [role=tab]").every(t => ["question", "scheme"].includes(t.dataset.v)) && $(".q-sheets").getBoundingClientRect().left > $(".qmain").getBoundingClientRect().right),
+  assert.ok(await page.evaluate(() => $$(".qbar [role=tab]").filter(t => t.offsetParent).every(t => ["question", "scheme"].includes(t.dataset.v)) && $(".q-sheets").getBoundingClientRect().left > $(".qmain").getBoundingClientRect().right),
             "the page: beside the question, no tab of its own");
 });
 
