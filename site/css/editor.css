@@ -6,8 +6,9 @@
 :root { --ed-guide: #e8368f; }
 
 /* ---------- the sheets: the question's pieces on paper, each part's marking under it ---------- */
-.ed-canvas { width: 100%; min-width: 0; touch-action: pan-x pan-y; }   /* (a pinch zooms the question, not the page) */
-.ed-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0 24px; transform-origin: 50% 0; }
+.ed-canvas { flex: none; width: fit-content; min-width: 100%; transform-origin: 0 0; }   /* (as wide as the frame, or the sheets zoomed past it) */
+.ed-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0 24px; }
+.ed-canvas > .q-foot { contain: inline-size; }               /* (the page's foot under the sheets, as wide as they are, widening nothing) */
 .ed-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .ed-plabel { display: flex; align-items: center; gap: 8px; min-height: 18px; padding: 0 2px; font-size: .86em; color: var(--subtext0); }
 .ed-plabel b { color: var(--text); font-weight: 600; }
@@ -29,7 +30,7 @@
             -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .ed-sheet.ed-dragfrom { z-index: 6; }                        /* (what is dragged over the other parts' sheets) */
 .ed-sheet.ed-dropto { box-shadow: 0 0 0 2px var(--accent), var(--shadow-paper); }   /* (the part it would go into) */
-.ed-sheet-inner { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; background: var(--paper); color: #000; filter: var(--paper-filter); }
+.ed-sheet-inner { position: absolute; left: 0; top: 0; box-sizing: border-box; transform: scale(var(--s)); transform-origin: 0 0; background: var(--paper); color: #000; filter: var(--paper-filter); }
 .ed-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ed-answer { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-panel); background: var(--base); box-shadow: 0 0 0 1px var(--surface1); }
 .ed-answer-t { font-weight: 600; }
@@ -293,11 +294,16 @@ body.ed-dragging .ed-tag { display: none; }
 
 /* ---------- the page: under the site's bar, the editor's bar and toolbar; the question; the panel ---------- */
 .main.ea-main-page { padding: 0; }
+@media screen {                                              /* (the page never scrolls: the frame, and the panel, each their own) */
+  .main.ea-main-page { display: flex; flex-direction: column; flex: none; height: calc(100dvh - var(--sticky-top)); min-height: 400px; }
+  .ea { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .app:has(.ea) .site-foot:not(.q-foot) { display: none; }
+}
 /* the third row as far as the panel, which comes up beside it (the room on the
    right the panel's): the bar painted, and its rows taking clicks, all but there, so the panel shows and takes its own;
    the rows meet, a click between them never reaching the page under the bar */
 .ea { --ea-side: 300px; }
-.ea-bar { position: sticky; top: var(--under-nav); z-index: var(--z-sticky); display: flex; flex-direction: column; padding: 0 var(--gutter); pointer-events: none;
+.ea-bar { position: relative; z-index: var(--z-sticky); display: flex; flex-direction: column; padding: 0 var(--gutter); pointer-events: none;
           background: linear-gradient(var(--base) 0 0) 0 0 / 100% var(--ea-top-h, 100%) no-repeat,
                       linear-gradient(var(--base) 0 0) 0 0 / calc(100% - var(--gutter) - var(--ea-side)) 100% no-repeat; }
 .ea-bar > .ea-row { pointer-events: auto; }
@@ -337,11 +343,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-alignpop { width: auto; min-width: 0; }
 .ed-wallsbtn { gap: 4px; }
 .ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
-/* Marking: a floating button at the page's lower right corner, in view as the page scrolls (out
-   of the toolbar), Trim Answer Space right of it; a line of no height after the page, held above the window's
-   foot, the buttons over it */
-.ed-floatms { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: flex-end; gap: 8px; height: 0; padding-right: 14px; pointer-events: none; }
-.ed-floatms .ed-msbtn { pointer-events: auto; transform: translateY(calc(-100% - 12px)); background: var(--base); color: var(--text);
+/* Marking: a floating button over the frame's lower right corner (out of the toolbar), Trim Answer Space right of it */
+.ed-floatms { position: absolute; right: 24px; bottom: 16px; z-index: 5; display: flex; gap: 8px; pointer-events: none; }
+.ed-floatms .ed-msbtn { pointer-events: auto; background: var(--base); color: var(--text);
   box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ed-floatms .ed-msbtn[aria-pressed="false"] { color: var(--subtext0); }
 .ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone) */
@@ -377,11 +381,12 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props details.ed-fold > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }
 .ea-props details.ed-fold > .ed-props .ed-num { width: auto; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.ea-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--ea-side); gap: 16px; align-items: start; padding: 16px var(--gutter) 40px; }
-.ea-desk .desk { min-height: 60svh; padding: 18px 12px; }
-/* the question kept in its pane, the lighter ground: what is wider (zoomed in, a picture past
-   the paper) scrolled across in it, from its left; nothing drawn over the bars, the panel or the page's foot */
-.ed-desk { overflow-x: auto; overflow-y: hidden; }
+.ea-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--ea-side); grid-template-rows: minmax(0, 1fr); gap: 16px; align-items: start; flex: 1 1 0; min-height: 0;
+            padding: 16px var(--gutter); }
+/* the question in its frame (zoomview.js), the lighter ground, filling the room to the screen's foot: scrolled both
+   ways in it, from its left where wider (zoomed in, a picture past the paper); the strips and Marking over it */
+.ea-desk { position: relative; display: flex; flex-direction: column; align-self: stretch; min-width: 0; min-height: 0; }
+.ea-desk > .ed-desk { flex: 1 1 0; align-items: flex-start; padding: 18px 12px; overflow: auto; scrollbar-gutter: stable; }
 .ed-stack { align-items: safe center; }
 /* the column at the right, its top the third row's (edPageChrome's --ea-top-h): the details' panel over the parts'. The
    parts' as tall as the details leave room for, never under half the column, the details scrolled in their panel first
@@ -389,13 +394,13 @@ body.ed-dragging .ed-tag { display: none; }
    details never push the list away, and a long list never scrolls with room
    under it (2026-11-11) */
 .ea-side { --ea-side-h: calc(100dvh - var(--under-nav) - var(--ea-top-h, 96px) - 16px);
-           position: sticky; top: calc(var(--under-nav) + var(--ea-top-h, 96px)); margin-top: calc(var(--ea-top-h, 96px) - var(--ea-bar-h, 96px) - 16px);
+           margin-top: calc(var(--ea-top-h, 96px) - var(--ea-bar-h, 96px) - 16px);
            display: flex; flex-direction: column; gap: 10px; max-height: var(--ea-side-h); }
 .ea-side > .panel { padding: 12px; overflow-y: auto; overscroll-behavior-y: none; }
 .ea-dpanel { flex: 0 1 auto; }
 .ea-ppanel { flex: none; max-height: max((var(--ea-side-h) - 10px) / 2, var(--ea-side-h) - 10px - var(--ea-dh, 100vh)); }
-.ed-pickstrip, .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: var(--z-float); display: flex; align-items: center; gap: 10px;
-                margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
+.ed-pickstrip, .ed-armstrip { position: absolute; top: 8px; left: 12px; right: 24px; z-index: var(--z-float); display: flex; align-items: center; gap: 10px;
+                padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
 .ed-pickstrip[hidden] { display: none; }
 .ed-pickstrip > span { flex: 1; min-width: 0; }
 .ed-pickstrip .btn.primary, .ed-armstrip .btn { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }

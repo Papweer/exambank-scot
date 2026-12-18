@@ -49,17 +49,17 @@ function edFitTo(o, room, style, was) {
 // Where a paste goes: under what is picked, while it is in view (in its table's cell, if in one; under its group, if in
 // one); else at the point (the menu's, or the pointer over a sheet), else the middle of the screen; as edAddAt says
 function edPasteAt(point) {
-  const top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0, one = !point && ED.sels.at(-1), sf = one && edSurfaceOf(one);
+  const { d, top, foot } = edSeen(), one = !point && ED.sels.at(-1), sf = one && edSurfaceOf(one);
   let b = sf && edBoxOf(sf, one);
   for (let up; b?.parent != null && (up = edBoxOf(sf, { fk: b.fk, id: b.parent }))?.o.t !== "table";) b = up;
   const r = sf?.el.getBoundingClientRect();
-  if (b && r.top + b.y + b.h > top && r.top + b.y < innerHeight) {
+  if (b && r.top + b.y + b.h > top && r.top + b.y < foot) {
     const at = edCellOf(b.fk, b.id), fr = sf.frames.find(f => f.fk === b.fk);
     if (at) return edAddInCell(sf, b.fk, at.t, at.c, edCellBox(at.t, at.c), (r.top + b.y + b.h + 1 - fr.el.getBoundingClientRect().top) / sf.s, edRows(sf, b.fk, [-Infinity, Infinity]));
     return edAddAt(sf, r.left + b.x + 1, r.top + b.y + b.h + 1);
   }
   const over = p => ED.surfaces.find(s => { const q = s.el.getBoundingClientRect(); return p.x >= q.left && p.x <= q.right && p.y >= q.top && p.y <= q.bottom; });
-  const box = $("#ed-canvas")?.getBoundingClientRect(), mid = box && { x: (box.left + box.right) / 2, y: (Math.max(top, box.top) + Math.min(innerHeight, box.bottom)) / 2 };
+  const dr = d.getBoundingClientRect(), mid = { x: (dr.left + dr.right) / 2, y: (top + foot) / 2 };
   const p = point || (ED.pointer && over(ED.pointer) ? ED.pointer : mid);
   if (!p) return null;
   const gap = s => { const q = s.el.getBoundingClientRect(); return Math.max(q.top - p.y, p.y - q.bottom, 0); };

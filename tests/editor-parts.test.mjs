@@ -98,20 +98,20 @@ web("the panel: a long parts' list takes the room the details leave, scrolling o
   const k = await page.evaluate(() => ED.q.parts.at(-1).label);
   const p = await page.evaluate(k => {                       // (the paper left of the part's frame: nothing there)
     const sf = edSurfaceOf({ fk: `q:${k}` }), f = sf.frames[0].el.getBoundingClientRect(), s = sf.el.getBoundingClientRect();
-    f.top < 200 || scrollBy(0, f.top - 200);
+    f.top < 200 || ($(".ed-desk").scrollTop += f.top - 200);
     const g = sf.frames[0].el.getBoundingClientRect();
     return { x: s.left + 3, y: g.top + Math.min(20, g.height / 2) };
   }, k);
   await page.mouse.click(p.x, p.y);
   await until(page, k => ED.part === k && !ED.sels.length && $(`.ed-orow[data-k="${k}"]`).getAttribute("aria-selected") === "true", k, `${k} the part worked on`);
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => { $(".ed-desk").scrollTop = 0; });
   await until(page, () => $(".ed-orow[data-stem]").classList.contains("ed-oseen") && !$$(".ed-orow[data-k]").at(-1).classList.contains("ed-oseen"), null, "the question's text in view, its last part not");
   await page.evaluate(k => { $(`.ed-block[data-key="${k}"]`).scrollIntoView({ block: "center" }); }, k);
   await until(page, k => { const r = $(`.ed-orow[data-k="${k}"]`), b = $(".ea-ppanel").getBoundingClientRect(), y = r.getBoundingClientRect();
     return r.classList.contains("ed-oseen") && !$(".ed-orow[data-stem]").classList.contains("ed-oseen") && y.top >= b.top && y.bottom <= b.bottom; }, k, "the last part in view, its row in the list's sight");
   const sub = await page.evaluate(() => ED.q.parts.find(p => p.label.includes(".") && $(`.ed-block[data-key="${ptUp(p.label)}"]`)).label);
   for (const [past, lit] of [[5, false], [-40, true]]) {     // (a lead-in's text just under the bar, its paper's foot in view; then its text in view)
-    await page.evaluate(([k, past]) => { const f = edSurfaceOf({ fk: `q:${ptUp(k)}` }).frames[0].el; scrollBy(0, f.getBoundingClientRect().bottom - $(".ea-bar").getBoundingClientRect().bottom + past); }, [sub, past]);
+    await page.evaluate(([k, past]) => { const f = edSurfaceOf({ fk: `q:${ptUp(k)}` }).frames[0].el; $(".ed-desk").scrollTop += f.getBoundingClientRect().bottom - edSeen().top + past; }, [sub, past]);
     await until(page, ([k, lit]) => $(`.ed-orow[data-k="${k}"]`).classList.contains("ed-oseen") && $(`.ed-block[data-key="${ptUp(k)}"]`).getBoundingClientRect().bottom > $(".ea-bar").getBoundingClientRect().bottom
       && $(`.ed-orow[data-k="${ptUp(k)}"]`).classList.contains("ed-oseen") === lit, [sub, lit], `${sub} in view, its lead-in ${lit ? "marked, its text in view" : "not, only its paper's foot"}`);
   }

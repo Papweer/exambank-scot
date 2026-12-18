@@ -88,7 +88,7 @@ web("marking: a marking row is a box round its texts: a text in it is picked by 
   const id = await page.evaluate(fk => { const t = edObjects(fk).find(o => o.t === "table"); return t.cells.flatMap(c => (c.children || []).filter(o => o.t === "text" && ptWords(o))).sort((a, b) => b.y - a.y)[0].id; }, fk);
   const row = () => page.evaluate(([fk, id]) => { const t = edObjects(fk).find(o => o.t === "table"); return t.rows[t.cells.find(c => (c.children || []).some(o => o.id === id)).r]; }, [fk, id]);
   const boxOf = (at = 1 / 4) => page.evaluate(([fk, id, at]) => { const sf = edSurfaceOf({ fk }), b = edBoxes(sf).find(x => x.fk === fk && x.id === id);
-    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight * at, behavior: "instant" });   // (in view, room under it, or over it, to drag)
+    $(".ed-desk").scrollTop += sf.el.getBoundingClientRect().top + b.y - innerHeight * at;   // (in view, room under it, or over it, to drag)
     const r = sf.el.getBoundingClientRect();
     return { x: r.left + b.x + Math.min(15, b.w / 2), y: r.top + b.y + b.h / 2, parent: b.parent }; }, [fk, id, at]);
   let bx = await boxOf();
@@ -135,8 +135,9 @@ web("answer spaces: a long one is shown trimmed to its top and foot, a fold betw
   const own = await page.evaluate(() => ED.q.parts.find(x => x.label === "b").space), K = await page.evaluate(() => ({ trimmed: SP_TRIMMED, fold: SP_FOLD, sp: SP }));
   assert.ok(own > K.trimmed + 30, `(b)'s own space long enough to be trimmed: ${own}`);
   const t = await page.evaluate(() => { const e = document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]'), f = e.querySelector(".ed-spunfold");
-    return { h: parseFloat(e.style.height) / ED.scale, fold: !!e.closest(".ed-sheet").querySelector(".ed-spfold"), label: f?.textContent ?? null,
-             mid: !!f && Math.abs(parseFloat(f.style.top) + parseFloat(f.style.height) / 2 - parseFloat(e.style.height) / 2) < 1 }; });
+    const er = e.getBoundingClientRect(), fr = f?.getBoundingClientRect();
+    return { h: er.height / ED.scale, fold: !!e.closest(".ed-sheet").querySelector(".ed-spfold"), label: f?.textContent ?? null,
+             mid: !!f && Math.abs(fr.top + fr.height / 2 - er.top - er.height / 2) < 1 }; });
   check(Math.abs(t.h - K.trimmed) < 0.5 && t.fold && /^Answer space · \d+(\.5)? lines$/.test(t.label || "") && t.mid, "trimmed, a fold between saying its lines at its middle", t);
   const kp = await page.evaluate(sp => ({ box: spKeeps(400, { k: "box", top: sp.top, pad: sp.pad }), lines: spKeeps(400, { k: "lines", first: sp.first, pitch: sp.pitch }) }), K.sp);
   check(Math.abs((kp.box[0] - K.sp.top) - (kp.box[1] - K.sp.pad)) < 0.01 && Math.abs(kp.box[0] + kp.box[1] + K.fold - K.trimmed) < 0.01 && kp.lines[0] > K.sp.first + 1,
@@ -149,7 +150,7 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
   const st = () => page.evaluate(last => { const p = ED.q.parts.find(x => x.label === "b"), pc = ED.q.pieces.b;
     return { pick: ED.spaces.length === 1 ? ED.spaces[0] : null, picks: ED.spaces.length, sels: ED.sels.length, own: p.space, kind: p.space_style?.k || "blank", inner: (pc.spaces || []).map(s => ({ y: s.y, h: s.h, k: s.k })),
              last: pc.objects.find(o => o.id === last)?.y }; }, last);
-  const shownH = () => page.evaluate(() => parseFloat(document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]').style.height) / ED.scale);
+  const shownH = () => page.evaluate(() => document.querySelector('.ed-block[data-key="b"] .ed-sp[data-i="own"]').getBoundingClientRect().height / ED.scale);
   const target = async () => { const e = page.locator('.ed-block[data-key="b"] .ed-sp[data-i="own"]'); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
   const s0 = await st();
   let b = await target();
@@ -212,7 +213,7 @@ web("answer spaces: a press picks one and moves nothing; its grip sizes it by ha
 
 web("answer spaces across parts: a part's own dragged over another part goes in among its rows; Ctrl+D puts a copy under it; copied, a paste with nothing picked puts it where the pointer is, in another part", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
-  await page.evaluate(() => edZoomTo(0.5));
+  await page.evaluate(() => frZoomTo(edFrame(), frMid(edFrame()), .5 * PRINT));
   const state = () => page.evaluate(() => Object.fromEntries(["a.i", "b", "c"].map(k => [k, { own: ED.q.parts.find(p => p.label === k).space || 0, inner: (ED.q.pieces[k].spaces || []).map(s => s.h) }])));
   const into = (fk, y) => page.evaluate(([fk, y]) => { const sf = edSurfaceOf({ fk }), r = sf.frames[0].el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + y * sf.s }; }, [fk, y]);
   const was = await state(), h = was["a.i"].own;

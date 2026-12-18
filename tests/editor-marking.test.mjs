@@ -65,7 +65,7 @@ web("marking rows: Add parts on a question of none, (a)'s marking keeps its prin
     return { id: [...t.cells.find(c => c.r === 1).children].sort((a, b) => a.y - b.y)[2].id, cor: t.cells.findIndex(c => c.r === 2) }; });
   await page.evaluate(id => edSelect([{ fk: "ms:a", id }]), id); await frames(page);
   const g = await page.evaluate(() => { const sf = edSurfaceOf({ fk: "ms:a" }), fr = sf.frames.find(f => f.fk === "ms:a"), t = ED.q.ms.a.objects.find(o => o.t === "table");
-    window.scrollBy({ top: document.querySelector(".ed-selbox").getBoundingClientRect().top - innerHeight / 3, behavior: "instant" });
+    $(".ed-desk").scrollTop += document.querySelector(".ed-selbox").getBoundingClientRect().top - innerHeight / 3;
     const b = document.querySelector(".ed-selbox").getBoundingClientRect(), fb = fr.el.getBoundingClientRect();
     return { x: b.left + 15, y: b.top + 6, to: fb.top + (t.rows[0] + t.rows[1] + 10) * sf.s }; });
   await page.mouse.move(g.x, g.y); await page.mouse.down();
@@ -119,7 +119,7 @@ web("sections: Notes emptied stay, under their heading; their heading deleted th
   check(same(s3.rows, s1.rows) && Math.abs(s3.h - s1.h) < 0.05 && same(s4.rows, s2.rows) && Math.abs(s4.h - s2.h) < 0.05, "Undo takes the section out, Redo puts it back, every row as it was", [s3, s4]);
   const gap = await page.evaluate(() => { const sf = ED.surfaces.find(x => x.frames.some(f => f.fk === "ms:q")), fr = sf.frames.find(f => f.fk === "ms:q"), t = ED.q.ms.q.objects.find(o => o.t === "table");
     const s = ptSections(t).find(x => x.kind.key === "cor"), ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), y = () => fr.el.getBoundingClientRect().top + (ey[s.r1] - 4) * sf.s;
-    window.scrollBy({ top: y() - innerHeight / 2, behavior: "instant" });
+    $(".ed-desk").scrollTop += y() - innerHeight / 2;
     return { x: fr.el.getBoundingClientRect().left + ((t.x || 0) + sum(t.cols) - 6) * sf.s, y: y() }; });
   await later(page);
   await page.mouse.dblclick(gap.x, gap.y); await frames(page);
@@ -184,7 +184,7 @@ web("sections: a new question's row has both lines on its paper under its rows, 
         "a new question's row has both lines on its paper; one left empty stays, and the other goes in over it", [w0, w1, w2]);
   const at = await page.evaluate(() => { const sf = ED.surfaces.find(x => x.frames.some(f => f.fk === "ms:q")), fr = sf.frames.find(f => f.fk === "ms:q"), t = ED.q.ms.q.objects.find(o => o.t === "table");
     const s = ptSections(t)[0], ey = tbOffsets(t.rows).map(v => v + (t.y || 0)), r = s.r1 - 1, y = () => fr.el.getBoundingClientRect().top + (ey[r] + ey[r + 1]) / 2 * sf.s;
-    window.scrollBy({ top: y() - innerHeight / 2, behavior: "instant" });
+    $(".ed-desk").scrollTop += y() - innerHeight / 2;
     return { x: fr.el.getBoundingClientRect().left + ((t.x || 0) + 30) * sf.s, y: y(), r }; });
   await later(page);
   await page.mouse.dblclick(at.x, at.y); await frames(page);

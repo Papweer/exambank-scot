@@ -616,10 +616,10 @@ function ptSeen() {
   cancelAnimationFrame(ptSeen.f); ptSeen.f = 0;
   const rows = $$(".ed-orow"), box = $(".ea-ppanel");
   if (!rows.length || !box) return;
-  const top = $(".ea-bar")?.getBoundingClientRect().bottom || 0, seen = new Set();
+  const { top, foot } = edSeen(), seen = new Set();
   for (const sf of ED.surfaces) for (const f of sf.frames) {
     const r = f.el.getBoundingClientRect(), [kind, key] = edSplit(f.fk);
-    if (!f.el.isConnected || r.bottom <= top || r.top >= innerHeight) continue;
+    if (!f.el.isConnected || r.bottom <= top || r.top >= foot) continue;
     seen.add(ptPartOfFk(f.fk));
     if (kind === "q") for (const a of ptCarried(key)) seen.add(a);
   }
@@ -632,7 +632,6 @@ function ptSeen() {
   if (a.top < b.top) box.scrollTop -= b.top - a.top + 12;     // (the first in view at its top, the last at its foot: the first
   else if (z.bottom > b.bottom) box.scrollTop += Math.min(z.bottom - b.bottom + 12, a.top - b.top - 12);   //  kept in sight)
 }
-addEventListener("scroll", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); }, { passive: true });
 addEventListener("resize", () => { if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen); });
 
 // ---------- a question's text and a question of no parts ----------
@@ -792,14 +791,14 @@ const ptSlotsHtml = (after, before, cls = "") => {
   return ps.length ? `<div class="ed-slots ${cls}">${ps.map(x => `<button class="ed-slot" data-pt="place" data-op="${x.d}" data-k="${x.k}" data-lv="${Math.min(x.depth, PT_MAX)}" style="--d: ${x.depth}" title="Add a part ${esc(label(x.label))} here">${icon("plus")}<b>${esc(label(x.label))}</b><span>${esc(x.why)}</span></button>`).join("")}</div>` : "";
 };
 function ptPlacing(on) {                                     // Part: the places shown, or not (the part in view kept where it is on the screen)
-  const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 4;
+  const line = edSeen().top + 4;
   const anchor = $$(".ed-block[data-key], .ed-block[data-ms]").find(b => b.getBoundingClientRect().bottom > line);
   const key = anchor && (anchor.dataset.key ? `[data-key="${anchor.dataset.key}"]` : `[data-ms="${anchor.dataset.ms}"]`), top = anchor?.getBoundingClientRect().top;
   if (on) { edArm(null); if (ET) txEnd({ quiet: true }); }
   ED.placing = on;
   edRefresh();
   const now = key && $(`.ed-block${key}`);
-  if (now) window.scrollBy(0, now.getBoundingClientRect().top - top);
+  if (now) edSeen().d.scrollTop += now.getBoundingClientRect().top - top;
 }
 
 // ---------- what a change makes of the parts, for the buttons that say so and a drag's gap: each part's label after

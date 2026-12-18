@@ -141,13 +141,13 @@ web("moving: a drag away and back snaps to where it was printed, a ghost showing
   assert.ok(Math.abs(moved.x - x0) < 0.01 && moved.y > 20, `in line: ${moved.x} vs ${x0}`);
   await page.keyboard.press("Control+z");
   await edit(page, "modern_2026_p2_q6");
-  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.evaluate(() => { $(".ed-desk").scrollTop = 900; });
   const low = await page.evaluate(() => { for (const sf of ED.surfaces) { const r = sf.el.getBoundingClientRect(), b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text" && r.top + x.y > 250 && r.top + x.y < innerHeight - 100); if (b) return { x: r.left + b.x + 8, y: r.top + b.y + b.h / 2 }; } return null; });
-  const y0 = await page.evaluate(() => scrollY);
+  const y0 = await page.evaluate(() => $(".ed-desk").scrollTop);
   assert.ok(low && y0 > 500, "a text low on the page, scrolled to");
   await page.mouse.click(low.x, low.y);
   await drag(page, low, 30, 4, 4);
-  assert.ok(Math.abs(await page.evaluate(() => scrollY) - y0) < 2, "the scroll kept");
+  assert.ok(Math.abs(await page.evaluate(() => $(".ed-desk").scrollTop) - y0) < 2, "the scroll kept");
 });
 
 web("moving's snaps: the part's letter snaps only after it, on its line; the question's text after its number; a new text let go near there lands after the letter on its line", { at, clock }, async page => {
@@ -310,7 +310,7 @@ web("dragging: over another part a thing goes into it, still picked, undone as o
 
 web("dragging between the question and its marking and through a piece's table: a question's text over its marking goes into the cell under the pointer, narrowed to it; over another piece's table, into the cell under the pointer; out of the table onto the piece; a piece's text into its table's cell, inside it", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
-  await page.evaluate(() => edZoomTo(0.5));
+  await page.evaluate(() => frZoomTo(edFrame(), frMid(edFrame()), .5 * PRINT));
   const loc = id => page.evaluate(id => { for (const [fk] of edFramesOf(ED.q)) { const o = edFind(edObjects(fk), id); if (o) { const c = edCellOf(fk, id), b = c && edCellBox(c.t, c.c); return { fk, cell: c ? [c.c.r, c.c.c] : null, inside: !c || (o.x >= 0 && b[0] + o.x + o.w <= b[2] + 0.5) }; } } return null; }, id);
   const move = async (from, to) => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 10 }); await page.mouse.up(); await frames(page); };
   const src = await page.evaluate(() => ED.q.pieces["a.i"].objects.find(o => o.t === "text").id);
@@ -335,7 +335,7 @@ web("dragging between the question and its marking and through a piece's table: 
 
 web("several things dragged into a short part go in as a paste does: it grows round them, nothing over another; a piece keeps the room under its lowest thing, deleted or moved up; a mark dragged off its column snaps back from far", { at, clock }, async page => {
   await edit(page, "modern_2026_p2_q6");
-  await page.evaluate(() => edZoomTo(0.5));
+  await page.evaluate(() => frZoomTo(edFrame(), frMid(edFrame()), .5 * PRINT));
   const c = await things(page, "q:c"), d = await things(page, "q:d"), h = () => page.evaluate(() => [ED.q.pieces.stem.h, ED.q.pieces.d.h]), [s0, d0] = await h();
   const boxes = fk => page.evaluate(fk => edBoxes(edSurfaceOf({ fk })).filter(b => b.fk === fk && b.o.t !== "slot" && b.parent == null).map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })), fk);
   const over = bs => bs.flatMap(m => bs.filter(r => r !== m && Math.min(m.x + m.w, r.x + r.w) - Math.max(m.x, r.x) > 2 && Math.min(m.y + m.h, r.y + r.h) - Math.max(m.y, r.y) > 2).map(r => [m.id, r.id]));
@@ -361,7 +361,7 @@ web("several things dragged into a short part go in as a paste does: it grows ro
 
 web("a marking row's things dragged into another's keep their columns and widths, its mark picked with them staying in its own row, which is a line high left with no text", { at: "higher-computing-science/browse", clock, viewport: { width: 1280, height: 1500 } }, async page => {
   await edit(page, "modern_2026_p1_q19");
-  await page.evaluate(() => edZoomTo(0.5));
+  await page.evaluate(() => frZoomTo(edFrame(), frMid(edFrame()), .5 * PRINT));
   const cells = k => page.evaluate(k => Object.fromEntries(ED.q.ms[k].objects[0].cells.flatMap(c => (c.children || []).map(o => [o.id, { c: c.c, w: o.w }]))), k);
   const c0 = await cells("c"), texts = Object.keys(c0).filter(id => c0[id].w), marks = Object.keys(c0).find(id => !c0[id].w && c0[id].c === 4);
   check(new Set(texts.map(id => c0[id].c)).size === 2, "row (c) has texts in two columns", c0);
@@ -390,19 +390,19 @@ web("dragging with the page scrolled under it: the thing stays with the pointer;
   await until(page, () => true);
   await frames(page);
   assert.ok(Math.abs(await top() - t0) < 2, `with the pointer: ${t0} ${await top()}`);
-  const y0 = await page.evaluate(() => scrollY), foot = await page.evaluate(() => innerHeight - 5);
+  const y0 = await page.evaluate(() => $(".ed-desk").scrollTop), foot = await page.evaluate(() => innerHeight - 5);
   await page.mouse.move(p.x + 30, foot, { steps: 2 });
   const t1 = await top();
   await page.clock.runFor(400);                              // (the edge's scroll goes on with the frames)
   await frames(page);
-  assert.ok(await page.evaluate(() => scrollY) > y0 && Math.abs(await top() - t1) < 40, `scrolled: ${y0} -> ${await page.evaluate(() => scrollY)}`);
+  assert.ok(await page.evaluate(() => $(".ed-desk").scrollTop) > y0 && Math.abs(await top() - t1) < 40, `scrolled: ${y0} -> ${await page.evaluate(() => $(".ed-desk").scrollTop)}`);
   await page.mouse.move(p.x, p.y); await page.keyboard.press("Escape"); await page.mouse.up();
   if (await page.evaluate(() => ED.undo.length)) await page.keyboard.press("Control+z");
   await later(page);
   const u = await seen(page, id);
   await page.mouse.click(u.x, u.y);
   await page.keyboard.press("ArrowRight");
-  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.evaluate(() => { $(".ed-desk").scrollTop = 1e6; });
   await page.keyboard.press("Control+z");
   await frames(page);
   const shown = await where(page, id);
@@ -442,11 +442,11 @@ web("the page's view: Ctrl and the wheel zoom about the pointer, the page scroll
   const sh = page.locator('.ed-block[data-key="b"] > .ed-sheet');
   await sh.scrollIntoViewIfNeeded();
   const b = await sh.boundingBox(), top = Math.max(b.y, await page.evaluate(() => $(".ea-bar").getBoundingClientRect().bottom));
-  const px = b.x + b.width * 0.4, py = top + 80, z0 = await page.evaluate(() => ED.scale / PRINT);
+  const px = b.x + b.width * 0.4, py = top + 80, z0 = await page.evaluate(() => ED.scale);
   await page.mouse.move(px, py);
   await page.keyboard.down("Control"); for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100); await page.keyboard.up("Control");
   await page.clock.runFor(300);                              // (the wheel's zoom made once it rests)
-  await until(page, z => ED.zoom > z * 2, z0, "zoomed");
+  await until(page, z => ED.scale > z * 2, z0, "zoomed");
   await frames(page);
   const b2 = await sh.boundingBox(), off = [b2.x + (px - b.x) * b2.width / b.width - px, b2.y + (py - b.y) * b2.width / b.width - py];
   assert.ok(Math.abs(off[0]) < 3 && Math.abs(off[1]) < 3, `about the pointer: ${off}`);

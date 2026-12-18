@@ -4,7 +4,7 @@
 // the screen's edge. Two fingers zoom (zoom.js), which ends a press; a second finger held during a drag keeps it straight.
 let edPress = null, edLastTap = null, edLongTimer = null;
 function edPointerDown(ev) {
-  if (zoomPinch()) return;                                  // (two fingers: zoom.js's pinch, edZoomable)
+  if (zoomPinch()) return;                                  // (two fingers: zoom.js's pinch)
   if (ev.pointerType === "touch" && edPress?.drag && !edPress.resize && ev.pointerId !== edPress.id) { edPress.hold = ev.pointerId; return; }   // (a second finger held while dragging: a straight line)
   if (ev.button > 0 || ED.showOrig) return;
   if (ED.arming) {                                          // the thing to add goes where the press is (a finger: on lifting, as a
@@ -310,10 +310,10 @@ function edEdgeWatch(ev) {
   let last = performance.now();
   const step = now => {
     if (!edGesture()) { edEdgeFrame = 0; return; }
-    const y = edLastMove.clientY, foot = innerHeight - ED_EDGE, top = ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + ED_EDGE;
+    const y = edLastMove.clientY, f = edSeen(), foot = f.foot - ED_EDGE, top = f.top + ED_EDGE;
     const d = y > foot ? y - foot : y < top ? y - top : 0, by = Math.min(1, Math.abs(d) / ED_EDGE) * ED_EDGE_SPEED * (now - last) / 1000;
     last = now;
-    if (d) window.scrollBy({ top: Math.sign(d) * Math.ceil(by), behavior: "instant" });
+    if (d) f.d.scrollTop += Math.sign(d) * Math.ceil(by);
     edEdgeFrame = requestAnimationFrame(step);
   };
   edEdgeFrame = requestAnimationFrame(step);
@@ -430,7 +430,6 @@ document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-ca
 document.addEventListener("pointermove", edPointerMove);
 document.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") ED.pointer = { x: ev.clientX, y: ev.clientY }; });
 document.addEventListener("pointermove", edEdgeWatch);
-addEventListener("scroll", edEdgeScrolled, { passive: true, capture: true });
 document.addEventListener("pointerup", edPointerUp);
 document.addEventListener("pointercancel", ev => {          // (the browser took the touch to scroll: nothing moves)
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }

@@ -733,7 +733,6 @@ function txSelBar() {
   bar.style.top = `${Math.min(innerHeight - bh - 8, top)}px`;
 }
 document.addEventListener("pointerdown", ev => { const b = ev.target.closest?.("[data-txq]"); if (!b || !ET) return; ev.preventDefault(); txToggle(b.dataset.txq, b.dataset.txq === "font" ? "code" : 1); }, true);
-addEventListener("scroll", () => { if ($(".ed-selbar")) txSelBar(); }, { passive: true });
 function txToolsState() {                                   // what the text tools show: the style at the caret, the hints
   if (!ET) return null;
   const o = txObj();
@@ -902,7 +901,7 @@ function txFxPlace(at) {
   }
   const pw = pop.offsetWidth, ph = pop.offsetHeight, fits = a => innerHeight - a.bottom >= ph + 12 || a.top - bar >= ph + 8;
   let a = txAnchor(at);
-  if (!fits(a) && a.top > bar + 12) { window.scrollBy({ top: a.top - bar - 12, behavior: "instant" }); a = txAnchor(at); }
+  if (!fits(a) && a.top > bar + 12) { edSeen().d.scrollTop += a.top - bar - 12; a = txAnchor(at); }
   let left = clamp(a.left, 8, innerWidth - pw - 8), top;
   if (innerHeight - a.bottom >= ph + 12) top = a.bottom + 4;
   else if (a.top - bar >= ph + 8) top = a.top - ph - 4;

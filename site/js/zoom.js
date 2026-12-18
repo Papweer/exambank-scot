@@ -10,21 +10,16 @@ document.addEventListener("click", ev => {
 
 // ---------- one zoom for every surface: a question, a sheet, the builder's pages, the editor's ----------
 // Ctrl and the wheel (a trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen
-// zoom what they are over, by the factor since they began (f) about a point of the screen (at: the pointer, or the
-// fingers' middle, moving with them). A surface (zoomable) says whether it is under a target (find), and gives
-// begin(el, at) -> its gesture, live(g, f, at) -> the factor it took (its zoom held in its range), and end(g): a surface
-// only stretched as it goes (a transform, nothing laid out again) makes its zoom then, as a finger lifts, Safari's
-// gesture ends, or 200 ms after the wheel's last step. A pinch starts again from where things are as a finger is added
-// or lifts; one finger left scrolls as ever. While two fingers
-// are down the browser's own pan and zoom are held off.
-const ZOOMERS = [];
-const zoomable = spec => ZOOMERS.push(spec);
-const zoomOf = t => { for (const z of ZOOMERS) { const el = z.find(t); if (el) return { z, el }; } return null; };
-let zg = null;                                             // the gesture going on: {z, el, g, f, how: wheel, safari or pinch, d0, timer}
+// zoom the frame they are over (zoomview.js frAreaAt), by the factor since they began (f) about a point of the screen
+// (at: the pointer, or the fingers' middle, moving with them): frBegin, then frStep, which gives the factor it took
+// (its zoom held in its range), and frEnd as a finger lifts, Safari's gesture ends, or 200 ms after the wheel's last
+// step. A pinch starts again from where things are as a finger is added or lifts; one finger left scrolls as ever.
+// While two fingers are down the browser's own pan and zoom are held off.
+let zg = null;                                             // the gesture going on: {st, g, f, how: wheel, safari or pinch, d0, timer}
 const zoomPinch = () => zg?.how === "pinch";
-function zgStart(how, hit, at, o = {}) { zgEnd(); zg = { how, ...hit, f: 1, g: hit.z.begin(hit.el, at), ...o }; }
-function zgTo(f, at) { zg.f = zg.z.live(zg.g, f, at) ?? f; }
-function zgEnd() { const g = zg; zg = null; if (g) { clearTimeout(g.timer); g.z.end?.(g.g); } }
+function zgStart(how, st, at, o = {}) { zgEnd(); zg = { how, st, f: 1, g: frBegin(st, at), ...o }; }
+function zgTo(f, at) { zg.f = frStep(zg.g, f, at); }
+function zgEnd() { const g = zg; zg = null; if (g) { clearTimeout(g.timer); frEnd(g.g); } }
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
 const wheelZoom = ev => Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);   // (a step's factor)
@@ -33,7 +28,7 @@ document.addEventListener("wheel", ev => {                 // (a gesture is one 
   if (!ev.ctrlKey) return;                                 //  zoomed moves a question under the pointer, and a question's
   const at = [ev.clientX, ev.clientY], now = performance.now();   //  zoom moves the pointer off it)
   if (zg?.how !== "wheel") {
-    const hit = now < pageZoomTill ? null : zoomOf(ev.target);
+    const hit = now < pageZoomTill ? null : frAreaAt(ev.target);
     if (!hit) { pageZoomTill = now + 200; return; }
     zgStart("wheel", hit, at);
   }
@@ -47,13 +42,13 @@ const zgTouches = new Map();                               // touch pointers dow
 let zgOn = null;
 function zgPinch() {                                       // (two fingers or more: a pinch from here; fewer, the pinch made)
   if (zoomPinch()) zgEnd();
-  if (zgTouches.size > 1 && (zgOn.z.allow?.() ?? true)) zgStart("pinch", zgOn, zmMid(zgTouches), { d0: zmSpread(zgTouches) || 1 });
+  if (zgTouches.size > 1 && (zgOn.allow?.() ?? true)) zgStart("pinch", zgOn, zmMid(zgTouches), { d0: zmSpread(zgTouches) || 1 });
 }
 document.addEventListener("pointerdown", ev => {
   if (ev.pointerType !== "touch") return;
-  const hit = zoomOf(ev.target);
+  const hit = frAreaAt(ev.target);
   if (!hit) return;
-  if (zgOn?.el !== hit.el) { if (zoomPinch()) zgEnd(); zgTouches.clear(); zgOn = hit; }
+  if (zgOn !== hit) { if (zoomPinch()) zgEnd(); zgTouches.clear(); zgOn = hit; }
   zgTouches.set(ev.pointerId, [ev.clientX, ev.clientY]);
   if (zgTouches.size > 1) zgPinch();
 }, true);
@@ -69,18 +64,17 @@ for (const type of ["pointerup", "pointercancel"]) document.addEventListener(typ
 }, true);
 document.addEventListener("touchmove", ev => { if (zoomPinch()) ev.preventDefault(); }, { passive: false });
 document.addEventListener("gesturestart", ev => {          // (on a touch screen the pointers do it, its gesture only kept from
-  const hit = zoomOf(ev.target);                           //  zooming the page: an iPad's gesture, with no point, threw the
+  const hit = frAreaAt(ev.target);                         //  zooming the page: an iPad's gesture, with no point, threw the
   if (!hit) return;                                        //  page to its top at every step)
   ev.preventDefault();
   if (!zgTouches.size && ev.clientX != null) zgStart("safari", hit, [ev.clientX, ev.clientY]);
 });
 document.addEventListener("gesturechange", ev => {
-  if (!zoomOf(ev.target)) return;
+  if (!frAreaAt(ev.target)) return;
   ev.preventDefault();
   if (zg?.how === "safari") zgTo(ev.scale, [ev.clientX, ev.clientY]);
 });
 document.addEventListener("gestureend", () => { if (zg?.how === "safari") zgEnd(); });
-zoomable({ find: frAreaAt, begin: frBegin, live: frStep, end: g => frEnd(g) });
 
 // ---------- dragging what is zoomed by the mouse: a question, and a supplementary sheet (zoomview.js frSheet); a finger
 // scrolls them as ever. At its size a mouse selects words. An option to click where it is printed (.q-opt) is the

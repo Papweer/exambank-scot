@@ -160,13 +160,13 @@ function spPropsHtml() {
 
 // ---------- drawn on the sheet (edPieceSheet): a part's own under the piece's frame, the paper made as much taller,
 // its ink in the sheet's pt; over every space, unscaled, what picks it (its outline, name and grip shown when picked) ----------
-function spSheet(el, q, key, left, s) {
+function spSheet(el, q, key, left) {
   const holder = spHolder(key, q), inner = bdInner(q.pieces[key]);
   if (!holder && !inner.length) return el;
   const box = el.querySelector(":scope > .ed-sheet-inner"), frame = box.firstElementChild, piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0);
-  el._sp = { key, s, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };
+  el._sp = { key, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };
   if (!ED.showOrig) {
-    const one = (i, top, h) => `<div class="ed-sp${h ? "" : " ed-spzero"}" data-i="${i}" style="left:${el._sp.x * s}px;width:${el._sp.w * s}px;top:${top * s}px;height:${h * s}px">
+    const one = (i, top, h) => `<div class="ed-sp${h ? "" : " ed-spzero"}" data-i="${i}" style="left:${edScaled(el._sp.x)};width:${edScaled(el._sp.w)};top:${edScaled(top)};height:${edScaled(h)}">
       <span class="ed-tag">Answer space</span><span class="ed-spgrip" title="Drag to resize"><i></i><b></b></span></div>`;
     el.insertAdjacentHTML("beforeend", `<div class="ed-spaces">${inner.map((sp, i) => one(i, ED_PAD + sp.y, sp.h)).join("")}${holder ? one("own", el._sp.top, holder.space || 0) : ""}</div>`);
   }
@@ -177,7 +177,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
   const L = el._sp, box = el.querySelector(":scope > .ed-sheet-inner");
   const keep = spLong(h) && !ED.spOpen.includes(L.key) ? spKeeps(h, st) : null, vh = keep ? keep[0] + SP_FOLD + keep[1] : h;
   box.style.height = `${L.base + vh}px`;
-  el.style.height = `${(L.base + vh) * L.s}px`;
+  el.style.height = edScaled(L.base + vh);
   let ink = box.querySelector(":scope > .ed-spink");
   if (!ink) { ink = document.createElement("div"); ink.className = "ed-spink"; box.appendChild(ink); }
   Object.assign(ink.style, { top: `${L.top}px`, height: `${vh}px` });
@@ -187,7 +187,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
     + `<div class="ed-spfold" style="left:${L.x}px;width:${L.w}px;top:${keep[0]}px;height:${SP_FOLD}px"></div>`;   // (its top, its foot, the tear over them)
   const e = el.querySelector(':scope > .ed-spaces > .ed-sp[data-i="own"]');
   if (!e) return;
-  e.style.height = `${vh * L.s}px`;
+  e.style.height = edScaled(vh);
   e.classList.toggle("ed-spzero", !h);
   e.querySelector(".ed-spgrip b").textContent = spaceWords(h, st);
   let f = e.querySelector(":scope > .ed-spunfold");         // (its name and size: on the fold, a click showing it whole; at the
@@ -195,7 +195,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
   if (!f) { f = document.createElement("button"); f.className = "ed-spunfold"; e.appendChild(f); }
   Object.assign(f.dataset, { ed: keep ? "spunfold" : "spfold" });
   f.title = keep ? "Show full answer space" : "Trim this answer space";
-  Object.assign(f.style, { top: `${(keep ? keep[0] : (vh - SP_FOLD) / 2) * L.s}px`, height: `${SP_FOLD * L.s}px` });
+  Object.assign(f.style, { top: edScaled(keep ? keep[0] : (vh - SP_FOLD) / 2), height: edScaled(SP_FOLD) });
   f.innerHTML = `<span>Answer space · ${esc(spaceWords(h, st))}</span>`;
 }
 function spMark() {                                         // (edOverlay: the space picked lit, whichever sheets were kept)
@@ -210,9 +210,10 @@ function spMark() {                                         // (edOverlay: the s
 // ---------- picked, and dragged ----------
 const spRefOf = e => ({ key: e.closest(".ed-sheet")._sp.key, i: e.dataset.i === "own" ? "own" : +e.dataset.i });
 function spInBand(sf, r) {                                  // the spaces wholly in a rectangle drawn on a sheet (its px)
+  const o = sf.el.getBoundingClientRect();
   return [...sf.el.querySelectorAll(":scope > .ed-spaces > .ed-sp")].filter(e => {
-    const x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = parseFloat(e.style.width), h = parseFloat(e.style.height);
-    return x >= r.x && y >= r.y && x + w <= r.x + r.w && y + h <= r.y + r.h;
+    const b = e.getBoundingClientRect(), x = b.left - o.left, y = b.top - o.top;
+    return x >= r.x && y >= r.y && x + b.width <= r.x + r.w && y + b.height <= r.y + r.h;
   }).map(spRefOf);
 }
 function spPress(ev, base) {                                // (edPointerDown: a press on a space) -> handled
@@ -232,7 +233,7 @@ function spPress(ev, base) {                                // (edPointerDown: a
     return true;
   }
   const sp = spGet(ref), sf = e.closest(".ed-sheet")._sf;
-  spDrag = { ref, grip: !!ev.target.closest(".ed-spgrip"), sf, sheet: e.closest(".ed-sheet"), x: base.x, y: base.y, id: base.id, h0: sp.h, h: sp.h, st: sp.st, s: sf.s, moved: false, y0: scrollY };
+  spDrag = { ref, grip: !!ev.target.closest(".ed-spgrip"), sf, sheet: e.closest(".ed-sheet"), x: base.x, y: base.y, id: base.id, h0: sp.h, h: sp.h, st: sp.st, s: sf.s, moved: false, y0: edSeen().d.scrollTop };
   if (spDrag.grip && !sp.own) edBegin();
   document.body.classList.add(spDrag.grip ? "ed-spsizing" : "ed-spmoving");
   return true;
@@ -357,7 +358,7 @@ function spPointerMove(ev) {
   if (!d.moved && (ED.sels.length || ED.spaces.length > 1)) { ED.sels = []; ED.spaces = [d.ref]; }   // (one of several dragged: it alone)
   d.moved = true;
   if (d.grip) {
-    const h = spSnap(d.h0 + (ev.clientY - d.y + scrollY - d.y0) / d.s, d.st);
+    const h = spSnap(d.h0 + (ev.clientY - d.y + edSeen().d.scrollTop - d.y0) / d.s, d.st);
     if (h === d.h) return;
     d.h = h;
     if (spGet(d.ref).own) spPaint(d.sheet, h, d.st);        // (drawn as it will stay: trimmed, its size alone grows or shrinks)

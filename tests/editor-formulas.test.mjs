@@ -115,7 +115,7 @@ web("nuclides: one's number changed in the field, \\prescript kept; a scheme row
   check(ar?.arrow > 1, "the printed length kept on the formula", ar);
   const arrowOf = () => page.evaluate(ar => txAtoms(edFind(edObjects(ar.fk), ar.id).paras[ar.p]).atoms[ar.i].arrow ?? null, ar);
   await page.evaluate(ar => { const sf = edSurfaceOf({ fk: ar.fk }), b = edBoxes(sf).find(x => x.id === ar.id);
-    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 3, behavior: "instant" });
+    $(".ed-desk").scrollTop += sf.el.getBoundingClientRect().top + b.y - innerHeight / 3;
     txOpenFormula({ ref: { fk: ar.fk, id: ar.id }, p: ar.p, i: ar.i }); }, ar);
   await opened(page);
   await page.evaluate(() => { const mf = FX.mf; mf.position = mf.lastOffset; mf.insert("x"); mf.dispatchEvent(new Event("input")); });

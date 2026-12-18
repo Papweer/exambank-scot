@@ -24,7 +24,7 @@ export const where = (page, id, fx = 0.5, fy = 0.5, scroll = false) => page.eval
   for (const sf of ED.surfaces) {
     const b = edBoxes(sf).find(x => x.id === id);
     if (!b) continue;
-    if (scroll) window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 2, behavior: "instant" });
+    if (scroll) $(".ed-desk").scrollTop += sf.el.getBoundingClientRect().top + b.y - innerHeight / 2;
     const r = sf.el.getBoundingClientRect();
     return { x: r.left + b.x + b.w * fx, y: r.top + b.y + b.h * fy };
   }
@@ -36,7 +36,7 @@ export const inFrame = (page, fk, x, y) => page.evaluate(([fk, x, y]) => {
   const sf = edSurfaceOf({ fk }), fr = sf?.frames.find(f => f.fk === fk);
   if (!fr) return null;
   const at = () => { const b = fr.el.getBoundingClientRect(); return { x: b.left + x * sf.s, y: b.top + y * sf.s }; };
-  window.scrollBy({ top: at().y - innerHeight / 2, behavior: "instant" });
+  $(".ed-desk").scrollTop += at().y - innerHeight / 2;
   return at();
 }, [fk, x, y]);
 export const picked = page => page.evaluate(() => ED.sels.map(r => r.id).join(","));

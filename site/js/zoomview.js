@@ -1,9 +1,10 @@
 // A question zooms in its frame (.zm-view, sheetInto's: its sheet and the lines under it, .zm-doc), which fills its
 // desk, a sheet's pages in theirs (app.js sheetPages: .sp-doc in .sp-scroll), a source's extracts in theirs
-// (fillSource) and the builder's pages in theirs (.bd-scroll). What is zoomed keeps the
-// size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. The screen sets
-// the frame's room (structure.css), and the page never scrolls it: the frame scrolls down at rest, and both ways
-// zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller.
+// (fillSource), the builder's pages in theirs (.bd-scroll) and the editor's sheets in theirs (.ed-desk). What is zoomed
+// keeps the size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page; the
+// editor's sheets are laid out again at a gesture's end instead (frLay). The screen sets the frame's room
+// (structure.css), and the page never scrolls it: the frame scrolls down at rest, and both ways zoomed over a box
+// (.zm-extent) as large as the zoomed content and its margins, the content's one scroller.
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
 // Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), from zmin (z0 if none) to zmax.
 const ZS = new WeakMap();                                  // a frame's state
@@ -53,7 +54,8 @@ function frSheet(view) {
     drag: doc.classList.contains("sp-drag"), words: ".sp-words > span" });
 }
 // o: key, z0(), zmin, zmax, drag, words (where a double click is the page's), lab (the surface's own % button, else
-// frLabel's), moved (told of every transform)
+// frLabel's), moved (told of every transform), allow() (may a pinch start), start() (told a gesture starts), lay(at)
+// (frLay: the surface laid out at the frame's zoom)
 function frNew(view, content, ext, o) {
   const st = { view, content, ext, ...o, z: 0, k: 1, t: [0, 0], s: [0, 0], ctl: null };
   ZS.set(view, st);
@@ -68,7 +70,7 @@ const frZoomed = st => !!st.z && Math.abs(st.z / frZ0(st) - 1) > .001;
 const frScroll = view => [view.scrollLeft, view.scrollTop];
 const frShown = (st, s = frScroll(st.view)) => [0, 1].map(i => st.P0[i] + st.t[i] - s[i]);   // (the content's top left in the frame)
 function frWrite(st) {
-  st.content.style.transform = st.z ? `translate(${st.t[0]}px, ${st.t[1]}px) scale(${st.k})` : "";
+  st.content.style.transform = st.k !== 1 || st.t[0] || st.t[1] ? `translate(${st.t[0]}px, ${st.t[1]}px) scale(${st.k})` : "";
   frLabel(st);
   st.moved?.();
 }
@@ -98,6 +100,7 @@ function frLabel(st) {
 }
 
 function frBegin(st, at) {
+  st.start?.();
   for (const a of st.content.getAnimations()) a.finish();
   frMeasure(st);
   const z = st.z || frZ0(st), s = frScroll(st.view), c = frShown(st, s);
@@ -108,7 +111,8 @@ function frBegin(st, at) {
 function frStep(g, f, at) {
   const { st } = g;
   st.z = clamp(g.z * f, ...frRange(st));
-  st.k = st.z / frZ0(st);
+  st.k = st.z / (st.lay ? g.z : frZ0(st));                 // (laid out at its zoom as the gesture began, or at rest)
+  g.at = at;
   st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i], st.W[i], st.P0[i], !i).c + g.s[i] - st.P0[i]);
   frWrite(st);
   return st.z / g.z;
@@ -116,7 +120,9 @@ function frStep(g, f, at) {
 function frEnd(g, snap = true) {                           // (snap: a pinch's wobble, either side of its size, eased back)
   const { st } = g;
   if (!st.view.isConnected) return;
-  if (!frZoomed(st) || (snap && Math.abs(st.z / frZ0(st) - 1) < .06)) frRest(st, snap);
+  const rest = !frZoomed(st) || (snap && Math.abs(st.z / frZ0(st) - 1) < .06);
+  if (st.lay) frLay(st, rest ? 0 : st.z, g.at);
+  else if (rest) frRest(st, snap);
   else frSettle(st, frShown(st));
 }
 function frSettle(st, c) {
@@ -146,6 +152,7 @@ function frSettle(st, c) {
 // Back to its size, the point at the frame's middle (or under the pointer: at) kept where it is on the screen by the
 // frame's own scroll down
 function frRest(st, ease = false, at) {
+  if (st.lay) return frLay(st, 0, at);
   const { view, content } = st;
   for (const a of content.getAnimations()) a.finish();
   frMeasure(st);
@@ -163,6 +170,21 @@ function frRest(st, ease = false, at) {
   if (ease && k !== 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1]}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
 }
+// A surface laid out at each zoom (the editor's): lay(at) lays it out at st.z and returns where the place at the point
+// at is now, which the frame's scroll puts back there
+function frLay(st, z, at = frMid(st)) {
+  const { view } = st;
+  st.z = z && clamp(z, ...frRange(st));
+  const now = st.lay(at);
+  Object.assign(st, { k: 1, t: [0, 0] });
+  frWrite(st);
+  st.content.style.willChange = "";
+  const p = now();
+  view.scrollLeft += p[0] - at[0];
+  view.scrollTop += p[1] - at[1];
+  st.s = frScroll(view);
+}
+const frMid = st => { const r = st.view.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 function frZoomTo(st, at, z) {
   zgEnd();
   if (!z) return frRest(st, false, at);
@@ -172,9 +194,9 @@ function frZoomTo(st, at, z) {
 }
 // − and +: the next step out or in, within its range, about the frame's middle
 function frNudge(st, d) {
-  const z = st.z || frZ0(st), [lo, hi] = frRange(st), r = st.view.getBoundingClientRect();
+  const z = st.z || frZ0(st), [lo, hi] = frRange(st);
   const to = d > 0 ? ZSTEPS.find(s => s > z * 1.01) ?? hi : ZSTEPS.findLast(s => s < z / 1.01) ?? lo;
-  frZoomTo(st, [r.left + r.width / 2, r.top + r.height / 2], clamp(to, lo, hi));
+  frZoomTo(st, frMid(st), clamp(to, lo, hi));
 }
 // Laid out again (fitted to a new width, the window resized): the zoom's size kept, and the point at the frame's middle
 function frRefit(st) {
@@ -211,14 +233,14 @@ function frTop(st, { s, zr }) {
 }
 const frScrolls = view => /auto|scroll/.test(getComputedStyle(view).overflowY);
 const frViewAt = t => frOf(t.closest?.(".zm-view"));
-// Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame (or the builder's pages): the one
+// Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame (or the builder's or editor's): the one
 // in the panel or window that has the focus (Practice's scheme, Browse's window), else the page's first. Not where the focus is in a frame
 // (the browser scrolls it), in what scrolls or takes those keys itself, or in a window over the page
 addEventListener("keydown", ev => {
   const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[ev.key], t = ev.target;
   if (!step || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || !t.closest
-      || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, .bd-side, #layer, .pop-layer')) return;
-  const v = $(".desk > .zm-view, .bd-scroll.zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
+      || t.closest('.zm-view, input, textarea, select, [contenteditable], [role="radiogroup"], [role="tablist"], .q-info, #pr-sheets, .bd-side, .ea-side, #layer, .pop-layer')) return;
+  const v = $(".desk > .zm-view, .bd-scroll.zm-view, .ed-desk.zm-view", t.closest(".pr-scroll, .b-modal-box") || $("#main"));
   if (!v || getComputedStyle(v).overflowY !== "auto" || getComputedStyle(v).visibility === "hidden") return;
   ev.preventDefault();
   v.scrollBy({ top: step * (ev.key.startsWith("Page") ? v.clientHeight * .9 : 40) });

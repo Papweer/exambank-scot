@@ -5,13 +5,13 @@
 // grouping, undo and redo, the original, zoom, and what the panel holds. The pointer (picking, dragging, resizing,
 // turning, the menu): edpointer.js; copy and paste: edclip.js; typing and formulas: edtext.js and edmaths.js; tables
 // and options: edtables.js; the question's details: eddetails.js; its parts: edparts.js; keeping it: bank.js.
-// Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; what
-// the editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
+// Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; its
+// size, and what is on it in pt, from one value on the canvas (--s, edScaleTo), so a zoom draws nothing again; what the
+// editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 
 const { compact } = CORE.compact;
 const { textBox } = CORE.layout;
 
-const ED_ZOOMS = [0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 2, 2.5, 3];   // of the printed size
 const ED_PAD = 16;                                          // pt of paper round a piece
 const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may miss by
 const ED_DRAG = { mouse: 4, pen: 4, touch: 8 };             // px a press moves before it is a drag
@@ -21,7 +21,7 @@ const ED_PULL = 5;                                          // a mark's column s
 const ED_TURN_HOLD = 2.5;                                   // degrees from a 15° step that a turning thing holds at
 const ED_LONG = 500;                                        // ms: a long press
 const ED_DBL = 400;                                         // ms: a double click or tap
-const ED_EDGE = 40, ED_EDGE_SPEED = 900;                    // px from the screen's edge a drag scrolls the page within; px/s at the edge
+const ED_EDGE = 40, ED_EDGE_SPEED = 900;                    // px from the frame's edge a drag scrolls it within; px/s at the edge
 
 const ED = {
   id: null, q: null, orig: null,                            // the question open (its id: the bank's, or yours), its working copy,
@@ -32,9 +32,9 @@ const ED = {
   sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
   inside: null,                                             // {fk, id}: the group gone into (its children are the level)
   hover: null,
-  zoom: null,                                               // of the printed size; null: fitted to the space
+  fit: PRINT, scale: PRINT,                                 // px per pt: the sheets fitted to the frame, and as drawn (the frame's zoom)
   showOrig: false,
-  surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
+  surfaces: [],                                             // the sheets: [{el, s (ED.scale), frames: [{fk, el}], boxes, over, make}]
   snap: store.get("ed-snap", true),                         // snapping on (Alt turns it off for a drag)
   mods: { add: false },                                     // Pick several (in the toolbar): each tap adds or takes away, as Shift
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
@@ -111,7 +111,7 @@ function edOpen(id) {                                       // a question to edi
   const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));   // (pictures by the same object URLs in the copy and
   Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),                 //  its original: bank.js)
                       course: C.id, from: e.local ? e.from : id, isNew: e.local && !e.from,                      // (known by its course and id: bkQuestionKey)
-                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, tbSel: null, zoom: null, lastFk: "q:stem", spaces: [], spOpen: [], cellSel: null });
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, tbSel: null, lastFk: "q:stem", spaces: [], spOpen: [], cellSel: null });
   ED.saved = edSnap();
   addMaths(q.maths);
   edIndexMaths(q);
@@ -351,9 +351,7 @@ function edShowChange(was, to) {
     const r = sf.el.getBoundingClientRect(), f = fr.el.getBoundingClientRect(), gone = (before || []).filter(o => !flat(now).has(o.id));
     const spans = [...changed(now, flat(before)).map(id => edBoxOf(sf, { fk: fr.fk, id })).filter(Boolean).map(x => [r.top + x.y, r.top + x.y + x.h]),
                    ...gone.map(o => [f.top + (o.y || 0) * sf.s, f.top + (o.y || 0) * sf.s])];
-    const [top, foot] = spans.length ? spans.reduce((x, y) => y[0] < x[0] ? y : x) : [f.top, f.bottom];
-    const high = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
-    if (top < high || foot > innerHeight) window.scrollBy({ top: foot - top > innerHeight - high ? top - high - 16 : (top + foot - high - innerHeight) / 2, behavior: "instant" });
+    edShow(...spans.length ? spans.reduce((x, y) => y[0] < x[0] ? y : x) : [f.top, f.bottom]);
     return;
   }
 }
@@ -436,27 +434,33 @@ const edLetterName = (q, l, i) => q.ticks ? String(i + 1) : l;
 const edMsKeys = q => CORE.scheme.schemeRows(q);            // the marking rows in part order
 
 // ---------- drawing: the question's sheets, each part's marking under it ----------
-function edSheet(content, wPt, hPt, s, frames, make, cls = "") {
+const edScaled = pt => `calc(${pt}px * var(--s))`;       // (pt on a sheet as drawn: edScaleTo)
+function edScaleTo(s) {
+  ED.scale = s;
+  $("#ed-canvas").style.setProperty("--s", s);
+  for (const sf of ED.surfaces) sf.boxes = null;
+}
+function edSheet(content, wPt, hPt, frames, make, cls = "") {
   const el = document.createElement("div");
   el.className = `ed-sheet ${cls}`;
-  Object.assign(el.style, { width: `${wPt * s}px`, height: `${hPt * s}px` });
+  Object.assign(el.style, { width: edScaled(wPt), height: edScaled(hPt) });
   const inner = document.createElement("div");
   inner.className = "ed-sheet-inner";
-  Object.assign(inner.style, { width: `${wPt}px`, height: `${hPt}px`, padding: `${ED_PAD}px`, transform: `scale(${s})` });
+  Object.assign(inner.style, { width: `${wPt}px`, height: `${hPt}px`, padding: `${ED_PAD}px` });
   inner.appendChild(content);
   const over = document.createElement("div");
   over.className = "ed-over";
   el.append(inner, over);
-  const sf = { el, s, frames, boxes: null, over, make };
+  const sf = { el, frames, boxes: null, over, make, get s() { return ED.scale; } };
   el._sf = sf;
   ED.surfaces.push(sf);
   return el;
 }
-function edPieceSheet(q, key, left, wPt, s) {
+function edPieceSheet(q, key, left, wPt) {
   const piece = q.pieces[key];
   const p = renderPiece(fillSlots(q, piece, q.source?.q ?? 1), q.style, { fill: true });
   sizeFrame(p, piece, left);
-  return spSheet(edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s)), q, key, left, s);   // (its answer spaces: edspace.js)
+  return spSheet(edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt)), q, key, left);   // (its answer spaces: edspace.js)
 }
 // A part's marking drawn apart from the row above it (under its part, without the header) has the line along its top
 // that the scheme prints as the row above's bottom: drawn on the table of its first row where that table has no rule
@@ -468,18 +472,18 @@ function edTopRuled(q, keys) {
   const ruled = { ...t, rules: { ...t.rules, h: [[0, 0, t.cols.length], ...(t.rules.h || [])] } };
   return { ...q, ms: { ...q.ms, [k]: { ...fr, objects: fr.objects.map(o => o === t ? ruled : o) } } };
 }
-function edSchemeSheet(q, keys, s, first) {
+function edSchemeSheet(q, keys, first) {
   const el = renderScheme(first ? q : edTopRuled(q, keys), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
   if (!el) return null;
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
   const frames = $$(".piece[data-piece]", el).filter(b => b.dataset.piece !== "head")   // (the header row is the scheme's,
     .map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));                    // not a part's: not edited)
-  const sheet = edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
+  const sheet = edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, frames, () => edSchemeSheet(q, keys, first), "ed-ms");
   const lines = ED.showOrig ? "" : keys.map(k => ptSectionLines(q, k, keys.length > 1)).join("");
   if (lines) {                                              // (the sections its course's schemes print and a row has not: lines on the paper
     sheet.style.height = "";                                //  under the rows to add them, ptAddSection; the paper drawn on stays as tall)
-    sheet._sf.over.style.height = `${(h + 2 * ED_PAD) * s}px`;
-    sheet.insertAdjacentHTML("beforeend", `<div class="ed-addsecs" style="margin-top: ${(h + ED_PAD) * s + 8}px; padding: 0 ${ED_PAD * s}px ${ED_PAD * s}px">${lines}</div>`);
+    sheet._sf.over.style.height = edScaled(h + 2 * ED_PAD);
+    sheet.insertAdjacentHTML("beforeend", `<div class="ed-addsecs" style="margin-top: calc(${edScaled(h + ED_PAD)} + 8px); padding: 0 ${edScaled(ED_PAD)} ${edScaled(ED_PAD)}">${lines}</div>`);
   }
   return sheet;
 }
@@ -511,27 +515,27 @@ function edMathsDrawn(frames, style) {
   return out;
 }
 const edSheetsIn = node => [...(node.matches?.(".ed-sheet") ? [node] : []), ...(node.querySelectorAll?.(".ed-sheet") || [])].map(el => el._sf);
-// The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
+// The sheets are made aside and put in at once, so the frame never empties under its scroll (which would put it back at
 // the top). After a change only the blocks whose inputs changed are made again (every sheet of a 17-sheet
 // question was 69-82 ms a nudge): each block keeps what it is drawn from as a signature (its frames, their formulas'
-// drawings, its name), and what every sheet is drawn from (the styles, the parts, the scale, the note) is one more;
+// drawings, its name), and what every sheet is drawn from (the styles, the parts, the note) is one more;
 // that one changed, or the blocks are others, and every block is made again. A sheet changed on the screen as it was
 // (sf.touched: a drag moves its things, a resize draws it as it goes, a text typed in has its editable copy in it) is
 // made again whatever its signature.
 function edCanvas(box) {
-  const scroll = window.scrollY;
+  const desk = box.parentElement, scroll = [desk.scrollLeft, desk.scrollTop];
   const q = edShown();
   edEnsureMaths(q);
   const note = ED.showOrig ? edViewNote() : null;            // (the bank's shown: edpage.js)
-  const avail = Math.max(240, box.clientWidth - 24);
+  const avail = Math.max(240, desk.clientWidth - 48);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const qW = Math.max(...pieces.map(([, p]) => p.w)) - left + 8 + 2 * ED_PAD;
   const msKeys = edMsKeys(q);
   const msFrames = [...(q.ms_head ? [q.ms_head] : []), ...msKeys.map(k => q.ms[k])];
   const msW = msKeys.length ? Math.max(...msFrames.map(f => f.w)) - Math.min(0, ...msFrames.map(f => f.x0 || 0)) + 2 * ED_PAD : 0;
-  const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
-  ED.scale = s;
+  ED.fit = Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
+  edScaleTo(edFrame()?.z || ED.fit);
   const blocks = [];                                        // ({id, sig, make: -> its node}, in order)
   let first = true;
   const msShown = !ED.hideMs && !ED.placing;                // (the toolbar's Marking; Part's places found without it)
@@ -540,7 +544,7 @@ function edCanvas(box) {
     const head = first, name = `<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, rows = keys.map(k => q.ms[k]);
     first = false;
     blocks.push({ id: `ms:${keys}`, sig: [name, head, rows, edMathsDrawn(rows, q.ms_style)],
-                  make: () => { const b = edBlock(name, edSchemeSheet(q, keys, s, head), "ed-msblock"); b.dataset.ms = keys[0]; return b; } });
+                  make: () => { const b = edBlock(name, edSchemeSheet(q, keys, head), "ed-msblock"); b.dataset.ms = keys[0]; return b; } });
   };
   const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
   const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) blocks.push({ id: `places:${after}|${before}`, sig: [h], make: () => html(h).firstChild }); };
@@ -550,11 +554,11 @@ function edCanvas(box) {
       places(order[order.indexOf(b) - 1] || null, b);
     }
     if (q.type !== "mcq" && !ED.showOrig) for (const a of ptCarried(key)) {   // (a lead-in with no text of its own: a line to add one, ptAddLead)
-      const h = `<button class="ed-addstem" data-pt="leadtext" data-k="${a}" style="width: ${Math.round(qW * s)}px">${icon("plus")}<span>Text for ${esc(label(a))}</span><small>none: its label is on ${esc(label(key))}</small></button>`;
+      const h = `<button class="ed-addstem" data-pt="leadtext" data-k="${a}" style="width: ${edScaled(qW)}">${icon("plus")}<span>Text for ${esc(label(a))}</span><small>none: its label is on ${esc(label(key))}</small></button>`;
       blocks.push({ id: `addlead:${a}`, sig: [h], make: () => html(h).firstChild });
     }
     const name = edPieceLabel(key), piece = q.pieces[key];
-    blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW, s), "", key) });
+    blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW), "", key) });
     if (q.type === "mcq") {
       if (key === "stem" && msShown) blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b>`, edAnswerCard(q), "ed-msblock") });
       continue;
@@ -566,15 +570,15 @@ function edCanvas(box) {
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
   if (ptWhole(q) && !ED.showOrig) {                         // (a question of no parts: (a) and (b) at a click, one alone being no parts)
-    const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${Math.round(qW * s)}px" title="Add parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`;
+    const h = `<button class="ed-addstem" data-pt="op" data-op="parts" style="width: ${edScaled(qW)}" title="Add parts (a) and (b)">${icon("plus")}<span>Add parts</span></button>`;
     blocks.push({ id: "addparts", sig: [h], make: () => html(h).firstChild });
   }
   if (!q.pieces.stem && q.type !== "mcq" && order.length && !ED.showOrig) {   // (no text of its own: a line to add one, ptAddStem)
-    const h = `<button class="ed-addstem" data-pt="stem" style="width: ${Math.round(qW * s)}px">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
+    const h = `<button class="ed-addstem" data-pt="stem" style="width: ${edScaled(qW)}">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
     blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
   }
   for (const b of blocks) b.sig = JSON.stringify(b.sig);
-  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, ED.trimSp, ED.spOpen, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null, q.space ?? null, q.space_style ?? null,
+  const all = JSON.stringify([note?.outerHTML ?? "", left, qW, ED.showOrig, ED.trimSp, ED.spOpen, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null, q.space ?? null, q.space_style ?? null,
                               q.ms_head ?? null, (q.parts || []).map(({ meta, ...p }) => p), printedSteps(q)]);
   const was = ED.drawn;
   ED.surfaces = [];
@@ -589,11 +593,11 @@ function edCanvas(box) {
     const stack = document.createElement("div");
     stack.className = "ed-stack";
     for (const b of blocks) stack.appendChild(b.node = b.make());
-    box.replaceChildren(...(note ? [note] : []), stack);
+    box.replaceChildren(...(note ? [note] : []), stack, html(`<footer class="site-foot q-foot">${footHtml(QS_WORDS)}</footer>`).firstChild);   // (the page's foot in the frame)
     ED.drawn = { stack };
   }
   Object.assign(ED.drawn, { q, all, blocks: blocks.map(({ id, sig, node }) => ({ id, sig, node })) });
-  if (window.scrollY !== scroll) window.scrollTo(0, scroll);
+  [desk.scrollLeft, desk.scrollTop] = scroll;
   edOverlay();
   ptMark();
 }
@@ -1214,9 +1218,8 @@ function edPlaced(fk, ids) {                                // what was placed p
   ED.inside = null;
   ED.lastFk = fk;
   edSelect(ids.map(i => ({ fk, id: i })));
-  const nsf = edSurfaceOf({ fk }), bs = nsf && ids.map(i => edBoxOf(nsf, { fk, id: i })).filter(Boolean), nb = bs?.length && edUnion(bs), top = $(".ea-bar")?.getBoundingClientRect().bottom ?? 0;
-  if (nb) { const r = nsf.el.getBoundingClientRect(), y0 = r.top + nb.y, y1 = y0 + nb.h;
-    if (y1 > innerHeight - 20 || y0 < top + 10) window.scrollBy({ top: y0 - (top + innerHeight) / 2, behavior: smooth() }); }
+  const nsf = edSurfaceOf({ fk }), bs = nsf && ids.map(i => edBoxOf(nsf, { fk, id: i })).filter(Boolean), nb = bs?.length && edUnion(bs);
+  if (nb) { const y0 = nsf.el.getBoundingClientRect().top + nb.y; edShow(y0, y0 + nb.h, smooth()); }
 }
 function edResetObj() {
   const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
@@ -1375,7 +1378,7 @@ function edRefreshChrome() {
     el.querySelector(".icon").outerHTML = icon(ED.trimSp ? "spacefold" : "spacefoldoff");
   }
   for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
-  for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
+  if (edFrame()) frLabel(edFrame());                         // (fitted to another width: its size)
   edPageChrome();
 }
 function edRefresh() {                                      // after a change: the sheets, the panel, the page's state
@@ -1385,53 +1388,55 @@ function edRefresh() {                                      // after a change: t
   edPanels();
   edRefreshChrome();
 }
-function edZoom(d) {                                        // the toolbar's − and +, and Fit: about the middle of the page in view
-  const cur = ED.zoom ?? ED.scale / PRINT;
-  const z = d === 0 ? null : d > 0 ? ED_ZOOMS.find(z => z > cur + 0.001) ?? ED_ZOOMS.at(-1) : [...ED_ZOOMS].reverse().find(z => z < cur - 0.001) ?? ED_ZOOMS[0];
-  const desk = $(".ed-desk")?.getBoundingClientRect(), top = Math.max(desk?.top ?? 0, $(".ea-bar")?.getBoundingClientRect().bottom ?? 0);
-  edZoomTo(z, desk && edZoomAnchor((desk.left + desk.right) / 2, (top + Math.min(desk.bottom, innerHeight)) / 2));
+// ---------- zoom: the frame's (zoomview.js), the sheets laid out again at a gesture's end (lay) rather than stretched,
+// the text typed in kept; a press under way ends as a gesture starts, and a second finger held while dragging is a
+// straight line, not a pinch ----------
+const edFrame = () => ZS.get($(".ed-desk"));
+function edFrameNew() {
+  frNew($(".ed-desk"), $("#ed-canvas"), null, { z0: () => ED.fit, zmin: .5 * PRINT, zmax: 3 * PRINT, words: ".ed-desk", lab: $("[data-ed-zoom]"),
+    allow: () => !(edPress?.drag && !edPress.resize), start: edZoomStart, lay: edLay });
+  $(".ed-desk").addEventListener("scroll", edFrameScrolled, { passive: true });
 }
-// ---------- zoom as the site's pages zoom (zoom.js): Ctrl and the wheel or a trackpad's pinch over the page (Safari's
-// gesture events on a Mac), two fingers on a touch screen, the toolbar's − and + ("zoom in
-// the same as anywhere else"). A gesture stretches the page as it goes (a transform about the point under it), and once
-// it stops the page is drawn again at its new size (edZoomTo), the place under that point put back under it ----------
-const edZoomRange = z => clamp(z, ED_ZOOMS[0], ED_ZOOMS.at(-1));
-function edZoomAnchor(x, y) {                               // a point on the screen as a place on the page: the block it is in
-  let best = null;                                          // (or the nearest) and how far across and down it, in its sheet
-  $$("#ed-canvas .ed-stack > *").forEach((b, i) => {        // where it is on one (a name over it keeps its size: a share of the
-    const r = b.getBoundingClientRect(), d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;   //  block's would drift)
-    if (!best || d < best.d) best = { i, d, b };
-  });
-  if (!best) return null;
-  const sh = best.b.querySelector(":scope > .ed-sheet"), sr = sh?.getBoundingClientRect(), on = sr && y >= sr.top && y <= sr.bottom;
-  const r = on ? sr : best.b.getBoundingClientRect();
-  return { i: best.i, sheet: on, fx: (x - r.left) / (r.width || 1), fy: (y - r.top) / (r.height || 1), x, y };
+function edZoomStart() {
+  const p = edPress;
+  edCancelPress();
+  if (p?.resize) edCommit(); else if (p?.drag) edRefresh();
 }
-function edZoomTo(z, anchor) {                              // z: of the printed size (null: fitted to the pane)
-  const stack = $("#ed-canvas .ed-stack");
-  if (stack) stack.style.transform = "";
-  ED.zoom = z == null ? null : round2(edZoomRange(z));
-  edRefresh();
-  if (ET) { ET.ce = null; txCeMount(); }                    // (the sheets drawn again: the text's editable copy again)
-  const bl = anchor && $$("#ed-canvas .ed-stack > *")[anchor.i], b = anchor?.sheet ? bl?.querySelector(":scope > .ed-sheet") : bl, desk = $(".ed-desk");
-  if (!b || !desk) return;
-  const r = b.getBoundingClientRect();
-  desk.scrollLeft += r.left + anchor.fx * r.width - anchor.x;
-  window.scrollBy(0, r.top + anchor.fy * r.height - anchor.y);
+function edLay(at) {
+  const pin = edPin(at);
+  edScaleTo(edFrame().z || ED.fit);
+  edOverlay();
+  txSelBar();
+  return pin;
 }
-function edStretch(x, y) {                                  // (a gesture's start: the page about the point)
-  const stack = $("#ed-canvas .ed-stack");
-  if (!stack) return null;
-  const r = stack.getBoundingClientRect();
-  stack.style.transformOrigin = `${x - r.left}px ${y - r.top}px`;
-  return { z0: ED.scale / PRINT, f: 1, anchor: edZoomAnchor(x, y), stack };
+// A point on the screen as a place on the page: in the block it is in (or the nearest), how far across and down it, in
+// its sheet where it is on one (a name over it keeps its size: a share of the block's would drift); -> its point now
+function edPin([x, y]) {
+  let best = null;
+  for (const b of $$("#ed-canvas .ed-stack > *")) {
+    const r = b.getBoundingClientRect(), d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    if (!best || d < best.d) best = { d, b };
+  }
+  if (!best) return () => [x, y];
+  const sh = best.b.querySelector(":scope > .ed-sheet"), sr = sh?.getBoundingClientRect(), el = sr && y >= sr.top && y <= sr.bottom ? sh : best.b;
+  const r = el.getBoundingClientRect(), fx = (x - r.left) / (r.width || 1), fy = (y - r.top) / (r.height || 1);
+  return () => { const n = el.getBoundingClientRect(); return [n.left + fx * n.width, n.top + fy * n.height]; };
 }
-const edStretchTo = (g, z) => { g.f = edZoomRange(z) / g.z0; g.stack.style.transform = `scale(${g.f})`; };
-zoomable({ find: t => state.page === "edit" && !!ED.q && t.closest?.(".ed-desk"),
-  allow: () => !(edPress?.drag && !edPress.resize),         // (a second finger held while dragging: a straight line, edPointerDown)
-  begin: (desk, [x, y]) => { const p = edPress; edCancelPress(); if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); return edStretch(x, y); },
-  live: (g, f) => { if (!g) return 1; if (!g.moved && Math.abs(f - 1) < 0.04) return f; g.moved = true; edStretchTo(g, g.z0 * f); return g.f; },   // (a pinch's first 4 %: none)
-  end: g => { if (g && Math.abs(g.f - 1) > 0.01) edZoomTo(g.z0 * g.f, g.anchor); else if (g) g.stack.style.transform = ""; } });
+function edFrameScrolled() {
+  popScrolled();
+  edEdgeScrolled();
+  if ($(".ed-selbar")) txSelBar();
+  if (ED.q && !ptSeen.f) ptSeen.f = requestAnimationFrame(ptSeen);
+}
+// The frame's room on the screen, and a scroll to show from y0 to y1 in it: at its middle, or from its top where taller
+function edSeen() {
+  const d = $(".ed-desk"), r = d.getBoundingClientRect();
+  return { d, top: r.top + d.clientTop, foot: r.top + d.clientTop + d.clientHeight };
+}
+function edShow(y0, y1, how = "instant") {
+  const { d, top, foot } = edSeen();
+  if (y0 < top + 10 || y1 > foot - 20) d.scrollBy({ top: y1 - y0 > foot - top - 32 ? y0 - top - 16 : (y0 + y1 - top - foot) / 2, behavior: how });
+}
 
 // ---------- popovers (anchored to a button, or at a point) ----------
 function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed by a scroll (the formula editor, as a
@@ -1448,7 +1453,7 @@ function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed
   return pop;
 }
 function edPop(anchor, content, cls = "") {                 // (one opened from the bars or the panel kept through a scroll: they do not
-  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar, .ea-side"));   //  scroll, as a part moved from the parts' list scrolls the page to it meanwhile)
+  const pop = edPopAt(0, 0, content, cls, !!anchor.closest?.(".ea-bar, .ea-side"));   //  scroll, as a part moved from the parts' list scrolls the frame to it meanwhile)
   popBy(pop, anchor.getBoundingClientRect(), true);
   return pop;
 }
@@ -1493,7 +1498,7 @@ function edAction(t) {
     case "spunfold": ED.spOpen = [...ED.spOpen, t.closest(".ed-sheet")._sp.key]; return edRefresh();   // (a trimmed one's fold: shown whole, edspace.js)
     case "spfold": { const k = t.closest(".ed-sheet")._sp.key; ED.spOpen = ED.spOpen.filter(x => x !== k); return edRefresh(); }   // (its name on one shown whole: trimmed again)
     case "orig": return edShowOrig(!ED.showOrig);
-    case "zoom": return edZoom(+d.d);
+    case "zoom": return +d.d ? frNudge(edFrame(), +d.d) : frRest(edFrame());
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
     case "enter": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edEnter(b, null); return; }

@@ -3,8 +3,9 @@
 // Undo and Redo, ⋯ (Show original, Discard changes), whether it is saved, and Save. The second, the toolbar:
 // the things to add, by name; at the right the tools for what is picked, Snap and the zoom. A third, as far as the
 // panel: what is picked, its settings, or the text's tools while typing. Under them the question's sheets, each part's
-// marking under it (unless hidden); at the right, from the third row down, the panel: the question's line (its details'
-// window, eddetails.js) over the details of the part worked on, and under it a panel of the parts' list (edparts.js).
+// marking under it (unless hidden), in a frame that scrolls them to the screen's foot (the page never scrolls); at the
+// right, from the third row down, the panel: the question's line (its details' window, eddetails.js) over the details
+// of the part worked on, and under it a panel of the parts' list (edparts.js).
 // On narrower screens they open over the page. Phones get a word instead: questions are edited on a tablet, a laptop
 // or a desktop.
 // Keeping it (the Save button, the plan's): a bank question is a copy when it is first saved, and then one of yours
@@ -93,6 +94,7 @@ function renderEdit(main, id) {
   }
   edViewport(true);
   main.innerHTML = edPageHtml();
+  edFrameNew();
   edRefresh();
   edTypesetMissing();                                       // (a formula with no drawing kept: typeset, then drawn)
   edDocking();
@@ -179,7 +181,7 @@ function edPageHtml() {
         <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click between parts to place the part · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click items to select or deselect them · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
-        <div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div>
+        <div class="desk ed-desk zm-view"><div id="ed-canvas" class="ed-canvas"></div></div>
         ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim answer space" title="Trim answer space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
       <aside class="ea-side" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <section class="panel ea-dpanel"><div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></section>
@@ -230,9 +232,9 @@ function edViewport(on) {                                   // (iOS zooms into a
   if (on && edWasViewport == null) { edWasViewport = m.content; m.content = `${edWasViewport}, maximum-scale=1`; }
   if (!on && edWasViewport != null) { m.content = edWasViewport; edWasViewport = null; }
 }
-const edCanvasObs = new ResizeObserver(([en]) => {          // (fitted again when the space for the question changes)
-  if (Math.abs(en.contentRect.width - edCanvasObs.width) < 2) return;
-  edCanvasObs.width = en.contentRect.width;
+const edCanvasObs = new ResizeObserver(([en]) => {          // (fitted again when the frame's width changes)
+  if (Math.abs(en.target.clientWidth - edCanvasObs.width) < 2) return;
+  edCanvasObs.width = en.target.clientWidth;
   if (state.page === "edit" && ED.q && $("#ed-canvas")) { edCanvas($("#ed-canvas")); edRefreshChrome(); }
 });
 const edSideObs = new ResizeObserver(() => {                 // (the details' height: the parts' panel takes the room under them, editor.css)
@@ -241,8 +243,8 @@ const edSideObs = new ResizeObserver(() => {                 // (the details' he
 });
 function edDocking() {
   edCanvasObs.disconnect(); edSideObs.disconnect();
-  const c = $("#ed-canvas");
-  if (c) { edCanvasObs.width = c.clientWidth; edCanvasObs.observe(c); }
+  const d = $(".ed-desk");
+  if (d) { edCanvasObs.width = d.clientWidth; edCanvasObs.observe(d); }
   for (const el of $$(".ea-dpanel > *")) edSideObs.observe(el);
 }
 onRoute(to => {                                             // (leaving the page by any way: typing ends; what is not saved stays a draft)
