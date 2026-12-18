@@ -338,7 +338,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         edTypesetRuns(runs, q.style.size, q.maths_styles?.[0]).then(n => { if (n && state.page === "build") redraw(); });
       }
       // (Practice's spaces its own: open as you draw, else only those drawn in; P.space asks of the frame over each)
-      const spaced = isWritten && (P || L.space && book.def.answers);
+      const spaced = !!P || isWritten && L.space && book.def.answers;
       const inner = (j, fk, fh) => !spaced ? 0 : P ? P.space(id, `${key}@${j + 1}`, fk, fh)?.h || 0 : Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace());
       const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => !!P || inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)

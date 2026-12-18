@@ -97,7 +97,7 @@ function bdSharedSpace(id) {
 // What follows a piece as printed (last: the last piece drawn): [its part's label ("q": a question of one part), the
 // label of its space (null: none; the alternatives' shared one only after the last)], or null: no part's own (a stem)
 function bdSpaceAfter(id, key, last) {
-  const whole = last && !bdLeaves(id).length && C.byId[id].type === "written";
+  const whole = last && !bdLeaves(id).length;
   if ((C.byId[id].parts || []).find(p => p.label === key)?.marks == null && !whole) return null;
   const label = whole ? "q" : key, shared = bdSharedSpace(id);
   return [label, shared && last ? shared : label === shared ? null : label];
@@ -110,6 +110,10 @@ function bdLinedSpace(q, label, piece) {
   const style = { k: "lines", first, pitch, ...bdRuleX(piece) };
   return { h: spaceRuled(Math.min(3 * marks, Math.floor((max - 2 * first) / pitch) + 1), style), style };
 }
+// A space in Practice: a multiple-choice question's blank, for working, about a 3-mark Physics part's; else ruled for
+// the part in a lined course (piece: the one it follows), else the exam's
+const bdPracticeSpace = (q, label, piece) => q.type === "mcq" ? { h: 12 * BD_LINE, style: null }
+  : piece && bdLined() ? bdLinedSpace(q, label, piece) : bdExamSpace(q.id, label);
 // a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
 // and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
 // closed takes its note with it, as closeSpaces does)

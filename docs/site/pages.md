@@ -215,7 +215,9 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   as closed does, and a space closes as its drawing is erased (the `inkchange` event). Opening or closing drawing (the `inkopen` event) draws the questions
   with spaces again and keeps the part at the top of the view where it is on the screen. A course answered on lined
   paper (`bdLined`) has no printed spaces, so each marked part gets 3 ruled lines a mark, a page at most
-  (`bdLinedSpace`). An essay gets none: a question marked by criteria, or a part worth more than 12 marks.
+  (`bdLinedSpace`). An essay gets none: a question marked by criteria, or a part worth more than 12 marks. A
+  multiple-choice question gets a blank space for working under it, about a 3-mark Physics part's, in any course
+  (`bdPracticeSpace`).
 - **Kept** in IndexedDB (`drawings`), a record for each question's ink and one for its scheme's (`inkWhere`), each
   with its own undo: Browse, a question's page and the card pictures share them; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
   change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
@@ -470,7 +472,7 @@ carries them ([My library](#my-library)).
   it, and marked at the end.
 - **Answer spaces** are closed: the paper is answered on paper. While drawing is open each opens as printed
   (`prSpace`, `BD.practice`), or with Expand answer spaces off only one drawn in; a course answered on lined paper gets
-  ruled lines (`bdLinedSpace`). Drawing opened or closed, or a stroke opening or closing a space (`prAsked`), lays the
+  ruled lines (`bdLinedSpace`), and a multiple-choice question a blank space (`bdPracticeSpace`). Drawing opened or closed, or a stroke opening or closing a space (`prAsked`), lays the
   pages out again, the part at the top of the view kept where it is on the screen (`prRelay`).
 - **The bar:** the paper's name and size (not on a phone), the clock at the pace chosen, with Pause, the sheets, Full
   screen, Share and Finish.

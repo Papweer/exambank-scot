@@ -266,7 +266,7 @@ function paintDesk(desk, q) {
 // Draw opened or closed, or Expand answer spaces switched: the questions drawn again with their answer spaces opened or
 // closed, the part at the top of the view kept where it is on the screen (one looked into as its space closes: what is
 // under it, moved up). With Expand answer spaces off, a space closes as its drawing is erased
-const hasSpaces = q => bdLined() ? !q.criteria : !!(q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
+const hasSpaces = q => bdLined() ? !q.criteria : !!(q.type === "mcq" || q.space || q.parts?.some(p => p.space) || Object.values(q.pieces || {}).some(p => p.spaces?.length));
 const qDesks = () => state.page === "practice" ? $$('.pr-desk.drawn[data-draw="q"]') : [];
 addEventListener("inkopen", () => {
   if ($(".pr-pages")) return prRelay();
@@ -577,7 +577,7 @@ function prSpace(id, label, frame, h, piece) {
   const open = INK.open && INK.spaces || inkBelow(id, frame, h);
   prAsked.push([id, frame, h, open]);
   if (!open) return null;
-  const s = piece && bdLined() ? bdLinedSpace(C.q[id], label, piece) : bdExamSpace(id, label);
+  const s = bdPracticeSpace(C.q[id], label, piece);
   return s?.h && !(piece && bdNoRoom(s)) ? s : null;
 }
 function prDrew(el, frame, id) {                           // (a block drawn: Star on its rule; a multiple-choice question's options
