@@ -6,9 +6,6 @@
 - The editor has no drawing of shapes, no editing of a drawing's paths, no Edit on Practice's views, and no way to save
   a bank question's fixes into the course's content.
 - In the editor, untried: tapping a table's lines on a real tablet (12 px targets in short rows).
-- On a short wide screen, a question's page has no compacted title bar: the crumb, title and tabs take room from the
-  question's frame.
-- On an iPad, untried: GPU memory with a long question zoomed to 600 %, and how sharp it is once `will-change` goes.
 
 ## Zoom
 
