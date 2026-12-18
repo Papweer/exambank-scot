@@ -11,6 +11,8 @@
 
 - A zoom in on a question narrower than its frame stays near its place at its size until it fills the frame, so the
   point under the pointer moves (`zmPlace`: the rule that ends a zoom out at that place works both ways).
+- A page's .5 pt borders, such as the "DO NOT WRITE IN THIS MARGIN" column, can vanish zoomed out to about 50%
+  (a border is drawn in whole pixels before it's scaled).
 
 ## Load
 
