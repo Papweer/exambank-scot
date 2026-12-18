@@ -935,7 +935,7 @@ document.addEventListener("click", ev => {
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
-    case "pr-go": R.seen.add(R.i); R.i = Math.max(0, Math.min(R.items.length - 1, +d.i)); render(); return window.scrollTo(0, 0);
+    case "pr-go": R.seen.add(R.i); R.i = Math.max(0, Math.min(R.items.length - 1, +d.i)); return render();
     case "pr-choose": {
       const it = R.items[R.i];
       if (R.chosen[it.id]) return;

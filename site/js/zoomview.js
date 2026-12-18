@@ -33,7 +33,7 @@ function frameInto(desk, sheets, key, foot = "") {
   desk.appendChild(view);
   const old = ZD.get(desk), st = frNew(view, doc, ext, { key, z0: () => inner._z || 1, zmax: ZMAX, drag: true, words: ".text, .maths" });
   if (old && zg?.g?.st === old) zgEnd();
-  if (old?.z && old.key === key && !old.view.isConnected) st.carry = { z: old.z, c: frShown(old, old.s) };   // (drawn again: its zoom kept)
+  if (old?.key === key && !old.view.isConnected) st.carry = old.z ? { z: old.z, c: frShown(old, old.s) } : { s: old.s[1], zr: old.zr };   // (drawn again: its zoom, or its place, kept)
   ZD.set(desk, st);
 }
 // A sheet's frame, made as it is first zoomed. z0 from its printed width (data-pw); a large picture (a map: data-px,
@@ -47,7 +47,7 @@ function frSheet(view) {
 function frNew(view, content, ext, o) {
   const st = { view, content, ext, ...o, z: 0, k: 1, t: [0, 0], s: [0, 0], ctl: null };
   ZS.set(view, st);
-  view.addEventListener("scroll", () => { if (st.z) st.s = [view.scrollLeft, view.scrollTop]; }, { passive: true });
+  view.addEventListener("scroll", () => { st.s = [view.scrollLeft, view.scrollTop]; }, { passive: true });
   return st;
 }
 const frOf = v => v && (ZS.get(v) || (v.classList.contains("sp-scroll") ? frSheet(v) : null));
@@ -137,7 +137,7 @@ function frRest(st, ease = false, at) {
   view.scrollLeft = view.scrollTop = 0;
   view.classList.remove("zm-on");
   st.ext.style.display = "none";
-  if (/auto|scroll/.test(getComputedStyle(view).overflowY)) view.scrollTop = st.P0[1] + z0 * py - y;
+  if (frScrolls(view)) view.scrollTop = st.P0[1] + z0 * py - y;
   Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
   frWrite(st);
   content.style.willChange = "";
@@ -167,14 +167,24 @@ const frObs = new ResizeObserver(es => {
   }
 });
 function frFit(view) {                                     // (app.js fit: the question fitted to its room)
-  const st = ZS.get(view);
+  const st = ZS.get(view), carry = st?.carry;
   if (!st) return;
-  if (!st.carry) return frRefit(st);
-  const { z, c } = st.carry;
   st.carry = null;
-  st.z = z;
-  frSettle(st, c);
+  if (carry?.z) { st.z = carry.z; frSettle(st, carry.c); }
+  else if (st.z) frRefit(st);
+  else frTop(st, carry || { s: st.s[1], zr: st.zr });
+  st.zr = frZ0(st);
 }
+// At rest, drawn again or fitted to a new width: the line at the frame's top kept there, from its scroll (s) at its
+// size then (zr)
+function frTop(st, { s, zr }) {
+  const z0 = frZ0(st);
+  if (!zr || (zr === z0 && s === st.view.scrollTop) || !frScrolls(st.view)) return;
+  frMeasure(st);
+  st.view.scrollTop = st.P0[1] + (s - st.P0[1]) * z0 / zr;
+  st.s = frScroll(st.view);                                // (fitted again before its scroll event: from here)
+}
+const frScrolls = view => /auto|scroll/.test(getComputedStyle(view).overflowY);
 const frViewAt = t => frOf(t.closest?.(".zm-view"));
 // Where the page never scrolls, ↑ ↓ and Page Up and Down scroll the question's frame: the one in the panel or window
 // that has the focus (Practice's scheme, Browse's window), else the page's first. Not where the focus is in a frame
