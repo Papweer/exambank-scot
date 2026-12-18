@@ -111,7 +111,9 @@ centred in the frame. Fit (`ED.fit`) is the default, at most 125 % of print (`PR
 (`edCanvasObs`). The sheets zoom in their frame ([the site's zoom](pages.md#zoom-and-full-screen-zoomjs-zoomviewjs),
 `edFrameNew`), 50-300 % of print: − and + step, the % goes back to fit, and a gesture stretches the sheets as it goes
 and lays them out at the new zoom at its end (`edLay`), the place under the fingers kept (`edPin`). A press under way
-ends as a gesture starts (`edZoomStart`); a second finger held during a drag makes it straight, not a pinch.
+ends as a gesture starts (`edZoomStart`); a second finger held during a drag makes it straight, not a pinch. A press
+that ends typing or takes the focus from a field draws the sheets again under the finger, so the canvas holds the
+pointer first (`setPointerCapture`): Safari sends no lift for a finger whose element is removed.
 Outlines, handles and guides are in screen pixels (`.ed-over`), drawn once a gesture's stretch is gone; a mouse's hover outline waits for it too. Sheets are built aside and swapped in, keeping the
 frame's scroll.
 

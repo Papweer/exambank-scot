@@ -15,8 +15,9 @@ function edPointerDown(ev) {
     return;
   }
   if (ev.target.closest(".ed-float, .answer-opt, button, a, input, select")) return;
-  const focused = document.activeElement;                   // (the canvas has the keys: a button or field lets go of them)
-  if (focused && focused !== document.body && !focused.closest("#ed-canvas")) focused.blur();
+  const hold = () => $("#ed-canvas").setPointerCapture(ev.pointerId);   // (the sheets drawn again under it: WebKit never sends the lift of a
+  const focused = document.activeElement;                   //  finger whose element goes, so the canvas holds it; the canvas has the
+  if (focused && focused !== document.body && !focused.closest("#ed-canvas")) { hold(); focused.blur(); }   //  keys: a button or field lets go of them)
   if (ET) {                                                 // typing: on the text, the caret; anywhere else, the typing ends
     if (ev.target.closest(".ed-ce")) return;                // (the browser's own caret and selection)
     const sh = ev.target.closest(".ed-sheet");
@@ -24,6 +25,7 @@ function edPointerDown(ev) {
       if (txFormulaAt(ev.clientX, ev.clientY)) ev.preventDefault();
       return;
     }
+    hold();
     txEnd({ quiet: true });
   }
   if (!ev.target.isConnected) {                             // (the typing ended or a field let go: the sheets drawn again, the press found

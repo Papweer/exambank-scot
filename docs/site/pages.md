@@ -116,6 +116,10 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   last step. A pinch starts again as a finger is added or lifts; while two
   fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
   zoom: the pointers do it.
+- **A finger's lift Safari never sends** (for a touch its text editing takes, or one whose element is removed) comes
+  as a `pointercancel`: zoom.js keeps the touch pointers down (`touchesDown`) and cancels each still held once a
+  `touchend` leaves no finger on the screen, or a first finger (`isPrimary`) comes down (`touchesLost`). Every
+  surface's cancel then ends its press, so a lost finger never leaves a pinch or a drag held.
 - **The frame** (`.zm-view`, zoomview.js) is what a question, its marking scheme, a source's extracts (all in one), a
   sheets panel's pages (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`), the builder's pages
   (`.bd-scroll`) and the editor's sheets (`.ed-desk`) zoom in. It fills the room the

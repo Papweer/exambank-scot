@@ -38,6 +38,13 @@ document.addEventListener("wheel", ev => {                 // (a gesture is one 
   clearTimeout(g.timer);
   g.timer = setTimeout(() => { if (zg === g) zgEnd(); }, 200);
 }, { passive: false });
+// Touch pointers down. WebKit sends no lift for a touch its text editing takes, nor for one whose element goes: once no
+// finger is left on the screen, or a first one comes down, each still held gets a cancel.
+const touchesDown = new Set();
+const touchesLost = () => { for (const pointerId of touchesDown) document.body.dispatchEvent(new PointerEvent("pointercancel", { pointerId, pointerType: "touch", bubbles: true })); };
+document.addEventListener("pointerdown", ev => { if (ev.pointerType === "touch") { if (ev.isPrimary) touchesLost(); touchesDown.add(ev.pointerId); } }, true);
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => touchesDown.delete(ev.pointerId), true);
+for (const type of ["touchend", "touchcancel"]) document.addEventListener(type, ev => { if (!ev.touches.length) touchesLost(); }, true);
 const zgTouches = new Map();                               // touch pointers down on a surface: id -> [x, y]; zgOn: that surface
 let zgOn = null;
 function zgPinch() {                                       // (two fingers or more: a pinch from here; fewer, the pinch made)
