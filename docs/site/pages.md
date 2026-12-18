@@ -107,7 +107,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **No bounce** (`overscroll-behavior-y: none`). A panel that scrolls keeps its scrollbar to the straight part of its
   edge (`.panel.scrolls`).
 
-### Zoom and full screen (`zoom.js`)
+### Zoom and full screen (`zoom.js`, `zoomview.js`)
 
 - **One zoom for every surface** (a question, a sheet, the builder's pages, the editor's): Ctrl and the wheel (a
   trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen, each by the factor
@@ -116,26 +116,43 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   gesture ends, or 200 ms after the wheel's last step. A pinch starts again as a finger is added or lifts; while two
   fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
   zoom: the pointers do it.
-- **A question** zooms in place: a pinch, Ctrl and the wheel, or a trackpad's pinch, from its size to six times, about
-  the point under the pointer or the fingers. A pinch round the question zooms it too, never the page: in its desk,
-  Practice's panel or a paper's question, a question's page's column or Browse's window (`zmAreaAt`; the browser's
-  pinch is off there), not over sheets beside it. A gesture stays with what it began on, a surface or the page
-  (`pageZoomTill`), so the page zooming never moves a question under the pointer into the same gesture. Its box grows
-  with it at every step, to the zoomed size, as wide as its
-  container lets it. Zoomed, the page (or the panel holding it,
-  `zmScroller`) scrolls it down and the box scrolls it across (`.zm-on`: `overflow: auto hidden`), by the browser's own
-  scrolling, so a finger's keeps its momentum; the mouse drags it both ways. While a touch screen's pinch goes on, the
-  box is moved down by a `translate` in place of a scroll, and the page or panel scrolls once at its end (`zmLand`):
-  Safari fights a scroll made while the fingers are down. At its size, the box is not scrolled across. Back to its size
-  is at its top right (in Browse's window, its top left), outside the box (the zoom never moves it), over the frame's corner in its desk. A pinch ending within 6 % of its size goes back to it (a two-finger scroll's wobble). A
-  mouse's double click zooms in or back, but on words or a formula, which it selects; a double tap zooms nothing.
-  At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
-  is zoomed by CSS `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
-  question: a gesture may start on it, and once clicked the question drawn again keeps its zoom (`zmCarry`).
-- **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, one to five times; a large picture until a pixel
-  is two CSS pixels (`docMax`). It scrolls across in `.sp-scroll`. During a gesture it is only stretched (`docLive`),
-  and settles at its end (`docSettle`). A page is the PDF's own vectors. Zoomed, a supplementary sheet or map
-  (`.sp-drag`) drags by mouse; the course's sheets keep the mouse for their words.
+- **The frame** (`.zm-view`, zoomview.js) is what a question, its marking scheme, a source's extracts (all in one) and
+  a sheets panel's pages (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`) zoom in. It fills the room the
+  screen gives it (structure.css), never sized by what it holds, and is the question's only scroller: the page never
+  scrolls a question. At its size it scrolls down (`overflow: hidden auto`); zoomed, both ways over a box as large as
+  the zoomed content and its margins (`.zm-on`, `.zm-extent`). So a zoom changes only how far the frame scrolls, with
+  one scroll bar and the browser's own scrolling. ↑ ↓ and Page Up and Down scroll the question's frame while the focus
+  is in no frame and nothing that takes those keys (the `keydown` listener in zoomview.js).
+- **A question** (`frameInto`, from `sheetInto`) zooms from its size to six times printed (`ZMAX`), about the point
+  under the pointer or the fingers; a pinch never changes Question size. A pinch round the question zooms it too, never
+  the page: in what holds it (`data-zarea`, `frAreaAt`; the browser's pinch is off there), not over sheets beside it
+  nor while a tab covers it. A gesture stays with what it began on, a surface or the page (`pageZoomTill`), so the page
+  zooming never moves a question under the pointer into the same gesture. A Practice option is part of the question: a
+  gesture may start on it.
+- **A gesture** (`frBegin`, `frStep`) only writes the content's transform, `translate` and `scale` about its top left,
+  the point under the fingers kept: nothing is laid out or scrolled, as Safari fights a scroll made while the fingers
+  are down. Its end (`frEnd`, `frSettle`) sizes the box, sets the frame's scroll and rewrites the transform to match.
+  `zmPlace` places it on each axis: larger than the frame, it covers it to the frame's padding; smaller, it stays
+  inside, nearer its place at its size the nearer it is to that size, so a zoom out ends with no jump. A gesture ending
+  within 6 % of its size eases back to it (150 ms; none with reduced motion).
+- **Back to its size** (`.zm-reset`, `frLabel`) shows the zoom as a % of printed size, over the frame's top right (in
+  Browse's window and on a sheet, its top left). Back at its size (`frRest`), the point at the frame's middle stays
+  where it is by the frame's scroll down, and the question is not scrolled across.
+- **Kept through a redraw** (`frFit`, from `fit`): a frame drawn again in the same desk with the same question (its
+  `key`), such as Practice's question once an option is clicked, keeps its zoom and the point shown, or at its size the
+  line at its top. Fitted to a new width (the marking scheme shown, the window resized), a zoomed frame keeps its zoom
+  and its middle point (`frRefit`, also from a `ResizeObserver`), and one at its size the line at its top (`frTop`).
+  Other content in the desk starts at its size.
+- **The mouse** drags a zoomed question or supplementary sheet or map (`.sp-drag`) to scroll it, holding the pointer
+  only once it moves, so an option's click still chooses; the course's sheets keep the mouse for their words. A double
+  click zooms in to 2.5 times its size, or back, but on words or a formula selects them, unless the frame is zoomed and
+  drags. A double tap zooms nothing.
+- **The content keeps its own transform** (`scaleBox`) inside the zoom's, so nothing is redrawn and it stays sharp.
+- **A sheet** (`sheetPages`' `.sp-doc`) zooms all its pages together, its size from its printed width (`data-pw`), up
+  to six times printed; a large picture until one of its pixels is two CSS pixels (`data-px`). A page is the PDF's own
+  vectors.
+- **Under the sheets**, in the frame and zooming with it (`.zm-doc`): a question's credits, and Practice's
+  Qualifications Scotland wording. `fit` sizes the sheets to the frame's room (`sheetRoom`).
 - **A large picture** (maps) is drawn from a 2,048 px copy (`view_copy`), the full picture fetched only once drawn wider
   (`fullCheck`).
 - **A sheet's text** (`fillText`): the words over each page, unseen, for selecting, Find and reading aloud, laid out
